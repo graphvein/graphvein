@@ -25,6 +25,18 @@ interface Held<T> {
   state: RequestState<T>;
 }
 
+/** useKept keeps the last answer while a request is made again for the same
+ * subject (scope): what the page shows stays until the new answer is there. */
+export function useKept<T>(state: RequestState<T>, scope: string | null): RequestState<T> {
+  const [kept, setKept] = useState<{ scope: string | null; state: RequestState<T> }>({ scope, state });
+  if (state.kind === "idle") return state;
+  if (state.kind !== "loading" && (kept.state !== state || kept.scope !== scope)) {
+    setKept({ scope, state });
+    return state;
+  }
+  return state.kind === "loading" && kept.scope === scope && kept.state.kind === "ok" ? kept.state : state;
+}
+
 /**
  * useApiRequest calls load whenever key or the retry counter changes; key
  * null means "nothing to request". load must read everything it needs from

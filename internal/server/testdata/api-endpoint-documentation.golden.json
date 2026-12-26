@@ -90,15 +90,18 @@
       ],
       "pattern": "/flows/:id",
       "shape": {
+        "version": 2
+      },
+      "shape_full": {
         "body": {
           "items": [],
-          "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -167,8 +170,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -202,10 +205,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -223,7 +231,6 @@
               "status": "204"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -231,7 +238,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     "content_hash": "sha256:573712b0434df40b23005e42a20e08d70fc642c65fc5c7781434468dc6954612",
@@ -301,7 +308,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "model_tables": [],
@@ -319,16 +326,28 @@
   "repository": "scope",
   "root": null,
   "scope": "production",
+  "service": {
+    "file": "docker-compose.yml",
+    "folder": "api",
+    "id": "compose:api@api",
+    "key": "api",
+    "known": true,
+    "label": "api",
+    "line": 2,
+    "name": "api",
+    "rule": "context",
+    "service": "compose:api"
+  },
   "shape": {
     "body": {
       "items": [],
-      "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-      "state": "not_read"
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
     },
     "cookie": {
       "items": [],
-      "reason": "nothing read in the handler or the functions it passes the value to",
-      "state": "not_read"
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
     },
     "follow": {
       "chains": [
@@ -397,8 +416,8 @@
     },
     "header": {
       "items": [],
-      "reason": "nothing read in the handler or the functions it passes the value to",
-      "state": "not_read"
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
     },
     "models": [],
     "path": {
@@ -432,10 +451,16 @@
     },
     "query": {
       "items": [],
-      "reason": "nothing read in the handler or the functions it passes the value to",
-      "state": "not_read"
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
     },
     "responses": {
+      "gaps": [
+        {
+          "cause": "error_handling",
+          "text": "Errors thrown by called functions and error handlers may add responses"
+        }
+      ],
       "items": [
         {
           "content_type": null,
@@ -453,7 +478,6 @@
           "status": "204"
         }
       ],
-      "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
       "state": "partial"
     },
     "security": {
@@ -461,7 +485,7 @@
       "state": "not_read"
     },
     "security_schemes": [],
-    "version": 1
+    "version": 2
   },
   "shape_links": {
     "api/server.js:10": {

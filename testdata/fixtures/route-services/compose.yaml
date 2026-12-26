@@ -1,0 +1,19 @@
+services:
+  cart:
+    build: ./cart
+    ports: ["8001:8080"]
+  user:
+    build: ./user
+    ports: ["8002:8080"]
+  pay:
+    build:
+      context: ./apps
+      dockerfile: pay/Dockerfile
+  jobs:
+    build:
+      context: ./apps
+      dockerfile: jobs/Dockerfile
+  reports:
+    build: ./reports
+  db:
+    image: postgres:17

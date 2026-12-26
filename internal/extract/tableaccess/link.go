@@ -124,7 +124,9 @@ type site struct {
 	// loaded are the Python model tables a site loads as entities (a
 	// select's class entity, Session.get, refresh), whose eager loads
 	// make it partial (finishModelSite).
-	loaded []string
+	// counted are the classes a count reads as a subquery, selected every
+	// class a SELECT names.
+	loaded, counted, selected []modelTable
 	// extra are further unknown entries of the site (a Prisma site's
 	// relation_write_side and site_partial entries, Revision 3).
 	extra []Unknown
@@ -254,6 +256,7 @@ func analyze(in Input) analysis {
 		})
 	}
 	models := modelTables(in.Models)
+	readQueryFacts(in, models)
 	groups := modelGroups(models)
 	for _, file := range facts.Paths(in.Python) {
 		f := in.Python[file]

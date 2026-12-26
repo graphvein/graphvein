@@ -113,21 +113,33 @@ func TestRouteShapeServed(t *testing.T) {
 			return out
 		}
 		got := detail(valid)
-		if !reflect.DeepEqual(got["shape"], any(attr)) || got["shape_error"] != nil {
+		var want any
+		stored, err := routeshape.FromAttribute(attr)
+		if err != nil {
+			t.Fatal(err)
+		}
+		served, err := json.Marshal(routeshape.Served(stored))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(served, &want); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got["shape"], want) || got["shape_error"] != nil {
 			t.Errorf("valid shape served as %v (error %v)", got["shape"], got["shape_error"])
 		}
 		// The served shape is the golden the web UI's parser tests read
 		// (web/src/api/routeShape.test.ts), so Go and TypeScript agree.
-		served, err := json.MarshalIndent(got["shape"], "", "  ")
+		served, err = json.MarshalIndent(got["shape"], "", "  ")
 		if err != nil {
 			t.Fatal(err)
 		}
 		served = append(served, '\n')
-		want, err := os.ReadFile("testdata/route-shape.golden.json")
+		file, err := os.ReadFile("testdata/route-shape.golden.json")
 		if os.Getenv("GRAPHVEIN_WRITE_ROUTE_SHAPE_GOLDEN") == "1" {
-			want, err = served, os.WriteFile("testdata/route-shape.golden.json", served, 0o644)
+			file, err = served, os.WriteFile("testdata/route-shape.golden.json", served, 0o644)
 		}
-		if err != nil || string(want) != string(served) {
+		if err != nil || string(file) != string(served) {
 			t.Errorf("served shape differs from testdata/route-shape.golden.json (%v):\n%s", err, served)
 		}
 		got = detail(invalid)
@@ -150,7 +162,7 @@ func TestRouteShapeServed(t *testing.T) {
 			if n.Identity != valid.Identity {
 				continue
 			}
-			back, err := routeshape.FromAttribute(n.Attributes[routeshape.AttributeKey])
+			back, err := routeshape.FromAttribute(storedShape(n))
 			if err != nil {
 				t.Fatal(err)
 			}

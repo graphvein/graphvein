@@ -146,7 +146,7 @@ func TestDeclaredPackages(t *testing.T) {
 		{"app/main.ts", "@s/opt", true, ""},
 		{"lib/main.ts", "app-peer", false, unreadUndeclaredPackage},
 		{"lib/main.ts", "root-dev", true, ""},
-		{"app/main.ts", "root-dev", false, unreadPathsTargetMissing},
+		{"app/main.ts", "root-dev", true, ""},
 		{"app/main.ts", "@gen/api", false, unreadPathsTargetMissing},
 		{"app/main.ts", "src/generated/client", false, unreadUndeclaredPackage},
 		{"lib/main.ts", "fs/promises", true, ""},

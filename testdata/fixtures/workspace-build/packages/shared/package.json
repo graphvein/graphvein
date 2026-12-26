@@ -1,0 +1,23 @@
+{
+  "name": "@ws/shared",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./query": {
+      "import": "./dist/query/index.mjs",
+      "require": "./dist/query/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rimraf dist && tsdown && tsc -p tsconfig.build.json"
+  },
+  "devDependencies": {
+    "tsdown": "0.22.2"
+  }
+}

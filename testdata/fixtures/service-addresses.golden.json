@@ -1,0 +1,301 @@
+{
+  "with": [
+    {
+      "Address": "billing:8080",
+      "Assumptions": [
+        "billing:8080 is the address of billing, as you declared in graphvein.yaml"
+      ],
+      "Call": "gate/main.go GET \"http://billing:8080/invoices/7\"",
+      "Confidence": 0.6,
+      "Route": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid",
+      "Row": "SI-D5",
+      "Status": "linked"
+    },
+    {
+      "Address": "ledger:7000",
+      "Assumptions": [
+        "ledger:7000 is the address of ledger, as you declared in graphvein.yaml"
+      ],
+      "Call": "gate/main.go GET \"http://ledger:7000/entries/9\"",
+      "Confidence": 0.6,
+      "Route": "route:ledger/server.js#GET%20%2Fentries%2F%3Aid",
+      "Row": "SI-D5",
+      "Status": "linked"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": [
+        "this call runs in a container of the Compose project `compose.yml`, where host `web` is service `web` (built from `web`)",
+        "gateway `web` routes `/billing/invoices/8` to service `billing` as `web/site.conf:3 (location /billing/)` configures it",
+        "billing:8080 is the address of billing, as you declared in graphvein.yaml"
+      ],
+      "Call": "gate/main.go GET \"http://web/billing/invoices/8\"",
+      "Confidence": 0.3,
+      "Route": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid",
+      "Row": "SI-G1",
+      "Status": "linked"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": [
+        "billing:8080 is the address of billing, as you declared in graphvein.yaml"
+      ],
+      "Call": "jobs/nightly.py GET \"http://billing:8080/\"",
+      "Row": "SI-D5",
+      "Status": "unmatched"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": [
+        "billing:8080 is the address of billing, as you declared in graphvein.yaml"
+      ],
+      "Call": "jobs/nightly.py GET \"http://billing:8080/admin/report\"",
+      "Confidence": 0.6,
+      "Route": "route:billing/admin/server.js#GET%20%2Fadmin%2Freport",
+      "Row": "SI-D5",
+      "Status": "linked"
+    },
+    {
+      "Address": "billing:9090",
+      "Assumptions": null,
+      "Call": "jobs/nightly.py GET \"http://billing:9090/invoices/1\"",
+      "Reason": "host_not_a_service",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "localhost:8080",
+      "Assumptions": null,
+      "Call": "jobs/nightly.py GET \"http://localhost:8080/invoices/1\"",
+      "Reason": "localhost_in_container",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "mail:8025",
+      "Assumptions": [
+        "mail:8025 is the address of mail, as you declared in graphvein.yaml"
+      ],
+      "Call": "jobs/nightly.py GET \"http://mail:8025/outbox\"",
+      "Confidence": 0.6,
+      "Route": "route:mail/server.js#GET%20%2Foutbox",
+      "Row": "SI-D5",
+      "Status": "linked"
+    },
+    {
+      "Address": "ledger.money:7000",
+      "Assumptions": [
+        "ledger.money:7000 is the address of ledger, as you declared in graphvein.yaml",
+        "the environment variable `LEDGER_URL` is unset where `jobs` runs, so the default `ledger.money` names service `ledger`"
+      ],
+      "Call": "jobs/nightly.py POST LEDGER + \"/entries\"",
+      "Confidence": 0.3,
+      "Route": "route:ledger/server.js#POST%20%2Fentries",
+      "Row": "SI-D5",
+      "Status": "linked"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": [
+        "billing:8080 is the address of billing, as you declared in graphvein.yaml"
+      ],
+      "Call": "shop/server.js GET \"http://billing:8080/chargebacks\"",
+      "Row": "SI-D5",
+      "Status": "unmatched"
+    },
+    {
+      "Assumptions": [
+        "this call runs in a container of the Compose project `compose.yml`, where host `cart` is service `cart` (built from `cart`)"
+      ],
+      "Call": "shop/server.js GET \"http://cart:8080/cart\"",
+      "Confidence": 0.3,
+      "Route": "route:cart/server.js#GET%20%2Fcart",
+      "Row": "SI-1",
+      "Status": "linked"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": [
+        "billing:8080 is the address of billing, as you declared in graphvein.yaml",
+        "the environment variable `BILLING_HOST` is unset where `shop` runs, so the default `billing` names service `billing`"
+      ],
+      "Call": "shop/server.js GET `http://${billingHost}:8080/invoices/${req.params.id}`",
+      "Confidence": 0.3,
+      "Route": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid",
+      "Row": "SI-D5",
+      "Status": "linked"
+    },
+    {
+      "Assumptions": null,
+      "Call": "shop/server.js POST \"https://api.outside-pay.dev/invoices\"",
+      "Row": "SI-E1",
+      "Status": "external"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": [
+        "billing:8080 is the address of billing, as you declared in graphvein.yaml",
+        "the environment variable `BILLING_URL` has the value Compose file `compose.yml` sets for service `shop` (`billing`), naming service `billing`"
+      ],
+      "Call": "shop/server.js POST `${process.env.BILLING_URL}/invoices`",
+      "Confidence": 0.3,
+      "Route": "route:billing/server.js#POST%20%2Finvoices",
+      "Row": "SI-D5",
+      "Status": "linked"
+    },
+    {
+      "Address": "pay.example-partner.dev:443",
+      "Assumptions": [
+        "pay.example-partner.dev:443 is the address of billing, as you declared in graphvein.yaml",
+        "the environment variable `PARTNER_URL` has the value Compose file `compose.yml` sets for service `shop` (`pay.example-partner.dev`), naming service `billing`"
+      ],
+      "Call": "shop/server.js POST `${process.env.PARTNER_URL}/invoices`",
+      "Confidence": 0.3,
+      "Route": "route:billing/server.js#POST%20%2Finvoices",
+      "Row": "SI-D5",
+      "Status": "linked"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": [
+        "billing:8080 is the address of billing, as you declared in graphvein.yaml"
+      ],
+      "Call": "stock/src/main.rs GET \"http://billing:8080/invoices/3\"",
+      "Confidence": 0.6,
+      "Route": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid",
+      "Row": "SI-D5",
+      "Status": "linked"
+    }
+  ],
+  "without": [
+    {
+      "Address": "billing:8080",
+      "Assumptions": null,
+      "Call": "gate/main.go GET \"http://billing:8080/invoices/7\"",
+      "Reason": "host_not_a_service",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "ledger:7000",
+      "Assumptions": null,
+      "Call": "gate/main.go GET \"http://ledger:7000/entries/9\"",
+      "Reason": "service_folder_unknown",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "billing:8080",
+      "AddressPath": "/invoices/8",
+      "Assumptions": null,
+      "Call": "gate/main.go GET \"http://web/billing/invoices/8\"",
+      "Reason": "gateway_not_read",
+      "Row": "SI-G4",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": null,
+      "Call": "jobs/nightly.py GET \"http://billing:8080/\"",
+      "Reason": "host_not_a_service",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": null,
+      "Call": "jobs/nightly.py GET \"http://billing:8080/admin/report\"",
+      "Reason": "host_not_a_service",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "billing:9090",
+      "Assumptions": null,
+      "Call": "jobs/nightly.py GET \"http://billing:9090/invoices/1\"",
+      "Reason": "host_not_a_service",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "localhost:8080",
+      "Assumptions": null,
+      "Call": "jobs/nightly.py GET \"http://localhost:8080/invoices/1\"",
+      "Reason": "localhost_in_container",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "mail:8025",
+      "Assumptions": null,
+      "Call": "jobs/nightly.py GET \"http://mail:8025/outbox\"",
+      "Reason": "service_folder_unknown",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "ledger.money:7000",
+      "Assumptions": null,
+      "Call": "jobs/nightly.py POST LEDGER + \"/entries\"",
+      "Reason": "service_folder_unknown",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": null,
+      "Call": "shop/server.js GET \"http://billing:8080/chargebacks\"",
+      "Reason": "host_not_a_service",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Assumptions": [
+        "this call runs in a container of the Compose project `compose.yml`, where host `cart` is service `cart` (built from `cart`)"
+      ],
+      "Call": "shop/server.js GET \"http://cart:8080/cart\"",
+      "Confidence": 0.3,
+      "Route": "route:cart/server.js#GET%20%2Fcart",
+      "Row": "SI-1",
+      "Status": "linked"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": null,
+      "Call": "shop/server.js GET `http://${billingHost}:8080/invoices/${req.params.id}`",
+      "Reason": "host_not_a_service",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Assumptions": null,
+      "Call": "shop/server.js POST \"https://api.outside-pay.dev/invoices\"",
+      "Row": "SI-E1",
+      "Status": "external"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": null,
+      "Call": "shop/server.js POST `${process.env.BILLING_URL}/invoices`",
+      "Reason": "host_not_a_service",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    },
+    {
+      "Assumptions": [
+        "the environment variable `PARTNER_URL` has the value `compose.yml` gives it, naming external host `pay.example-partner.dev`"
+      ],
+      "Call": "shop/server.js POST `${process.env.PARTNER_URL}/invoices`",
+      "Row": "SI-E2",
+      "Status": "external"
+    },
+    {
+      "Address": "billing:8080",
+      "Assumptions": null,
+      "Call": "stock/src/main.rs GET \"http://billing:8080/invoices/3\"",
+      "Reason": "host_not_a_service",
+      "Row": "SI-6",
+      "Status": "unplaced"
+    }
+  ]
+}

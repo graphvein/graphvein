@@ -1,0 +1,5 @@
+go 1.27
+
+use ./app
+
+replace example.test/workreplace/lib => ./lib

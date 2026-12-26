@@ -1,18 +1,108 @@
 {
   "lead": "Which calls hit this route?",
   "sublead": "The fixture links calls to routes.",
-  "eyebrow": "Fixture \u00b7 Apache {apache-version}",
-  "cards_title": "Measured",
-  "cards": [
-    {
-      "number": "links",
-      "label": "links correct",
-      "text": "",
-      "source": "docs/evidence/link-precision.md",
-      "source_label": "Link precision",
-      "baseline": ""
+  "meta": "Fixture · Apache {apache-version}",
+  "trace": {
+    "title": "One route",
+    "rest": ", drawn",
+    "stops": [
+      {
+        "kind": "Call",
+        "name": "load",
+        "at": "page.ts:4",
+        "mark": "Inferred"
+      },
+      {
+        "kind": "Route",
+        "verb": "GET",
+        "name": "/x"
+      },
+      {
+        "kind": "Tables",
+        "tables": [
+          {
+            "name": "one",
+            "use": "may read"
+          }
+        ]
+      }
+    ]
+  },
+  "proof": {
+    "title": "Right more often",
+    "text": "One set of questions.",
+    "sides": [
+      {
+        "label": "without",
+        "number": "links"
+      },
+      {
+        "label": "with",
+        "number": "rank"
+      }
+    ],
+    "of": "points",
+    "source": "docs/evidence/link-precision.md",
+    "source_label": "How we measured",
+    "source_name": "How we measured the points"
+  },
+  "found": {
+    "title": "{links} links checked",
+    "text": "Calls linked: {share}.",
+    "source": "docs/evidence/link-precision.md",
+    "source_anchor": "headline",
+    "source_label": "Link precision",
+    "bars": {
+      "title": "How much it finds",
+      "text": "Calls linked.",
+      "checked": "{links} links checked.",
+      "projects": [
+        {
+          "name": "demo",
+          "what": "a project",
+          "number": "share"
+        }
+      ]
     }
-  ],
+  },
+  "stack": {
+    "title": "Your stack?",
+    "items": [
+      {
+        "name": "Go",
+        "reads": "net/http"
+      }
+    ],
+    "more": {
+      "text": "Everything",
+      "page": "/status/"
+    }
+  },
+  "sure": {
+    "title": "Labels",
+    "items": [
+      {
+        "kind": "fact",
+        "label": "Fact",
+        "text": "Read from the code."
+      }
+    ],
+    "links": [
+      {
+        "text": "How it decides",
+        "page": "/how-graphvein-decides/"
+      }
+    ]
+  },
+  "start": {
+    "title": "Try it",
+    "text": "Two commands.",
+    "fine": "Preview.",
+    "more": {
+      "text": "Status",
+      "page": "/status/"
+    }
+  },
   "install": {
     "note": "Build from source.",
     "no_source": "The source is published later.",
@@ -33,7 +123,6 @@
     "serve_comment": "web UI",
     "more": "Only Go is needed."
   },
-  "terminal_note": "",
   "decides": [
     {
       "kind": "fact",
@@ -59,35 +148,12 @@
       "planned": true
     }
   ],
-  "gallery_title": "More",
-  "coming": [
-    "Release binaries."
-  ],
   "footer": "No cookies.",
-  "status_short": "Pre-release.",
-  "decides_short": [
-    {
-      "text": "Fact {rank}: read from the code.",
-      "page": "/how-graphvein-decides/"
-    }
-  ],
   "decides_intro": "Labels say how a link was found.",
-  "verified_short": [
-    {
-      "text": "Decisions recorded as ADRs.",
-      "page": "docs/adr/"
-    },
-    {
-      "text": "Golden fixtures.",
-      "page": "/how-it-is-verified/"
-    }
-  ],
   "verified_intro": "Public material.",
   "reads": {
     "title": "What it reads",
     "note": "Structure only.",
-    "link": "Status \u2192",
-    "page": "/status/",
     "columns": [
       "Routes",
       "Schema"
@@ -109,5 +175,10 @@
         "span": "Structure only"
       }
     ]
+  },
+  "show": {
+    "bars": false,
+    "chart": true,
+    "tokens": true
   }
 }

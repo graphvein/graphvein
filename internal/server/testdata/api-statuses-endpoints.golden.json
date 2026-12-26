@@ -77,7 +77,10 @@
           "path": "/t",
           "path_count": 1,
           "pattern": "/t",
-          "scope": "test"
+          "scope": "test",
+          "uncalled": {
+            "verdict": "not_checked"
+          }
         },
         {
           "caller_count": 0,
@@ -95,7 +98,10 @@
           "path": null,
           "path_count": 0,
           "pattern": "/u",
-          "scope": null
+          "scope": null,
+          "uncalled": {
+            "verdict": "not_checked"
+          }
         }
       ],
       "frameworks": [
@@ -138,7 +144,19 @@
           "total": 14
         }
       ],
-      "transport": "http"
+      "transport": "http",
+      "uncalled": {
+        "helper_count": 0,
+        "unknown_address_count": 3,
+        "unread_clients": [],
+        "verdicts": [
+          {
+            "count": 2,
+            "text": "No linked caller found. This index does not record the client code that is not read; index again to see whether one was missed.",
+            "verdict": "not_checked"
+          }
+        ]
+      }
     },
     {
       "callers_precision": {

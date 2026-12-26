@@ -1,9 +1,39 @@
 [
   {
     "id": "links-correct",
-    "show": "1,181",
+    "show": "1,412",
     "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-70 | 1,181 | 1,181 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
+    "quote": "| all three, extractors-71 | 1,412 | 1,412 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
+  },
+  {
+    "id": "linked-low",
+    "show": "87%",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "Between 87% and 96% of the calls have a correct link:"
+  },
+  {
+    "id": "linked-high",
+    "show": "96%",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "Between 87% and 96% of the calls have a correct link:"
+  },
+  {
+    "id": "linked-langflow",
+    "show": "96%",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "| langflow, browser code | 170 of 178 (96%) | 170 of 178 (96%) |"
+  },
+  {
+    "id": "linked-seerr",
+    "show": "95%",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "| seerr | 172 of 349 (49%) | 331 of 349 (95%) |"
+  },
+  {
+    "id": "linked-owncast",
+    "show": "87%",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "| owncast, `web/` | 68 of 146 (47%) | 127 of 146 (87%) |"
   },
   {
     "id": "links-total",
@@ -30,12 +60,6 @@
     "quote": "| all three, extractors-68 | 766 | 766 | 0 | 100.0% [99.5%, 100.0%] | 0.0% [0.0%, 0.5%] |"
   },
   {
-    "id": "precision-low-current",
-    "show": "99.7%",
-    "file": "docs/evidence/link-precision.md",
-    "quote": "| all three, extractors-70 | 1,181 | 1,181 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |"
-  },
-  {
     "id": "links-python-docs",
     "show": "372",
     "file": "docs/evidence/link-precision.md",
@@ -52,48 +76,6 @@
     "show": "95%",
     "file": "docs/evidence/link-precision.md",
     "quote": "Intervals are Wilson 95% intervals."
-  },
-  {
-    "id": "recall-langflow",
-    "show": "99.6%",
-    "file": "docs/evidence/link-precision.md",
-    "quote": "| langflow | 558 | 2 | 99.6% [99.6%, 99.6%] |"
-  },
-  {
-    "id": "recall-owncast",
-    "show": "92.6%",
-    "file": "docs/evidence/link-precision.md",
-    "quote": "| owncast | 25 | 2 | 92.6% [92.6%, 92.6%] |"
-  },
-  {
-    "id": "recall-seerr",
-    "show": "93.5%",
-    "file": "docs/evidence/link-precision.md",
-    "quote": "| seerr | 172 | 12 | 93.5% [93.5%, 93.5%] |"
-  },
-  {
-    "id": "recall-app-langflow",
-    "show": "98.8%",
-    "file": "docs/evidence/link-precision.md",
-    "quote": "| langflow | `src/` | 170 | 2 | 98.8% (all adjudicated) |"
-  },
-  {
-    "id": "recall-app-owncast",
-    "show": "92.6%",
-    "file": "docs/evidence/link-precision.md",
-    "quote": "| owncast | `web/` | 25 | 2 | 92.6% (all adjudicated) |"
-  },
-  {
-    "id": "recall-app-seerr",
-    "show": "93.5%",
-    "file": "docs/evidence/link-precision.md",
-    "quote": "| seerr | `src/`, `server/`, `public/` | 172 | 12 | 93.5% (all adjudicated) |"
-  },
-  {
-    "id": "recall-app-owncast-declared",
-    "show": "34.6%",
-    "file": "docs/evidence/link-precision.md",
-    "quote": "| owncast, with the `fetchData` declaration | `web/` | 28 | 53 | 34.6% (all adjudicated) |"
   },
   {
     "id": "owncast-declared-calls",
@@ -219,25 +201,31 @@
     "id": "rank-exact",
     "show": "0.9",
     "file": "docs/guide/1-start-here.md",
-    "quote": "rule, not a probability: an exact path match is 0.9, or 0.7 when the call's"
+    "quote": "An exact path match is 0.9."
+  },
+  {
+    "id": "rank-setting",
+    "show": "0.8",
+    "file": "docs/guide/1-start-here.md",
+    "quote": "It is 0.8 when the address starts with an environment variable that is not known,"
   },
   {
     "id": "rank-assumed",
     "show": "0.7",
     "file": "docs/guide/1-start-here.md",
-    "quote": "rule, not a probability: an exact path match is 0.9, or 0.7 when the call's"
+    "quote": "and 0.7 when the call's base URL is assumed rather than proven."
   },
   {
     "id": "rank-suffix",
     "show": "0.6",
     "file": "docs/guide/1-start-here.md",
-    "quote": "base URL is assumed rather than proven, and a path suffix match is 0.6."
+    "quote": "A path suffix match is 0.6."
   },
   {
     "id": "release-version",
-    "show": "v0.4.2",
+    "show": "v0.4.3",
     "file": "README.md",
-    "quote": "**Preview release (v0.4.2); contributions welcome**"
+    "quote": "**Preview release (v0.4.3); contributions welcome**"
   },
   {
     "id": "go-version",
@@ -333,24 +321,48 @@
     "id": "owncast-links-before",
     "show": "25",
     "file": "docs/evidence/link-precision.md",
-    "quote": "owncast's 68 are the 25 links of extractors-69, unchanged, and 43 new links of its admin console."
+    "quote": "owncast's 68 are the 25 links of extractors-69 and 43 new links of its admin console."
   },
   {
     "id": "owncast-links-new",
     "show": "43",
     "file": "docs/evidence/link-precision.md",
-    "quote": "owncast's 68 are the 25 links of extractors-69, unchanged, and 43 new links of its admin console."
+    "quote": "owncast's 68 are the 25 links of extractors-69 and 43 new links of its admin console."
   },
   {
     "id": "owncast-links",
     "show": "68",
     "file": "docs/evidence/link-precision.md",
-    "quote": "owncast's 68 are the 25 links of extractors-69, unchanged, and 43 new links of its admin console."
+    "quote": "owncast's 68 are the 25 links of extractors-69 and 43 new links of its admin console."
   },
   {
     "id": "service-links-checked",
     "show": "9",
     "file": "docs/known-gaps.md",
     "quote": "(0.6, 9 links checked)"
+  },
+  {
+    "id": "bench-model",
+    "show": "5.5",
+    "file": "docs/evidence/benchmark/results-2026-11-24.md",
+    "quote": "In November 2026, Claude Code with Opus 5.5 answered 53 of 63"
+  },
+  {
+    "id": "miniflux-callers",
+    "show": "633",
+    "file": "docs/adr/0126-go-calls-on-declared-types.md",
+    "quote": "Methods in production code with a stored caller there: miniflux 171 to 633"
+  },
+  {
+    "id": "miniflux-methods",
+    "show": "917",
+    "file": "docs/adr/0126-go-calls-on-declared-types.md",
+    "quote": "had any call inside a function literal. In miniflux 171 of 917 methods had a stored"
+  },
+  {
+    "id": "rank-unchecked",
+    "show": "0.3",
+    "file": "docs/guide/1-start-here.md",
+    "quote": "An assumption that was checked on little real code lowers the number, down to 0.3."
   }
 ]

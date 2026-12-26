@@ -300,3 +300,44 @@ Accepted after delegated review on 2026-11-16 (T020 structure contract, Go).
 - **Results:** `TestGoStructureOracle` 0 disagreements on the fixture (63 Go files), gotify (142), realworld-gin (21) and the self-index (850); `go list` differential 188 configurations, 0 disagreements; snapshots unchanged apart from the removed wrong edges and the `precision` values. CI run 43955207160 on 9a7bcd8: Windows and postgres green; postgres raw log 0 FAIL, 170 `/postgres` PASS, only environment-gated skips. Aggregate extractors-39.
 - **Coverage:** every Go file whose structure is claimed is `precise` (gotify 142, realworld-gin 21, self 817 at the flip); calls stay Best effort (row D, `code_calls`).
 - **Known gaps and after-v1 items:** as listed under Known gaps (C3 impossible tag values, configuration-union import edges stated in GS-I1, modules without a `module` directive, GORM's `packageFiles` build selection (closed in extractors-44), line-ending-only changes and freshness, no `code_calls` column in the coverage table).
+
+## Revision 1 (T154, 2026-12-25): what a stored call means
+
+**Status:** Proposed
+
+Go calls had no rows. The extractor kept one type per variable name for a
+whole function, so `x.M()` could be stored as a fact on the wrong method:
+where an inner `:=`, `range`, type switch or `select` variable has the name
+of a parameter, and where a type parameter or a type declared in the function
+has the name of a package type. A named result, a local type or a `select`
+variable with the name of a package function or an import gave a wrong
+function. A function declared for some systems only was the target also for
+callers in builds where the name is a variable, a type, a builtin or a
+promoted method.
+
+Options: (1) follow the scopes in the extractor's own tree walk; (2) read the
+scopes go/parser resolves (`ast.Object`), which the extractor runs on every
+file anyway; (3) go/types in the product, which needs all files of all
+packages at once and reads one build at a time. Decision: (2), with go/types
+as the test's oracle. `ast.Object` is deprecated because it cannot know the
+keys of composite literals; no row reads those.
+
+- Rows GS-C1 to GS-C3 (docs/lang/go-structure.md, "Calls") state the three
+  forms that were read before and their refusals. No form is added, and the
+  label stays Best effort (`code_calls`).
+- The build question is answered per pair of files over the configurations of
+  this ADR (`buildConfigurations`): every build with the caller holds the
+  target, or the name has no other meaning where it does not.
+- `GoModelsVersion` 32: cached calls are read again. The payload has no new
+  field.
+- The same defect in Python (a lambda's parameters, case captures, starred
+  targets) and Rust (match arms, `let` conditions, parameters of inner
+  functions, type parameters) is refused by docs/lang/python-resolution.md and
+  row RM-E2 of docs/lang/rust-method-calls.md. TypeScript's bindings (rows
+  TSX-1 to TSX-27) had none of these forms wrong.
+
+Consequences: stored calls are only removed, never added or moved.
+
+Known gaps: `x.M()` on a field, a `:=` local or a result, and every call in a
+Go function literal, stay unresolved; a name the function declares hides a
+package function for the whole function, also where Go would still see it.

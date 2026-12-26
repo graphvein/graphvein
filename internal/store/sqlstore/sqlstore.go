@@ -2,13 +2,17 @@
 package sqlstore
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"runtime"
 	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -80,6 +84,11 @@ func (s *DB) migrate(ctx context.Context) error {
 				return fmt.Errorf("applying migration %d: %w", next, err)
 			}
 		}
+		if next == 7 {
+			if err := maskStoredSecrets(ctx, tx, s.dialect); err != nil {
+				return fmt.Errorf("applying migration %d: %w", next, err)
+			}
+		}
 		if _, err := tx.ExecContext(ctx, "UPDATE schema_version SET version=$1 WHERE singleton=1", next); err != nil {
 			return fmt.Errorf("recording migration %d: %w", next, err)
 		}
@@ -99,6 +108,10 @@ func OpenRead(ctx context.Context, db *sql.DB, dialect string) (store.Store, err
 	if err := db.QueryRowContext(ctx, "SELECT version FROM schema_version WHERE singleton=1").Scan(&version); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("opening existing %s store: %w", dialect, err)
+	}
+	if version < migrations.Version {
+		db.Close()
+		return nil, fmt.Errorf("%w (store schema version %d requires indexing with schema %d)", store.ErrOlderStore, version, migrations.Version)
 	}
 	if version != migrations.Version {
 		db.Close()
@@ -251,13 +264,11 @@ func (t *transaction) UpsertFile(ctx context.Context, f contract.File) error {
 			finish()
 		}
 	}()
-	if err := contract.Validate(f); err != nil {
+	encoded, err := contract.Encode(f)
+	if err != nil {
 		return invalid(err)
 	}
-	data, err := payload(f)
-	if err != nil {
-		return err
-	}
+	data := string(encoded)
 	// Replacing a changed file removes its symbols and every incident edge first.
 	var old string
 	err = t.tx.QueryRowContext(ctx, "SELECT content_hash FROM files WHERE repository=$1 AND path=$2", t.run.Header.Repository, f.Path).Scan(&old)
@@ -288,7 +299,8 @@ func (t *transaction) UpsertNode(ctx context.Context, n contract.Node) error {
 			finish()
 		}
 	}()
-	if err := contract.Validate(n); err != nil {
+	encoded, err := contract.Encode(n)
+	if err != nil {
 		return invalid(err)
 	}
 	var file any
@@ -302,10 +314,7 @@ func (t *transaction) UpsertNode(ctx context.Context, n contract.Node) error {
 		}
 		file = n.File
 	}
-	data, err := payload(n)
-	if err != nil {
-		return err
-	}
+	data := string(encoded)
 	unchanged := t.unchanged("nodes", n.Identity, data)
 	if finish != nil {
 		finish()
@@ -327,7 +336,8 @@ func (t *transaction) UpsertEdge(ctx context.Context, e contract.Edge) error {
 			finish()
 		}
 	}()
-	if err := contract.Validate(e); err != nil {
+	encoded, err := contract.Encode(e)
+	if err != nil {
 		return invalid(err)
 	}
 	for _, id := range []string{e.Source, e.Target} {
@@ -348,10 +358,7 @@ func (t *transaction) UpsertEdge(ctx context.Context, e contract.Edge) error {
 			return invalid(fmt.Errorf("unknown evidence file %q", evidence.File))
 		}
 	}
-	data, err := payload(e)
-	if err != nil {
-		return err
-	}
+	data := string(encoded)
 	unchanged := t.unchanged("edges", edgeKey(e), data)
 	if finish != nil {
 		finish()
@@ -499,6 +506,12 @@ func (t *transaction) Commit(ctx context.Context) error {
 		if err := t.exec(ctx, "DELETE FROM fact_cache WHERE repository=$1 AND path NOT LIKE '/%' AND path NOT IN (SELECT path FROM files WHERE repository=$1)", t.run.Header.Repository); err != nil {
 			return err
 		}
+		// An entry point payload row (store.EntryCachePath) goes with the
+		// row of its file: of a removed file, and of a file whose newer
+		// facts have no payload.
+		if err := t.exec(ctx, fmt.Sprintf("DELETE FROM fact_cache WHERE repository=$1 AND path LIKE '%s%%' AND NOT EXISTS (SELECT 1 FROM fact_cache f WHERE f.repository=$1 AND f.path=substr(fact_cache.path,%d) AND f.content_hash=fact_cache.content_hash AND f.version=fact_cache.version)", store.EntryCachePrefix, len(store.EntryCachePrefix)+1), t.run.Header.Repository); err != nil {
+			return err
+		}
 	}
 	if pruned != nil {
 		pruned()
@@ -518,7 +531,7 @@ func (t *transaction) Commit(ctx context.Context) error {
 	if t.run.Settings != "" {
 		settings = sql.NullString{String: t.run.Settings, Valid: true}
 	}
-	if err := t.exec(ctx, "INSERT INTO index_runs(id,repository,payload,settings) VALUES($1,$2,$3,$4)", t.run.ID, t.run.Header.Repository, data, settings); err != nil {
+	if err := t.exec(ctx, "INSERT INTO index_runs(id,repository,payload,settings,credentials_masked) VALUES($1,$2,$3,$4,1)", t.run.ID, t.run.Header.Repository, data, settings); err != nil {
 		return err
 	}
 	if t.options.Namespace != nil {
@@ -549,21 +562,71 @@ func read[T any](ctx context.Context, db queryer, q string, args ...any) ([]T, e
 		return nil, fmt.Errorf("querying graph: %w", err)
 	}
 	defer rows.Close()
+	// Decoding is most of a large read's time: payloads are read in order
+	// and decoded a chunk at a time on several goroutines.
+	chunk := make([]string, 0, readChunk)
+	decode := func() error {
+		values, err := decodeAll[T](chunk)
+		result, chunk = append(result, values...), chunk[:0]
+		return err
+	}
 	for rows.Next() {
 		var data string
-		var v T
 		if err := rows.Scan(&data); err != nil {
 			return nil, fmt.Errorf("reading graph payload: %w", err)
 		}
-		if err := decodeStored(data, &v); err != nil {
-			return nil, err
+		if chunk = append(chunk, data); len(chunk) == readChunk {
+			if err := decode(); err != nil {
+				return nil, err
+			}
 		}
-		result = append(result, v)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("reading graph rows: %w", err)
 	}
+	if err := decode(); err != nil {
+		return nil, err
+	}
 	return result, nil
+}
+
+// readChunk is the number of payloads read before they are decoded;
+// decodeRun the number one goroutine decodes at a time.
+const (
+	readChunk = 1024
+	decodeRun = 32
+)
+
+// decodeAll decodes payloads in order, on up to GOMAXPROCS goroutines; the
+// error is that of the first payload that has one.
+func decodeAll[T any](payloads []string) ([]T, error) {
+	values := make([]T, len(payloads))
+	failed := make([]error, len(payloads))
+	workers := min(runtime.GOMAXPROCS(0), (len(payloads)+decodeRun-1)/decodeRun)
+	var next atomic.Int64
+	work := func() {
+		for {
+			start := int(next.Add(decodeRun)) - decodeRun
+			if start >= len(payloads) {
+				return
+			}
+			for i := start; i < min(start+decodeRun, len(payloads)); i++ {
+				failed[i] = decodeStored(payloads[i], &values[i])
+			}
+		}
+	}
+	var wg sync.WaitGroup
+	for range workers - 1 {
+		wg.Go(work)
+	}
+	work()
+	wg.Wait()
+	for _, err := range failed {
+		if err != nil {
+			return nil, err
+		}
+	}
+	return values, nil
 }
 
 // decodeStored decodes one stored JSON payload, keeping numbers as
@@ -850,10 +913,54 @@ func (s *DB) EdgesOfKind(ctx context.Context, repo, kind string) ([]contract.Edg
 	return edges, nil
 }
 
+// evidenceFiles adds the evidence files of one stored edge to files. A page
+// reads every edge of the repository for them, so it cuts them out of the
+// payload as UpsertEdge wrote it instead of decoding the edge; a payload of
+// any other form (a file name with an escape) is decoded.
+func evidenceFiles(payload []byte, files map[string]bool) error {
+	const list, file, span = `"evidence":[`, `{"file":"`, `","span":{`
+	// A quote inside a string is escaped, so this is the edge's own key.
+	if at := bytes.Index(payload, []byte(list)); at >= 0 {
+		rest := payload[at+len(list):]
+		if string(rest) == "]}" {
+			return nil
+		}
+		for bytes.HasPrefix(rest, []byte(file)) {
+			name, after, ok := bytes.Cut(rest[len(file):], []byte(span))
+			if !ok || bytes.ContainsAny(name, "\"\\") {
+				break
+			}
+			_, after, ok = bytes.Cut(after, []byte("}}"))
+			if !ok {
+				break
+			}
+			if !files[string(name)] {
+				files[string(name)] = true
+			}
+			if string(after) == "]}" {
+				return nil
+			}
+			rest = bytes.TrimPrefix(after, []byte(","))
+		}
+	}
+	var edge struct {
+		Evidence []struct {
+			File string `json:"file"`
+		} `json:"evidence"`
+	}
+	if err := decodeStored(string(payload), &edge); err != nil {
+		return err
+	}
+	for _, e := range edge.Evidence {
+		files[e.File] = true
+	}
+	return nil
+}
+
 // FactFiles reads, in one read transaction, the files of the nodes that
 // are not file nodes and the evidence files of every edge. Evidence lives
-// only in the edge payload, so each edge payload is decoded into its
-// evidence list alone.
+// only in the edge payload, so each edge payload is read for its evidence
+// files alone (evidenceFiles).
 func (s *DB) FactFiles(ctx context.Context, repo string) (map[string]bool, error) {
 	tx, err := s.readTransaction(ctx)
 	if err != nil {
@@ -879,19 +986,23 @@ func (s *DB) FactFiles(ctx context.Context, repo string) (map[string]bool, error
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("reading node files: %w", err)
 	}
-	type evidence struct {
-		Evidence []struct {
-			File string `json:"file"`
-		} `json:"evidence"`
-	}
-	edges, err := read[evidence](ctx, tx, "SELECT payload FROM edges WHERE repository=$1", repo)
+	rows, err = tx.QueryContext(ctx, "SELECT payload FROM edges WHERE repository=$1", repo)
 	if err != nil {
 		return nil, fmt.Errorf("reading edge evidence: %w", err)
 	}
-	for _, e := range edges {
-		for _, ev := range e.Evidence {
-			out[ev.File] = true
+	defer rows.Close()
+	for rows.Next() {
+		// The payload is only looked at, never kept.
+		var data sql.RawBytes
+		if err := rows.Scan(&data); err != nil {
+			return nil, fmt.Errorf("reading edge evidence: %w", err)
 		}
+		if err := evidenceFiles(data, out); err != nil {
+			return nil, fmt.Errorf("reading edge evidence: %w", err)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("reading edge evidence: %w", err)
 	}
 	return out, nil
 }
@@ -1327,7 +1438,31 @@ func (s *DB) PromoteFactCache(ctx context.Context, repo, from, to string, entrie
 
 // SaveFactCache bounds retained revisions to the most recent extraction per path.
 func (s *DB) SaveFactCache(ctx context.Context, repo, path, hash, version string, data []byte) error {
-	_, err := s.db.ExecContext(ctx, "INSERT INTO fact_cache(repository,path,content_hash,version,payload) VALUES($1,$2,$3,$4,$5) ON CONFLICT(repository,path) DO UPDATE SET content_hash=excluded.content_hash,version=excluded.version,payload=excluded.payload", repo, path, hash, version, string(data))
+	return saveFactCache(ctx, s.db, repo, path, hash, version, data)
+}
+
+// SaveFactCacheRows saves the rows of one file in one transaction.
+func (s *DB) SaveFactCacheRows(ctx context.Context, repo, hash, version string, rows []store.FactCacheRow) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("saving fact cache: %w", err)
+	}
+	defer tx.Rollback()
+	for _, r := range rows {
+		if err := saveFactCache(ctx, tx, repo, r.Path, hash, version, r.Payload); err != nil {
+			return err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("saving fact cache: %w", err)
+	}
+	return nil
+}
+
+func saveFactCache(ctx context.Context, db interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+}, repo, path, hash, version string, data []byte) error {
+	_, err := db.ExecContext(ctx, "INSERT INTO fact_cache(repository,path,content_hash,version,payload,credentials_masked) VALUES($1,$2,$3,$4,$5,1) ON CONFLICT(repository,path) DO UPDATE SET content_hash=excluded.content_hash,version=excluded.version,payload=excluded.payload", repo, path, hash, version, string(data))
 	if err != nil {
 		return fmt.Errorf("saving fact cache: %w", err)
 	}

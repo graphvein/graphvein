@@ -1,12 +1,15 @@
 // The never-called state of an endpoint (M5 .empty). It says what is known
 // and nothing more: no stored caller, possible reasons, and that dynamic
-// calls exist which are not attached to any endpoint. It never suggests
-// one of them as the caller.
+// calls exist which are not attached to any endpoint. For a route it shows
+// the server's verdict with the calls that may reach it (ADR 0114): each
+// with the reason it could not be followed, never as the caller.
 
 import { Ban } from "lucide-react";
 
 import { callNoun, endpointNoun, neverCalledLabel } from "@/api/categories";
 import type { Transport } from "@/api/endpoints";
+import type { Uncalled } from "@/api/uncalled";
+import { UncalledEvidence } from "@/sections/api/UncalledEvidence";
 
 export interface NeverCalledProps {
   transport: Transport;
@@ -26,6 +29,9 @@ export interface NeverCalledProps {
   /** serve --project (T022 B9 R1): no other member's call is linked to
    * the endpoint either, and the counts are the project's. */
   project?: boolean;
+  /** ADR 0114: the server's verdict and evidence for a route. Without it
+   * (another transport or scope) the general sentences stand. */
+  uncalled?: Uncalled | null;
   onReviewDynamic: () => void;
   onAllNever: () => void;
 }
@@ -61,11 +67,12 @@ export function NeverCalled(props: NeverCalledProps) {
           {props.project === true ? ", and no call of another repository of the project is linked to it" : ""}.
         </b>
       )}
+      {props.uncalled !== undefined && props.uncalled !== null && <UncalledEvidence uncalled={props.uncalled} />}
       <span className="text-muted-foreground">
-        Unresolved calls may still reach it. It may also be used by external clients, scripts or tests that are not
+        {props.uncalled !== undefined && props.uncalled !== null ? "" : "Unresolved calls may still reach it. "}It may also be used by external clients, scripts or tests that are not
         indexed, or it may be dead code. Graphvein does not guess.
       </span>
-      {props.dynamicCount > 0 && (
+      {props.dynamicCount > 0 && (props.uncalled === undefined || props.uncalled === null) && (
         <span className="text-muted-foreground">
           {props.dynamicCount} dynamic {props.dynamicCount === 1 ? "call is" : "calls are"} not linked to any {noun}; one
           of them might be the caller.

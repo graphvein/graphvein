@@ -3,6 +3,7 @@ package server
 import (
 	"fmt"
 	"path"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -61,6 +62,8 @@ type archCell struct {
 	Source string         `json:"source"`
 	Rows   []string       `json:"rows"`
 	Counts map[string]int `json:"counts,omitempty"`
+	// Middleware is the auth cell of an HTTP link as a list.
+	Middleware *cellMiddleware `json:"middleware,omitempty"`
 }
 
 // archCells are the three cells of a link's glyph.
@@ -1055,6 +1058,7 @@ type memberAuth struct {
 	value, state string
 	rows         []string
 	labels       []string
+	middleware   routeMiddleware
 }
 
 // declaredSchemes is row AA3: the route's FastAPI security_dependencies
@@ -1112,6 +1116,7 @@ func clientSecurity(call contract.Node) []string {
 // routeAuth applies AA1 to AA4 to one member (its route and client call);
 // AAD when none applies.
 func routeAuth(route contract.Node, ok bool, documented [][]string, call contract.Node, callOK bool) memberAuth {
+	list := middlewareOf(route, ok, documented, call, callOK)
 	var parts, rows, labels []string
 	state := ""
 	if ok && route.Attributes["framework"] == "fastapi" {
@@ -1146,6 +1151,9 @@ func routeAuth(route contract.Node, ok bool, documented [][]string, call contrac
 			if len(names) == 0 {
 				parts = append(parts, "no route middleware (as written)")
 			} else {
+				for i := range names {
+					names[i] = middlewareName(names[i])
+				}
 				text := "middleware " + strings.Join(names, ", ") + " (as written)"
 				for _, d := range objects(route.Attributes["middleware_declares"]) {
 					tagRow("AA1/declares")
@@ -1191,9 +1199,9 @@ func routeAuth(route contract.Node, ok bool, documented [][]string, call contrac
 	}
 	if len(parts) == 0 {
 		tagRow("AAD/http")
-		return memberAuth{value: "auth ?", state: cellUnknown, rows: []string{"AAD"}}
+		return memberAuth{value: "auth ?", state: cellUnknown, rows: []string{"AAD"}, middleware: list}
 	}
-	return memberAuth{value: strings.Join(parts, "; "), state: state, rows: rows, labels: labels}
+	return memberAuth{value: strings.Join(parts, "; "), state: state, rows: rows, labels: labels, middleware: list}
 }
 
 // httpAuth aggregates the members' auth into one cell, "mixed" with
@@ -1212,6 +1220,17 @@ func httpAuth(l *archLink, documented *documentation, nodes map[string]contract.
 
 // aggregateAuth is httpAuth's cell for the members' auth statements.
 func aggregateAuth(auths []memberAuth) archCell {
+	cell := aggregateAuthText(auths)
+	lists := make([]routeMiddleware, len(auths))
+	for i, a := range auths {
+		lists[i] = a.middleware
+	}
+	cell.Middleware = mergeMiddleware(lists)
+	return cell
+}
+
+// aggregateAuthText is the cell's value, state and source.
+func aggregateAuthText(auths []memberAuth) archCell {
 	counts := map[string]int{}
 	states := map[string]bool{}
 	var rows, labels []string
@@ -1350,6 +1369,18 @@ func unreadSuffix(what string, n int) string {
 	return what + " ? (" + plural(n, "unread form") + ")"
 }
 
+var inlineFunction = regexp.MustCompile(`^(async\s*)?(function\b|(\([^()]*\)|[\w$]+)\s*=>)`)
+
+// middlewareName is a middleware as the auth text names it: a function
+// written in place has no name, and its whole code is no name either (the
+// web UI's codeName says the same).
+func middlewareName(code string) string {
+	if inlineFunction.MatchString(code) {
+		return "inline function"
+	}
+	return code
+}
+
 // mountedMiddleware is row AA5: the route's mounted_middleware (DA-E1) as
 // written, "middleware <name>, mounted at <prefix>", root router first,
 // and a count of the unread forms that may add more. Empty when the route
@@ -1359,7 +1390,7 @@ func mountedMiddleware(route contract.Node) string {
 	for _, m := range objects(route.Attributes["mounted_middleware"]) {
 		name, _ := m["name"].(string)
 		prefix, _ := m["prefix"].(string)
-		text := "middleware " + name + ", mounted at " + prefix
+		text := "middleware " + middlewareName(name) + ", mounted at " + prefix
 		if d, isMap := m["declares"].(map[string]any); isMap {
 			tagRow("AA5/declares")
 			text += ", " + declaresText(d)

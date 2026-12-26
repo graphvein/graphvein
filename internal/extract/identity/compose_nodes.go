@@ -42,6 +42,9 @@ type composeService struct {
 	dfVars     []string
 	folder     string
 	folderRule string
+	mounts     []string // folders with code its container mounts (codeMounts)
+	worksIn    string   // the mounted folder its working_dir is
+	ignoredEnv []string // env files the build context's .dockerignore leaves out
 }
 
 // composeServices reads every group, resolving build paths.
@@ -145,6 +148,18 @@ func composeNode(cs *composeService, f *files, sources map[string][]byte, known 
 	if m.networkMode != "" {
 		attrs["network_mode"] = m.networkMode
 	}
+	if m.extends != "" {
+		// Row CE-U: what the service inherits is not read; that it does is
+		// stated, so nobody takes the folder of the extended service for
+		// one service's (ADR 0116, row RS-4).
+		attrs["extends"] = m.extends
+		if m.extendsFile != "" {
+			attrs["extends_file"] = m.extendsFile
+		}
+		if m.extendsUnread {
+			attrs["extends_file_unread"] = true
+		}
+	}
 	if m.image != "" {
 		attrs["image"] = m.image
 		if !deploy.Interpolated(m.image) {
@@ -219,6 +234,21 @@ func composeNode(cs *composeService, f *files, sources map[string][]byte, known 
 	attrs["ports"] = anyStrings(ports)
 	if portVars == nil {
 		portVars = []any{}
+	}
+	if m.publishedUnread {
+		attrs["published_ports_unread"] = true
+	}
+	if len(cs.mounts) > 0 {
+		attrs["mounts"] = anyStrings(cs.mounts)
+		if cs.worksIn != "" {
+			attrs["works_in"] = cs.worksIn
+		}
+	}
+	if len(cs.ignoredEnv) > 0 {
+		attrs["ignored_env_files"] = anyStrings(cs.ignoredEnv)
+	}
+	if m.containerName != "" {
+		attrs["container_name"] = m.containerName
 	}
 	attrs["ports_dotenv"] = portVars
 	if imageFile != "" {

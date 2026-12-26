@@ -27,7 +27,7 @@ describe("a Diesel table's wording", () => {
     }
     expect(tableListReason("model_not_claimed", null, "diesel").text).toContain("table! blocks");
     expect(tableListReason("model_unread", null).text).toContain("classes");
-    expect(tableListReason("opaque_statements", 2, "diesel").text).toBe("2 opaque statements can create or change objects the migrations do not show.");
+    expect(tableListReason("opaque_statements", 2, "diesel").text).toBe("Graphvein couldn't read what 2 statements do. They may create or change tables that aren't listed here.");
   });
 
   it("shows table! users in the detail header, not class unknown", () => {

@@ -1,0 +1,99 @@
+{
+  "api_version": 0,
+  "repository": "fixture",
+  "services": [
+    {
+      "file": "compose.yaml",
+      "folder": "cart",
+      "id": "compose:cart@cart",
+      "key": "cart",
+      "known": true,
+      "label": "cart",
+      "line": 2,
+      "name": "cart",
+      "operations": 3,
+      "routes": 3,
+      "rule": "context",
+      "service": "compose:cart"
+    },
+    {
+      "assumption": {
+        "id": "SI-V7",
+        "text": "service jobs is built from the folder of its Dockerfile apps/jobs/Dockerfile (its build context apps is shared with other services)"
+      },
+      "file": "compose.yaml",
+      "folder": "apps/jobs",
+      "id": "compose:jobs@apps/jobs",
+      "key": "jobs",
+      "known": true,
+      "label": "jobs",
+      "line": 12,
+      "name": "jobs",
+      "operations": 1,
+      "routes": 1,
+      "rule": "dockerfile",
+      "service": "compose:jobs"
+    },
+    {
+      "assumption": {
+        "id": "SI-V7",
+        "text": "service pay is built from the folder of its Dockerfile apps/pay/Dockerfile (its build context apps is shared with other services)"
+      },
+      "file": "compose.yaml",
+      "folder": "apps/pay",
+      "id": "compose:pay@apps/pay",
+      "key": "pay",
+      "known": true,
+      "label": "pay",
+      "line": 8,
+      "name": "pay",
+      "operations": 2,
+      "routes": 2,
+      "rule": "dockerfile",
+      "service": "compose:pay"
+    },
+    {
+      "file": "compose.yaml",
+      "folder": "user",
+      "id": "compose:user@user",
+      "key": "user",
+      "known": true,
+      "label": "user",
+      "line": 5,
+      "name": "user",
+      "operations": 2,
+      "routes": 2,
+      "rule": "context",
+      "service": "compose:user"
+    },
+    {
+      "folder": "legacy",
+      "id": "folder:legacy@legacy,legacy/admin",
+      "key": "folder:legacy",
+      "known": false,
+      "label": "legacy/",
+      "operations": 2,
+      "routes": 4
+    },
+    {
+      "folder": "reports",
+      "id": "folder:reports@reports",
+      "key": "folder:reports",
+      "known": false,
+      "label": "reports/",
+      "operations": 2,
+      "routes": 2
+    },
+    {
+      "folder": "tools",
+      "id": "folder:tools@tools",
+      "key": "folder:tools",
+      "known": false,
+      "label": "tools/",
+      "operations": 1,
+      "routes": 1
+    }
+  ],
+  "several": true,
+  "without_routes": []
+}

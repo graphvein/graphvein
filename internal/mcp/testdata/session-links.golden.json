@@ -19,85 +19,33 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
         "labels": {
           "call_status:ambiguous": "several endpoints match equally well: not linked, candidates listed",
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
-          "file_state:unchanged": "the file still has the indexed content",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
         },
         "omitted": [
-          {
-            "field": "calls end_line, source_root and an unchanged file_state",
-            "how": "the find tool with the call's identity"
-          },
-          {
-            "field": "calls.owner kind and qualified name",
-            "how": "both are in the owner's identity"
-          },
-          {
-            "field": "calls.qualified_name (owner name and call name)",
-            "how": "it is the owner's name and the call's name"
-          },
-          {
-            "field": "endpoints_no_caller.caller_count",
-            "how": "always 0 here (that is why the row is listed)"
-          },
-          {
-            "field": "endpoints_no_caller.documented",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.framework",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.path_count",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.pattern",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.scope",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.shape",
-            "how": "the endpoint tool shows the route's shape"
-          },
           {
             "field": "ide",
             "how": "editor links: open the file at file and line; the source tool shows the lines"
           },
           {
-            "field": "node.attributes",
-            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+            "field": "other facts of a call (identity, library, expressions, candidates, every path)",
+            "how": "call this tool with detail full; at is a target every tool takes"
           },
           {
-            "field": "node.content_hash",
-            "how": "the stored content hash: file_state says whether the file still has it"
-          },
-          {
-            "field": "node.ide",
-            "how": "editor link: open the file at file and line; the source tool shows the lines"
-          },
-          {
-            "field": "node.level",
-            "how": "the presentation level of the node kind"
-          },
-          {
-            "field": "node.type",
-            "how": "the record type (always node)"
+            "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+            "how": "call endpoint with it, or call this tool with detail full"
           }
         ],
         "page": {
@@ -108,297 +56,136 @@
         "repository": "catchall",
         "request": {
           "cursor": "",
+          "detail": "compact",
           "file": "",
-          "limit": 50,
+          "limit": 14,
           "scope": "production",
           "status": "ambiguous",
           "transport": "http"
         },
         "results": [
           {
-            "base": "none",
+            "at": "web/lib/calls.ts:2",
+            "call": "GET `/t035-next/items/${id}`",
+            "candidates": 2,
             "entry": "unlinked_call",
-            "file": "web/lib/calls.ts",
-            "id": "client_call:web/lib/calls.ts#load.GET%20%60%2Ft035-next%2Fitems%2F%24%7Bid%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 2,
-            "method": "GET",
-            "name": "GET `/t035-next/items/${id}`",
-            "owner": "function:web/lib/calls.ts#load",
+            "in": "load",
             "paths": [
-              {
-                "candidate_count": 2,
-                "candidates": [
-                  "route:web/app/t035-next/items/%5B...rest%5D/route.ts#GET%20%2Ft035-next%2Fitems%2F%7B%2Arest%7D",
-                  "route:web/app/t035-next/items/featured/route.ts#GET%20%2Ft035-next%2Fitems%2Ffeatured"
-                ],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "ambiguous",
-                "template": "/t035-next/items/{id}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "ambiguous",
-                "detail": "/t035-next/items/{id}",
-                "text": "2 routes match equally"
-              }
+              "/t035-next/items/{id}"
             ],
             "status": "ambiguous",
-            "targets": [],
-            "url_expression": "`/t035-next/items/${id}`"
+            "why": "2 routes match equally"
           },
           {
-            "base": "none",
+            "at": "web/lib/calls.ts:3",
+            "call": "GET `/t035-next/docs/${slug}`",
+            "candidates": 2,
             "entry": "unlinked_call",
-            "file": "web/lib/calls.ts",
-            "id": "client_call:web/lib/calls.ts#load.GET%20%60%2Ft035-next%2Fdocs%2F%24%7Bslug%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 3,
-            "method": "GET",
-            "name": "GET `/t035-next/docs/${slug}`",
-            "owner": "function:web/lib/calls.ts#load",
+            "in": "load",
             "paths": [
-              {
-                "candidate_count": 2,
-                "candidates": [
-                  "route:web/app/t035-next/docs/%5B%5B...slug%5D%5D/route.ts#GET%20%2Ft035-next%2Fdocs%2F%7B%2Aslug%7D",
-                  "route:web/app/t035-next/docs/intro/route.ts#GET%20%2Ft035-next%2Fdocs%2Fintro"
-                ],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "ambiguous",
-                "template": "/t035-next/docs/{slug}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "ambiguous",
-                "detail": "/t035-next/docs/{slug}",
-                "text": "2 routes match equally"
-              }
+              "/t035-next/docs/{slug}"
             ],
             "status": "ambiguous",
-            "targets": [],
-            "url_expression": "`/t035-next/docs/${slug}`"
+            "why": "2 routes match equally"
           },
           {
-            "base": "none",
+            "at": "web/lib/calls.ts:4",
+            "call": "GET `/t035-go/files/${name}`",
+            "candidates": 2,
             "entry": "unlinked_call",
-            "file": "web/lib/calls.ts",
-            "id": "client_call:web/lib/calls.ts#load.GET%20%60%2Ft035-go%2Ffiles%2F%24%7Bname%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 4,
-            "method": "GET",
-            "name": "GET `/t035-go/files/${name}`",
-            "owner": "function:web/lib/calls.ts#load",
+            "in": "load",
             "paths": [
-              {
-                "candidate_count": 2,
-                "candidates": [
-                  "route:goapp/main.go#GET%20%2Ft035-go%2Ffiles%2F%2A",
-                  "route:goapp/main.go#GET%20%2Ft035-go%2Ffiles%2Freadme"
-                ],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "ambiguous",
-                "template": "/t035-go/files/{name}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "ambiguous",
-                "detail": "/t035-go/files/{name}",
-                "text": "2 routes match equally"
-              }
+              "/t035-go/files/{name}"
             ],
             "status": "ambiguous",
-            "targets": [],
-            "url_expression": "`/t035-go/files/${name}`"
+            "why": "2 routes match equally"
           },
           {
-            "base": "none",
+            "at": "web/lib/calls.ts:5",
+            "call": "GET `/t035-axum/assets/${file}`",
+            "candidates": 2,
             "entry": "unlinked_call",
-            "file": "web/lib/calls.ts",
-            "id": "client_call:web/lib/calls.ts#load.GET%20%60%2Ft035-axum%2Fassets%2F%24%7Bfile%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 5,
-            "method": "GET",
-            "name": "GET `/t035-axum/assets/${file}`",
-            "owner": "function:web/lib/calls.ts#load",
+            "in": "load",
             "paths": [
-              {
-                "candidate_count": 2,
-                "candidates": [
-                  "route:src/main.rs#GET%20%2Ft035-axum%2Fassets%2F%7B%2Arest%7D",
-                  "route:src/main.rs#GET%20%2Ft035-axum%2Fassets%2Flogo"
-                ],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "ambiguous",
-                "template": "/t035-axum/assets/{file}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "ambiguous",
-                "detail": "/t035-axum/assets/{file}",
-                "text": "2 routes match equally"
-              }
+              "/t035-axum/assets/{file}"
             ],
             "status": "ambiguous",
-            "targets": [],
-            "url_expression": "`/t035-axum/assets/${file}`"
+            "why": "2 routes match equally"
           },
           {
-            "base": "none",
+            "at": "web/lib/calls.ts:6",
+            "call": "GET `/t035-py/api/${part}`",
+            "candidates": 3,
             "entry": "unlinked_call",
-            "file": "web/lib/calls.ts",
-            "id": "client_call:web/lib/calls.ts#load.GET%20%60%2Ft035-py%2Fapi%2F%24%7Bpart%7D%60",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 6,
-            "method": "GET",
-            "name": "GET `/t035-py/api/${part}`",
-            "owner": "function:web/lib/calls.ts#load",
+            "in": "load",
             "paths": [
-              {
-                "candidate_count": 3,
-                "candidates": [
-                  "route:pyapp/main.py#GET%20%2Ft035-py%2Fapi%2F%7B_path%3Apath%7D",
-                  "route:pyapp/main.py#GET%20%2Ft035-py%2Fapi%2Fhealth",
-                  "route:pyapp/main.py#GET%20%2Ft035-py%2Fapi%2Fversion"
-                ],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "ambiguous",
-                "template": "/t035-py/api/{part}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "ambiguous",
-                "detail": "/t035-py/api/{part}",
-                "text": "3 routes match equally"
-              }
+              "/t035-py/api/{part}"
             ],
             "status": "ambiguous",
-            "targets": [],
-            "url_expression": "`/t035-py/api/${part}`"
+            "why": "3 routes match equally"
           },
           {
+            "at": "src/main.rs:10",
             "claim": "no stored caller",
+            "endpoint": "GET /t035-axum/assets/logo",
             "entry": "endpoint_no_stored_caller",
-            "file": "src/main.rs",
-            "flags": [],
-            "id": "route:src/main.rs#GET%20%2Ft035-axum%2Fassets%2Flogo",
-            "line": 10,
-            "method": "GET",
-            "name": "GET /t035-axum/assets/logo",
-            "path": "/t035-axum/assets/logo"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "src/main.rs:11",
             "claim": "no stored caller",
+            "endpoint": "GET /t035-axum/assets/{*rest}",
             "entry": "endpoint_no_stored_caller",
-            "file": "src/main.rs",
-            "flags": [],
-            "id": "route:src/main.rs#GET%20%2Ft035-axum%2Fassets%2F%7B%2Arest%7D",
-            "line": 11,
-            "method": "GET",
-            "name": "GET /t035-axum/assets/{*rest}",
-            "path": "/t035-axum/assets/{*rest}"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "goapp/main.go:14",
             "claim": "no stored caller",
+            "endpoint": "GET /t035-go/files/readme",
             "entry": "endpoint_no_stored_caller",
-            "file": "goapp/main.go",
-            "flags": [],
-            "id": "route:goapp/main.go#GET%20%2Ft035-go%2Ffiles%2Freadme",
-            "line": 14,
-            "method": "GET",
-            "name": "GET /t035-go/files/readme",
-            "path": "/t035-go/files/readme"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "goapp/main.go:15",
             "claim": "no stored caller",
+            "endpoint": "GET /t035-go/files/{*}",
             "entry": "endpoint_no_stored_caller",
-            "file": "goapp/main.go",
-            "flags": [],
-            "id": "route:goapp/main.go#GET%20%2Ft035-go%2Ffiles%2F%2A",
-            "line": 15,
-            "method": "GET",
-            "name": "GET /t035-go/files/*",
-            "path": "/t035-go/files/{*}"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "web/app/t035-next/docs/intro/route.ts:1",
             "claim": "no stored caller",
+            "endpoint": "GET /t035-next/docs/intro",
             "entry": "endpoint_no_stored_caller",
-            "file": "web/app/t035-next/docs/intro/route.ts",
-            "flags": [],
-            "id": "route:web/app/t035-next/docs/intro/route.ts#GET%20%2Ft035-next%2Fdocs%2Fintro",
-            "line": 1,
-            "method": "GET",
-            "name": "GET /t035-next/docs/intro",
-            "path": "/t035-next/docs/intro"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "web/app/t035-next/docs/[[...slug]]/route.ts:1",
             "claim": "no stored caller",
+            "endpoint": "GET /t035-next/docs/{*slug}",
             "entry": "endpoint_no_stored_caller",
-            "file": "web/app/t035-next/docs/[[...slug]]/route.ts",
-            "flags": [],
-            "id": "route:web/app/t035-next/docs/%5B%5B...slug%5D%5D/route.ts#GET%20%2Ft035-next%2Fdocs%2F%7B%2Aslug%7D",
-            "line": 1,
-            "method": "GET",
-            "name": "GET /t035-next/docs/{*slug}",
-            "path": "/t035-next/docs/{*slug}"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "web/app/t035-next/items/[...rest]/route.ts:1",
             "claim": "no stored caller",
+            "endpoint": "GET /t035-next/items/{*rest}",
             "entry": "endpoint_no_stored_caller",
-            "file": "web/app/t035-next/items/[...rest]/route.ts",
-            "flags": [],
-            "id": "route:web/app/t035-next/items/%5B...rest%5D/route.ts#GET%20%2Ft035-next%2Fitems%2F%7B%2Arest%7D",
-            "line": 1,
-            "method": "GET",
-            "name": "GET /t035-next/items/{*rest}",
-            "path": "/t035-next/items/{*rest}"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "pyapp/main.py:6",
             "claim": "no stored caller",
+            "endpoint": "GET /t035-py/api/health",
             "entry": "endpoint_no_stored_caller",
-            "file": "pyapp/main.py",
-            "flags": [],
-            "id": "route:pyapp/main.py#GET%20%2Ft035-py%2Fapi%2Fhealth",
-            "line": 6,
-            "method": "GET",
-            "name": "GET /t035-py/api/health",
-            "path": "/t035-py/api/health"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "pyapp/main.py:11",
             "claim": "no stored caller",
+            "endpoint": "GET /t035-py/api/version",
             "entry": "endpoint_no_stored_caller",
-            "file": "pyapp/main.py",
-            "flags": [],
-            "id": "route:pyapp/main.py#GET%20%2Ft035-py%2Fapi%2Fversion",
-            "line": 11,
-            "method": "GET",
-            "name": "GET /t035-py/api/version",
-            "path": "/t035-py/api/version"
+            "uncalled": "possible_callers"
           }
         ],
         "summary": {
@@ -462,11 +249,11 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "state": "fresh"
           },
@@ -474,74 +261,22 @@
             "call_status:generated": "the call is in committed bundler output (ADR 0085): not linked by design, because the bundle repeats the requests of its sources; not a missing link (clients.link_generated_output links them)",
             "call_status:wrapper": "the call is inside a client wrapper whose callers make the real requests",
             "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
-            "file_state:unchanged": "the file still has the indexed content",
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-            "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+            "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+            "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
           },
           "omitted": [
-            {
-              "field": "calls end_line, source_root and an unchanged file_state",
-              "how": "the find tool with the call's identity"
-            },
-            {
-              "field": "calls.owner kind and qualified name",
-              "how": "both are in the owner's identity"
-            },
-            {
-              "field": "calls.qualified_name (owner name and call name)",
-              "how": "it is the owner's name and the call's name"
-            },
-            {
-              "field": "endpoints_no_caller.caller_count",
-              "how": "always 0 here (that is why the row is listed)"
-            },
-            {
-              "field": "endpoints_no_caller.documented",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.framework",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.path_count",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.pattern",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.scope",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.shape",
-              "how": "the endpoint tool shows the route's shape"
-            },
             {
               "field": "ide",
               "how": "editor links: open the file at file and line; the source tool shows the lines"
             },
             {
-              "field": "node.attributes",
-              "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+              "field": "other facts of a call (identity, library, expressions, candidates, every path)",
+              "how": "call this tool with detail full; at is a target every tool takes"
             },
             {
-              "field": "node.content_hash",
-              "how": "the stored content hash: file_state says whether the file still has it"
-            },
-            {
-              "field": "node.ide",
-              "how": "editor link: open the file at file and line; the source tool shows the lines"
-            },
-            {
-              "field": "node.level",
-              "how": "the presentation level of the node kind"
-            },
-            {
-              "field": "node.type",
-              "how": "the record type (always node)"
+              "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+              "how": "call endpoint with it, or call this tool with detail full"
             }
           ],
           "page": {
@@ -552,162 +287,64 @@
           "repository": "bundle",
           "request": {
             "cursor": "",
+            "detail": "compact",
             "file": "",
-            "limit": 50,
+            "limit": 5,
             "scope": "production",
             "status": "generated,wrapper",
             "transport": "http"
           },
           "results": [
             {
-              "base": "none",
+              "at": "public/assets/index-Bx7k_2Qa.js:1",
+              "call": "GET \"/t035-gb/items\"",
               "entry": "unlinked_call",
-              "file": "public/assets/index-Bx7k_2Qa.js",
-              "generated_output": "GB-2",
-              "id": "client_call:public/assets/index-Bx7k_2Qa.js#a.GET%20%22%2Ft035-gb%2Fitems%22",
-              "kind": "client_call",
-              "library": "fetch",
-              "line": 1,
-              "method": "GET",
-              "name": "GET \"/t035-gb/items\"",
-              "owner": "function:public/assets/index-Bx7k_2Qa.js#a",
+              "in": "a",
               "paths": [
-                {
-                  "candidate_count": 0,
-                  "candidates": [],
-                  "conditional": false,
-                  "match": null,
-                  "origin": null,
-                  "resolution": "literal",
-                  "status": "generated",
-                  "template": "/t035-gb/items"
-                }
-              ],
-              "reasons": [
-                {
-                  "code": "generated_output",
-                  "detail": "GB-2",
-                  "text": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
-                }
+                "/t035-gb/items"
               ],
               "status": "generated",
-              "targets": [],
-              "url_expression": "\"/t035-gb/items\""
+              "why": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
             },
             {
-              "base": "none",
+              "at": "static/web/_next/static/chunks/0t035gbxq9z1.js:1",
+              "call": "GET \"/t035-gb/items\"",
               "entry": "unlinked_call",
-              "file": "static/web/_next/static/chunks/0t035gbxq9z1.js",
-              "generated_output": "GB-1",
-              "id": "client_call:static/web/_next/static/chunks/0t035gbxq9z1.js#o.GET%20%22%2Ft035-gb%2Fitems%22",
-              "kind": "client_call",
-              "library": "fetch",
-              "line": 1,
-              "method": "GET",
-              "name": "GET \"/t035-gb/items\"",
-              "owner": "function:static/web/_next/static/chunks/0t035gbxq9z1.js#o",
+              "in": "o",
               "paths": [
-                {
-                  "candidate_count": 0,
-                  "candidates": [],
-                  "conditional": false,
-                  "match": null,
-                  "origin": null,
-                  "resolution": "literal",
-                  "status": "generated",
-                  "template": "/t035-gb/items"
-                }
-              ],
-              "reasons": [
-                {
-                  "code": "generated_output",
-                  "detail": "GB-1",
-                  "text": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
-                }
+                "/t035-gb/items"
               ],
               "status": "generated",
-              "targets": [],
-              "url_expression": "\"/t035-gb/items\""
+              "why": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
             },
             {
-              "base": "none",
+              "at": "static/web/_next/static/chunks/0t035gbxq9z1.js:1",
+              "call": "GET \"/t035-gb/items/\"+u",
               "entry": "unlinked_call",
-              "file": "static/web/_next/static/chunks/0t035gbxq9z1.js",
-              "id": "client_call:static/web/_next/static/chunks/0t035gbxq9z1.js#i.GET%20%22%2Ft035-gb%2Fitems%2F%22%2Bu",
-              "kind": "client_call",
-              "library": "fetch",
-              "line": 1,
-              "method": "GET",
-              "name": "GET \"/t035-gb/items/\"+u",
-              "owner": "function:static/web/_next/static/chunks/0t035gbxq9z1.js#i",
+              "in": "i",
               "paths": [
-                {
-                  "candidate_count": 0,
-                  "candidates": [],
-                  "conditional": false,
-                  "match": null,
-                  "origin": null,
-                  "resolution": "evaluated",
-                  "status": "dynamic",
-                  "template": "/t035-gb/items/{u}"
-                }
-              ],
-              "reasons": [
-                {
-                  "code": "wrapper_inner",
-                  "detail": null,
-                  "text": "Inner request of a wrapper; the wrapper's call sites are listed as calls"
-                }
+                "/t035-gb/items/{u}"
               ],
               "status": "wrapper",
-              "targets": [],
-              "url_expression": "\"/t035-gb/items/\"+u"
+              "why": "Inner request of a wrapper; the wrapper's call sites are listed as calls"
             },
             {
-              "base": "none",
+              "at": "www/static/js/main.1a2b3c4d.chunk.js:1",
+              "call": "GET \"/t035-gb/items\"",
               "entry": "unlinked_call",
-              "file": "www/static/js/main.1a2b3c4d.chunk.js",
-              "generated_output": "GB-3",
-              "id": "client_call:www/static/js/main.1a2b3c4d.chunk.js#GET%20%22%2Ft035-gb%2Fitems%22",
-              "kind": "client_call",
-              "library": "fetch",
-              "line": 1,
-              "method": "GET",
-              "name": "GET \"/t035-gb/items\"",
-              "owner": "file:www/static/js/main.1a2b3c4d.chunk.js#www%2Fstatic%2Fjs%2Fmain.1a2b3c4d.chunk.js",
+              "in": "www/static/js/main.1a2b3c4d.chunk.js",
               "paths": [
-                {
-                  "candidate_count": 0,
-                  "candidates": [],
-                  "conditional": false,
-                  "match": null,
-                  "origin": null,
-                  "resolution": "literal",
-                  "status": "generated",
-                  "template": "/t035-gb/items"
-                }
-              ],
-              "reasons": [
-                {
-                  "code": "generated_output",
-                  "detail": "GB-3",
-                  "text": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
-                }
+                "/t035-gb/items"
               ],
               "status": "generated",
-              "targets": [],
-              "url_expression": "\"/t035-gb/items\""
+              "why": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
             },
             {
+              "at": "server.ts:5",
               "claim": "no stored caller",
+              "endpoint": "GET /t035-gb/items/{id}",
               "entry": "endpoint_no_stored_caller",
-              "file": "server.ts",
-              "flags": [],
-              "id": "route:server.ts#GET%20%2Ft035-gb%2Fitems%2F%3Aid",
-              "line": 5,
-              "method": "GET",
-              "name": "GET /t035-gb/items/:id",
-              "path": "/t035-gb/items/{id}"
+              "uncalled": "no_caller"
             }
           ],
           "summary": {
@@ -771,87 +408,35 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "call_status:generated": "the call is in committed bundler output (ADR 0085): not linked by design, because the bundle repeats the requests of its sources; not a missing link (clients.link_generated_output links them)",
             "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
-            "file_state:unchanged": "the file still has the indexed content",
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-            "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+            "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+            "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
           },
           "omitted": [
-            {
-              "field": "calls end_line, source_root and an unchanged file_state",
-              "how": "the find tool with the call's identity"
-            },
-            {
-              "field": "calls.owner kind and qualified name",
-              "how": "both are in the owner's identity"
-            },
-            {
-              "field": "calls.qualified_name (owner name and call name)",
-              "how": "it is the owner's name and the call's name"
-            },
-            {
-              "field": "endpoints_no_caller.caller_count",
-              "how": "always 0 here (that is why the row is listed)"
-            },
-            {
-              "field": "endpoints_no_caller.documented",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.framework",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.path_count",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.pattern",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.scope",
-              "how": "the endpoints tool lists the row with detail full"
-            },
-            {
-              "field": "endpoints_no_caller.shape",
-              "how": "the endpoint tool shows the route's shape"
-            },
             {
               "field": "ide",
               "how": "editor links: open the file at file and line; the source tool shows the lines"
             },
             {
-              "field": "node.attributes",
-              "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+              "field": "other facts of a call (identity, library, expressions, candidates, every path)",
+              "how": "call this tool with detail full; at is a target every tool takes"
             },
             {
-              "field": "node.content_hash",
-              "how": "the stored content hash: file_state says whether the file still has it"
-            },
-            {
-              "field": "node.ide",
-              "how": "editor link: open the file at file and line; the source tool shows the lines"
-            },
-            {
-              "field": "node.level",
-              "how": "the presentation level of the node kind"
-            },
-            {
-              "field": "node.type",
-              "how": "the record type (always node)"
+              "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+              "how": "call endpoint with it, or call this tool with detail full"
             }
           ],
           "page": {
@@ -862,128 +447,53 @@
           "repository": "bundle",
           "request": {
             "cursor": "",
+            "detail": "compact",
             "file": "",
-            "limit": 50,
+            "limit": 4,
             "scope": "production",
             "status": "generated",
             "transport": "http"
           },
           "results": [
             {
-              "base": "none",
+              "at": "public/assets/index-Bx7k_2Qa.js:1",
+              "call": "GET \"/t035-gb/items\"",
               "entry": "unlinked_call",
-              "file": "public/assets/index-Bx7k_2Qa.js",
-              "generated_output": "GB-2",
-              "id": "client_call:public/assets/index-Bx7k_2Qa.js#a.GET%20%22%2Ft035-gb%2Fitems%22",
-              "kind": "client_call",
-              "library": "fetch",
-              "line": 1,
-              "method": "GET",
-              "name": "GET \"/t035-gb/items\"",
-              "owner": "function:public/assets/index-Bx7k_2Qa.js#a",
+              "in": "a",
               "paths": [
-                {
-                  "candidate_count": 0,
-                  "candidates": [],
-                  "conditional": false,
-                  "match": null,
-                  "origin": null,
-                  "resolution": "literal",
-                  "status": "generated",
-                  "template": "/t035-gb/items"
-                }
-              ],
-              "reasons": [
-                {
-                  "code": "generated_output",
-                  "detail": "GB-2",
-                  "text": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
-                }
+                "/t035-gb/items"
               ],
               "status": "generated",
-              "targets": [],
-              "url_expression": "\"/t035-gb/items\""
+              "why": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
             },
             {
-              "base": "none",
+              "at": "static/web/_next/static/chunks/0t035gbxq9z1.js:1",
+              "call": "GET \"/t035-gb/items\"",
               "entry": "unlinked_call",
-              "file": "static/web/_next/static/chunks/0t035gbxq9z1.js",
-              "generated_output": "GB-1",
-              "id": "client_call:static/web/_next/static/chunks/0t035gbxq9z1.js#o.GET%20%22%2Ft035-gb%2Fitems%22",
-              "kind": "client_call",
-              "library": "fetch",
-              "line": 1,
-              "method": "GET",
-              "name": "GET \"/t035-gb/items\"",
-              "owner": "function:static/web/_next/static/chunks/0t035gbxq9z1.js#o",
+              "in": "o",
               "paths": [
-                {
-                  "candidate_count": 0,
-                  "candidates": [],
-                  "conditional": false,
-                  "match": null,
-                  "origin": null,
-                  "resolution": "literal",
-                  "status": "generated",
-                  "template": "/t035-gb/items"
-                }
-              ],
-              "reasons": [
-                {
-                  "code": "generated_output",
-                  "detail": "GB-1",
-                  "text": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
-                }
+                "/t035-gb/items"
               ],
               "status": "generated",
-              "targets": [],
-              "url_expression": "\"/t035-gb/items\""
+              "why": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
             },
             {
-              "base": "none",
+              "at": "www/static/js/main.1a2b3c4d.chunk.js:1",
+              "call": "GET \"/t035-gb/items\"",
               "entry": "unlinked_call",
-              "file": "www/static/js/main.1a2b3c4d.chunk.js",
-              "generated_output": "GB-3",
-              "id": "client_call:www/static/js/main.1a2b3c4d.chunk.js#GET%20%22%2Ft035-gb%2Fitems%22",
-              "kind": "client_call",
-              "library": "fetch",
-              "line": 1,
-              "method": "GET",
-              "name": "GET \"/t035-gb/items\"",
-              "owner": "file:www/static/js/main.1a2b3c4d.chunk.js#www%2Fstatic%2Fjs%2Fmain.1a2b3c4d.chunk.js",
+              "in": "www/static/js/main.1a2b3c4d.chunk.js",
               "paths": [
-                {
-                  "candidate_count": 0,
-                  "candidates": [],
-                  "conditional": false,
-                  "match": null,
-                  "origin": null,
-                  "resolution": "literal",
-                  "status": "generated",
-                  "template": "/t035-gb/items"
-                }
-              ],
-              "reasons": [
-                {
-                  "code": "generated_output",
-                  "detail": "GB-3",
-                  "text": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
-                }
+                "/t035-gb/items"
               ],
               "status": "generated",
-              "targets": [],
-              "url_expression": "\"/t035-gb/items\""
+              "why": "Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them)"
             },
             {
+              "at": "server.ts:5",
               "claim": "no stored caller",
+              "endpoint": "GET /t035-gb/items/{id}",
               "entry": "endpoint_no_stored_caller",
-              "file": "server.ts",
-              "flags": [],
-              "id": "route:server.ts#GET%20%2Ft035-gb%2Fitems%2F%3Aid",
-              "line": 5,
-              "method": "GET",
-              "name": "GET /t035-gb/items/:id",
-              "path": "/t035-gb/items/{id}"
+              "uncalled": "no_caller"
             }
           ],
           "summary": {
@@ -1053,15 +563,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "claim:calls this route": "a stored calls_route edge links this call to the route",
@@ -1073,6 +583,7 @@
             "provenance:fact": "a stored fact: every edge of the path was read from the code",
             "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
             "record_tier:fact": "the CLI command or MCP tool holds by the audited forms alone",
+            "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
             "shape:not_read": "this part of the request or response was not read: no claim either way",
             "shape:provably_none": "the code proves this part has no item"
           },
@@ -1102,7 +613,7 @@
               "how": "the record type (always node)"
             },
             {
-              "field": "shape items' provenance (rule, file, line, call chain)",
+              "field": "shape items' provenance (rule, call chain, other places that send the same response)",
               "how": "call endpoint with detail full"
             },
             {
@@ -1347,13 +858,13 @@
               "shape": {
                 "body": {
                   "items": [],
-                  "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-                  "state": "not_read"
+                  "reason": "None used in the handler or the middleware before it.",
+                  "state": "none_found"
                 },
                 "cookie": {
                   "items": [],
-                  "reason": "the handler reads no request property",
-                  "state": "not_read"
+                  "reason": "None used in the handler or the middleware before it.",
+                  "state": "none_found"
                 },
                 "follow": {
                   "chains": 0,
@@ -1362,8 +873,8 @@
                 },
                 "header": {
                   "items": [],
-                  "reason": "the handler reads no request property",
-                  "state": "not_read"
+                  "reason": "None used in the handler or the middleware before it.",
+                  "state": "none_found"
                 },
                 "models": [],
                 "path": {
@@ -1372,12 +883,12 @@
                 },
                 "query": {
                   "items": [],
-                  "reason": "the handler reads no request property",
-                  "state": "not_read"
+                  "reason": "None used in the handler or the middleware before it.",
+                  "state": "none_found"
                 },
                 "responses": {
                   "items": [],
-                  "reason": "the handler does not use a response parameter in a read form",
+                  "reason": "The code uses the response in a way Graphvein couldn't follow",
                   "state": "not_read"
                 },
                 "security": {
@@ -1434,7 +945,7 @@
           "listChanged": true
         }
       },
-      "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
+      "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, callers, what a change reaches, tables and the code that uses them, unresolved calls. Search for and use its tools before reading files. Start with names and links; a target is a name, an identity, 'METHOD /path', a file or file:line. Use search_text for settings, topics, SQL and messages, and to check that a list is complete: its matches are text, not facts. Every answer states its freshness, unknowns, assumptions and caps. An empty result never proves absence. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
       "protocolVersion": "2025-06-18",
       "serverInfo": {
         "name": "graphvein",
@@ -1784,7 +1295,7 @@
           "openWorldHint": false,
           "readOnlyHint": true
         },
-        "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'. CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
+        "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead': the row's uncalled verdict says whether calls that could not be followed may reach it (filter: uncalled). CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {
@@ -1816,12 +1327,20 @@
               "description": "production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all",
               "type": "string"
             },
+            "service": {
+              "description": "keep the rows of one service of a repository of several (the summary's services lists the keys); folder:* keeps the rows whose service is not known",
+              "type": "string"
+            },
             "tier": {
               "description": "cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)",
               "type": "string"
             },
             "transport": {
               "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+              "type": "string"
+            },
+            "uncalled": {
+              "description": "http only: keep the routes without a linked caller: any, or one verdict: possible_callers (calls that could not be followed may reach it), clients_not_read, address_not_known, not_checked, no_caller (none among the client calls Graphvein reads; no verdict proves that nothing calls the route)",
               "type": "string"
             }
           },
@@ -1863,7 +1382,7 @@
               "type": "string"
             },
             "file": {
-              "description": "exact repository-relative file",
+              "description": "only nodes in this repository-relative file; a folder ending in / keeps everything below it",
               "type": "string"
             },
             "kind": {
@@ -2038,8 +1557,12 @@
               "description": "next_cursor of a previous page",
               "type": "string"
             },
+            "detail": {
+              "description": "compact (default: a short line per component and link) or full (every field of the architecture, schema and precision views)",
+              "type": "string"
+            },
             "limit": {
-              "description": "components per page (default 50, at most 500)",
+              "description": "components per page (default: as many as fit a short answer, at most 50; at most 500)",
               "type": "integer"
             },
             "repository": {
@@ -2080,6 +1603,79 @@
           "type": "object"
         },
         "title": "Repository overview"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Which lines hold this text? For what has no stored name (settings, topics, SQL, messages, comments) and to check that a list from another tool is complete. A text or regular expression in the indexed files, each match with file, line and the stored function or route around it, whose id the other tools take. A text match is not a fact about the code. Credentials are shown as * and never found.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "case_sensitive": {
+              "description": "tell upper and lower case apart (default: no)",
+              "type": "boolean"
+            },
+            "context": {
+              "description": "lines shown before and after each match (default 0, at most 5)",
+              "type": "integer"
+            },
+            "cursor": {
+              "description": "next_cursor of a previous page",
+              "type": "string"
+            },
+            "limit": {
+              "description": "matching lines per page (default 30, at most 500)",
+              "type": "integer"
+            },
+            "path": {
+              "description": "search only this file or folder, or the files a pattern matches: *.sql, web/**/*.ts",
+              "type": "string"
+            },
+            "regexp": {
+              "description": "read text as a regular expression (Go syntax, one line at a time; no look-around)",
+              "type": "boolean"
+            },
+            "repository": {
+              "description": "project mode: search only this member (default: every member)",
+              "type": "string"
+            },
+            "scope": {
+              "description": "production (default), test, documentation, generated (lock files, minified and generated code) or all; what a scope leaves out is counted",
+              "type": "string"
+            },
+            "text": {
+              "description": "the text to find on one line, for example a setting, a topic, an error message or a piece of SQL; an expression with regexp",
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        "name": "search_text",
+        "outputSchema": {
+          "required": [
+            "tool",
+            "envelope",
+            "freshness",
+            "request",
+            "summary",
+            "results",
+            "unknowns",
+            "assumptions",
+            "bounds",
+            "page",
+            "labels",
+            "omitted"
+          ],
+          "type": "object"
+        },
+        "title": "Search the text of the files"
       },
       {
         "annotations": {
@@ -2313,12 +1909,16 @@
               "description": "next_cursor of a previous page",
               "type": "string"
             },
+            "detail": {
+              "description": "compact (default: a short line per call and endpoint) or full (every stored fact)",
+              "type": "string"
+            },
             "file": {
               "description": "keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it",
               "type": "string"
             },
             "limit": {
-              "description": "entries per page (default 50, at most 500)",
+              "description": "entries per page (default: as many as fit a short answer, at most 50; at most 500)",
               "type": "integer"
             },
             "repository": {
@@ -2393,11 +1993,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -2414,6 +2014,7 @@
           "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
           "record_tier:fact": "the CLI command or MCP tool holds by the audited forms alone",
           "shape:complete": "every item is known (declared by the framework or a committed spec)",
+          "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
           "shape:not_read": "this part of the request or response was not read: no claim either way"
         },
         "omitted": [
@@ -2442,7 +2043,7 @@
             "how": "the record type (always node)"
           },
           {
-            "field": "shape items' provenance (rule, file, line, call chain)",
+            "field": "shape items' provenance (rule, call chain, other places that send the same response)",
             "how": "call endpoint with detail full"
           },
           {
@@ -2473,6 +2074,17 @@
         },
         "results": [
           {
+            "before_handler": {
+              "may_run": [
+                {
+                  "middleware": [
+                    "handler (backend.ts:7)"
+                  ],
+                  "why": "This route handler is registered earlier and may answer first"
+                }
+              ],
+              "runs": []
+            },
             "callers": [
               {
                 "claim": "calls this route",
@@ -2619,13 +2231,13 @@
             "shape": {
               "body": {
                 "items": [],
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "cookie": {
                 "items": [],
-                "reason": "the handler reads no request property",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "follow": {
                 "chains": 0,
@@ -2634,14 +2246,15 @@
               },
               "header": {
                 "items": [],
-                "reason": "the handler reads no request property",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "models": [],
               "path": {
                 "items": [
                   {
                     "access": "declared",
+                    "at": "backend.ts:8",
                     "kind": "fact",
                     "name": "id",
                     "presence": "required",
@@ -2652,12 +2265,12 @@
               },
               "query": {
                 "items": [],
-                "reason": "the handler reads no request property",
-                "state": "not_read"
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "state": "none_found"
               },
               "responses": {
                 "items": [],
-                "reason": "the handler does not use a response parameter in a read form",
+                "reason": "The code uses the response in a way Graphvein couldn't follow",
                 "state": "not_read"
               },
               "security": {
@@ -2789,15 +2402,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:called by": "a stored call path leads from this node to the target",
@@ -3080,15 +2693,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:may depend on": "the path to the target has an inferred edge",
@@ -3348,88 +2961,36 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "call_status:ambiguous": "several endpoints match equally well: not linked, candidates listed",
           "call_status:unmatched": "no endpoint matches the call's method and path: not linked",
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
-          "file_state:unchanged": "the file still has the indexed content",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "uncalled:possible_callers": "no linked caller, but calls that could not be followed fit the route: it may be called, and is never reported as uncalled"
         },
         "omitted": [
-          {
-            "field": "calls end_line, source_root and an unchanged file_state",
-            "how": "the find tool with the call's identity"
-          },
-          {
-            "field": "calls.owner kind and qualified name",
-            "how": "both are in the owner's identity"
-          },
-          {
-            "field": "calls.qualified_name (owner name and call name)",
-            "how": "it is the owner's name and the call's name"
-          },
-          {
-            "field": "endpoints_no_caller.caller_count",
-            "how": "always 0 here (that is why the row is listed)"
-          },
-          {
-            "field": "endpoints_no_caller.documented",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.framework",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.path_count",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.pattern",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.scope",
-            "how": "the endpoints tool lists the row with detail full"
-          },
-          {
-            "field": "endpoints_no_caller.shape",
-            "how": "the endpoint tool shows the route's shape"
-          },
           {
             "field": "ide",
             "how": "editor links: open the file at file and line; the source tool shows the lines"
           },
           {
-            "field": "node.attributes",
-            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+            "field": "other facts of a call (identity, library, expressions, candidates, every path)",
+            "how": "call this tool with detail full; at is a target every tool takes"
           },
           {
-            "field": "node.content_hash",
-            "how": "the stored content hash: file_state says whether the file still has it"
-          },
-          {
-            "field": "node.ide",
-            "how": "editor link: open the file at file and line; the source tool shows the lines"
-          },
-          {
-            "field": "node.level",
-            "how": "the presentation level of the node kind"
-          },
-          {
-            "field": "node.type",
-            "how": "the record type (always node)"
+            "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+            "how": "call endpoint with it, or call this tool with detail full"
           }
         ],
         "page": {
@@ -3440,260 +3001,102 @@
         "repository": "precision",
         "request": {
           "cursor": "",
+          "detail": "compact",
           "file": "",
-          "limit": 50,
+          "limit": 9,
           "scope": "production",
           "status": "ambiguous,unmatched",
           "transport": "http"
         },
         "results": [
           {
-            "base": "none",
+            "at": "calls.ts:4",
+            "call": "GET RELEASES",
             "entry": "unlinked_call",
-            "file": "calls.ts",
-            "id": "client_call:calls.ts#origins.GET%20RELEASES",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 4,
-            "method": "GET",
-            "name": "GET RELEASES",
-            "owner": "function:calls.ts#origins",
+            "in": "origins",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": "https://api.github.com",
-                "resolution": "constant",
-                "status": "unmatched",
-                "template": "/repos/t034/t034/releases/latest"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /repos/t034/t034/releases/latest",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "https://api.github.com/repos/t034/t034/releases/latest"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "RELEASES"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "none",
+            "at": "calls.ts:5",
+            "call": "GET `https://plex.tv/api/v2/pins/${id}`",
             "entry": "unlinked_call",
-            "file": "calls.ts",
-            "id": "client_call:calls.ts#origins.GET%20%60https%3A%2F%2Fplex.tv%2Fapi%2Fv2%2Fpins%2F%24%7Bid%7D%60",
-            "kind": "client_call",
-            "library": "axios",
-            "line": 5,
-            "method": "GET",
-            "name": "GET `https://plex.tv/api/v2/pins/${id}`",
-            "owner": "function:calls.ts#origins",
+            "in": "origins",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": "https://plex.tv",
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/api/v2/pins/{id}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /api/v2/pins/{id}",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "https://plex.tv/api/v2/pins/{id}"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "`https://plex.tv/api/v2/pins/${id}`"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "none",
+            "at": "calls.ts:6",
+            "call": "POST 'https://cdn.example.com/t034-feed.json'",
             "entry": "unlinked_call",
-            "file": "calls.ts",
-            "id": "client_call:calls.ts#origins.POST%20%27https%3A%2F%2Fcdn.example.com%2Ft034-feed.json%27",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 6,
-            "method": "POST",
-            "name": "POST 'https://cdn.example.com/t034-feed.json'",
-            "owner": "function:calls.ts#origins",
+            "in": "origins",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": "https://cdn.example.com",
-                "resolution": "literal",
-                "status": "unmatched",
-                "template": "/t034-feed.json"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "POST /t034-feed.json",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "https://cdn.example.com/t034-feed.json"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "'https://cdn.example.com/t034-feed.json'"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "none",
+            "at": "calls.ts:9",
+            "call": "GET u.toString()",
             "entry": "unlinked_call",
-            "file": "calls.ts",
-            "id": "client_call:calls.ts#origins.GET%20u.toString%28%29",
-            "kind": "client_call",
-            "library": "fetch",
-            "line": 9,
-            "method": "GET",
-            "name": "GET u.toString()",
-            "owner": "function:calls.ts#origins",
+            "in": "origins",
             "paths": [
-              {
-                "candidate_count": 0,
-                "candidates": [],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "origin_resolution": "unresolved",
-                "resolution": "evaluated",
-                "status": "unmatched",
-                "template": "/t034-pages/home"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "no_matching_route",
-                "detail": "GET /t034-pages/home",
-                "text": "No route with a known full path matches this method and path"
-              }
+              "/t034-pages/home"
             ],
             "status": "unmatched",
-            "targets": [],
-            "url_expression": "u.toString()"
+            "why": "No route with a known full path matches this method and path"
           },
           {
-            "base": "none",
+            "at": "calls.ts:14",
+            "call": "GET `/t034-api/t034-genres/${type}`",
+            "candidates": 3,
             "entry": "unlinked_call",
-            "file": "calls.ts",
-            "id": "client_call:calls.ts#parameters.GET%20%60%2Ft034-api%2Ft034-genres%2F%24%7Btype%7D%60",
-            "kind": "client_call",
-            "library": "axios",
-            "line": 14,
-            "method": "GET",
-            "name": "GET `/t034-api/t034-genres/${type}`",
-            "owner": "function:calls.ts#parameters",
+            "in": "parameters",
             "paths": [
-              {
-                "candidate_count": 3,
-                "candidates": [
-                  "route:backend.ts#GET%20%2Ft034-genres%2Fmovie",
-                  "route:backend.ts#GET%20%2Ft034-genres%2Ftv",
-                  "route:fallback.ts#GET%20%2Apath"
-                ],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "ambiguous",
-                "template": "/t034-api/t034-genres/{type}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "ambiguous",
-                "detail": "/t034-api/t034-genres/{type}",
-                "text": "3 routes match equally"
-              }
+              "/t034-api/t034-genres/{type}"
             ],
             "status": "ambiguous",
-            "targets": [],
-            "url_expression": "`/t034-api/t034-genres/${type}`"
+            "why": "3 routes match equally"
           },
           {
-            "base": "none",
+            "at": "calls.ts:15",
+            "call": "GET `/t034-api/${type}/${id}`",
+            "candidates": 5,
             "entry": "unlinked_call",
-            "file": "calls.ts",
-            "id": "client_call:calls.ts#parameters.GET%20%60%2Ft034-api%2F%24%7Btype%7D%2F%24%7Bid%7D%60",
-            "kind": "client_call",
-            "library": "axios",
-            "line": 15,
-            "method": "GET",
-            "name": "GET `/t034-api/${type}/${id}`",
-            "owner": "function:calls.ts#parameters",
+            "in": "parameters",
             "paths": [
-              {
-                "candidate_count": 5,
-                "candidates": [
-                  "route:backend.ts#GET%20%2Ft034-genres%2Fmovie",
-                  "route:backend.ts#GET%20%2Ft034-genres%2Ftv",
-                  "route:backend.ts#GET%20%2Ft034-items%2F%3Aid",
-                  "route:backend.ts#GET%20%2Ft034-items%2Ffeatured",
-                  "route:fallback.ts#GET%20%2Apath"
-                ],
-                "conditional": false,
-                "match": null,
-                "origin": null,
-                "resolution": "literal",
-                "status": "ambiguous",
-                "template": "/t034-api/{type}/{id}"
-              }
-            ],
-            "reasons": [
-              {
-                "code": "ambiguous",
-                "detail": "/t034-api/{type}/{id}",
-                "text": "5 routes match equally"
-              }
+              "/t034-api/{type}/{id}"
             ],
             "status": "ambiguous",
-            "targets": [],
-            "url_expression": "`/t034-api/${type}/${id}`"
+            "why": "5 routes match equally"
           },
           {
+            "at": "backend.ts:6",
             "claim": "no stored caller",
+            "endpoint": "GET /t034-api/t034-genres/tv",
             "entry": "endpoint_no_stored_caller",
-            "file": "backend.ts",
-            "flags": [],
-            "id": "route:backend.ts#GET%20%2Ft034-genres%2Ftv",
-            "line": 6,
-            "method": "GET",
-            "name": "GET /t034-genres/tv",
-            "path": "/t034-api/t034-genres/tv"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "backend.ts:7",
             "claim": "no stored caller",
+            "endpoint": "GET /t034-api/t034-items/featured",
             "entry": "endpoint_no_stored_caller",
-            "file": "backend.ts",
-            "flags": [],
-            "id": "route:backend.ts#GET%20%2Ft034-items%2Ffeatured",
-            "line": 7,
-            "method": "GET",
-            "name": "GET /t034-items/featured",
-            "path": "/t034-api/t034-items/featured"
+            "uncalled": "possible_callers"
           },
           {
+            "at": "fallback.ts:5",
             "claim": "no stored caller",
+            "endpoint": "ANY /{*path}",
             "entry": "endpoint_no_stored_caller",
-            "file": "fallback.ts",
-            "flags": [],
-            "id": "route:fallback.ts#ANY%20%2Apath",
-            "line": 5,
-            "method": "ANY",
-            "name": "ANY *path",
-            "path": "/{*path}"
+            "uncalled": "possible_callers"
           }
         ],
         "summary": {
@@ -3754,7 +3157,12 @@
           {
             "id": "project_link",
             "row": "MC-18",
-            "text": "matched across project repositories; base URL not proven"
+            "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
+          },
+          {
+            "id": "project_link",
+            "row": "MC-18",
+            "text": "matched across project repositories; base URL not proven; VITE_PARTNER holds no path"
           },
           {
             "id": "project_link",
@@ -3786,11 +3194,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -3803,11 +3211,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "backend",
               "state": "fresh"
@@ -3825,6 +3233,7 @@
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "provenance:fact": "a stored fact: every edge of the path was read from the code",
           "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
+          "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
           "shape:not_read": "this part of the request or response was not read: no claim either way",
           "shape:partial": "the items listed are facts; others may exist",
           "shape:provably_none": "the code proves this part has no item"
@@ -3863,7 +3272,7 @@
             "how": "which editor built the project link's editor link (editor links are left out): open the file at file and line"
           },
           {
-            "field": "shape items' provenance (rule, file, line, call chain)",
+            "field": "shape items' provenance (rule, call chain, other places that send the same response)",
             "how": "call endpoint with detail full"
           },
           {
@@ -3949,8 +3358,11 @@
             "project": {
               "callers": [
                 {
-                  "assumption": "matched across project repositories; base URL not proven",
-                  "confidence": 0.9,
+                  "assumes": [
+                    "AB-V1"
+                  ],
+                  "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                  "confidence": 0.8,
                   "identity": "client_call:api.ts#either.GET%20flag%3F%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022%2Fusers%60%3A%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022%2Forders%60",
                   "kind": "calls_route",
                   "node": {
@@ -3975,8 +3387,11 @@
                   "stale_reasons": []
                 },
                 {
-                  "assumption": "matched across project repositories; base URL not proven",
-                  "confidence": 0.9,
+                  "assumes": [
+                    "AB-V1"
+                  ],
+                  "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                  "confidence": 0.8,
                   "identity": "client_call:api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022%2Fusers%60",
                   "kind": "calls_route",
                   "node": {
@@ -4001,8 +3416,11 @@
                   "stale_reasons": []
                 },
                 {
-                  "assumption": "matched across project repositories; base URL not proven",
-                  "confidence": 0.9,
+                  "assumes": [
+                    "AB-V1"
+                  ],
+                  "assumption": "matched across project repositories; base URL not proven; VITE_PARTNER holds no path",
+                  "confidence": 0.8,
                   "identity": "client_call:api.ts#mixed.GET%20flag%3F%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022%2Fusers%2F%24%7Bid%7D%60%3A%60%24%7Bimport.meta.env.VITE_PARTNER%7D%2Ft022%2Fusers%60",
                   "kind": "calls_route",
                   "node": {
@@ -4079,13 +3497,13 @@
             "shape": {
               "body": {
                 "items": [],
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "cookie": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "follow": {
                 "chains": 5,
@@ -4096,8 +3514,8 @@
               },
               "header": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "models": [],
               "path": {
@@ -4106,19 +3524,20 @@
               },
               "query": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "responses": {
                 "items": [
                   {
+                    "at": "server.ts:3",
                     "content_type": null,
                     "kind": "read_in_handler",
                     "status": "200",
                     "type": "null"
                   }
                 ],
-                "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
+                "reason": "Errors thrown by called functions and error handlers may add responses",
                 "state": "partial"
               },
               "security": {
@@ -4142,7 +3561,7 @@
           {
             "kind": "shape_partial",
             "row": "MC-12",
-            "text": "responses: statuses read from code; errors thrown by called functions, error middleware and unread calls may add others"
+            "text": "responses: Errors thrown by called functions and error handlers may add responses"
           },
           {
             "kind": "shares_code_lower_bound",
@@ -4166,7 +3585,12 @@
           {
             "id": "project_link",
             "row": "MC-18",
-            "text": "matched across project repositories; base URL not proven"
+            "text": "matched across project repositories; base URL not proven; VITE_API holds no path"
+          },
+          {
+            "id": "project_link",
+            "row": "MC-18",
+            "text": "matched across project repositories; base URL not proven; VITE_PARTNER holds no path"
           }
         ],
         "bounds": [],
@@ -4193,11 +3617,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "frontend",
               "state": "fresh"
@@ -4210,11 +3634,11 @@
               "index": {
                 "commit": null,
                 "contract_version": 1,
-                "extractor_current": "extractors-70",
+                "extractor_current": "extractors-71",
                 "extractor_matches": true,
                 "finished_at": "\u003cfinished_at\u003e",
                 "indexer": "graphvein",
-                "indexer_version": "extractors-70"
+                "indexer_version": "extractors-71"
               },
               "repository": "backend",
               "state": "fresh"
@@ -4222,7 +3646,7 @@
           ],
           "reused": true,
           "state": "fresh",
-          "text": "project freshness is the weakest member's; see members and link_pass; reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:called by": "a stored call path leads from this node to the target",
@@ -4284,10 +3708,10 @@
         "results": [
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "called by",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 1,
             "end_line": 22,
@@ -4302,8 +3726,8 @@
             "repository": "frontend",
             "via": [
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "edge": "calls_route",
                 "file": "api.ts",
                 "line": 22,
@@ -4318,10 +3742,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "called by",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 1,
             "end_line": 4,
@@ -4336,8 +3760,8 @@
             "repository": "frontend",
             "via": [
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "edge": "calls_route",
                 "file": "api.ts",
                 "line": 4,
@@ -4352,10 +3776,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_PARTNER holds no path"
             ],
             "claim": "called by",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 1,
             "end_line": 30,
@@ -4370,8 +3794,8 @@
             "repository": "frontend",
             "via": [
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_PARTNER holds no path",
+                "confidence": 0.8,
                 "edge": "calls_route",
                 "file": "api.ts",
                 "line": 30,
@@ -4386,10 +3810,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "called by",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 2,
             "end_line": 23,
@@ -4404,8 +3828,8 @@
             "repository": "frontend",
             "via": [
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "edge": "calls_route",
                 "file": "api.ts",
                 "line": 22,
@@ -4431,10 +3855,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "called by",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 2,
             "end_line": 5,
@@ -4449,8 +3873,8 @@
             "repository": "frontend",
             "via": [
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "edge": "calls_route",
                 "file": "api.ts",
                 "line": 4,
@@ -4476,10 +3900,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_PARTNER holds no path"
             ],
             "claim": "called by",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "confidence_rule": "weakest_edge",
             "distance": 2,
             "end_line": 31,
@@ -4494,8 +3918,8 @@
             "repository": "frontend",
             "via": [
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_PARTNER holds no path",
+                "confidence": 0.8,
                 "edge": "calls_route",
                 "file": "api.ts",
                 "line": 30,

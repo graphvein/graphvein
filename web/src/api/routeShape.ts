@@ -1,6 +1,6 @@
 // Types and hand-written guards for a route's request/response shape as
 // GET /api/v0/api/endpoint serves it (`shape`) and the compact form of the
-// endpoint list rows (`shape`). The rules are rows SM-1..SM-29 of
+// endpoint list rows (`shape`). The rules are rows SM-1..SM-35 of
 // docs/contract/claims/route-shape.md; the server checks them before
 // serving, so these guards only check the JSON types. Field names mirror
 // the JSON.
@@ -8,14 +8,17 @@
 import { ApiFormatError, array, object, str, strOrNull, type JSONObject } from "@/api/endpoints";
 
 /** The model version this UI reads (row SM-1). */
-export const ROUTE_SHAPE_VERSION = 1;
+export const ROUTE_SHAPE_VERSION = 2;
+/** The first model version, still sent for shapes without newer parts. */
+const FIRST_SHAPE_VERSION = 1;
 
-/** What a section claims as a whole (SM-2..SM-5). not_read is never
- * "none": only provably_none says there is nothing. */
-export type SectionState = "not_read" | "provably_none" | "partial" | "complete";
+/** What a section claims as a whole (SM-2..SM-5, SM-31). not_read is
+ * never "none": only provably_none says there is nothing; none_found says
+ * the handler was read to its end and uses nothing, in its reason. */
+export type SectionState = "not_read" | "provably_none" | "partial" | "complete" | "none_found";
 
-/** How Graphvein knows an item (SM-6..SM-10). */
-export type ProvenanceKind = "fact" | "read_in_handler" | "intended" | "returned" | "mapped";
+/** How Graphvein knows an item (SM-6..SM-10, SM-30). */
+export type ProvenanceKind = "fact" | "read_in_handler" | "intended" | "returned" | "mapped" | "read_in_middleware";
 
 export type Access = "declared" | "read_by_handler" | "read_by_dependency";
 
@@ -56,6 +59,40 @@ export interface ShapeProvenance {
   /** Calls followed from the handler to the site, outermost first. */
   chain: ShapeStep[];
   confidence: number;
+  /** Why the middleware an item comes from may not run (SM-30). */
+  condition?: string;
+  /** Ids of the assumptions the item rests on (SM-33): inferred. */
+  assumes?: string[];
+  /** The other places that send the same response (SM-34). */
+  also?: ShapeStep[];
+}
+
+/** One cause for which a section may be incomplete (SM-32): text is a
+ * whole sentence, places are where it was seen. */
+export interface ShapeGap {
+  cause: string;
+  text: string;
+  names: string[];
+  places: ShapeStep[];
+}
+
+/** What items rest on that was not checked (SM-33): the sentence, with the
+ * middleware it names, each where it is registered, or the places it rests
+ * on (the build configuration of a workspace package). */
+export interface ShapeAssumption {
+  id: string;
+  rule: string;
+  text: string;
+  /** The text for a list; null when `text` is short itself. */
+  short: string | null;
+  middleware: ShapeStep[];
+  places: ShapeStep[];
+}
+
+/** The middleware registered before a route's handler (SM-35). */
+export interface BeforeHandler {
+  runs: ShapeStep[];
+  may_run: (ShapeStep & { cause: string; text: string })[];
 }
 
 export interface ShapeSchema {
@@ -79,7 +116,10 @@ export interface ShapeField {
 
 interface SectionBase {
   state: SectionState;
+  /** The section's own sentence; why items may be missing is in gaps. */
   reason: string | null;
+  /** Why items may be missing, one entry per cause. */
+  gaps: ShapeGap[];
   evidence: ShapeProvenance | null;
 }
 
@@ -147,6 +187,8 @@ export interface RouteShape {
   security: SectionBase & { items: ShapeRequirement[] };
   security_schemes: ShapeScheme[];
   models: { name: string; schema: ShapeSchema; provenance: ShapeProvenance }[];
+  /** Each assumption once; items name them in provenance.assumes. */
+  assumptions: ShapeAssumption[];
   /** depth_limit is the run's configured call-following depth
    * (graphvein.yaml index.shape_depth), for "raise it" hints. */
   follow: { depth_limit: number; chains: ShapeChain[] };
@@ -176,8 +218,8 @@ function optString(obj: JSONObject, key: string, path: string): string | null {
   return obj[key] === undefined ? null : strOrNull(obj, key, path);
 }
 
-export const STATES: readonly SectionState[] = ["not_read", "provably_none", "partial", "complete"];
-export const KINDS: readonly ProvenanceKind[] = ["fact", "read_in_handler", "intended", "returned", "mapped"];
+export const STATES: readonly SectionState[] = ["not_read", "provably_none", "partial", "complete", "none_found"];
+export const KINDS: readonly ProvenanceKind[] = ["fact", "read_in_handler", "intended", "returned", "mapped", "read_in_middleware"];
 const ACCESS: readonly Access[] = ["declared", "read_by_handler", "read_by_dependency"];
 const PRESENCE: readonly Presence[] = ["required", "optional", "unknown"];
 const TYPES: readonly SchemaType[] = ["object", "array", "string", "number", "integer", "boolean", "null", "enum", "ref", "unknown"];
@@ -188,6 +230,51 @@ const ADDITIONAL: readonly NonNullable<ShapeSchema["additional"]>[] = ["allowed"
 export function parseStep(value: unknown, path: string): ShapeStep {
   const o = object(value, path);
   return { file: str(o, "file", path), line: int(o, "line", path), function: str(o, "function", path) };
+}
+
+function strings(value: unknown, path: string): string[] {
+  return array(value, path).map((v) => {
+    if (typeof v !== "string") throw new ApiFormatError(`${path} is not a list of strings`);
+    return v;
+  });
+}
+
+function steps(value: unknown, path: string): ShapeStep[] {
+  return value === undefined ? [] : array(value, path).map((s, i) => parseStep(s, `${path}[${String(i)}]`));
+}
+
+/** parseGaps reads a section's gaps (SM-32); absent is none. */
+export function parseGaps(value: unknown, path: string): ShapeGap[] {
+  if (value === undefined) return [];
+  return array(value, path).map((v, i) => {
+    const p = `${path}[${String(i)}]`;
+    const o = object(v, p);
+    return { cause: str(o, "cause", p), text: str(o, "text", p), names: o.names === undefined ? [] : strings(o.names, `${p}.names`), places: steps(o.places, `${p}.places`) };
+  });
+}
+
+/** parseAssumptions reads the assumptions of a shape (SM-33). */
+export function parseAssumptions(value: unknown, path: string): ShapeAssumption[] {
+  if (value === undefined) return [];
+  return array(value, path).map((v, i) => {
+    const p = `${path}[${String(i)}]`;
+    const o = object(v, p);
+    return { id: str(o, "id", p), rule: str(o, "rule", p), text: str(o, "text", p), short: o.short === undefined ? null : str(o, "short", p), middleware: steps(o.middleware, `${p}.middleware`), places: steps(o.places, `${p}.places`) };
+  });
+}
+
+/** parseBeforeHandler reads the middleware before a handler (SM-35). */
+export function parseBeforeHandler(value: unknown, path: string): BeforeHandler | null {
+  if (value === undefined || value === null) return null;
+  const o = object(value, path);
+  return {
+    runs: steps(o.runs, `${path}.runs`),
+    may_run: array(o.may_run, `${path}.may_run`).map((v, i) => {
+      const p = `${path}.may_run[${String(i)}]`;
+      const m = object(v, p);
+      return { ...parseStep(m, p), cause: str(m, "cause", p), text: str(m, "text", p) };
+    }),
+  };
 }
 
 /** parseProvenance reads one provenance (shared with the OpenAPI
@@ -203,6 +290,9 @@ export function parseProvenance(value: unknown, path: string): ShapeProvenance {
     line: int(o, "line", path),
     chain: array(o.chain, `${path}.chain`).map((s, i) => parseStep(s, `${path}.chain[${String(i)}]`)),
     confidence,
+    ...(o.condition !== undefined ? { condition: str(o, "condition", path) } : {}),
+    ...(o.assumes !== undefined ? { assumes: strings(o.assumes, `${path}.assumes`) } : {}),
+    ...(o.also !== undefined ? { also: array(o.also, `${path}.also`).map((s, i) => parseStep(s, `${path}.also[${String(i)}]`)) } : {}),
   };
 }
 
@@ -243,6 +333,7 @@ function parseSection<T>(value: unknown, path: string, item: (v: unknown, p: str
   return {
     state: oneOf(o.state, STATES, `${path}.state`),
     reason: optString(o, "reason", path),
+    gaps: parseGaps(o.gaps, `${path}.gaps`),
     evidence: o.evidence === undefined || o.evidence === null ? null : parseProvenance(o.evidence, `${path}.evidence`),
     items: array(o.items, `${path}.items`).map((v, i) => item(v, `${path}.items[${String(i)}]`)),
   };
@@ -315,10 +406,10 @@ export function parseChain(v: unknown, p: string): ShapeChain {
 export function parseRouteShape(value: unknown, path: string): RouteShape | null {
   if (value === undefined || value === null) return null;
   const o = object(value, path);
-  if (o.version !== ROUTE_SHAPE_VERSION) return null;
+  if (o.version !== ROUTE_SHAPE_VERSION && o.version !== FIRST_SHAPE_VERSION) return null;
   const follow = object(o.follow, `${path}.follow`);
   return {
-    version: ROUTE_SHAPE_VERSION,
+    version: o.version,
     path: parseSection(o.path, `${path}.path`, parseParam),
     query: parseSection(o.query, `${path}.query`, parseParam),
     header: parseSection(o.header, `${path}.header`, parseParam),
@@ -346,6 +437,7 @@ export function parseRouteShape(value: unknown, path: string): RouteShape | null
       const m = object(v, p);
       return { name: str(m, "name", p), schema: parseSchema(m.schema, `${p}.schema`), provenance: parseProvenance(m.provenance, `${p}.provenance`) };
     }),
+    assumptions: parseAssumptions(o.assumptions, `${path}.assumptions`),
     follow: {
       depth_limit: int(follow, "depth_limit", `${path}.follow`),
       chains: array(follow.chains, `${path}.follow.chains`).map((v, i) => parseChain(v, `${path}.follow.chains[${String(i)}]`)),

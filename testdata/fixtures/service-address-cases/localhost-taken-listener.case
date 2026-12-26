@@ -1,0 +1,19 @@
+# Another program of the repository listens on it; its calls stay with it.
+link shop/server.js:3 stock port `8080` on `localhost` is served by service `stock`
+diagnostic localhost:8080 already belongs to stock/ (stock/Dockerfile:2).
+-- stock/Dockerfile --
+FROM node:22
+EXPOSE 8080
+-- stock/server.js --
+const express = require("express"); const app = express();
+app.get("/users", (req, res) => res.json([]));
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: user, addresses: ["localhost:8080", "host.docker.internal:8080"]}

@@ -1,0 +1,8 @@
+[project]
+name = "settings"
+version = "1"
+dependencies = ["sqlalchemy==2.0.50", "alembic==1.18.0"]
+
+[tool.alembic]
+script_location = "%(here)s/db"
+version_locations = ["%(here)s/db/versions", "%(here)s/more"]

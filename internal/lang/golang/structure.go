@@ -50,6 +50,16 @@ var structureRows = []structureRow{
 	{"GS-I3", "external edge only; the directory goes to D"},
 	{"GS-I4", "imports edge to external:.#go:<path>"},
 	{"GS-I5", "nothing: the import goes to D"},
+	{"GS-T1", "the written type of a declaration, literal, conversion or assertion"},
+	{"GS-T2", "the type of the value a variable is declared with"},
+	{"GS-T3", "the declared type of a field"},
+	{"GS-T4", "the type of a package variable or constant"},
+	{"GS-T5", "the declared type of a result"},
+	{"GS-T6", "the element or key type of a list, map or channel"},
+	{"GS-C1", "calls edge to the method declared on the value's type"},
+	{"GS-C2", "calls edge to the package's function"},
+	{"GS-C3", "calls edge to the imported package's function"},
+	{"GS-C4", "calls edge to the method promoted from an embedded type"},
 	{"D", "nothing; in-scope forms counted in go_structure_unread"},
 }
 
@@ -257,47 +267,71 @@ func fixedTag(tag string) bool {
 	return knownOS[tag] || knownArch[tag] || tag == "unix" || tag == "gc" || tag == "gccgo" || tag == "ignore"
 }
 
+// buildFile is what decides whether a build configuration selects a file:
+// its base name, its header's build lines and whether it imports "C".
+type buildFile struct {
+	name  string
+	lines []string
+	cgo   bool
+}
+
 // buildSelected reports whether some build configuration selects the file
-// name with the header build lines: some port of goPorts with the gc
-// compiler, any value of every custom tag (cgo included), `ignore` never
-// set, release tags up to latestGoRelease. With cgo set (the file imports
-// "C"), only configurations with cgo enabled count: go/build lists such a
-// file as ignored when cgo is off. known is false when the constraint
-// cannot be decided.
+// name with the header build lines (buildConfigurations). known is false
+// when the constraint cannot be decided.
 func buildSelected(name string, lines []string, cgo bool) (selected, known bool) {
 	if strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") {
 		return false, true
 	}
-	expr, ok := buildConstraint(lines)
-	if !ok {
-		return false, false
-	}
+	known = buildConfigurations([]buildFile{{name, lines, cgo}}, func(s []bool) bool {
+		selected = s[0]
+		return selected
+	})
+	return selected, known
+}
+
+// buildConfigurations calls visit with the files each build configuration
+// selects, until visit returns true: every port of goPorts with the gc
+// compiler, any value of every custom tag the files name (cgo included),
+// `ignore` never set, release tags up to latestGoRelease. A file with cgo
+// set (it imports "C") is selected only with cgo enabled: go/build lists
+// such a file as ignored when cgo is off. known is false when a constraint
+// cannot be read or the files name more than maxFreeTags custom tags.
+func buildConfigurations(files []buildFile, visit func(selected []bool) bool) (known bool) {
+	exprs := make([]constraint.Expr, len(files))
+	ports := make([]struct{ os, arch string }, len(files))
 	var free []string
 	seen := map[string]bool{}
-	if expr != nil {
-		expr.Eval(func(tag string) bool {
-			if !fixedTag(tag) && !seen[tag] {
-				seen[tag] = true
-				free = append(free, tag)
-			}
+	add := func(tag string) {
+		if !fixedTag(tag) && !seen[tag] {
+			seen[tag] = true
+			free = append(free, tag)
+		}
+	}
+	cgo := false
+	for i, f := range files {
+		expr, ok := buildConstraint(f.lines)
+		if !ok {
 			return false
-		})
+		}
+		exprs[i] = expr
+		ports[i].os, ports[i].arch = fileNamePort(f.name)
+		cgo = cgo || f.cgo
+		if expr != nil {
+			expr.Eval(func(tag string) bool {
+				add(tag)
+				return false
+			})
+		}
 	}
 	if len(free) > maxFreeTags {
-		return false, false
+		return false
 	}
-	if cgo && !seen["cgo"] {
-		free = append(free, "cgo")
+	if cgo {
+		add("cgo")
 	}
-	nameOS, nameArch := fileNamePort(name)
+	selected := make([]bool, len(files))
 	for _, port := range goPorts {
 		goos, goarch, _ := strings.Cut(port, "/")
-		if nameOS != "" && !osMatches(nameOS, goos) || nameArch != "" && nameArch != goarch {
-			continue
-		}
-		if expr == nil && !cgo {
-			return true, true
-		}
 		for mask := 0; mask < 1<<len(free); mask++ {
 			value := func(tag string) bool {
 				if release, set := releaseTag(tag); release {
@@ -322,15 +356,17 @@ func buildSelected(name string, lines []string, cgo bool) (selected, known bool)
 				}
 				return false
 			}
-			if cgo && !value("cgo") {
-				continue
+			for i, f := range files {
+				own := ports[i]
+				selected[i] = (own.os == "" || osMatches(own.os, goos)) && (own.arch == "" || own.arch == goarch) &&
+					(!f.cgo || value("cgo")) && (exprs[i] == nil || exprs[i].Eval(value))
 			}
-			if expr == nil || expr.Eval(value) {
-				return true, true
+			if visit(selected) {
+				return true
 			}
 		}
 	}
-	return false, true
+	return true
 }
 
 // BuildSelected reports whether some build configuration selects the

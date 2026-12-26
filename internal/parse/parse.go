@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/tetratelabs/wazero"
+	"github.com/tetratelabs/wazero/api"
 	"github.com/tetratelabs/wazero/imports/wasi_snapshot_preview1"
 	"github.com/zema1/wasitter"
 
@@ -125,6 +126,8 @@ func IsTimeout(err error) bool {
 type compiledGrammar struct {
 	rt     wazero.Runtime
 	module wazero.CompiledModule
+	// walker reads the trees of this grammar's instances (walker.go).
+	walker wazero.CompiledModule
 }
 type engine struct {
 	mu       sync.Mutex
@@ -149,13 +152,34 @@ var engines = struct {
 	items map[string]*engine
 }{items: map[string]*engine{}}
 
+// runtimeConfig is the configuration of every parser runtime. With
+// WithCloseOnContextDone a deadline or a cancelled run stops a guest anywhere,
+// in any loop: that is what keeps one file from holding up the run (ADR
+// 0115). It costs a jump out of the guest on every loop iteration, a tenth to
+// a third of the parse step or so. Tree-sitter's own checks, which are kept,
+// cannot replace it: its lexer may work through the rest of a file many
+// times over between two of them.
+func runtimeConfig() wazero.RuntimeConfig {
+	return wazero.NewRuntimeConfig().WithCloseOnContextDone(true)
+}
+
+// parserClock is the parser's own time limit for a file with the given
+// deadline: a second more, so that the context normally ends first, and an
+// hour for none.
+func parserClock(timeout time.Duration) uint64 {
+	if timeout <= 0 {
+		timeout = time.Hour
+	}
+	return uint64((timeout + time.Second).Microseconds())
+}
+
 func getEngine(ctx context.Context, dir string) (*engine, error) {
 	engines.Lock()
 	defer engines.Unlock()
 	if e := engines.items[dir]; e != nil {
 		return e, nil
 	}
-	config := wazero.NewRuntimeConfig().WithCloseOnContextDone(true)
+	config := runtimeConfig()
 	// Wazero internally keys entries by runtime version and WASM digest. The
 	// additional namespace pins our adapter/assets and allows safe future upgrades.
 	cacheDir := ""
@@ -210,7 +234,7 @@ func (e *engine) grammar(ctx context.Context, language string) (*compiledGrammar
 	if err != nil && ctx.Err() == nil {
 		// Disk cache failure must not make a valid embedded grammar unusable.
 		if e.fallback == nil {
-			config := wazero.NewRuntimeConfig().WithCloseOnContextDone(true)
+			config := runtimeConfig()
 			// Only this fixed, Graphvein-owned namespace is ever discarded. Wazero
 			// recreates version/digest keys; unrelated user-cache files are untouched.
 			if e.cacheDir != "" {
@@ -232,14 +256,20 @@ func (e *engine) grammar(ctx context.Context, language string) (*compiledGrammar
 	if err != nil {
 		return nil, fmt.Errorf("compiling %s: %w", language, err)
 	}
-	g := &compiledGrammar{rt, c}
+	walker, err := safeCompile(ctx, rt, walkerModule())
+	if err != nil {
+		return nil, fmt.Errorf("compiling tree walker: %w", err)
+	}
+	g := &compiledGrammar{rt, c, walker}
 	e.compiled[language] = g
 	return g, nil
 }
 
 type instance struct {
+	module  api.Module
 	runtime *wasitter.Runtime
 	parser  *wasitter.Parser
+	walker  *treeWalker
 }
 
 func (i *instance) close() (err error) {
@@ -248,8 +278,13 @@ func (i *instance) close() (err error) {
 			err = fmt.Errorf("parser cleanup panic: %v", v)
 		}
 	}()
+	if i.walker != nil {
+		err = i.walker.close()
+	}
 	if i.parser != nil {
-		err = i.parser.Close()
+		if e := i.parser.Close(); err == nil {
+			err = e
+		}
 	}
 	if i.runtime != nil {
 		if e := i.runtime.Close(); err == nil {
@@ -257,6 +292,15 @@ func (i *instance) close() (err error) {
 		}
 	}
 	return
+}
+
+// discard gives up an instance after an error. A guest call that trapped or
+// was stopped may leave the guest's memory damaged, so nothing may parse
+// with it again, and its own cleanup must not run on it either: the module is
+// closed first, which ends any guest loop at its next iteration.
+func (i *instance) discard() {
+	i.module.Close(context.Background())
+	i.close()
 }
 
 type worker struct {
@@ -279,15 +323,13 @@ func (w *worker) parse(ctx context.Context, timeout time.Duration, language stri
 		if v := recover(); v != nil {
 			err = fmt.Errorf("parser panic: %v", v)
 		}
-		if err != nil && fileCtx != nil && ctx.Err() == nil && errors.Is(fileCtx.Err(), context.DeadlineExceeded) {
+		if err != nil && fileCtx != nil && ctx.Err() == nil && !IsTimeout(err) && errors.Is(fileCtx.Err(), context.DeadlineExceeded) {
 			err = &TimeoutError{Deadline: timeout, Err: err}
 		}
 		if err != nil {
 			if i := w.instances[language]; i != nil {
-				if e := i.close(); e != nil {
-					err = fmt.Errorf("%w; cleaning worker: %v", err, e)
-				}
 				delete(w.instances, language)
+				i.discard()
 			}
 		}
 	}()
@@ -297,7 +339,7 @@ func (w *worker) parse(ctx context.Context, timeout time.Duration, language stri
 		if e != nil {
 			return nil, false, e
 		}
-		mod, e := c.rt.InstantiateModule(ctx, c.module, wazero.NewModuleConfig().WithName("").WithStartFunctions())
+		mod, e := c.rt.InstantiateModule(ctx, c.module, wazero.NewModuleConfig().WithName("").WithStartFunctions().WithSysNanotime())
 		if e != nil {
 			return nil, false, e
 		}
@@ -320,7 +362,13 @@ func (w *worker) parse(ctx context.Context, timeout time.Duration, language stri
 			r.Close()
 			return nil, false, e
 		}
-		i = &instance{r, p}
+		walker, e := newTreeWalker(ctx, c.rt, c.walker, mod)
+		if e != nil {
+			p.Close()
+			r.Close()
+			return nil, false, e
+		}
+		i = &instance{mod, r, p, walker}
 		w.instances[language] = i
 	}
 	fileCtx = ctx
@@ -332,58 +380,33 @@ func (w *worker) parse(ctx context.Context, timeout time.Duration, language stri
 	if parseHook != nil {
 		parseHook(fileCtx, source)
 	}
+	if err := i.parser.SetTimeoutMicros(parserClock(timeout)); err != nil {
+		return nil, false, err
+	}
 	tree, err := i.parser.ParseContext(fileCtx, source, nil)
+	if errors.Is(err, wasitter.ErrOperationLimit) {
+		// The parser's clock ran out before the context's timer was served.
+		return nil, false, &TimeoutError{Deadline: timeout, Err: context.DeadlineExceeded}
+	}
 	if err != nil {
 		return nil, false, err
 	}
-	defer tree.Close()
-	syntax = tree.RootNode().HasError()
-	// Every node's Text is a substring of one copy of the file, so the
-	// detached tree costs the file's bytes once. A copy per node cost the
-	// bytes times the tree's depth: a generated 19,307-member union type
-	// (717 KB, a left-nested tree as deep as the union is long) took more
-	// than 7 GB (T058).
-	text := string(source)
-	var errorSpans []contract.Span
-	var detach func(wasitter.Node) (*Node, error)
-	detach = func(n wasitter.Node) (*Node, error) {
-		if err := fileCtx.Err(); err != nil {
-			return nil, err
-		}
-		start, end := n.StartPoint(), n.EndPoint()
-		if language == "angular" && (n.Type() == "ERROR" || n.IsMissing()) {
-			errorSpans = append(errorSpans, contract.Span{StartLine: int(start.Row) + 1, StartColumn: int(start.Column), EndLine: int(end.Row) + 1, EndColumn: int(end.Column)})
-		}
-		out := &Node{Kind: n.Type(), Start: n.StartByte(), End: n.EndByte(), Row: start.Row, Column: start.Column, EndRow: end.Row, EndColumn: end.Column, Fields: map[string]*Node{}}
-		if out.End <= uint32(len(source)) {
-			out.Text = text[out.Start:out.End]
-		}
-		for j := 0; j < n.ChildCount(); j++ {
-			child := n.Child(j)
-			if !child.IsNamed() {
-				if language == "angular" && child.IsMissing() {
-					a, b := child.StartPoint(), child.EndPoint()
-					errorSpans = append(errorSpans, contract.Span{StartLine: int(a.Row) + 1, StartColumn: int(a.Column), EndLine: int(b.Row) + 1, EndColumn: int(b.Column)})
-				}
-				out.Tokens = append(out.Tokens, child.Type())
-				continue
-			}
-			v, e := detach(child)
-			if e != nil {
-				return nil, e
-			}
-			out.Children = append(out.Children, v)
-			if field := n.FieldNameForChild(j); field != "" {
-				out.Fields[field] = v
-			}
-		}
-		return out, nil
+	node, err := tree.RootNodeE()
+	if err == nil {
+		root, syntax, err = i.walker.detach(fileCtx, node.Handle(), source, language)
 	}
-	root, err = detach(tree.RootNode())
-	if root != nil {
-		root.ErrorSpans = errorSpans
+	if err != nil {
+		if e := fileCtx.Err(); e != nil {
+			err = e
+		}
+		return nil, false, err
 	}
-	return
+	if tree.Close() != nil {
+		// The tree was read in full; only the instance is lost.
+		delete(w.instances, language)
+		i.discard()
+	}
+	return root, syntax, nil
 }
 
 // Job gives a worker only one file, so faults cannot contaminate another tree.

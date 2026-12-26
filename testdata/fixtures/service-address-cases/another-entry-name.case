@@ -1,0 +1,16 @@
+# The host is the free name of another entry.
+none shop/server.js:3
+diagnostic billing:8080 already belongs to billing (graphvein.yaml).
+-- billing/server.js --
+const express = require("express"); const app = express();
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://billing:8080/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: user, addresses: ["billing:8080"]}
+    - {folder: billing, service: billing}

@@ -1,0 +1,18 @@
+# A port the reader does not know may be this one.
+link shop/server.js:3 svc/user user:5002 is the address of user
+-- compose.yml --
+services:
+  shop: {build: ./shop}
+  user:
+    image: ex/user
+    ports: ["5003:5001", "${EXTRA}"]
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:5002/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "compose:user", addresses: ["user:5002"]}

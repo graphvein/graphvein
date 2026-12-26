@@ -300,8 +300,11 @@ func cacheURLObjects(root *parse.Node, r *facts.RouteFacts, scopes map[int]int, 
 			rewrite(&b.Value)
 			if b.Evaluation != nil {
 				rewrite(&b.Evaluation.Value)
-				if h := b.Evaluation.Helper; h != nil {
+				for _, h := range b.Evaluation.Helpers() {
 					statements(h.Body)
+					if h.Destructuring != nil && len(h.Body) == 0 {
+						statements(h.Destructuring.Body)
+					}
 				}
 			}
 			r.URLScopes[i].Bindings[name] = b

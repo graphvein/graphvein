@@ -1,0 +1,4 @@
+# The same host and port with a path sends another path.
+none shop/server.js:3 env_value_not_found
+-- shop/.env --
+U=http://user:8080/v2

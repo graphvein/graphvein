@@ -240,10 +240,16 @@ func Open(ctx context.Context, path string) (store.Store, error) {
 			slog.Warn("SQLite store is not in WAL mode; readers wait for a committing index as before (ADR 0043)", "path", path, "journal_mode", mode)
 		}
 	}
+	fresh, err := emptyDatabase(ctx, db)
+	if err != nil {
+		db.Close()
+		return nil, fmt.Errorf("reading SQLite %s: %w", path, err)
+	}
 	s, err := sqlstore.Open(ctx, db, "sqlite")
 	if err != nil {
 		return nil, err
 	}
+	cleanFreePages(ctx, db, path, fresh)
 	if !wal {
 		return s, nil
 	}

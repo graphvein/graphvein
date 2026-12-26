@@ -1,0 +1,16 @@
+# A key of the chart's ConfigMap.
+none shop/server.js:3 helm_not_evaluable
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- deploy/Chart.yaml --
+apiVersion: v2
+name: x
+version: 1.0.0
+-- deploy/templates/c.yaml --
+apiVersion: v1
+kind: ConfigMap
+data:
+  USER_URL: {{ .Values.u }}

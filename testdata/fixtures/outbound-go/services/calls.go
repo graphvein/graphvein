@@ -95,7 +95,7 @@ func Health() (*http.Response, error) {
 }
 
 // Withheld is a literal with credentials: the user information is
-// stored as {redacted}, the host and path stay.
+// not stored, the host and path stay.
 func Withheld() (*http.Response, error) {
 	return http.Get("https://user:hunter2-planted@api.example.net/private")
 }

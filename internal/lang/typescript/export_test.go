@@ -28,3 +28,18 @@ var SvelteKitRows = svelteKitRows
 // SetSvelteKitTagHook installs (or, with nil, removes) the hook every
 // branch of the SvelteKit contract reports its row to.
 func SetSvelteKitTagHook(hook func(row string)) { svelteKitTagHook = hook }
+
+// RequireRows and RequireUnreadForms expose the CommonJS require and
+// module-alias tables and their default-branch forms to
+// TestCommonJSRequireContract.
+var RequireRows, RequireUnreadForms = func() []struct{ ID, Claim string } {
+	out := make([]struct{ ID, Claim string }, len(requireRows))
+	for i, r := range requireRows {
+		out[i] = struct{ ID, Claim string }{r.ID, r.Claim}
+	}
+	return out
+}(), requireUnreadForms
+
+// SetRequireTagHook installs (or, with nil, removes) the hook every branch
+// of the require rows reports its row to.
+func SetRequireTagHook(hook func(row string)) { requireTagHook = hook }

@@ -202,7 +202,7 @@ func syntheticInput(t *testing.T) Input {
 		node("route:app/keys.py#GET%20%2Fkey", "app/keys.py", 2, fastapi("GET", "/key", map[string]any{"paths": paths(entry("/key", "literal")), routeshape.AttributeKey: attribute(t, apiKey)})),
 		node("route:app/keys.py#GET%20%2Fflows", "app/keys.py", 3, fastapi("GET", "/flows", map[string]any{"paths": paths(entry("/flows", "literal")), routeshape.AttributeKey: attribute(t, oauth)})),
 		node("route:app/keys.py#GET%20%2Fpublic", "app/keys.py", 4, fastapi("GET", "/public", map[string]any{"paths": paths(entry("/public", "literal")), routeshape.AttributeKey: attribute(t, none)})),
-		node("route:app/keys.py#GET%20%2Fbroken", "app/keys.py", 5, fastapi("GET", "/broken", map[string]any{"paths": paths(entry("/broken", "literal")), routeshape.AttributeKey: map[string]any{"version": 2}})),
+		node("route:app/keys.py#GET%20%2Fbroken", "app/keys.py", 5, fastapi("GET", "/broken", map[string]any{"paths": paths(entry("/broken", "literal")), routeshape.AttributeKey: map[string]any{"version": 3}})),
 		node("route:src/app.ts#POST%20%2Fcapped", "src/app.ts", 3, express("POST", "/capped", map[string]any{"paths": paths(entry("/capped", "literal")), routeshape.AttributeKey: attribute(t, capped)})),
 		node(group[0].(string), "src/router.js", 3, express("GET", "/same", map[string]any{"paths": paths(entry("/same", "literal")), "equivalent_registrations": group})),
 		node(group[1].(string), "src/router.js", 4, express("GET", "/same", map[string]any{"paths": paths(entry("/same", "literal")), "equivalent_registrations": group})),

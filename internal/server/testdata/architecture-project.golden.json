@@ -14,7 +14,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "map": {
@@ -51,7 +51,7 @@
           "from": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
           "kind": "calls_route",
           "row": "CH13",
-          "tier": "inferred 0.9",
+          "tier": "inferred 0.8",
           "to": "repository:frontend/client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
           "wording": "called by client call in frontend (project link)"
         }
@@ -60,7 +60,7 @@
         {
           "member": "repository:frontend/client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
           "row": "CH13",
-          "text": "continues in frontend: the chain stops at the stored project link; frontend is not walked from here (matched across project repositories; base URL not proven)"
+          "text": "continues in frontend: the chain stops at the stored project link; frontend is not walked from here (matched across project repositories; base URL not proven; VITE_API holds no path)"
         }
       ],
       "hidden_test": 0,
@@ -123,7 +123,7 @@
               "repository": "frontend",
               "row": "CH13",
               "status": "unmatched",
-              "tier": "inferred 0.9",
+              "tier": "inferred 0.8",
               "tier_step": 1
             }
           ],
@@ -235,7 +235,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "libraries": {
@@ -245,8 +245,11 @@
     },
     "links": [
       {
+        "assumes": [
+          "AB-V1"
+        ],
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
         "back_count": 0,
         "by_kind": {
@@ -254,6 +257,15 @@
         },
         "cells": {
           "auth": {
+            "middleware": {
+              "calls": 2,
+              "documented": [],
+              "earlier": 0,
+              "items": [],
+              "none": 2,
+              "unknown": 0,
+              "unread": 0
+            },
             "rows": [
               "AA1"
             ],
@@ -290,7 +302,7 @@
             "source": "client_call:src/api.ts#createUser.POST%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
             "source_repository": "frontend",
             "target": "route:src/server.ts#POST%20%2Ft022b7%2Fusers",
-            "tier": "inferred 0.9"
+            "tier": "inferred 0.8"
           },
           {
             "auth": "no route middleware (as written)",
@@ -300,7 +312,7 @@
             "source": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
             "source_repository": "frontend",
             "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
-            "tier": "inferred 0.9"
+            "tier": "inferred 0.8"
           }
         ],
         "methods": [
@@ -313,9 +325,9 @@
         "source": "repository:frontend",
         "target": ".",
         "tiers": {
-          "inferred 0.9": 2
+          "inferred 0.8": 2
         },
-        "weakest": "inferred 0.9"
+        "weakest": "inferred 0.8"
       },
       {
         "back_count": 0,
@@ -374,7 +386,7 @@
     "project": {
       "across": [],
       "assumptions": [
-        "matched across project repositories; base URL not proven"
+        "matched across project repositories; base URL not proven; VITE_API holds no path"
       ],
       "link_pass": {
         "pass": 1,
@@ -447,7 +459,7 @@
           "from": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
           "kind": "calls_route",
           "row": "CH13",
-          "tier": "inferred 0.9",
+          "tier": "inferred 0.8",
           "to": "repository:backend/route:src/server.ts#GET%20%2Ft022b7%2Fusers",
           "wording": "calls route in backend (project link)"
         }
@@ -456,7 +468,7 @@
         {
           "member": "repository:backend/route:src/server.ts#GET%20%2Ft022b7%2Fusers",
           "row": "CH13",
-          "text": "continues in backend: the chain stops at the stored project link; backend is not walked from here (matched across project repositories; base URL not proven)"
+          "text": "continues in backend: the chain stops at the stored project link; backend is not walked from here (matched across project repositories; base URL not proven; VITE_API holds no path)"
         }
       ],
       "hidden_test": 0,
@@ -517,7 +529,7 @@
               "qualified_name": "GET /t022b7/users",
               "repository": "backend",
               "row": "CH13",
-              "tier": "inferred 0.9",
+              "tier": "inferred 0.8",
               "tier_step": 1
             }
           ],
@@ -530,7 +542,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "map": {
@@ -569,7 +581,7 @@
           "from": ".",
           "kind": "http",
           "row": "CH9",
-          "tier": "inferred 0.9",
+          "tier": "inferred 0.8",
           "to": "repository:backend",
           "wording": "http link across repositories (CE8, project link)"
         }
@@ -634,7 +646,7 @@
               "qualified_name": "repository:backend",
               "repository": "backend",
               "row": "CH13",
-              "tier": "inferred 0.9",
+              "tier": "inferred 0.8",
               "tier_step": 1
             }
           ],
@@ -647,7 +659,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "map": {
@@ -774,7 +786,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "libraries": {
@@ -784,8 +796,11 @@
     },
     "links": [
       {
+        "assumes": [
+          "AB-V1"
+        ],
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
         "back_count": 0,
         "by_kind": {
@@ -793,6 +808,15 @@
         },
         "cells": {
           "auth": {
+            "middleware": {
+              "calls": 2,
+              "documented": [],
+              "earlier": 0,
+              "items": [],
+              "none": 2,
+              "unknown": 0,
+              "unread": 0
+            },
             "rows": [
               "AA1"
             ],
@@ -829,7 +853,7 @@
             "source": "client_call:src/api.ts#createUser.POST%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
             "target": "route:src/server.ts#POST%20%2Ft022b7%2Fusers",
             "target_repository": "backend",
-            "tier": "inferred 0.9"
+            "tier": "inferred 0.8"
           },
           {
             "auth": "no route middleware (as written)",
@@ -839,7 +863,7 @@
             "source": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
             "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
             "target_repository": "backend",
-            "tier": "inferred 0.9"
+            "tier": "inferred 0.8"
           }
         ],
         "methods": [
@@ -852,9 +876,9 @@
         "source": ".",
         "target": "repository:backend",
         "tiers": {
-          "inferred 0.9": 2
+          "inferred 0.8": 2
         },
-        "weakest": "inferred 0.9"
+        "weakest": "inferred 0.8"
       }
     ],
     "manifests": "not_read",
@@ -886,7 +910,7 @@
         }
       ],
       "assumptions": [
-        "matched across project repositories; base URL not proven"
+        "matched across project repositories; base URL not proven; VITE_API holds no path"
       ],
       "link_pass": {
         "pass": 1,

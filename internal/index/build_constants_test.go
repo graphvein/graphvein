@@ -92,7 +92,7 @@ func TestBuildConstantBases(t *testing.T) {
 		if len(edges[n.Identity]) == 1 {
 			got = edges[n.Identity][0].Confidence
 		}
-		if len(edges[n.Identity]) > 1 || got != w.confidence {
+		if len(edges[n.Identity]) > 1 || got != openBaseConfidence(n.Attributes, w.confidence) {
 			t.Errorf("%s (%s): edges %+v, want confidence %v", key, w.row, edges[n.Identity], w.confidence)
 		}
 	}

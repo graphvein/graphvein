@@ -267,7 +267,7 @@ func run(ctx context.Context, opt Options, extra runExtra) (Result, error) {
 		total := lines.n
 		report(Progress{Phase: PhaseWriting, Total: total, Unit: UnitRecords, Counted: true})
 		started := time.Now()
-		result.Writes, err = ingest.StreamWithOptions(ctx, stream, target, ingest.Options{Progress: func(records int) {
+		result.Writes, err = ingest.StreamWithOptions(ctx, stream, target, ingest.Options{ReadAhead: true, Progress: func(records int) {
 			if records > total {
 				// A final line without a newline: the count is not proven.
 				report(Progress{Phase: PhaseWriting})

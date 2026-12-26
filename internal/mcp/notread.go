@@ -58,11 +58,20 @@ func (s *Server) notReadNoteFor(ctx context.Context, e *Envelope, q url.Values, 
 	if known, _ := m["known"].(bool); !known {
 		return nil
 	}
-	var kept []any
-	var names []string
+	var kept, found []any
+	var names, words []string
 	for _, f := range listOf(m["frameworks"]) {
 		fm, _ := f.(map[string]any)
 		if len(areas) > 0 && !contains(areas, str(fm["area"])) {
+			continue
+		}
+		if str(fm["evidence"]) == "code" {
+			for _, dir := range listOf(fm["folders"]) {
+				if keep(str(dir)) {
+					found, words = append(found, fm), append(words, codeWords(fm))
+					break
+				}
+			}
 			continue
 		}
 		var manifests []string
@@ -81,6 +90,10 @@ func (s *Server) notReadNoteFor(ctx context.Context, e *Envelope, q url.Values, 
 		tagRow("MC-48")
 		text := fmt.Sprintf("declared and not read: %s; %s are not in this answer, so it is not complete for them (declared only; this does not say they are used)", strings.Join(names, "; "), what)
 		e.unknown("MC-48", "frameworks_not_read", text, kept)
+	}
+	if len(found) > 0 {
+		tagRow("MC-48")
+		e.unknown("MC-48", "frameworks_not_read", foundNotRead(words, "Their routes and addresses"), found)
 	}
 	// Row FN-S8 (review finding F6): a build manifest read only in part
 	// may declare frameworks the list does not name; an answer covering
@@ -102,6 +115,25 @@ func (s *Server) notReadNoteFor(ctx context.Context, e *Envelope, q url.Values, 
 		e.unknown("MC-48", "manifest_read_in_part", text, partial)
 	}
 	return nil
+}
+
+// codeWords names what the files themselves show (row FN-S9): "servlets (3
+// files)".
+func codeWords(f map[string]any) string {
+	n, _ := asInt(f["file_count"])
+	plural := "s"
+	if n == 1 {
+		plural = ""
+	}
+	name := str(f["framework"])
+	if name == "Servlets" { // notread.Servlets, inside a sentence
+		name = "servlets"
+	}
+	return fmt.Sprintf("%s (%d file%s)", name, n, plural)
+}
+
+func foundNotRead(words []string, what string) string {
+	return fmt.Sprintf("Found in the code and not read: %s. %s are missing from this answer.", strings.Join(words, ", "), what)
 }
 
 // notReadAreas are the frameworks not-read areas an answer about a

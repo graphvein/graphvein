@@ -1,7 +1,7 @@
 package clients
 
 import (
-	"fmt"
+	"reflect"
 	"slices"
 	"sort"
 
@@ -39,8 +39,13 @@ func (r *resolver) pathAttributes(file string, scope, urlScope int, q request, m
 
 func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request, method string, static bool, bases map[string]string, env *environment) (map[string]any, *evaluation) {
 	ev := newEvaluation(r)
-	ev.paths = true
+	ev.paths, ev.keys = true, q.swr
 	values := ev.expression(evaluationContext{file: file, scope: urlScope, env: env}, q.url)
+	return r.addressAttributes(file, scope, urlScope, q, method, static, bases, ev, values)
+}
+
+// addressAttributes gives a call's attributes from the values of its address.
+func (r *resolver) addressAttributes(file string, scope, urlScope int, q request, method string, static bool, bases map[string]string, ev *evaluation, values valueSet) (map[string]any, *evaluation) {
 	resolution := "literal"
 	if ev.constant {
 		resolution = "constant"
@@ -62,9 +67,49 @@ func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request
 	} else {
 		attrs["method_expression"] = compact(q.method.Text)
 	}
+	// add takes one address with its base, or merges it into an equal one.
+	add := func(entry map[string]any, base string, expression any) {
+		key := sprintKey(entry)
+		if old, ok := ev.bases[key]; entry[ownBase] == nil && (!ok || base == "unresolved" || old == "none") {
+			ev.bases[key] = base
+		}
+		for i, p := range paths {
+			// Alternatives with different origins (or an origin and none)
+			// stay separate: each is decided by its own origin.
+			if p["template"] == entry["template"] && p["trailing_slash"] == entry["trailing_slash"] && p["origin"] == entry["origin"] && p["origin_resolution"] == entry["origin_resolution"] {
+				p["conditional"] = p["conditional"] == true || entry["conditional"] == true
+				if !reflect.DeepEqual(p["segment_starts"], entry["segment_starts"]) {
+					delete(p, "segment_starts")
+				}
+				if expressions[i] != expression {
+					mixed[i] = true
+				}
+				if entry[closedBase] == nil {
+					delete(p, closedBase)
+				}
+				if p[openBase] == nil && entry[openBase] != nil {
+					p[openBase] = entry[openBase]
+				}
+				return
+			}
+		}
+		paths = append(paths, entry)
+		expressions = append(expressions, expression)
+		mixed = append(mixed, false)
+		if entry[writtenSibling] == nil || entry[ownAddress] == true {
+			// The call's own address, not one below a written path.
+			attrs["base"] = base
+			if expression != nil {
+				attrs["base_expression"] = expression
+			}
+		}
+	}
+	// alternatives are the addresses below the paths written for a base
+	// (row AB-2), after the calls' own.
+	var alternatives []func()
 	for _, v := range values {
-		if q.swr && v.kind == "null" {
-			// SWR does not fetch for a null key (row NX-L2).
+		if q.swr && v.emptyKey() {
+			// SWR does not fetch for an empty key (rows NX-L2, SK-1).
 			continue
 		}
 		request := q
@@ -89,40 +134,52 @@ func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request
 				a["base_expression"] = v.originBase
 			}
 		}
+		if v.originResolution == "unresolved" {
+			delete(a, baseSourceKey)
+			delete(a, openBase)
+		}
+		if name, ok := a[openBase]; ok && a["base"] == "unresolved" {
+			baseTag("AB-1")
+			entry[openBase] = name
+		}
 		if a["trailing_slash"] == true {
 			entry["trailing_slash"] = true
+		}
+		if starts, ok := a["segment_starts"]; ok {
+			// What a segment that is not fully read starts with. No link
+			// is made from it: the answers on routes without a linked
+			// caller compare with it (ADR 0114).
+			entry["segment_starts"] = starts
+		}
+		if b, ok := a["page_base"]; ok {
+			entry["page_base"] = b
 		}
 		if j, ok := a["base_join"]; ok {
 			// How the path joins a base resolved later (rows OB-TS1, OB-TS2).
 			entry["base_join"] = j
 		}
-		key := fmt.Sprint(entry["template"], entry["trailing_slash"])
-		if base, ok := ev.bases[key]; !ok || a["base"] == "unresolved" || base == "none" {
-			ev.bases[key] = a["base"].(string)
-		}
-		duplicate := false
-		for i, p := range paths {
-			// Alternatives with different origins (or an origin and none)
-			// stay separate: each is decided by its own origin.
-			if p["template"] == entry["template"] && p["trailing_slash"] == entry["trailing_slash"] && p["origin"] == entry["origin"] && p["origin_resolution"] == entry["origin_resolution"] {
-				p["conditional"] = p["conditional"] == true || entry["conditional"] == true
-				if expressions[i] != a["base_expression"] {
-					mixed[i] = true
-				}
-				duplicate = true
-				break
+		for _, more := range r.baseAlternatives(entry, a) {
+			base, expression := "constant", any(nil)
+			if lead, ok := more[openBase]; ok && more[basePath] == nil && more[ownBase] == nil {
+				base, expression = "unresolved", lead
 			}
+			alternatives = append(alternatives, func() { add(more, base, expression) })
 		}
-		if duplicate {
-			continue
+		add(entry, a["base"].(string), a["base_expression"])
+	}
+	if len(alternatives) > 0 {
+		alternativeBases(paths, expressions, mixed, ev)
+		if attrs[EnvBaseUnapplied] = ownAddresses(attrs, paths); len(paths)+len(alternatives) > 4 {
+			alternatives = nil
 		}
-		paths = append(paths, entry)
-		expressions = append(expressions, a["base_expression"])
-		mixed = append(mixed, false)
-		attrs["base"] = a["base"]
-		if a["base_expression"] != nil {
-			attrs["base_expression"] = a["base_expression"]
+		for _, p := range paths {
+			delete(p, "base")
+			delete(p, "base_expression")
+			p["conditional"] = p["conditional"] == true || len(alternatives) > 0 && p[writtenSibling] != nil
 		}
+	}
+	for _, more := range alternatives {
+		more()
 	}
 	alternativeBases(paths, expressions, mixed, ev)
 	if len(paths) > 4 || len(paths) == 0 {
@@ -155,7 +212,7 @@ func (r *resolver) pathAttributesEnv(file string, scope, urlScope int, q request
 	if allNull {
 		attrs["base"] = "unresolved"
 		delete(attrs, "base_expression")
-		if len(paths) == 1 && r.composedEligible(file, scope, q) {
+		if len(paths) == 1 && !q.handed && r.composedEligible(file, scope, q) {
 			// Row OB-A5: the TypeScript server-side pass reads it.
 			if a, ok := r.composedAuthority(file, scope, r.pieces(file, scope, q.url)); ok {
 				attrs["composed_authority"] = a
@@ -193,12 +250,20 @@ func alternativeBases(paths []map[string]any, expressions []any, mixed []bool, e
 		if p["template"] == nil {
 			continue
 		}
-		base := ev.bases[fmt.Sprint(p["template"], p["trailing_slash"])]
+		base := ev.baseOf(p)
 		p["base"] = base
 		if base == "unresolved" && !mixed[i] && expressions[i] != nil {
 			p["base_expression"] = expressions[i]
 		}
 	}
+}
+
+// baseOf is the base kind of an address, as the matcher uses it.
+func (ev *evaluation) baseOf(p map[string]any) string {
+	if own, ok := p[ownBase].(string); ok {
+		return own
+	}
+	return ev.bases[sprintKey(p)]
 }
 
 func (m matcher) linkPaths(identity, file string, span contract.Span, attrs map[string]any, ev *evaluation) []contract.Edge {
@@ -215,8 +280,11 @@ func (m matcher) linkPathsChecked(identity, file string, span contract.Span, att
 		p["scope"] = attrs["scope"]
 		p["method"] = attrs["method"]
 		stored, hasBase := p["base"]
-		p["base"] = ev.bases[fmt.Sprint(p["template"], p["trailing_slash"])]
+		p["base"] = ev.baseOf(p)
 		p["path_template"] = p["template"]
+		if r := ev.r; r != nil && r.applications != nil {
+			p[callerApplication] = calledFrom{directory: r.applicationOf(file), applications: r.applications}
+		}
 		var links []contract.Edge
 		if check == nil || len(paths) != 1 || !check(p) {
 			links = m.link(identity, file, span, p)
@@ -236,7 +304,21 @@ func (m matcher) linkPathsChecked(identity, file string, span contract.Span, att
 		delete(p, "path_template")
 		delete(p, "scope")
 		delete(p, unknownPrefixTier)
+		delete(p, callerApplication)
+		delete(p, ownBase)
+		delete(p, otherServer)
+		delete(p, outsideServer)
 	}
+	paths = droppedSiblings(paths)
+	for _, p := range paths {
+		if assumed, _ := p["assumes"].([]string); p["status"] == "linked" && !slices.Contains(assumed, AssumeOpenBase) && !slices.Contains(assumed, AssumeOwnServer) {
+			// The link leaves no base out.
+			for _, k := range []string{openBase, basePath, basePathFile, basePathRemoved, baseForm} {
+				delete(p, k)
+			}
+		}
+	}
+	attrs["paths"] = paths
 	// The assumptions of the linked alternatives, once each in path order:
 	// Next.js ones (NX-V1, NX-V3) and the matched route path entry's own
 	// (GR-V5, RO-V1, RO-V2) first, then the unknown-prefix

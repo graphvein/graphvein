@@ -13,6 +13,7 @@ import { CATEGORY_LABEL, CATEGORY_TONE, TRANSPORT_LABEL, callNoun, endpointNoun,
 import type { CallsResponse, EndpointRow, IdeStatus, IdeLink, Scope, TransportSummary } from "@/api/endpoints";
 import type { CallProject } from "@/api/project";
 import { Skeleton } from "@/components/ui/skeleton";
+import { plainText } from "@/lib/words";
 import type { RequestState } from "@/hooks/useApiRequest";
 import { cn } from "@/lib/utils";
 import { endpointLabel } from "@/sections/api/EndpointList";
@@ -65,11 +66,11 @@ export function callProjectNote(p: CallProject | null): string | null {
   if (p === null) return null;
   if (p.declaration_conflict !== null) {
     const c = p.declaration_conflict;
-    return `Linked inside the repository; the declaration names another scope (${c.consumer} declares ${c.declared.join("; ")})`;
+    return `Linked to a different part of the repository than your project file says (${plainText(c.declared.join("; "))})`;
   }
   if (p.links.length > 0) {
     const to = p.links.map((l) => `${l.target.repository} ${l.target.name !== "" ? l.target.name : l.target.identity}${l.stale ? " (stale link)" : ""}`).join(", ");
-    return `Linked across repositories to ${to}; assumption: ${p.links[0]?.assumption ?? ""}`;
+    return `Linked across repositories to ${to}; assumption: ${plainText(p.links[0]?.assumption ?? "")}`;
   }
   const ambiguous = p.outcomes.filter((o) => o.status === "ambiguous");
   if (ambiguous.length > 0) {
@@ -94,6 +95,8 @@ const EXPLANATION: Record<Gap["category"], string> = {
   unproven: "A command registry or permission is not proven, so these invokes are not linked.",
   plugin: "Plugin commands are not linked.",
   global: "Calls through the window.__TAURI__ globals are not linked.",
+  external: "These calls go to a host outside this repository: there is no endpoint here to link them to.",
+  unplaced: "The service these calls go to is not known, so they are not linked. Each call names the reason.",
   other: "Statuses this Graphvein version does not know. They are never treated as linked.",
   never: "No stored client call is linked to these. Unresolved calls may still reach them; they may also be used by clients that are not indexed, or be dead code.",
 };

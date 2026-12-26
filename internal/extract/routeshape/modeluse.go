@@ -43,9 +43,12 @@ type ModelUse struct {
 	File string
 	Line int
 	// Confidence is the item's: 1 for every kind read from code, the
-	// inferred link's for a mapped item (stored only for mapped uses; it
+	// inferred link's for a mapped item and the assumption's for one that
+	// rests on an assumption (stored only below 1 and for mapped uses; it
 	// sets the edge's confidence, row MT-11).
 	Confidence float64
+	// Assumptions are the texts of the assumptions the item rests on.
+	Assumptions []string
 }
 
 // ModelUses lists the model declarations every typed item of s uses,
@@ -62,7 +65,11 @@ func ModelUses(s *Shape) []ModelUse {
 	for i := range s.Models {
 		models[s.Models[i].Name] = &s.Models[i]
 	}
-	seen := map[[4]string]bool{}
+	texts := map[string]string{}
+	for _, a := range s.Assumptions {
+		texts[a.ID] = a.Text
+	}
+	seen := map[[4]string]int{}
 	var out []ModelUse
 	add := func(section, status string, schema *Schema, p Provenance) {
 		if schema == nil || p.Kind == ReadInHandler || p.Kind == "" {
@@ -72,11 +79,21 @@ func ModelUses(s *Shape) []ModelUse {
 		collectDecls(schema, models, map[string]bool{}, &decls)
 		for _, d := range decls {
 			key := [4]string{d, section, status, string(p.Kind)}
-			if d == "" || seen[key] {
+			at, dup := seen[key]
+			if d == "" || dup && (len(out[at].Assumptions) == 0 || len(p.Assumes) > 0) {
 				continue
 			}
-			seen[key] = true
-			out = append(out, ModelUse{Model: d, Section: section, Status: status, Kind: p.Kind, Rule: p.Rule, File: p.File, Line: p.Line, Confidence: p.Confidence})
+			u := ModelUse{Model: d, Section: section, Status: status, Kind: p.Kind, Rule: p.Rule, File: p.File, Line: p.Line, Confidence: p.Confidence}
+			for _, id := range p.Assumes {
+				u.Assumptions = append(u.Assumptions, texts[id])
+			}
+			if dup {
+				// The use that rests on no assumption is the stronger one.
+				out[at] = u
+				continue
+			}
+			seen[key] = len(out)
+			out = append(out, u)
 		}
 	}
 	for _, ps := range []struct {
@@ -159,8 +176,15 @@ func UsesValue(uses []ModelUse) []any {
 		if u.Status != "" {
 			m["status"] = u.Status
 		}
-		if u.Kind == Mapped {
+		if u.Kind == Mapped || len(u.Assumptions) > 0 {
 			m["confidence"] = u.Confidence
+		}
+		if len(u.Assumptions) > 0 {
+			list := make([]any, len(u.Assumptions))
+			for i, t := range u.Assumptions {
+				list[i] = t
+			}
+			m["assumptions"] = list
 		}
 		out = append(out, m)
 	}
@@ -227,15 +251,17 @@ func LinkModelUses(nodes []contract.Node, declared map[string]*contract.Node) []
 			file, _ := m["file"].(string)
 			line := intOf(m["line"])
 			confidence := 1.0
-			if Kind(kind) == Mapped {
+			assumed, _ := m["assumptions"].([]any)
+			inferred := Kind(kind) == Mapped || len(assumed) > 0
+			if inferred {
 				c, ok := m["confidence"].(float64)
 				if n, isNumber := m["confidence"].(json.Number); isNumber {
 					f, err := n.Float64()
 					c, ok = f, err == nil
 				}
 				if !ok || c <= 0 || c > 1 {
-					// A mapped use without a readable confidence is not
-					// proven (row D).
+					// An inferred use without a readable confidence is
+					// not proven (row D).
 					continue
 				}
 				confidence = c
@@ -252,7 +278,7 @@ func LinkModelUses(nodes []contract.Node, declared map[string]*contract.Node) []
 				byModel[id] = a
 				order = append(order, id)
 			}
-			if Kind(kind) == Mapped {
+			if inferred {
 				if confidence > a.confidence {
 					a.confidence = confidence
 				}
@@ -279,8 +305,9 @@ func LinkModelUses(nodes []contract.Node, declared map[string]*contract.Node) []
 			a := byModel[id]
 			e := contract.Edge{Type: "edge", Kind: UsesModelEdge, Source: n.Identity, Target: id, Provenance: "fact", Confidence: 1, Evidence: a.evidence}
 			if !a.fact {
-				// Row MT-10: only mapped items use it; the edge is inferred
-				// with the strongest mapped item's confidence.
+				// Row MT-10: only mapped items, or items that rest on an
+				// assumption, use it; the edge is inferred with the
+				// strongest item's confidence.
 				e.Provenance, e.Confidence = "inferred", a.confidence
 			}
 			if e.Evidence == nil {

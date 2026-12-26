@@ -527,6 +527,36 @@
     ]
    }
   },
+  "sa_c2b_mutable": {
+   "mutables": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "INTEGER"
+     },
+     "options": {
+      "nullable": false,
+      "type": "JSON"
+     },
+     "tracked": {
+      "nullable": false,
+      "type": "TEXT"
+     }
+    },
+    "indexes": [
+     {
+      "columns": [
+       "tracked"
+      ],
+      "name": "ix_mutables_tracked",
+      "unique": false
+     }
+    ],
+    "primary_key": [
+     "id"
+    ]
+   }
+  },
   "sa_c3_dialect_nullable": {
    "composite_key": {
     "columns": {
@@ -618,6 +648,92 @@
     },
     "primary_key": [
      "code"
+    ]
+   }
+  },
+  "sa_c6_annotated_fk": {
+   "chained": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "INTEGER"
+     },
+     "narrow_id": {
+      "nullable": false,
+      "type": "BIGINT"
+     }
+    },
+    "foreign_keys": [
+     {
+      "columns": [
+       "narrow_id"
+      ],
+      "ondelete": null,
+      "referred": [
+       "id"
+      ],
+      "table": "narrow"
+     }
+    ],
+    "primary_key": [
+     "id"
+    ]
+   },
+   "narrow": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "BIGINT"
+     },
+     "wide_name": {
+      "nullable": false,
+      "type": "VARCHAR(9)"
+     }
+    },
+    "foreign_keys": [
+     {
+      "columns": [
+       "id"
+      ],
+      "ondelete": null,
+      "referred": [
+       "id"
+      ],
+      "table": "wide"
+     },
+     {
+      "columns": [
+       "wide_name"
+      ],
+      "ondelete": null,
+      "referred": [
+       "name"
+      ],
+      "table": "wide"
+     }
+    ],
+    "primary_key": [
+     "id"
+    ]
+   },
+   "wide": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "BIGINT"
+     },
+     "name": {
+      "nullable": false,
+      "type": "VARCHAR(9)"
+     }
+    },
+    "primary_key": [
+     "id"
+    ],
+    "unique": [
+     [
+      "name"
+     ]
     ]
    }
   },
@@ -777,6 +893,92 @@
      "karma": {
       "nullable": false,
       "type": "INTEGER"
+     }
+    },
+    "primary_key": [
+     "id"
+    ]
+   }
+  },
+  "sa_m10_unread": {
+   "m10_member": {
+    "columns": {
+     "code": {
+      "type": "VARCHAR(4)"
+     },
+     "id": {
+      "nullable": false,
+      "type": "INTEGER"
+     },
+     "lead_id": {},
+     "legacy_backup": {},
+     "legacy_owner": {
+      "type": "INTEGER"
+     },
+     "number": {
+      "type": "INTEGER"
+     },
+     "slot": {},
+     "team_id": {
+      "nullable": false
+     }
+    },
+    "foreign_keys": [
+     {
+      "columns": [
+       "lead_id"
+      ],
+      "ondelete": null,
+      "referred": [
+       "id"
+      ],
+      "table": "m10_team"
+     },
+     {
+      "columns": [
+       "team_id"
+      ],
+      "ondelete": null,
+      "referred": [
+       "id"
+      ],
+      "table": "m10_team"
+     },
+     {
+      "columns": [
+       "legacy_backup"
+      ],
+      "ondelete": null,
+      "referred": [
+       "id"
+      ],
+      "table": "m10_team"
+     }
+    ],
+    "indexes": [
+     {
+      "columns": [
+       "team_id"
+      ],
+      "name": "ix_m10_member_team",
+      "unique": false
+     }
+    ],
+    "primary_key": [
+     "id"
+    ],
+    "unique": [
+     [
+      "team_id",
+      "slot"
+     ]
+    ]
+   },
+   "m10_team": {
+    "columns": {
+     "id": {},
+     "team_label": {
+      "nullable": false
      }
     },
     "primary_key": [
@@ -1053,6 +1255,339 @@
     },
     "primary_key": [
      "id"
+    ]
+   }
+  },
+  "sa_m8_annotated_alias": {
+   "aliased": {
+    "columns": {
+     "caption": {
+      "nullable": true,
+      "type": "VARCHAR(50)"
+     },
+     "code": {
+      "nullable": true,
+      "type": "VARCHAR"
+     },
+     "handle": {
+      "nullable": false,
+      "type": "VARCHAR"
+     },
+     "head": {
+      "nullable": false,
+      "type": "VARCHAR(80)"
+     },
+     "id": {
+      "nullable": false,
+      "type": "BIGINT"
+     },
+     "inline": {
+      "nullable": false,
+      "type": "VARCHAR(7)"
+     },
+     "loose": {
+      "nullable": true,
+      "type": "VARCHAR(30)"
+     },
+     "maybe": {
+      "nullable": true,
+      "type": "VARCHAR"
+     },
+     "named": {
+      "nullable": false,
+      "type": "VARCHAR(3)"
+     },
+     "owner_id": {
+      "nullable": false,
+      "type": "BIGINT"
+     },
+     "strict": {
+      "nullable": false,
+      "type": "VARCHAR"
+     },
+     "subtitle": {
+      "nullable": true,
+      "type": "VARCHAR(50)"
+     },
+     "tight": {
+      "nullable": false,
+      "type": "VARCHAR(30)"
+     },
+     "title": {
+      "nullable": false,
+      "type": "VARCHAR(50)"
+     },
+     "uniq": {
+      "nullable": false,
+      "type": "VARCHAR"
+     },
+     "uniq_off": {
+      "nullable": false,
+      "type": "VARCHAR"
+     },
+     "user_id": {
+      "nullable": false,
+      "type": "INTEGER"
+     }
+    },
+    "foreign_keys": [
+     {
+      "columns": [
+       "owner_id"
+      ],
+      "ondelete": "CASCADE",
+      "referred": [
+       "id"
+      ],
+      "table": "owner"
+     }
+    ],
+    "indexes": [
+     {
+      "columns": [
+       "title"
+      ],
+      "name": "ix_aliased_title",
+      "unique": false
+     },
+     {
+      "columns": [
+       "subtitle"
+      ],
+      "name": "ix_aliased_subtitle",
+      "unique": false
+     },
+     {
+      "columns": [
+       "head"
+      ],
+      "name": "ix_aliased_head",
+      "unique": false
+     }
+    ],
+    "primary_key": [
+     "id"
+    ],
+    "unique": [
+     [
+      "uniq"
+     ]
+    ]
+   },
+   "owner": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "BIGINT"
+     }
+    },
+    "primary_key": [
+     "id"
+    ]
+   }
+  },
+  "sa_m8_closed_annotations": {
+   "closed": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "INTEGER"
+     },
+     "payload": {
+      "nullable": true,
+      "type": "JSON"
+     },
+     "short": {
+      "nullable": false
+     },
+     "status": {
+      "nullable": false,
+      "type": "VARCHAR(4)"
+     },
+     "token": {
+      "nullable": false,
+      "type": "VARCHAR(64)"
+     },
+     "verdict": {
+      "nullable": false,
+      "type": "VARCHAR(3)"
+     },
+     "wide": {
+      "nullable": true
+     }
+    },
+    "indexes": [
+     {
+      "columns": [
+       "status"
+      ],
+      "name": "ix_closed_status",
+      "unique": false
+     }
+    ],
+    "primary_key": [
+     "id"
+    ],
+    "unique": [
+     [
+      "token"
+     ]
+    ]
+   }
+  },
+  "sa_m8_type_statement": {
+   "typed": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "INTEGER"
+     },
+     "maybe": {
+      "nullable": true,
+      "type": "VARCHAR"
+     },
+     "short": {
+      "nullable": false,
+      "type": "VARCHAR(7)"
+     },
+     "short_none": {
+      "nullable": true,
+      "type": "VARCHAR(9)"
+     },
+     "word": {
+      "nullable": false,
+      "type": "VARCHAR"
+     }
+    },
+    "indexes": [
+     {
+      "columns": [
+       "short"
+      ],
+      "name": "ix_typed_short",
+      "unique": false
+     },
+     {
+      "columns": [
+       "short_none"
+      ],
+      "name": "ix_typed_short_none",
+      "unique": false
+     }
+    ],
+    "primary_key": [
+     "id"
+    ]
+   }
+  },
+  "sa_m9_helpers": {
+   "m9_child": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "INTEGER"
+     },
+     "kind": {
+      "nullable": true,
+      "type": "VARCHAR(5)"
+     },
+     "note": {
+      "nullable": false,
+      "type": "VARCHAR(12)"
+     },
+     "other_id": {
+      "nullable": false
+     },
+     "parent_id": {
+      "nullable": false,
+      "type": "INTEGER"
+     },
+     "third_id": {
+      "nullable": false
+     }
+    },
+    "foreign_keys": [
+     {
+      "columns": [
+       "parent_id"
+      ],
+      "ondelete": null,
+      "referred": [
+       "id"
+      ],
+      "table": "m9_parent"
+     },
+     {
+      "columns": [
+       "other_id"
+      ],
+      "ondelete": "CASCADE",
+      "referred": [
+       "id"
+      ],
+      "table": "m9_parent"
+     },
+     {
+      "columns": [
+       "third_id"
+      ],
+      "ondelete": "SET NULL",
+      "referred": [
+       "id"
+      ],
+      "table": "m9_parent"
+     }
+    ],
+    "indexes": [
+     {
+      "columns": [
+       "kind"
+      ],
+      "name": "ix_m9_child_kind",
+      "unique": false
+     }
+    ],
+    "primary_key": [
+     "id"
+    ]
+   },
+   "m9_core": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "INTEGER"
+     },
+     "word": {
+      "nullable": true,
+      "type": "VARCHAR(4)"
+     }
+    },
+    "primary_key": [
+     "id"
+    ]
+   },
+   "m9_parent": {
+    "columns": {
+     "id": {
+      "nullable": false,
+      "type": "INTEGER"
+     },
+     "parent_label": {
+      "nullable": true,
+      "type": "VARCHAR(20)"
+     },
+     "short": {
+      "nullable": true,
+      "type": "VARCHAR(8)"
+     }
+    },
+    "primary_key": [
+     "id"
+    ],
+    "unique": [
+     [
+      "parent_label"
+     ]
     ]
    }
   },

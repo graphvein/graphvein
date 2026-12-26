@@ -20,6 +20,9 @@ type expressUnknownMount struct {
 	to          string
 	conditional bool
 	scope       testscope.Scope
+	// aliases are the module-alias registrations the mount was read
+	// through (row CJ-U5).
+	aliases []string
 }
 
 // ownerName is the enclosing declaration's name of a call, "(module)" at
@@ -58,7 +61,7 @@ func (r *resolver) unknownMount(file string, c facts.RouteCall, from string, rul
 	hop := &mountHop{file: file, function: ownerName(c), text: receiver + ".use(" + whitespace(c.Args[0].Text) + ")", full: useText(c), span: c.Span, reason: "route_prefix_unresolved"}
 	var out []expressUnknownMount
 	for _, argument := range c.Args[1:] {
-		target := r.resolve(file, c.Scope, argument, 0, nil)
+		target, aliases := r.resolveAliased(file, c.Scope, argument)
 		if target.kind == "app" && !before[target.key] {
 			delete(r.objects, target.key)
 			delete(r.objectFiles, target.key)
@@ -70,7 +73,7 @@ func (r *resolver) unknownMount(file string, c facts.RouteCall, from string, rul
 		if target.kind != "router" && target.kind != "app" {
 			continue
 		}
-		out = append(out, expressUnknownMount{hop: hop, from: from, to: target.key, conditional: c.Conditional, scope: testscope.Classify(file, rules)})
+		out = append(out, expressUnknownMount{hop: hop, from: from, to: target.key, conditional: c.Conditional, scope: testscope.Classify(file, rules), aliases: aliases})
 	}
 	return out
 }
@@ -143,7 +146,7 @@ func expressHopsAbove(unknown []expressUnknownMount, relative []map[string][]pat
 // the registration's pattern after every path below each hop that reaches
 // its router, with the known prefix above the hop (above) when it has
 // one.
-func expressMountEntries(unknown []expressUnknownMount, relative []map[string][]pathEntry, above map[*mountHop][]pathEntry, object string, read pathReading, registrationScope testscope.Scope, conditional bool) []mountEntry {
+func expressMountEntries(unknown []expressUnknownMount, relative []map[string][]pathEntry, above map[*mountHop][]pathEntry, object string, read pathReading, registrationScope testscope.Scope, conditional bool, aliases []string) []mountEntry {
 	byKey := map[string]int{}
 	var out []mountEntry
 	for i, u := range unknown {
@@ -166,7 +169,8 @@ func expressMountEntries(unknown []expressUnknownMount, relative []map[string][]
 		for _, top := range tops {
 			for _, p := range bases {
 				for _, alternative := range read.alternatives {
-					entry := pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional || top.Conditional || conditional, Resolution: weaker(p.Resolution, top.Resolution), Optional: p.Optional || top.Optional || read.optional, Scope: chainScope(chainScope(p.Scope, top.Scope), registrationScope), Above: top.Template}
+					entry := pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional || top.Conditional || conditional, Resolution: weaker(p.Resolution, top.Resolution), Optional: p.Optional || top.Optional || read.optional, Scope: chainScope(chainScope(p.Scope, top.Scope), registrationScope), Above: top.Template, Assumptions: goUnion(p.Assumptions, top.Assumptions), AliasRegistrations: goUnion(p.AliasRegistrations, top.AliasRegistrations)}
+					entry = aliasEntry(entry, aliases)
 					k := entry.Above + "\x00" + entry.Template
 					if at, found := unique[k]; found {
 						entries[at].Conditional = entries[at].Conditional && entry.Conditional
@@ -175,6 +179,7 @@ func expressMountEntries(unknown []expressUnknownMount, relative []map[string][]
 							entries[at].Resolution = entry.Resolution
 						}
 						entries[at].Optional = entries[at].Optional || entry.Optional
+						mergeEntryAssumptions(&entries[at], entry)
 						continue
 					}
 					unique[k] = len(entries)

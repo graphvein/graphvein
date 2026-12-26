@@ -162,6 +162,8 @@ func RefuseSyntaxError(f Facts) Facts {
 		for _, c := range f.TypeScript.Unread {
 			n += c
 		}
+		// CommonJS require sites (row RQ-1) are import sites too.
+		n += len(f.TypeScript.Requires)
 	}
 	if n == 0 {
 		n = 1

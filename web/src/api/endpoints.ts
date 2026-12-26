@@ -6,12 +6,14 @@
 // Field names mirror the JSON. Statuses stay raw strings here; the UI maps
 // them to categories in categories.ts, where only "linked" is linked.
 
+import { parseOwner as parseServiceOwner, parseServiceCounts, type ServiceCount, type ServiceOwner } from "@/api/services";
 import { ApiError, fetchJSON } from "@/api/client";
 import { parseRouteModelTables, type RouteModelTable } from "@/api/modelTables";
 import { parseCallProject, parseProjectEndpoint, type CallProject, type ProjectEndpoint } from "@/api/project";
-import { parseRouteShape, parseRouteShapeSummary, type RouteShape, type RouteShapeSummary } from "@/api/routeShape";
+import { parseBeforeHandler, parseRouteShape, parseRouteShapeSummary, type BeforeHandler, type RouteShape, type RouteShapeSummary } from "@/api/routeShape";
 import { parseShapeDifferences, type ShapeDifferences } from "@/api/shapeDifferences";
 import { API_VERSION } from "@/api/status";
+import { parseUncalled, type Uncalled } from "@/api/uncalled";
 
 /** The three transports, fixed by node kind on the server: HTTP routes,
  * Tauri IPC commands and Next.js server actions (T024b). */
@@ -175,6 +177,9 @@ interface EndpointRowBase {
    * (another scope, or an older server). */
   documentation_caller_count: number | null;
   flags: string[];
+  /** The key of the service or folder the row belongs to (ADR 0116);
+   * absent while the routes are not split by service. */
+  service?: string;
 }
 
 /** RoutePrefixUnknown is the path a route row shows when the route has no
@@ -280,6 +285,9 @@ export interface CliEndpointRow {
   line: number | null;
   scope: unknown;
   flags: string[];
+  /** The key of the service or folder the row belongs to (ADR 0116);
+   * absent while the routes are not split by service. */
+  service?: string;
   /** T104 tiers (row EF-31): "fact" (no tier sent: fact) or "inferred";
    * an inferred row holds only under the assumptions it names. */
   tier: EntryTier;
@@ -320,6 +328,9 @@ export interface EntryRefinement {
   handler: string | null;
   handler_id: string | null;
   flags: string[];
+  /** The key of the service or folder the row belongs to (ADR 0116);
+   * absent while the routes are not split by service. */
+  service?: string;
   /** The assumption texts (the detail answer only). */
   assumptions: EntryAssumption[];
   evidence_label: string | null;
@@ -390,6 +401,9 @@ export interface McpEndpointRow {
   line: number | null;
   scope: unknown;
   flags: string[];
+  /** The key of the service or folder the row belongs to (ADR 0116);
+   * absent while the routes are not split by service. */
+  service?: string;
   tier: EntryTier;
   assumes: string[];
   version_read: string | null;
@@ -432,6 +446,10 @@ export interface EntrySummary {
    * Go", never a bare "none". */
   languages_read: string[];
   languages_not_read: string[];
+  /** Row EF-129: the commands or tools found in the code and not read, in
+   * the server's sentence; null when there are none (and from an older
+   * server). The transport is then never "none found". */
+  registrations_not_read: string | null;
 }
 
 export interface EndpointsResponse {
@@ -442,6 +460,9 @@ export interface EndpointsResponse {
   root: string | null;
   /** The call transports (HTTP, Tauri IPC, server actions). */
   transports: TransportSummary[];
+  /** The services and folders the listed HTTP routes belong to, with
+   * their evidence; absent unless two known services own one (ADR 0116). */
+  services?: ServiceCount[];
   /** CLI commands and MCP tools (T104); empty from an older server. */
   entry_transports: EntrySummary[];
   /** The text of every assumption the inferred rows name (row EF-32). */
@@ -525,6 +546,27 @@ export interface Caller {
   /** What the call sends compared with what the route reads (T029 W4);
    * null when nothing was compared. */
   shape_differences: ShapeDifferences | null;
+  /** Ids of the caller_assumptions the link rests on. */
+  assumes?: string[];
+}
+
+/** One assumption the callers' links rest on, stated once: short is the
+ * sentence for a list that shows the places beside it. */
+export interface CallerAssumption {
+  id: string;
+  rule: string;
+  text: string;
+  short: string | null;
+  places: string[];
+}
+
+function parseCallerAssumptions(value: unknown, path: string): CallerAssumption[] {
+  if (value === undefined) return [];
+  return array(value, path).map((v, i) => {
+    const p = `${path}[${String(i)}]`;
+    const o = object(v, p);
+    return { id: str(o, "id", p), rule: str(o, "rule", p), text: str(o, "text", p), short: o.short === undefined ? null : str(o, "short", p), places: o.places === undefined ? [] : strings(o.places, `${p}.places`) };
+  });
 }
 
 export interface NearMiss {
@@ -579,11 +621,16 @@ export interface EndpointDetail {
   handler: HandlerInfo;
   openapi: { specs: number; operations: OperationLink[] } | null;
   callers: Caller[];
+  /** Each assumption once; callers name them in assumes. */
+  caller_assumptions?: CallerAssumption[];
   near_misses: NearMiss[];
   near_misses_incomplete: number;
   /** Production scope only: the callers in documentation examples the
    * list leaves out, and how to see them; null when there is none. */
   documentation_callers: { count: number; how: string } | null;
+  /** ADR 0114: what a route's missing caller means, with the evidence;
+   * null when it has a caller or the server sends none. */
+  uncalled: Uncalled | null;
   /** T020: the endpoint family's and its calls' labels; null when the
    * server sends none. */
   precision: ScopeLabel | null;
@@ -595,11 +642,19 @@ export interface EndpointDetail {
    * when none is stored (every section not read) or it was invalid, in
    * which case shape_error says why. */
   shape: RouteShape | null;
+  /** The middleware registered before the handler (SM-35). */
+  before_handler: BeforeHandler | null;
   shape_error: string | null;
   /** T029: the editor link of each "file:line" a shape chip shows, built
    * by the server like a node's ide link; empty when the server sends
    * none (no link, editor links unavailable, or an older server). */
   shape_links: Record<string, IdeLink>;
+  /** The service the endpoint's file belongs to, or its folder (ADR
+   * 0116); absent while the routes are not split by service. */
+  service?: ServiceOwner;
+  /** That owner while the routes are not split by service but lie in
+   * several application folders: shown only to offer naming it. */
+  nameableService?: ServiceOwner;
   /** T029 (MT-28): the shape's models that are also database tables;
    * null without a shape (or from an older server). */
   model_tables: RouteModelTable[] | null;
@@ -709,6 +764,17 @@ export type JSONObject = Record<string, unknown>;
 
 function isObject(value: unknown): value is JSONObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** PlaceLinks are the editor links of the places the assumptions of an
+ * answer's links rest on, by "file:line" (place_links), with the ide status
+ * of the answer that built them; null when it has none. */
+export type PlaceLinks = { status: IdeStatus; links: Record<string, IdeLink> } | null;
+
+/** parsePlaceLinks reads an answer's place_links and ide. */
+export function parsePlaceLinks(obj: JSONObject, path: string): PlaceLinks {
+  if (obj.place_links === undefined || obj.place_links === null) return null;
+  return { status: parseIdeStatus(obj.ide, `${path}.ide`), links: parseShapeLinks(obj.place_links, `${path}.place_links`) };
 }
 
 /** Shared with source.ts. */
@@ -879,6 +945,7 @@ function parseRow(value: unknown, t: Transport, path: string): EndpointRow {
     documentation_caller_count:
       obj.documentation_caller_count === undefined || obj.documentation_caller_count === null ? null : count(obj, "documentation_caller_count", path),
     flags: strings(obj.flags, `${path}.flags`),
+    ...(obj.service === undefined ? {} : { service: str(obj, "service", path) }),
   };
   if (t === "http") {
     return {
@@ -935,6 +1002,7 @@ function parseEntryRow(value: unknown, t: EntryTransport, path: string): CliEndp
     line: intOrNull(obj, "line", path),
     scope: obj.scope ?? null,
     flags: strings(obj.flags, `${path}.flags`),
+    ...(obj.service === undefined ? {} : { service: str(obj, "service", path) }),
     tier: obj.tier === "inferred" || (obj.tier !== undefined && obj.tier !== null && obj.tier !== "fact") ? ("inferred" as const) : ("fact" as const),
     assumes: obj.assumes === undefined || obj.assumes === null ? [] : strings(obj.assumes, `${path}.assumes`),
     version_read: obj.version_read === undefined ? null : strOrNull(obj, "version_read", path),
@@ -1023,6 +1091,10 @@ function parseEntrySummary(obj: JSONObject, t: EntryTransport, path: string): En
     partial: obj.partial === undefined || obj.partial === null ? null : str(obj, "partial", path),
     languages_read: obj.languages_read === undefined || obj.languages_read === null ? [] : strings(obj.languages_read, `${path}.languages_read`),
     languages_not_read: obj.languages_not_read === undefined || obj.languages_not_read === null ? [] : strings(obj.languages_not_read, `${path}.languages_not_read`),
+    registrations_not_read:
+      obj.registrations_not_read === undefined || obj.registrations_not_read === null
+        ? null
+        : str(object(obj.registrations_not_read, `${path}.registrations_not_read`), "text", `${path}.registrations_not_read`),
   };
 }
 
@@ -1068,7 +1140,8 @@ export function parseEndpoints(value: unknown): EndpointsResponse {
   });
   const assumptions = raw.assumptions === undefined || raw.assumptions === null ? [] : parseAssumptionList(raw.assumptions, "endpoints.assumptions");
   const premise = raw.premise === undefined || raw.premise === null ? null : (parseAssumptionList([raw.premise], "endpoints.premise")[0] ?? null);
-  return { ...parseCallEndpoints({ ...raw, transports: calls }), entry_transports: entries, assumptions, premise };
+  const services = raw.services === undefined || raw.services === null ? {} : { services: parseServiceCounts(raw.services, "endpoints.services") };
+  return { ...parseCallEndpoints({ ...raw, transports: calls }), ...services, entry_transports: entries, assumptions, premise };
 }
 
 /** parseAssumptionList reads [{id, text}]. */
@@ -1248,6 +1321,7 @@ export function parseEndpointDetail(value: unknown): EndpointDetail {
         edges: array(co.edges, `${q}.edges`).map((e, j) => parseEdge(e, `${q}.edges[${String(j)}]`)),
         reasons: parseReasons(co.reasons, `${q}.reasons`),
         shape_differences: parseShapeDifferences(co.shape_differences, `${q}.shape_differences`),
+        ...(co.assumes === undefined ? {} : { assumes: strings(co.assumes, `${q}.assumes`) }),
       };
     }),
     near_misses: array(obj.near_misses, `${p}.near_misses`).map((c, i) => {
@@ -1263,12 +1337,17 @@ export function parseEndpointDetail(value: unknown): EndpointDetail {
       };
     }),
     near_misses_incomplete: count(obj, "near_misses_incomplete", p),
+    ...(obj.caller_assumptions === undefined ? {} : { caller_assumptions: parseCallerAssumptions(obj.caller_assumptions, `${p}.caller_assumptions`) }),
     documentation_callers: parseDocumentationCallers(obj.documentation_callers, `${p}.documentation_callers`),
+    uncalled: parseUncalled(obj.uncalled, `${p}.uncalled`),
     precision: parseScopeLabel(obj.precision, `${p}.precision`),
     callers_precision: parseScopeLabel(obj.callers_precision, `${p}.callers_precision`),
     project: parseProjectEndpoint(obj.project, `${p}.project`),
     shape: parseRouteShape(obj.shape, `${p}.shape`),
+    before_handler: parseBeforeHandler(obj.before_handler, `${p}.before_handler`),
     shape_error: obj.shape_error === undefined ? null : strOrNull(obj, "shape_error", p),
+    ...(obj.service === undefined || obj.service === null ? {} : { service: parseServiceOwner(obj.service, `${p}.service`) }),
+    ...(obj.nameable_service === undefined || obj.nameable_service === null ? {} : { nameableService: parseServiceOwner(obj.nameable_service, `${p}.nameable_service`) }),
     shape_links: parseShapeLinks(obj.shape_links, `${p}.shape_links`),
     model_tables: parseRouteModelTables(obj.model_tables, `${p}.model_tables`),
     path_withheld: obj.path_withheld === true,

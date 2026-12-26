@@ -1,0 +1,589 @@
+[
+  {
+    "Aggregator": false,
+    "BootFrom": "org.springframework.boot:spring-boot-dependencies:2.7.18",
+    "BootMajor": 2,
+    "BootVersion": "2.7.18",
+    "Declared": 6,
+    "Dependencies": [
+      {
+        "Artifact": "spring-boot-starter-web",
+        "From": "not_read",
+        "Group": "org.springframework.boot",
+        "Own": true,
+        "Scope": "implementation",
+        "Version": "",
+        "Written": ""
+      },
+      {
+        "Artifact": "jackson-databind",
+        "From": "catalog",
+        "Group": "com.fasterxml.jackson.core",
+        "Own": true,
+        "Scope": "implementation",
+        "Version": "2.16.1",
+        "Written": ""
+      },
+      {
+        "Artifact": "commons-io",
+        "From": "catalog",
+        "Group": "commons-io",
+        "Own": true,
+        "Scope": "implementation",
+        "Version": "2.15.1",
+        "Written": ""
+      },
+      {
+        "Artifact": "guava",
+        "From": "not_read",
+        "Group": "com.google.guava",
+        "Own": true,
+        "Scope": "implementation",
+        "Version": "",
+        "Written": "$guavaVersion"
+      },
+      {
+        "Artifact": "javax.inject",
+        "From": "literal",
+        "Group": "javax.inject",
+        "Own": true,
+        "Scope": "compileOnly",
+        "Version": "1",
+        "Written": ""
+      },
+      {
+        "Artifact": "commons-lang3",
+        "From": "literal",
+        "Group": "org.apache.commons",
+        "Own": true,
+        "Scope": "implementation",
+        "Version": "3.14.0",
+        "Written": ""
+      }
+    ],
+    "Dir": "gradle/app",
+    "Ecosystem": "gradle",
+    "File": "gradle/app/build.gradle",
+    "FrameworkFrom": "org.springframework.boot:spring-boot-dependencies:2.7.18",
+    "FrameworkMajor": 5,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "app",
+    "Parent": "",
+    "ParentFile": "",
+    "Projects": [
+      "gradle/lib/inner"
+    ],
+    "Unread": null,
+    "Version": ""
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "",
+    "BootMajor": 0,
+    "BootVersion": "",
+    "Declared": 1,
+    "Dependencies": [
+      {
+        "Artifact": "junit",
+        "From": "literal",
+        "Group": "junit",
+        "Own": false,
+        "Scope": "testImplementation",
+        "Version": "4.13.2",
+        "Written": ""
+      }
+    ],
+    "Dir": "gradle",
+    "Ecosystem": "gradle",
+    "File": "gradle/build.gradle",
+    "FrameworkFrom": "",
+    "FrameworkMajor": 0,
+    "Malformed": false,
+    "Modules": [
+      "gradle/app",
+      "gradle/lib/inner",
+      "gradle/kotlin"
+    ],
+    "Name": "gradle-root",
+    "Parent": "",
+    "ParentFile": "",
+    "Projects": null,
+    "Unread": null,
+    "Version": ""
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "",
+    "BootMajor": 0,
+    "BootVersion": "",
+    "Declared": 4,
+    "Dependencies": [
+      {
+        "Artifact": "spring-webmvc",
+        "From": "literal",
+        "Group": "org.springframework",
+        "Own": true,
+        "Scope": "implementation",
+        "Version": "6.1.2",
+        "Written": ""
+      },
+      {
+        "Artifact": "commons-codec",
+        "From": "literal",
+        "Group": "commons-codec",
+        "Own": true,
+        "Scope": "implementation",
+        "Version": "1.16.0",
+        "Written": ""
+      },
+      {
+        "Artifact": "jackson-databind",
+        "From": "catalog",
+        "Group": "com.fasterxml.jackson.core",
+        "Own": true,
+        "Scope": "implementation",
+        "Version": "2.16.1",
+        "Written": ""
+      },
+      {
+        "Artifact": "gson",
+        "From": "not_read",
+        "Group": "com.google.code.gson",
+        "Own": true,
+        "Scope": "implementation",
+        "Version": "",
+        "Written": "2.+"
+      }
+    ],
+    "Dir": "gradle/kotlin",
+    "Ecosystem": "gradle",
+    "File": "gradle/kotlin/build.gradle.kts",
+    "FrameworkFrom": "org.springframework:spring-webmvc:6.1.2",
+    "FrameworkMajor": 6,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "kotlin",
+    "Parent": "",
+    "ParentFile": "",
+    "Projects": [
+      "gradle/lib/inner"
+    ],
+    "Unread": null,
+    "Version": ""
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "",
+    "BootMajor": 0,
+    "BootVersion": "",
+    "Declared": 2,
+    "Dependencies": [
+      {
+        "Artifact": "slf4j-api",
+        "From": "catalog",
+        "Group": "org.slf4j",
+        "Own": true,
+        "Scope": "api",
+        "Version": "2.0.9",
+        "Written": ""
+      },
+      {
+        "Artifact": "conditional",
+        "From": "literal",
+        "Group": "org.example",
+        "Own": false,
+        "Scope": "implementation",
+        "Version": "1",
+        "Written": ""
+      }
+    ],
+    "Dir": "gradle/lib/inner",
+    "Ecosystem": "gradle",
+    "File": "gradle/lib/inner/build.gradle",
+    "FrameworkFrom": "",
+    "FrameworkMajor": 0,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "inner",
+    "Parent": "",
+    "ParentFile": "",
+    "Projects": null,
+    "Unread": null,
+    "Version": ""
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "org.springframework.boot:spring-boot-dependencies:3.2.1",
+    "BootMajor": 3,
+    "BootVersion": "3.2.1",
+    "Declared": 1,
+    "Dependencies": [
+      {
+        "Artifact": "spring-webmvc",
+        "From": "not_read",
+        "Group": "org.springframework",
+        "Own": true,
+        "Scope": "",
+        "Version": "",
+        "Written": ""
+      }
+    ],
+    "Dir": "maven/bom",
+    "Ecosystem": "maven",
+    "File": "maven/bom/pom.xml",
+    "FrameworkFrom": "org.springframework.boot:spring-boot-dependencies:3.2.1",
+    "FrameworkMajor": 6,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "com.example.build:bom-user",
+    "Parent": "",
+    "ParentFile": "",
+    "Projects": null,
+    "Unread": null,
+    "Version": "1.0.0"
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "org.springframework.boot:spring-boot-starter-parent:2.7.18",
+    "BootMajor": 2,
+    "BootVersion": "2.7.18",
+    "Declared": 7,
+    "Dependencies": [
+      {
+        "Artifact": "commons-text",
+        "From": "managed",
+        "Group": "org.apache.commons",
+        "Own": true,
+        "Scope": "",
+        "Version": "1.10.0",
+        "Written": ""
+      },
+      {
+        "Artifact": "commons-codec",
+        "From": "managed",
+        "Group": "commons-codec",
+        "Own": true,
+        "Scope": "",
+        "Version": "1.16.0",
+        "Written": ""
+      },
+      {
+        "Artifact": "jsoup",
+        "From": "literal",
+        "Group": "org.jsoup",
+        "Own": true,
+        "Scope": "",
+        "Version": "1.17.2",
+        "Written": ""
+      },
+      {
+        "Artifact": "joda-time",
+        "From": "not_read",
+        "Group": "joda-time",
+        "Own": true,
+        "Scope": "",
+        "Version": "",
+        "Written": "[2.12,2.13)"
+      },
+      {
+        "Artifact": "guava",
+        "From": "managed",
+        "Group": "com.google.guava",
+        "Own": true,
+        "Scope": "",
+        "Version": "33.0.0-jre",
+        "Written": ""
+      },
+      {
+        "Artifact": "slf4j-api",
+        "From": "not_read",
+        "Group": "org.slf4j",
+        "Own": true,
+        "Scope": "",
+        "Version": "",
+        "Written": ""
+      },
+      {
+        "Artifact": "commons-io",
+        "From": "not_read",
+        "Group": "commons-io",
+        "Own": true,
+        "Scope": "",
+        "Version": "",
+        "Written": "${profiled.version}"
+      },
+      {
+        "Artifact": "commons-lang3",
+        "From": "property",
+        "Group": "org.apache.commons",
+        "Own": true,
+        "Scope": "",
+        "Version": "3.13.0",
+        "Written": ""
+      }
+    ],
+    "Dir": "maven/core",
+    "Ecosystem": "maven",
+    "File": "maven/core/pom.xml",
+    "FrameworkFrom": "org.springframework.boot:spring-boot-starter-parent:2.7.18",
+    "FrameworkMajor": 5,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "com.example.build:core",
+    "Parent": "com.example.build:root:1.2.0",
+    "ParentFile": "maven/pom.xml",
+    "Projects": null,
+    "Unread": null,
+    "Version": "1.2.0"
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "",
+    "BootMajor": 0,
+    "BootVersion": "",
+    "Declared": 1,
+    "Dependencies": [
+      {
+        "Artifact": "web",
+        "From": "literal",
+        "Group": "com.example.build",
+        "Own": true,
+        "Scope": "",
+        "Version": "1.2.0",
+        "Written": ""
+      }
+    ],
+    "Dir": "maven/latin",
+    "Ecosystem": "maven",
+    "File": "maven/latin/pom.xml",
+    "FrameworkFrom": "",
+    "FrameworkMajor": 0,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "com.example.build:latin",
+    "Parent": "",
+    "ParentFile": "",
+    "Projects": null,
+    "Unread": null,
+    "Version": "1.0.0"
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "",
+    "BootMajor": 0,
+    "BootVersion": "",
+    "Declared": 1,
+    "Dependencies": [
+      {
+        "Artifact": "spring-webmvc",
+        "From": "literal",
+        "Group": "org.springframework",
+        "Own": true,
+        "Scope": "",
+        "Version": "6.1.2",
+        "Written": ""
+      }
+    ],
+    "Dir": "maven/plain",
+    "Ecosystem": "maven",
+    "File": "maven/plain/pom.xml",
+    "FrameworkFrom": "org.springframework:spring-webmvc:6.1.2",
+    "FrameworkMajor": 6,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "com.example.build:plain",
+    "Parent": "",
+    "ParentFile": "",
+    "Projects": null,
+    "Unread": null,
+    "Version": "1.0.0"
+  },
+  {
+    "Aggregator": true,
+    "BootFrom": "org.springframework.boot:spring-boot-starter-parent:2.7.18",
+    "BootMajor": 2,
+    "BootVersion": "2.7.18",
+    "Declared": 1,
+    "Dependencies": [
+      {
+        "Artifact": "commons-lang3",
+        "From": "property",
+        "Group": "org.apache.commons",
+        "Own": true,
+        "Scope": "",
+        "Version": "3.14.0",
+        "Written": ""
+      }
+    ],
+    "Dir": "maven",
+    "Ecosystem": "maven",
+    "File": "maven/pom.xml",
+    "FrameworkFrom": "org.springframework.boot:spring-boot-starter-parent:2.7.18",
+    "FrameworkMajor": 5,
+    "Malformed": false,
+    "Modules": [
+      "maven/core",
+      "maven/web",
+      "maven/bom",
+      "maven/plain",
+      "maven/latin"
+    ],
+    "Name": "com.example.build:root",
+    "Parent": "org.springframework.boot:spring-boot-starter-parent:2.7.18",
+    "ParentFile": "",
+    "Projects": null,
+    "Unread": null,
+    "Version": "1.2.0"
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "org.springframework.boot:spring-boot-starter-parent:2.7.18",
+    "BootMajor": 2,
+    "BootVersion": "2.7.18",
+    "Declared": 3,
+    "Dependencies": [
+      {
+        "Artifact": "core",
+        "From": "property",
+        "Group": "com.example.build",
+        "Own": true,
+        "Scope": "",
+        "Version": "1.2.0",
+        "Written": ""
+      },
+      {
+        "Artifact": "spring-boot-starter-web",
+        "From": "not_read",
+        "Group": "org.springframework.boot",
+        "Own": true,
+        "Scope": "",
+        "Version": "",
+        "Written": ""
+      },
+      {
+        "Artifact": "junit",
+        "From": "literal",
+        "Group": "junit",
+        "Own": true,
+        "Scope": "test",
+        "Version": "4.13.2",
+        "Written": ""
+      },
+      {
+        "Artifact": "commons-lang3",
+        "From": "property",
+        "Group": "org.apache.commons",
+        "Own": true,
+        "Scope": "",
+        "Version": "3.14.0",
+        "Written": ""
+      }
+    ],
+    "Dir": "maven/web",
+    "Ecosystem": "maven",
+    "File": "maven/web/pom.xml",
+    "FrameworkFrom": "spring-framework.version 5.3.30",
+    "FrameworkMajor": 5,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "com.example.build:web",
+    "Parent": "com.example.build:root:1.2.0",
+    "ParentFile": "maven/pom.xml",
+    "Projects": null,
+    "Unread": [
+      {
+        "Form": "profile_dependency",
+        "N": 1
+      }
+    ],
+    "Version": "1.2.0"
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "",
+    "BootMajor": 0,
+    "BootVersion": "",
+    "Declared": 0,
+    "Dependencies": null,
+    "Dir": "unread/broken",
+    "Ecosystem": "maven",
+    "File": "unread/broken/pom.xml",
+    "FrameworkFrom": "",
+    "FrameworkMajor": 0,
+    "Malformed": true,
+    "Modules": null,
+    "Name": "",
+    "Parent": "",
+    "ParentFile": "",
+    "Projects": null,
+    "Unread": [
+      {
+        "Form": "malformed",
+        "N": 0
+      }
+    ],
+    "Version": ""
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "",
+    "BootMajor": 0,
+    "BootVersion": "",
+    "Declared": 1,
+    "Dependencies": [
+      {
+        "Artifact": "spring-boot-starter-web",
+        "From": "not_read",
+        "Group": "org.springframework.boot",
+        "Own": true,
+        "Scope": "",
+        "Version": "",
+        "Written": ""
+      }
+    ],
+    "Dir": "unread",
+    "Ecosystem": "maven",
+    "File": "unread/pom.xml",
+    "FrameworkFrom": "",
+    "FrameworkMajor": 0,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "com.example.remote:unread",
+    "Parent": "com.example.remote:corporate-parent:7",
+    "ParentFile": "",
+    "Projects": null,
+    "Unread": [
+      {
+        "Form": "property_reference",
+        "N": 1
+      },
+      {
+        "Form": "incomplete_coordinate",
+        "N": 1
+      }
+    ],
+    "Version": "7"
+  },
+  {
+    "Aggregator": false,
+    "BootFrom": "",
+    "BootMajor": 0,
+    "BootVersion": "",
+    "Declared": 0,
+    "Dependencies": null,
+    "Dir": "unread/two-boms",
+    "Ecosystem": "maven",
+    "File": "unread/two-boms/pom.xml",
+    "FrameworkFrom": "",
+    "FrameworkMajor": 0,
+    "Malformed": false,
+    "Modules": null,
+    "Name": "com.example.build:two-boms",
+    "Parent": "",
+    "ParentFile": "",
+    "Projects": null,
+    "Unread": null,
+    "Version": "1"
+  }
+]

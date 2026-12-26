@@ -1,20 +1,17 @@
 // "Request and response" in the route detail's Overview tab (T029, rows
 // OX-40..OX-43): the route's stored request/response shape with the
-// Explorer's section pieces (sections/explorer/sections.tsx), so a section
-// reads the same here and in the Explorer: provenance chips, "Not read by
-// Graphvein", "None, proven" only with its evidence, "None besides the
-// security scheme", the depth cap with where to raise it. A lazy chunk:
+// Explorer's sections (sections/explorer/ShapeSections.tsx), so a section
+// reads the same here and in the Explorer. A lazy chunk:
 // the API section loads it only when an HTTP route's Overview is open.
 
-import { ArrowUpRight, CircleSlash, Database } from "lucide-react";
+import { ArrowUpRight, Database } from "lucide-react";
 
 import type { RouteModelTable } from "@/api/modelTables";
 import { depthCapText, type RouteShape } from "@/api/routeShape";
-import { useLabelStyle } from "@/hooks/useLabels";
-import { label } from "@/lib/labels";
-import { SECTION_TITLE, type ItemView, type SectionKey, type SectionView } from "@/sections/explorer/model";
+import { SECTION_TITLE, type ItemView } from "@/sections/explorer/model";
 import { ChipLinksProvider, type ChipLinks } from "@/sections/explorer/chipLinks";
-import { HEAD, SectionBlock, shapeFields, type FieldLine } from "@/sections/explorer/sections";
+import { shapeFields, type FieldLine } from "@/sections/explorer/items";
+import { ShapeSections } from "@/sections/explorer/ShapeSections";
 import { depthCapChains, routeShapeViews, type RouteFacts } from "@/sections/api/shapeView";
 import { DEFAULT_SCHEMA_PARAMS, groupKeyOf, schemaHash } from "@/sections/schema/params";
 
@@ -57,35 +54,6 @@ export function ModelTablesNote({ tables }: { tables: RouteModelTable[] | null }
   );
 }
 
-/** quiet says whether a section is shown only in the shared "not read"
- * line: not read and without an item (an item, such as a name a security
- * dependency reads, keeps the section on its own). */
-function quiet(v: SectionView): boolean {
-  return v.status.kind === "not_read" && v.items.length === 0;
-}
-
-/** NotReadLine names, in one hatched line, the sections Graphvein did not
- * read: the Explorer's "Not read by Graphvein" for each, kept compact.
- * Never "none". */
-function NotReadLine({ views }: { views: SectionView[] }) {
-  const style = useLabelStyle();
-  const first = views[0];
-  if (first === undefined) return null;
-  const l = label(style, "sectionState", { state: "not_read", section: first.key });
-  return (
-    <div
-      data-testid="shape-not-read"
-      title={`${l.title}. Absence here is not a claim that there is none.`}
-      className="flex items-start gap-2 rounded-md border border-dashed bg-[repeating-linear-gradient(135deg,transparent_0_6px,hsl(var(--muted))_6px_12px)] px-2.5 py-1.5 text-[12.5px] text-muted-foreground"
-    >
-      <CircleSlash aria-hidden="true" className="mt-0.5 size-3.5 flex-none" />
-      <span>
-        {l.text}: <span className="text-foreground/80">{views.map((v) => SECTION_TITLE[v.key]).join(", ")}</span>
-      </span>
-    </div>
-  );
-}
-
 export interface RouteShapeBlockProps {
   shape: RouteShape | null;
   shapeError: string | null;
@@ -103,11 +71,6 @@ export function RouteShapeBlock({ shape, shapeError, facts, links = null, modelT
   const views = routeShapeViews(shape, facts);
   const fieldsOf = (item: ItemView): FieldLine[] | null => (item.schema?.kind === "shape" ? shapeFields(item.schema.schema, shape?.models ?? []) : null);
   const capped = depthCapChains(shape);
-  const shown = (keys: SectionKey[]) => keys.map((k) => views[k]).filter((v) => !quiet(v));
-  const params = shown(["path", "query", "header", "cookie"]);
-  const left = [...params, ...shown(["body"])];
-  const right = shown(["responses", "security"]);
-  const notRead = (["path", "query", "header", "cookie", "body", "responses", "security"] as SectionKey[]).map((k) => views[k]).filter(quiet);
   return (
     <ChipLinksProvider value={links}>
     <div className="grid gap-3" data-testid="route-shape" data-shape={shape === null ? "none" : "stored"}>
@@ -126,29 +89,8 @@ export function RouteShapeBlock({ shape, shapeError, facts, links = null, modelT
           {capped.map((c) => (c.at !== null ? `${c.at.function} ${c.at.file}:${String(c.at.line)}` : SECTION_TITLE[c.section])).join(", ")})
         </p>
       )}
-      {(left.length > 0 || right.length > 0) && (
-        <div className="@container">
-          <div className="grid gap-x-5 gap-y-3 @[680px]:grid-cols-2">
-            {left.length > 0 && (
-              <div className="grid content-start gap-3">
-                {params.length > 0 && <div className={HEAD}>Parameters</div>}
-                {left.map((v) => (
-                  <SectionBlock key={v.key} view={v} fieldsOf={fieldsOf} sub={v.key !== "body"} narrow />
-                ))}
-              </div>
-            )}
-            {right.length > 0 && (
-              <div className="grid content-start gap-3">
-                {right.map((v) => (
-                  <SectionBlock key={v.key} view={v} fieldsOf={fieldsOf} narrow />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      <ShapeSections views={views} fieldsOf={fieldsOf} assumptions={shape?.assumptions ?? []} bodyPresence={null} document={false} />
       <ModelTablesNote tables={modelTables} />
-      <NotReadLine views={notRead} />
     </div>
     </ChipLinksProvider>
   );

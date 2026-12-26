@@ -163,7 +163,7 @@ func parseSource(source []byte, isJSON bool) (*value, error) {
 	if len(doc.Content) != 1 {
 		return nil, fmt.Errorf("expected a document root")
 	}
-	return yamlValue(doc.Content[0], len(source), source, map[*yaml.Node]*value{})
+	return yamlValue(doc.Content[0], len(source), newYAMLText(source), map[*yaml.Node]*value{})
 }
 
 func jsonValue(d *json.Decoder, source []byte) (*value, error) {
@@ -219,20 +219,37 @@ func jsonValue(d *json.Decoder, source []byte) (*value, error) {
 	return v, err
 }
 
-func yamlOffset(n *yaml.Node, source []byte) int {
-	line, offset := 1, 0
-	for offset < len(source) && line < n.Line {
-		if source[offset] == '\n' {
-			line++
+// yamlText is a YAML source with the offset at which each line starts, so
+// that placing a node does not count the lines before it again: a generated
+// document of several megabytes has hundreds of thousands of nodes.
+type yamlText struct {
+	source []byte
+	lines  []int
+}
+
+func newYAMLText(source []byte) *yamlText {
+	t := &yamlText{source: source, lines: []int{0}}
+	for i, c := range source {
+		if c == '\n' {
+			t.lines = append(t.lines, i+1)
 		}
-		offset++
 	}
-	for col := 1; offset < len(source) && col < n.Column; col++ {
-		_, size := utf8.DecodeRune(source[offset:])
+	return t
+}
+
+// offset is the byte offset of a node's line and column (in characters).
+func (t *yamlText) offset(n *yaml.Node) int {
+	if n.Line > len(t.lines) {
+		return len(t.source)
+	}
+	offset := t.lines[max(n.Line, 1)-1]
+	for col := 1; offset < len(t.source) && col < n.Column; col++ {
+		_, size := utf8.DecodeRune(t.source[offset:])
 		offset += size
 	}
 	return offset
 }
+
 func yamlEnd(source []byte, boundary int, flow bool) int {
 	for boundary > 0 && strings.ContainsRune(" \t\r\n", rune(source[boundary-1])) {
 		boundary--
@@ -245,19 +262,19 @@ func yamlEnd(source []byte, boundary int, flow bool) int {
 	}
 	return boundary
 }
-func yamlValue(n *yaml.Node, boundary int, source []byte, memo map[*yaml.Node]*value) (*value, error) {
+func yamlValue(n *yaml.Node, boundary int, text *yamlText, memo map[*yaml.Node]*value) (*value, error) {
 	if v := memo[n]; v != nil {
 		return v, nil
 	}
 	if n.Kind == yaml.AliasNode {
-		target, err := yamlValue(n.Alias, boundary, source, memo)
+		target, err := yamlValue(n.Alias, boundary, text, memo)
 		if err != nil {
 			return nil, err
 		}
 		alias := *target
 		// A comma after an alias can only delimit its enclosing flow mapping;
 		// it is never part of the alias token itself.
-		alias.region = &sourceRegion{yamlOffset(n, source), yamlEnd(source, boundary, true)}
+		alias.region = &sourceRegion{text.offset(n), yamlEnd(text.source, boundary, true)}
 		return &alias, nil
 	}
 	v := &value{kind: 'v'}
@@ -277,22 +294,22 @@ func yamlValue(n *yaml.Node, boundary int, source []byte, memo map[*yaml.Node]*v
 			seen[k.Value] = true
 			end := boundary
 			if i+2 < len(n.Content) {
-				end = yamlOffset(n.Content[i+2], source)
+				end = text.offset(n.Content[i+2])
 			}
-			cv, err := yamlValue(child, end, source, memo)
+			cv, err := yamlValue(child, end, text, memo)
 			if err != nil {
 				return nil, err
 			}
-			v.entries = append(v.entries, entry{key: k.Value, value: cv, start: yamlOffset(k, source), end: yamlEnd(source, end, n.Style&yaml.FlowStyle != 0), merge: k.Tag == "!!merge"})
+			v.entries = append(v.entries, entry{key: k.Value, value: cv, start: text.offset(k), end: yamlEnd(text.source, end, n.Style&yaml.FlowStyle != 0), merge: k.Tag == "!!merge"})
 		}
 	case yaml.SequenceNode:
 		v.kind = 's'
 		for i, child := range n.Content {
 			end := boundary
 			if i+1 < len(n.Content) {
-				end = yamlOffset(n.Content[i+1], source)
+				end = text.offset(n.Content[i+1])
 			}
-			cv, err := yamlValue(child, end, source, memo)
+			cv, err := yamlValue(child, end, text, memo)
 			if err != nil {
 				return nil, err
 			}

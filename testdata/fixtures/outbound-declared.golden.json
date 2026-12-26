@@ -130,8 +130,13 @@
             "origin": null,
             "resolution": "literal",
             "service_identity": {
+              "address": "localhost:4999",
               "candidates": [
-                "eventbus"
+                "eventbus",
+                "moderation",
+                "notify",
+                "posts",
+                "query"
               ],
               "reason": "local_port_not_unique",
               "row": "SI-6"
@@ -143,8 +148,13 @@
         ],
         "server_side": "route_file",
         "service_identity": {
+          "address": "localhost:4999",
           "candidates": [
-            "eventbus"
+            "eventbus",
+            "moderation",
+            "notify",
+            "posts",
+            "query"
           ],
           "reason": "local_port_not_unique",
           "row": "SI-6"

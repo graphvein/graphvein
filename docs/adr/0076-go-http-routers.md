@@ -334,7 +334,7 @@ claimed is one the real router dispatches (oracle).
 
 ## Revision 2 (T126, held-out recall classes)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 The 2026-12-14 held-out sweep found a gin engine served from the
 DefaultServeMux's `/` pattern (a factory method returning
@@ -375,7 +375,7 @@ DefaultServeMux gate as opaque.
 
 ### Revision 2 review fixes (T126 review)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 An independent review of Revision 2 found three wrong paths and one
 wrong confidence; each is fixed as a class, with a fixture case
@@ -428,7 +428,7 @@ and `/debug/events`) stays under GR-V7.
 
 ## Revision 3 (T126, factories with error returns)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 GR-O5 read a factory only when every `return` returned a proven router,
 so a `(router, error)` factory with an early `return nil, err` (ollama's
@@ -469,7 +469,7 @@ caller discards the error) must stay refused.
 
 ## Revision 4 (T126 review 2: error values, one router per run, x/net/trace)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 The second T126 review found two classes in rows GR-O5 and GR-C7.
 
@@ -512,3 +512,37 @@ The second T126 review found two classes in rows GR-O5 and GR-C7.
   through path entries carrying GR-V7, GR-V8 or GR-V9 take the "not yet
   checked on real code" band (0.3) until each is adjudicated (finding V7:
   GR-V8 and GR-V9 links were left at 0.9).
+
+## Revision 5 (T126: constants of another module of the repository)
+
+**Status:** Proposed
+
+- **Row GR-P3.** A pattern or prefix may be a string constant of another
+  module of the repository. The value is read when the go command builds
+  the importing module with the repository's copy: both modules are used by
+  the governing `go.work`, or a `replace` leads to the other module's
+  directory. Checked with the go command on the fixture's modules.
+- **Assumption GR-V10 (text approved 2026-12-22).** A module that is only
+  required by version is built from that version. A group or subrouter
+  prefix is then still read from the repository's copy, inferred, in the
+  "not yet checked on real code" band (0.3): "the prefix is a constant read
+  from the repository's copy of a module that go.mod requires by version:
+  assumes that version holds the same value". A vendored copy is treated
+  the same (the index reads `vendor/modules.txt`, which the scanner skips).
+  Any other constant is not read.
+- **Which go.mod decides (T126 review 3).** Go ignores the `replace` lines
+  of a dependency. The module of each program that holds the file decides,
+  and the weakest answer counts; a file no program holds proves a required
+  version at most.
+- **Build constraints (T126 review 3).** They are not read. A constant
+  declared more than once in a package, in this module or another, is read
+  only when every declaration has the same value (row GR-P1 too). A variable
+  of the name, or a constant whose value is not read, refuses it (the
+  payload lists such names, row RN-unvalued; T126 review 4).
+- **Order of `replace` lines, workspaces (T126 review 4).** A line for the
+  required version comes before one for every version. A library no program
+  of the repository holds proves a required version only, also inside a
+  `go.work`: a program outside reads neither.
+- **Replaced import paths (T126 review 4).** A program holds the packages
+  it imports by a path that a `replace` leads to a module directory of the
+  repository.

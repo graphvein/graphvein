@@ -1,0 +1,12 @@
+const express = require('express');
+const app = express();
+const ok = (req, res) => res.json({});
+app.get('/shop/api/items', ok);
+app.get('/shop/api/items/:id', ok);
+app.get('/api/items', ok);
+app.post('/api/items', ok);
+app.get('/api/items/:id', ok);
+app.get('/api/items/:id/parts/:part', ok);
+app.get('/api/docker/:id/info', ok);
+app.get('/v2/items', ok);
+app.listen(3000);

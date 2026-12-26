@@ -78,15 +78,18 @@
       ],
       "pattern": "/t016d-tie",
       "shape": {
+        "version": 2
+      },
+      "shape_full": {
         "body": {
           "items": [],
-          "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "the handler reads no request property",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [],
@@ -94,8 +97,8 @@
         },
         "header": {
           "items": [],
-          "reason": "the handler reads no request property",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -112,12 +115,23 @@
         },
         "query": {
           "items": [],
-          "reason": "the handler reads no request property",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "response_use",
+              "places": [
+                {
+                  "file": "server/app.ts",
+                  "function": "tieA",
+                  "line": 9
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "the handler does not use a response parameter in a read form",
           "state": "not_read"
         },
         "security": {
@@ -125,7 +139,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     "content_hash": "sha256:559e045f0d08d9553717827bf473f2be7dd76665d1ae7f030145cdf6a67f9187",
@@ -197,7 +211,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "may_also_use": [],
@@ -220,15 +234,18 @@
           ],
           "pattern": "/t016d-tie",
           "shape": {
+            "version": 2
+          },
+          "shape_full": {
             "body": {
               "items": [],
-              "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "cookie": {
               "items": [],
-              "reason": "the handler reads no request property",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "follow": {
               "chains": [],
@@ -236,8 +253,8 @@
             },
             "header": {
               "items": [],
-              "reason": "the handler reads no request property",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "models": [],
             "path": {
@@ -254,12 +271,23 @@
             },
             "query": {
               "items": [],
-              "reason": "the handler reads no request property",
-              "state": "not_read"
+              "reason": "None used in the handler or the middleware before it.",
+              "state": "none_found"
             },
             "responses": {
+              "gaps": [
+                {
+                  "cause": "response_use",
+                  "places": [
+                    {
+                      "file": "server/app.ts",
+                      "function": "tieA",
+                      "line": 9
+                    }
+                  ]
+                }
+              ],
               "items": [],
-              "reason": "the handler does not use a response parameter in a read form",
               "state": "not_read"
             },
             "security": {
@@ -267,7 +295,7 @@
               "state": "not_read"
             },
             "security_schemes": [],
-            "version": 1
+            "version": 2
           }
         },
         "content_hash": "sha256:559e045f0d08d9553717827bf473f2be7dd76665d1ae7f030145cdf6a67f9187",

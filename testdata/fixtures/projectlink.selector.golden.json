@@ -1,14 +1,17 @@
 {
   "links": [
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API)",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API); VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `backend` (bases: VITE_API)",
         "match": "exact",
         "row": "PL-L3",
         "template": "/t022/orders"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -36,14 +39,17 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API)",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API); VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `backend` (bases: VITE_API)",
         "match": "exact",
         "row": "PL-L3",
         "template": "/t022/users"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -71,14 +77,17 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API)",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API); VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `backend` (bases: VITE_API)",
         "match": "exact",
         "row": "PL-L3",
         "template": "/t022/users/{id}"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -106,14 +115,17 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API)",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API); VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `backend` (bases: VITE_API)",
         "match": "exact",
         "row": "PL-L3",
         "template": "/t022/users"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -141,14 +153,17 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API)",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API); VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `backend` (bases: VITE_API)",
         "match": "exact",
         "row": "PL-L3",
         "template": "/t022/users/{id}"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",
@@ -211,14 +226,17 @@
       }
     },
     {
-      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API)",
+      "assumes": [
+        "AB-V1"
+      ],
+      "assumption": "declared in graphvein-project.yaml: `frontend` consumes `backend` (bases: VITE_API); VITE_API holds no path",
       "attributes": {
         "declaration": "`frontend` consumes `backend` (bases: VITE_API)",
         "match": "exact",
         "row": "PL-L3",
         "template": "/t022/same"
       },
-      "confidence": 0.9,
+      "confidence": 0.8,
       "evidence": [
         {
           "file": "api.ts",

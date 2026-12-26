@@ -8,7 +8,7 @@
 import type { Claim } from "@/api/schema";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
-import { rowChip, rowsOfClaims, useSchemaWhy } from "@/sections/schema/catalogue";
+import { inferredOf, rowChip, rowsOfClaims, useSchemaWhy } from "@/sections/schema/catalogue";
 import { WhyButton, type WhySource } from "@/sections/schema/WhyPopover";
 
 /** claimSources lists where each claim's statement is (the IDE link from
@@ -29,9 +29,10 @@ export function claimSources(claims: readonly Claim[]): WhySource[] {
   return out;
 }
 
-export function RowChip({ claims, source, restsOn, name }: { claims: readonly Claim[] | null; source: string; restsOn: readonly string[] | null; name: string }) {
+export function RowChip({ claims, source, restsOn, name, attrs = {} }: { claims: readonly Claim[] | null; source: string; restsOn: readonly string[] | null; name: string; attrs?: Record<string, unknown> }) {
   const { catalogue } = useSchemaWhy();
-  const chip = rowChip(claims, source, restsOn, catalogue);
+  const inferred = inferredOf(attrs);
+  const chip = rowChip(claims, source, restsOn, catalogue, inferred.flatMap((i) => i.assumes));
   const style = useLabelStyle();
   if (chip.kind === "not_recorded")
     return (
@@ -62,8 +63,14 @@ export function RowChip({ claims, source, restsOn, name }: { claims: readonly Cl
         source,
         lead: (
           <>
-            Its facts were set by {rows.length === 1 ? "a row" : "rows"} that also {rows.length === 1 ? "rests" : "rest"} on {chip.ids.join(", ") || "assumptions not in this build's catalogue"}
+            {rows.length > 0 && <>Its facts were set by {rows.length === 1 ? "a row" : "rows"} that also {rows.length === 1 ? "rests" : "rest"} on {chip.ids.join(", ") || "assumptions not in this build's catalogue"}</>}
             {chip.unknownRows.length > 0 && <> (rows not in this build&apos;s catalogue: {chip.unknownRows.join(", ")})</>}.
+            {inferred.map((i) => (
+              <span key={i.fact ?? ""} className="block" data-testid="row-chip-inferred">
+                Inferred: {i.fact === null ? "the record" : i.fact.replaceAll("_", " ")}
+                {i.texts.length > 0 && <>, assuming that {i.texts.join("; ")}</>} ({i.assumes.join(", ")}; {i.evidence}).
+              </span>
+            ))}
           </>
         ),
         rows,

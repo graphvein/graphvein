@@ -6,6 +6,44 @@
         {
           "file": "orders/main.go",
           "span": {
+            "end_column": 60,
+            "end_line": 85,
+            "start_column": 8,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:orders/main.go#BehindCheck.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fchecked%2Fitems%2F6%22",
+      "target": "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "orders/main.go",
+          "span": {
+            "end_column": 60,
+            "end_line": 80,
+            "start_column": 8,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:orders/main.go#BehindLogin.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fprivate%2Fitems%2F5%22",
+      "target": "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "orders/main.go",
+          "span": {
             "end_column": 65,
             "end_line": 33,
             "start_column": 8,
@@ -149,6 +187,148 @@
               "SI-V1",
               "SI-V4",
               "SI-V9",
+              "SI-V22",
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D"
+            ],
+            "conditional": false,
+            "endpoint_path": "/items/6",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/checked/items/6"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4",
+            "SI-V9",
+            "SI-V22",
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `edge` is service `edge` (built from `image nginx:1.27`)",
+            "the environment variable `EDGE_URL` has the value Compose file `compose.yml` sets for service `orders` (`edge`), naming service `edge`",
+            "gateway `edge` routes `/checked/items/6` to service `catalog` as `edge/nginx.conf:15 (location /checked/)` configures it",
+            "the request passes the login check that `edge/nginx.conf:15` sets for gateway `edge`",
+            "gateway `edge`'s request runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "gateway": "edge",
+          "gateway_path": "/items/6",
+          "gateway_route": "edge/nginx.conf:15 (location /checked/)",
+          "row": "SI-G1",
+          "source": "compose.yml:7"
+        },
+        "status": "linked",
+        "url_expression": "os.Getenv(\"EDGE_URL\")+\"/checked/items/6\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:b594c5204349cc030c672ea1d2b83c6c305aed45027a3d07c3ed635217a49a4e",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#BehindCheck.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fchecked%2Fitems%2F6%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"EDGE_URL\")+\"/checked/items/6\"",
+      "qualified_name": "BehindCheck.GET os.Getenv(\"EDGE_URL\")+\"/checked/items/6\"",
+      "span": {
+        "end_column": 60,
+        "end_line": 85,
+        "start_column": 8,
+        "start_line": 85
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.Getenv(\"EDGE_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4",
+              "SI-V9",
+              "SI-V22",
+              "SI-V1"
+            ],
+            "candidate_count": 0,
+            "candidates": [
+              "route:catalog/main.go#GET%20%2Fitems%2F%7Bid%7D"
+            ],
+            "conditional": false,
+            "endpoint_path": "/items/5",
+            "match": "exact",
+            "origin": null,
+            "resolution": "literal",
+            "status": "linked",
+            "template": "/private/items/5"
+          }
+        ],
+        "service_identity": {
+          "assumes": [
+            "SI-V1",
+            "SI-V4",
+            "SI-V9",
+            "SI-V22",
+            "SI-V1"
+          ],
+          "assumption_texts": [
+            "this call runs in a container of the Compose project `compose.yml`, where host `edge` is service `edge` (built from `image nginx:1.27`)",
+            "the environment variable `EDGE_URL` has the value Compose file `compose.yml` sets for service `orders` (`edge`), naming service `edge`",
+            "gateway `edge` routes `/private/items/5` to service `catalog` as `edge/nginx.conf:13 (location /private/)` configures it",
+            "the request passes the login check that `edge/nginx.conf:13` sets for gateway `edge`",
+            "gateway `edge`'s request runs in a container of the Compose project `compose.yml`, where host `catalog` is service `catalog` (built from `catalog`)"
+          ],
+          "endpoint": "catalog",
+          "gateway": "edge",
+          "gateway_path": "/items/5",
+          "gateway_route": "edge/nginx.conf:13 (location /private/)",
+          "row": "SI-G1",
+          "source": "compose.yml:7"
+        },
+        "status": "linked",
+        "url_expression": "os.Getenv(\"EDGE_URL\")+\"/private/items/5\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:c074288c4098fe3dd8edd093aaa710fc4e70d44bd69271a5eb707c599a0f57fd",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#BehindLogin.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fprivate%2Fitems%2F5%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"EDGE_URL\")+\"/private/items/5\"",
+      "qualified_name": "BehindLogin.GET os.Getenv(\"EDGE_URL\")+\"/private/items/5\"",
+      "span": {
+        "end_column": 60,
+        "end_line": 80,
+        "start_column": 8,
+        "start_line": 80
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.Getenv(\"EDGE_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "assumes": [
+              "SI-V1",
+              "SI-V4",
+              "SI-V9",
               "SI-V1",
               "SI-V9",
               "SI-V20",
@@ -209,6 +389,52 @@
         "end_line": 33,
         "start_column": 8,
         "start_line": 33
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "base_env": "EDGE_URL",
+        "base_expression": "os.Getenv(\"EDGE_URL\")",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "unplaced",
+            "template": "/moved/items/7"
+          }
+        ],
+        "service_identity": {
+          "gateway": "edge",
+          "gateway_form": "proxy_pass with a variable at edge/nginx.conf:16 (NG-14)",
+          "reason": "gateway_not_read",
+          "row": "SI-G4"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "gateway_not_read",
+        "url_expression": "os.Getenv(\"EDGE_URL\")+\"/moved/items/7\"",
+        "wrapper": null
+      },
+      "content_hash": "sha256:0cb72f8ac5179f67f72353bd27a1972ed3e8437d4232f5a46617c9ac9393211d",
+      "file": "orders/main.go",
+      "identity": "client_call:orders/main.go#CheckChooses.GET%20os.Getenv%28%22EDGE_URL%22%29%2B%22%2Fmoved%2Fitems%2F7%22",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET os.Getenv(\"EDGE_URL\")+\"/moved/items/7\"",
+      "qualified_name": "CheckChooses.GET os.Getenv(\"EDGE_URL\")+\"/moved/items/7\"",
+      "span": {
+        "end_column": 58,
+        "end_line": 90,
+        "start_column": 8,
+        "start_line": 90
       },
       "type": "node"
     },
@@ -1037,6 +1263,59 @@
                       "scheme": "http",
                       "uri": "/"
                     }
+                  },
+                  {
+                    "checks": [
+                      {
+                        "config": "edge/nginx.conf:13"
+                      }
+                    ],
+                    "config": "edge/nginx.conf:13",
+                    "modifier": "",
+                    "pattern": "/private/",
+                    "proxy": {
+                      "host": "catalog",
+                      "port": "8080",
+                      "scheme": "http",
+                      "uri": "/"
+                    }
+                  },
+                  {
+                    "answer": "internal location",
+                    "config": "edge/nginx.conf:14",
+                    "modifier": "=",
+                    "pattern": "/login-check",
+                    "proxy": {
+                      "host": "billing_pool",
+                      "scheme": "http",
+                      "uri": "/check"
+                    },
+                    "unread": "internal at edge/nginx.conf:14",
+                    "unread_row": "NG-18"
+                  },
+                  {
+                    "checks": [
+                      {
+                        "config": "edge/nginx.conf:15",
+                        "uri": "/login-check"
+                      }
+                    ],
+                    "config": "edge/nginx.conf:15",
+                    "modifier": "",
+                    "pattern": "/checked/",
+                    "proxy": {
+                      "host": "catalog",
+                      "port": "8080",
+                      "scheme": "http",
+                      "uri": "/"
+                    }
+                  },
+                  {
+                    "config": "edge/nginx.conf:16",
+                    "modifier": "",
+                    "pattern": "/moved/",
+                    "unread": "proxy_pass with a variable at edge/nginx.conf:16",
+                    "unread_row": "NG-14"
                   }
                 ],
                 "names": [
@@ -1053,7 +1332,7 @@
         },
         "template": null
       },
-      "content_hash": "sha256:725c449e9b1873b3e967c7efa5b3024bbaa2db749aa5c4b30cdd204b73b1b501",
+      "content_hash": "sha256:9256be3f9421c8e68b0e5dfaaea6b4b9ab4b8778296fa98d2ac5ac4e77ba0c94",
       "file": "compose.yml",
       "identity": "gateway_routes:compose.yml#edge",
       "kind": "gateway_routes",

@@ -101,6 +101,9 @@ func TestBuilder(t *testing.T) {
 		}
 		nodes, edges, diags = b.Output()
 		refineNodes, refineEdges = refineRuns(t)
+		if d := entry.UnreadRegistrations(nodes, "cmd/root.go", span(11), span(40)); len(d) != 1 || d[0].Message != "1 command registered with cobra in this file is not read: Graphvein could not read its name or the program it belongs to" {
+			t.Errorf("registrations not read: %v", d)
+		}
 	})
 	checkRefined(t, refineNodes, refineEdges)
 	ids := []string{}
@@ -167,7 +170,7 @@ func TestBuilder(t *testing.T) {
 	if refused != 14 {
 		t.Errorf("%d refusals, want 14: %v", refused, diags)
 	}
-	entrytest.CheckCovered(t, entry.Foundation, tagged, map[string]string{"EF-D": "the default claims nothing and has no branch"})
+	entrytest.CheckCovered(t, entry.Foundation, tagged, map[string]string{"EF-D": "the default claims nothing and has no branch", "EF-20": "TestSharedGroupsAreBounded reaches it for each family"})
 }
 
 // refineRuns makes one program in a fact run and a shipped run and splits

@@ -1,12 +1,19 @@
 [
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "(process.env.APIasstring)",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "API",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -25,7 +32,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -57,6 +64,7 @@
       "method_expression": "OPAQUE",
       "paths": [
         {
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -78,12 +86,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -102,7 +117,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -127,12 +142,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "POST",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#POST%20%2Ft015b-requests"
@@ -151,7 +173,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -176,12 +198,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests%2F%3Aid"
@@ -200,7 +229,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -280,6 +309,7 @@
       "method_expression": "options.method??'GET'",
       "paths": [
         {
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -301,12 +331,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -325,7 +362,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -350,12 +387,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "POST",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#POST%20%2Ft015b-requests"
@@ -374,7 +418,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -447,12 +491,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "DELETE",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#DELETE%20%2Ft015b-requests"
@@ -471,7 +522,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -496,12 +547,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "DELETE",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#DELETE%20%2Ft015b-requests"
@@ -520,7 +578,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -600,6 +658,7 @@
       "method_expression": "options",
       "paths": [
         {
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -628,6 +687,7 @@
       "method_expression": "POST_ARG",
       "paths": [
         {
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -656,6 +716,7 @@
       "method_expression": "'POST'",
       "paths": [
         {
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -684,6 +745,7 @@
       "method_expression": "options",
       "paths": [
         {
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -712,6 +774,7 @@
       "method_expression": "makeOptions()",
       "paths": [
         {
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -814,12 +877,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -838,7 +908,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -959,12 +1029,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -983,7 +1060,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1008,12 +1085,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -1032,7 +1116,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1057,12 +1141,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -1081,7 +1172,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1106,12 +1197,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -1130,7 +1228,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1155,12 +1253,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -1179,7 +1284,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1204,12 +1309,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -1228,7 +1340,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1349,12 +1461,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "API",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -1373,7 +1492,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1398,12 +1517,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "process.env.API??'http://localhost:8080'",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "API",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#GET%20%2Ft015b-requests"
@@ -1422,7 +1548,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1447,12 +1573,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "PATCH",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#PATCH%20%2Ft015b-requests"
@@ -1471,7 +1604,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1496,12 +1629,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "PATCH",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#PATCH%20%2Ft015b-requests"
@@ -1520,7 +1660,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1545,12 +1685,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "PATCH",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#PATCH%20%2Ft015b-requests"
@@ -1569,7 +1716,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1642,12 +1789,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "POST",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#POST%20%2Ft015b-requests"
@@ -1666,7 +1820,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1691,12 +1845,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "POST",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#POST%20%2Ft015b-requests"
@@ -1715,7 +1876,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1740,12 +1901,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "POST",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#POST%20%2Ft015b-requests"
@@ -1764,7 +1932,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1789,12 +1957,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "POST",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#POST%20%2Ft015b-requests"
@@ -1813,7 +1988,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1838,12 +2013,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "POST",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#POST%20%2Ft015b-requests"
@@ -1862,7 +2044,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -1887,12 +2069,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "BASE",
       "library": "fetch",
       "method": "POST",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [
             "route:backend.ts#POST%20%2Ft015b-requests"
@@ -1911,7 +2100,7 @@
     },
     "edges": [
       {
-        "confidence": 0.9,
+        "confidence": 0.8,
         "evidence": [
           {
             "file": "frontend.ts",
@@ -2065,6 +2254,7 @@
       "method_expression": "undefined",
       "paths": [
         {
+          "base_setting": "BASE",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,

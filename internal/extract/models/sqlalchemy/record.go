@@ -1,6 +1,9 @@
 package sqlalchemy
 
 import (
+	"fmt"
+	"strings"
+
 	"github.com/graphvein/graphvein/internal/extract/models"
 )
 
@@ -17,15 +20,12 @@ func (t *table) record(l *linker) *models.Table {
 			// table is not known). Code-to-table linking reads it.
 			attrs["inherits"] = l.inheritedTable(*t.parent)
 		}
-		if eager, ids := l.eagerLoads(t); eager {
-			// The tables the ORM also reads when it loads the class
-			// (eager relationships, polymorphic_load subclasses; null
-			// when not known). Code-to-table linking reads it.
-			if ids == nil {
-				attrs["eager_loads"] = nil
-			} else {
-				attrs["eager_loads"] = ids
-			}
+		for k, v := range l.classLoads(t.cls.key, t) {
+			attrs[k] = v
+		}
+		if list := l.singleTable(t); len(list) > 0 {
+			// The single-table subclasses whose rows the table holds.
+			attrs["single_table"] = list
 		}
 	} else {
 		attrs["form"] = "core"
@@ -66,6 +66,13 @@ func (t *table) record(l *linker) *models.Table {
 		r.ByName[rc.Name] = rc
 	}
 	return r
+}
+
+// assumedName is the inferred tier of a column whose name rests on SA-V7,
+// with the assumption's text for the column's call.
+func (c *column) assumedName() *models.Inferred {
+	return &models.Inferred{Assumes: []string{"SA-V7"}, Texts: []string{strings.Replace(columnNameText, "<file:line>", fmt.Sprintf("%s:%d", c.file, c.line), 1)},
+		Evidence: "unchecked", Confidence: 0.3}
 }
 
 // record converts one column; single holds the single-column unique
@@ -140,6 +147,8 @@ func (c *column) record(t *table, single map[string]map[string]bool) *models.Col
 	// Server default per dialect (SA-C5).
 	for _, d := range Dialects {
 		switch {
+		case !c.serverDefault && c.unreadServer:
+			// An unread part of the call may set one (SA-M10).
 		case c.serverDefault:
 			rc.SetDialectFact(d, "server_default", true, models.ClaimSource{Row: "SA-C5"})
 			if c.serverDefaultText != nil {
@@ -152,7 +161,14 @@ func (c *column) record(t *table, single map[string]map[string]bool) *models.Col
 			rc.SetDialectFact(d, "server_default", false, models.ClaimSource{Row: "SA-C5"})
 		}
 	}
-	if c.fkUnknown {
+	if c.nameAssumed != "" {
+		rc.Inferred = c.assumedName()
+		rc.Claims["name"] = models.ClaimSource{Row: "SA-M10", Verification: models.VerificationMapped}
+	}
+	if c.unreadArg != "" && len(c.fks) > 0 && !c.fkUnknown {
+		rc.Reasons = append(rc.Reasons, models.Reason{Row: "SA-M10", Fact: models.Fact("foreign_keys"), File: c.file, Line: c.line, Reason: c.unreadArg + ", which may add another foreign key"})
+	}
+	if c.fkUnknown || c.unreadArg != "" && len(c.fks) == 0 {
 		rc.ForeignKeysUnknown = true
 	} else {
 		rc.Claims["foreign_keys"] = models.ClaimSource{Row: "SA-C6"}
@@ -188,8 +204,14 @@ func (c *column) nullableFact(pk *bool) (v any, why string, perDialect bool) {
 			}
 		}
 		return *c.nullable, "", false
+	case c.nullableOpen != "":
+		return nil, c.nullableOpen, false
 	case c.inPKC:
 		return false, "", false
+	case c.typeOpen != "" && (pk == nil || !*pk) && (c.optional == nil || *c.optional):
+		// An unread positional argument may be an Identity, which makes
+		// the column not null.
+		return nil, c.typeOpen, false
 	case c.annotated:
 		if c.optional == nil {
 			return nil, "the annotation's optionality is not read", false

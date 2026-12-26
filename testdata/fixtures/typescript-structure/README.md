@@ -48,6 +48,7 @@ names differing only in case.
 | `esm/` | TS-I1, TS-I7 | `"type": "module"`, `nodenext`: extensionless and directory imports refused by the compiler |
 | `solution/` | TS-C1 | `files: []` and `references` to a configuration with `paths` |
 | `unread/` | TS-C1, D | `extends` a package not in the repository: bare imports and a relative import the resolution kinds disagree on go to D (`config_unread`); one relative import they agree on keeps its edge |
+| `anypaths/` | TS-I3, TS-I5, D | `paths: {"*": ["./local/*"]}`: `shape` is the file in `local`; `left-pad`, declared and in no target, is the package, its subpath too; `right-pad` is declared nowhere (`paths_target_missing`) |
 | `legacy/` | TS-C1, D | a `jsconfig.json` (defaults `allowJs`) with `baseUrl` and `paths`; `legacy-pkg` is declared nowhere (`undeclared_package`) |
 | `scripts/build.ts`, `cjs/` | TS-C2 | files in no program: the inferred-project options; `require` calls (`require_call`) |
 | `src/imports.ts` | TS-I1..I7, D | every site form: type-only, side-effect, JSON, SVG, namespace, `paths`, workspace entries, `node:fs`, `import = require` (`import_equals`), a declaration file beside a directory and beside `.js`/`.mjs` implementations, `export *` forms, dynamic `import()`, `require`, an import in `declare module` (`namespace_member`), a type-only import with `resolution-mode` (`import_attributes`), `~icons`, `virtual:`, a failed `@/` alias (`not_a_package`), a web-root import, a missing relative import |

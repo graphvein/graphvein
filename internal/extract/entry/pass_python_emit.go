@@ -415,6 +415,14 @@ func (r *pyRun) handler(st pyEmitState, assumes map[string]bool, fn pyVal, cli, 
 	return Handler{Kind: HandlerFunction, Identity: id}, true
 }
 
+// hold marks the decorator that made a claimed command: the command's own
+// site may be the add_command call that attached it (row EF-19).
+func (r *pyRun) hold(o *pyObj) {
+	if o.site.f != nil {
+		r.p.b.Hold(o.site.f.path, o.site.span.Contract())
+	}
+}
+
 // site makes a builder site.
 func (r *pyRun) site(s pySite) Site {
 	s = r.siteHash(s)
@@ -527,24 +535,50 @@ func (r *pyRun) emitCLI(o *pyObj) {
 		r.p.b.Tag(rowU)
 		return
 	}
-	st.checkUn = r.checkUnk || r.anyCheckUnknown(o)
+	st.checkUn = r.checkUnk || r.anyCheckUnknown(o, map[*pyObj]bool{})
+	r.merged = newGraphQuery[*pyObj, pyMerged]()
+	r.tree = newCommandTree(func(x *pyObj) []*pyObj {
+		var kids []pyChild
+		switch {
+		case x.opaque:
+		case x.kind == pyKTyper:
+			kids, _ = r.typerChildren(x, st.ver.line)
+		case x.group:
+			kids = r.clickChildren(x, st.ver.line)
+		}
+		var out []*pyObj
+		for _, k := range kids {
+			if !k.obj.opaque {
+				out = append(out, k.obj)
+			}
+		}
+		return out
+	})
 	if o.kind == pyKClick {
 		r.p.b.Tag("ECK-K2")
 		r.emitClick(o, nil, "", o.site, st, nil)
-		return
+	} else {
+		r.p.b.Tag("ETY-K2")
+		r.emitTyperRoot(o, st)
 	}
-	r.p.b.Tag("ETY-K2")
-	r.emitTyperRoot(o, st)
+	if text := r.tree.notice(st.program); text != "" {
+		r.p.b.Diagnose(o.site.f.path, "warning", CodeChildUnproven, text)
+	}
 }
 
 // anyCheckUnknown reports a startup check of the program the pass could
 // not decide (EA-3).
-func (r *pyRun) anyCheckUnknown(o *pyObj) bool {
+func (r *pyRun) anyCheckUnknown(o *pyObj, seen map[*pyObj]bool) bool {
 	if o.checkUnk {
 		return true
 	}
+	if seen[o] {
+		return false
+	}
+	seen[o] = true
+	goStep()
 	for _, reg := range o.regs {
-		if r.anyCheckUnknown(reg.child) {
+		if r.anyCheckUnknown(reg.child, seen) {
 			return true
 		}
 	}
@@ -553,6 +587,10 @@ func (r *pyRun) anyCheckUnknown(o *pyObj) bool {
 
 // emitClick emits a click command and the commands below it.
 func (r *pyRun) emitClick(o *pyObj, path []string, parent string, site pySite, st pyEmitState, child *pyChild) {
+	r.tree.visit(o, func() { r.listClick(o, path, parent, site, st, child) })
+}
+
+func (r *pyRun) listClick(o *pyObj, path []string, parent string, site pySite, st pyEmitState, child *pyChild) {
 	assumes := st.clone().assumes
 	cond, ea5c := st.cond, st.ea5c
 	uncertain := st.argsBad || st.hooked
@@ -612,6 +650,8 @@ func (r *pyRun) emitClick(o *pyObj, path []string, parent string, site pySite, s
 	if id == "" {
 		return
 	}
+	r.hold(o)
+	r.tree.add()
 	if parent != "" && child != nil {
 		r.p.b.Subcommand(parent, id, site.f.path, site.span.Contract())
 	}
@@ -643,7 +683,7 @@ func (r *pyRun) emitTyperRoot(app *pyObj, st pyEmitState) {
 		r.emitTyperCommand(c, nil, "", c.site, st, &pyChild{name: c.name, obj: c})
 		return
 	}
-	children, ok := r.typerChildren(app, st.ver.line, nil)
+	children, ok := r.typerChildren(app, st.ver.line)
 	if !ok {
 		r.p.b.Tag("ETY-R4")
 		return
@@ -710,15 +750,22 @@ func (r *pyRun) typerCallback(app *pyObj, add *pyArgs) pyVal {
 // ETY-P1): commands in registration order, then sub apps in add_typer
 // order, a nameless sub app's entries merged at its position (TY-L3..),
 // dropped (TY-L2) or named from its callback (TY-L1, not read: unknown).
-func (r *pyRun) typerChildren(app *pyObj, line string, seen map[*pyObj]bool) ([]pyChild, bool) {
-	if seen == nil {
-		seen = map[*pyObj]bool{}
-	}
-	if seen[app] {
-		return nil, false
-	}
-	seen[app] = true
-	defer delete(seen, app)
+func (r *pyRun) typerChildren(app *pyObj, line string) ([]pyChild, bool) {
+	a := r.merged.ask(app, pyMerged{}, func(pyMerged) bool { return false }, func() pyMerged {
+		kids, ok := r.mergeTyperChildren(app, line)
+		return pyMerged{kids: kids, ok: ok}
+	})
+	return a.kids, a.ok
+}
+
+// pyMerged is an answer of typerChildren (ok false: an app that holds
+// itself).
+type pyMerged struct {
+	kids []pyChild
+	ok   bool
+}
+
+func (r *pyRun) mergeTyperChildren(app *pyObj, line string) ([]pyChild, bool) {
 	var cmds, subs []*pyReg
 	for _, reg := range app.regs {
 		if reg.typer {
@@ -759,7 +806,7 @@ func (r *pyRun) typerChildren(app *pyObj, line string, seen map[*pyObj]bool) ([]
 		case !reg.nameGiven && sub.nameGiven && !sub.nameNone:
 			add(pyChild{name: sub.name, obj: sub, reg: reg, cond: reg.cond, ea5c: reg.ea5c, addArgs: reg.addArgs}, sub.nameKnown)
 		case line == "TY-L3" || line == "TY-L4" || line == "TY-L5":
-			inner, ok := r.typerChildren(sub, line, seen)
+			inner, ok := r.typerChildren(sub, line)
 			if !ok || sub.opaque {
 				add(pyChild{}, false)
 				continue
@@ -779,6 +826,10 @@ func (r *pyRun) typerChildren(app *pyObj, line string, seen map[*pyObj]bool) ([]
 
 // emitTyperCommand emits one typer command.
 func (r *pyRun) emitTyperCommand(c *pyObj, path []string, parent string, site pySite, st pyEmitState, child *pyChild) {
+	r.tree.visit(c, func() { r.listTyperCommand(c, path, parent, site, st, child) })
+}
+
+func (r *pyRun) listTyperCommand(c *pyObj, path []string, parent string, site pySite, st pyEmitState, child *pyChild) {
 	assumes := st.clone().assumes
 	cond, ea5c := st.cond, st.ea5c
 	uncertain := st.argsBad
@@ -804,6 +855,9 @@ func (r *pyRun) emitTyperCommand(c *pyObj, path []string, parent string, site py
 	id := r.p.b.Command(Command{Site: r.site(site), Inference: r.inference(st, assumes, "typer"), Row: "ETY-R1", Path: path, Framework: "typer",
 		Program: st.program, Hidden: hidden, Deprecated: deprecated, Conditional: conditional, Runnable: true, Handler: h,
 		VersionBasis: st.ver.basis, Extra: extra})
+	if id != "" {
+		r.tree.add()
+	}
 	if id != "" && parent != "" {
 		r.p.b.Subcommand(parent, id, site.f.path, site.span.Contract())
 	}
@@ -811,6 +865,10 @@ func (r *pyRun) emitTyperCommand(c *pyObj, path []string, parent string, site py
 
 // emitTyperGroup emits a typer group and its entries.
 func (r *pyRun) emitTyperGroup(app *pyObj, path []string, parent string, site pySite, st pyEmitState, child *pyChild, children []pyChild) {
+	r.tree.visit(app, func() { r.listTyperGroup(app, path, parent, site, st, child, children) })
+}
+
+func (r *pyRun) listTyperGroup(app *pyObj, path []string, parent string, site pySite, st pyEmitState, child *pyChild, children []pyChild) {
 	if app.opaque {
 		r.p.b.Tag("ETY-U1")
 		return
@@ -878,6 +936,7 @@ func (r *pyRun) emitTyperGroup(app *pyObj, path []string, parent string, site py
 	if id == "" {
 		return
 	}
+	r.tree.add()
 	if parent != "" {
 		r.p.b.Subcommand(parent, id, site.f.path, site.span.Contract())
 	}
@@ -899,7 +958,7 @@ func (r *pyRun) emitTyperGroup(app *pyObj, path []string, parent string, site py
 			r.emitTyperCommand(c.obj, p, id, c.reg.site, sub, &c)
 			continue
 		}
-		inner, ok := r.typerChildren(c.obj, st.ver.line, nil)
+		inner, ok := r.typerChildren(c.obj, st.ver.line)
 		if !ok {
 			continue
 		}

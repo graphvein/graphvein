@@ -11,6 +11,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/clients"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/packages"
@@ -62,7 +63,7 @@ var docsGenerators = []string{"@docusaurus/core", "vitepress", "@astrojs/starlig
 
 // manifestBaseNames are the manifest file names of rows CM-M1..M5; an index
 // that stated no manifest at all shows their directories as unread.
-var manifestBaseNames = map[string]bool{"package.json": true, "Cargo.toml": true, "pyproject.toml": true, "go.mod": true, "setup.py": true, "setup.cfg": true}
+var manifestBaseNames = map[string]bool{"package.json": true, "Cargo.toml": true, "pyproject.toml": true, "go.mod": true, "setup.py": true, "setup.cfg": true, "pom.xml": true, "build.gradle": true, "build.gradle.kts": true}
 
 // Component states.
 const (
@@ -269,25 +270,75 @@ var archKinds = []string{"route", "client_call", "ipc_command", "ipc_call", "tab
 // buildComponents applies rows CM-A1, CM-R1, CK, CV and CD to the stored
 // facts.
 func buildComponents(rd *reader, cfg config.Config) (*archModel, error) {
-	hashes, err := rd.fileHashes()
+	m, hashes, err := assignComponents(rd, cfg)
 	if err != nil {
 		return nil, err
 	}
-	pkgs, err := rd.nodes("package")
-	if err != nil {
-		return nil, err
-	}
-	unread, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, []string{packages.UnreadCode}, nil)
-	if err != nil {
-		return nil, err
-	}
-	m := &archModel{components: map[string]*archComponent{}, fileOf: map[string]string{}, testFile: map[string]bool{}, manifests: "read", nodesByKind: map[string][]contract.Node{}}
 	for _, kind := range archKinds {
+		if _, read := m.nodesByKind[kind]; read {
+			continue
+		}
 		nodes, err := rd.nodes(kind)
 		if err != nil {
 			return nil, err
 		}
 		m.nodesByKind[kind] = nodes
+	}
+	for dir := range m.components {
+		m.order = append(m.order, dir)
+	}
+	sort.Slice(m.order, func(i, j int) bool { return lessRoot(m.order[i], m.order[j]) })
+	for _, dir := range m.order {
+		c := m.components[dir]
+		if c.Counts.Files == 0 {
+			// A manifest directory with no stored file cannot occur (the
+			// manifest is a file); keep the model total anyway.
+			continue
+		}
+		m.kinds(c, hashes)
+		m.visibility(c, cfg)
+		m.markers(c, hashes)
+		c.Name = componentName(c)
+		if c.State == componentUnread {
+			reason := "manifest unread: kind unknown"
+			c.Reason = &reason
+		}
+		if c.State == componentUnassigned {
+			reason := "files under no package manifest Graphvein reads" + foundNotRead(c.unreadManifests)
+			c.Reason = &reason
+		}
+		if c.State == componentService {
+			reason := "no package manifest Graphvein reads" + foundNotRead(c.unreadManifests) + "; " + serviceWords(c.services) + " builds from this folder"
+			c.Reason = &reason
+		}
+		sort.Strings(c.Rows)
+	}
+	m.unmappedServices()
+	m.ingress()
+	return m, nil
+}
+
+// assignComponents reads the components and the component of every file,
+// without what the components hold (their kinds, names and markers): all a
+// node's chain needs, from the manifests, the Compose services and the file
+// list instead of every route, call and table. It also returns the file
+// hashes it read.
+func assignComponents(rd *reader, cfg config.Config) (*archModel, map[string]string, error) {
+	hashes, err := rd.fileHashes()
+	if err != nil {
+		return nil, nil, err
+	}
+	pkgs, err := rd.nodes("package")
+	if err != nil {
+		return nil, nil, err
+	}
+	unread, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, []string{packages.UnreadCode}, nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	m := &archModel{components: map[string]*archComponent{}, fileOf: map[string]string{}, testFile: map[string]bool{}, manifests: "read", nodesByKind: map[string][]contract.Node{}}
+	if m.nodesByKind[identity.KindCompose], err = rd.nodes(identity.KindCompose); err != nil {
+		return nil, nil, err
 	}
 	for p := range hashes {
 		m.files = append(m.files, p)
@@ -383,46 +434,15 @@ func buildComponents(rd *reader, cfg config.Config) (*archModel, error) {
 			}
 		}
 	}
-	for dir := range m.components {
-		m.order = append(m.order, dir)
-	}
-	sort.Slice(m.order, func(i, j int) bool { return lessRoot(m.order[i], m.order[j]) })
-	for _, dir := range m.order {
-		c := m.components[dir]
-		if c.Counts.Files == 0 {
-			// A manifest directory with no stored file cannot occur (the
-			// manifest is a file); keep the model total anyway.
-			continue
-		}
-		m.kinds(c, hashes)
-		m.visibility(c, cfg)
-		m.markers(c, hashes)
-		c.Name = componentName(c)
-		if c.State == componentUnread {
-			reason := "manifest unread: kind unknown"
-			c.Reason = &reason
-		}
-		if c.State == componentUnassigned {
-			reason := "files under no package manifest Graphvein reads" + foundNotRead(c.unreadManifests)
-			c.Reason = &reason
-		}
-		if c.State == componentService {
-			reason := "no package manifest Graphvein reads" + foundNotRead(c.unreadManifests) + "; " + serviceWords(c.services) + " builds from this folder"
-			c.Reason = &reason
-		}
-		sort.Strings(c.Rows)
-	}
-	m.unmappedServices()
-	m.ingress()
-	return m, nil
+	return m, hashes, nil
 }
 
 // unreadManifestNames are the build manifests the component reader does
-// not read (rows CM-M1..CM-M5 read none of them) and the frameworks
+// not read (rows CM-M1..CM-M7 read none of them) and the frameworks
 // not-read pass reads as text (rows FN-M6..FN-M8, T124): a component whose
 // reason says "no package manifest Graphvein reads" names them (row
 // FN-S7).
-var unreadManifestNames = map[string]bool{"pom.xml": true, "build.gradle": true, "build.gradle.kts": true, "composer.json": true}
+var unreadManifestNames = map[string]bool{"composer.json": true}
 
 // foundNotRead is the reason's part naming the unread manifests found in a
 // component's files (row FN-S7): " (found shipping/pom.xml, not read)",
@@ -904,7 +924,8 @@ type architectureResponse struct {
 	FrameworksNotRead archNotRead `json:"frameworks_not_read"`
 	// Project is the link pass's view in project mode (serve --project,
 	// row CE8); absent on a single-repository server.
-	Project *archProjectDoc `json:"project,omitempty"`
+	Project           *archProjectDoc `json:"project,omitempty"`
+	*assumptionPlaces                 // of the members' links
 }
 
 // archHidden is the Hidden note: what default visibility leaves out.
@@ -955,6 +976,10 @@ func archScopeParam(q url.Values) (string, error) {
 
 func computeArchitecture(h *apiHandler, q url.Values) (readFunc, error) {
 	scope, err := archScopeParam(q)
+	if err != nil {
+		return nil, err
+	}
+	editor, err := editorParam(q)
 	if err != nil {
 		return nil, err
 	}
@@ -1030,6 +1055,15 @@ func computeArchitecture(h *apiHandler, q url.Values) (readFunc, error) {
 				np.Database = m.tiedTo[np.identity]
 			}
 			out.NotProven = append(out.NotProven, np)
+		}
+		var assumed [][]clients.LinkAssumption
+		for _, l := range g.links {
+			for _, member := range l.Members {
+				assumed = append(assumed, member.Assumptions)
+			}
+		}
+		if out.assumptionPlaces, err = h.assumptionPlaces(rd, editor, assumed); err != nil {
+			return nil, err
 		}
 		return out, nil
 	}, nil

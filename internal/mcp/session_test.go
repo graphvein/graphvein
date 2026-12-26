@@ -393,6 +393,14 @@ func TestSessionGoldens(t *testing.T) {
 		// T124: documentation scope, the unresolved file filter and the
 		// frameworks found, not read (MC-46..MC-48).
 		answerScopeSession(t, w, s)
+		// Text search, answers without a match, names of a few nodes and
+		// places in the code (MC-53..MC-57).
+		textSession(t, w, s)
+		// The verdicts of routes without a linked caller (MC-49..MC-51).
+		uncalledSession(t, w, s)
+		// The service of a route (MC-52).
+		servicesSession(t, w, s)
+		serviceAddressSession(t, w, s)
 	})
 	// Row MC-D: a field and a label value the contract does not name are
 	// passed on as unknowns, never dropped.
@@ -428,6 +436,7 @@ func TestSessionGoldens(t *testing.T) {
 var schemaCalls = []toolCall{
 	{"status", args()},
 	{"overview", args()},
+	{"overview", args("detail", "full")},
 	{"chain", args("target", "Hero")},
 	{"chain", args("target", heroTable, "direction", "up")},
 	{"chain", args("target", formatRow, "direction", "up", "depth", 1, "limit", 2)},
@@ -445,6 +454,7 @@ var schemaCalls = []toolCall{
 	{"change_impact", args("id", formatRow, "depth", 11)},
 	{"change_impact", args("id", "function:server/none.ts#nothing")},
 	{"unresolved", args()},
+	{"unresolved", args("detail", "full")},
 	{"unresolved", args("transport", "tauri_ipc")},
 	{"endpoints", args()},
 	{"endpoint", args("target", "GET /api/items")},

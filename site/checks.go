@@ -16,6 +16,7 @@ func (s *site) runChecks() {
 	s.checkPrivacy()
 	s.checkLinks()
 	s.checkReadme()
+	s.checkPending()
 }
 
 // normalize collapses whitespace and drops Markdown bold markers, so a
@@ -49,6 +50,12 @@ func (s *site) checkNumbers() {
 			s.fail("numbers.json: duplicate id %s", n.ID)
 		}
 		ids[n.ID] = true
+		if n.Pending != "" {
+			if n.Show != "" || n.Quote != "" {
+				s.fail("numbers.json %s: a pending number has no value and no quote yet", n.ID)
+			}
+			continue
+		}
 		data, err := s.tree.ReadFile(n.File)
 		if err != nil {
 			s.fail("numbers.json %s: %v", n.ID, err)
@@ -76,7 +83,7 @@ func (s *site) checkNumbers() {
 			s.fail("features.json: a number outside a {placeholder}: %q", v)
 		}
 	}
-	checked := []string{"index.html", "download/index.html", "status/index.html", "how-graphvein-decides/index.html", "how-it-is-verified/index.html"}
+	checked := []string{"index.html", "features/index.html", "download/index.html", "status/index.html", "how-graphvein-decides/index.html", "how-it-is-verified/index.html"}
 	for _, p := range s.c.Features.Pages {
 		checked = append(checked, outPath(p.URL))
 	}
@@ -97,23 +104,47 @@ func (s *site) checkNumbers() {
 
 // copyStrings lists every sentence of home.json.
 func copyStrings(h homeCopy) []string {
-	v := []string{h.Lead, h.Sublead, h.Eyebrow, h.StatusShort, h.DecidesIntro, h.VerifiedIntro, h.CardsTitle, h.Gallery, h.Terminal, h.Footer,
+	v := []string{h.Lead, h.Sublead, h.Meta, h.DecidesIntro, h.VerifiedIntro, h.Footer,
+		h.Start.Title, h.Start.Text, h.Start.Fine, h.Start.More.Text,
 		h.Install.Note, h.Install.NoSource, h.Install.BuildNote, h.Install.Then, h.Install.ServeNote, h.Install.More, h.Install.NoteRelease, h.Install.ThenRelease}
 	v = append(v, h.Install.Clone...)
 	v = append(v, h.Install.Build...)
 	v = append(v, h.Install.Run...)
-	v = append(v, h.Coming...)
-	for _, c := range h.Cards {
-		v = append(v, c.Label, c.Text, c.Link, c.RangeSep)
+	if p := h.Proof; p != nil {
+		v = append(v, p.Title, p.Text, p.Of, p.Link, p.Name)
+		for _, side := range p.Sides {
+			v = append(v, side.Label)
+		}
 	}
-	v = append(v, h.Reads.Title, h.Reads.Note, h.Reads.Link)
+	if f := h.Found; f != nil {
+		v = append(v, f.Title, f.Text, f.Link, f.Name)
+		if b := f.Bars; b != nil {
+			v = append(v, b.Title, b.Text, b.Checked)
+			for _, p := range b.Projects {
+				v = append(v, p.Name, p.What)
+			}
+		}
+	}
+	if st := h.Stack; st != nil {
+		v = append(v, st.Title, st.More.Text)
+		for _, it := range st.Items {
+			v = append(v, it.Name, it.Reads)
+		}
+	}
+	if su := h.Sure; su != nil {
+		v = append(v, su.Title)
+		for _, it := range su.Items {
+			v = append(v, it.Label, it.Text)
+		}
+		for _, it := range su.Links {
+			v = append(v, it.Text)
+		}
+	}
+	v = append(v, h.Reads.Title, h.Reads.Note)
 	v = append(v, h.Reads.Columns...)
 	for _, l := range h.Reads.Languages {
 		v = append(v, l.Name, l.Note, l.Span)
 		v = append(v, l.Cells...)
-	}
-	for _, it := range append(append([]shortItem{}, h.DecidesShort...), h.VerifiedShort...) {
-		v = append(v, it.Text)
 	}
 	for _, d := range h.Decides {
 		v = append(v, d.Title, d.Rank, d.Body)
@@ -158,7 +189,7 @@ func (s *site) checkMedia() {
 		if f.ExtractorVersion != s.version {
 			if _, listed := s.staleEntry(f.File); !listed {
 				msg := fmt.Sprintf("media.json %s: taken with %s, but the code is %s: retake it, or list it in stale-media.json once its texts are checked", f.File, f.ExtractorVersion, s.version)
-				if s.opt.AllowStaleMedia {
+				if s.opt.AllowStaleMedia || s.opt.Preview {
 					s.notes = append(s.notes, msg)
 				} else {
 					s.fail("%s", msg)
@@ -207,17 +238,31 @@ func (s *site) checkMedia() {
 			s.fail("media.json %s: only a screenshot has WebP copies", f.File)
 		}
 	}
-	if hv := s.c.Media.HeroVideo; hv != nil {
-		for _, name := range []string{hv.WebM, hv.MP4} {
-			if e, ok := entries[name]; !ok || e.Kind != "video" {
-				s.fail("media.json hero_video: %q is not a video entry", name)
+	clips := map[string][2]string{}
+	for _, hv := range s.c.Media.HeroVideo {
+		if hv.Theme != "light" && hv.Theme != "dark" {
+			s.fail("media.json hero_video: theme %q, want light or dark", hv.Theme)
+		}
+		name := fmt.Sprintf("hero_video %s narrow=%v", hv.Theme, hv.Narrow)
+		if _, dup := clips[name]; dup {
+			s.fail("media.json: %s twice", name)
+		}
+		clips[name] = [2]string{hv.WebM, hv.MP4}
+	}
+	if n := len(clips); n != 0 && n != 4 {
+		s.fail("media.json hero_video: %d variants, want one per theme and width", n)
+	}
+	if t := s.c.Media.Tour; t != nil {
+		clips["tour"] = [2]string{t.WebM, t.MP4}
+	}
+	for name, files := range clips {
+		for _, f := range files {
+			if e, ok := entries[f]; !ok || e.Kind != "video" {
+				s.fail("media.json %s: %q is not a video entry", name, f)
 			}
 		}
-		if path.Ext(hv.WebM) != ".webm" || path.Ext(hv.MP4) != ".mp4" {
-			s.fail("media.json hero_video: want a .webm and an .mp4 file, have %q and %q", hv.WebM, hv.MP4)
-		}
-		if p, ok := entries[s.c.Media.Hero]; ok && p.Dark != "" {
-			s.fail("media.json %s: the poster of a hero clip has no dark twin (the clip has one theme)", p.File)
+		if path.Ext(files[0]) != ".webm" || path.Ext(files[1]) != ".mp4" {
+			s.fail("media.json %s: want a .webm and an .mp4 file, have %q and %q", name, files[0], files[1])
 		}
 	}
 	for _, p := range s.outputPaths() {
@@ -497,20 +542,18 @@ func (s *site) checkLinks() {
 	}
 }
 
-// checkReadme enforces that the README opens with the same lead and line
-// under it as the home page.
+// checkReadme enforces that the README opens with the home page's lead.
 func (s *site) checkReadme() {
 	blocks, err := s.readmeBlocks()
 	if err != nil {
 		s.fail("%v", err)
 		return
 	}
-	lead, err1 := s.c.expand(s.c.Home.Lead)
-	sub, err2 := s.c.expand(s.c.Home.Sublead)
-	if err1 != nil || err2 != nil {
+	lead, err := s.c.expand(s.c.Home.Lead)
+	if err != nil {
 		return // reported by the home page
 	}
-	if got, want := normalize(blocks["lead"]), normalize(lead+" "+sub); got != want {
+	if got, want := normalize(blocks["lead"]), normalize(lead); got != want {
 		s.fail("README.md lead block differs from site/content/home.json:\n  README: %s\n  site:   %s", got, want)
 	}
 }

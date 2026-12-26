@@ -1656,6 +1656,25 @@
       "kind": "reads_table",
       "provenance": "fact",
       "source": "function:app/crud.py#p1_refusals",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/crud.py",
+          "span": {
+            "end_column": 48,
+            "end_line": 37,
+            "start_column": 17,
+            "start_line": 37
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/crud.py#p1_refusals",
       "target": "table:app/models.py#User",
       "type": "edge"
     },
@@ -3611,6 +3630,22 @@
             "tool": "sqlmodel",
             "verification": "oracle"
           }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 16,
+            "partial": true,
+            "reason": "site_partial: other code may add to this query through ALL_TEAMS",
+            "row": "CT-P1",
+            "span": {
+              "end_column": 24,
+              "end_line": 16,
+              "start_column": 12,
+              "start_line": 16
+            },
+            "tool": "sqlmodel"
+          }
         ]
       },
       "content_hash": "sha256:0e050224e83df68f50dc3e7efb8b16c841ce250ff2de7184cf3f2ad1df8ae0c2",
@@ -4876,7 +4911,7 @@
             "operations": [
               "select"
             ],
-            "role": "builds",
+            "role": "executes",
             "rows": [
               "CT-P1"
             ],
@@ -4889,7 +4924,7 @@
             "operations": [
               "select"
             ],
-            "role": "builds",
+            "role": "executes",
             "rows": [
               "CT-P1"
             ],
@@ -4915,7 +4950,7 @@
             "operations": [
               "delete"
             ],
-            "role": "builds",
+            "role": "executes",
             "rows": [
               "CT-P2"
             ],
@@ -5171,6 +5206,19 @@
             "rows": [
               "CT-P1"
             ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
             "target": "table:app/models.py#User",
             "tool": "sqlmodel",
             "verification": "oracle"
@@ -5188,22 +5236,6 @@
               "end_line": 36,
               "start_column": 17,
               "start_line": 36
-            },
-            "tool": "sqlmodel"
-          },
-          {
-            "candidates": [
-              "table:app/models.py#Item"
-            ],
-            "line": 37,
-            "partial": true,
-            "reason": "site_partial: a function entity names a model the row does not claim (implicit FROM)",
-            "row": "CT-P1",
-            "span": {
-              "end_column": 48,
-              "end_line": 37,
-              "start_column": 17,
-              "start_line": 37
             },
             "tool": "sqlmodel"
           },
@@ -5733,13 +5765,29 @@
             ],
             "line": 147,
             "partial": true,
-            "reason": "site_partial: a predicate names a model the row does not claim",
+            "reason": "site_partial: a condition or later code uses another table of this repository",
             "row": "CT-P2",
             "span": {
               "end_column": 77,
               "end_line": 147,
               "start_column": 17,
               "start_line": 147
+            },
+            "tool": "sqlmodel"
+          },
+          {
+            "candidates": [
+              "table:app/models.py#Item"
+            ],
+            "line": 148,
+            "partial": true,
+            "reason": "site_partial: a condition or later code uses another table of this repository",
+            "row": "CT-P2",
+            "span": {
+              "end_column": 78,
+              "end_line": 148,
+              "start_column": 17,
+              "start_line": 148
             },
             "tool": "sqlmodel"
           }

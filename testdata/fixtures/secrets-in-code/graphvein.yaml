@@ -1,0 +1,17 @@
+# see https://svc:{{P:config-comment}}@h.example.net/?token={{P:config-comment-query}}
+version: 1
+services:
+  folders:
+    - folder: py
+      service: catalog
+    - folder: rs
+      service: compose:orders
+    - folder: tools
+      service: tools
+      addresses: ["tools:4000"]
+clients:
+  env_bases:
+    - expression: process.env.API_BASE
+      environments:
+        production: https://api.example.net
+      use: production

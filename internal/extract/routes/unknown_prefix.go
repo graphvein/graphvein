@@ -34,6 +34,9 @@ type unknownPrefixEntry struct {
 	// PrefixReason is the reason of the hop the entry comes from
 	// (route_prefix_unresolved or route_mount_unresolved).
 	PrefixReason string `json:"prefix_reason"`
+	// Setting is the unread value the code puts in front of the path, as it
+	// writes it (cfg.BaseURL); empty when the hop names no one value.
+	Setting string `json:"prefix_setting,omitempty"`
 	// Hop is the unresolved_mounts key of that hop; nil when no hop is
 	// stored (a generated server whose BaseURL is not one constant).
 	Hop *string `json:"hop"`
@@ -48,6 +51,10 @@ type unknownPrefixEntry struct {
 	ServedThrough []string        `json:"served_through,omitempty"`
 	// MayAnswerFirst names the earlier entries of RO-V1 and RO-V2.
 	MayAnswerFirst []string `json:"may_answer_first,omitempty"`
+	// AliasRegistrations names the registering files of MA-3.
+	AliasRegistrations []string `json:"alias_registrations,omitempty"`
+	// VariablePatterns are the expressions of a Spring path's variables.
+	VariablePatterns map[string]string `json:"variable_patterns,omitempty"`
 }
 
 // mergeUnknownPrefixEntries is row UP-8: entries deduplicated by (above,
@@ -79,11 +86,12 @@ func mergeUnknownPrefixEntries(list []unknownPrefixEntry) []unknownPrefixEntry {
 		}
 		old.Optional = old.Optional && e.Optional
 		if len(old.Assumptions) == 0 || len(e.Assumptions) == 0 {
-			old.Assumptions, old.ServedThrough, old.MayAnswerFirst = nil, nil, nil
+			old.Assumptions, old.ServedThrough, old.MayAnswerFirst, old.AliasRegistrations = nil, nil, nil, nil
 		} else {
 			old.Assumptions = goUnion(old.Assumptions, e.Assumptions)
 			old.ServedThrough = goUnion(old.ServedThrough, e.ServedThrough)
 			old.MayAnswerFirst = goUnion(old.MayAnswerFirst, e.MayAnswerFirst)
+			old.AliasRegistrations = goUnion(old.AliasRegistrations, e.AliasRegistrations)
 		}
 	}
 	sort.SliceStable(out, func(a, b int) bool {
@@ -273,7 +281,7 @@ func scopedPaths(scopes []testscope.Scope) (production, testOnly bool) {
 func mountPaths(m mountEntry) []unknownPrefixEntry {
 	var out []unknownPrefixEntry
 	add := func(p pathEntry, slash bool) {
-		out = append(out, unknownPrefixEntry{Template: p.Template, Prefix: unknownPrefixValue, Above: p.Above, TrailingSlash: slash, Conditional: p.Conditional, Resolution: p.Resolution, Optional: p.Optional, Scope: p.Scope, Assumptions: p.Assumptions, ServedThrough: p.ServedThrough, MayAnswerFirst: p.MayAnswerFirst})
+		out = append(out, unknownPrefixEntry{Template: p.Template, Prefix: unknownPrefixValue, Above: p.Above, TrailingSlash: slash, Conditional: p.Conditional, Resolution: p.Resolution, Optional: p.Optional, Scope: p.Scope, Assumptions: p.Assumptions, ServedThrough: p.ServedThrough, MayAnswerFirst: p.MayAnswerFirst, AliasRegistrations: p.AliasRegistrations})
 	}
 	switch paths := m.Paths.(type) {
 	case []pathEntry:

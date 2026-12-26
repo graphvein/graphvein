@@ -1,0 +1,11 @@
+FROM alpine AS module
+RUN touch /module.so
+
+FROM nginx:1.25
+ENV ORDERS_HOST=orders \
+    USERS_HOST=users
+COPY --from=module /module.so /tmp/
+COPY start.sh /root/
+ENTRYPOINT ["/root/start.sh"]
+COPY site.conf.template /etc/nginx/conf.d/default.conf.template
+COPY static /usr/share/nginx/html

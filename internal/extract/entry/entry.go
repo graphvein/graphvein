@@ -254,6 +254,9 @@ const (
 	// CodeDispatchDeadArm: a dispatch arm that never runs (a literal the
 	// framework never reports, such as an alias: clap row ECL-P1).
 	CodeDispatchDeadArm = "cli_dispatch_dead_arm"
+	// CodeRegistrationsUnread: registrations of a read library that no
+	// record holds (row EF-19).
+	CodeRegistrationsUnread = "entry_registrations_unread"
 	// CodeRecordRefused: the builder refused a record whose values are
 	// outside the vocabularies (row EF-11): a defect of a pass, recorded
 	// instead of stored.
@@ -262,7 +265,7 @@ const (
 
 // DiagnosticCodes lists every code the package may record.
 var DiagnosticCodes = []string{CodeCommandDuplicate, CodeToolDuplicate, CodeCommandNameDynamic, CodeToolNameDynamic,
-	CodeChildUnproven, CodeRegistrationError, CodeToolsUnread, CodeDispatchDeadArm, CodeRecordRefused}
+	CodeChildUnproven, CodeRegistrationError, CodeToolsUnread, CodeDispatchDeadArm, CodeRegistrationsUnread, CodeRecordRefused}
 
 // Input carries the link-time inventories the passes read: the cached
 // facts of each language with the resolvers the index already builds for
@@ -402,6 +405,19 @@ func linkPass(p pass, in Input) ([]contract.Node, []contract.Edge, []contract.Di
 		return nil, nil, nil, err
 	}
 	n, e, d := b.Output()
+	switch p.name {
+	case "typescript":
+		handlers := map[string]bool{}
+		for _, x := range d {
+			handlers[x.File] = handlers[x.File] || x.Code == CodeToolsUnread
+		}
+		b.registrations = tsRegistrations(in.TypeScript, in.Sources, handlers)
+	case "go":
+		b.registrations = goRegistrations(in.Go)
+	case "rust":
+		b.registrations = rustRegistrations(in.Rust, in.RustModules)
+	}
+	unread := b.registrations.unread(n, b.held)
 	// A pass that made an inferred record runs once more as the fact
 	// tier: each record the fact tier claims stays a fact record and
 	// the inferred tier's further parts refine it (row EF-18). A fact
@@ -421,7 +437,7 @@ func linkPass(p pass, in Input) ([]contract.Node, []contract.Edge, []contract.Di
 			n, e, d = refine(b, fact)
 		}
 	}
-	return n, e, d, nil
+	return n, e, append(d, unread...), nil
 }
 
 func runPass(p pass, in Input, b *Builder) (err error) {

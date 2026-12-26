@@ -60,6 +60,9 @@ func (e *emitter) merge(other *emitter) {
 	for _, k := range other.order {
 		ed := other.edges[k]
 		e.edge(ed.Kind, ed.Source, ed.Target, ed.Evidence...)
+		if have := e.edges[k]; ed.Provenance != "fact" {
+			weaker(have, ed.Provenance, ed.Confidence)
+		}
 	}
 	e.diagnostics = append(e.diagnostics, other.diagnostics...)
 }

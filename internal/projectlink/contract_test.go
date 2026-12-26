@@ -230,6 +230,16 @@ func rowCases() []rowCase {
 			a["language"], a["server_side"], a["status"], p["status"] = "typescript", "route_file", "unplaced", "unplaced"
 			a["base_env"], a["service_identity"], a["unplaced_reason"] = "USERS_URL", unresolvedID, "env_value_not_found"
 		})), back}, "c:tsunpl", "*"},
+		// An AngularJS call is placed through its page's server or not at
+		// all (row SI-P1): never PL-L1 by its path.
+		{"page call placed, no endpoint route", projectlink.RowNoCandidate, []projectlink.Member{member("front", callNode("c:ajnone", "GET", "/users", func(a, p map[string]any) {
+			a["library"], a["status"], p["status"] = "angularjs", "unmatched", "unmatched"
+			a["service_identity"] = map[string]any{"row": "SI-G1", "endpoint": "users"}
+		})), back}, "c:ajnone", "*"},
+		{"page call unplaced", projectlink.RowServerUnplaced, []projectlink.Member{member("front", callNode("c:ajunpl", "GET", "/users", func(a, p map[string]any) {
+			a["library"], a["status"], p["status"] = "angularjs", "unplaced", "unplaced"
+			a["service_identity"], a["unplaced_reason"] = map[string]any{"row": "SI-P1", "reason": "page_server_not_read"}, "page_server_not_read"
+		})), back}, "c:ajunpl", "*"},
 		{"browser TypeScript call keeps PL-L1", projectlink.RowCallDefault, []projectlink.Member{member("front", callNode("c:tsbrowser", "GET", "/users", nil)), back}, "c:tsbrowser", "*"},
 		{"server call declared through bases", projectlink.RowCallSelector, []projectlink.Member{consumes(member("front", server("c:decl", "unplaced", unresolvedID, nil)), config.Consume{Repository: "back", Select: config.Selector{Bases: []string{"USERS_URL"}}}), back}, "c:decl", "*"},
 		{"own linked call", projectlink.RowInRepository, []projectlink.Member{member("front", callNode("c:linked", "GET", "/users", func(a, p map[string]any) { a["status"], p["status"] = "linked", "linked" })), back}, "c:linked", "*"},

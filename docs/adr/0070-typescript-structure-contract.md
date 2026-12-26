@@ -505,3 +505,175 @@ Accepted after delegated review (2026-11-17). Steps: the investigation (the T020
 - Refusals kept deliberately (they lose import edges only, no route or link): root `tests/` directories declared only by a sibling member, Vite-built `dist` entries, configs extending a base package that is not in the checkout.
 - Known gaps and after-v1 items: as listed above; the six grammar forms behind TS-F2 are a follow-up task; calls stay row D (`code_calls`).
 - Gates: local full check 0 FAIL, 171 `/postgres` PASS, check-web 1,124/1,124; CI run 44221172958 on afd261c (`[ci windows]`) green, postgres raw log 0 FAIL, 172 `/postgres` PASS, Windows 0 FAIL.
+
+## Revision 1 (T127 follow-up: CommonJS require sites and module-alias)
+
+**Status:** Proposed
+
+### Context
+
+The contract read `require(...)` calls as no site (`require_call`,
+O-S3-7 (a)), so CommonJS code bound no imported name: on LibreChat
+(`e431522b`) `balanceController` calls `findBalanceByUser` and
+`toBalanceResponse`, both bound by `const { ... } = require(...)`, and
+neither call could resolve (LC-07 of the T127 task record (internal)). Its
+specifiers also use the `~` alias that the module-alias package
+registers at run time from `package.json` `_moduleAliases`, which neither
+the structure contract nor the route linker read (the agents avatar
+router of LC-02 stays unmounted).
+
+### Options considered
+
+1. Read `require` sites with the compiler's resolution (TS-I1..TS-I7).
+   Rejected: the compiler substitutes `.ts` for `.js`, reads `types` and
+   `paths`, and maps unbuilt outputs (TS-C3); Node does none of this at
+   run time, so a claimed edge could name a file Node never loads.
+2. Read them as Node 24's CommonJS loader resolves them, at module level
+   only, with module-alias read where its registration is syntactically
+   fixed (chosen).
+3. Leave CommonJS out (status quo): every CommonJS project keeps its
+   imported calls unresolved.
+
+### Decision
+
+Rows RQ-1..RQ-5 and MA-1..MA-3 of `docs/lang/typescript-structure.md`
+("CommonJS require sites"): a module-level `require("s")` of a `.js` or
+`.cjs` file Node runs as CommonJS is a claim site, resolved by a Go
+transcription of Node 24.22.2's loader (candidates `.js`, `.json`,
+`.node`, directory `main` and `index`, the DEP0128 index fallback,
+package self-reference and `exports` with the require conditions
+`require`, `node`, `node-addons`, `module-sync`, `default`) over the
+scanned inventory and the TS-C3 workspace links, never the compiler's
+options. A candidate on disk that was not scanned refuses the site, as
+row CJ-U1 of the route linker does. The names a site binds are call
+bindings (row TSX-27, ADR 0011 revision) whose values are the CommonJS
+exports the route linker already caches (CJ-E1..CJ-E3, and the new
+CJ-E5). module-alias (2.2.3, the version LibreChat locks, MIT, read as
+text) is read for two registration forms whose base the syntax fixes
+(a registration statement whose base it does not fix only refuses the
+aliased specifiers of its own file); its aliases apply to the registering file's package scope. An edge
+through an alias holds under an assumption ("the module-alias
+registration of `<file>` runs before this module is loaded"), so it is
+inferred (`provenance: inferred`, confidence 0.9: 51 adjudicated edges
+outside tests, all correct), the assumption text approved by the developer on
+2026-12-22; any
+other use of the package, or an alias key a package name could be,
+refuses every aliased (and, in an unread scope, every non-relative)
+specifier there.
+
+The Node oracle (`TestCommonJSRequireOracle`, Node 24.22.2's
+`require.resolve` with module-alias 2.2.3 registered as the site's
+package registers it) reports 0 disagreements on the fixture and a
+synthetic probe tree (102 sites: 60 files, 13 externals, 3 unresolved
+agree; 26 refusals, of which 7 are resolved by Node: recall left).
+
+### Consequences
+
+- New `imports` edges from CommonJS files, and `calls` edges through
+  their require bindings. A CommonJS exports object can be written
+  through any name that holds it, so the exports are read only when every
+  mention of `exports`, `module` and a top-level `this` is one of a
+  closed list, and a member another production file writes, or any member
+  of a module value it hands on, binds nothing
+  (`TestCommonJSExportsHandedOn` runs each form in Node).
+  `ts_structure_unread` loses the
+  `require_call` counts of the sites now read and gains
+  `require_unscanned`, `require_unmodelled` and `alias_unread`.
+- The route linker resolves aliased specifiers too (row CJ-U5 of
+  `docs/extract/routes.md`), through the same registration reading.
+- Cached payloads change (require sites, CommonJS bindings and alias
+  registrations in the TypeScript facts): extractors-70, the shared bump
+  of this release.
+
+### Known gaps
+
+- Requires inside functions, conditional requires, and requires in
+  TypeScript files stay unread (`require_call`).
+- A workspace package whose entry is build output gives no edge here
+  (`workspace_entry_missing`); Revision 2 reads the bundler's mapping
+  back to sources for a closed list of configurations.
+- Exports built at run time (`module.exports = { ...methods }` from a
+  factory) bind nothing; LC-07's `findBalanceByUser` is such an export.
+- `"exports"` arrays, `#` imports and `_moduleDirectories` are not
+  modelled; nested `node_modules` folders of a real install are assumed
+  absent, as for TS-C3.
+- The module-alias assumption (the registration runs first) is not
+  checked against the processes the repository starts, except that two
+  package scopes one process may load refuse a key they register
+  differently, and a test file, whose runner maps or mocks the
+  specifier, takes no aliased edge. The contract's edges have no
+  attributes, so the importing file's node names the assumption
+  (`edge_assumptions`), and callers and impact show it. A route path
+  composed through an alias (row CJ-U5) names the assumption in its path
+  entry, and links through it stay at confidence 0.3.
+
+## Revision 2 (workspace build outputs read as their sources)
+
+**Status:** Proposed
+
+### Context
+
+A monorepo's packages name their build output as their entry
+(`"require": "./dist/index.cjs"`). A checkout does not hold it, so every
+import and require of such a package was `workspace_entry_missing`: no
+`imports` edge, no call through its names, and the axios object tracking
+of `docs/extract/clients.md` (row AX-T1) gave up on the whole repository
+as soon as one axios object was handed to such a package's function
+(LibreChat: `@librechat/api`).
+
+### Options considered
+
+1. Keep the refusal. Correct, and silent on the most common monorepo
+   layout.
+2. Guess `src/index` from `dist/index`. TS-C3 already rejected this
+   (PS-S3-6: 642 wrong or unproven edges).
+3. Run the build, or read an existing `dist`. Graphvein never runs
+   repository code, and a stale `dist` proves less than its
+   configuration.
+4. Read the package's own bundler configuration for a closed list of
+   literal shapes that name exactly one scanned source per output
+   (chosen).
+
+### Decision
+
+Rows WS-1 to WS-4 and WS-U of `docs/lang/typescript-structure.md`
+("Workspace build outputs"). tsdown (0.22.x) and tsup (8.x) are read,
+since their output names follow from the entry list, the format, the
+platform and `fixedExtension` alone (audited in tsdown 0.22.2 and tsup
+8.5.1, both MIT). The configuration file is parsed at link time and its
+reading kept in the re-index cache; it is never run. A configuration, a
+script run after the bundler or a `postbuild` script that may write,
+remove or replace an output refuses it (`copy` over an output, a hook in
+a file that can write files, a `tsc` that emits, `dts: { only: true }`,
+`node <file>`): each contradicts the assumption by the repository's own
+text. The plain resolver
+never answers through a build output: a separate view of it does, and
+each consumer opts in. Three do: the `imports` and `calls` edges of the
+structure pass, the axios object tracking, and the check of dynamic
+loads of a wrapper object (row AX-B1). What they claim is inferred (edges
+through tsdown at confidence 0.9: 60 adjudicated, all correct; through
+tsup and client links under row AX-B1 at 0.3, none adjudicated), under the assumption "the build of package `<p>`
+makes `<output>` from `<source>`, as `<file:line>` says" (text
+approved by the developer on 2026-12-22).
+
+The oracle (`TestWorkspaceBuildOracle`) builds the synthetic fixture with
+the real bundlers and loads every site in Node: 8 mapped sites load the
+claimed source, 0 disagreements; three refused sites load a source too
+(recall left).
+
+### Consequences
+
+- New inferred `imports` and `calls` edges into workspace packages;
+  `ts_structure_unread` loses those `workspace_entry_missing` counts.
+- A client request wrapper called through an inferred `calls` edge (a
+  build output or a module alias) is not read as an invocation of that
+  wrapper: its link would have to carry the edge's assumption.
+
+### Known gaps
+
+- `vite` library builds, `rollup`, `esbuild` and `webpack` scripts, a
+  `tsc` build seen from a `require`, glob entries, `unbundle`, function
+  and array configurations stay `workspace_entry_missing`.
+- Other passes (routes, table access, models) do not read through a
+  build output.
+- A default export read through a `require` binds nothing.

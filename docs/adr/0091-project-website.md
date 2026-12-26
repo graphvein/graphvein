@@ -203,3 +203,136 @@ third-party scripts or fonts" without qualification.
   extractor version plan a screenshot refresh with them.
 - Hosting is set up at the launch, on the public repository; until then
   the site is built and checked locally only.
+
+## Revision 1: listed stale media (2026-12-22)
+
+**Status:** Proposed
+
+The Consequences above say that every extractor version change makes the
+deploy build fail until the screenshots are retaken. Since v0.4.2 there is
+one narrow exception, so that a release's texts need not wait for its
+pictures: `site/content/stale-media.json` lists media kept from an earlier
+release. The build accepts an older file only when an entry names it, the
+extractor version it was taken with and what its caption and alt text were
+checked against. Where the picture differs from the current release, the
+entry's note is shown under it ("Screenshot from v0.4.1. In v0.4.2 ...").
+
+The build still fails for older media that no entry names, for an entry
+whose file is current, unknown or listed twice, for a wrong version and for
+a missing check. The next retake empties the list.
+
+## Revision 2: the comparison with other tools, and preview builds (2026-12-24)
+
+**Status:** Proposed
+
+The site gets a page "How we measured" (`/how-we-measured/`) and a chart on
+the home page that compare Graphvein with two similar tools. Both are
+written before the comparison is run.
+
+- **One data file.** `site/content/comparison.json` holds the tools, the
+  projects, the kinds of question, the facts of the run and each question's
+  verdict for each tool. The home page's bars, the marks on the page, the
+  tables and the sentences with a number are built from it.
+  `site/content/how-we-measured.md` is the text, with `{name}` places the
+  data fills.
+- **Off without results.** The charts are drawn only when every tool has a
+  verdict for all 35 questions. The build refuses a data file that leaves
+  out a kind of question, and a line that states another number of
+  questions than there are. No verdict is counted as another one; "no
+  answer" is a verdict of its own.
+- **Open places.** A place whose content is not known yet is written
+  `[[pending: what belongs there]]`. A build for release fails on each one,
+  in every page and in the release notes. `"publish": false` in the data
+  file leaves the page and the charts out, which is how a release goes out
+  without the comparison.
+- **Preview builds.** `go run . -preview` reports open places and stale
+  media instead of failing, marks them in the pages, says at the top of
+  every page that it is a preview, and serves the site with `noindex`.
+- **The charts** need no script: the build writes the finished charts, each
+  with its numbers as a label for screen readers and in a table.
+  `compare.js` adds the filter by kind of question, the reading of single
+  questions and one entrance animation, which a reader who asks for reduced
+  motion does not get. Sizes are classes, because the content security
+  policy allows no style attribute.
+
+Known gap: the release workflow does not look for open places in the release
+notes; only the site build does.
+
+## Revision 3: one command takes the pictures (2026-12-24)
+
+**Status:** Proposed
+
+Pictures were taken by hand from the notes in the manifest, so a retake
+took long, and a caption could keep saying what the picture no longer shows.
+
+- **`site/tools/pictures.cjs`** takes every screenshot (light and dark),
+  transcript and clip, and the README's pictures, from one binary.
+  `site/tools/scenes.cjs` holds the repositories at their pins and, for each
+  picture, its steps, crop box and texts. The size, the scale, the PNG with
+  its WebP copies and the manifest stay as decided above.
+- **Texts are checked against the picture.** A scene lists the words its
+  caption and alt text rely on. The tool reads the words visible inside the
+  crop box and fails when one is missing.
+- **Crop boxes follow the page.** They are computed from the elements a
+  scene names, not kept as numbers.
+- **Two steps.** A run writes into a work folder only. `--apply` puts a
+  complete run into the site, and refuses one with a missing or failed
+  scene.
+
+Known gap: the check reads words. Whether a picture is readable and shows
+its point still needs a person to look.
+
+## Revision 4: the first screen and its clip (2026-12-25)
+
+**Status:** Proposed
+
+The home page opened with a recording of 33 seconds. Its first frame said
+nothing on its own, its text was too small at the size shown, and most
+readers never reached its point.
+
+- **The first screen carries the message without a script or a video.** One
+  sign-up is shown as text: the page, the call, the route, the handler and
+  the tables, with the confidence of the inferred link. Under it stands one
+  measured result.
+- **The clip starts on that picture.** `site/tools/clip.cjs` films the built
+  page's trace, then three close-ups of the app on the same route, and the
+  trace again, in under 15 seconds. The app is shown in screenshots over
+  which a camera moves, so no pointer, loading state or empty view appears.
+  The tool compares the trace with the index first and stops on a
+  difference.
+- **Four variants** (light and dark, wide and narrow), because one file
+  cannot be readable at 640 and at 358 px. A reader loads one of them,
+  after the text. It plays muted, has a pause button, and is not loaded with
+  reduced motion or Save-Data.
+- **The README** shows the same clip as an animated WebP, one per theme.
+- **Details moved to their own pages.** `/features/` holds the map of
+  questions and the longer tour; what is read stands on `/status/`, the
+  other ways to install on `/download/`, the measurements on the evidence
+  pages.
+- **Bars from a table.** A docs page can hold a table of shares between two
+  `site:bars` comments. GitHub shows the table, the site draws it as bars
+  (`bars.go`), so the page stays the only source of the numbers.
+
+- **The README's still.** Readers who ask for reduced motion get the first
+  frame through a `<picture>` source.
+
+Known gap: GitHub plays the animated WebP without a pause button.
+
+## Revision 5: the home page in two forms, and the results page (2026-12-26)
+
+**Status:** Proposed
+
+- **One setting per part.** `show` in `content/home.json` switches the bars,
+  the chart of the comparison and its line on tokens. The first screen is the
+  same in every form. Without the chart the comparison is linked from the
+  evidence page only.
+- **Tokens and cost are three averages, shown together:** per answer, per right
+  answer, and where every tool was right. One alone can mislead: a tool that
+  gives up early is cheap per answer. The home page shows the second one,
+  rounded to a thousand.
+- **`/how-we-measured/` is shorter** and has the items and the cost as tables.
+  `tools/comparison.py` fills the data from the tables of a run and stops at a
+  name it does not know.
+- **Open numbers.** The number of checked links and the shares of linked calls
+  are open places until they are counted for the release; a build for release
+  fails on them.

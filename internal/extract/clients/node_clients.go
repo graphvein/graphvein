@@ -5,6 +5,7 @@ import (
 	pathpkg "path"
 	"strings"
 
+	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 )
 
@@ -29,10 +30,11 @@ const (
 // path joins a base the identity layer resolves later (a base option
 // whose value is not literal).
 const (
-	joinGot       = "got.prefixUrl"
-	joinKyPrefix  = "ky.prefix"
-	joinKyBaseURL = "ky.baseUrl"
-	joinRequest   = "request.baseUrl"
+	joinGot       = outbound.JoinGot
+	joinKyPrefix  = outbound.JoinKyPrefix
+	joinKyBaseURL = outbound.JoinKyBaseURL
+	joinRequest   = outbound.JoinRequest
+	joinAxios     = outbound.JoinAxios
 )
 
 // nodeVerbs are the got and ky request methods.
@@ -287,6 +289,7 @@ func (r *resolver) nodeJoin(file string, scope int, q request, pieces []piece, u
 		if !literal {
 			nodeRow("OB-TS1/join")
 			u.base, u.expression = "unresolved", compact(prefix.value.Text)
+			u.source = &baseSource{file: prefix.file, scope: prefix.scope, value: prefix.value}
 			return u, joinGot, true
 		}
 		if strings.ContainsAny(text, "?#") || !absolute.MatchString(text) {
@@ -345,6 +348,7 @@ func (r *resolver) nodeJoin(file string, scope int, q request, pieces []piece, u
 			}
 			nodeRow("OB-TS2/prefix")
 			u.base, u.expression = "unresolved", compact(prefix.value.Text)
+			u.source = &baseSource{file: prefix.file, scope: prefix.scope, value: prefix.value}
 			return u, joinKyPrefix, true
 		}
 		// The prefix and the input are joined with one slash (TK-04 to
@@ -486,6 +490,7 @@ func (r *resolver) requestJoin(file string, scope int, q request, pieces []piece
 	text, literal := r.literal(base.file, base.scope, base.value, nil)
 	if !literal {
 		u.base, u.expression = "unresolved", compact(base.value.Text)
+		u.source = &baseSource{file: base.file, scope: base.scope, value: base.value}
 		return u, joinRequest, true
 	}
 	if !absolute.MatchString(text) || strings.ContainsAny(text, "?#") {

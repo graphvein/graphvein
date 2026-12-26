@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/secretmask"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -70,7 +71,21 @@ func TestSQLModelFixture(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			var cached facts.Facts
+			// The store holds the file's suspect literals as positions.
+			source, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(f.Path)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if raw, err = secretmask.Restore(raw, bytes.ReplaceAll(source, []byte("\r\n"), []byte("\n"))); err != nil {
+				t.Fatal(err)
+			}
+			var cached struct {
+				Python *struct {
+					facts.PythonFacts
+					// The entry point payload has a cache row of its own.
+					Entry bool
+				}
+			}
 			if err := json.Unmarshal(raw, &cached); err != nil || cached.Python == nil || !cached.Python.ModelsValid() {
 				t.Fatalf("%s: cached facts %v", f.Path, err)
 			}

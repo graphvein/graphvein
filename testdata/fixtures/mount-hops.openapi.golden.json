@@ -97,6 +97,18 @@
               }
             ]
           },
+          "before_handler": {
+            "may_run": [
+              {
+                "cause": "not_mounted",
+                "file": "web/app.js",
+                "function": "",
+                "line": 18,
+                "text": "Graphvein couldn't find where the router is mounted, so middleware registered above it isn't listed"
+              }
+            ],
+            "runs": []
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -106,10 +118,6 @@
           "handler_expression": null,
           "line": 18,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -127,32 +135,42 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route has no composed path",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route has no composed path"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "response bodies not claimed: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may change the response; status of res.end at web/app.js:3 not proven: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may set a status",
+                "gaps": [
+                  {
+                    "cause": "router_above",
+                    "text": "Graphvein couldn't find every place this router is mounted, so middleware it doesn't know about may change what the handler sends"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -164,7 +182,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/admin/stats"
         }
@@ -209,6 +227,18 @@
               }
             ]
           },
+          "before_handler": {
+            "may_run": [
+              {
+                "cause": "not_mounted",
+                "file": "web/app.js",
+                "function": "",
+                "line": 7,
+                "text": "Graphvein couldn't find where the router is mounted, so middleware registered above it isn't listed"
+              }
+            ],
+            "runs": []
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -218,10 +248,6 @@
           "handler_expression": null,
           "line": 7,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -239,32 +265,42 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route has no composed path",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route has no composed path"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "response bodies not claimed: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may change the response; status of res.end at web/app.js:3 not proven: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may set a status",
+                "gaps": [
+                  {
+                    "cause": "router_above",
+                    "text": "Graphvein couldn't find every place this router is mounted, so middleware it doesn't know about may change what the handler sends"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -276,7 +312,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api"
         }
@@ -321,6 +357,18 @@
               }
             ]
           },
+          "before_handler": {
+            "may_run": [
+              {
+                "cause": "not_mounted",
+                "file": "web/app.js",
+                "function": "",
+                "line": 8,
+                "text": "Graphvein couldn't find where the router is mounted, so middleware registered above it isn't listed"
+              }
+            ],
+            "runs": []
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -330,10 +378,6 @@
           "handler_expression": null,
           "line": 8,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -351,32 +395,42 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route has no composed path",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route has no composed path"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "response bodies not claimed: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may change the response; status of res.end at web/app.js:3 not proven: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may set a status",
+                "gaps": [
+                  {
+                    "cause": "router_above",
+                    "text": "Graphvein couldn't find every place this router is mounted, so middleware it doesn't know about may change what the handler sends"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -388,7 +442,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/items"
         }
@@ -453,6 +507,18 @@
               }
             ]
           },
+          "before_handler": {
+            "may_run": [
+              {
+                "cause": "first_argument",
+                "file": "web/app.js",
+                "function": "base",
+                "line": 12,
+                "text": "base may be a path instead of middleware"
+              }
+            ],
+            "runs": []
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -471,10 +537,6 @@
             }
           ],
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -491,19 +553,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -518,12 +580,27 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "response bodies not claimed: middleware mounted before the route is not proven (first argument base may be a path) and may change the response; status of res.end at web/app.js:3 not proven: middleware mounted before the route is not proven (first argument base may be a path) and may set a status",
+                "gaps": [
+                  {
+                    "cause": "middleware_changes",
+                    "names": [
+                      "base"
+                    ],
+                    "places": [
+                      {
+                        "file": "web/app.js",
+                        "function": "base",
+                        "line": 12
+                      }
+                    ],
+                    "text": "base may change what the handler sends, so its status, content type or body isn't shown"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -535,7 +612,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/items/{anything}"
         }
@@ -592,32 +669,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -694,32 +805,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -807,32 +952,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -913,32 +1092,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1015,32 +1228,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1098,8 +1345,6 @@
           "handler_expression": null,
           "line": 73,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -1150,15 +1395,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1175,7 +1427,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1185,7 +1442,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/hs"
         }
@@ -1234,8 +1491,6 @@
           "handler_expression": null,
           "line": 73,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -1286,15 +1541,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1311,7 +1573,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1321,7 +1588,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/hs"
         }
@@ -1370,8 +1637,6 @@
           "handler_expression": null,
           "line": 73,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -1422,15 +1687,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1447,7 +1719,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1457,7 +1734,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/hs/s"
         }
@@ -1498,8 +1775,6 @@
           "handler_expression": null,
           "line": 41,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -1548,12 +1823,14 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -1580,7 +1857,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1590,7 +1872,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/live"
         }
@@ -1642,8 +1924,6 @@
           "handler_expression": null,
           "line": 13,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -1694,15 +1974,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1719,7 +2006,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1729,7 +2021,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/old/items/{id}"
         }
@@ -1794,32 +2086,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1880,8 +2206,6 @@
           "handler_expression": null,
           "line": 54,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -1932,15 +2256,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1957,7 +2288,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1967,7 +2303,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/outer/in"
         }
@@ -2016,8 +2352,6 @@
           "handler_expression": null,
           "line": 54,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -2068,15 +2402,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -2093,7 +2434,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2103,7 +2449,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/outer/in/d"
         }
@@ -2247,7 +2593,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (api/app/main.py:28)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "api/app/main.py",
+                        "function": "code",
+                        "line": 28
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -2403,7 +2765,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (api/app/main.py:33)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "api/app/main.py",
+                        "function": "code",
+                        "line": 33
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -2495,32 +2873,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2592,32 +3004,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2670,8 +3116,6 @@
           "handler_expression": null,
           "line": 30,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -2722,15 +3166,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -2747,7 +3198,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2757,7 +3213,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/rs"
         }
@@ -2785,8 +3241,6 @@
           "handler_expression": null,
           "line": 25,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -2837,15 +3291,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -2862,7 +3323,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2872,7 +3338,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/rs"
         }
@@ -2936,8 +3402,6 @@
           "handler_expression": null,
           "line": 25,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -2988,15 +3452,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -3013,7 +3484,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3023,7 +3499,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/rs/extra"
         }
@@ -3072,8 +3548,6 @@
           "handler_expression": null,
           "line": 33,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3124,15 +3598,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -3149,7 +3630,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3159,7 +3645,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/rs/slash"
         }
@@ -3208,8 +3694,6 @@
           "handler_expression": null,
           "line": 31,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3260,15 +3744,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -3285,7 +3776,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3295,7 +3791,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/rs/users"
         }
@@ -3355,8 +3851,6 @@
           "handler_expression": null,
           "line": 32,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3407,15 +3901,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -3432,7 +3933,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3442,7 +3948,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/rs/users/{id}"
         }
@@ -3491,8 +3997,6 @@
           "handler_expression": null,
           "line": 34,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3543,15 +4047,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -3568,7 +4079,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3578,7 +4094,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/rs/v2"
         }
@@ -3627,8 +4143,6 @@
           "handler_expression": null,
           "line": 34,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3679,15 +4193,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -3704,7 +4225,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3714,7 +4240,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/rs/v2/x"
         }
@@ -3763,8 +4289,6 @@
           "handler_expression": null,
           "line": 63,
           "not_read": [
-            "header",
-            "cookie",
             "operationId",
             "summary",
             "tags",
@@ -3815,15 +4339,22 @@
                 "state": "provably_none"
               },
               "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route is not mounted",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route is not mounted"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -3840,7 +4371,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "panics, extractor rejections and middleware (layers) are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -3850,7 +4386,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/s/t/e"
         }
@@ -3919,32 +4455,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4025,32 +4595,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4127,32 +4731,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4308,7 +4946,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (api/app/main.py:13)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "api/app/main.py",
+                        "function": "code",
+                        "line": 13
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -4585,7 +5239,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (api/app/main.py:18)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "api/app/main.py",
+                        "function": "code",
+                        "line": 18
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -4662,32 +5332,66 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no body read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other body fields"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no cookie parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other cookies"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no header parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "path": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no path parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other path parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; no query parameter read",
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "read from the handler and the calls followed from it; middleware is not read; middleware and error handlers may answer other statuses",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -4744,6 +5448,18 @@
               }
             ]
           },
+          "before_handler": {
+            "may_run": [
+              {
+                "cause": "not_mounted",
+                "file": "web/app.js",
+                "function": "",
+                "line": 24,
+                "text": "Graphvein couldn't find where the router is mounted, so middleware registered above it isn't listed"
+              }
+            ],
+            "runs": []
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -4753,10 +5469,6 @@
           "handler_expression": null,
           "line": 24,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -4774,32 +5486,42 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
-                "reason": "the route has no composed path",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The route has no composed path"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "response bodies not claimed: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may change the response; status of res.end at web/app.js:3 not proven: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may set a status",
+                "gaps": [
+                  {
+                    "cause": "router_above",
+                    "text": "Graphvein couldn't find every place this router is mounted, so middleware it doesn't know about may change what the handler sends"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -4811,7 +5533,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/x/in/deep"
         }
@@ -4955,7 +5677,23 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (api/app/main.py:44)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "api/app/main.py",
+                        "function": "code",
+                        "line": 44
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -5061,7 +5799,7 @@
         "route": "route:goapp/chi.go#GET%20%2Ffirst",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
         }
       },
       {
@@ -5077,7 +5815,7 @@
         "route": "route:goapp/chi.go#GET%20%2Fsecond",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "the code puts `base` in front of this path, and Graphvein can't read its value"
         }
       },
       {

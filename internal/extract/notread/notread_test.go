@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/javabuild"
 	"github.com/graphvein/graphvein/internal/extract/notread"
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/index"
@@ -85,6 +86,13 @@ func TestNotReadContract(t *testing.T) {
 	}
 	if !reflect.DeepEqual(docFrameworks, codeFrameworks) {
 		t.Errorf("framework table and code differ:\ntable %v\ncode  %v", docFrameworks, codeFrameworks)
+	}
+	var docCode []string
+	for _, r := range tableRows(t, "Found in code", "FN-E") {
+		docCode = append(docCode, r[0])
+	}
+	if !reflect.DeepEqual(docCode, notread.CodeRows) {
+		t.Errorf("found in code: table %v, code %v", docCode, notread.CodeRows)
 	}
 	docRead := map[string][]string{}
 	for _, r := range tableRows(t, "Read list (excluded)", "") {
@@ -487,8 +495,8 @@ func TestNotReadFormsFixture(t *testing.T) {
 // would see as code, and only those; every audited form is reached.
 func TestGradleLexForms(t *testing.T) {
 	reached := map[string]bool{}
-	notread.SetClaimTag(func(row string) { reached[row] = true })
-	defer notread.SetClaimTag(nil)
+	javabuild.LexTag = func(row string) { reached[row] = true }
+	defer func() { javabuild.LexTag = nil }()
 	const web = "org.springframework.boot:spring-boot-starter-web"
 	const guava = "com.google.guava:guava"
 	cases := []struct {
@@ -522,7 +530,7 @@ func TestGradleLexForms(t *testing.T) {
 			t.Errorf("%s: names %v, want %v", c.name, names, c.want)
 		}
 	}
-	for _, f := range notread.GradleLexForms {
+	for _, f := range javabuild.GradleLexForms {
 		if !reached[f.ID] {
 			t.Errorf("lexical form %s (%s) is not reached", f.ID, f.Form)
 		}
@@ -543,7 +551,8 @@ func TestNotReadPartial(t *testing.T) {
 		{"F6 version catalog", "build.gradle.kts", "dependencies {\n    implementation(libs.spring.boot.starter.web)\n    implementation(libs.guava)\n}\n", []string{"version_catalog"}, 2},
 		{"F6 pom property", "pom.xml", "<project><dependencies><dependency><groupId>${spring.group}</groupId><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>", []string{"property_reference"}, 1},
 		{"F6 malformed pom", "pom.xml", "<project><dependencies>", []string{"malformed"}, nil},
-		{"gradle forms", "build.gradle", "dependencies {\n  implementation platform('a:b:1')\n  implementation \"a:b:$v\"\n  compile group: 'io.javalin', name: 'javalin'\n  implementation files('libs/x.jar')\n  implementation('a:b:1') { exclude group: 'c' }\n  implementation project(':core')\n  implementation 'io.javalin:javalin:6'\n}\nconfigurations {\n  implementation { canBeResolved = true }\n}\n", []string{"platform", "interpolation", "map_notation", "local_files", "other_form"}, 5},
+		{"gradle forms", "build.gradle", "dependencies {\n  implementation platform('a:b:1')\n  implementation \"a:b:$v\"\n  compile group: 'io.javalin', name: 'javalin'\n  implementation files('libs/x.jar')\n  implementation('a:b:1') { exclude group: 'c' }\n  implementation project(':core')\n  implementation 'io.javalin:javalin:6'\n}\nconfigurations {\n  implementation { canBeResolved = true }\n}\n", []string{"local_files"}, 1},
+		{"gradle forms not read", "build.gradle", "dependencies {\n  implementation platform(boms.x)\n  implementation \"a:$b:1\"\n  compile group: 'io.javalin', name: \"$n\"\n  implementation('a')\n  implementation someVariable\n}\n", []string{"platform", "interpolation", "other_form"}, 5},
 		{"gradle unclosed", "build.gradle", "implementation 'io.javalin:javalin:6'\ndef x = '\n", []string{"unclosed_literal"}, nil},
 		{"composer section", "composer.json", `{"require":["slim/slim"]}`, []string{"not_an_object"}, nil},
 		{"composer invalid", "composer.json", `{`, []string{"malformed"}, nil},
@@ -609,7 +618,7 @@ func TestNotReadPartialContract(t *testing.T) {
 	}
 	var docLex, codeLex [][]string
 	docLex = tableRows(t, "Gradle lexer audit", "GL-")
-	for _, f := range notread.GradleLexForms {
+	for _, f := range javabuild.GradleLexForms {
 		codeLex = append(codeLex, []string{f.ID, f.Language, strings.ReplaceAll(f.Form, "`", "")})
 	}
 	for i := range docLex {
@@ -617,5 +626,40 @@ func TestNotReadPartialContract(t *testing.T) {
 	}
 	if !reflect.DeepEqual(docLex, codeLex) {
 		t.Errorf("Gradle lexer audit: table %v\ncode %v", docLex, codeLex)
+	}
+}
+
+// TestNotReadKotlinSpring checks row FN-K: Spring MVC is still named for a
+// module with Kotlin sources, whose controllers no reader reads.
+func TestNotReadKotlinSpring(t *testing.T) {
+	const script = "dependencies {\n  implementation 'org.springframework.boot:spring-boot-starter-web'\n}\n"
+	_, entries, _ := notread.Link(map[string][]byte{
+		"a/build.gradle": []byte(script), "a/src/main/kotlin/A.kt": nil,
+		"b/build.gradle": []byte(script), "b/src/main/java/B.java": nil,
+		"c/build.gradle": []byte("dependencies {\n  implementation 'x:y:1'\n}\n"), "c/C.kt": nil,
+	})
+	want := map[string][]notread.Entry{"a/build.gradle": {{Package: "org.springframework.boot:spring-boot-starter-web", Framework: notread.SpringKotlin, Area: notread.AreaHTTPRoutes}}}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries %v, want %v", entries, want)
+	}
+}
+
+// TestNotReadJSP checks row FN-E5: which files are the JSP pages of a web
+// application.
+func TestNotReadJSP(t *testing.T) {
+	sources := map[string][]byte{}
+	want := map[string]bool{"a/src/main/webapp/index.jsp": true, "b/WebContent/x/list.jspx": true, "c/site/index.JSP": true, "c/site/WEB-INF/web.xml": false,
+		"d/src/main/resources/META-INF/resources/p.jsp": true, "docs/sample.jsp": false, "a/src/main/webapp/part.jspf": false, "a/src/main/webapp/a.html": false}
+	for f := range want {
+		sources[f] = nil
+	}
+	_, entries := notread.LinkCode(nil, sources)
+	for f, yes := range want {
+		if (len(entries[f]) == 1) != yes {
+			t.Errorf("%s: %v, want an entry: %v", f, entries[f], yes)
+		}
+	}
+	if _, entries := notread.LinkCode(nil, map[string][]byte{"WEB-INF/web.xml": nil, "index.jsp": nil}); len(entries["index.jsp"]) != 1 {
+		t.Errorf("a web application at the root: %v", entries)
 	}
 }

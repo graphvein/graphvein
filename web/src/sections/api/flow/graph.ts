@@ -11,12 +11,16 @@
 //   only from the response's `counts`);
 // - the filter dims, it never removes or moves anything.
 
+import { PARTLY_TITLE, partlyLinked } from "@/sections/api/partly";
+import { declaredAddress } from "@/components/DeclaredLink";
+import { plainText } from "@/lib/words";
 import { categoryOf } from "@/api/categories";
 import type { PresentedNode } from "@/api/endpoints";
 import { isKnownRole, type FlowEdge, type FlowNodeEntry, type FlowResponse } from "@/api/flow";
 import type { ShapeDifferences } from "@/api/shapeDifferences";
 import type { LabelStyle } from "@/lib/labelChoice";
 import { confidenceNumber, label } from "@/lib/labels";
+import { assumption } from "@/lib/assumptions";
 import { shownRoutePath } from "@/lib/routePath";
 import { candidateLabel, edgeTier, TABLE_KINDS, tierText, type FilterTier, type Tier } from "@/sections/api/flow/tiers";
 
@@ -114,6 +118,8 @@ export interface GraphEdge {
   /** The label's tooltip: the other label style's text, or "" for none. */
   labelTitle: string;
   dim: boolean;
+  /** The link rests on an address the user gave: its own dash. */
+  declared?: boolean;
 }
 
 export interface TierCount {
@@ -168,12 +174,13 @@ export function shortName(identity: string): string {
 }
 
 /** wrapperOf names the wrapper function a call goes through: the http
- * `wrapper` attribute, or the ipc `wrapper_identity` of a wrapper form. */
+ * `wrapper` attribute (a component when the call is an element that shows
+ * it), or the ipc `wrapper_identity` of a wrapper form. */
 export function wrapperOf(n: PresentedNode): string | null {
   const a = n.attributes;
   const id = n.kind === "ipc_call" ? s(a, "wrapper_identity") : n.kind === "client_call" ? s(a, "wrapper") : null;
   if (id === null || id === "") return null;
-  return `via ${shortName(id)}()`;
+  return a.element === true ? `via <${shortName(id)}>` : `via ${shortName(id)}()`;
 }
 
 function isCall(n: PresentedNode): boolean {
@@ -185,19 +192,19 @@ function isEndpointKind(n: PresentedNode): boolean {
 }
 
 /** endpointTitle is a route's method and path, or a command's name. */
-export function endpointTitle(n: PresentedNode): { method: string | null; title: string } {
+export function endpointTitle(n: PresentedNode, scope?: string): { method: string | null; title: string } {
   const a = n.attributes;
   if (n.kind === "route") {
     // A path whose prefix the code does not fix keeps its "…" (T033).
-    const template = shownRoutePath(a);
+    const template = shownRoutePath(a, scope);
     return { method: s(a, "method"), title: template ?? s(a, "pattern") ?? n.name };
   }
   if (n.kind === "server_action") return { method: null, title: s(a, "action") ?? n.name };
   return { method: null, title: s(a, "command") ?? n.name };
 }
 
-function nodeTitle(n: PresentedNode): string {
-  if (isEndpointKind(n)) return endpointTitle(n).title;
+function nodeTitle(n: PresentedNode, scope?: string): string {
+  if (isEndpointKind(n)) return endpointTitle(n, scope).title;
   if (n.kind === "file") return `${n.file} (top level)`;
   if (isCall(n)) return n.name;
   return n.qualified_name !== "" ? n.qualified_name : n.name;
@@ -336,13 +343,13 @@ export function buildGraph(f: FlowResponse, o: GraphOptions): FlowGraph {
     const owner = ownerId === undefined ? undefined : byId.get(ownerId);
     const badges: Badge[] = [];
     for (const r of entry.roles) if (!isKnownRole(r)) badges.push({ text: `role ${r}`, tone: "other", title: "A role this UI does not know" });
-    let title = nodeTitle(n);
+    let title = nodeTitle(n, f.scope);
     let method: string | null = null;
     const sub = line(n);
     let step = roleStep(role, entry.hop);
     let wrapper: string | null = null;
     if (isEndpointKind(n)) {
-      const t = endpointTitle(n);
+      const t = endpointTitle(n, f.scope);
       method = t.method;
       title = t.title;
     }
@@ -353,11 +360,13 @@ export function buildGraph(f: FlowResponse, o: GraphOptions): FlowGraph {
       // Title = what, sub = where (T016f D4): a folded card's title is its
       // owner, an unfolded call's title is the call itself; the sub is only
       // its place (T016i D2.4: the call's name is not repeated).
-      title = owner !== undefined ? ownerTitle(owner.node, n) : nodeTitle(n);
+      title = owner !== undefined ? ownerTitle(owner.node, n) : nodeTitle(n, f.scope);
       const status = s(n.attributes, "status") ?? "";
       if (status !== "linked") {
         const category = categoryOf(f.transport, status);
-        badges.push({ text: category === "other" ? `status ${status === "" ? "(none)" : status}` : category.replace("_", " "), tone: category === "dynamic" ? "dynamic" : category === "unmatched" ? "unmatched" : category === "wrapper" ? "wrapper" : "other", title: `Status: ${status === "" ? "(no status)" : status}` });
+        const partly = partlyLinked(n);
+        if (partly !== null) badges.push({ text: `${String(partly.linked)} of ${String(partly.total)} linked`, tone: "dynamic", title: PARTLY_TITLE });
+        else badges.push({ text: category === "other" ? `status ${status === "" ? "(none)" : status}` : category.replace("_", " "), tone: category === "dynamic" ? "dynamic" : category === "unmatched" ? "unmatched" : category === "wrapper" ? "wrapper" : "other", title: `Status: ${status === "" ? "(no status)" : status}` });
       }
       wrapper = wrapperOf(n);
       if (role === "call") {
@@ -457,14 +466,14 @@ export function buildGraph(f: FlowResponse, o: GraphOptions): FlowGraph {
     if (e.kind === "contains" && has(e.target, "nested") && !has(e.target, "owner")) label = "nested, not a call";
     const k = callTargets.get(e.source) ?? 0;
     if (callEdgeKinds(e) && k > 1 && label !== null) label = `${label} · 1 of ${String(k)}`;
-    out.push({ id: `e${String(index)}`, source: cardOf(e.source), target: cardOf(e.target), origin: { type: "edge", index }, tier, label, labelTitle: text?.title ?? "", dim: false });
+    out.push({ id: `e${String(index)}`, source: cardOf(e.source), target: cardOf(e.target), origin: { type: "edge", index }, tier, label, labelTitle: text?.title ?? "", dim: false, declared: declaredAddress(e.assumptions) !== null });
     // A hop-2 caller of an enclosing function calls that function, not the
     // route: say so on its card.
     if (e.kind === "calls" && has(e.target, "enclosing") && !has(e.target, "owner") && has(e.source, "caller")) {
       const card = nodeById.get(cardOf(e.source));
       const target = byId.get(e.target);
       if (card !== undefined && target !== undefined) {
-        const note = `calls ${nodeTitle(target.node)} (contains this call)`;
+        const note = `calls ${nodeTitle(target.node, f.scope)} (contains this call)`;
         if (!card.notes.includes(note)) card.notes.push(note);
       }
     }
@@ -698,7 +707,10 @@ export function edgeFacts(f: FlowResponse, e: GraphEdge): string {
   const parts = [s.kind, s.provenance, confidenceNumber(s.confidence)];
   if (s.match !== null) parts.push(`match ${s.match}`);
   // A link with assumptions is never shown as a plain link (T033).
-  for (const a of s.assumptions) parts.push(`assumes ${a.id === "origin" ? a.text : `${a.id}: ${a.text}`}`);
+  for (const a of s.assumptions) {
+    const x = assumption({ id: a.id, text: a.text });
+    parts.push(plainText(x.isClause ? `assumes that ${x.full}` : x.full));
+  }
   parts.push(evidenceText(s));
   return parts.join(" · ");
 }
@@ -714,7 +726,7 @@ export function flowPeek(f: FlowResponse, g: FlowGraph, node: string | null, edg
     if (source === undefined) return null;
     const card = g.nodes.find((n) => n.members.includes(source));
     const entry = f.nodes.find((n) => n.node.identity === source);
-    const title = card !== undefined && card.id === source ? card.title : entry !== undefined ? nodeTitle(entry.node) : shortName(source);
+    const title = card !== undefined && card.id === source ? card.title : entry !== undefined ? nodeTitle(entry.node, f.scope) : shortName(source);
     const differences = e.origin.type === "candidate" ? null : (f.edges[e.origin.index]?.shape_differences ?? null);
     return { id: source, title, step: `source of the ${e.tier === "candidate" ? "candidate" : "edge"}`, facts: edgeFacts(f, e), differences };
   }

@@ -123,3 +123,54 @@ func TestParseRetryStillTimesOut(t *testing.T) {
 		t.Fatalf("%+v", d)
 	}
 }
+
+// TestSlowLexerFileFailsAlone indexes two Dart files that keep tree-sitter's
+// lexer busy past any deadline (ADR 0115) beside ordinary ones: each ends as
+// its own parse_failed near its deadline, and every other file is indexed.
+func TestSlowLexerFileFailsAlone(t *testing.T) {
+	root := t.TempDir()
+	files := map[string]string{"bad/delete.dart": strings.Repeat("\x7f", 32<<10), "bad/letters.dart": strings.Repeat("é", 16<<10),
+		"good/a.dart": "class A { int b() => 1; }\n", "good/a.go": "package good\n\nfunc F() {}\n", "good/a.ts": "export function f() {}\n", "good/a.py": "def f():\n    pass\n"}
+	for name, body := range files {
+		full := filepath.Join(root, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	opt := options(t)
+	opt.Parser.Timeout = 100 * time.Millisecond
+	// The two slow files take the base deadline and then the retry's each.
+	const most = 30 * time.Second
+	s := open(t)
+	started := time.Now()
+	_, summary, _ := emit(t, root, s, opt)
+	if took := time.Since(started); took > most {
+		t.Errorf("the run took %v", took)
+	}
+	if summary.ParseFailed != 2 || summary.ParseTimedOut != 2 {
+		t.Fatal(summary)
+	}
+	snapshot, err := s.Dump(context.Background(), "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	failed, indexed := map[string]bool{}, map[string]bool{}
+	for _, d := range snapshot.Diagnostics {
+		if d.Code == "parse_failed" {
+			failed[d.File] = true
+		}
+	}
+	for _, n := range snapshot.Nodes {
+		if n.Kind != "file" {
+			indexed[n.File] = true
+		}
+	}
+	for name := range files {
+		if bad := strings.HasPrefix(name, "bad/"); failed[name] != bad || indexed[name] == bad {
+			t.Errorf("%s: failed %v, indexed %v", name, failed[name], indexed[name])
+		}
+	}
+}

@@ -25,6 +25,9 @@ type Query struct {
 	// Port and Scheme are the URL's literal port and scheme when written.
 	Port   string
 	Scheme string
+	// Answered marks a base a declaration of SI-D to SI-D4 answers: no
+	// address of a service places it (row SI-D5).
+	Answered bool `json:",omitempty"`
 }
 
 // Placement statuses.
@@ -75,6 +78,16 @@ type Placement struct {
 	// routes under Exclude (other services' folders inside it) are not.
 	Endpoint string
 	Exclude  []string
+	// More are the further folders of a declared service.
+	More []string `json:",omitempty"`
+	// Address is the host:port the base names, on a call an address of a
+	// service places or could place (row SI-D5); AddressPath the path a
+	// gateway sends there.
+	Address     string `json:",omitempty"`
+	AddressPath string `json:",omitempty"`
+	// AddressFrom is who sends the request to Address when a gateway does
+	// (Requester.From), "" for the call's own file.
+	AddressFrom string `json:",omitempty"`
 	// Host, Port, Scheme and BasePath are the resolved base; BasePath is a
 	// path the base URL carries, to be joined before the call's path.
 	Host, Port, Scheme, BasePath string
@@ -100,15 +113,10 @@ type Placement struct {
 // Covers reports whether a route file is one of the placement's
 // candidates.
 func (p Placement) Covers(file string) bool {
-	if p.Status != StatusPlaced || p.Endpoint == "" || !within(file, p.Endpoint) {
+	if p.Status != StatusPlaced || p.Endpoint == "" {
 		return false
 	}
-	for _, x := range p.Exclude {
-		if within(file, x) {
-			return false
-		}
-	}
-	return true
+	return FromPlacement(p).Covers(file)
 }
 
 func unplaced(row, reason string) Placement {
@@ -126,7 +134,7 @@ func notPlaced(reason string) Placement {
 func (m *Model) Resolve(q Query) Placement {
 	switch {
 	case q.Host != "":
-		return m.resolveHost(q)
+		return m.orAddress(m.resolveHost(q), addressBase{by: Requester{File: q.File}, host: q.Host, port: q.Port, scheme: q.Scheme, answered: q.Answered})
 	case q.Env != "":
 		return m.resolveEnv(q)
 	}
@@ -206,6 +214,9 @@ func (m *Model) resolveHost(q Query) Placement {
 	if p, ok := m.ingressHost(q); ok {
 		return p
 	}
+	if m.unwrittenNamespace(h) {
+		return notPlaced(outbound.ReasonIdentityAmbiguous)
+	}
 	if outbound.PublicHost(h) {
 		tag("SI-E1")
 		return Placement{Status: StatusExternal, Row: outbound.RowExternalLiteral, ExternalHost: h, Host: h, Port: q.Port, Scheme: q.Scheme, Confidence: 1}
@@ -237,6 +248,12 @@ type placeLink struct {
 	template string
 	// file is the caller's file (the source of a default).
 	file string
+	// service and namespace are the Kubernetes Service a workload's value
+	// names and the namespace its bare name is read in.
+	service, namespace string
+	// container marks a value a container gets: localhost in it is the
+	// container.
+	container bool
 	// subject is SI-V1's <subject>: "this call", or "gateway <g>'s
 	// request" for a gateway hop's upstream (developer decision
 	// 2026-12-14).
@@ -441,26 +458,58 @@ func (m *Model) resolveEnv(q Query) Placement {
 	if p, ok := m.kubernetesEnv(q); ok {
 		return p
 	}
-	if q.HasDefault {
-		if p, ok := m.externalDefault(q); ok {
-			return p
-		}
+	if m.chartSets(q.File, q.Env) {
+		tag("SI-11")
+		return unplaced(outbound.RowHelm, outbound.ReasonHelmNotEvaluable)
 	}
-	if q.HasDefault {
-		if p, ok := m.localDefaultOutside(q); ok {
-			return p
-		}
-	}
-	for _, c := range m.charts {
-		if c.names[q.Env] {
-			tag("SI-11")
-			return unplaced(outbound.RowHelm, outbound.ReasonHelmNotEvaluable)
-		}
-	}
+	p := notPlaced(outbound.ReasonEnvValueNotFound)
 	if len(groups) == 0 && len(m.compose) > 0 {
-		return notPlaced(outbound.ReasonCallerNotInOneService)
+		p = notPlaced(outbound.ReasonCallerNotInOneService)
 	}
-	return notPlaced(outbound.ReasonEnvValueNotFound)
+	if q.HasDefault {
+		return m.unjoinedDefault(q, p)
+	}
+	return p
+}
+
+// unjoinedDefault places a code default where no deployment of the
+// repository decides: only when nothing that may run the caller sets the
+// variable to another value (defaultSetting). open is the answer of a
+// default that places nothing.
+func (m *Model) unjoinedDefault(q Query, open Placement) Placement {
+	host, port, scheme, path, reason := readBase(defaultValue(q), q)
+	if reason != "" {
+		return open
+	}
+	if outbound.PlaceholderHost(host) && !outbound.LoopbackHost(host) {
+		return notPlaced(outbound.ReasonPlaceholderHost)
+	}
+	l, why, ok := m.defaultSetting(q, host, port, scheme, path)
+	if !ok {
+		if why != "" {
+			return notPlaced(why)
+		}
+		return open
+	}
+	b := envBase(l, q, host, port, scheme, path)
+	if LocalHost(host) {
+		def := &localDefault{x: q.Env, file: q.File}
+		if l.entry != nil {
+			def.sets = b.sets
+		}
+		p := m.local(q.File, host, port, scheme, def)
+		if l.entry != nil && p.Status == StatusPlaced {
+			p.Source = b.source
+		}
+		return m.orAddress(p, b)
+	}
+	if p, ok := m.clusterHost(l, q, host, port, scheme, path); ok {
+		return m.orAddress(p, b)
+	}
+	if outbound.PublicHost(host) {
+		return m.orAddress(m.external(l, host, port, scheme, path), b)
+	}
+	return m.orAddress(open, b)
 }
 
 // readBase reads a stored value as the base the query needs: a URL for a
@@ -566,15 +615,19 @@ func (m *Model) fromEntry(caller *composeView, e *envView, q Query, row string, 
 	if len(templates) > 0 {
 		l.template = templates[0]
 	}
+	b := envBase(l, q, host, port, scheme, basePath)
 	if t := m.named(caller.group, host); t != nil {
 		p := m.toService(caller, t, host, port, scheme, l)
 		p.BasePath = basePath
-		return p
+		return m.orAddress(p, b)
+	}
+	if p, ok := m.clusterHost(l, q, host, port, scheme, basePath); ok {
+		return m.orAddress(p, b)
 	}
 	if outbound.PublicHost(host) {
-		return m.external(l, host, port, scheme, basePath)
+		return m.orAddress(m.external(l, host, port, scheme, basePath), b)
 	}
-	return notService(host)
+	return m.orAddress(notService(host), b)
 }
 
 // fromDefault places the literal default of the variable (SI-3).
@@ -587,19 +640,31 @@ func (m *Model) fromDefault(caller *composeView, q Query) Placement {
 	if outbound.PlaceholderHost(host) && !outbound.LoopbackHost(host) {
 		return notPlaced(outbound.ReasonPlaceholderHost)
 	}
-	if LocalHost(host) {
-		return m.local(q.File, host, port, scheme, &localDefault{x: q.Env, file: q.File})
+	// The env files beside the code go into the image with it.
+	l, why, ok := m.agreed(m.envFileSettings(q.File, caller, q.Env), placeLink{row: outbound.RowEnvDefault, caller: caller, x: q.Env, def: host, file: q.File}, q, host, port, scheme, basePath)
+	if !ok {
+		return notPlaced(why)
 	}
-	l := placeLink{row: outbound.RowEnvDefault, caller: caller, x: q.Env, def: host, file: q.File}
+	b := envBase(l, q, host, port, scheme, basePath)
+	if LocalHost(host) {
+		def := &localDefault{x: q.Env, file: q.File}
+		if l.entry != nil {
+			def.sets = b.sets
+		}
+		return m.orAddress(m.local(q.File, host, port, scheme, def), b)
+	}
 	if t := m.named(caller.group, host); t != nil {
 		p := m.toService(caller, t, host, port, scheme, l)
 		p.BasePath = basePath
-		return p
+		return m.orAddress(p, b)
+	}
+	if p, ok := m.clusterHost(l, q, host, port, scheme, basePath); ok {
+		return m.orAddress(p, b)
 	}
 	if outbound.PublicHost(host) {
-		return m.external(l, host, port, scheme, basePath)
+		return m.orAddress(m.external(l, host, port, scheme, basePath), b)
 	}
-	return notService(host)
+	return m.orAddress(notService(host), b)
 }
 
 // defaultValue classifies a literal default written in code as a value.
@@ -615,7 +680,7 @@ func defaultValue(q Query) *value {
 	if shown, rule, w := outbound.Redact(q.Env, q.Default); w {
 		stored, withheld = map[string]any{"kind": outbound.ShapeOther}, rule
 	} else {
-		stored, withheld = shapeValue(shown, known)
+		stored, withheld = shapeValue(q.Env, shown, known)
 	}
 	v := &value{kind: attrString(stored, "kind"), scheme: attrString(stored, "scheme"), host: attrString(stored, "host"),
 		port: attrString(stored, "port"), path: attrString(stored, "path")}
@@ -623,33 +688,6 @@ func defaultValue(q Query) *value {
 		v.withheld = s
 	}
 	return v
-}
-
-// localDefaultOutside places a code default naming a local host when no
-// deployment of the repository decides (SI-15 under SI-V3).
-func (m *Model) localDefaultOutside(q Query) (Placement, bool) {
-	host, port, scheme, _, reason := readBase(defaultValue(q), q)
-	if reason != "" {
-		return Placement{}, false
-	}
-	if outbound.PlaceholderHost(host) && !outbound.LoopbackHost(host) {
-		return notPlaced(outbound.ReasonPlaceholderHost), true
-	}
-	if !LocalHost(host) {
-		return Placement{}, false
-	}
-	return m.local(q.File, host, port, scheme, &localDefault{x: q.Env, file: q.File}), true
-}
-
-// externalDefault places a default naming a public host when no
-// deployment of the repository decides (SI-E2 with the code default as
-// the source).
-func (m *Model) externalDefault(q Query) (Placement, bool) {
-	host, port, scheme, basePath, reason := readBase(defaultValue(q), q)
-	if reason != "" || !outbound.PublicHost(host) {
-		return Placement{}, false
-	}
-	return m.external(placeLink{row: outbound.RowEnvDefault, x: q.Env, def: host, file: q.File}, host, port, scheme, basePath), true
 }
 
 // external places a variable base whose value names a public host (SI-E2).
@@ -665,7 +703,7 @@ func (m *Model) external(l placeLink, host, port, scheme, basePath string) Place
 	if e != nil {
 		p.Source = &Source{File: e.file, Line: e.line, Local: len(e.local) > 0}
 		source = e.file
-		service := ""
+		service := l.file
 		if l.caller != nil {
 			service = l.caller.service
 		}

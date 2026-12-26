@@ -2,10 +2,13 @@
 
 ## Is the number beside "Inferred" a probability?
 
-No. It is a fixed rank per match rule: every link made by the same rule has
-the same number. A fact is 1.0, an exact path match 0.9 (0.7 when the call's
-base URL is assumed rather than proven) and a path suffix match 0.6. On a
-path of several steps, the number shown is that of its weakest step.
+No. Higher numbers mean stronger evidence for a link. The number isn't a
+probability. A fact is 1.0, an
+exact path match 0.9 (0.8 when the address starts with an environment variable
+that is not known, 0.7 when the call's base URL is assumed rather than proven)
+and a path suffix match 0.6. An assumption that was checked on
+little real code lowers the number, down to 0.3. On a path of several steps,
+the number shown is that of its weakest step.
 
 ## Does Graphvein need an LLM, or send my code anywhere?
 

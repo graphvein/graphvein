@@ -18,6 +18,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -26,6 +27,7 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/egress"
+	"github.com/graphvein/graphvein/internal/routeservice"
 )
 
 // This file holds the "try it" proxy (T029, ADR 0081, claim rows TI-* in
@@ -126,7 +128,7 @@ type tryItState struct {
 	// were selected; granted holds environments where the user chose
 	// "don't ask again until I switch". Both are cleared on a switch.
 	acknowledged map[string]bool
-	granted      map[string]bool
+	granted      map[string]grant
 	// secrets are auth values typed in the UI, by environment base, each
 	// bound to the key it was typed for. Never written, logged or
 	// returned.
@@ -135,12 +137,20 @@ type tryItState struct {
 	// to the exact value in use.
 	secretGen int
 	confirms  map[string]confirmation
+
+	// services are the services of each repository's routes, per index
+	// run (tryit_services.go).
+	services serviceCache
 }
 
 type sessionSecret struct {
 	key, header, value string
 	gen                int
 }
+
+// grant is one "don't ask again": the production routes that existed when
+// it was given, by identity. A route added since asks (row TI-60).
+type grant map[string]bool
 
 type confirmation struct {
 	hash    string
@@ -160,7 +170,7 @@ func newTryItState(opt Options, editMu *sync.Mutex) *tryItState {
 		opt: opt, token: rand.Text(), editMu: editMu,
 		inFlight: make(chan struct{}, maxTryItInFlight),
 		getenv:   os.LookupEnv, timeout: tryItTimeout, maxResponse: maxTryItResponse, maxSendPost: maxTryItSendRequest,
-		acknowledged: map[string]bool{}, granted: map[string]bool{},
+		acknowledged: map[string]bool{}, granted: map[string]grant{},
 		secrets: map[string]sessionSecret{}, confirms: map[string]confirmation{},
 	}
 	if tryItTestHook != nil {
@@ -285,6 +295,26 @@ type tryEnv struct {
 	// repository root, or the project directory for the manifest).
 	Options config.EnvironmentOptions
 	Dir     string
+	// addresses are the addresses per service of a repository environment
+	// (base_urls); Base and Auth are then set by forService only.
+	addresses []config.ServiceBaseURL
+	// Service and ServiceLabel name the service e was resolved for, ""
+	// when the repository's routes are not split by service, and serviceID
+	// is its identity (routeservice.Owner.ID): what the address, the auth
+	// and the session state belong to. Shared marks
+	// an environment with one address for all of several services.
+	Service, ServiceLabel string
+	serviceID             string
+	Shared                bool
+	// Unknown marks a folder whose service is not known: which program
+	// answers, and for which applications, is not known (row TI-59).
+	Unknown bool
+	// sources is everything that says which service a route belongs to
+	// (routeservice.Map.Sources), "" where nothing is split by service.
+	sources string
+	// whole is the identity of the whole environment, every address
+	// included: what the user selects and, for production, acknowledges.
+	whole string
 	// caPEM, caHash and caErr are the tls.ca_file as loadCA read it.
 	caPEM  []byte
 	caHash string
@@ -308,20 +338,48 @@ func (t *tryItState) limits(e tryEnv) (requestBytes, responseBytes int64, timeou
 	return requestBytes, responseBytes, timeout
 }
 
-// base names the environment for one member: its source, name and the
+// selection names the environment for one member: its source, name and the
 // member. Session state is per member, a project environment included.
-func (e tryEnv) base() string {
+func (e tryEnv) selection() string {
 	return e.ID + "\x00" + e.Repository
+}
+
+// base names what a typed auth value and a grant belong to: the
+// environment for one member and, where the routes are split by service,
+// one service (row TI-52).
+func (e tryEnv) base() string {
+	if e.Service == "" {
+		return e.selection()
+	}
+	return e.selection() + "\x00" + e.serviceID
+}
+
+// wholeKey is the identity of the environment as its file states it: the
+// key of its one address, or every service's address and auth. Adding or
+// changing any address makes another environment, which must be selected
+// (and, for production, acknowledged) again, and so does any change of
+// what the services are (row TI-55).
+func (e tryEnv) wholeKey() string {
+	out := e.key()
+	for _, a := range e.addresses {
+		out += "\x00" + e.forService(routeservice.Owner{ID: a.Service}, true).key()
+	}
+	return out
 }
 
 // key is the environment's identity for session state: its base plus
 // everything a grant, an acknowledgement or a typed value was given for
 // (origin, base path, label, auth configuration, and the trust and route
-// to the destination: certificate pins, CA file, system proxy). A file
+// to the destination: certificate pins, CA file, system proxy) and, where
+// routes are split by service, what the services are: a grant given for
+// one set of routes never covers routes that join them later. A file
 // edit that changes any of them makes another key, so nothing held for
 // the old one applies to the new destination. Limits are not
 // part of it: they do not change where a request goes.
 func (e tryEnv) key() string {
+	if !e.hasAddress() {
+		return e.base() + "\x00" + e.sources
+	}
 	auth := "-"
 	if e.Auth != nil {
 		auth = fmt.Sprintf("%q %q %q", e.Auth.Header, e.Auth.Env, e.Auth.Prefix)
@@ -330,7 +388,7 @@ func (e tryEnv) key() string {
 	if t := e.Options.TLS; t != nil {
 		trust = fmt.Sprintf("%q %q %q", strings.Join(t.PinsFor(e.Base.Origin()), ","), t.CAFile, e.caHash)
 	}
-	return fmt.Sprintf("%s\x00%s\x00%q\x00%q\x00%s\x00%s\x00%t", e.base(), e.Base.Origin(), e.Base.Path, e.Label, auth, trust, e.Options.UseSystemProxy)
+	return fmt.Sprintf("%q\x00%s\x00%q\x00%q\x00%s\x00%s\x00%t\x00%q", e.base(), e.Base.Origin(), e.Base.Path, e.Label, auth, trust, e.Options.UseSystemProxy, e.sources)
 }
 
 // reconcile drops session state held for an older form of e; the caller
@@ -338,7 +396,7 @@ func (e tryEnv) key() string {
 // every acknowledgement, grant and confirmation, as on a switch), and a
 // typed value for another key is forgotten.
 func (t *tryItState) reconcile(e tryEnv) {
-	if t.selectedBase == e.base() && t.selected != e.key() {
+	if t.selectedBase == e.selection() && t.selected != e.whole {
 		t.switchTo("", "")
 		t.opt.logger().Info("try-it environment changed in its file; selection, acknowledgement and grants dropped", "environment", e.ID, "repository", e.Repository)
 	}
@@ -357,6 +415,8 @@ type tryScope struct {
 	envs []tryEnv
 	// project is the manifest as read for this request (project mode).
 	project *config.Project
+	// services are the services of the repository's routes.
+	services tryServices
 	// configErr is why the repository's graphvein.yaml could not be read;
 	// its environments are then absent, never guessed.
 	configErr error
@@ -365,7 +425,24 @@ type tryScope struct {
 // scope resolves the repository of a request: the server's repository, or
 // in project mode the named member (or the only one), and reads its
 // environments fresh from disk, so an edit by hand applies at once.
-func (t *tryItState) scope(repository string) (tryScope, error) {
+func (t *tryItState) scope(ctx context.Context, repository string) (tryScope, error) {
+	s, err := t.scopeFiles(repository)
+	if err != nil {
+		return s, err
+	}
+	if s.services, err = t.servicesOf(ctx, s.opt); err != nil {
+		return s, err
+	}
+	for i := range s.envs {
+		if s.services.several || len(s.envs[i].addresses) > 0 {
+			s.envs[i].sources = s.services.sources
+		}
+	}
+	s.loadCAs()
+	return s, nil
+}
+
+func (t *tryItState) scopeFiles(repository string) (tryScope, error) {
 	if t.opt.Project == nil {
 		if repository != "" && repository != t.opt.Repository {
 			return tryScope{}, badRequest("this server serves repository %s, not %s", t.opt.Repository, repository)
@@ -376,7 +453,6 @@ func (t *tryItState) scope(repository string) (tryScope, error) {
 			return tryScope{}, &apiError{http.StatusConflict, "invalid_config", "graphvein.yaml does not validate, so no environment is available: " + err.Error()}
 		}
 		s.envs = repositoryEnvs(cfg, t.opt.Repository, t.opt.Root)
-		s.loadCAs()
 		return s, nil
 	}
 	dir := t.opt.Project.current().Dir
@@ -420,7 +496,6 @@ func (t *tryItState) scope(repository string) (tryScope, error) {
 			s.envs = append(s.envs, repositoryEnvs(cfg, member.Repository, member.Path)...)
 		}
 	}
-	s.loadCAs()
 	return s, nil
 }
 
@@ -428,15 +503,17 @@ func repositoryEnvs(cfg config.Config, repository, dir string) []tryEnv {
 	var out []tryEnv
 	for _, e := range cfg.TryIt.Environments {
 		out = append(out, tryEnv{ID: sourceRepository + ":" + e.Name, Name: e.Name, Label: e.Label, Source: sourceRepository,
-			File: "graphvein.yaml", Line: e.Line, Repository: repository, Base: e.BaseURL, Auth: e.Auth, Options: e.Options, Dir: dir})
+			File: "graphvein.yaml", Line: e.Line, Repository: repository, Base: e.BaseURL, Auth: e.Auth, Options: e.Options, Dir: dir, addresses: e.BaseURLs})
 	}
 	return out
 }
 
-// loadCAs reads every environment's CA file (row TI-42).
+// loadCAs reads every environment's CA file (row TI-42), whose content is
+// part of the environment's identity.
 func (s tryScope) loadCAs() {
 	for i := range s.envs {
 		loadCA(&s.envs[i])
+		s.envs[i].whole = s.envs[i].wholeKey()
 	}
 }
 
@@ -462,6 +539,9 @@ func (s tryScope) env(id string) (tryEnv, error) {
 type environmentsResponse struct {
 	APIVersion int    `json:"api_version"`
 	Repository string `json:"repository"`
+	// Service is the service= of the request: base_url, auth and
+	// remembered of each environment are then that service's.
+	Service string `json:"service,omitempty"`
 	// Token goes in the X-Graphvein-Token header of every try-it POST.
 	Token string `json:"token"`
 	// Selected is the id of the environment selected for this repository,
@@ -572,6 +652,91 @@ type environmentDoc struct {
 	// them; EffectiveLimits the limits a send uses.
 	Options         optionsDoc   `json:"options"`
 	EffectiveLimits envLimitsDoc `json:"effective_limits"`
+	// Addresses are the addresses per service of an environment with
+	// base_urls. BaseURL is then the address of the request's service, ""
+	// when it has none (AddressMissing) or none was named.
+	Addresses      []addressDoc `json:"addresses,omitempty"`
+	AddressMissing bool         `json:"address_missing,omitempty"`
+	// SharedAddress marks one base_url in a repository of several
+	// services: "one address for all services" (row TI-51).
+	SharedAddress bool `json:"shared_address,omitempty"`
+	// Destination is where a request goes as this listing shows it, null
+	// without an address: prepare and send carry it back (row TI-57).
+	Destination *destinationDoc `json:"destination"`
+}
+
+// destinationDoc is everything the page shows of where a request goes and
+// what the server adds to it. The page sends it with prepare and send, and
+// the server refuses when any of it differs from what it would do now (row
+// TI-57): it sends exactly what the page showed, or nothing.
+type destinationDoc struct {
+	Environment string `json:"environment"`
+	Label       string `json:"label"`
+	// Service is the identity of the service (routeservice.Owner.ID), ""
+	// where the routes are not split by service.
+	Service string `json:"service"`
+	BaseURL string `json:"base_url"`
+	// AuthHeader and AuthSource are the login the server adds: "" for
+	// none, "env:<variable>" with AuthPrefix, or "session" for a value
+	// typed in the page.
+	AuthHeader string `json:"auth_header"`
+	AuthSource string `json:"auth_source"`
+	AuthPrefix string `json:"auth_prefix"`
+	// SystemProxy, Pins and CAFile are the way there: whether the server's
+	// proxy is used, the certificate fingerprints accepted for the address
+	// (sorted, joined with commas) and the CA file's content hash. Limits
+	// are left out: they do not change where a request goes.
+	SystemProxy bool   `json:"system_proxy"`
+	Pins        string `json:"pins"`
+	CAFile      string `json:"ca_file"`
+}
+
+// destination is e's; the caller holds mu.
+func (t *tryItState) destination(e tryEnv) destinationDoc {
+	d := destinationDoc{Environment: e.ID, Label: e.Label, Service: e.serviceID, BaseURL: e.Base.Text, SystemProxy: e.Options.UseSystemProxy, CAFile: e.caHash}
+	if e.hasAddress() {
+		pins := e.Options.TLS.PinsFor(e.Base.Origin())
+		slices.Sort(pins)
+		d.Pins = strings.Join(pins, ",")
+	}
+	if sec, ok := t.secrets[e.base()]; ok && sec.key == e.key() {
+		d.AuthHeader, d.AuthSource = sec.header, "session"
+	} else if e.Auth != nil {
+		d.AuthHeader, d.AuthSource, d.AuthPrefix = e.Auth.Header, "env:"+e.Auth.Env, e.Auth.Prefix
+	}
+	return d
+}
+
+// asShown refuses a request whose destination is not the one the page
+// showed (row TI-57). The page reads the environments again, shows them and
+// waits for a new press; it never selects or sends by itself. The caller
+// holds mu.
+func (t *tryItState) asShown(e tryEnv, shown *destinationDoc) error {
+	if shown == nil {
+		return badRequest("shown is required: the destination of the environment as GET %s listed it", tryItEnvironmentsPath)
+	}
+	now := t.destination(e)
+	if *shown == now {
+		return nil
+	}
+	var what []string
+	for _, d := range []struct {
+		name string
+		same bool
+	}{
+		{"the environment", shown.Environment == now.Environment},
+		{"its label", shown.Label == now.Label},
+		{"the service", shown.Service == now.Service},
+		{"the address", shown.BaseURL == now.BaseURL},
+		{"the login", shown.AuthHeader == now.AuthHeader && shown.AuthSource == now.AuthSource && shown.AuthPrefix == now.AuthPrefix},
+		{"the proxy setting", shown.SystemProxy == now.SystemProxy},
+		{"the trusted certificates", shown.Pins == now.Pins && shown.CAFile == now.CAFile},
+	} {
+		if !d.same {
+			what = append(what, d.name)
+		}
+	}
+	return &detailedError{&apiError{http.StatusConflict, "destination_changed", "nothing was sent: " + strings.Join(what, " and ") + " changed since the page was shown; read the environments again and send from what they show"}, now}
 }
 
 // authDoc says where an environment's auth header comes from, never its
@@ -610,11 +775,23 @@ func (t *tryItState) environmentsEndpoint(w http.ResponseWriter, r *http.Request
 	if r.Method == http.MethodPost {
 		return t.editEndpoint(w, r)
 	}
-	s, err := t.scope(r.URL.Query().Get("repository"))
+	s, err := t.scope(r.Context(), r.URL.Query().Get("repository"))
 	if err != nil {
 		return err
 	}
-	out := environmentsResponse{Repository: s.opt.Repository, Token: t.token, Environments: []environmentDoc{}, Files: []editFileDoc{},
+	services := s.services
+	service, named, err := serviceParam(r.URL.Query())
+	if err != nil {
+		return err
+	}
+	var owner routeservice.Owner
+	if named {
+		var ok bool
+		if owner, ok = services.owner(service); !ok {
+			return services.unknownService(service)
+		}
+	}
+	out := environmentsResponse{Repository: s.opt.Repository, Service: service, Token: t.token, Environments: []environmentDoc{}, Files: []editFileDoc{},
 		Limits:        limitsDoc{maxTryItBody, t.maxResponse, int(t.timeout / time.Second), int(confirmationTTL / time.Second)},
 		LimitCeilings: envLimitsDoc{config.MaxRequestBytes, config.MaxResponseBytes, config.MaxTimeoutSeconds}}
 	if s.configErr != nil {
@@ -622,16 +799,26 @@ func (t *tryItState) environmentsEndpoint(w http.ResponseWriter, r *http.Request
 	}
 	t.mu.Lock()
 	for _, e := range s.envs {
+		if named {
+			e = e.forService(owner, services.several)
+		}
 		t.reconcile(e)
 		d := environmentDoc{ID: e.ID, Name: e.Name, Label: e.Label, Production: e.production(), Source: e.Source, File: e.File, Line: e.Line,
-			BaseURL: e.Base.Text, Origin: e.Base.Origin(), Selected: t.selected == e.key(), Acknowledged: t.acknowledged[e.key()], Remembered: t.granted[e.key()],
-			Options: newOptionsDoc(e.Options), EffectiveLimits: t.effectiveLimits(e)}
+			BaseURL: e.Base.Text, Selected: t.selected == e.whole, Acknowledged: t.acknowledged[e.whole], Remembered: t.granted[e.key()] != nil,
+			Options: newOptionsDoc(e.Options), EffectiveLimits: t.effectiveLimits(e),
+			Addresses: t.addressDocs(e, services), AddressMissing: named && !e.hasAddress(), SharedAddress: services.several && len(e.addresses) == 0}
+		if e.hasAddress() {
+			d.Origin = e.Base.Origin()
+		}
 		if e.Auth != nil {
 			_, set := t.getenv(e.Auth.Env)
 			d.Auth = authDoc{Header: newPtr(e.Auth.Header), Env: newPtr(e.Auth.Env), EnvSet: set, Prefix: newPtr(e.Auth.Prefix)}
 		}
 		if sec, ok := t.secrets[e.base()]; ok {
 			d.Auth.Header, d.Auth.SessionValue = newPtr(sec.header), true
+		}
+		if e.hasAddress() {
+			d.Destination = newPtr(t.destination(e))
 		}
 		if d.Selected {
 			out.Selected = newPtr(e.ID)
@@ -667,6 +854,28 @@ type selectRequest struct {
 	// AcknowledgeProduction is the UI's production dialog: required once
 	// per selection of a production environment before any send.
 	AcknowledgeProduction bool `json:"acknowledge_production"`
+	// Listed are the addresses the warning showed, required with
+	// AcknowledgeProduction: it covers those and no other (row TI-54).
+	Listed []listedAddress `json:"listed"`
+}
+
+// listedAddress is one address of the production warning: ID is the entry
+// of base_urls, "" for an environment with one address.
+type listedAddress struct {
+	ID      string `json:"id"`
+	BaseURL string `json:"base_url"`
+}
+
+// listed are the addresses a warning about e shows.
+func (e tryEnv) listed() []listedAddress {
+	if len(e.addresses) == 0 {
+		return []listedAddress{{BaseURL: e.Base.Text}}
+	}
+	out := make([]listedAddress, 0, len(e.addresses))
+	for _, a := range e.addresses {
+		out = append(out, listedAddress{a.Service, a.BaseURL.Text})
+	}
+	return out
 }
 
 type selectResponse struct {
@@ -699,7 +908,7 @@ func (t *tryItState) selectEndpoint(w http.ResponseWriter, r *http.Request) erro
 		writeJSON(w, http.StatusOK, out)
 		return nil
 	}
-	s, err := t.scope(req.Repository)
+	s, err := t.scope(r.Context(), req.Repository)
 	if err != nil {
 		return err
 	}
@@ -710,13 +919,19 @@ func (t *tryItState) selectEndpoint(w http.ResponseWriter, r *http.Request) erro
 	if req.AcknowledgeProduction && !e.production() {
 		return badRequest("environment %s is not labelled production; there is nothing to acknowledge", e.ID)
 	}
+	if req.AcknowledgeProduction && len(req.Listed) == 0 {
+		return badRequest("acknowledge_production needs listed: the addresses the warning showed")
+	}
+	if req.AcknowledgeProduction && !slices.Equal(req.Listed, e.listed()) {
+		return &apiError{http.StatusConflict, "destination_changed", fmt.Sprintf("the addresses of %s changed since the warning was shown; read the environments again and show them", e.ID)}
+	}
 	t.mu.Lock()
 	t.reconcile(e)
-	t.switchTo(e.key(), e.base())
+	t.switchTo(e.whole, e.selection())
 	if req.AcknowledgeProduction {
-		t.acknowledged[e.key()] = true
+		t.acknowledged[e.whole] = true
 	}
-	out.Selected, out.Production, out.Acknowledged, out.Remembered = newPtr(e.ID), e.production(), t.acknowledged[e.key()], t.granted[e.key()]
+	out.Selected, out.Production, out.Acknowledged, out.Remembered = newPtr(e.ID), e.production(), t.acknowledged[e.whole], t.granted[e.key()] != nil
 	t.mu.Unlock()
 	out.AcknowledgementRequired = out.Production && !out.Acknowledged
 	t.opt.logger().Info("try-it environment selected", "environment", e.ID, "label", e.Label, "repository", e.Repository)
@@ -732,7 +947,7 @@ func (t *tryItState) switchTo(key, base string) {
 	}
 	t.selected, t.selectedBase = key, base
 	t.acknowledged = map[string]bool{}
-	t.granted = map[string]bool{}
+	t.granted = map[string]grant{}
 	t.confirms = map[string]confirmation{}
 }
 
@@ -741,6 +956,10 @@ func (t *tryItState) switchTo(key, base string) {
 type authRequest struct {
 	Repository  string `json:"repository"`
 	Environment string `json:"environment"`
+	// Service is the service the value is for, required where the
+	// repository's routes are split by service: a typed value is only ever
+	// sent with requests for routes of that service (row TI-52).
+	Service string `json:"service"`
 	// Header defaults to the environment's auth header, else
 	// Authorization.
 	Header string `json:"header"`
@@ -763,13 +982,26 @@ func (t *tryItState) authEndpoint(w http.ResponseWriter, r *http.Request) error 
 	if err := t.checkPost(w, r, &req); err != nil {
 		return err
 	}
-	s, err := t.scope(req.Repository)
+	s, err := t.scope(r.Context(), req.Repository)
 	if err != nil {
 		return err
 	}
 	e, err := s.env(req.Environment)
 	if err != nil {
 		return err
+	}
+	services := s.services
+	if req.Service != "" {
+		o, ok := services.owner(req.Service)
+		if !ok {
+			return services.unknownService(req.Service)
+		}
+		e = e.forService(o, services.several)
+	} else if services.several {
+		return &apiError{http.StatusBadRequest, "service_required", "the routes belong to several services; name the one the value is for in service (" + strings.Join(services.keys(), ", ") + ")"}
+	}
+	if !e.hasAddress() {
+		return e.noAddress()
 	}
 	out := authResponse{Environment: e.ID}
 	if req.Clear {
@@ -840,6 +1072,9 @@ type tryRequest struct {
 	// asking for this environment until the UI switches.
 	Confirmation string `json:"confirmation"`
 	Remember     bool   `json:"remember"`
+	// Shown is the environment's destination as the page showed it (the
+	// listing's destination), required (row TI-57).
+	Shown *destinationDoc `json:"shown"`
 }
 
 type pairDoc struct {
@@ -879,11 +1114,20 @@ const (
 	reasonMethodOverride = "method_override"
 	reasonBodyOnGet      = "body_on_get_or_head"
 	reasonFreeForm       = "free_form_path"
+	// reasonShared accompanies another reason: the environment has one
+	// address for all services, so "don't ask again" does not apply.
+	reasonShared = "shared_address"
+	// reasonUnknown does so for a folder whose service is not known.
+	reasonUnknown = "unknown_service"
+	// reasonNewRoute accompanies another reason when a grant stands that
+	// was given before the route existed (row TI-60).
+	reasonNewRoute = "new_route"
 )
 
 // built is a request the server built and checked, ready to send.
 type built struct {
 	env      tryEnv
+	route    string
 	method   string
 	url      string
 	template string
@@ -906,6 +1150,9 @@ type built struct {
 	authMissing     *authMissingDoc
 	sendWithoutAuth bool
 	hash            string
+	// routes are the production routes the request's service has now, read
+	// only to give a grant (remember).
+	routes grant
 }
 
 // mutating reports whether the method changes state (row TI-9):
@@ -917,7 +1164,7 @@ func mutating(method string) bool {
 // build resolves the environment and the operation and builds the exact
 // request (rows TI-4, TI-7, TI-13); nothing is sent.
 func (t *tryItState) build(ctx context.Context, req tryRequest) (built, error) {
-	s, err := t.scope(req.Repository)
+	s, err := t.scope(ctx, req.Repository)
 	if err != nil {
 		return built{}, err
 	}
@@ -925,8 +1172,20 @@ func (t *tryItState) build(ctx context.Context, req tryRequest) (built, error) {
 	if err != nil {
 		return built{}, err
 	}
+	// Row TI-49: the service, and with it the address and auth, comes from
+	// the stored route.
+	if e, err = t.forRoute(ctx, s, e, req.Route); err != nil {
+		return built{}, err
+	}
 	var path string
-	b := built{env: e, freeForm: req.FreeForm}
+	t.mu.Lock()
+	t.reconcile(e)
+	err = t.asShown(e, req.Shown)
+	t.mu.Unlock()
+	if err != nil {
+		return built{}, err
+	}
+	b := built{env: e, route: req.Route, freeForm: req.FreeForm}
 	if req.FreeForm {
 		// A free-form path (row TI-26): the route only names the operation
 		// the user started from; method and path are the user's.
@@ -1046,7 +1305,18 @@ func (t *tryItState) build(ctx context.Context, req tryRequest) (built, error) {
 		b.reasons = append(b.reasons, reasonBodyOnGet)
 	}
 	b.mutating = mutating(b.method) || override || len(b.body) > 0 || req.ContentType != ""
+	if b.mutating && e.Shared {
+		b.reasons = append(b.reasons, reasonShared)
+	}
+	if b.mutating && e.Unknown && !e.Shared {
+		b.reasons = append(b.reasons, reasonUnknown)
+	}
 	b.hash = b.requestHash()
+	if req.Remember {
+		if b.routes, err = t.grantedRoutes(ctx, s, e); err != nil {
+			return built{}, err
+		}
+	}
 	return b, nil
 }
 
@@ -1340,7 +1610,13 @@ type prepareResponse struct {
 	Environment string `json:"environment"`
 	Label       string `json:"label"`
 	Production  bool   `json:"production"`
-	Method      string `json:"method"`
+	// Service and ServiceLabel are the service of the route the request
+	// goes to, as the server derived it; absent where routes are not split
+	// by service. SharedAddress says the address is one for all services.
+	Service       string `json:"service,omitempty"`
+	ServiceLabel  string `json:"service_label,omitempty"`
+	SharedAddress bool   `json:"shared_address,omitempty"`
+	Method        string `json:"method"`
 	// URL is the exact URL that would be sent.
 	URL string `json:"url"`
 	// FreeForm is true for a free-form path (row TI-26).
@@ -1398,7 +1674,7 @@ func (t *tryItState) prepareEndpoint(w http.ResponseWriter, r *http.Request) err
 		return err
 	}
 	body := sha256.Sum256(b.body)
-	out := prepareResponse{Environment: b.env.ID, Label: b.env.Label, Production: b.env.production(), Method: b.method, URL: b.url, FreeForm: b.freeForm,
+	out := prepareResponse{Environment: b.env.ID, Label: b.env.Label, Production: b.env.production(), Service: b.env.Service, ServiceLabel: b.env.ServiceLabel, SharedAddress: b.env.Shared, Method: b.method, URL: b.url, FreeForm: b.freeForm,
 		Headers: []string{}, AuthMissing: b.authMissing, SendWithoutAuth: b.sendWithoutAuth, BodyBytes: len(b.body), BodySHA256: hex.EncodeToString(body[:]),
 		Multipart: b.parts, Limits: t.effectiveLimits(b.env), ConfirmationReasons: []string{}}
 	for _, h := range b.headers {
@@ -1415,11 +1691,14 @@ func (t *tryItState) prepareEndpoint(w http.ResponseWriter, r *http.Request) err
 	}
 	key := b.env.key()
 	t.mu.Lock()
-	out.Selected = t.selected == key
-	out.AcknowledgementRequired = out.Production && !t.acknowledged[key]
-	if b.freeForm || (b.mutating && !t.granted[key]) {
+	out.Selected = t.selected == b.env.whole
+	out.AcknowledgementRequired = out.Production && !t.acknowledged[b.env.whole]
+	if b.freeForm || (b.mutating && !t.granted[key][b.route]) {
 		out.ConfirmationRequired = true
 		out.ConfirmationReasons = append(out.ConfirmationReasons, b.reasons...)
+		if !b.freeForm && t.granted[key] != nil {
+			out.ConfirmationReasons = append(out.ConfirmationReasons, reasonNewRoute)
+		}
 		if b.authMissing == nil || b.sendWithoutAuth {
 			id := t.issue(b)
 			out.Confirmation = &id
@@ -1457,10 +1736,12 @@ func (t *tryItState) issue(b built) string {
 type sendResponse struct {
 	APIVersion  int    `json:"api_version"`
 	Environment string `json:"environment"`
-	Method      string `json:"method"`
-	URL         string `json:"url"`
-	Status      int    `json:"status"`
-	StatusText  string `json:"status_text"`
+	// Service is the service the request was sent to, as in prepare.
+	Service    string `json:"service,omitempty"`
+	Method     string `json:"method"`
+	URL        string `json:"url"`
+	Status     int    `json:"status"`
+	StatusText string `json:"status_text"`
 	// Headers are redacted (row TI-19).
 	Headers []pairDoc `json:"headers"`
 	// Body is the response as text, or for a non-text body the hex of its
@@ -1583,10 +1864,10 @@ func (t *tryItState) authorize(b built, req tryRequest) (authHeader, authValue s
 // ready checks that e is selected and, when production, acknowledged; the
 // caller holds mu.
 func (t *tryItState) ready(e tryEnv) error {
-	if t.selected != e.key() {
+	if t.selected != e.whole {
 		return &apiError{http.StatusConflict, "environment_not_selected", fmt.Sprintf("select environment %s first (POST %s); a send goes only to the selected environment, and an environment changed in its file must be selected again", e.ID, tryItSelectPath)}
 	}
-	if e.production() && !t.acknowledged[e.key()] {
+	if e.production() && !t.acknowledged[e.whole] {
 		return &apiError{http.StatusConflict, "production_acknowledgement_required", fmt.Sprintf("environment %s is labelled %s: acknowledge it once (POST %s with acknowledge_production) before sending", e.ID, e.Label, tryItSelectPath)}
 	}
 	return nil
@@ -1599,13 +1880,19 @@ func (t *tryItState) confirm(b built, req tryRequest) (remembered bool, err erro
 		if req.Confirmation != "" || req.Remember {
 			return false, badRequest("%s needs no confirmation", b.method)
 		}
-		return t.granted[key], nil
+		return t.granted[key] != nil, nil
+	}
+	if req.Remember && b.env.Unknown && !b.env.Shared {
+		return false, badRequest("the service of the routes in %s is not known, so every request that can change data asks each time; remember does not apply", b.env.ServiceLabel)
+	}
+	if req.Remember && b.env.Shared {
+		return false, badRequest("environment %s has one address for all services, so every request that can change data asks each time; remember does not apply", b.env.ID)
 	}
 	if req.Confirmation == "" {
 		if req.Remember {
 			return false, badRequest("remember needs a confirmation")
 		}
-		if !b.freeForm && t.granted[key] {
+		if !b.freeForm && t.granted[key][b.route] {
 			return true, nil
 		}
 		why := b.method
@@ -1630,9 +1917,9 @@ func (t *tryItState) confirm(b built, req tryRequest) (remembered bool, err erro
 		return false, &apiError{http.StatusConflict, "confirmation_required", "the request changed since it was confirmed; prepare it again"}
 	}
 	if req.Remember {
-		t.granted[key] = true
+		t.granted[key] = b.routes
 	}
-	return t.granted[key], nil
+	return t.granted[key] != nil, nil
 }
 
 // send performs the request through an egress policy holding only the
@@ -1684,7 +1971,11 @@ func (t *tryItState) send(w http.ResponseWriter, r *http.Request, b built, repos
 	start := time.Now()
 	resp, err := client.Do(up)
 	logger := t.opt.logger()
-	logAttrs := []any{"environment", b.env.ID, "label", b.env.Label, "repository", b.env.Repository, "method", b.method, "path", b.template, "request_bytes", len(b.body)}
+	logAttrs := []any{"environment", b.env.ID, "label", b.env.Label, "repository", b.env.Repository}
+	if b.env.Service != "" {
+		logAttrs = append(logAttrs, "service", b.env.Service)
+	}
+	logAttrs = append(logAttrs, "method", b.method, "path", b.template, "request_bytes", len(b.body))
 	if err != nil {
 		code, status := upstreamError(err)
 		logger.Info("try-it request failed", append(logAttrs, "reason", code, "duration_ms", time.Since(start).Milliseconds())...)
@@ -1705,7 +1996,7 @@ func (t *tryItState) send(w http.ResponseWriter, r *http.Request, b built, repos
 	defer resp.Body.Close()
 	data, readErr := io.ReadAll(io.LimitReader(resp.Body, maxResponse+1))
 	duration := time.Since(start)
-	out := sendResponse{Environment: b.env.ID, Method: b.method, URL: b.url, Status: resp.StatusCode, StatusText: http.StatusText(resp.StatusCode),
+	out := sendResponse{Environment: b.env.ID, Service: b.env.Service, Method: b.method, URL: b.url, Status: resp.StatusCode, StatusText: http.StatusText(resp.StatusCode),
 		Headers: redactHeaders(resp.Header), DurationMS: duration.Milliseconds(), Remembered: remembered}
 	if int64(len(data)) > maxResponse {
 		data, out.Truncated, out.TruncatedReason = data[:maxResponse], true, newPtr("size")
@@ -1727,7 +2018,7 @@ func (t *tryItState) send(w http.ResponseWriter, r *http.Request, b built, repos
 	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
 		if loc := resp.Header.Get("Location"); loc != "" {
 			out.Redirect = &loc
-			out.RedirectFollow = t.redirectFollow(b, repository, resp.StatusCode, loc)
+			out.RedirectFollow = t.redirectFollow(r.Context(), b, repository, resp.StatusCode, loc)
 		}
 	}
 	logger.Info("try-it request sent", append(logAttrs, "status", resp.StatusCode, "response_bytes", out.BodyBytes, "truncated", out.Truncated, "duration_ms", duration.Milliseconds())...)

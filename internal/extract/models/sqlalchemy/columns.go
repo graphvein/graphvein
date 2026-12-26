@@ -54,6 +54,20 @@ type column struct {
 	// owner is the class that declares the column (its table may be a
 	// parent's, for a single-table subclass).
 	owner classKey
+	// given holds the keywords the class's own call writes; typeGiven is
+	// set when it (or its Annotated alias) writes a type, typeFromTarget
+	// when the type is the foreign key target's.
+	given                     map[string]bool
+	typeGiven, typeFromTarget bool
+	// The unread parts (SA-M10). nameAssumed says why the attribute's name
+	// may not be the column's (empty: proven); typeOpen why the type is not
+	// known; unreadArg why the column may have another foreign key;
+	// nullableOpen why nullability is not known; consUnknown why the column
+	// may add a constraint; unreadServer that a server default may be set.
+	nameAssumed, typeOpen, unreadArg, nullableOpen, consUnknown string
+	unreadServer                                                bool
+	// noted is set once the table states the unread parts (noteUnread).
+	noted bool
 }
 
 // objFK is a ForeignKey naming a column object: Class.attr,
@@ -168,13 +182,13 @@ func (l *linker) member(bc *classRec, mixin, dataclass bool, m *facts.PythonMode
 		}
 		switch v.Kind {
 		case "call":
-			callee, call, aliasWhy := l.columnCallee(file, scope, v)
+			callee, call, where, aliasWhy := l.columnExpr(file, scope, v)
 			switch {
 			case aliasWhy != "":
 				return nil, aliasWhy, ""
 			case columnCallees[callee] && call != nil:
 				tag("SA-M2")
-				c := l.columnCall(bc, m, call, nil, mixin)
+				c := l.columnCall(bc, m, call, where, nil, mixin)
 				if c.failure != "" {
 					return nil, "", c.failure
 				}
@@ -212,7 +226,7 @@ func (l *linker) wrapsColumn(file string, scope int, v *facts.PythonModelExpr) b
 			}
 			continue
 		}
-		if callee, _, why := l.columnCallee(file, scope, a); columnCallees[callee] || why != "" {
+		if callee, _, _, why := l.columnExpr(file, scope, a); columnCallees[callee] || why != "" {
 			return true
 		}
 	}
@@ -302,12 +316,12 @@ func (l *linker) annotated(bc *classRec, mixin, dataclass bool, m *facts.PythonM
 	if v.Kind != "call" {
 		return nil, "SA-M1: value of " + m.Name + " is not read", ""
 	}
-	callee, call, aliasWhy := l.columnCallee(file, scope, v)
+	callee, call, where, aliasWhy := l.columnExpr(file, scope, v)
 	switch {
 	case aliasWhy != "":
 		return nil, aliasWhy, ""
 	case callee == "sqlalchemy.orm.mapped_column":
-		c := l.columnCall(bc, m, call, ann, mixin)
+		c := l.columnCall(bc, m, call, where, ann, mixin)
 		if c.failure != "" {
 			return nil, "", c.failure
 		}
@@ -332,7 +346,20 @@ func (l *linker) annotated(bc *classRec, mixin, dataclass bool, m *facts.PythonM
 // or a collection of one (a relationship), else D.
 func (l *linker) annotationOnly(bc *classRec, mixin bool, m *facts.PythonModelMember) (*column, string, string) {
 	file, scope := bc.file, bc.rec.Scope
-	a := l.readAnnotation(file, scope, m.Annotation.Args[0])
+	names, bound := l.annotationScope(bc, m.Annotation)
+	if bound != "" {
+		return nil, "SA-M1: " + m.Name + ": " + bound, ""
+	}
+	a := l.readAnnotation(names.file, names.scope, m.Annotation.Args[0])
+	if a.merged != nil {
+		// Mapped[Annotated[T, mapped_column(...)]] is the same as an
+		// explicit mapped_column() beside it (SA-M8).
+		c := l.columnCall(bc, m, &facts.PythonModelExpr{Kind: "call", Name: "mapped_column"}, at{file, scope}, m.Annotation, mixin)
+		if c.failure != "" {
+			return nil, "", c.failure
+		}
+		return c.col, "", ""
+	}
 	if a.why != "" {
 		return nil, "SA-M1: " + m.Name + ": " + a.why, ""
 	}
@@ -352,7 +379,7 @@ func (l *linker) annotationOnly(bc *classRec, mixin bool, m *facts.PythonModelMe
 	c.pk = boolp(false)
 	c.index, c.unique = boolp(false), boolp(false)
 	c.defaultKind = "absent"
-	l.annotationType(c, g, file, scope, a)
+	l.annotationType(c, g, a.where.file, a.where.scope, a)
 	return c, "", ""
 }
 
@@ -366,47 +393,82 @@ type annInfo struct {
 	typeUnknown  string // why the column's type is unknown
 	relationship bool
 	why          string // the member is not read (D)
+	// where is where inner resolves (an alias's module).
+	where at
+	// open is set with why when the annotation may be an Annotated alias
+	// whose mapped_column sets facts of the column (SA-M10).
+	open bool
+	// merged is the mapped_column of an Annotated annotation (SA-M8),
+	// resolved at mergedAt.
+	merged   *facts.PythonModelExpr
+	mergedAt at
+}
+
+// libraryRoots are the top-level modules whose names are never an
+// annotation alias carrying a mapped_column: SQLAlchemy and the standard
+// library modules annotations use.
+var libraryRoots = map[string]bool{"sqlalchemy": true, "builtins": true, "typing": true, "datetime": true, "decimal": true,
+	"uuid": true, "enum": true, "ipaddress": true, "pathlib": true, "collections": true, "re": true, "json": true}
+
+func libraryName(canonical string) bool {
+	return libraryRoots[strings.SplitN(canonical, ".", 2)[0]]
 }
 
 func isNone(e facts.PythonModelExpr) bool { return e.Kind == "literal" && e.LitKind == "none" }
 
-// readAnnotation reads the argument of Mapped[...].
+// readAnnotation reads the argument of Mapped[...]: its optional layers and
+// aliases (SA-M8), then the type or class it names.
 func (l *linker) readAnnotation(file string, scope int, e facts.PythonModelExpr) annInfo {
-	a := annInfo{optional: boolp(false)}
-	switch {
-	case e.Kind == "union":
-		var rest []facts.PythonModelExpr
-		for _, x := range e.Args {
-			if !isNone(x) {
-				rest = append(rest, x)
-			}
+	if file == "" {
+		return annInfo{inner: e, why: "the class body gives the name another meaning", open: true}
+	}
+	p := l.peel(file, scope, e)
+	if p.why != "" {
+		return annInfo{why: p.why, where: at{file, scope}}
+	}
+	notRead := func(why string) annInfo {
+		return annInfo{inner: p.inner, where: p.where, why: why, open: true}
+	}
+	if p.statement && !patchRead(l.scanning) {
+		return notRead("a type statement alias, read only with SQLAlchemy pinned to 2.0.44 or later")
+	}
+	if p.aliased {
+		tag("SA-M8")
+	}
+	file, scope, e = p.where.file, p.where.scope, p.inner
+	if e.Kind == "subscript" && l.canon(file, scope, &e) == "typing.Annotated" {
+		inner, merged, why := l.annotatedArgs(p.where, e)
+		if why == "" && inner.why != "" {
+			// The metadata is read: no fact hides in the type.
+			return annInfo{inner: e, where: p.where, why: inner.why, merged: merged, mergedAt: p.where}
 		}
-		if len(rest) != 1 {
-			return annInfo{why: "a union of several types"}
+		if why == "" && inner.statement {
+			why = "a type statement alias inside Annotated is not read"
 		}
-		a.optional = boolp(len(rest) < len(e.Args))
-		e = rest[0]
-	case e.Kind == "subscript":
-		switch l.canon(file, scope, &e) {
-		case "typing.Optional":
-			if len(e.Args) != 1 {
-				return annInfo{why: "Optional with several arguments"}
-			}
+		if why != "" {
+			return notRead(why)
+		}
+		tag("SA-M8")
+		a := l.readScalar(inner.where.file, inner.where.scope, inner.inner)
+		if inner.optional != nil && *inner.optional || p.optional != nil && *p.optional {
 			a.optional = boolp(true)
-			e = e.Args[0]
-		case "typing.Union":
-			var rest []facts.PythonModelExpr
-			for _, x := range e.Args {
-				if !isNone(x) {
-					rest = append(rest, x)
-				}
-			}
-			if len(rest) != 1 {
-				return annInfo{why: "a union of several types"}
-			}
-			a.optional = boolp(len(rest) < len(e.Args))
-			e = rest[0]
 		}
+		a.merged, a.mergedAt = merged, p.where
+		return a
+	}
+	a := l.readScalar(file, scope, e)
+	if a.optional != nil && p.optional != nil && *p.optional {
+		a.optional = p.optional
+	}
+	return a
+}
+
+// readScalar reads an annotation without optional layers or aliases.
+func (l *linker) readScalar(file string, scope int, e facts.PythonModelExpr) annInfo {
+	a := annInfo{optional: boolp(false), where: at{file, scope}}
+	unresolved := func(why string) annInfo {
+		a.why, a.open, a.optional = why, true, nil
+		return a
 	}
 	a.inner = e
 	switch e.Kind {
@@ -414,19 +476,32 @@ func (l *linker) readAnnotation(file string, scope int, e facts.PythonModelExpr)
 		if e.LitKind == "str" {
 			// A forward reference: a mapped class (relationship) or a type
 			// the resolver does not read.
-			a.why = "string annotation " + strconv.Quote(e.Literal)
+			return unresolved("string annotation " + strconv.Quote(e.Literal))
 		} else {
 			a.why = "annotation literal"
 		}
 		return a
 	case "name":
 		r := l.resolveName(file, scope, e.Name)
+		if r.binding.ViaAssignment {
+			// The resolver follows the last assignment of a name; one bound
+			// twice or conditionally may be another annotation.
+			if own, _, ok := l.nameBinding(file, scope, strings.SplitN(e.Name, ".", 2)[0]); ok && own.Import == nil && (own.Count != 1 || !own.Stable) {
+				return unresolved("annotation " + e.Name + " is bound more than once or conditionally")
+			}
+		}
 		switch {
 		case r.canonical != "":
 			a.canonical = r.canonical
 			a.column = true
 			if _, ok := annotationTypes[r.canonical]; !ok {
 				a.typeUnknown = "annotation type " + r.canonical + " is not in the type map"
+				if !libraryName(r.canonical) {
+					// A class of another library, or an alias it exports:
+					// optional, or, unless the library cannot use
+					// SQLAlchemy (locks.go), with a column of its own.
+					a.open, a.optional = !l.libraryWithoutColumns(file, r.canonical), nil
+				}
 				if r.canonical == "typing.Any" || strings.HasPrefix(r.canonical, "builtins.") && !annotationScalar[r.canonical] {
 					a.column = false
 					a.why = "annotation " + r.canonical + " does not map to a type"
@@ -443,7 +518,7 @@ func (l *linker) readAnnotation(file string, scope int, e facts.PythonModelExpr)
 				a.why = "annotation class " + e.Name + " is not read"
 			}
 		default:
-			a.why = "annotation " + e.Name + " does not resolve"
+			return unresolved("Graphvein couldn't find what the type `" + e.Name + "` stands for")
 		}
 		return a
 	case "subscript":
@@ -470,6 +545,9 @@ func (l *linker) readAnnotation(file string, scope int, e facts.PythonModelExpr)
 			a.column = true
 			a.typeUnknown = "Literal[...] annotation (SA-C1 refusal)"
 		default:
+			if head == "" || !libraryName(head) {
+				return unresolved("annotation " + e.Name + "[...] is not read")
+			}
 			a.why = "annotation " + e.Name + "[...] is not read"
 		}
 		return a
@@ -603,12 +681,29 @@ var otherTypes = map[string]bool{
 	"sqlalchemy.dialects.postgresql.DOUBLE_PRECISION": true, "sqlalchemy.dialects.postgresql.HSTORE": true, "sqlalchemy.dialects.postgresql.MONEY": true,
 }
 
+// columnExpr resolves a call in a column position to its constructor: the
+// call itself or its SA-M7 alias (columnCallee), else an SA-M9 helper; where
+// is where the returned call's names resolve.
+func (l *linker) columnExpr(file string, scope int, v *facts.PythonModelExpr) (callee string, call *facts.PythonModelExpr, where at, why string) {
+	callee, call, why = l.columnCallee(file, scope, v)
+	where = at{file, scope}
+	if callee == "" && call == nil && why == "" {
+		if c, returned, w := l.helperCall(file, scope, v); returned != nil {
+			return c, returned, w, ""
+		}
+	}
+	return callee, call, where, why
+}
+
 // typeKind decides whether an expression in a column's type position is
 // a type: a T1 class (t1 set), another SQLAlchemy type or a repository
 // TypeDecorator (known, type unknown), or not a type.
 func (l *linker) typeKind(file string, scope int, e facts.PythonModelExpr) (t1 string, isType bool) {
 	if e.Kind != "name" && e.Kind != "call" {
 		return "", false
+	}
+	if inner, ok := l.mutableType(file, scope, e); ok {
+		return l.typeKind(file, scope, inner)
 	}
 	r := l.resolveName(file, scope, e.Name)
 	if c := t1Classes[r.canonical]; c != "" {
@@ -623,6 +718,22 @@ func (l *linker) typeKind(file string, scope int, e facts.PythonModelExpr) (t1 s
 	return "", false
 }
 
+// baseName is the dotted name of a class base as bindings hold it, a
+// parametrised one (TypeDecorator[Any]) by its class; "" for any other form.
+func baseName(base facts.RouteExpr) string {
+	name := base.Text
+	if base.Kind == "subscript" {
+		name, _, _ = strings.Cut(name, "[")
+		name = strings.TrimSpace(name)
+	} else if base.Kind != "identifier" && base.Kind != "attribute" {
+		return ""
+	}
+	if !dottedName.MatchString(name) {
+		return ""
+	}
+	return name
+}
+
 // typeDecorator reports a repository class deriving from TypeDecorator,
 // UserDefinedType or a type class.
 func (l *linker) typeDecorator(k classKey, depth int) bool {
@@ -635,10 +746,11 @@ func (l *linker) typeDecorator(k classKey, depth int) bool {
 	}
 	b := p.Scopes[k.scope].Bindings[k.name]
 	for _, base := range b.Bases {
-		if base.Kind != "identifier" && base.Kind != "attribute" {
+		name := baseName(base)
+		if name == "" {
 			continue
 		}
-		r := l.resolveName(k.file, k.scope, base.Text)
+		r := l.resolveName(k.file, k.scope, name)
 		switch {
 		case r.canonical == "sqlalchemy.TypeDecorator" || r.canonical == "sqlalchemy.UserDefinedType" || r.canonical == "sqlalchemy.types.UserDefinedType" || t1Classes[r.canonical] != "" || otherTypes[r.canonical]:
 			return true
@@ -652,6 +764,9 @@ func (l *linker) typeDecorator(k classKey, depth int) bool {
 // explicitType reads a type expression (SA-C2, SA-K2's map values).
 func (l *linker) explicitType(c *column, g *group, file string, scope int, e facts.PythonModelExpr, row string) {
 	tag(row)
+	if inner, ok := l.mutableType(file, scope, e); ok {
+		e = inner
+	}
 	t1, isType := l.typeKind(file, scope, e)
 	if !isType {
 		c.intLike = true
@@ -1019,29 +1134,39 @@ var columnKeywords = map[string]string{
 
 // columnCall reads a mapped_column(...) or Column(...) call (SA-M1, SA-M2,
 // SA-C2..C6); ann is the Mapped annotation, nil without one.
-func (l *linker) columnCall(bc *classRec, m *facts.PythonModelMember, call *facts.PythonModelExpr, ann *facts.PythonModelExpr, mixin bool) colResult {
-	file, scope := bc.file, bc.rec.Scope
-	c := newColumn(m.Name, file, m.Line)
+// call's names resolve at where (a helper's module for SA-M9).
+func (l *linker) columnCall(bc *classRec, m *facts.PythonModelMember, call *facts.PythonModelExpr, where at, ann *facts.PythonModelExpr, mixin bool) colResult {
+	c := newColumn(m.Name, bc.file, m.Line)
 	c.owner = bc.key
 	c.nameRow = "SA-M2"
 	if ann != nil {
 		c.nameRow = "SA-M1"
 	}
 	g := l.scanning
-	failure := l.readColumnCall(c, g, file, scope, call, ann, mixin)
+	names, bound := l.annotationScope(bc, ann)
+	if bound != "" {
+		// The class body binds a name of the annotation: what it means
+		// there is not read.
+		names.file = ""
+	}
+	failure := l.readColumnCall(c, g, where, call, ann, names, mixin)
 	return colResult{col: c, failure: failure}
 }
 
 // readColumnCall fills c from a mapped_column or Column call; it returns a
-// proven failure (a mixin column with an object foreign key).
-func (l *linker) readColumnCall(c *column, g *group, file string, scope int, call *facts.PythonModelExpr, ann *facts.PythonModelExpr, mixin bool) string {
+// proven failure (a mixin column with an object foreign key). The call's
+// names resolve at where, the annotation's at annAt.
+func (l *linker) readColumnCall(c *column, g *group, where at, call *facts.PythonModelExpr, ann *facts.PythonModelExpr, annAt at, mixin bool) string {
+	file, scope := where.file, where.scope
+	c.given = map[string]bool{}
 	c.pk = boolp(false)
 	c.index, c.unique = boolp(false), boolp(false)
 	c.defaultKind = "absent"
 	args := call.Args
+	named := false
 	if len(args) > 0 {
 		if s, ok := litStr(args[0]); ok {
-			c.name = s
+			c.name, named = s, true
 			args = args[1:]
 		}
 	}
@@ -1058,10 +1183,22 @@ func (l *linker) readColumnCall(c *column, g *group, file string, scope int, cal
 			typeExpr = &args[i]
 			continue
 		}
-		c.makeUnknown("D", "positional argument "+exprText(a)+" is not read")
-		return ""
+		if l.strict || a.Kind == "literal" || a.Kind == "lambda" {
+			c.makeUnknown("D", "positional argument "+exprText(a)+" is not read")
+			return ""
+		}
+		l.unreadPositional(c, where, a, i == 0 && !named)
+		if c.unknown {
+			return ""
+		}
 	}
+	unpacked := false
 	for _, k := range call.Keywords {
+		if k.Name == "" && !l.strict {
+			unpacked = true
+			continue
+		}
+		c.given[k.Name] = true
 		class, ok := columnKeywords[k.Name]
 		if k.Name == "" || !ok || class == "refuse" {
 			c.makeUnknown("SA-C5", "keyword "+k.Name+" is not read")
@@ -1080,6 +1217,7 @@ func (l *linker) readColumnCall(c *column, g *group, file string, scope int, cal
 				return ""
 			}
 			c.name = s
+			c.nameAssumed = ""
 		case "type_":
 			if typeExpr != nil {
 				c.makeUnknown("SA-C5", "two types")
@@ -1110,6 +1248,10 @@ func (l *linker) readColumnCall(c *column, g *group, file string, scope int, cal
 			c.defaultKind = nil
 		case "server_default":
 			tag("SA-C5")
+			if v.Kind == "literal" && v.LitKind == "none" {
+				// server_default=None is the same as none written.
+				break
+			}
 			c.serverDefault = true
 			if s, ok := litStr(v); ok {
 				c.serverDefaultText = &s
@@ -1132,29 +1274,52 @@ func (l *linker) readColumnCall(c *column, g *group, file string, scope int, cal
 		}
 	}
 	tag("SA-C5")
-	switch {
-	case typeExpr != nil:
+	if c.nameAssumed != "" && typeExpr != nil {
+		// Column takes one type: with a type written elsewhere the unread
+		// first argument is the name.
+		c.makeUnknown("SA-M10", "the column's name is an argument that Graphvein couldn't read")
+		return ""
+	}
+	if unpacked {
+		c.unreadUnpacking(named)
+	}
+	if typeExpr != nil {
+		c.typeGiven = true
 		l.explicitType(c, g, file, scope, *typeExpr, "SA-C2")
-	case ann != nil:
-		a := l.readAnnotation(file, scope, ann.Args[0])
-		switch {
-		case a.why != "" || a.relationship:
-			why := a.why
-			if why == "" {
-				why = "the annotation names a mapped class"
+	}
+	var a annInfo
+	if ann != nil {
+		a = l.readAnnotation(annAt.file, annAt.scope, ann.Args[0])
+		c.annotated, c.optional = true, a.optional
+		if a.open {
+			why := firstNonEmpty(a.why, a.typeUnknown)
+			if !strings.HasPrefix(why, "Graphvein ") {
+				why = "Graphvein couldn't read the annotation (" + why + ")"
 			}
-			c.intLike = true
-			c.reason("SA-C1", "type", why)
-		default:
-			l.annotationType(c, g, file, scope, a)
+			c.aliasOpen(why)
 		}
+		if a.merged != nil {
+			if f := l.mergeAnnotated(c, g, a.mergedAt, a.merged, typeName(ann.Args[0])); f != "" {
+				return f
+			}
+		}
+	}
+	switch {
+	case c.typeGiven:
+	case c.typeOpen != "":
+		c.intLike = true
+		c.reason("SA-M10", "type", c.typeOpen)
+	case ann != nil && (len(c.fks)+len(c.objFKs) > 0 || c.fkUnknown):
+		// foreignKeyTypes resolves it once every table is built.
+		c.typeFromTarget = true
+	case ann != nil && (a.why != "" || a.relationship):
+		c.intLike = true
+		c.reason("SA-C1", "type", firstNonEmpty(a.why, "the annotation names a mapped class"))
+	case ann != nil:
+		l.annotationType(c, g, a.where.file, a.where.scope, a)
 	default:
 		c.intLike = true
 		c.reason("SA-M2", "type", "no type argument (a foreign key's type comes from its target)")
-	}
-	if ann != nil {
-		c.annotated = true
-		c.optional = l.readAnnotation(file, scope, ann.Args[0]).optional
 	}
 	return ""
 }
@@ -1164,6 +1329,26 @@ func optBool(v facts.PythonModelExpr) *bool {
 		return &b
 	}
 	return nil
+}
+
+// typeName is the type an annotation names, without Optional or None; "" for
+// one written out in place.
+func typeName(e facts.PythonModelExpr) string {
+	var named []facts.PythonModelExpr
+	switch {
+	case e.Kind == "name":
+		return e.Name
+	case e.Kind == "union" || e.Kind == "subscript" && (e.Name == "Optional" || strings.HasSuffix(e.Name, ".Optional")):
+		for _, a := range e.Args {
+			if a.LitKind != "none" && a.Name != "None" {
+				named = append(named, a)
+			}
+		}
+	}
+	if len(named) != 1 {
+		return ""
+	}
+	return typeName(named[0])
 }
 
 func exprText(e facts.PythonModelExpr) string {

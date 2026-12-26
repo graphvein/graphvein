@@ -19,6 +19,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/egress"
+	"github.com/graphvein/graphvein/internal/routeservice"
 )
 
 // This file holds the user-confirmed options of the try-it proxy (T029,
@@ -284,7 +285,7 @@ func (t *tryItState) caFile(e tryEnv) ([]byte, error) {
 
 // redirectFollow describes how the user can follow a redirect once (row
 // TI-46), or nil for a Location that is not an http(s) URL with a host.
-func (t *tryItState) redirectFollow(b built, repository string, status int, location string) *redirectFollowDoc {
+func (t *tryItState) redirectFollow(ctx context.Context, b built, repository string, status int, location string) *redirectFollowDoc {
 	method, keepsBody := b.method, true
 	switch status {
 	case http.StatusMovedPermanently, http.StatusFound:
@@ -337,9 +338,18 @@ func (t *tryItState) redirectFollow(b built, repository string, status int, loca
 	// first.
 	var match *tryEnv
 	names := map[string]bool{}
-	if s, err := t.scope(repository); err == nil {
+	if s, err := t.scope(ctx, repository); err == nil {
 		for i, e := range s.envs {
 			names[e.Name] = true
+			if b.env.Service != "" {
+				// The redirect is followed from the same route, so only
+				// that service's address can hold it.
+				e = e.forService(routeservice.Owner{Key: b.env.Service, ID: b.env.serviceID, Label: b.env.ServiceLabel, Known: !b.env.Unknown}, true)
+				s.envs[i] = e
+			}
+			if !e.hasAddress() {
+				continue
+			}
 			if e.Base.Origin() != d.Origin || !(e.Base.Path == "" || path == e.Base.Path || strings.HasPrefix(path, e.Base.Path+"/")) {
 				continue
 			}

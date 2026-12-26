@@ -114,9 +114,11 @@ function Row({ t, group, selected, changed }: { t: SchemaTable; group: SchemaGro
           <UnverifiedMark t={t} tool={group.tool} />
           {t.node.attributes.scope === "test" && <span className="ml-1.5 rounded-[3px] bg-dynamic-soft px-1 font-sans text-[11px] font-semibold text-dynamic">test</span>}
         </span>
-        <span className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
-          {cls !== null && `class ${cls} · `}
-          {fileLine(t.node.file, t.node.span?.start_line)}
+        <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="min-w-0 truncate" title={`${t.node.file}:${String(t.node.span?.start_line ?? "")}`}>
+            {cls !== null && `class ${cls} · `}
+            {fileLine(t.node.file, t.node.span?.start_line)}
+          </span>
           <ChangedMark show={changed} />
         </span>
       </span>

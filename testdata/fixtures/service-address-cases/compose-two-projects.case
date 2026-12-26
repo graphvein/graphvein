@@ -1,0 +1,36 @@
+# `user` is an image in project a and built from other/user in project b.
+link shop/server.js:3 svc/user user:8080 is the address of user
+link pay/server.js:3 other/user where host `user` is service `user` (built from `other/user`)
+none tools/server.js:3 caller_not_in_one_service
+-- a/compose.yml --
+services:
+  shop: {build: ../shop}
+  user: {image: ex/user}
+-- b/compose.yml --
+services:
+  pay: {build: ../pay}
+  user: {build: ../other/user}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/users");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/users");
+});
+-- tools/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/users");
+});
+-- other/user/server.js --
+const express = require("express"); const app = express();
+app.get("/users", (req, res) => res.json([]));
+app.get("/items", (req, res) => res.json([]));
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "compose:user", addresses: ["user:8080"]}

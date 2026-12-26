@@ -69,6 +69,39 @@ func (m *exprMemo) buildRoute(n *parse.Node) facts.RouteExpr {
 				break
 			}
 		}
+	case "array":
+		// The elements of a short list of names, members and calls (the
+		// middleware of a route written as one array).
+		short := len(n.Children) > 0 && len(n.Children) <= 12
+		for _, c := range n.Children {
+			switch c.Kind {
+			case "identifier", "member_expression", "call_expression", "arrow_function", "function_expression", "array", "spread_element", "comment":
+			default:
+				short = false
+			}
+		}
+		if short {
+			for _, c := range n.Children {
+				if c.Kind != "comment" {
+					e.Args = append(e.Args, m.route(c))
+				}
+			}
+		}
+	case "spread_element":
+		if v := substitutionValue(n); v != nil {
+			o := m.route(v)
+			e.Object = &o
+		}
+	case "ternary_expression":
+		// Its two arms, when one may hold a function.
+		arms := []*parse.Node{n.Fields["consequence"], n.Fields["alternative"]}
+		for _, a := range arms {
+			switch u := unparen(a); {
+			case u == nil:
+			case u.Kind == "identifier" || u.Kind == "member_expression" || u.Kind == "call_expression" || u.Kind == "arrow_function" || u.Kind == "function_expression" || u.Kind == "object" || u.Kind == "ternary_expression":
+				e.Args = []facts.RouteExpr{m.route(arms[0]), m.route(arms[1])}
+			}
+		}
 	case "object":
 		e.SetProperties(map[string]facts.RouteExpr{})
 		for _, c := range n.Children {
@@ -77,8 +110,11 @@ func (m *exprMemo) buildRoute(n *parse.Node) facts.RouteExpr {
 				e.Properties()[key] = m.route(c.Fields["value"])
 			} else if c.Kind == "shorthand_property_identifier" {
 				e.Properties()[c.Text] = facts.RouteExpr{Kind: "identifier", Name: c.Text, Text: c.Text}
+			} else if c.Kind == "method_definition" && c.Fields["name"] != nil && c.Fields["name"].Kind == "property_identifier" && !hasToken(c, "get") && !hasToken(c, "set") {
+				e.Properties()[text(c.Fields["name"])] = facts.RouteExpr{Kind: "method_definition", Name: text(c.Fields["name"]), Offset: int(c.Start)}
 			} else if c.Kind == "spread_element" {
 				e.SetSpread(true)
+				e.Args = append(e.Args, m.route(c))
 			}
 		}
 	case "template_substitution":
@@ -184,13 +220,19 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 		return len(r.Scopes) - 1
 	}
 	// Map syntax spans back to emitted owners, including declaration-order suffixes.
+	// They are found by where they end: a bundle has as many functions as
+	// places that ask.
+	ending := map[[2]int][]int{}
+	indexed := 0
 	ownerFor := func(n *parse.Node, fallback, fallbackName string) (string, string) {
-		for _, symbol := range out.Nodes {
-			if symbol.Kind != "function" && symbol.Kind != "method" {
-				continue
+		for ; indexed < len(out.Nodes); indexed++ {
+			if symbol := out.Nodes[indexed]; symbol.Kind == "function" || symbol.Kind == "method" {
+				end := [2]int{symbol.Span.EndLine, symbol.Span.EndColumn}
+				ending[end] = append(ending[end], indexed)
 			}
-			s := symbol.Span
-			if s.StartLine <= int(n.Row)+1 && s.EndLine == int(n.EndRow)+1 && s.EndColumn == int(n.EndColumn) {
+		}
+		for _, i := range ending[[2]int{int(n.EndRow) + 1, int(n.EndColumn)}] {
+			if symbol := out.Nodes[i]; symbol.Span.StartLine <= int(n.Row)+1 {
 				return symbol.Identity, symbol.QualifiedName
 			}
 		}
@@ -205,6 +247,8 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 	// element it is written on (row SA-C1 reads form actions only on
 	// intrinsic form elements and next/form's Form).
 	elements := map[uint32]string{}
+	// parents are the opening tags of the elements that have children.
+	parents := map[*parse.Node]bool{}
 	constValues, boundValues := declaratorValues(root)
 	closestOwner := func(location contract.Span, owner, ownerName string) (string, string) {
 		var closest *contract.Span
@@ -221,10 +265,12 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 		return owner, ownerName
 	}
 	var walk func(*parse.Node, int, string, string, bool, bool)
+	listsUsed := map[*parse.Node]bool{}
 	walk = func(n *parse.Node, scope int, owner, ownerName string, conditional, exported bool) {
 		if n == nil {
 			return
 		}
+		m.givenAway(r, n, scope, listsUsed)
 		if n.Kind == "ternary_expression" {
 			if leaves, complete := ternaryLeaves(n); len(leaves) > 0 {
 				actions.Ternaries = append(actions.Ternaries, facts.ActionTernary{Offset: int(n.Start), Leaves: leaves, Complete: complete})
@@ -236,7 +282,18 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 		if arg := n.Fields["argument"]; n.Kind == "update_expression" && arg != nil && arg.Kind == "identifier" {
 			assigned[arg.Text] = true
 		}
+		if n.Kind == "jsx_element" && elementChildren(n) {
+			for _, c := range n.Children {
+				parents[c] = c.Kind == "jsx_opening_element"
+			}
+		}
 		if n.Kind == "jsx_opening_element" || n.Kind == "jsx_self_closing_element" {
+			if attributes, ok := addressAttributes(m, n, parents[n]); ok {
+				location := span(n)
+				elementOwner, elementOwnerName := closestOwner(location, owner, ownerName)
+				component := m.url(n.Fields["name"])
+				r.Elements = append(r.Elements, facts.ClientCall{Expression: facts.RouteExpr{Kind: "jsx_element", Offset: int(n.Start), Object: &component, Args: []facts.RouteExpr{attributes}}, Scope: scope, Owner: elementOwner, OwnerName: elementOwnerName, Span: location, Hash: contract.ContentHash(source[n.Start:n.End])})
+			}
 			for _, c := range n.Children {
 				if c.Kind == "jsx_attribute" {
 					elements[c.Start] = text(n.Fields["name"])
@@ -330,7 +387,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 							if strings.HasPrefix(path.Base(file), "openapi-ts.config.") || strings.HasPrefix(path.Base(file), "orval.config.") {
 								value = m.url(decl)
 							}
-							r.Scopes[scope].Bindings[name] = facts.RouteBinding{Value: value}
+							r.Scopes[scope].Bindings[name] = facts.RouteBinding{Value: value, PlainObject: plainObjectLiteral(decl)}
 							if decl.Kind == "arrow_function" || decl.Kind == "function_expression" {
 								clone := *decl
 								clone.Fields = map[string]*parse.Node{}
@@ -388,6 +445,17 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 					}
 				}
 				bind(name)
+				if name.Kind == "object_pattern" && value != nil && value.Kind == "call_expression" {
+					for _, c := range name.Children {
+						local, key := c.Text, c.Text
+						if c.Kind == "pair_pattern" && c.Fields["value"] != nil && c.Fields["value"].Kind == "identifier" && c.Fields["key"] != nil && c.Fields["key"].Kind == "property_identifier" {
+							local, key = c.Fields["value"].Text, c.Fields["key"].Text
+						} else if c.Kind != "shorthand_property_identifier_pattern" {
+							continue
+						}
+						r.Scopes[scope].Bindings[local] = facts.RouteBinding{FromCall: int(value.Start), FromKey: key}
+					}
+				}
 			}
 			if value != nil && name != nil && name.Kind == "identifier" && (value.Kind == "arrow_function" || value.Kind == "function_expression") {
 				clone := *value
@@ -409,6 +477,13 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 			for _, c := range n.Children {
 				walk(c, scope, owner, ownerName, conditional, exported)
 				if c.Kind == "variable_declarator" && !isConst {
+					if name := c.Fields["name"]; name != nil && name.Kind == "object_pattern" {
+						for key, b := range r.Scopes[scope].Bindings {
+							if b.FromCall > 0 && c.Fields["value"] != nil && b.FromCall == int(c.Fields["value"].Start) {
+								r.Scopes[scope].Bindings[key] = facts.RouteBinding{}
+							}
+						}
+					}
 					if name := c.Fields["name"]; name != nil && name.Kind == "identifier" {
 						if b, ok := r.Scopes[scope].Bindings[name.Text]; ok {
 							b.Mutable = true
@@ -492,7 +567,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 						if name != nil && name.Kind == "identifier" {
 							parameters = append(parameters, facts.ClientParameter{Name: name.Text, Default: m.url(item.Fields["value"])})
 						} else if item.Kind != "comment" {
-							parameters = append(parameters, facts.ClientParameter{})
+							parameters = append(parameters, facts.ClientParameter{Pattern: parameterPattern(m, item, writes[pwKey{n.Start, n.Kind}])})
 						}
 					}
 				}
@@ -592,6 +667,12 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 			}
 		case "if_statement", "switch_statement", "ternary_expression":
 			conditional = true
+		case "new_expression":
+			if c := n.Fields["constructor"]; c != nil && (c.Kind == "identifier" && !builtinConstructors[c.Text] || c.Kind == "member_expression") {
+				// The URL syntax and its scope are filled in below
+				// (cacheURLSyntax).
+				r.News = append(r.News, facts.NewSite{Expression: facts.RouteExpr{Offset: int(n.Start), Text: n.Text}, Scope: scope})
+			}
 		case "return_statement", "throw_statement":
 			// DA-E3: an exit of the nearest function body.
 			at := scope
@@ -670,14 +751,18 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 	cacheAngular(m, root, r, out)
 	cacheGlobalNames(file, root, r)
 	cacheCommonJS(root, r)
+	cacheEmptyNames(root, r)
+	keepGiven(r)
 	// The facts are retained until linking: drop the spare capacity
 	// appending left in the largest lists (T095).
 	r.Clients = exactLength(r.Clients)
 	r.Calls = exactLength(r.Calls)
+	r.News = exactLength(r.News)
+	r.Elements = exactLength(r.Elements)
 	r.Scopes = exactLength(r.Scopes)
 	r.URLScopes = exactLength(r.URLScopes)
 	r.SetSource(root.Text, int(root.Start))
-	if r.CommonJS != nil || len(r.Calls) > 0 || len(r.Clients) > 0 || len(r.Scopes[0].Bindings) > 0 || len(r.AmbientStrings) > 0 || len(r.GlobalDefinitions) > 0 || len(r.AutoImports) > 0 {
+	if r.CommonJS != nil || len(r.Calls) > 0 || len(r.Clients) > 0 || len(r.Scopes[0].Bindings) > 0 || len(r.AmbientStrings) > 0 || len(r.GlobalDefinitions) > 0 || len(r.AutoImports) > 0 || len(r.Classes) > 0 || len(r.News) > 0 || len(r.Elements) > 0 {
 		out.Routes = r
 	}
 	for i := range actions.Inline {
@@ -817,6 +902,16 @@ func actionAttribute(n *parse.Node) (facts.ActionAttribute, bool) {
 	return facts.ActionAttribute{Name: name, Value: routeExpr(value)}, true
 }
 
+// builtinConstructors are the global classes a repository constructs often
+// and never declares as its request client.
+var builtinConstructors = map[string]bool{
+	"Array": true, "ArrayBuffer": true, "AbortController": true, "Blob": true, "Date": true, "Error": true, "File": true,
+	"FormData": true, "Headers": true, "Map": true, "Promise": true, "Proxy": true, "RangeError": true, "RegExp": true,
+	"Request": true, "Response": true, "Set": true, "TextDecoder": true, "TextEncoder": true, "TypeError": true,
+	"URL": true, "URLSearchParams": true, "Uint8Array": true, "WeakMap": true, "WeakSet": true, "WebSocket": true,
+	"Worker": true, "XMLHttpRequest": true,
+}
+
 func routeVerb(s string) bool {
 	return strings.Contains(" get post put patch delete options head all ", " "+s+" ")
 }
@@ -854,6 +949,58 @@ func routeParams(n *parse.Node) []facts.RouteParam {
 		out = append(out, routeParam(item))
 	}
 	return out
+}
+
+// cacheEmptyNames records RouteFacts.EmptyNames.
+func cacheEmptyNames(root *parse.Node, r *facts.RouteFacts) {
+	names := map[string]bool{}
+	filled := func(v *parse.Node) bool {
+		if v = peelExpression(v); v == nil {
+			return false
+		}
+		switch v.Kind {
+		case "string":
+			return len(v.Text) > 2
+		case "number":
+			return strings.Trim(v.Text, "0.") != ""
+		}
+		return false
+	}
+	add := func(name, value *parse.Node) {
+		if name != nil && (name.Kind == "identifier" || name.Kind == "shorthand_property_identifier_pattern") && !filled(value) {
+			names[name.Text] = true
+		}
+	}
+	walk(root, func(n *parse.Node) bool {
+		switch n.Kind {
+		case "assignment_pattern", "object_assignment_pattern":
+			add(n.Fields["left"], n.Fields["right"])
+		case "required_parameter", "optional_parameter":
+			if v := n.Fields["value"]; v != nil {
+				add(n.Fields["pattern"], v)
+			}
+		case "variable_declarator":
+			v := peelExpression(n.Fields["value"])
+			empty := v == nil
+			if v != nil {
+				switch v.Kind {
+				case "undefined", "null":
+					empty = true
+				case "identifier":
+					empty = v.Text == "undefined"
+				case "string", "template_string":
+					empty = len(v.Text) == 2
+				}
+			}
+			if empty {
+				add(n.Fields["name"], nil)
+			}
+		}
+		return true
+	})
+	if len(names) > 0 {
+		r.EmptyNames = sortedKeys(names)
+	}
 }
 
 func routeParam(item *parse.Node) facts.RouteParam {

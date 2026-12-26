@@ -1,0 +1,899 @@
+{
+ "groups": [
+  {
+   "module": "src/app.js",
+   "export": "app",
+   "routes": {
+    "route:src/app.js#GET /early/ping": {
+     "unobservable": [
+      "409"
+     ],
+     "requests": [
+      {
+       "path": "/early/ping"
+      }
+     ]
+    },
+    "route:src/app.js#GET /first": {
+     "requests": [
+      {
+       "path": "/first"
+      }
+     ]
+    },
+    "route:src/app.js#GET /private/a": {
+     "requests": [
+      {
+       "path": "/private/a"
+      },
+      {
+       "path": "/private/a",
+       "headers": {
+        "authorization": "bad"
+       }
+      },
+      {
+       "path": "/private/a",
+       "headers": {
+        "authorization": "late"
+       }
+      },
+      {
+       "path": "/private/a",
+       "headers": {
+        "authorization": "x"
+       }
+      }
+     ]
+    },
+    "route:src/app.js#GET /private-ish": {
+     "requests": [
+      {
+       "path": "/private-ish"
+      }
+     ]
+    },
+    "route:src/app.js#GET /public": {
+     "requests": [
+      {
+       "path": "/public"
+      }
+     ]
+    },
+    "route:src/app.js#GET /maybe/a": {
+     "requests": [
+      {
+       "path": "/maybe/a"
+      },
+      {
+       "path": "/maybe/a",
+       "headers": {
+        "x-api-key": "key-1"
+       }
+      }
+     ]
+    },
+    "route:src/app.js#GET /item": {
+     "requests": [
+      {
+       "path": "/open/item"
+      },
+      {
+       "path": "/guarded/item"
+      },
+      {
+       "path": "/guarded/item?role=admin"
+      }
+     ]
+    },
+    "route:src/app.js#GET /session/me": {
+     "requests": [
+      {
+       "path": "/session/me"
+      },
+      {
+       "path": "/session/me",
+       "headers": {
+        "cookie": "sid=1"
+       }
+      }
+     ]
+    },
+    "route:src/app.js#GET /late": {
+     "requests": [
+      {
+       "path": "/late"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /plain": {
+     "requests": [
+      {
+       "path": "/routes/plain"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /key": {
+     "requests": [
+      {
+       "path": "/routes/key"
+      },
+      {
+       "path": "/routes/key",
+       "headers": {
+        "x-api-key": "key-1"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /member": {
+     "requests": [
+      {
+       "path": "/routes/member"
+      },
+      {
+       "path": "/routes/member?q=1",
+       "headers": {
+        "x-api-key": "key-1"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /token": {
+     "requests": [
+      {
+       "path": "/routes/token"
+      },
+      {
+       "path": "/routes/token",
+       "headers": {
+        "authorization": "bad"
+       }
+      },
+      {
+       "path": "/routes/token",
+       "headers": {
+        "authorization": "late"
+       }
+      },
+      {
+       "path": "/routes/token",
+       "headers": {
+        "authorization": "x"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /role": {
+     "requests": [
+      {
+       "path": "/routes/role"
+      },
+      {
+       "path": "/routes/role?role=admin"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /tenant": {
+     "requests": [
+      {
+       "path": "/routes/tenant"
+      },
+      {
+       "path": "/routes/tenant",
+       "headers": {
+        "x-tenant": "t"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /paging": {
+     "requests": [
+      {
+       "path": "/routes/paging"
+      },
+      {
+       "path": "/routes/paging?limit=1&offset=2"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /array": {
+     "requests": [
+      {
+       "path": "/routes/array"
+      },
+      {
+       "path": "/routes/array",
+       "headers": {
+        "x-api-key": "key-1"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /named-array": {
+     "requests": [
+      {
+       "path": "/routes/named-array"
+      },
+      {
+       "path": "/routes/named-array",
+       "headers": {
+        "x-api-key": "key-1"
+       }
+      },
+      {
+       "path": "/routes/named-array?role=admin",
+       "headers": {
+        "x-api-key": "key-1"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /exported": {
+     "requests": [
+      {
+       "path": "/routes/exported"
+      },
+      {
+       "path": "/routes/exported?lang=en",
+       "headers": {
+        "x-api-key": "key-1"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /status": {
+     "refused": "{\"a\":1}",
+     "requests": [
+      {
+       "path": "/routes/status"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /type": {
+     "refused": "{\"a\":1}",
+     "requests": [
+      {
+       "path": "/routes/type"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /attachment": {
+     "refused": "{\"a\":1}",
+     "requests": [
+      {
+       "path": "/routes/attachment"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /wrapped": {
+     "refused": "{\"a\":1}",
+     "requests": [
+      {
+       "path": "/routes/wrapped"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /kept": {
+     "refused": "{\"a\":1}",
+     "requests": [
+      {
+       "path": "/routes/kept"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /closed": {
+     "refused": "{\"a\":1}",
+     "requests": [
+      {
+       "path": "/routes/closed"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /soft": {
+     "refused": "{\"a\":1}",
+     "requests": [
+      {
+       "path": "/routes/soft"
+      },
+      {
+       "path": "/routes/soft?soft=1"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /skipped": {
+     "requests": [
+      {
+       "path": "/routes/skipped"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /leaves": {
+     "requests": [
+      {
+       "path": "/routes/leaves"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /arguments": {
+     "requests": [
+      {
+       "path": "/routes/arguments"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /url": {
+     "requests": [
+      {
+       "path": "/routes/url"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /twice": {
+     "requests": [
+      {
+       "path": "/routes/twice?first=1"
+      }
+     ]
+    },
+    "route:src/routes.js#POST /stamped": {
+     "requests": [
+      {
+       "path": "/routes/stamped",
+       "method": "POST",
+       "body": {
+        "title": "t",
+        "note": "n"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#POST /replaced": {
+     "requests": [
+      {
+       "path": "/routes/replaced",
+       "method": "POST",
+       "body": {
+        "title": "t"
+       }
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-pino-logger": {
+     "requests": [
+      {
+       "path": "/libs/express-pino-logger"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /pino-http": {
+     "requests": [
+      {
+       "path": "/libs/pino-http"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /pino-http-named": {
+     "requests": [
+      {
+       "path": "/libs/pino-http-named"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-winston": {
+     "requests": [
+      {
+       "path": "/libs/express-winston"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-winston-error": {
+     "requests": [
+      {
+       "path": "/libs/express-winston-error"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /response-time": {
+     "requests": [
+      {
+       "path": "/libs/response-time"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /response-time-digits": {
+     "requests": [
+      {
+       "path": "/libs/response-time-digits"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-request-id": {
+     "requests": [
+      {
+       "path": "/libs/express-request-id"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /cls-rtracer": {
+     "requests": [
+      {
+       "path": "/libs/cls-rtracer"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-http-context": {
+     "requests": [
+      {
+       "path": "/libs/express-http-context"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-prom-bundle": {
+     "requests": [
+      {
+       "path": "/libs/express-prom-bundle"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-session": {
+     "requests": [
+      {
+       "path": "/libs/express-session"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /cookie-session": {
+     "requests": [
+      {
+       "path": "/libs/cookie-session"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /connect-flash": {
+     "requests": [
+      {
+       "path": "/libs/connect-flash"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /passport-initialize": {
+     "requests": [
+      {
+       "path": "/libs/passport-initialize"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /passport-session": {
+     "requests": [
+      {
+       "path": "/libs/passport-session"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /passport-authenticate": {
+     "requests": [
+      {
+       "path": "/libs/passport-authenticate"
+      },
+      {
+       "path": "/libs/passport-authenticate",
+       "headers": {
+        "x-user": "u"
+       }
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-rate-limit": {
+     "requests": [
+      {
+       "path": "/libs/express-rate-limit",
+       "times": 2
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-rate-limit-status": {
+     "requests": [
+      {
+       "path": "/libs/express-rate-limit-status",
+       "times": 2
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-slow-down": {
+     "requests": [
+      {
+       "path": "/libs/express-slow-down",
+       "times": 2
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-slow-down-named": {
+     "requests": [
+      {
+       "path": "/libs/express-slow-down-named",
+       "times": 2
+      }
+     ]
+    },
+    "route:src/libs.js#GET /connect-timeout": {
+     "requests": [
+      {
+       "path": "/libs/connect-timeout"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /csurf": {
+     "requests": [
+      {
+       "path": "/libs/csurf"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /hpp": {
+     "requests": [
+      {
+       "path": "/libs/hpp"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-mongo-sanitize": {
+     "major": 4,
+     "requests": [
+      {
+       "path": "/libs/express-mongo-sanitize"
+      }
+     ]
+    },
+    "route:src/libs.js#POST /multer-single": {
+     "requests": [
+      {
+       "path": "/libs/multer-single",
+       "method": "POST",
+       "multipart": "file",
+       "file": true
+      }
+     ]
+    },
+    "route:src/libs.js#POST /multer-array": {
+     "requests": [
+      {
+       "path": "/libs/multer-array",
+       "method": "POST",
+       "multipart": "files",
+       "file": true
+      }
+     ]
+    },
+    "route:src/libs.js#POST /multer-fields": {
+     "requests": [
+      {
+       "path": "/libs/multer-fields",
+       "method": "POST",
+       "multipart": "a",
+       "file": true
+      }
+     ]
+    },
+    "route:src/libs.js#POST /multer-none": {
+     "requests": [
+      {
+       "path": "/libs/multer-none",
+       "method": "POST",
+       "multipart": "text"
+      }
+     ]
+    },
+    "route:src/libs.js#POST /multer-any": {
+     "requests": [
+      {
+       "path": "/libs/multer-any",
+       "method": "POST",
+       "multipart": "z",
+       "file": true
+      }
+     ]
+    },
+    "route:src/libs.js#GET /nocache": {
+     "requests": [
+      {
+       "path": "/libs/nocache"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /request-ip": {
+     "requests": [
+      {
+       "path": "/libs/request-ip"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-useragent": {
+     "requests": [
+      {
+       "path": "/libs/express-useragent"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-static": {
+     "requests": [
+      {
+       "path": "/libs/express-static"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /serve-static": {
+     "requests": [
+      {
+       "path": "/libs/serve-static"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /serve-favicon": {
+     "requests": [
+      {
+       "path": "/libs/serve-favicon"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /cors": {
+     "requests": [
+      {
+       "path": "/libs/cors"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /helmet": {
+     "requests": [
+      {
+       "path": "/libs/helmet"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /morgan": {
+     "requests": [
+      {
+       "path": "/libs/morgan"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /compression": {
+     "requests": [
+      {
+       "path": "/libs/compression"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /rate-limit-handler": {
+     "refused": "{\"ok\":true}",
+     "requests": [
+      {
+       "path": "/libs/rate-limit-handler",
+       "times": 2
+      }
+     ]
+    },
+    "route:src/libs.js#GET /rate-limit-skip": {
+     "unobservable": [
+      "429"
+     ],
+     "refused": "{\"ok\":true}",
+     "requests": [
+      {
+       "path": "/libs/rate-limit-skip"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /pino-http-status": {
+     "refused": "{\"ok\":true}",
+     "requests": [
+      {
+       "path": "/libs/pino-http-status"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /response-time-callback": {
+     "refused": "{\"ok\":true}",
+     "requests": [
+      {
+       "path": "/libs/response-time-callback"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /method-override": {
+     "requests": [
+      {
+       "path": "/libs/method-override"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /favicon.ico": {
+     "refused": "{\"ok\":true}",
+     "requests": [
+      {
+       "path": "/libs/favicon.ico"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /unlisted": {
+     "requests": [
+      {
+       "path": "/libs/unlisted"
+      }
+     ]
+    },
+    "route:src/libs.js#GET /passport-inside": {
+     "requests": [
+      {
+       "path": "/libs/passport-inside"
+      },
+      {
+       "path": "/libs/passport-inside",
+       "headers": {
+        "x-user": "u"
+       }
+      }
+     ]
+    },
+    "route:src/libs.js#GET /passport-optional": {
+     "requests": [
+      {
+       "path": "/libs/passport-optional"
+      },
+      {
+       "path": "/libs/passport-optional",
+       "headers": {
+        "x-user": "u"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /preflight": {
+     "requests": [
+      {
+       "path": "/routes/preflight"
+      }
+     ],
+     "conditional": "204"
+    },
+    "route:src/libs.js#GET /express-jwt": {
+     "requests": [
+      {
+       "path": "/libs/express-jwt"
+      },
+      {
+       "path": "/libs/express-jwt",
+       "headers": {
+        "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci50ZXN0LyIsImF1ZCI6ImZpeHR1cmUiLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6NDEwMjQ0NDgwMH0.hl78FyvqAJfiuoEUcYo0u0t9FTTPlup1v7HetutiBjU"
+       }
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-oauth2-jwt-bearer": {
+     "requests": [
+      {
+       "path": "/libs/express-oauth2-jwt-bearer"
+      },
+      {
+       "path": "/libs/express-oauth2-jwt-bearer",
+       "headers": {
+        "authorization": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2lzc3Vlci50ZXN0LyIsImF1ZCI6ImZpeHR1cmUiLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6NDEwMjQ0NDgwMH0.hl78FyvqAJfiuoEUcYo0u0t9FTTPlup1v7HetutiBjU"
+       }
+      }
+     ]
+    },
+    "route:src/libs.js#GET /express-basic-auth": {
+     "requests": [
+      {
+       "path": "/libs/express-basic-auth"
+      },
+      {
+       "path": "/libs/express-basic-auth",
+       "headers": {
+        "authorization": "Basic YWRhOnB3"
+       }
+      }
+     ]
+    },
+    "route:src/mounted.js#GET /here": {
+     "requests": [
+      {
+       "path": "/mounted/here"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /settled": {
+     "requests": [
+      {
+       "path": "/routes/settled"
+      },
+      {
+       "path": "/routes/settled",
+       "headers": {
+        "x-api-key": "key-1"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /spread": {
+     "requests": [
+      {
+       "path": "/routes/spread"
+      },
+      {
+       "path": "/routes/spread?role=admin"
+      }
+     ],
+     "beforeReads": true
+    },
+    "route:src/routes.js#GET /gate": {
+     "requests": [
+      {
+       "path": "/routes/gate"
+      },
+      {
+       "path": "/routes/gate?gate=open"
+      },
+      {
+       "path": "/routes/gate?gate=open&half=1"
+      }
+     ]
+    },
+    "route:src/routes.js#GET /wrapped-handler": {
+     "requests": [
+      {
+       "path": "/routes/wrapped-handler"
+      },
+      {
+       "path": "/routes/wrapped-handler",
+       "headers": {
+        "x-api-key": "key-1"
+       }
+      }
+     ]
+    },
+    "route:src/routes.js#GET /alias": {
+     "requests": [
+      {
+       "path": "/routes/alias"
+      },
+      {
+       "path": "/routes/alias?alias=1",
+       "headers": {
+        "accept-language": "en"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "module": "v5/src/server.js",
+   "export": "server",
+   "major": 5,
+   "routes": {
+    "route:v5/src/server.js#GET /sanitized": {
+     "refused": "{\"ok\":true}",
+     "requests": [
+      {
+       "path": "/sanitized"
+      }
+     ]
+    },
+    "route:v5/src/server.js#GET /key": {
+     "requests": [
+      {
+       "path": "/key"
+      },
+      {
+       "path": "/key",
+       "headers": {
+        "x-api-key": "k"
+       }
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

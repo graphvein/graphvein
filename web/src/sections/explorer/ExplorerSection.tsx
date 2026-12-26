@@ -13,32 +13,32 @@
 // says so, "none" appears only where a stored state proves it, and a
 // partial section says what may be missing.
 
-import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Lock, Search } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Search } from "lucide-react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { ApiError } from "@/api/client";
+import { NOT_KNOWN, selects, type ServiceOwner } from "@/api/services";
 import { httpExplorerClient, type DocOperation, type ExplorerClient, type OpenApiDocument } from "@/api/openapi";
 import { httpTryItClient, type TryItClient } from "@/api/tryit";
+import { NamedServicePanel, NamePanel, PendingLinks, ServiceContradiction, ServiceNaming, usePendingLinks, type NamingState } from "@/components/NameService";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useApiRequest } from "@/hooks/useApiRequest";
-import { useLabelStyle } from "@/hooks/useLabels";
+import { useApiRequest, useKept } from "@/hooks/useApiRequest";
 import type { StatusView } from "@/hooks/useStatus";
-import { label } from "@/lib/labels";
 import { formatShortTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { replaceHash, useHash } from "@/router";
-import { MethodBadge, methodRowTone, PathKey } from "@/sections/explorer/chips";
-import { documentingOperations, emptyDocumentText, groupByFile, groupByTag, handlerName, matchesFilter, operationId, operationMarkers, routeAbsentText, routeOperations, type GroupBy, type OperationGroup } from "@/sections/explorer/model";
+import { documentingOperations, emptyDocumentText, groupByFile, groupByTag, matchesFilter, operationId, namesRoute, routeAbsentText, routeOperations, type GroupBy, type OperationGroup } from "@/sections/explorer/model";
 import { RouteLinksProvider, routeLinksCache } from "@/sections/explorer/chipLinks";
-import { OperationDetail } from "@/sections/explorer/OperationDetail";
 import { explorerHash, parseExplorerParams, type ExplorerParams } from "@/sections/explorer/params";
+import { Coverage, MemberSelect, OperationRow, Segmented } from "@/sections/explorer/parts";
+import { ServiceBlocks } from "@/sections/explorer/ServiceBlocks";
 import { NotInDocument } from "@/sections/explorer/PathValues";
 import { DownloadButtons, SpecView } from "@/sections/explorer/SpecView";
-import { LabelChip } from "@/sections/explorer/tryit/dialogs";
 import { EnvironmentBar } from "@/sections/explorer/tryit/EnvironmentBar";
-import { TryItProvider, useTryIt } from "@/sections/explorer/tryit/TryIt";
+import { DestinationNotice, TryItProvider } from "@/sections/explorer/tryit/TryIt";
 import { useProject } from "@/shell/project";
+import { serviceOptions, ServiceSelect, useServiceChoice, useServices, useServicesVersion } from "@/shell/service";
 
 /** OPEN_GROUPS_UP_TO: a document with at most this many operations opens
  * every group; a larger one starts collapsed so the groups fit on screen. */
@@ -48,146 +48,12 @@ function runOf(status: StatusView): string {
   return status.kind === "ok" ? (status.status.index.last_run?.finished_at ?? "none") : "pending";
 }
 
-function Segmented<T extends string>({ value, options, onChange, label: name, disabled }: { value: T; options: { value: T; text: string; title?: string }[]; onChange: (v: T) => void; label: string; disabled?: readonly T[] }) {
-  return (
-    <div role="radiogroup" aria-label={name} className="inline-flex rounded-md bg-muted p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          disabled={disabled?.includes(o.value) === true}
-          title={o.title}
-          onClick={() => {
-            onChange(o.value);
-          }}
-          className={cn("h-7 rounded-[5px] px-3 text-[13px] whitespace-nowrap disabled:opacity-50", value === o.value ? "bg-background font-medium shadow-xs" : "text-muted-foreground hover:text-foreground")}
-        >
-          {o.text}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** MemberSelect is project mode's member choice with each member's
- * operation count, read from that member's own document. */
-function MemberSelect({ client, run }: { client: ExplorerClient; run: string }) {
-  const project = useProject();
-  const names = project?.project.members.map((m) => m.repository) ?? [];
-  const counts = useApiRequest(project === null ? null : JSON.stringify(["member-counts", names, run]), async (signal) => {
-    const out = new Map<string, number | string>();
-    await Promise.all(
-      names.map(async (n) => {
-        try {
-          out.set(n, (await client.memberDocument(n, { signal })).counts.operations);
-        } catch (err) {
-          if (signal.aborted) throw err;
-          out.set(n, err instanceof ApiError && err.code !== undefined ? err.code : "not read");
-        }
-      }),
-    );
-    return out;
-  });
-  if (project === null) return null;
-  const c = counts.state.kind === "ok" ? counts.state.data : null;
-  return (
-    <label className="flex items-center gap-2 text-[13px]" data-testid="member-select">
-      <span className="text-muted-foreground">Member</span>
-      <select
-        value={project.repository}
-        onChange={(e) => {
-          project.select(e.target.value);
-        }}
-        className="h-8 rounded-md border bg-background px-2 text-[13px] font-medium"
-      >
-        {names.map((n) => {
-          const v = c?.get(n);
-          return (
-            <option key={n} value={n}>
-              {n}
-              {v === undefined ? "" : typeof v === "number" ? ` · ${String(v)} operation${v === 1 ? "" : "s"}` : ` · ${v}`}
-            </option>
-          );
-        })}
-      </select>
-      <span className="text-[12px] text-muted-foreground">one document per member</span>
-    </label>
-  );
-}
-
 /** LinkNote is a note a link into the Explorer puts on the operation it
  * opens (an equivalent registration written as another's operation), so
  * it is in view where the link lands instead of above the list. */
 interface LinkNote {
   op: string;
   node: ReactNode;
-}
-
-function OperationRow({ op, doc, open, onToggle, claimScroll, note }: { op: DocOperation; doc: OpenApiDocument; open: boolean; onToggle: () => void; claimScroll: (id: string) => boolean; note: ReactNode }) {
-  const style = useLabelStyle();
-  const ref = useRef<HTMLLIElement>(null);
-  // A link to this operation (op= or route= in the hash, "Open in
-  // Explorer") brings it into view once, when its row first renders.
-  useEffect(() => {
-    const el = ref.current;
-    if (!claimScroll(operationId(op)) || el === null) return;
-    // Scroll the shell's main pane only: scrollIntoView would also move
-    // the page and the shell around it (the top bar out of view).
-    const box = el.closest("main");
-    if (box !== null) box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
-  }, []);
-  const tryit = useTryIt();
-  const env = tryit?.selected ?? null;
-  const markers = operationMarkers(op, doc);
-  const handler = handlerName(op);
-  const auth = Array.isArray(op.auth.security_dependencies) && op.auth.security_dependencies.length > 0;
-  const middleware = Array.isArray(op.auth.middleware) && op.auth.middleware.length > 0;
-  const resolution = op.resolution === "set_by_you" ? label(style, "resolution", op.resolution) : null;
-  const id = `op-${operationId(op).replace(/[^A-Za-z0-9_-]/g, "_")}`;
-  return (
-    <li ref={ref} className={cn("scroll-mt-3 overflow-hidden rounded-md border", methodRowTone(op.method))} data-testid="operation" data-route={op.route} data-op={operationId(op)}>
-      {note}
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="flex min-h-10 w-full items-center gap-3 px-2.5 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <MethodBadge method={op.method} />
-        <span className="min-w-0 text-[14px] font-medium">
-          <PathKey path={op.key} />
-        </span>
-        {handler !== null && <span className="min-w-0 truncate text-[13px] text-muted-foreground max-[1000px]:hidden">{handler}</span>}
-        <span className="ml-auto flex flex-none flex-wrap items-center justify-end gap-1.5">
-          {resolution !== null && (
-            <span className="rounded-[5px] border border-brand/40 bg-brand-soft px-1.5 text-[11.5px] text-brand-text" title={resolution.title}>
-              {resolution.text}
-            </span>
-          )}
-          {markers.map((m) => (
-              <span key={m.kind + m.text} title={m.title} data-marker={m.kind} className="rounded-[5px] border border-dynamic/40 bg-dynamic-soft px-1.5 text-[11.5px] text-dynamic">
-                {m.text}
-              </span>
-            ))}
-          {env !== null && (
-            <span title={`requests go to ${env.name} (${env.baseUrl}), labelled ${env.label}`} data-testid="row-env-label">
-              <LabelChip env={env} />
-            </span>
-          )}
-          {(auth || middleware) && (
-            <span title={auth ? "declares a security dependency (what the code declares, not proof the route is protected)" : "route middleware as written"} className="text-muted-foreground">
-              <Lock aria-hidden="true" className="size-3.5" />
-              <span className="sr-only">auth declared</span>
-            </span>
-          )}
-          {open ? <ChevronDown aria-hidden="true" className="size-4" /> : <ChevronRight aria-hidden="true" className="size-4" />}
-        </span>
-      </button>
-      {open && (
-        <div id={id} className="bg-card">
-          <OperationDetail op={op} doc={doc} />
-        </div>
-      )}
-    </li>
-  );
 }
 
 const METHOD_TEXT: Record<string, string> = { get: "text-m-get", post: "text-m-post", put: "text-m-put", patch: "text-m-patch", delete: "text-m-delete" };
@@ -246,77 +112,6 @@ function Group({ group, doc, openGroup, onGroup, openOps, onOp, claimScroll, not
   );
 }
 
-function Pill({ n, children, href, title, warn }: { n: number; children: ReactNode; href?: string; title?: string; warn?: boolean }) {
-  const cls = cn("inline-flex h-7 items-center gap-1.5 rounded-md border px-2 text-[12.5px] whitespace-nowrap", warn === true ? "border-dashed border-dynamic/50 text-dynamic" : "bg-muted/50");
-  const body = (
-    <>
-      <b className="font-semibold tabular-nums">{n}</b>
-      {children}
-    </>
-  );
-  return href !== undefined ? (
-    <a href={href} className={cn(cls, "hover:underline")} title={title}>
-      {body}
-    </a>
-  ) : (
-    <span className={cls} title={title}>
-      {body}
-    </span>
-  );
-}
-
-/** Coverage is the strip of counts below the toolbar: every count is the
- * document's own (x-graphvein.counts), of this repository or member. */
-function Coverage({ doc }: { doc: OpenApiDocument }) {
-  const c = doc.counts;
-  const notIn = "#not-in-document";
-  return (
-    <div className="flex flex-wrap gap-1.5" data-testid="coverage">
-      <Pill n={c.operations} title="operations in the generated document">
-        operations
-      </Pill>
-      <Pill n={c.path_keys}>paths</Pill>
-      <Pill n={c.with_shape} title="operations whose route has a stored request and response shape">
-        with a stored shape
-      </Pill>
-      {c.unresolved > 0 && (
-        <Pill n={c.unresolved} warn title="routes whose path has an unknown part: listed below, not in the document" href={notIn}>
-          unknown path part
-        </Pill>
-      )}
-      {c.conflicts > 0 && (
-        <Pill n={c.conflicts} warn href={notIn}>
-          conflicts
-        </Pill>
-      )}
-      {c.unrepresentable > 0 && (
-        <Pill n={c.unrepresentable} warn href={notIn}>
-          not expressible in OpenAPI
-        </Pill>
-      )}
-      {c.may_be_shadowed > 0 && (
-        <Pill n={c.may_be_shadowed} warn title="operations another route of a first-match framework may answer first">
-          may be shadowed
-        </Pill>
-      )}
-      {c.set_by_you > 0 && <Pill n={c.set_by_you}>set by you</Pill>}
-      {c.any_method > 0 && (
-        <Pill n={c.any_method} href={notIn}>
-          any-method routes
-        </Pill>
-      )}
-      {doc.excludedTest.routes > 0 && (
-        <Pill n={doc.excludedTest.routes} title="test-scope routes are left out of the document">
-          test routes left out
-        </Pill>
-      )}
-      <Pill n={doc.importedSpecs.length} title={doc.importedSpecs.map((s) => `${s.file}: ${String(s.operations)} operations`).join("\n") || "no OpenAPI document is committed in this repository"}>
-        {doc.importedSpecs.length === 1 ? "committed spec" : "committed specs"}
-      </Pill>
-    </div>
-  );
-}
-
 /** useTags reads the tags of the committed spec operations that document
  * the operations, only while grouping by tag. */
 function useTags(client: ExplorerClient, doc: OpenApiDocument | null, on: boolean, run: string) {
@@ -370,10 +165,10 @@ function Body({ doc, params, set, client, run, onReload, linked, note }: { doc: 
   };
   return (
     <>
+      <DestinationNotice />
       <EnvironmentBar openAtStart={params.edit === "environments"} />
       {params.edit === "path-values" && <PathValuesTarget doc={doc} />}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-card px-3 py-2" data-testid="explorer-toolbar">
-        <MemberSelect client={client} run={run} />
         <label className="flex h-8 min-w-[220px] flex-1 items-center gap-2 rounded-md border bg-background px-2 text-[13px] max-[1100px]:min-w-[160px]">
           <Search aria-hidden="true" className="size-4 text-muted-foreground" />
           <input
@@ -496,18 +291,99 @@ function Body({ doc, params, set, client, run, onReload, linked, note }: { doc: 
   );
 }
 
-/** ExplorerSection is the page. client replaces the requests in tests. */
+/** ExplorerSection is the page: one document, or while the routes belong
+ * to several services (ADR 0116) the chosen service's document, or one
+ * block per service. client replaces the requests in tests. */
 export function ExplorerSection({ status, client = httpExplorerClient, tryItClient = httpTryItClient }: { status: StatusView; client?: ExplorerClient; tryItClient?: TryItClient }) {
+  const run = runOf(status);
+  const answer = useServices(client.services !== undefined && status.kind === "ok" ? run : null, client.services);
+  const { several, services, withoutRoutes } = answer.services;
+  const [service, setService] = useServiceChoice(several);
+  const waiting = client.services !== undefined && status.kind === "ok" && !answer.ready;
+  const parts = useMemo(() => services.filter((s) => selects(service, s.key)), [services, service]);
+  const only = service !== null && parts.length === 1 ? (parts[0] ?? null) : null;
+  const scopedClient = useMemo(() => (only === null ? client : (client.forService?.(only.key) ?? client)), [client, only]);
+  const scopedTryIt = useMemo(() => (only === null ? tryItClient : (tryItClient.forService?.(only.key) ?? tryItClient)), [tryItClient, only]);
+  if (!several || waiting) return <OneDocument status={status} client={client} tryItClient={tryItClient} waiting={waiting} />;
+  const select = (
+    <ServiceSelect
+      options={serviceOptions(services.map((owner) => ({ owner, n: owner.routes })))}
+      service={service}
+      onService={setService}
+      title="One OpenAPI document per service"
+    />
+  );
+  if (only !== null) {
+    return (
+      <OneDocument
+        key={only.key}
+        status={status}
+        client={scopedClient}
+        memberClient={client}
+        tryItClient={scopedTryIt}
+        service={only}
+        serviceSelect={select}
+        onAllServices={() => {
+          setService(null);
+        }}
+      />
+    );
+  }
+  return (
+    <ServiceBlocks
+      key={service ?? ""}
+      run={run}
+      client={client}
+      tryItClient={tryItClient}
+      parts={parts}
+      service={service}
+      serviceName={service === NOT_KNOWN ? "a folder whose service is not known" : (withoutRoutes.find((o) => o.key === service)?.label ?? null)}
+      onAll={() => {
+        setService(null);
+      }}
+      serviceSelect={select}
+    />
+  );
+}
+
+/** OneDocument shows one generated document: the repository's, a
+ * member's, or one service's. */
+function OneDocument({
+  status,
+  client,
+  memberClient = client,
+  tryItClient,
+  waiting = false,
+  service = null,
+  serviceSelect,
+  onAllServices,
+}: {
+  status: StatusView;
+  client: ExplorerClient;
+  /** The client of the whole member, for the member select's counts. */
+  memberClient?: ExplorerClient;
+  tryItClient: TryItClient;
+  /** The services are still being read: which document to show is open. */
+  waiting?: boolean;
+  service?: ServiceOwner | null;
+  serviceSelect?: ReactNode;
+  onAllServices?: () => void;
+}) {
   const hash = useHash();
   const params = parseExplorerParams(hash);
   const project = useProject();
   const run = runOf(status);
+  const [naming, setNaming] = useState<NamingState | null>(null);
+  const pending = usePendingLinks(service);
   const [reload, setReload] = useState(0);
-  const answer = useApiRequest(status.kind === "ok" ? JSON.stringify(["openapi", run, reload]) : null, (signal) => client.document({ signal }));
+  const version = useServicesVersion();
+  const request = useApiRequest(status.kind === "ok" && !waiting ? JSON.stringify(["openapi", run, reload, version]) : null, (signal) => client.document({ signal }));
+  const answered = useKept(request.state, `${run}-${String(reload)}`);
+  const retry = request.retry;
   const set = (p: Partial<ExplorerParams>) => {
     replaceHash(explorerHash({ ...params, ...p }));
   };
-  const doc = answer.state.kind === "ok" && answer.state.data.kind === "document" ? answer.state.data.document : null;
+  const doc = answered.kind === "ok" && answered.data.kind === "document" ? answered.data.document : null;
   // "Open in Explorer" from the API section names a route identity: open
   // the operations the document writes for it (the first in the hash), or
   // say why there is none. A route collapsed into another's operation as an
@@ -517,6 +393,15 @@ export function ExplorerSection({ status, client = httpExplorerClient, tryItClie
   const first = routeOps[0];
   const shown: ExplorerParams = first !== undefined && params.op === null ? { ...params, view: "operations", op: operationId(first), route: linkedTo.equivalent ? params.route : null } : params;
   const shownHash = explorerHash(shown);
+  // A link to a route of another service: show every service, where it is.
+  const elsewhere = service !== null && doc !== null && params.route !== null && first === undefined && !namesRoute(doc, params.route);
+  const showAll = useEffectEvent(() => {
+    onAllServices?.();
+  });
+  useEffect(() => {
+    if (elsewhere) showAll();
+  }, [elsewhere]);
+  const scope = useMemo(() => (service === null ? null : { service, parts: [service] }), [service]);
   useEffect(() => {
     if (first !== undefined && params.op === null) replaceHash(shownHash);
   }, [first, params.op, shownHash]);
@@ -531,18 +416,20 @@ export function ExplorerSection({ status, client = httpExplorerClient, tryItClie
     return routeLinksCache((route, editor, signal) => load(route, editor, { signal }), generation);
   }, [client, generation]);
   return (
-    <TryItProvider client={tryItClient} reloadKey={`${run}-${String(reload)}`}>
+    <TryItProvider client={tryItClient} scope={scope} reloadKey={`${run}-${String(reload)}-${String(version)}`}>
     <RouteLinksProvider source={routeLinks}>
     <div className="grid min-w-0 gap-3" data-testid="explorer">
       <header className="grid gap-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="text-[22px] font-semibold tracking-tight">Explorer</h1>
-          {doc !== null && (
-            <span className="rounded-md border bg-muted/60 px-2 py-0.5 text-[13px]" title={project !== null ? `member ${doc.repository} of project ${project.project.project}` : `repository ${doc.repository}`}>
+          <MemberSelect client={memberClient} run={run} />
+          {doc !== null && project === null && (
+            <span className="rounded-md border bg-muted/60 px-2 py-0.5 text-[13px]" title={`repository ${doc.repository}`}>
               {doc.repository}
-              {project !== null ? <span className="text-muted-foreground"> · member of {project.project.project}</span> : null}
             </span>
           )}
+          {serviceSelect}
+          {service !== null && <ServiceNaming owner={service} open={naming} onOpen={setNaming} />}
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Segmented
               label="View"
@@ -555,28 +442,41 @@ export function ExplorerSection({ status, client = httpExplorerClient, tryItClie
                 set({ view: v });
               }}
             />
-            {doc !== null && <DownloadButtons client={client} repository={doc.repository} />}
+            {doc !== null && <DownloadButtons client={client} repository={doc.repository} service={service} />}
           </div>
         </div>
         {doc !== null && (
           <p className="text-[13px] text-muted-foreground" data-testid="explorer-summary">
             {doc.counts.operations} operation{doc.counts.operations === 1 ? "" : "s"} generated from {doc.index !== null ? `the index of ${formatShortTime(doc.index.finishedAt)}` : "an empty index"}
             {doc.importedSpecs.length > 0 ? ` · ${String(doc.operations.filter((o) => o.documentedBy.length > 0).length)} also documented by a committed spec` : ""}
-            {project !== null ? ` · every count is of ${doc.repository}'s own document` : ""}
+            {service !== null ? (service.known ? " · one document per service" : ` · the service of the routes in ${service.label} is not known`) : project !== null ? ` · every count is of ${doc.repository}'s own document` : ""}
           </p>
         )}
       </header>
-      {answer.state.kind === "failed" ? (
+      <NamedServicePanel />
+      {service !== null && <ServiceContradiction owner={service} />}
+      {pending !== null && naming === null && <PendingLinks links={pending} />}
+      {naming !== null && (
+        <NamePanel
+          key={`${naming.folder} ${String(naming.removing)}`}
+          folder={naming.folder}
+          removing={naming.removing}
+          onClose={() => {
+            setNaming(null);
+          }}
+        />
+      )}
+      {answered.kind === "failed" ? (
         <div role="alert" className="rounded-lg border border-unmatched/40 bg-unmatched-soft px-3 py-2 text-[13px]">
-          The document could not be read: {answer.state.error.message}
-          {answer.state.error instanceof ApiError && answer.state.error.code === "invalid_config" ? " Fix graphvein.yaml: the values set by you would otherwise be dropped silently." : ""}{" "}
-          <button type="button" className="underline" onClick={answer.retry}>
+          The document could not be read: {answered.error.message}
+          {answered.error instanceof ApiError && answered.error.code === "invalid_config" ? " Fix graphvein.yaml: the values set by you would otherwise be dropped silently." : ""}{" "}
+          <button type="button" className="underline" onClick={retry}>
             Retry
           </button>
         </div>
-      ) : answer.state.kind === "ok" && answer.state.data.kind === "members" ? (
+      ) : answered.kind === "ok" && answered.data.kind === "members" ? (
         <div className="rounded-lg border px-3 py-2 text-[13px]">
-          Project {answer.state.data.list.project}: one document per member ({answer.state.data.list.members.map((m) => m.repository).join(", ")}). Choose a member in the sidebar.
+          Project {answered.data.list.project}: one document per member ({answered.data.list.members.map((m) => m.repository).join(", ")}). Choose a member in the sidebar.
         </div>
       ) : doc === null ? (
         <div className="grid gap-2" aria-busy="true" data-testid="explorer-loading">

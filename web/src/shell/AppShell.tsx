@@ -1,7 +1,8 @@
 // The application frame: sidebar, top bar and the current section. Every
 // later view plugs into the content area by adding a section in router.ts.
 
-import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from "react";
+import { ChangesViewProvider, useChangesViewState } from "@/sections/changes/view";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { ArchitectureClient } from "@/api/architecture";
 import type { ConfigClient } from "@/api/config";
@@ -56,6 +57,7 @@ import { FirstRunCard } from "@/shell/workspace/AddFolder";
 import { SCROLL_ATTR } from "@/shell/workspace/memory";
 import { OpeningNote, UnknownLinkNotice } from "@/shell/workspace/Notices";
 import { useWorkspace } from "@/shell/workspace/WorkspaceRoot";
+import { useServicesVersion } from "@/shell/service";
 
 // The Explorer (T029) is its own chunk: the entry chunk does not grow for
 // people who never open it.
@@ -221,7 +223,16 @@ export function AppShell({
   // window's width; graph views no longer fold it to the rail.
   const mode = useSidebarMode(hash);
   const result = useStatus(fetcher);
-  const { view } = result;
+  const { view, check } = result;
+  // An address given to a service leaves the index behind its settings: the
+  // badge says so at once, not at the next poll.
+  const services = useServicesVersion();
+  const seen = useRef(services);
+  useEffect(() => {
+    if (seen.current === services) return;
+    seen.current = services;
+    check();
+  }, [services, check]);
   const indexRun = useIndexRun(view, result.check, runClient);
   const reindexModel = deriveReindex({ status: view, ...indexRun });
   // One re-index state (T038 WS-52): when the workspace list sees the
@@ -347,17 +358,20 @@ function Frame({ route, hash, mode, schemaTag, children }: { route: Route; hash:
   const compare = useCompare();
   const tags: Record<string, EntryTag> = {};
   if (schemaTag !== null) tags.schema = schemaTag;
+  const onChanges = route.kind === "section" && route.section.id === "changes";
+  const view = useChangesViewState(onChanges);
   const cs = compare.summary.state;
+  const shown = view.state;
   if (compare.choice.on && cs.kind === "ok") {
     tags.changes = { text: formatCount(cs.data.summary.total), tone: "muted", title: `${String(cs.data.summary.total)} changes against the compare chip's base` };
   }
   let sub: SubEntries | undefined;
-  if (route.kind === "section" && route.section.id === "changes" && compare.choice.on && cs.kind === "ok") {
-    const current = parseChangesParams(hash).group ?? defaultGroup(cs.data);
+  if (onChanges && compare.choice.on && shown.kind === "ok") {
+    const current = parseChangesParams(hash).group ?? defaultGroup(shown.data);
     sub = {
       section: "changes",
       label: "Change groups",
-      entries: groupEntries(cs.data.summary.groups, cs.data.summary.not_extracted).map((e) => ({
+      entries: groupEntries(shown.data.summary.groups, shown.data.summary.not_extracted).map((e) => ({
         id: e.id,
         label: e.label,
         text: e.text,
@@ -376,7 +390,7 @@ function Frame({ route, hash, mode, schemaTag, children }: { route: Route; hash:
       <div className="flex min-h-0 min-w-0 flex-col">
         {children.top}
         <main {...{ [SCROLL_ATTR]: "main" }} className="relative flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto px-5 py-4 max-[1400px]:px-4 max-[1400px]:py-3">
-          {children.content}
+          <ChangesViewProvider view={view}>{children.content}</ChangesViewProvider>
         </main>
       </div>
     </div>

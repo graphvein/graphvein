@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "repository": "up",
@@ -151,7 +151,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29",
             "path": "…/daily",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -187,6 +187,10 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "possible_caller_count": 2,
+            "verdict": "possible_callers"
           }
         },
         {
@@ -209,7 +213,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29%402",
             "path": "/outer/…/upb/inner/{name}",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -267,7 +271,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29",
             "path": "…/upb/files/",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -325,7 +329,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29",
             "path": "…/upb/known/items",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -383,7 +387,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29",
             "path": "…/upb/orders",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -441,7 +445,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29",
             "path": "…/upb/orders/{id}",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -499,7 +503,7 @@
             "hop": "mount:server/api.go#Reports%20root.Handle%28prefix%2B%22%2F%22%29",
             "path": "…/upb/reports/{id}",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `prefix` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -557,7 +561,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29",
             "path": "…/upb/shared/list",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -593,6 +597,10 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
           }
         },
         {
@@ -615,7 +623,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28other%29",
             "path": "…/upb/shared/list",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `other` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -651,6 +659,10 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
           }
         },
         {
@@ -673,7 +685,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29",
             "path": "…/upb/stats/daily",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -709,6 +721,10 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
           }
         },
         {
@@ -732,7 +748,7 @@
             "hop": "mount:server/api_test.go#TestBase%20r.Route%28t.Name%28%29%29",
             "path": "…/upb/testonly/items",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `t.Name()` in front of this path, and Graphvein can't read its value"
           },
           "scope": "test",
           "shape": {
@@ -768,6 +784,9 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "verdict": "address_not_known"
           }
         },
         {
@@ -790,7 +809,7 @@
             "hop": "mount:server/api.go#Widgets%20r.Route%28base%29",
             "path": "…/upb/widgets/list",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -826,6 +845,10 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
           }
         },
         {
@@ -848,7 +871,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29",
             "path": "…/upbping",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -884,6 +907,10 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "possible_caller_count": 1,
+            "verdict": "possible_callers"
           }
         },
         {
@@ -906,7 +933,7 @@
             "hop": "mount:server/api.go#API%20r.Route%28base%29",
             "path": "…/{org}/upb/settings",
             "reason": "route_prefix_unresolved",
-            "reason_text": "prefix unknown: a prefix on the way to the route is not a constant (for example read from configuration)"
+            "reason_text": "prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value"
           },
           "scope": null,
           "shape": {
@@ -972,7 +999,24 @@
           "total": 24
         }
       ],
-      "transport": "http"
+      "transport": "http",
+      "uncalled": {
+        "helper_count": 0,
+        "unknown_address_count": 0,
+        "unread_clients": [],
+        "verdicts": [
+          {
+            "count": 6,
+            "text": "No linked caller found. Some calls could not be followed and may reach it.",
+            "verdict": "possible_callers"
+          },
+          {
+            "count": 1,
+            "text": "No linked caller found.",
+            "verdict": "address_not_known"
+          }
+        ]
+      }
     }
   ]
 }

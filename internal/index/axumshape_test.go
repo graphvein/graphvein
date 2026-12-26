@@ -22,7 +22,7 @@ func axumShapeSnapshot(t *testing.T, s store.Snapshot) map[string]any {
 		if n.Kind != "route" {
 			continue
 		}
-		v, ok := n.Attributes[routeshape.AttributeKey]
+		v, ok := routeshape.Stored(n.Attributes)
 		if !ok {
 			shapes[unescape(n.Identity)] = "no shape"
 			continue

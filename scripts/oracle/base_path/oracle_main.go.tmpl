@@ -1,0 +1,134 @@
+// Command oracle sends a request to every path Graphvein claims for the
+// base-path-setting fixture (run.sh).
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"regexp"
+	"strings"
+
+	"github.com/gin-gonic/gin"
+
+	"example.com/shop/api"
+	"example.com/shop/cases"
+	"example.com/shop/config"
+	"example.com/shop/portal"
+	"example.com/shop/shop"
+	"example.com/shop/tagged"
+)
+
+type claim struct {
+	Function, Method, Template, Above, Setting string
+	Line                                       int
+	Slash, Behind, May                         bool
+}
+
+var param = regexp.MustCompile(`\{\*[^}]*\}|\{[^}]*\}`)
+
+func main() {
+	gin.SetMode(gin.ReleaseMode)
+	data, err := os.ReadFile(os.Args[1])
+	if err != nil {
+		panic(err)
+	}
+	var claims []claim
+	if err := json.Unmarshal(data, &claims); err != nil {
+		panic(err)
+	}
+	sent, wrong, overwritten, taken := 0, 0, 0, 0
+	for _, base := range []string{"", "/shop", "/a/b"} {
+		for _, third := range []string{"/cc", "/n/eighteen", "/n/twenty", base + "/n/seventeen"} {
+			os.Setenv("BASE_URL", base)
+			os.Setenv("SECOND_URL", "/bb")
+			os.Setenv("THIRD_URL", third)
+			os.Setenv("TOKEN", "t0")
+			os.Setenv("WEBHOOK_SECRET", "/hook")
+			cfg := config.Load()
+			handler, err := portal.NewHandler(cfg)
+			if err != nil {
+				panic(err)
+			}
+			served := map[string]http.Handler{
+				"shop.Mux": shop.Mux(), "shop.ServeMux": shop.ServeMux(cfg), "shop.Below": shop.Below(cfg), "shop.Outer": shop.Outer(cfg),
+				"api.Chi": api.Chi(cfg), "api.Gin": api.Gin(cfg), "api.Echo": api.Echo(cfg),
+				"portal.NewHandler": handler,
+			}
+			served["api.files"] = served["api.Chi"]
+			for name, h := range portal.Served(cfg) {
+				served["portal."+name] = h
+			}
+			clear(tagged.Served)
+			cases.All(cfg)
+			for name, h := range tagged.Served {
+				served["cases."+name] = h
+			}
+			served["cases.named"], served["cases.fixed"] = served["cases.Named"], served["cases.Constant"]
+			// The value behind each name Graphvein gives; a path without a
+			// name has something in front that is one of the last list.
+			values := map[string][]string{
+				"cfg.Second": {"/bb"}, "cfg.Third": {third}, `"/"+cfg.Token`: {"/t0"}, "cfg.WebhookSecret": {"/hook"},
+				"": {base, "/bb", third, base + "/v1/bb", "/red", "/blue", "/user"},
+			}
+			for _, c := range claims {
+				h := served[c.Function]
+				if h == nil {
+					fmt.Printf("no handler for %s\n", c.Function)
+					wrong++
+					continue
+				}
+				path := param.ReplaceAllString(c.Template, "x1")
+				if c.Slash && !strings.HasSuffix(path, "/") {
+					path += "/"
+				}
+				fronts := []string{""}
+				if c.Behind {
+					fronts = values[c.Setting]
+					if c.Function == "cases.Listed" {
+						// Its routers are served at the root.
+						fronts = []string{""}
+					}
+					if fronts == nil {
+						fronts = []string{base}
+					}
+				} else if base == "" && !strings.HasPrefix(c.Function, "cases.") {
+					// The fixture registers /invoices/all with and without the
+					// value: with an empty one both are one path, and the
+					// router keeps the last registration.
+					overwritten++
+					continue
+				}
+				method := c.Method
+				if method == "ANY" {
+					method = "GET"
+				}
+				found, last := false, ""
+				for _, front := range fronts {
+					w := httptest.NewRecorder()
+					h.ServeHTTP(w, httptest.NewRequest(method, c.Above+front+path, nil))
+					sent++
+					if w.Code == 200 && w.Body.String() == fmt.Sprint(c.Line) {
+						found = true
+						break
+					}
+					last += fmt.Sprintf(" %s answers %d from line %q;", c.Above+front+path, w.Code, w.Body.String())
+				}
+				if !found && c.May && third != "/cc" {
+					taken++
+					continue
+				}
+				if !found {
+					fmt.Printf("DISAGREE base %q, third %q: %s (%s, line %d)%s\n", base, third, method, c.Function, c.Line, last)
+					wrong++
+				}
+			}
+		}
+	}
+	fmt.Printf("%d claims, %d requests, %d disagreements (%d requests to full paths left out for the empty value; %d answers by the earlier route GR-V12 names)\n", len(claims), sent, wrong, overwritten, taken)
+	if wrong > 0 || taken == 0 {
+		os.Exit(1)
+	}
+}

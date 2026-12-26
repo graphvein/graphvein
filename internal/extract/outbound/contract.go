@@ -59,6 +59,17 @@ var URLRows = []Row{
 	{"OB-A8", VersionFirst, []string{"url:" + URLJoin}},
 	{RowBranches, VersionFirst, []string{"url:" + URLBranches}},
 	{"OB-A10", VersionFirst, []string{"path:" + PathDotsResolved, "path:" + PathDotsSent, "path:" + PathDoubleSlash}},
+	{"OB-A11", VersionFirst, baseJoinForms()},
+}
+
+// baseJoinForms are the forms of row OB-A11: text side by side, then the
+// base_join values.
+func baseJoinForms() []string {
+	forms := []string{"base_join:text"}
+	for _, j := range BaseJoins {
+		forms = append(forms, "base_join:"+j)
+	}
+	return forms
 }
 
 // RowBranches is the row of a URL whose name is bound in the arms of one
@@ -158,6 +169,13 @@ const (
 	JoinAiohttp  = "aiohttp"
 	JoinNetURL   = "net/url"
 	JoinHTTPUtil = "httputil"
+)
+
+// JoinPyURL is urllib.parse.urljoin (row OB-A8) and JoinAxios axios's
+// baseURL, as path entries name them (row OB-A11).
+const (
+	JoinPyURL = "urllib.parse.urljoin"
+	JoinAxios = "axios.baseURL"
 )
 
 // JoinURL is the url crate's Url::join (row OB-RS6).
@@ -379,7 +397,13 @@ const (
 	// IdentityDeclaredValue is the answer of a clients.env_bases value
 	// with a host (row SI-D4): the base holds that origin because the user
 	// said so, and the origin's host and port are placed as a literal one.
-	IdentityDeclaredValue    = "declared_value"
+	IdentityDeclaredValue = "declared_value"
+	// IdentityDeclaredAddress is a host and port the user listed as an
+	// address of a service (services.folders addresses, row SI-D5).
+	IdentityDeclaredAddress = "declared_address"
+	// IdentityPageGateway is a browser page's request to the gateway
+	// service the page is loaded from (row SI-P1).
+	IdentityPageGateway      = "page_gateway"
 	IdentityDocumentation    = "documentation"
 	IdentityLocalSelf        = "local_self"
 	IdentityLocalListener    = "local_listener"
@@ -388,7 +412,7 @@ const (
 )
 
 // Identities lists every identity outcome, in row order.
-var Identities = []string{IdentityDeclaredExternal, IdentityDeclaredExample, IdentityDeclaredService, IdentityDeclaredValue, IdentityComposeHost, IdentityComposeEnvironment, IdentityComposeDotenv, IdentityEnvFile, IdentityEnvLocal, IdentityDockerfileEnv, IdentityEnvExample, IdentityEnvDefault, IdentityKubernetes, IdentityKubernetesHost, IdentityHelm, IdentityDeclared, IdentityDocumentation, IdentityLocalSelf, IdentityLocalListener, IdentityExternalLiteral, IdentityExternalResolved}
+var Identities = []string{IdentityDeclaredExternal, IdentityDeclaredExample, IdentityDeclaredService, IdentityDeclaredValue, IdentityDeclaredAddress, IdentityPageGateway, IdentityComposeHost, IdentityComposeEnvironment, IdentityComposeDotenv, IdentityEnvFile, IdentityEnvLocal, IdentityDockerfileEnv, IdentityEnvExample, IdentityEnvDefault, IdentityKubernetes, IdentityKubernetesHost, IdentityHelm, IdentityDeclared, IdentityDocumentation, IdentityLocalSelf, IdentityLocalListener, IdentityExternalLiteral, IdentityExternalResolved}
 
 // Gateways whose routing an audited row reads (rows SI-G1..SI-G3).
 const (
@@ -430,10 +454,15 @@ const (
 	// another project member (row SI-D3): unplaced in its repository, the
 	// project pass links it to that member's routes.
 	ReasonDeclaredMember = "declared_member"
+	// ReasonPageServerNotRead and ReasonPageRequestsChanged leave a
+	// page's request unplaced (row SI-P1): the server the page is loaded
+	// from is not proven, or the page's code can change its requests.
+	ReasonPageServerNotRead   = "page_server_not_read"
+	ReasonPageRequestsChanged = "page_requests_changed"
 )
 
 // Reasons lists every unplaced reason, in row order.
-var Reasons = []string{ReasonGatewayNotRead, ReasonIdentityAmbiguous, ReasonHostNotAService, ReasonServiceFolderUnknown, ReasonLoopbackHost, ReasonLocalhostInContainer, ReasonLocalPortNotUnique, ReasonPlaceholderHost, ReasonURLFromParameter, ReasonLibraryNotRead, ReasonCallerNotInOneService, ReasonEnvValueNotFound, ReasonDotenvKeyUndefined, ReasonEnvExampleOnly, ReasonHelmNotEvaluable, ReasonPortMismatch, ReasonValueWithheld, ReasonBaseNotRead, ReasonRequestPassedToHelper, ReasonClientNotRead, ReasonRelativeURL, ReasonPathDoubleSlash, ReasonPathDotSegment, ReasonDeclaredMember}
+var Reasons = []string{ReasonGatewayNotRead, ReasonPageServerNotRead, ReasonPageRequestsChanged, ReasonIdentityAmbiguous, ReasonHostNotAService, ReasonServiceFolderUnknown, ReasonLoopbackHost, ReasonLocalhostInContainer, ReasonLocalPortNotUnique, ReasonPlaceholderHost, ReasonURLFromParameter, ReasonLibraryNotRead, ReasonCallerNotInOneService, ReasonEnvValueNotFound, ReasonDotenvKeyUndefined, ReasonEnvExampleOnly, ReasonHelmNotEvaluable, ReasonPortMismatch, ReasonValueWithheld, ReasonBaseNotRead, ReasonRequestPassedToHelper, ReasonClientNotRead, ReasonRelativeURL, ReasonPathDoubleSlash, ReasonPathDotSegment, ReasonDeclaredMember}
 
 // IdentityRow is one row of the SI table. The rows are tried in table
 // order and the first that applies decides; SI-6 is the table's default.
@@ -456,11 +485,13 @@ const (
 	RowDeclaredExample  = "SI-D2"
 	RowDeclaredService  = "SI-D3"
 	RowDeclaredValue    = "SI-D4"
+	RowDeclaredAddress  = "SI-D5"
 	RowGatewayNginx     = "SI-G1"
 	RowGatewayTraefik   = "SI-G2"
 	RowGatewayEnvoy     = "SI-G3"
 	RowGatewayIngress   = "SI-G5"
 	RowGatewayNotRead   = "SI-G4"
+	RowPageGateway      = "SI-P1"
 	RowComposeHost      = "SI-1"
 	RowComposeEnv       = "SI-2"
 	RowComposeDotenv    = "SI-8"
@@ -489,13 +520,16 @@ const (
 var IdentityRows = []IdentityRow{
 	{Row: Row{RowDeclaredExternal, VersionFirst, []string{"identity:" + IdentityDeclaredExternal}}},
 	{Row: Row{RowDeclaredExample, VersionFirst, []string{"identity:" + IdentityDeclaredExample}}},
-	{Row: Row{RowDeclaredService, VersionFirst, []string{"identity:" + IdentityDeclaredService, "reason:" + ReasonDeclaredMember}}},
+	{Row: Row{RowDeclaredService, VersionFirst, []string{"identity:" + IdentityDeclaredService, "reason:" + ReasonDeclaredMember}}, Conditional: []string{AssumeDeclaredFolder}},
 	{Row: Row{RowDeclaredValue, VersionFirst, []string{"identity:" + IdentityDeclaredValue}}},
-	{Row: Row{RowGatewayNginx, VersionFirst, []string{"gateway:" + GatewayNginx}}, Assumes: []string{"SI-V9"}, Conditional: []string{"SI-V20", "SI-V19"}},
+	{Row: Row{RowDeclaredAddress, VersionFirst, []string{"identity:" + IdentityDeclaredAddress}}, Assumes: []string{AssumeDeclaredAddress},
+		Conditional: []string{"SI-V3", "SI-V4", "SI-V5", "SI-V8", "SI-V10", "SI-V11", "SI-V13", "SI-V14", "SI-V15", "SI-V16", "SI-V19"}},
+	{Row: Row{RowGatewayNginx, VersionFirst, []string{"gateway:" + GatewayNginx}}, Assumes: []string{"SI-V9"}, Conditional: []string{"SI-V20", "SI-V22", "SI-V19"}},
 	{Row: Row{RowGatewayTraefik, VersionFirst, []string{"gateway:" + GatewayTraefik}}, Assumes: []string{"SI-V9"}, Conditional: []string{"SI-V20", "SI-V19"}},
 	{Row: Row{RowGatewayEnvoy, VersionFirst, []string{"gateway:" + GatewayEnvoy}}, Assumes: []string{"SI-V9"}, Conditional: []string{"SI-V20", "SI-V19"}},
 	{Row: Row{RowGatewayIngress, VersionFirst, []string{"gateway:" + GatewayIngress}}, Assumes: []string{"SI-V9"}, Conditional: []string{"SI-V19"}},
 	{Row: Row{RowGatewayNotRead, VersionFirst, []string{"reason:" + ReasonGatewayNotRead}}},
+	{Row: Row{RowPageGateway, VersionFirst, []string{"identity:" + IdentityPageGateway, "reason:" + ReasonPageServerNotRead, "reason:" + ReasonPageRequestsChanged}}, Assumes: []string{"SI-V21"}},
 	{Row: Row{RowComposeHost, VersionFirst, []string{"identity:" + IdentityComposeHost}}, Assumes: []string{"SI-V1"}, Conditional: []string{"SI-V2", "SI-V7", "SI-V8", "SI-V19"}},
 	{Row: Row{RowComposeEnv, VersionFirst, []string{"identity:" + IdentityComposeEnvironment}}, Assumes: []string{"SI-V1", "SI-V4"}, Conditional: []string{"SI-V2", "SI-V7", "SI-V8", "SI-V19"}},
 	{Row: Row{RowComposeDotenv, VersionFirst, []string{"identity:" + IdentityComposeDotenv}}, Assumes: []string{"SI-V1", "SI-V4", "SI-V8"}, Conditional: []string{"SI-V2", "SI-V7", "SI-V19"}},
@@ -505,12 +539,12 @@ var IdentityRows = []IdentityRow{
 	{Row: Row{RowEnvExample, VersionFirst, []string{"identity:" + IdentityEnvExample}}, Assumes: []string{"SI-V1", "SI-V13"}, Conditional: []string{"SI-V2", "SI-V7", "SI-V8", "SI-V19"}},
 	{Row: Row{RowEnvDefault, VersionFirst, []string{"identity:" + IdentityEnvDefault}}, Assumes: []string{"SI-V1", "SI-V3"}, Conditional: []string{"SI-V2", "SI-V7", "SI-V8", "SI-V19"}},
 	{Row: Row{RowKubernetes, VersionFirst, []string{"identity:" + IdentityKubernetes}}, Assumes: []string{"SI-V5", "SI-V17"}, Conditional: []string{"SI-V15", "SI-V16", "SI-V7", "SI-V8", "SI-V19"}},
-	{Row: Row{RowKubernetesHost, VersionFirst, []string{"identity:" + IdentityKubernetesHost}}, Assumes: []string{"SI-V17"}, Conditional: []string{"SI-V15", "SI-V7", "SI-V8", "SI-V19"}},
+	{Row: Row{RowKubernetesHost, VersionFirst, []string{"identity:" + IdentityKubernetesHost}}, Assumes: []string{"SI-V17"}, Conditional: []string{"SI-V15", "SI-V7", "SI-V8", "SI-V3", "SI-V4", "SI-V10", "SI-V11", "SI-V13", "SI-V14", "SI-V19"}},
 	{Row: Row{RowHelm, VersionFirst, []string{"identity:" + IdentityHelm, "reason:" + ReasonHelmNotEvaluable}}, Assumes: []string{"SI-V5", "EA-7"}},
 	{Row: Row{RowDeclared, VersionFirst, []string{"identity:" + IdentityDeclared}}},
 	{Row: Row{RowDocumentation, VersionFirst, []string{"identity:" + IdentityDocumentation}}},
-	{Row: Row{RowLocalSelf, VersionFirst, []string{"identity:" + IdentityLocalSelf}}, Assumes: []string{"SI-V1", "SI-V18"}, Conditional: []string{"SI-V3", "SI-V7", "SI-V8", "SI-V19"}},
-	{Row: Row{RowLocalListener, VersionFirst, []string{"identity:" + IdentityLocalListener}}, Assumes: []string{"SI-V18"}, Conditional: []string{"SI-V3", "SI-V19"}},
+	{Row: Row{RowLocalSelf, VersionFirst, []string{"identity:" + IdentityLocalSelf}}, Assumes: []string{"SI-V1", "SI-V18"}, Conditional: []string{"SI-V3", "SI-V7", "SI-V8", "SI-V10", "SI-V11", "SI-V19"}},
+	{Row: Row{RowLocalListener, VersionFirst, []string{"identity:" + IdentityLocalListener}}, Assumes: []string{"SI-V18"}, Conditional: []string{"SI-V3", "SI-V4", "SI-V8", "SI-V10", "SI-V11", "SI-V13", "SI-V14", "SI-V19"}},
 	{Row: Row{RowExternalLiteral, VersionFirst, []string{"identity:" + IdentityExternalLiteral}}, Conditional: []string{"SI-V19"}, Fact: true},
 	{Row: Row{RowExternalResolved, VersionFirst, []string{"identity:" + IdentityExternalResolved}}, Assumes: []string{"SI-V12"}, Conditional: []string{"SI-V8", "SI-V10", "SI-V11", "SI-V13", "SI-V19"}},
 	{Row: Row{RowNotPlaced, VersionFirst, []string{
@@ -547,11 +581,15 @@ var Inferred = inferredTable()
 
 // Adjudications are the outside adjudications of real links, by row and
 // set: T123 batch SI5-1 (codesandtags/poc-blog at bbb8f83a), 9 SI-5 links
-// each naming SI-V5, SI-V15 and SI-V17, all 9 right.
+// each naming SI-V5, SI-V15 and SI-V17, all 9 right; T138 batch 01
+// (Digi9ReachInfoSystems/TOPRISEBACKEND1 at 9aefeaaa, tranvandan0905/photo_race
+// at b7e11ede), all 58 links right, counted as the 9 addresses they rest on:
+// links by one address are one observation.
 var Adjudications = []Evidence{
 	{Row: "SI-5", Set: "SI-V5", Adjudicated: 9},
 	{Row: "SI-5", Set: "SI-V15", Adjudicated: 9},
 	{Row: "SI-5", Set: "SI-V17", Adjudicated: 9},
+	{Row: RowDeclaredAddress, Set: AssumeDeclaredAddress, Adjudicated: 9},
 }
 
 // inferredTable lists one entry per inferred row and set, in row order,

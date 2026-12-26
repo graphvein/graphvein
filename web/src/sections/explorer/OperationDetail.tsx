@@ -3,11 +3,14 @@
 // body, responses and security, each section with the state the document
 // proves. Nothing here reads more than the generated document.
 
-import { ArrowUpRight, Lock, Play } from "lucide-react";
+import { ArrowUpRight, Play, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import type { DocOperation, OpenApiDocument, OpenApiSchema } from "@/api/openapi";
 import { depthCapText } from "@/api/routeShape";
+import { AssumptionLine } from "@/components/Assumptions";
+import { MARKERS } from "@/lib/markers";
+import { pathAssumption } from "@/lib/routePath";
 import { EdgeChip } from "@/components/precision/ProvChip";
 import { Button } from "@/components/ui/button";
 import { useLabelStyle } from "@/hooks/useLabels";
@@ -16,10 +19,12 @@ import { cn } from "@/lib/utils";
 import { LinkDifferences } from "@/sections/api/LinkDifferences";
 import { ChipLinksProvider, useRouteChipLinks, type ChipLinks } from "@/sections/explorer/chipLinks";
 import { ProvenanceChip, shortFile } from "@/sections/explorer/chips";
-import { HEAD, SectionBlock, shapeFields, type FieldLine } from "@/sections/explorer/sections";
+import { shapeFields, type FieldLine } from "@/sections/explorer/items";
+import { MiddlewareSection } from "@/sections/explorer/MiddlewareSection";
+import { ShapeSections } from "@/sections/explorer/ShapeSections";
 import { TryItPanel } from "@/sections/explorer/tryit/TryItPanel";
 import { useTryIt } from "@/sections/explorer/tryit/TryIt";
-import { authLines, handlerName, requestBodyPresence, sectionView, templateProvenance, type ItemView, type SectionKey, type SectionView } from "@/sections/explorer/model";
+import { handlerName, requestBodyPresence, sectionView, templateProvenance, type ItemView, type SectionKey, type SectionView } from "@/sections/explorer/model";
 
 /** apiHash is the API section link of a route: its callers and impact. */
 export function apiHash(route: string): string {
@@ -52,50 +57,6 @@ function typeText(s: OpenApiSchema): string {
   return "no constraint";
 }
 
-/** Section is one section of the operation, with the document's schemas
- * (a written Schema Object, or a stored shape kept in x-graphvein) to
- * expand. */
-export function Section({ view, op, doc, sub }: { view: SectionView; op: DocOperation; doc: OpenApiDocument; sub?: boolean }) {
-  const fieldsOf = (item: ItemView): FieldLine[] | null => {
-    if (item.schema === null) return null;
-    return item.schema.kind === "openapi" ? openapiFields(item.schema.schema, doc) : shapeFields(item.schema.schema, op.shape?.models ?? []);
-  };
-  return <SectionBlock view={view} fieldsOf={fieldsOf} sub={sub} bodyPresence={view.key === "body" ? requestBodyPresence(op) : null} />;
-}
-
-function AuthWritten({ op }: { op: DocOperation }) {
-  const lines = authLines(op);
-  if (lines.length === 0) return null;
-  return (
-    <div className="grid gap-1.5" data-testid="auth-written">
-      <div className="text-[12.5px] font-semibold">Auth as written</div>
-      <ul className="grid gap-1 text-[12.5px]">
-        {lines.map((l) => (
-          <li key={l.attribute} className={cn("rounded-md border px-2 py-1.5", l.unknown && "border-dashed")} data-attribute={l.attribute}>
-            <div className="flex items-center gap-1.5">
-              <Lock aria-hidden="true" className="size-3.5 flex-none text-muted-foreground" />
-              <span className="font-medium">{l.title}</span>
-              {l.entries.length === 0 && <span className="text-muted-foreground">none read</span>}
-            </div>
-            {l.entries.length > 0 && (
-              <ul className="mt-1 grid gap-0.5 pl-5">
-                {l.entries.slice(0, 8).map((e, i) => (
-                  <li key={i} className="[overflow-wrap:anywhere]">
-                    <span className="font-mono text-[12px]">{e.text}</span>
-                    {e.detail !== null && <span className="text-[11.5px] text-muted-foreground"> · {e.detail}</span>}
-                  </li>
-                ))}
-                {l.entries.length > 8 && <li className="text-[11.5px] text-muted-foreground">and {l.entries.length - 8} more</li>}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ul>
-      <p className="text-[11.5px] text-muted-foreground">What the code declares, not proof that the route is protected. An empty list means none was read, never “public”.</p>
-    </div>
-  );
-}
-
 function Fact({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
@@ -115,14 +76,20 @@ export function OperationDetail({ op, doc }: { op: DocOperation; doc: OpenApiDoc
   const tryit = useTryIt();
   const [trying, setTrying] = useState(false);
   const links = useRouteChipLinks(op.route);
+  // A written Schema Object, or a stored shape kept in x-graphvein.
+  const fieldsOf = (item: ItemView): FieldLine[] | null => {
+    if (item.schema === null) return null;
+    return item.schema.kind === "openapi" ? openapiFields(item.schema.schema, doc) : shapeFields(item.schema.schema, op.shape?.models ?? []);
+  };
+  const assumed = op.assumptions.filter((a) => a.id !== "set_by_you").map((a) => pathAssumption(a.id, a.text, [...op.servedThrough, ...op.mayAnswerFirst]));
   return (
     <ChipLinksProvider value={links}>
     <div className="grid gap-4 border-t px-4 pt-3 pb-4 max-[1100px]:px-3" data-testid="operation-detail">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid min-w-0 gap-1.5">
           <Fact name="Handler">
-            {handler !== null ? <span className="font-mono font-medium">{handler}</span> : <span className="text-muted-foreground italic">not stored</span>}
-            <ProvenanceChip p={templateProvenance(op)} />
+            {handler !== null ? <span className="font-mono font-medium">{handler}</span> : op.handlerInline !== null ? <span className="font-medium">inline function</span> : <span className="text-muted-foreground italic">not stored</span>}
+            <ProvenanceChip p={{ ...templateProvenance(op), ...(handler === null ? op.handlerInline : null) }} />
             <span className="text-[11.5px] text-muted-foreground">{op.framework}</span>
           </Fact>
           {resolution !== null && (
@@ -138,17 +105,7 @@ export function OperationDetail({ op, doc }: { op: DocOperation; doc: OpenApiDoc
               {op.resolution !== "set_by_you" && <span className="font-mono text-[11.5px] text-muted-foreground">as registered: {op.template}</span>}
             </Fact>
           )}
-          {op.assumptions.filter((a) => a.id !== "set_by_you").length > 0 && (
-            <Fact name="Assumes">
-              {op.assumptions
-                .filter((a) => a.id !== "set_by_you")
-                .map((a) => (
-                  <span key={`${a.id}-${a.from}`} className="rounded-[5px] border px-1.5 text-[12px]" title={a.text ?? `assumption ${a.id} (${a.from})`}>
-                    {a.text ?? a.id}
-                  </span>
-                ))}
-            </Fact>
-          )}
+          <AssumptionLine place="paths" items={[assumed.map((a) => a.id)]} all={assumed} noun={{ one: "path", many: "paths" }} />
           {op.documentedBy.length > 0 && (
             <Fact name="Documented by">
               {op.documentedBy.map((d) => (
@@ -192,21 +149,9 @@ export function OperationDetail({ op, doc }: { op: DocOperation; doc: OpenApiDoc
           }}
         />
       )}
-      <div className="grid grid-cols-2 gap-x-6 gap-y-4 max-[1100px]:grid-cols-1">
-        <div className="grid content-start gap-3">
-          <div className={HEAD}>Parameters</div>
-          <Section view={views.path} op={op} doc={doc} sub />
-          <Section view={views.query} op={op} doc={doc} sub />
-          <Section view={views.header} op={op} doc={doc} sub />
-          <Section view={views.cookie} op={op} doc={doc} sub />
-          <Section view={views.body} op={op} doc={doc} />
-        </div>
-        <div className="grid content-start gap-3">
-          <Section view={views.responses} op={op} doc={doc} />
-          <Section view={views.security} op={op} doc={doc} />
-          <AuthWritten op={op} />
-        </div>
-      </div>
+      <ShapeSections views={views} fieldsOf={fieldsOf} assumptions={op.shape?.assumptions ?? []} bodyPresence={requestBodyPresence(op)}>
+        <MiddlewareSection auth={op.auth} before={op.beforeHandler} />
+      </ShapeSections>
       <p className="text-[11.5px] text-muted-foreground" data-testid="never-read">
         Not read by Graphvein for any operation: {op.notRead.filter((n) => ["operationId", "summary", "tags"].includes(n)).join(", ")}.
       </p>
@@ -223,7 +168,7 @@ function LinkedCalls({ links }: { links: ChipLinks }) {
   if (callers.length === 0) return null;
   return (
     <div className="grid gap-2 rounded-md border px-3 py-2" data-testid="linked-call-differences">
-      <div className={HEAD}>Linked calls</div>
+      <div className="text-[13px] font-semibold">Linked calls</div>
       <ul className="grid gap-3">
         {callers.map((c) => (
           <li key={`${c.name}:${c.file}`} className="grid gap-1.5">
@@ -242,6 +187,15 @@ function LinkedCalls({ links }: { links: ChipLinks }) {
   );
 }
 
+function Marker({ Icon, testId, children }: { Icon: LucideIcon; testId?: string; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-1.5" data-testid={testId}>
+      <Icon aria-hidden="true" className="mt-[3px] ml-0.5 size-3.5 flex-none" />
+      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
+    </li>
+  );
+}
+
 /** Markers lists what may make the operation behave otherwise than its
  * path says: shadowing routes, collapsed registrations, conflicts, a shape
  * that could not be read, chains cut at the depth limit. */
@@ -250,53 +204,53 @@ function Markers({ op, doc }: { op: DocOperation; doc: OpenApiDocument }) {
   const items: ReactNode[] = [];
   if (op.mayBeShadowed.length > 0) {
     items.push(
-      <li key="shadow" data-testid="marker-shadowed">
+      <Marker key="shadow" Icon={TriangleAlert} testId="marker-shadowed">
         <b className="font-semibold">May be shadowed</b> by {op.mayBeShadowed.map((s) => `${s.method} ${s.key}`).join(", ")}: the framework answers with the first matching route, and which is registered first is not checked.
-      </li>,
+      </Marker>,
     );
   }
   if (op.shadowing === "not_checked") {
     items.push(
-      <li key="shadowing" data-testid="marker-shadowing-not-checked">
+      <Marker key="shadowing" Icon={TriangleAlert} testId="marker-shadowing-not-checked">
         <b className="font-semibold">Shadowing not checked</b>: this path uses a prefix set by you below a hop Graphvein could not read, so whether another pattern beside the hop answers it first was not checked.
-      </li>,
+      </Marker>,
     );
   }
   if (op.equivalentRegistrations.length > 0) {
     items.push(
-      <li key="eq" data-testid="marker-equivalent">
+      <Marker key="eq" Icon={TriangleAlert} testId="marker-equivalent">
         <b className="font-semibold">{op.equivalentRegistrations.length} equivalent registrations</b>, written as one operation (the first, as the matcher picks it): {op.equivalentRegistrations.join(", ")}
-      </li>,
+      </Marker>,
     );
   }
   if (op.conditional) {
     items.push(
-      <li key="cond">
+      <Marker key="cond" Icon={MARKERS.conditional.Icon}>
         <b className="font-semibold">Conditional</b>: registered under a condition, so it may not exist at runtime.
-      </li>,
+      </Marker>,
     );
   }
   for (const c of conflicts) {
     items.push(
-      <li key={`c-${c.reason}-${c.keys.join()}`} data-testid="marker-conflict">
+      <Marker key={`c-${c.reason}-${c.keys.join()}`} Icon={TriangleAlert} testId="marker-conflict">
         <b className="font-semibold">Conflict {c.reason.replace(/_/g, " ")}</b>: {c.keys.join(", ")}
-      </li>,
+      </Marker>,
     );
   }
   if (op.shapeError !== null) {
     items.push(
-      <li key="se">
+      <Marker key="se" Icon={TriangleAlert}>
         <b className="font-semibold">The stored shape could not be read</b>: {op.shapeError}. Every section reads as not read.
-      </li>,
+      </Marker>,
     );
   }
   if (op.shape !== null && op.shape.depthCap.length > 0) {
     items.push(
-      <li key="dc" data-testid="marker-depth-cap">
+      <Marker key="dc" Icon={TriangleAlert} testId="marker-depth-cap">
         <b className="font-semibold">{depthCapText(op.shape.depthLimit)}</b> ({op.shape.depthCap.length} chain{op.shape.depthCap.length === 1 ? "" : "s"}: {op.shape.depthCap.map((c) => (c.at !== null ? `${c.at.function} ${c.at.file}:${String(c.at.line)}` : c.section)).join(", ")})
-      </li>,
+      </Marker>,
     );
   }
   if (items.length === 0) return null;
-  return <ul className="grid gap-1 rounded-md border border-stale/50 bg-stale/10 px-3 py-2 text-[12.5px]">{items}</ul>;
+  return <ul className="-mt-2 grid gap-1 text-[12.5px] text-muted-foreground [&_b]:text-foreground/80">{items}</ul>;
 }

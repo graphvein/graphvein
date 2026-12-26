@@ -1,6 +1,6 @@
 # ADR 0103 - CLI commands and MCP tools as entry points
 
-**Status:** Accepted (delegated review, 2026-12-13), as amended by Revision 4 and released in v0.4.0 (export pull request graphvein/graphvein#47, CI green); Revisions 1-3 stay Proposed: their Python and Rust parts are the design until those families are read.
+**Status:** Accepted (delegated review, 2026-12-13), as amended by Revision 4 and released in v0.4.0 (export pull request graphvein/graphvein#47, CI green); Revisions 1-3 stay Proposed: their Python and Rust parts are the design until those families are read. Revisions 7 and 8 accepted (delegated review, 2026-12-21; see their status lines).
 **Date:** 2026-11-29
 
 ## Context
@@ -996,7 +996,7 @@ does not compile). Round 0 has 99 probes.
 
 ## Revision 7 (2026-12-20): pointer stores that hold no command (T126)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 The held-out sweep of 2026-12-14 found ollama's cobra root refused as
 `cli_name_dynamic`. Diagnosis: no store renames it; the module-wide
@@ -1036,7 +1036,7 @@ composite, so ollama's eleven documented subcommands are still refused
 
 ## Revision 8 (2026-12-20): command tables read element by element (T126)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 Revision 2 refused a command listed in a composite literal (an element
 of a composite), so a range over a table of commands, the form ollama
@@ -1094,3 +1094,73 @@ known (the stores through the range variable were module-wide before).
 Not changed: commands registered through a non-literal table, a method
 value or an address of a field through the variable (module-wide, as on
 an unproven target), `AddGroup` through the variable.
+
+## Revision 9 (2026-12-24): library fields in whole-value stores (T147)
+
+**Status:** Proposed
+
+Revision 7 read a struct field of a third-party library type as one that
+may hold a command. protoc-gen-go gives every message a field of type
+`protoimpl.MessageState` and a `Reset` method that stores `*x = T{}`, so
+one generated message refused every command of its program: in v0.4.2
+cli/cli went from 110 commands to none and usememos/memos from 7 to none.
+No fixture held a third-party library field, and Revision 7 was measured
+on two repositories that do not have the form.
+
+- A library type other than cobra's `Command` holds no command by value,
+  as a struct field exactly as it already was as the pointee itself or as
+  the stored value. The rule needs no look inside the library: a command
+  the rows prove is a whole literal held by names only (the closed world
+  refuses a copy, an address and an element of a composite), so it is
+  never a part of a library value that a store could overwrite.
+- A generic library type holds none when every type argument is such a
+  type (`atomic.Pointer[T]`); an anonymous struct holds none when no field
+  does.
+- One such store costs a whole program, and the earlier programs of the
+  Go sample show it is often an ordinary one (`*list = keep(*list)`,
+  `*limits[k].into = n`). The static type of the pointer or of the stored
+  value is therefore read from the module's own declarations, a closed
+  list of forms (`pass_go_types.go`, `docs/contract/claims/entry-go.md`).
+  Go fixes a variable's type where it is declared, so no assignment needs
+  to be followed.
+- A pointer that is the address of a name, a field or an element points
+  to no proven command whatever its type, for the same reason as above. A
+  function's parameter is one when every use of the function in the
+  repository is a call the pass reads that passes one: a generic
+  `func set[T any](p *T, v T)` has no other proof, its type being the
+  caller's.
+- `SetHelpCommand` on a root refused the root and with it the program,
+  although row ECB-R2 only leaves out its default commands. cobra removes
+  and adds the custom command when the root runs, as its last child, so it
+  hides no other command. The root is kept now; a help command with a
+  `GroupID` still refuses it, because a failing group check ends every
+  run (fixture `ca21`).
+- Unchanged: a struct with a `cobra.Command` by value at any depth, a
+  pointer whose declared type is a command (a cobra method's result, a
+  function's `*cobra.Command` result) and a type no declaration of the
+  module states (a type assertion, a library function's result) keep the
+  module-wide refusal. Fixtures of `entry-go-closed`: kept `ca19`, `ca20`;
+  refused `ca17n`, `ca19n`, `ca19g`, `ca19p`, `ca19v`, `ca19b`, `ca19s`,
+  `ca20n`, `ca20a`, `ca20v`.
+- After an independent review: a pointer whose own address is taken is not
+  read as an address; a type parameter or a function's own type never means
+  the package's type of the same name; a type of another module the
+  repository holds is read where it is declared; a store in such a module
+  refuses the programs that reach it, when it can name a command. Known
+  gap: an alias of `cobra.Command` declared outside the repository.
+  Fixtures `ca22a`, `ca22p`, `ca22s`, `ca22t`, `ca22n`, `ca22g`, `ca22m`,
+  `ca22x`, `ca23*`, `ca24n`, `ca25`, `ca25a` (refused) and `ca22k`,
+  `ca24`, `ca25k`, `ca26` (kept). What callers pass is read with one
+  worklist, each parameter once, so the cost grows with the calls and not
+  with the paths through them (`TestGoStoreStepsStayLinear`).
+- A refused command says which file and line decide it, and an `Execute`
+  on a command the rows cannot name says so (`ca22e`).
+- The rules that follow a value or a call through the module (is every use
+  of a command in view, does a function run, where does a server come from)
+  read each name, function or field once per question, and a program whose
+  groups share subcommands is listed up to 5,000 commands with a notice
+  (row EF-20): every index run ends, whatever the code's shape.
+- Before each release, a script indexes pinned public repositories and
+  compares commands, tools, routes, tables and links with a recorded
+  table: a loss that depends on the rest of a real program does not show
+  in the fixtures.

@@ -270,7 +270,7 @@ func routeWith(t *testing.T, path string, s *routeshape.Shape) contract.Node {
 		if err != nil {
 			t.Fatal(err)
 		}
-		attrs[routeshape.AttributeKey] = v
+		routeshape.Store(attrs, v)
 	}
 	return contract.Node{Identity: "route:app.py#GET%20" + url.PathEscape(path), Kind: "route", File: "app.py", Attributes: attrs}
 }

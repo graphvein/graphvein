@@ -264,25 +264,31 @@ func (l *shapeLinker) nextRoute(n *contract.Node) *routeshape.Shape {
 		if ref, ok := l.byIdentity(identity); ok {
 			info.handler = &ref
 		} else {
-			info.handlerNote = "handler syntax not found"
+			info.noHandler = noHandler(n, whitespace(n.Name))
 		}
 	} else {
 		expression, _ := n.Attributes["handler_expression"].(string)
-		info.handlerNote = "export " + whitespace(expression) + " is not a proven function"
+		info.noHandler = noHandler(n, whitespace(expression))
 	}
 	b := newShapeBuilder(l, &info, shape)
 	b.path()
 	if info.handler == nil {
 		tagShape("SH-N26")
-		reason := "handler not read: " + info.handlerNote
 		for _, sec := range []*routeshape.Section{&shape.Query.Section, &shape.Header.Section, &shape.Cookie.Section, &shape.Body.Section, &shape.Responses.Section} {
-			sec.Reason = reason
+			sec.AddGap(info.noHandler)
 		}
 		return shape
 	}
 	b.nextMiddleware()
 	b.nextStatic()
+	noted := map[string]int{}
+	for _, s := range shapeRequestSections {
+		noted[s] = b.noted[s]
+	}
 	b.nextRequest(0, nil)
+	for _, s := range shapeRequestSections {
+		b.open[s] = b.noted[s] > noted[s]
+	}
 	b.nextResponses()
 	b.nextFinish()
 	return shape
@@ -339,7 +345,9 @@ func (b *shapeBuilder) nextStatic() {
 }
 
 func newShapeBuilder(l *shapeLinker, info *routeInfo, shape *routeshape.Shape) *shapeBuilder {
-	return &shapeBuilder{l: l, info: info, shape: shape, sr: &schemaReader{r: l.r, models: newModelSet(), next: info.framework == "nextjs" || info.framework == frameworkAction}, notes: map[string][]string{}, replaced: map[string]bool{}, assigned: map[string]map[string]bool{}}
+	b := l.builder(info, shape)
+	b.sr.next = info.framework == "nextjs" || info.framework == frameworkAction
+	return b
 }
 
 // nextMiddleware notes a middleware (or Next.js 16 proxy) file of the
@@ -718,6 +726,10 @@ func (v *nextRequestVisitor) Visit(_ context.Context, frame routeshape.Frame) ([
 	}
 	param, role := exParseValue(frame.Value)
 	var calls []routeshape.Call
+	if line := usesArguments(ref.fn); line > 0 {
+		b.tag("SH-N4")
+		b.gapAt(v.section, routeshape.CauseRequestUse, ref, line)
+	}
 	for idx, e := range ref.fn.Events {
 		if line, name, ok := b.syncNextHeaders(ref, e); ok {
 			if (name == "headers" && v.section == routeshape.SectionHeader) || (name == "cookies" && v.section == routeshape.SectionCookie) {
@@ -762,12 +774,15 @@ func (v *nextRequestVisitor) request(ref fnRef, idx int, e facts.ShapeEvent, fra
 	case "read":
 		if e.Whole {
 			b.tag("SH-N4")
-			b.note(v.section, fmt.Sprintf("the request is read with a computed key or as a whole (%s:%d)", ref.file, e.Line))
+			b.gapAt(v.section, routeshape.CauseRequestUse, ref, e.Line)
+		} else if !e.Bound {
+			b.tag("SH-N4")
+			b.gapAt(v.section, routeshape.CauseRequestUse, ref, e.Line)
 		}
 	case "keys":
 		if e.Open {
 			b.tag("SH-N4")
-			b.note(v.section, fmt.Sprintf("the request is destructured with a rest element (%s:%d)", ref.file, e.Line))
+			b.gapAt(v.section, routeshape.CauseRequestUse, ref, e.Line)
 		}
 	case "call":
 		if v.section != routeshape.SectionBody || len(e.Methods) == 0 {
@@ -782,7 +797,9 @@ func (v *nextRequestVisitor) request(ref fnRef, idx int, e facts.ShapeEvent, fra
 			b.note(v.section, "request.formData() reads multipart/form-data or application/x-www-form-urlencoded bodies; the content type is not read")
 		case "text", "arrayBuffer", "blob":
 			b.tag("SH-N10")
-			b.note(v.section, fmt.Sprintf("the body is read with request.%s() (%s:%d): its fields are not read", e.Methods[0].Name, ref.file, e.Line))
+			b.noteAt(v.section, fmt.Sprintf("the body is read with request.%s(): its fields are not read", e.Methods[0].Name), ref, e.Line)
+		default:
+			b.noteAt(v.section, fmt.Sprintf("request.%s() is called", e.Methods[0].Name), ref, e.Line)
 		}
 	case "pass":
 		if e.Transformed {
@@ -793,7 +810,7 @@ func (v *nextRequestVisitor) request(ref fnRef, idx int, e facts.ShapeEvent, fra
 	case "assign":
 		b.tag("SH-N4")
 		b.replaced[v.section] = true
-		b.note(v.section, fmt.Sprintf("the request is written in code (%s:%d): names read are not claimed", ref.file, e.Line))
+		b.noteAt(v.section, "the request is written in code: names read are not claimed", ref, e.Line)
 	}
 }
 
@@ -803,7 +820,7 @@ func (v *nextRequestVisitor) use(ref fnRef, idx int, e facts.ShapeEvent, frame r
 	b := v.b
 	whole := func(what string) {
 		b.tag("SH-N4")
-		b.note(v.section, fmt.Sprintf("%s (%s:%d)", what, ref.file, e.Line))
+		b.noteAt(v.section, fmt.Sprintf("%s", what), ref, e.Line)
 	}
 	switch part.role {
 	case "urlwhole":
@@ -833,7 +850,7 @@ func (v *nextRequestVisitor) use(ref fnRef, idx int, e facts.ShapeEvent, frame r
 		return
 	case "raw":
 		b.tag("SH-N10")
-		b.note(v.section, fmt.Sprintf("the body is read as text, bytes or a stream (%s:%d): its fields are not read", ref.file, e.Line))
+		b.noteAt(v.section, "the body is read as text, bytes or a stream: its fields are not read", ref, e.Line)
 		return
 	case "json":
 		v.json(ref, idx, e, frame, rest, prov, calls)
@@ -856,7 +873,7 @@ func (v *nextRequestVisitor) use(ref fnRef, idx int, e facts.ShapeEvent, frame r
 		case "set", "append", "delete":
 			b.tag("SH-N4")
 			b.replaced[v.section] = true
-			b.note(v.section, fmt.Sprintf("the request %s are written in code (%s:%d): names read are not claimed", part.role, ref.file, e.Line))
+			b.noteAt(v.section, fmt.Sprintf("the request %s are written in code: names read are not claimed", part.role), ref, e.Line)
 		default:
 			whole(fmt.Sprintf("the request %s are read as a whole (%s)", part.role, m.Name))
 		}
@@ -883,7 +900,7 @@ func (v *nextRequestVisitor) use(ref fnRef, idx int, e facts.ShapeEvent, frame r
 	case "assign":
 		b.tag("SH-N4")
 		b.replaced[v.section] = true
-		b.note(v.section, fmt.Sprintf("the request %s are written in code (%s:%d): names read are not claimed", part.role, ref.file, e.Line))
+		b.noteAt(v.section, fmt.Sprintf("the request %s are written in code: names read are not claimed", part.role), ref, e.Line)
 	}
 }
 
@@ -923,7 +940,7 @@ func (v *nextRequestVisitor) json(ref fnRef, idx int, e facts.ShapeEvent, frame 
 		case len(rest) == 0 && e.Bound:
 		case len(rest) == 0:
 			b.tag("SH-N4")
-			b.note(v.section, fmt.Sprintf("the JSON body is read as a whole (%s:%d)", ref.file, e.Line))
+			b.noteAt(v.section, "the JSON body is read as a whole", ref, e.Line)
 		default:
 			b.bodyField(rest[0], prov("SH-N8"))
 		}
@@ -934,7 +951,7 @@ func (v *nextRequestVisitor) json(ref fnRef, idx int, e facts.ShapeEvent, frame 
 			}
 			if e.Open {
 				b.tag("SH-N4")
-				b.note(v.section, fmt.Sprintf("the JSON body is destructured with a rest element (%s:%d)", ref.file, e.Line))
+				b.noteAt(v.section, "the JSON body is destructured with a rest element", ref, e.Line)
 			}
 		} else {
 			b.bodyField(rest[0], prov("SH-N8"))
@@ -944,7 +961,7 @@ func (v *nextRequestVisitor) json(ref fnRef, idx int, e facts.ShapeEvent, frame 
 			b.bodyField(rest[0], prov("SH-N8"))
 		} else {
 			b.tag("SH-N4")
-			b.note(v.section, fmt.Sprintf("a method is called on the JSON body (%s:%d)", ref.file, e.Line))
+			b.noteAt(v.section, "a method is called on the JSON body", ref, e.Line)
 		}
 	case "pass":
 		switch {
@@ -974,7 +991,7 @@ func (v *nextRequestVisitor) json(ref fnRef, idx int, e facts.ShapeEvent, frame 
 	case "assign":
 		b.tag("SH-N4")
 		b.replaced[v.section] = true
-		b.note(v.section, fmt.Sprintf("the JSON body is written in code (%s:%d): names read are not claimed", ref.file, e.Line))
+		b.noteAt(v.section, "the JSON body is written in code: names read are not claimed", ref, e.Line)
 	}
 }
 
@@ -1081,7 +1098,7 @@ func (b *shapeBuilder) staticReads() bool {
 		if sec.name == routeshape.SectionBody && !b.info.staticBody {
 			continue
 		}
-		if sec.items > 0 || len(b.notes[sec.name]) > 1 {
+		if sec.items > 0 || b.noted[sec.name] > 1 {
 			return true
 		}
 	}
@@ -1112,11 +1129,11 @@ func (v *nextResponseVisitor) Visit(_ context.Context, frame routeshape.Frame) (
 		case e.Kind == "call" && e.Param == -2 && len(e.Path) == 1 && shapeNavName(e.Path[0]) && e.Nested:
 			if b.importedFrom(ref, e.Path[0], "next/navigation") {
 				b.tag("SH-N23")
-				b.note(routeshape.SectionResponses, fmt.Sprintf("%s() in a nested function or callback (%s:%d) is not read", e.Path[0], ref.file, e.Line))
+				b.noteAt(routeshape.SectionResponses, fmt.Sprintf("%s() in a nested function or callback is not read", e.Path[0]), ref, e.Line)
 			}
 		case e.Kind == "throw":
 			b.tag("SH-N23")
-			b.note(routeshape.SectionResponses, fmt.Sprintf("an error is thrown (%s:%d): Next.js answers 500 unless it is a framework error; not read", ref.file, e.Line))
+			b.noteAt(routeshape.SectionResponses, "an error is thrown: Next.js answers 500 unless it is a framework error; not read", ref, e.Line)
 		case e.Kind == "call" && e.Param == -2 && len(e.Path) == 1 && shapeNavName(e.Path[0]):
 			v.navigation(ref, e, frame, caught)
 		case e.Kind == "session" && len(e.Path) == 1:
@@ -1152,17 +1169,17 @@ func (v *nextResponseVisitor) navigation(ref fnRef, e facts.ShapeEvent, frame ro
 	}
 	if b.info.framework == frameworkAction {
 		b.tag("SH-N28")
-		b.note(routeshape.SectionResponses, fmt.Sprintf("%s() ends the action (%s:%d): not modelled", name, ref.file, e.Line))
+		b.noteAt(routeshape.SectionResponses, fmt.Sprintf("%s() ends the action: not modelled", name), ref, e.Line)
 		return
 	}
 	if e.InTry {
 		b.tag("SH-N22")
-		b.note(routeshape.SectionResponses, fmt.Sprintf("%s() inside a try block may be caught (%s:%d): not claimed", name, ref.file, e.Line))
+		b.noteAt(routeshape.SectionResponses, fmt.Sprintf("%s() inside a try block may be caught: not claimed", name), ref, e.Line)
 		return
 	}
 	if caught {
 		b.tag("SH-N22")
-		b.note(routeshape.SectionResponses, fmt.Sprintf("%s() (%s:%d) is reached through a call inside a try block or a promise chain, which may catch it: not claimed", name, ref.file, e.Line))
+		b.noteAt(routeshape.SectionResponses, fmt.Sprintf("%s() is reached through a call inside a try block or a promise chain, which may catch it: not claimed", name), ref, e.Line)
 		return
 	}
 	prov := b.prov("SH-N20", routeshape.ReadInHandler, ref.file, e.Line, frame.Chain)
@@ -1173,20 +1190,20 @@ func (v *nextResponseVisitor) navigation(ref fnRef, e facts.ShapeEvent, frame ro
 	case "redirect":
 		if len(e.Methods) > 0 && len(e.Methods[0].Args) > 1 {
 			b.tag("SH-N22")
-			b.note(routeshape.SectionResponses, fmt.Sprintf("redirect() with a type argument (%s:%d): status not read", ref.file, e.Line))
+			b.noteAt(routeshape.SectionResponses, "redirect() with a type argument: status not read", ref, e.Line)
 			return
 		}
 		v.sends = append(v.sends, pendingNext{status: "307", explicit: true, body: empty, prov: prov})
 	case "permanentRedirect":
 		if len(e.Methods) > 0 && len(e.Methods[0].Args) > 1 {
 			b.tag("SH-N22")
-			b.note(routeshape.SectionResponses, fmt.Sprintf("permanentRedirect() with a type argument (%s:%d): status not read", ref.file, e.Line))
+			b.noteAt(routeshape.SectionResponses, "permanentRedirect() with a type argument: status not read", ref, e.Line)
 			return
 		}
 		v.sends = append(v.sends, pendingNext{status: "308", explicit: true, body: empty, prov: prov})
 	default:
 		b.tag("D")
-		b.note(routeshape.SectionResponses, fmt.Sprintf("%s() (%s:%d) needs the experimental authInterrupts option: not read", name, ref.file, e.Line))
+		b.noteAt(routeshape.SectionResponses, fmt.Sprintf("%s() needs the experimental authInterrupts option: not read", name), ref, e.Line)
 	}
 }
 
@@ -1200,7 +1217,7 @@ func (v *nextResponseVisitor) ret(ref fnRef, e facts.ShapeEvent, frame routeshap
 	x, viaConst := returnedExpr(e)
 	notRead := func(what string) {
 		b.tag("SH-N23")
-		b.note(routeshape.SectionResponses, fmt.Sprintf("%s (%s:%d)", what, ref.file, e.Line))
+		b.noteAt(routeshape.SectionResponses, fmt.Sprintf("%s", what), ref, e.Line)
 	}
 	if x == nil {
 		notRead("a return without a value: Next.js answers 500")
@@ -1260,7 +1277,7 @@ func (v *nextResponseVisitor) build(ref fnRef, e facts.ShapeEvent, frame routesh
 	}
 	notClaimed := func(what string) {
 		b.tag("SH-N22")
-		b.note(routeshape.SectionResponses, fmt.Sprintf("%s (%s:%d)", what, ref.file, e.Line))
+		b.noteAt(routeshape.SectionResponses, fmt.Sprintf("%s", what), ref, e.Line)
 	}
 	switch form {
 	case "json":
@@ -1391,7 +1408,7 @@ func (v *nextResponseVisitor) build(ref fnRef, e facts.ShapeEvent, frame routesh
 		v.sends = append(v.sends, pendingNext{status: status, explicit: explicit, ct: ctp, body: schema, prov: b.prov("SH-N18", routeshape.ReadInHandler, ref.file, e.Line, frame.Chain)})
 	default:
 		b.tag("D")
-		b.note(routeshape.SectionResponses, fmt.Sprintf("a response built with %s is not read (%s:%d)", exprText(*x.Object), ref.file, e.Line))
+		b.noteAt(routeshape.SectionResponses, fmt.Sprintf("a response built with %s is not read", exprText(*x.Object)), ref, e.Line)
 	}
 }
 
@@ -1477,6 +1494,23 @@ func (b *shapeBuilder) responseCT(status string, ct *string, body *routeshape.Sc
 }
 
 // nextFinish sets the section states and reasons of a route or action.
+// nextState is sectionState for the App Router (row SH-N31). A function
+// the handler calls may read headers and cookies through next/headers
+// without receiving the request, so only the query and the body are ever
+// none_found; a server action's sections never are.
+func (b *shapeBuilder) nextState(name string, sec *routeshape.Section, kinds []routeshape.Kind) {
+	if len(kinds) > 0 || b.open[name] || b.info.framework == frameworkAction {
+		b.state(name, sec, len(kinds), routeshape.CauseUnread)
+		return
+	}
+	if name == routeshape.SectionHeader || name == routeshape.SectionCookie {
+		b.note(name, "none used in the handler; a function it calls may read them with next/headers")
+		b.state(name, sec, 0, routeshape.CauseUnread)
+		return
+	}
+	b.sectionState(name, sec, kinds)
+}
+
 func (b *shapeBuilder) nextFinish() {
 	s := b.shape
 	if b.info.staticBody {
@@ -1491,7 +1525,7 @@ func (b *shapeBuilder) nextFinish() {
 			continue
 		}
 		sortParams(sec.Items)
-		b.state(name, &sec.Section, len(sec.Items), "names read in code; others may exist")
+		b.nextState(name, &sec.Section, paramKinds(sec.Items))
 	}
 	for i := range s.Body.Items {
 		if s.Body.Items[i].Provenance.Kind == routeshape.ReadInHandler && s.Body.Items[i].Schema != nil {
@@ -1502,7 +1536,11 @@ func (b *shapeBuilder) nextFinish() {
 	sort.SliceStable(s.Body.Items, func(i, j int) bool {
 		return kindOrder(s.Body.Items[i].Provenance.Kind) < kindOrder(s.Body.Items[j].Provenance.Kind)
 	})
-	b.state(routeshape.SectionBody, &s.Body.Section, len(s.Body.Items), "fields read in code or declared by a validator or a type; others may exist")
+	kinds := make([]routeshape.Kind, len(s.Body.Items))
+	for i, it := range s.Body.Items {
+		kinds[i] = it.Provenance.Kind
+	}
+	b.nextState(routeshape.SectionBody, &s.Body.Section, kinds)
 	sort.SliceStable(s.Responses.Items, func(i, j int) bool {
 		a, c := s.Responses.Items[i], s.Responses.Items[j]
 		if a.Status != c.Status {
@@ -1510,11 +1548,7 @@ func (b *shapeBuilder) nextFinish() {
 		}
 		return kindOrder(a.Provenance.Kind) < kindOrder(c.Provenance.Kind)
 	})
-	base := "statuses read from returned responses; thrown errors, middleware and unread calls may add others"
-	if b.info.framework == frameworkAction {
-		base = "results read from returned values; thrown errors and redirects end the action otherwise"
-	}
-	b.state(routeshape.SectionResponses, &s.Responses.Section, len(s.Responses.Items), base)
+	b.state(routeshape.SectionResponses, &s.Responses.Section, len(s.Responses.Items), routeshape.CauseErrorHandling)
 	s.Security.Reason = "security is not read for Next.js route handlers and server actions"
 	if b.info.framework != frameworkAction && len(b.sessions) > 0 {
 		s.Security.Reason = ""
@@ -1535,16 +1569,15 @@ func (l *shapeLinker) actionShape(n *contract.Node) *routeshape.Shape {
 		if ref, ok := l.byIdentity(identity); ok {
 			info.handler = &ref
 		} else {
-			info.handlerNote = "action syntax not found"
+			info.noHandler = noHandler(n, whitespace(n.Name))
 		}
 	} else {
-		info.handlerNote = "the action is not a named function (" + fmt.Sprint(n.Attributes["form"]) + ")"
+		info.noHandler = noHandler(n, whitespace(n.Name))
 	}
 	if info.handler == nil {
 		tagShape("SH-N29")
-		reason := "action not read: " + info.handlerNote
 		for _, sec := range []*routeshape.Section{&shape.Header.Section, &shape.Cookie.Section, &shape.Body.Section, &shape.Responses.Section} {
-			sec.Reason = reason
+			sec.AddGap(info.noHandler)
 		}
 		return shape
 	}
@@ -1633,9 +1666,9 @@ func (v *nextResponseVisitor) actionReturn(ref fnRef, e facts.ShapeEvent, frame 
 			return
 		}
 		b.tag("SH-N28")
-		b.note(routeshape.SectionResponses, fmt.Sprintf("a returned call is not read (%s:%d)", ref.file, e.Line))
+		b.noteAt(routeshape.SectionResponses, "a returned call is not read", ref, e.Line)
 	default:
 		b.tag("SH-N28")
-		b.note(routeshape.SectionResponses, fmt.Sprintf("a returned value is not read (%s:%d)", ref.file, e.Line))
+		b.noteAt(routeshape.SectionResponses, "a returned value is not read", ref, e.Line)
 	}
 }

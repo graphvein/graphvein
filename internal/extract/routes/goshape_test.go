@@ -55,7 +55,7 @@ func goShapeLinkSources(t testing.TB, raw map[string][]byte, depth int, tags map
 		goShapeTag = func(row string) { tags[row]++ }
 		defer func() { goShapeTag = nil }()
 	}
-	l := runGoDepth(files, raw, testscope.Rules{}, nil, depth)
+	l := runGoDepth(files, raw, nil, testscope.Rules{}, nil, depth)
 	for _, d := range l.diagnostics {
 		if d.Code == "route_shape_failed" {
 			t.Errorf("%s: %s", d.File, d.Message)
@@ -182,7 +182,7 @@ func TestGoShapeFixtureRows(t *testing.T) {
 	}
 	shapes := 0
 	for _, n := range append(nodes, routesNodes...) {
-		if v, ok := n.Attributes[routeshape.AttributeKey]; ok {
+		if v, ok := routeshape.Stored(n.Attributes); ok {
 			shapes++
 			if _, err := routeshape.FromAttribute(v); err != nil {
 				t.Errorf("%s: %v", n.Identity, err)
@@ -199,7 +199,7 @@ func goShapeOf(t *testing.T, nodes []contract.Node, suffix string) *routeshape.S
 	t.Helper()
 	for _, n := range nodes {
 		if strings.HasSuffix(n.Identity, suffix) {
-			s, err := routeshape.FromAttribute(n.Attributes[routeshape.AttributeKey])
+			s, err := routeshape.FromAttribute(storedShape(n))
 			if err != nil {
 				t.Fatalf("%s: %v", n.Identity, err)
 			}
@@ -272,7 +272,7 @@ func TestGoShapeExport(t *testing.T) {
 	raw := goShapeSources(t)
 	files := goParse(t, raw)
 	golang.Link(files, golang.ModulePaths(raw))
-	l := runGoDepth(files, raw, testscope.Rules{}, nil, routeshape.MaxDepthLimit)
+	l := runGoDepth(files, raw, nil, testscope.Rules{}, nil, routeshape.MaxDepthLimit)
 	var routes []goShapeExport
 	for _, n := range l.nodes {
 		e := goShapeExport{Identity: n.Identity, Framework: n.Attributes["framework"].(string), Method: n.Attributes["method"].(string)}
@@ -284,7 +284,7 @@ func TestGoShapeExport(t *testing.T) {
 		for _, p := range paths {
 			e.Templates = append(e.Templates, p.Template)
 		}
-		if v, ok := n.Attributes[routeshape.AttributeKey]; ok {
+		if v, ok := routeshape.Stored(n.Attributes); ok {
 			s, err := routeshape.FromAttribute(v)
 			if err != nil {
 				t.Fatal(err)

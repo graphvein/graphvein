@@ -12,7 +12,7 @@
 // the total: 2,000 members per direction).
 
 import { ChainEdgeLabel, LinkTierChip } from "@/components/precision/ProvChip";
-import { LinkAssumptions, distinctAssumptions } from "@/components/LinkAssumptions";
+import { LinkAssumptionLine } from "@/components/LinkAssumptions";
 import { ArrowDownUp, ExternalLink, Link2, Network, X } from "lucide-react";
 import { useState } from "react";
 
@@ -120,7 +120,7 @@ function Step({ p, view, selected, onSelect, databaseName }: { p: ChainPosition;
         {quality(p.edges).map((q) => {
           return <ChainEdgeLabel key={`${q.wording}|${q.tier}|${q.row}`} edge={{ wording: q.wording, row: q.row, tier: q.tier, dashed: q.dashed }} after={q.n > 1 ? <span>×{formatCount(q.n)}</span> : null} />;
         })}
-        <LinkAssumptions list={distinctAssumptions(p.edges.map((e) => e.assumptions))} />
+        <LinkAssumptionLine lists={p.edges.map((e) => e.assumptions)} noun={{ one: "step", many: "steps" }} className="basis-full" />
       </div>
     );
   return (

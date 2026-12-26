@@ -91,11 +91,11 @@ describe("OverviewSection", () => {
     page();
     const parts = await screen.findByTestId("overview-parts");
     await within(parts).findAllByTestId("overview-component");
-    // Nine components are drawn as cards (four libraries in the band, three hidden).
+    // Nine components are drawn as cards (seven libraries in the band, three hidden).
     expect(within(parts).getAllByTestId("overview-component")).toHaveLength(9);
-    expect(parts.textContent).toContain("9 components on the map · 4 workspace libraries in the band · 3 links");
+    expect(parts.textContent).toContain("9 components on the map · 7 workspace libraries in the band · 3 links");
     expect(within(parts).getByTestId("overview-libraries").textContent).toContain("in the band below the cards");
-    expect(within(parts).getByTestId("overview-libraries").textContent).toContain("4 packages");
+    expect(within(parts).getByTestId("overview-libraries").textContent).toContain("7 packages");
     expect(within(parts).getByTestId("overview-libraries").textContent).toContain("2 edges in");
     // Libraries are on by default (T067): the note never says the map draws no line.
     const note = within(parts).getByTestId("overview-libraries-note").textContent;
@@ -220,9 +220,10 @@ describe("OverviewSection", () => {
 
 describe("overview helpers", () => {
   it("unreadLines leaves out counts that are not available and zero counts but the files", () => {
-    expect(unreadLines({ files_not_read: 0, files_syntax_errors: 0, files_without_facts: 3, dynamic_calls: 0, wrapper_calls: 0, unplaced_routes: null, unresolved_calls_unknown: 185_000, unresolved_calls_external: 41_600 })).toEqual([
+    expect(unreadLines({ files_not_read: 0, files_syntax_errors: 0, files_without_facts: 3, files_registrations_not_read: 9, dynamic_calls: 0, wrapper_calls: 0, unplaced_routes: null, unresolved_calls_unknown: 185_000, unresolved_calls_external: 41_600 })).toEqual([
       { value: 0, text: "files not read · 0 read with syntax errors" },
       { value: 3, text: "files with no fact stored" },
+      { value: 9, text: "files with commands or MCP tools found, but not read" },
       { value: 185_000, text: "in-code calls to unknown code · 41.6K to external code" },
     ]);
   });
@@ -281,7 +282,7 @@ describe("overview helpers", () => {
     expect(within(lines).getByText("Hono found in 2 manifests, not read").getAttribute("title")).toContain("api/package.json, web/package.json");
     const data = within(screen.getByTestId("overview-data")).getByTestId("not-read-frameworks");
     expect(data.textContent).toBe(
-      "Doctrine ORM found in 1 manifest, not readHibernate found in 1 manifest, not readMongoose found in 1 manifest, not readPeewee found in 1 manifest, not readSpring Data JPA found in 1 manifest, not read",
+      "Doctrine ORM found in 1 manifest, not readHibernate found in 1 manifest, not readMongoose found in 1 manifest, not readMyBatis found in 1 manifest, not readPeewee found in 1 manifest, not readSpring Data JPA found in 1 manifest, not read",
     );
   });
 

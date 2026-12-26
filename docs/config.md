@@ -583,11 +583,14 @@ Optional `clients.service_bases` declares base keys one of the project's
 own services: a list of `{base, service}` mappings, `service` being
 `compose:<service>` (a Compose service of this repository's files),
 `kubernetes:<namespace>/<name>` (a Kubernetes Service of its plain
-manifests) or `member:<repository>` (another project member). The Go,
+manifests), `named:<name>` (a name of your own in
+[`services.folders`](#services)) or `member:<repository>` (another project
+member). The Go,
 Python, Rust and TypeScript server-side outbound passes read it at the
 next index run for calls no deployment file places: a call to a Compose
 or Kubernetes service is matched against the routes of the folder that
-service builds from; a call to a member is linked by the project link pass
+service builds from, or that `services.folders` gives it (assumption
+`user_declared_service_folder`); a call to a member is linked by the project link pass
 to that member's routes. Every such call and link carries the assumption
 `user_declared_service_base` and is labelled "declared by you". A base is
 listed once; unknown keys and invalid values make the file not load.
@@ -919,6 +922,76 @@ keys, a non-mapping section and any other value (a depth outside 1 to 10,
 a quoted or decimal number) are errors naming the file and line, like
 every other section.
 
+## Services
+
+```yaml
+version: 1
+services:
+  folders:
+    - folder: legacy
+      service: billing
+      addresses:
+        - billing:8080
+        - billing.internal:9000
+    - folder: workers/mail
+      service: compose:mail
+    - folder: apps/ledger
+      service: kubernetes:prod/ledger
+```
+
+Optional `services.folders` names the service that runs the code of a
+folder ([ADR 0116](adr/0116-services-of-routes.md), rows RS-11..RS-20 of
+[route services](contract/claims/route-services.md)). Graphvein knows the
+service of a folder from Compose files; for a folder it does not know, the
+Explorer and a route's details offer "Name this service", which writes an
+entry here after you see which routes move and the change to this file.
+
+- `folder` is a folder inside the repository, written with `/`, without a
+  leading or trailing `/`, `.` or `..`; `.` is the repository root. A folder
+  is listed once. Between folders inside each other, declared here or read
+  from Compose, the deepest one that holds a file wins.
+- `service` is `compose:<service>` (a Compose service of this repository;
+  the preview says when no indexed file has it),
+  `kubernetes:<namespace>/<name>` (a Kubernetes Service), written as in
+  `clients.service_bases`, or a name of your own: 1 to 63 letters, digits,
+  `.`, `_` and `-`, starting with a letter or digit. Several folders may
+  have the same service.
+- The name is read at every request: no index run is needed, the index does
+  not become stale, and no route, call or link changes. Everything that
+  shows the service says "declared by you".
+- Optional `addresses` ([ADR 0121](adr/0121-links-from-named-folders.md))
+  lists the hosts and ports at which other code reaches the service, each as
+  `host:port`. The next index run links server-side calls to one of them, and
+  calls a gateway forwards there, to the service's routes: by host and port
+  only, inferred, under the assumption "billing:8080 is the address of
+  billing, as you declared in graphvein.yaml". Changing the list makes the
+  index stale (`services.folders` among the changed settings).
+  - "Try it" never sends a request to an address listed here; its addresses
+    are in [`tryit`](#try-it).
+  - Write no scheme, user name, password or path: the file then does not
+    load, and the message names the line, not the text. "Name this service"
+    keeps the host and the port of what you paste and leaves out the rest.
+  - One address belongs to one entry. An address links nothing, and the index
+    reports it (`declared_address_not_used`), when it is an example address, the
+    address of a gateway or of a service whose folder is known, a port that
+    the service's own deployment file leaves out, or a public host that no
+    deployment file of the repository names. It also reports an address that
+    no call goes to, or whose calls reach no route of the service, with the
+    reason.
+  - `localhost:3000` (also for `127.0.0.1` and `[::1]`) links the calls of
+    code that runs on the same machine. Code that runs in a container is left
+    out, because `localhost` is the container there; the preview says how many
+    calls that is. `host.docker.internal:3000` links calls from containers
+    too. A port that another service publishes or listens on is refused.
+  - An answer in "Help Graphvein read more" for a call's own base wins over an
+    address, and a link the repository's files prove is never changed by one.
+- Where Compose gives the same folder another name, both are shown and the
+  folder's routes have no service until one of them is changed. Where
+  another service has the same name, the two stay apart, shown as
+  `name (folder/)`.
+- An entry whose folder holds no indexed file names nothing. Unknown keys
+  and invalid values make the file not load.
+
 ## Try it
 
 ```yaml
@@ -968,6 +1041,43 @@ when the user picks one and confirms the previewed edit (see
 - A label of `production` or `prod` (any case) makes the environment a
   production one: the UI must acknowledge it once each time it is
   selected before any request is sent, GET included.
+- `base_urls` replaces `base_url` in a repository whose routes belong to
+  several services ([ADR 0116](adr/0116-services-of-routes.md), rows
+  TI-49..TI-60): an address per service, `<identity>: <URL>`. The identity
+  is what runs there and which code that covers, not only a name: the
+  service's reference, `@` and its folder, `compose:cart@cart` or, for a
+  name of your own, `billing@legacy`; folders inside it that belong to
+  another service follow after `!` (`compose:cart@cart!cart/sub`). An
+  application folder whose service is not known is `folder:<folder>@` and
+  the folders that hold its routes (`folder:legacy@legacy,legacy/admin`).
+  Lists are sorted; `%`, `,`, `@`, `!` and `#` in a folder are written
+  `%25`, `%2C`, `%40`, `%21` and `%23`; a very long list is a digest. The
+  Explorer writes it for you, and `GET /api/v0/services` lists it as `id`.
+  An entry that is no service's identity any more (a service was renamed,
+  moved or got another folder, another one took its name, or an application
+  joined the folder), and a bare name written by hand, is not used: the
+  Explorer offers "Confirm its address" where it may belong. A request goes to the address of the service its
+  route belongs to, which the server derives from the stored route; a
+  service without an entry has no address and nothing is sent to it.
+  `auths` then gives the auth header per service, with the fields of
+  `auth`; `auth` for the whole environment is refused, so one service's
+  credential is never sent to another. Each pinned certificate names its
+  `origin`.
+
+  ```yaml
+  - name: compose
+    label: local
+    base_urls:
+      "compose:cart@cart": http://localhost:8001
+      "compose:user@user": http://localhost:8002
+      "folder:legacy@legacy": http://localhost:8003
+    auths:
+      "compose:cart@cart": {header: X-Api-Key, env: CART_KEY}
+  ```
+
+  An environment with one `base_url` stays usable in such a repository as
+  "one address for all services"; every request that can change data then
+  asks each time.
 - Optional `auth` names one request header and the environment variable
   that holds its value: `header` (an HTTP token; not `Host`,
   `Connection`, `Content-Length`, `Transfer-Encoding`, `TE`, `Trailer`,
@@ -1028,7 +1138,7 @@ when the user picks one and confirms the previewed edit (see
   Changing `tls` or `use_system_proxy` makes the environment a different
   destination for the session: it must be selected again.
 - Unknown or duplicate keys, aliases, a missing `name`, `label` or
-  `base_url`, a duplicate name and any invalid value are errors naming the
+  address (exactly one of `base_url` and `base_urls`), a duplicate name and any invalid value are errors naming the
   file and line, like every other section.
 
 In project mode the manifest's own `tryit` section

@@ -63,11 +63,16 @@ func Refuse(f facts.Facts, scope Scope) facts.Facts {
 		payload.Scopes = scope.Names
 		payload.Global = scope.Global
 	}
-	return facts.Facts{
+	out := facts.Facts{
 		Exports:     map[string]string{},
 		Diagnostics: f.Diagnostics,
 		BestEffort:  payload,
 	}
+	if f.Java != nil {
+		// A refused Java file has no route facts either (row SM-F1).
+		out.Java = &facts.JavaFacts{Version: facts.JavaVersion}
+	}
+	return out
 }
 
 // Scope is what a refused file can declare, read from its raw text because

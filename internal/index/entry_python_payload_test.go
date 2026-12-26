@@ -10,6 +10,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/store"
 )
 
 // TestPyEntryPayloadVersionCache checks that a cached Python file
@@ -41,22 +42,30 @@ func TestPyEntryPayloadVersionCache(t *testing.T) {
 		}
 	}
 	version := fmt.Sprintf("%s/max=%d", index.Version, 2<<20)
-	data, err := s.FactCache(context.Background(), "fixture", "cli.py", hash, version)
-	if err != nil || len(data) == 0 {
-		t.Fatal(err)
+	// The file's row gives the payload's version and says that the payload
+	// has a row of its own (ADR 0006 Revision 3).
+	stored := func() (row, python map[string]json.RawMessage, payload facts.PyEntry) {
+		t.Helper()
+		for path, into := range map[string]any{"cli.py": &row, store.EntryCachePath("cli.py"): &payload} {
+			data, err := s.FactCache(context.Background(), "fixture", path, hash, version)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(data, into); err != nil {
+				t.Fatalf("the row %s: %v", path, err)
+			}
+		}
+		if err := json.Unmarshal(row["Python"], &python); err != nil {
+			t.Fatal(err)
+		}
+		if string(python["EntryVersion"]) != fmt.Sprint(facts.PyEntryVersion) || string(python["Entry"]) != "true" || payload.Gate != facts.PyGateImport {
+			t.Fatalf("the cached payload holds no entry syntax: version %s, entry %s, %+v", python["EntryVersion"], python["Entry"], payload)
+		}
+		return row, python, payload
 	}
-	var cached map[string]json.RawMessage
-	if err := json.Unmarshal(data, &cached); err != nil {
-		t.Fatal(err)
-	}
-	var py facts.PythonFacts
-	if err := json.Unmarshal(cached["Python"], &py); err != nil {
-		t.Fatal(err)
-	}
-	if py.EntryVersion != facts.PyEntryVersion || py.Entry == nil || py.Entry.Gate != facts.PyGateImport {
-		t.Fatalf("the cached payload holds no entry syntax: %+v", py)
-	}
-	py.EntryVersion, py.Entry = facts.PyEntryVersion-1, nil
+	cached, py, _ := stored()
+	py["EntryVersion"] = json.RawMessage(fmt.Sprint(facts.PyEntryVersion - 1))
+	delete(py, "Entry")
 	if cached["Python"], err = json.Marshal(py); err != nil {
 		t.Fatal(err)
 	}
@@ -70,13 +79,5 @@ func TestPyEntryPayloadVersionCache(t *testing.T) {
 	if _, summary, _ := emit(t, root, s, opt); summary.Parsed != 1 || summary.Reused != 0 {
 		t.Fatalf("a payload of version %d was replayed (%+v)", facts.PyEntryVersion-1, summary)
 	}
-	data, err = s.FactCache(context.Background(), "fixture", "cli.py", hash, version)
-	if err != nil {
-		t.Fatal(err)
-	}
-	cached = nil
-	py = facts.PythonFacts{}
-	if json.Unmarshal(data, &cached) != nil || json.Unmarshal(cached["Python"], &py) != nil || py.EntryVersion != facts.PyEntryVersion || py.Entry == nil {
-		t.Fatalf("the re-extracted payload holds no entry syntax: %+v", py)
-	}
+	stored()
 }

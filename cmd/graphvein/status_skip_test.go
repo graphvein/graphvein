@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"database/sql"
 	"os"
 	"path/filepath"
 	"strings"
@@ -48,5 +49,53 @@ func TestStatusWithSkippedEntries(t *testing.T) {
 	errOut.Reset()
 	if code := run([]string{"status", root}, &out, &errOut); code == 0 || !strings.Contains(errOut.String(), "freshness scan incomplete") {
 		t.Fatal(code, errOut.String())
+	}
+}
+
+// TestStatusOfAnOlderStore: status says what to do and leaves the store as
+// it is; the next index run upgrades it.
+func TestStatusOfAnOlderStore(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(t.TempDir(), "index.db")
+	t.Setenv("GRAPHVEIN_SQLITE_PATH", path)
+	t.Setenv("GRAPHVEIN_POSTGRES_URL", "")
+	if err := os.WriteFile(filepath.Join(root, "a.ts"), []byte("export const a = 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, errs bytes.Buffer
+	if code := run([]string{"index", root}, &out, &errs); code != 0 {
+		t.Fatalf("index: %d %s", code, errs.String())
+	}
+	version := func(set string) (n int) {
+		db, err := sql.Open("sqlite", path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		for _, q := range strings.Split(set, ";") {
+			if _, err := db.Exec(q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := db.QueryRow("SELECT version FROM schema_version").Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	version("ALTER TABLE index_runs DROP COLUMN credentials_masked;ALTER TABLE fact_cache DROP COLUMN credentials_masked;UPDATE schema_version SET version=6")
+	out.Reset()
+	if code := run([]string{"status", root}, &out, &errs); code != 0 || out.String() != "This index was made by an earlier version. Run graphvein index once.\n" {
+		t.Errorf("status: %d %q %q", code, out.String(), errs.String())
+	}
+	if n := version("SELECT 1"); n != 6 {
+		t.Errorf("status upgraded the store to %d", n)
+	}
+	out.Reset()
+	if code := run([]string{"index", root}, &out, &errs); code != 0 {
+		t.Fatalf("index: %d %s", code, errs.String())
+	}
+	out.Reset()
+	if code := run([]string{"status", root}, &out, &errs); code != 0 || !strings.Contains(out.String(), "0 files changed") {
+		t.Errorf("status after the run: %d %q", code, out.String())
 	}
 }

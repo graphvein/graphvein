@@ -1,0 +1,18 @@
+none shop/server.js:3
+diagnostic line 4: the address user:5002 of user links no call: The service user listens on port 5001 (compose.yml:3), not 5002.
+-- compose.yml --
+services:
+  shop: {build: ./shop}
+  user:
+    image: ex/user
+    ports: ["5003:5001"]
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:5002/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "compose:user", addresses: ["user:5002"]}

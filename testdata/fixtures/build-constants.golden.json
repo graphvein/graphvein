@@ -1,6 +1,6 @@
 [
   {
-    "confidence": 0.9,
+    "confidence": 0.8,
     "evidence": [
       {
         "file": "frontend.ts",
@@ -19,7 +19,7 @@
     "type": "edge"
   },
   {
-    "confidence": 0.9,
+    "confidence": 0.8,
     "evidence": [
       {
         "file": "frontend.ts",
@@ -38,7 +38,7 @@
     "type": "edge"
   },
   {
-    "confidence": 0.9,
+    "confidence": 0.8,
     "evidence": [
       {
         "file": "frontend.ts",
@@ -206,6 +206,7 @@
       "method": "GET",
       "paths": [
         {
+          "base_setting": "__API_URL__",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -279,6 +280,7 @@
       "method": "GET",
       "paths": [
         {
+          "base_setting": "__API_URL__",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -310,12 +312,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "__GLOBAL_API__",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "__GLOBAL_API__",
           "candidate_count": 0,
           "candidates": [
             "route:server.ts#GET%20%2Fbc%2Fglobal"
@@ -493,12 +502,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "__API_URL__",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "__API_URL__",
           "candidate_count": 0,
           "candidates": [
             "route:server.ts#GET%20%2Fbc%2Fusers"
@@ -604,12 +620,19 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "AB-V1"
+      ],
       "base": "unresolved",
       "base_expression": "__API_URL__",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "AB-V1"
+          ],
+          "base_setting": "__API_URL__",
           "candidate_count": 0,
           "candidates": [
             "route:server.ts#GET%20%2Fbc%2Fusers%2F%3Aid"

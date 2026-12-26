@@ -1,0 +1,13 @@
+# The file gives the default's own address.
+link shop/server.js:3 svc/user the value of `USER_URL` in `shop/.env` applies where `shop` runs
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- compose.yml --
+services:
+  shop: {build: ./shop}
+  billing: {image: ex/billing}
+-- shop/.env --
+USER_URL=http://user:8080

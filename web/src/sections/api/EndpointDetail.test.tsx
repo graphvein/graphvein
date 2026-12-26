@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { EndpointDetail } from "@/api/endpoints";
 import { EndpointDetailView } from "@/sections/api/EndpointDetail";
@@ -13,7 +13,23 @@ function view(d: EndpointDetail, openGap = vi.fn(), tab: DetailTab = "callers") 
   return openGap;
 }
 
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
 describe("EndpointDetailView", () => {
+  // ADR 0116, row RS-17: with fewer than two known services the details
+  // alone offer to name one, and only where the server says so.
+  it("offers to name the service of a route in a repository that is not split", () => {
+    const d = structuredClone(detailGolden("unknown-prefix-endpoint"));
+    const { rerender } = render(<EndpointDetailView detail={d} summary={undefined} openGap={vi.fn()} tab="overview" />);
+    expect(screen.queryByTestId("detail-service")).toBeNull();
+    const owner = { key: "folder:server", label: "server/", known: false, folder: "server", file: "", line: 0, assumption: null };
+    rerender(<EndpointDetailView detail={{ ...d, nameableService: owner }} summary={undefined} openGap={vi.fn()} tab="overview" />);
+    expect(screen.getByTestId("detail-service").textContent).toBe("server/");
+    expect(screen.getByRole("button", { name: "Name the service of server/" })).toBeTruthy();
+  });
+
   it("shows a route whose prefix is unknown with the prefix marked, its reason and its UP callers' assumptions (T033)", () => {
     const d = detailGolden("unknown-prefix-endpoint");
     view(d, vi.fn(), "callers");
@@ -21,11 +37,15 @@ describe("EndpointDetailView", () => {
     expect(screen.getByTestId("prefix-unknown-badge").textContent).toBe("prefix unknown");
     expect(screen.queryByText("not mounted")).toBeNull();
     const list = screen.getByTestId("prefix-unknown-paths").textContent;
-    expect(list).toContain("prefix unknown: a prefix on the way to the route is not a constant");
+    expect(list).toContain("prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value");
     expect(list).toContain("mount:server/api.go#API%20r.Route%28base%29");
-    const reasons = [...document.querySelectorAll("[data-reason='prefix_assumed']")].map((e) => e.textContent);
-    expect(reasons.some((t) => t.includes("UP-V1"))).toBe(true);
-    expect(reasons.some((t) => t.includes("UP-V2"))).toBe(true);
+    // Said once above the callers, whole on each caller's marker, never
+    // by the id of a row.
+    expect(screen.getByTestId("assumption-line").textContent).toMatch(/rest on 2 assumptions · Show$/);
+    expect(document.querySelectorAll("[data-reason='prefix_assumed']")).toHaveLength(0);
+    const marks = [...document.querySelectorAll('tr [data-marker="assumption"]')].map((e) => e.getAttribute("aria-label") ?? "");
+    expect(marks.some((t) => t.startsWith("Assumes that the route is served below a prefix the code does not fix") && t.includes("and that the call's unknown base") || t.includes("The call's unknown base"))).toBe(true);
+    for (const t of marks) expect(t).not.toMatch(/UP-V/);
     // Row UP-37: the Precise route label does not
     // cover unknown-prefix paths; the "…" block marks them unverified.
     expect(d.precision?.unverified).toContain("prefix-unknown paths");
@@ -66,10 +86,40 @@ describe("EndpointDetailView", () => {
       paths: [{ template: "/z/b", conditional: true, resolution: "literal", assumptions: ["RO-V2"], may_answer_first: ["catchSub (web/app.js:109)"] }],
     };
     view(d, vi.fn(), "callers");
-    const chip = screen.getByTestId("path-assumption");
-    expect(chip.textContent).toBe("assumes RO-V2");
-    expect(chip.getAttribute("title")).toContain("a mounted app's catch-all may answer first");
-    expect(chip.getAttribute("title")).toContain("catchSub (web/app.js:109)");
+    expect(screen.getAllByTestId("assumption-line")[0]?.textContent).toBe("This path assumes that the routers registered before it let the request through.");
+    const mark = document.querySelector('[data-testid="route-facts"] [data-marker="assumption"]');
+    expect(mark?.getAttribute("aria-label")).toBe("Assumes that the routers registered before it let the request through (catchSub (web/app.js:109)).");
+  });
+
+  it("shortens a middleware's long code to its name, the code in the tooltip", () => {
+    const d = structuredClone(detailGolden("api-endpoint-route"));
+    const code = "canAccessAgentResource({requiredPermission:PermissionBits.EDIT,resourceIdParam:'id',})";
+    d.endpoint.attributes = { ...d.endpoint.attributes, middleware: ["checkAgentCreate", code] };
+    view(d, vi.fn(), "overview");
+    expect(screen.getByText("canAccessAgentResource(…)").getAttribute("title")).toBe(code);
+  });
+
+  it("titles a route with its production path where a test's path is stored first", () => {
+    const d = structuredClone(detailGolden("api-endpoint-route"));
+    d.endpoint.attributes = { ...d.endpoint.attributes, paths: [{ template: "/agents/{id}", resolution: "literal", scope: "test" }, { template: "/api/agents/{id}", resolution: "literal" }] };
+    const { unmount } = render(<EndpointDetailView detail={d} summary={undefined} openGap={vi.fn()} tab="callers" />);
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("/api/agents/{id}");
+    expect(screen.getByTestId("composed-paths").textContent).toContain("2 composed paths/agents/{id}");
+    unmount();
+    // Only a test mounts it whole, production below an unknown prefix.
+    d.endpoint.attributes = { ...d.endpoint.attributes, paths: [{ template: "/agents/{id}", resolution: "literal", scope: "test" }], unresolved_prefix_paths: [{ template: "/agents/{id}", prefix_reason: "route_prefix_unresolved" }] };
+    render(<EndpointDetailView detail={d} summary={undefined} openGap={vi.fn()} tab="callers" />);
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("…/agents/{id}");
+    expect(screen.getByTestId("prefix-unknown-badge")).toBeTruthy();
+    expect(screen.getByTestId("composed-paths").textContent).toContain("1 composed path/agents/{id}");
+  });
+
+  it("speaks of several paths as several", () => {
+    const d = structuredClone(detailGolden("api-endpoint-route"));
+    const path = (template: string) => ({ template, resolution: "literal", assumptions: ["RO-V2"] });
+    d.endpoint.attributes = { ...d.endpoint.attributes, paths: [path("/a"), path("/v2/a")] };
+    view(d, vi.fn(), "callers");
+    expect(screen.getAllByTestId("assumption-line")[0]?.textContent).toBe("Both paths assume that the routers registered before them let the request through.");
   });
 
   it("folds one composed path that is the title into the facts line (T073)", () => {
@@ -81,14 +131,47 @@ describe("EndpointDetailView", () => {
     const facts = screen.getByTestId("route-facts");
     expect(screen.getByTestId("route-facts-text").textContent).toMatch(/^HTTP · .+ · 1 composed path, same as above ·$/);
     expect(facts.textContent).toContain("literal");
-    expect(facts.textContent).toContain("assumes GR-V5");
-    expect(facts.textContent).toContain("from the route registration");
+    expect(facts.textContent).not.toContain("GR-V5");
+    expect(facts.querySelector('[data-marker="assumption"]')).not.toBeNull();
+    // An assumed path is not shown as a fact; what it rests on is below.
+    expect(facts.textContent).not.toContain("from the route registration");
+    expect(facts.textContent).not.toMatch(/fact/i);
+    expect(screen.getByTestId("path-inferred").textContent).toBe("Inferred path");
+    expect(screen.getByTestId("path-inferred").getAttribute("title")).toBe("Graphvein read this route from the code. Its full path also depends on what is listed below.");
+    expect(screen.getAllByTestId("assumption-line")[0]?.textContent).toBe("This path rests on 1 assumption · Show");
     // Two paths keep their list.
     document.body.innerHTML = "";
     d.endpoint.attributes = { ...d.endpoint.attributes, paths: [{ template: path, resolution: "literal", assumptions: ["GR-V5"] }, { template: `/v2${path}`, resolution: "literal" }] };
     view(d, vi.fn(), "callers");
     expect(screen.getByTestId("composed-paths").textContent).toContain("2 composed paths");
     expect(screen.queryByTestId("composed-path-same")).toBeNull();
+    // One of them is a fact: the route is one too.
+    expect(screen.queryByTestId("path-inferred")).toBeNull();
+    expect(screen.getByTestId("route-facts").textContent).toContain("from the route registration");
+    expect(screen.getAllByTestId("assumption-line")[0]?.textContent).toBe("1 of 2 paths rests on 1 assumption · Show");
+  });
+
+  it("shows a path's assumptions short, their own texts whole in the tooltips, and never a fact badge", () => {
+    const d = structuredClone(detailGolden("api-endpoint-route"));
+    const texts = {
+      "SM-V1": "no profile or environment variable changes the path prefix set in shop/src/main/resources/application.yml",
+      "SM-V7": "the app doesn't run with the profile mysql; if it did, application-mysql.yml would put /db in front of every path",
+      "SM-V8": "the configuration server used in shop/src/main/resources/bootstrap.yml doesn't add a path prefix",
+      "SM-V9": "the settings loaded from file:/config/, which aren't in the repository, don't add a path prefix",
+    };
+    d.endpoint.attributes = { ...d.endpoint.attributes, paths: [{ template: "/shop/orders", resolution: "literal", assumptions: Object.keys(texts), assumption_texts: texts }] };
+    view(d, vi.fn(), "callers");
+    expect(screen.getByTestId("route-facts").textContent).not.toMatch(/fact/i);
+    expect(screen.getAllByTestId("assumption-line")[0]?.textContent).toBe("This path rests on 4 assumptions · Show");
+    fireEvent.click(screen.getAllByTestId("assumptions-toggle")[0] as HTMLElement);
+    const items = screen.getAllByTestId("assumption-item");
+    expect(items.map((i) => i.textContent)).toEqual([
+      "No profile or environment variable changes the path prefix set in the application's configuration file.",
+      "The app doesn't run with a profile that would put another prefix in front of every path.",
+      "The configuration server the app uses doesn't add a path prefix.",
+      "The settings the app loads from outside the repository don't add a path prefix.",
+    ]);
+    expect(items.map((i) => i.getAttribute("title")?.toLowerCase())).toEqual(Object.values(texts).map((t) => `${t}.`.toLowerCase()));
   });
 
   it("says an assumption every caller carries once above the table (T073)", () => {
@@ -102,21 +185,45 @@ describe("EndpointDetailView", () => {
       { ...first, node: { ...first.node, identity: `${first.node.identity}-2` }, reasons: [{ ...reason }] },
     ];
     view(d, vi.fn(), "callers");
-    const notes = screen.getAllByTestId("shared-assumption");
-    expect(notes).toHaveLength(1);
-    expect(notes[0]?.textContent).toBe("Both callers rest on one assumption. the wrapper passes the request on unchanged GR-V5");
-    // Left out of the rows; a reason only one caller has stays under it.
-    expect(document.querySelectorAll('li[data-reason="path_assumed"]')).toHaveLength(0);
-    expect(document.querySelectorAll('li[data-reason="origin_assumed"]')).toHaveLength(1);
-    // Different texts: said under each caller.
-    document.body.innerHTML = "";
+    const text = () => screen.getByTestId("assumption-line").textContent;
+    expect(text()).toBe("Both callers rest on 2 assumptions · Show");
+    // Never under the rows: each has its marker with its own sentences.
+    expect(document.querySelectorAll("li[data-reason]")).toHaveLength(0);
+    const marks = [...document.querySelectorAll('tr [data-marker="assumption"]')].map((e) => e.getAttribute("aria-label"));
+    expect(marks).toEqual([
+      "Assumes that the wrapper function around this route passes requests on with their path unchanged,\nand that the origin is the app's own.",
+      "Assumes that the wrapper function around this route passes requests on with their path unchanged.",
+    ]);
+    fireEvent.click(screen.getByTestId("assumptions-toggle"));
+    expect(screen.getAllByTestId("assumption-item").map((i) => i.textContent)).toEqual([
+      "The wrapper function around this route passes requests on with their path unchanged.",
+      "The origin is the app's own. (1 of 2 callers)",
+    ]);
+  });
+
+  it("says the callers' assumptions as the answer states them, with their places", () => {
+    const d = structuredClone(detailGolden("api-endpoint-route"));
+    const first = d.callers[0];
+    if (first === undefined) throw new Error("fixture changed");
+    d.caller_assumptions = [
+      { id: "AX-V1", rule: "AX-V1", text: "the code at src/a.ts:3 and src/b.ts:4, which Graphvein could not follow, does not change the address of requests made with axios", short: "2 places Graphvein couldn't follow don't change where axios sends requests", places: ["src/a.ts:3", "src/b.ts:4"] },
+      { id: "BU-V1", rule: "BU-V1", text: "the path in <base href> of the page that loads src/api.ts:7 is the path the server mounts the app's API under", short: "the server serves the API under the path in the page's <base href>", places: ["src/api.ts:7"] },
+    ];
     d.callers = [
-      { ...first, reasons: [reason] },
-      { ...first, node: { ...first.node, identity: `${first.node.identity}-2` }, reasons: [{ ...reason, detail: "RO-V1" }] },
+      { ...first, reasons: [], assumes: ["AX-V1", "BU-V1"] },
+      { ...first, node: { ...first.node, identity: `${first.node.identity}-2` }, reasons: [] },
     ];
     view(d, vi.fn(), "callers");
-    expect(screen.queryByTestId("shared-assumption")).toBeNull();
-    expect(document.querySelectorAll('li[data-reason="path_assumed"]')).toHaveLength(2);
+    expect(screen.getByTestId("assumption-line").textContent).toBe("1 of 2 callers rests on 2 assumptions · Show");
+    expect(document.querySelectorAll('tr [data-marker="assumption"]')).toHaveLength(1);
+    fireEvent.click(screen.getByTestId("assumptions-toggle"));
+    const items = screen.getAllByTestId("assumption-item");
+    expect(items.map((i) => i.textContent)).toEqual([
+      "2 places Graphvein couldn't follow don't change where axios sends requests.",
+      "The server serves the API under the path in the page's <base href> (src/api.ts:7).",
+    ]);
+    fireEvent.click(screen.getByTestId("places-button"));
+    expect(items[0]?.textContent).toContain("src/a.ts:3, src/b.ts:4");
   });
 
   it("shows a Next.js route whose basePath is not read as prefix unknown (T033 U6)", () => {
@@ -135,9 +242,10 @@ describe("EndpointDetailView", () => {
       "No production client call in fixture is linked to this route (test calls and documentation examples are excluded; turn on Include tests or Include docs examples to see them).",
     );
     expect(screen.getByText("No linked caller in production")).toBeTruthy();
-    expect(box.textContent).toContain("Unresolved calls may still reach it.");
+    // The server's verdict (ADR 0114) stands in for the general sentence.
+    expect(box.textContent).toContain(d.uncalled?.text ?? "?");
+    expect(box.textContent).not.toContain("Unresolved calls may still reach it.");
     expect(box.textContent).toContain("Graphvein does not guess.");
-    expect(box.textContent).toContain("3 dynamic calls are not linked to any route; one of them might be the caller.");
     expect(document.querySelectorAll("tr[data-caller]")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Review 3 dynamic calls" }));
     expect(openGap).toHaveBeenLastCalledWith("dynamic");
@@ -221,6 +329,7 @@ describe("EndpointDetailView", () => {
     view(detailGolden("api-endpoint-action"));
     const detail = screen.getByTestId("endpoint-detail");
     expect(detail.textContent).toContain("T016dForm");
+    fireEvent.click(screen.getAllByRole("button", { name: /^Details of/ })[0] as HTMLElement);
     expect(detail.textContent).toContain("ACTION t016dSave");
   });
 

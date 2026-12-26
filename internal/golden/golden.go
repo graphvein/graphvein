@@ -61,10 +61,10 @@ func CheckRoot(t testing.TB, path string, value any, root string) {
 					ide["link"] = ReplaceRoot(link, encoded)
 				}
 			}
-			// shape_links (and a link's call_links and route_links of its
+			// shape_links and place_links (and a link's call_links and route_links of its
 			// shape_differences, and the links of a schema table's
 			// model_routes) map "file:line" to an IDE link of the same form.
-			linkMaps := []any{x["shape_links"], x["call_links"], x["route_links"]}
+			linkMaps := []any{x["shape_links"], x["place_links"], x["call_links"], x["route_links"]}
 			if mr, ok := x["model_routes"].(map[string]any); ok {
 				linkMaps = append(linkMaps, mr["links"])
 			}

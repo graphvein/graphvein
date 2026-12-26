@@ -1,4 +1,4 @@
-// The scenes of the hero clip, one scenario per repository. Each scenario
+// The scenes of the tour, one scenario per repository. Each scenario
 // names the view the recording starts on and a run(rec) that walks the app
 // (see record.cjs for the Recorder's actions). Captions are short and say
 // only what the screen shows.
@@ -40,7 +40,7 @@ module.exports = {
       await centerMap(rec, 'c:src/backend/base', 'c:src/frontend', 210);
       await rec.hold(700);
       await rec.scene('component', 'A component and its chain');
-      await rec.click('.react-flow__node[data-id="c:src/backend/base"]', { settle: 500 });
+      await rec.click('.react-flow__node[data-id="c:src/backend/base"]', { settle: 500, until: 'text=/^Chain of /' });
       await rec.hold(2000);
 
       await rec.scene('callers', 'Frontend calls linked to the route');
@@ -59,7 +59,7 @@ module.exports = {
       await rec.hold(1800);
 
       await rec.scene('unread', "What it couldn't read, and why");
-      await rec.click(sidebar("Couldn't read"), { settle: 300 });
+      await rec.click(sidebar("Couldn't read"), { settle: 300, until: 'text=files with no fact stored' });
       await rec.pointTo('text=Help Graphvein read more');
       await rec.hold(2600);
     },

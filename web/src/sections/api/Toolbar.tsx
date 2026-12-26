@@ -1,5 +1,6 @@
 // The API section's title row: transport filter with counts, "Include
-// tests" (scope all instead of production), the source-root filter and, at
+// tests" (scope all instead of production), the service filter (ADR 0116),
+// "Calls from" (the source folder whose calls are counted) and, at
 // the right end, the time of the index the data comes from. A transport
 // with neither endpoints nor calls is a dashed "none found" tab (T061 D3)
 // whose tooltip names what the reader looks for. "All" counts every
@@ -8,6 +9,8 @@
 // "+M" (row EF-125). A CLI or MCP tab with no fact record says where it
 // looked ("none found", or "none in Go" in a repository whose other code
 // is not read for them), never a bare 0 (row EF-126).
+
+import type { ReactNode } from "react";
 
 import type { EntrySummary, TransportSummary } from "@/api/endpoints";
 import { formatShortTime } from "@/lib/time";
@@ -40,11 +43,17 @@ export function rootOptions(transports: TransportSummary[]): RootOption[] {
 }
 
 export interface ToolbarProps {
+  /** The service select, while the routes are split by service (ADR
+   * 0116); the counts of transports and entries are then the chosen
+   * service's, and unfiltered says which transports exist at all. */
+  serviceSelect?: ReactNode;
+  unfiltered?: TransportSummary[] | null;
   transports: TransportSummary[] | null;
   /** The CLI and MCP summaries (T104): a tab each while the transport is
    * extracted (the server lists it), with the fact count and "+ M" for
    * the inferred records (row EF-100). */
   entries?: EntrySummary[] | null;
+  unfilteredEntries?: EntrySummary[] | null;
   transport: TransportFilter;
   onTransport: (t: TransportFilter) => void;
   tests: boolean;
@@ -75,7 +84,7 @@ export function entryTabTitle(facts: number, refined: number, inferred: number):
 /** Toolbar renders the title row. */
 export function Toolbar(props: ToolbarProps) {
   const counts = new Map(props.transports?.map((t) => [t.transport, t.endpoint_count]) ?? []);
-  const none = new Set(props.transports?.filter(noneFound).map((t) => t.transport) ?? []);
+  const none = new Set((props.unfiltered ?? props.transports)?.filter(noneFound).map((t) => t.transport) ?? []);
   const entries = props.entries ?? [];
   const calls = props.transports?.reduce((n, t) => n + t.endpoint_count, 0);
   const total = calls === undefined ? undefined : entries.reduce((n, e) => n + e.fact_count, calls);
@@ -87,6 +96,14 @@ export function Toolbar(props: ToolbarProps) {
     total === 0 && allInferred === 0 && partial.length > 0
       ? { text: "", title: `No entry point found in the code read. ${partial.map((e) => `${e.partial ?? ""}.`).join(" ")}`, empty: false }
       : null;
+  // While a service is chosen its counts are narrower than the
+  // repository's: their place keeps the whole count's width, so choosing
+  // moves nothing beside the tabs.
+  const whole = new Map<string, number>([
+    ...(props.unfiltered ?? []).map((t) => [t.transport, t.endpoint_count] as const),
+    ...(props.unfilteredEntries ?? []).map((e) => [e.transport, e.fact_count] as const),
+  ]);
+  whole.set("all", [...whole.values()].reduce((n, x) => n + x, 0));
   const options: { value: TransportFilter; label: string; n: number | undefined; inferred?: number; refined?: number; bar?: string; none?: EntryNone | null }[] = [
     { value: "all", label: "All", n: allNone === null ? total : undefined, inferred: allInferred, none: allNone },
     { value: "http", label: "HTTP", n: counts.get("http"), bar: TRANSPORT_BAR.http },
@@ -141,7 +158,11 @@ export function Toolbar(props: ToolbarProps) {
               ) : empty ? (
                 <span className="text-xs">none found</span>
               ) : (
-                o.n !== undefined && <span className="text-xs text-muted-foreground tabular-nums">{o.n}</span>
+                o.n !== undefined && (
+                  <span className="inline-flex flex-col text-right text-xs text-muted-foreground tabular-nums before:invisible before:h-0 before:content-[attr(data-whole)]" data-whole={whole.get(o.value)}>
+                    {o.n}
+                  </span>
+                )
               )}
               {o.refined !== undefined && o.refined > 0 && o.none === null && (
                 <span className="text-xs text-muted-foreground max-[1299px]:hidden" data-testid={`tab-refined-${o.value}`}>
@@ -185,16 +206,21 @@ export function Toolbar(props: ToolbarProps) {
           Include docs examples
         </label>
       )}
-      <label className="inline-flex h-8 items-center text-[13px] text-muted-foreground">
-        <span className="sr-only">Source root</span>
+      {props.serviceSelect}
+      <label
+        className="inline-flex h-8 items-center rounded-md border border-input bg-background pl-2.5 text-[13px] text-muted-foreground has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-ring"
+        title="Count only the calls made from one source folder; the list keeps every route"
+      >
+        Calls from
         <select
-          className="h-8 max-w-[260px] rounded-md max-[1299px]:max-w-[150px] border border-input bg-background px-2 font-mono text-[12.5px] text-foreground"
+          data-testid="root-filter"
+          className="h-full max-w-[220px] cursor-pointer bg-transparent px-1.5 text-[13px] font-medium text-foreground outline-none max-[1299px]:max-w-[150px]"
           value={props.root ?? ""}
           onChange={(e) => {
             props.onRoot(e.target.value === "" ? null : e.target.value);
           }}
         >
-          <option value="">All roots</option>
+          <option value="">All folders</option>
           {props.roots.map((r) => (
             <option key={r.root} value={r.root} title={r.title}>
               {rootLabel(r.root)} ({r.total})

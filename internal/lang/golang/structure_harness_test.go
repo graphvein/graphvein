@@ -119,7 +119,7 @@ func runStructure(t *testing.T, root string) *structureRun {
 		run.nodes = append(run.nodes, run.files[p].Nodes...)
 		run.diagnostics = append(run.diagnostics, run.files[p].Diagnostics...)
 	}
-	external, edges, diagnostics := Link(run.files, ModulePaths(run.sources))
+	external, edges, diagnostics := Link(run.files, ModulePaths(run.sources), Repository{Sources: run.sources})
 	run.nodes = append(run.nodes, external...)
 	run.edges = edges
 	run.diagnostics = append(run.diagnostics, diagnostics...)

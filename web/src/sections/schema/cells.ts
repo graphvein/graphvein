@@ -96,6 +96,7 @@ export const CELL_RULES = {
   "tl_reason.unsupported_config": "table_list_reasons unsupported_config",
   "tl_reason.unsupported_statements": "table_list_reasons unsupported_statements (Revision 1)",
   "tl_reason.statement_counts_unknown": "table_list_reasons statement_counts_unknown (Revision 1)",
+  "tl_reason.unread_operations": "table_list_reasons unread_operations (T101 Alembic)",
   "tl_reason.model_unread": "table_list_reasons model_unread (T018f)",
   "tl_reason.model_core_tables": "table_list_reasons model_core_tables (T018f)",
   "tl_reason.model_counts_unknown": "table_list_reasons model_counts_unknown (T018f)",
@@ -121,7 +122,12 @@ type Attrs = Record<string, unknown>;
  * collation (D6: no normalisation). */
 export function typeCell(attrs: Attrs): Cell {
   const t = attrString(attrs, "type");
-  if (t === null) return cell("type.unknown", "unknown", true, { title: `type: ${rawText(attrs.type)}` });
+  if (t === null) {
+    // T101: an Alembic column keeps its written type; the dialect decides
+    // the database type.
+    const written = attrString(attrs, "type_written");
+    return cell("type.unknown", "unknown", true, written === null ? { title: `type: ${rawText(attrs.type)}` } : { title: "the dialect decides the database type", second: `written ${written}` });
+  }
   const resolved = attrString(attrs, "type_resolved");
   const collation = attrString(attrs, "collation");
   return cell("type.written", resolved === null ? t : `${t} → ${resolved}`, false, collation === null ? {} : { second: `collate ${collation}` });
@@ -309,7 +315,7 @@ export function defaultCell(defaultState: string, attrs: Attrs, completeness: st
     case "none":
       if (completeness === "complete") return cell("default.none", "none", false);
       if (completeness === "complete_in_source")
-        return cell("default.none_in_source", "none ◑", false, { title: "No default as far as the migrations show (opaque statements run after this table is created)" });
+        return cell("default.none_in_source", "none ◑", false, { title: "No default as far as the migrations show (some later statements couldn't be read)" });
       return cell("default.unknown", "unknown", true, { title: `default_state none on a ${completeness} table` });
     case "python": {
       // A Python-side default (T018f): the database has none.
@@ -456,9 +462,9 @@ export function completenessBadge(completeness: string, attrs: Attrs): Completen
       return { ...cell("completeness.complete", "Complete", false), tone: "complete", short: "complete" };
     case "complete_in_source": {
       const n = attrInt(attrs, "opaque_after");
-      const tail = n === null ? "" : ` · ${String(n)} opaque after`;
+      const tail = n === null ? "" : ` · ${String(n)} later ${n === 1 ? "statement" : "statements"} not read`;
       return {
-        ...cell("completeness.in_source", `Complete as far as the migrations show${tail}`, false, { title: "Opaque statements run after this table is created; their effects are not visible in source" }),
+        ...cell("completeness.in_source", `Complete as far as the migrations show${tail}`, false, { title: "Graphvein couldn't read some later statements, which may change this table." }),
         tone: "in_source",
         short: "complete as far as the migrations show",
       };
@@ -516,7 +522,7 @@ export type IncomingSet = Pick<SchemaGroup, "table_list"> & {
  * reason. */
 export function incomingAbsenceCell(identity: string, completeness: string, text: string, set: IncomingSet): Cell {
   const reasons: string[] = [];
-  if (completeness === "complete_in_source") reasons.push("opaque statements run after this table is created");
+  if (completeness === "complete_in_source") reasons.push("some later statements couldn't be read");
   else if (completeness !== "complete") reasons.push("last known");
   if (set.table_list !== "complete") reasons.push(set.table_list === "not_modeled" ? "tables not extracted" : "table list may be incomplete");
   let unresolved = 0;
@@ -576,6 +582,22 @@ export function tableListRule(tableList: string | null): RuleId {
   return "table_list.unknown";
 }
 
+/** reasonWords words a stored reason for the reader. The extractor's text
+ * stays as it is in the API; a form not listed here loses its internal
+ * words only. */
+export function reasonWords(reason: string): string {
+  const branch = /^an if statement whose condition the pass does not decide \((.+)\); its operations on this table are not applied$/s.exec(reason);
+  if (branch !== null) return `Graphvein can't tell whether ${branch[1] ?? ""} is true, so the changes inside this if statement aren't shown.`;
+  const unread = /^an? ([\w.]+) the pass does not read$/.exec(reason);
+  if (unread !== null) return `Graphvein couldn't read this ${unread[1] ?? ""}.`;
+  return reason
+    .replace(/\bthe pass does not read\b/g, "Graphvein doesn't read")
+    .replace(/\bthe pass did not read\b/g, "Graphvein couldn't read")
+    .replace(/\bthe pass does not\b/g, "Graphvein doesn't")
+    .replace(/\bthe pass\b/g, "Graphvein")
+    .replace(/\bnot modeled\b/g, "not read");
+}
+
 /** tableListReason writes the sentence for one table_list_reasons entry.
  * opaqueTotal is the group's verbatim opaque_total; tool is the model
  * group's tool, so a Diesel group's reasons speak of its schema file and
@@ -594,8 +616,8 @@ export function tableListReason(reason: string, opaqueTotal: unknown, tool: stri
   switch (reason) {
     case "opaque_statements": {
       const known = typeof opaqueTotal === "number" && Number.isInteger(opaqueTotal);
-      const text = !known ? "Opaque statements" : opaqueTotal === 1 ? "1 opaque statement" : `${String(opaqueTotal)} opaque statements`;
-      return cell("tl_reason.opaque_statements", `${text} can create or change objects the migrations do not show.`, false);
+      const text = !known ? "Graphvein couldn't read what some statements do. They" : opaqueTotal === 1 ? "Graphvein couldn't read what 1 statement does. It" : `Graphvein couldn't read what ${String(opaqueTotal)} statements do. They`;
+      return cell("tl_reason.opaque_statements", `${text} may create or change tables that aren't listed here.`, false);
     }
     case "member_unreadable":
       return cell("tl_reason.member_unreadable", "A file or directory of the set could not be read.", false);
@@ -604,11 +626,13 @@ export function tableListReason(reason: string, opaqueTotal: unknown, tool: stri
     case "unsupported_statements":
       return cell(
         "tl_reason.unsupported_statements",
-        "Some statements are not modeled (for example SELECT … INTO, CREATE TABLE … AS, CREATE SCHEMA … CREATE TABLE); they may create tables the list does not show.",
+        "Graphvein doesn't support some statements (for example SELECT … INTO, CREATE TABLE … AS, CREATE SCHEMA … CREATE TABLE). They may create tables that aren't listed here.",
         false,
       );
     case "statement_counts_unknown":
-      return cell("tl_reason.statement_counts_unknown", "A migration's statement counts are not known, so unmodeled statements cannot be ruled out.", false);
+      return cell("tl_reason.statement_counts_unknown", "A migration's statement counts aren't known, so it may hold statements Graphvein couldn't read.", false);
+    case "unread_operations":
+      return cell("tl_reason.unread_operations", "Some Alembic operations were not read (control flow, helpers, literal SQL); they may create tables the list does not show.", false);
     case "model_unread":
       return cell("tl_reason.model_unread", "Some classes that may be tables were not read (see Model files).", false);
     case "model_core_tables":

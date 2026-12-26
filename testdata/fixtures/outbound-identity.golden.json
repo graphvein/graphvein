@@ -1163,6 +1163,7 @@
     {
       "Case": "SI-16 port not a Service port",
       "Placement": {
+        "Address": "ratings.shop.svc:9999",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -1687,6 +1688,7 @@
     {
       "Case": "localhost inside a container, another port",
       "Placement": {
+        "Address": "localhost:9999",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -1758,6 +1760,7 @@
     {
       "Case": "local port no one listens on",
       "Placement": {
+        "Address": "localhost:7777",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -1886,6 +1889,7 @@
     {
       "Case": "port not declared",
       "Placement": {
+        "Address": "cart:9090",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -1919,6 +1923,7 @@
     {
       "Case": "Kubernetes Service port",
       "Placement": {
+        "Address": "user:9999",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -1952,6 +1957,7 @@
     {
       "Case": "service without a folder",
       "Placement": {
+        "Address": "redis:6379",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -1985,6 +1991,7 @@
     {
       "Case": "Service without a selector",
       "Placement": {
+        "Address": "legacy:80",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -2315,6 +2322,7 @@
     {
       "Case": "caller in no service folder",
       "Placement": {
+        "Address": "cart:8080",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -2348,6 +2356,7 @@
     {
       "Case": "caller in two service folders",
       "Placement": {
+        "Address": "cart:8080",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -2539,6 +2548,7 @@
     {
       "Case": "KS-21 tag the build script does not build",
       "Placement": {
+        "Address": "inventory-old.store.svc:7100",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -2618,6 +2628,7 @@
     {
       "Case": "KS-19 builder other than docker refused",
       "Placement": {
+        "Address": "mailer.store.svc:7300",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -2651,6 +2662,7 @@
     {
       "Case": "KS-22 build from the repository root joins no folder",
       "Placement": {
+        "Address": "toolbox.store.svc:7400",
         "Assumptions": null,
         "Band": "",
         "BasePath": "",
@@ -2730,6 +2742,32 @@
   ],
   "Diagnostics": [],
   "Nodes": [
+    {
+      "attributes": {
+        "folders": [
+          "jobs/a",
+          "jobs/b",
+          "payment",
+          "search",
+          "user",
+          "web"
+        ]
+      },
+      "content_hash": "sha256:8be0764aa30a5049dc79ad03f05f28ffe5b5df1c087f70b1a7dc093ed522cac7",
+      "file": "jobs/a/Dockerfile",
+      "identity": "application_folders:jobs/a/Dockerfile#application%20folders",
+      "kind": "application_folders",
+      "level": 3,
+      "name": "application folders",
+      "qualified_name": "application folders",
+      "span": {
+        "end_column": 0,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
     {
       "attributes": {
         "blocked_by": [],
@@ -4592,6 +4630,47 @@
         "end_line": 7,
         "start_column": 0,
         "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "env": [
+          {
+            "bare": false,
+            "dotenv": null,
+            "dotenv_vars": [],
+            "example": [],
+            "failed": false,
+            "file": "orders/.env",
+            "layer": "env_file",
+            "line": 2,
+            "local": [],
+            "name": "PORT",
+            "set": true,
+            "shell": [],
+            "uncertain": false,
+            "value": {
+              "kind": "other"
+            },
+            "withheld": "not_a_host"
+          }
+        ],
+        "folder": "orders",
+        "source": "dotenv"
+      },
+      "content_hash": "sha256:26a027d6ac25554b9147c6c027ca4682e7d4702bdc9a0b577433874598d8c406",
+      "file": "orders/.env",
+      "identity": "folder_environment:orders/.env#dotenv%20environment%20of%20orders",
+      "kind": "folder_environment",
+      "level": 3,
+      "name": "dotenv environment of orders",
+      "qualified_name": "dotenv environment of orders",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
       },
       "type": "node"
     },

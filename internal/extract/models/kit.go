@@ -192,6 +192,33 @@ type Column struct {
 	// SetDialectFact and SetDialectTypeFamily fill both.
 	ByDialect     map[string]map[string]any
 	DialectClaims map[string]map[string]ClaimSource
+	// Inferred, when set, marks the column record as resting on an
+	// assumption beyond the group's: the record carries the inferred tier,
+	// and its contains and foreign_key edges the inferred provenance. Nil
+	// for a column the source proves.
+	Inferred *Inferred
+}
+
+// Inferred is the evidence band of a record in the inferred tier (ADR 0103).
+type Inferred struct {
+	Assumes []string
+	// Texts are the assumptions as shown for this record, filled with its
+	// values; one per id of Assumes, or nil.
+	Texts       []string
+	Evidence    string
+	Adjudicated int
+	Confidence  float64
+}
+
+// inferEdge gives an edge the inferred provenance of the first inferred record
+// among its ends; an edge between proven records stays a fact.
+func inferEdge(e contract.Edge, ends ...*Column) contract.Edge {
+	for _, c := range ends {
+		if c != nil && c.Inferred != nil && (e.Provenance == "fact" || c.Inferred.Confidence < e.Confidence) {
+			e.Provenance, e.Confidence = "inferred", c.Inferred.Confidence
+		}
+	}
+	return e
 }
 
 // ForeignKey is one foreign key of a column; the core resolves its status
@@ -227,6 +254,8 @@ type ForeignKey struct {
 	// column's identity) are set by the core.
 	Status string
 	Target string
+	// target is the referenced column's record, for the edge's provenance.
+	target *Column
 }
 
 // ColumnIdentity is a column node's identity:

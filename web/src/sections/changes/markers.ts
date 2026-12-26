@@ -36,7 +36,10 @@ export const VIEW_GROUPS = {
  * field that became or stopped being unknown makes the marker a
  * knowledge change. */
 function changedText(item: Pick<ChangeItem, "fields" | "labels">): MarkerWord {
-  const parts = [...item.labels.map(itemLabel), ...item.fields.map((f) => `${f.name} ${changeLabel(f.change)}`)];
+  // handler_edges and model_edges hold what the labels "handler changed" and
+  // "models changed" already say; the item's Change tab lists them.
+  const own = (f: { name: string }) => item.labels.length === 0 || !f.name.endsWith("_edges");
+  const parts = [...item.labels.map(itemLabel), ...item.fields.filter(own).map((f) => `${f.name.replaceAll("_", " ")} ${changeLabel(f.change)}`)];
   const knowledge = item.fields.some((f) => f.change !== "changed");
   return { tone: knowledge ? "knowledge" : "changed", text: parts.length === 0 ? "changed" : parts.join(", ") };
 }

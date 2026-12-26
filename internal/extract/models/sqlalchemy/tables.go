@@ -244,23 +244,30 @@ func (l *linker) failTable(t *table, file string, line int, why string) {
 // ConstraintColumnNotFoundError: SA-P1); unknown is set when a column the
 // string may name is not read.
 func (t *table) columnsByKey(keys []string) (names []string, missing, unknown string) {
-	for _, c := range t.columns {
-		if c.keyUnknown {
-			return nil, "", "column " + c.name + " has a key= that is not a literal"
-		}
-	}
 	for _, k := range keys {
 		var hit *column
 		for _, c := range t.columns {
-			if c.colKey() == k {
+			if !c.keyUnknown && c.colKey() == k {
 				hit = c
 				break
 			}
 		}
+		if hit == nil {
+			for _, c := range t.columns {
+				if c.keyUnknown {
+					return nil, "", "column " + c.name + " has a key= that is not read"
+				}
+			}
+		}
 		switch {
+		case hit != nil && hit.nameAssumed != "" && hit.keySet:
+			return nil, "", "the name of column " + k + " is not read"
 		case hit != nil:
+			// SA-M10: under SA-V2 the string names a column of the table,
+			// so a column without key= whose name was only assumed has it.
+			hit.nameAssumed = ""
 			names = append(names, hit.name)
-		case t.colsComplete:
+		case t.colsComplete && !t.namesAssumed():
 			return nil, k, ""
 		default:
 			return nil, "", "column " + k + " is not read"
@@ -605,7 +612,7 @@ func (l *linker) coreTable(file string, pt *facts.PythonModelTable) {
 	var items []facts.PythonModelExpr
 	for _, a := range call.Args[2:] {
 		if a.Kind == "call" {
-			callee, call, aliasWhy := l.columnCallee(file, pt.Scope, &a)
+			callee, call, where, aliasWhy := l.columnExpr(file, pt.Scope, &a)
 			if aliasWhy != "" {
 				t.partial("SA-M7", file, pt.Line, strings.TrimPrefix(aliasWhy, "SA-M7: "), true, true)
 				continue
@@ -615,7 +622,7 @@ func (l *linker) coreTable(file string, pt *facts.PythonModelTable) {
 				c.nameRow = "SC-1"
 				prev := l.scanning
 				l.scanning = g
-				l.readColumnCall(c, g, file, pt.Scope, call, nil, false)
+				l.readColumnCall(c, g, where, call, nil, at{}, false)
 				l.scanning = prev
 				if c.name == "" {
 					t.partial("SC-1", file, pt.Line, "a Column without a literal name", true, true)
@@ -623,6 +630,11 @@ func (l *linker) coreTable(file string, pt *facts.PythonModelTable) {
 				}
 				c.attr = c.name
 				t.addColumn(c)
+				continue
+			}
+			if callee == "" && l.canon(file, pt.Scope, &a) == "" {
+				// A call of an unread function may return a column.
+				t.partial("SC-1", file, pt.Line, "Graphvein couldn't read `"+exprText(a)+"`, which may be a column", true, true)
 				continue
 			}
 		}
@@ -718,7 +730,9 @@ func (l *linker) finishClasses() {
 		for _, t := range g.tables {
 			l.steps.Guard(t.file, "foreign keys", "model table "+t.identity, func() { l.objectForeignKeys(t) })
 		}
+		l.steps.Guard(g.file, "foreign keys", "named targets of "+g.key, func() { l.namedTargets(g) })
 		l.steps.Guard(g.file, "foreign keys", "keyed targets of "+g.key, func() { l.keyedTargets(g) })
+		l.steps.Guard(g.file, "foreign keys", "types of "+g.key, func() { l.foreignKeyTypes(g) })
 	}
 	for _, g := range l.order {
 		byName := map[string][]*table{}
@@ -810,6 +824,10 @@ func (l *linker) joinParent(k classKey, d *decision) {
 		if c.pk != nil && *c.pk {
 			tag("SA-P1")
 			l.diag(k.file, "warning", "schema_model_import_failure", fmt.Sprintf("%s:%d: model class %s cannot be created (a primary key column on a single-table subclass); no columns added (SA-P1)", k.file, d.cls.rec.Line, k.name))
+			return
+		}
+		if o := owner.column(c.name); o != nil && !c.useExisting && (o.nameAssumed != "" || c.nameAssumed != "") {
+			owner.partial("SA-M10", k.file, d.cls.rec.Line, "Graphvein couldn't tell whether subclass "+k.name+" adds the column "+c.name+" or the table already has it", true, true)
 			return
 		}
 		if owner.column(c.name) != nil && !c.useExisting {
@@ -916,6 +934,13 @@ func (l *linker) keyedTargets(g *group) {
 				}
 				tt := targets[0]
 				mapCol := func(k string) (string, bool) {
+					for _, x := range tt.columns {
+						if x.keyUnknown && x.nameAssumed != "" && x.attr == k {
+							// SA-V7: the unread part gives neither a name
+							// nor a key; the target is an inferred record.
+							return x.name, true
+						}
+					}
 					for _, x := range tt.columns {
 						if x.keyUnknown {
 							return "", false

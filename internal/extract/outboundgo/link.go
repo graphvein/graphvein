@@ -527,7 +527,7 @@ func (l *linker) requestBranch(s scope, site facts.GoOutSite, row, method string
 	ev := l.newEvaluator()
 	ev.line = site.Span.StartLine
 	segs := ev.eval(s, site.Args[urlArg])
-	alts := []alternativeURL{{url: classify(segs), resolution: resolutionOf(ev), sprintf: ev.sprinted, joined: ev.joined, branch: b}}
+	alts := []alternativeURL{{url: joinedURL(classify(segs), ev), resolution: resolutionOf(ev), sprintf: ev.sprinted, joined: ev.joined, branch: b}}
 	if found := ev.found; found != nil && b == nil && unread == "" {
 		alts = nil
 		for k := 0; k < found.arms; k++ {
@@ -540,7 +540,7 @@ func (l *linker) requestBranch(s scope, site facts.GoOutSite, row, method string
 				alts = []alternativeURL{{url: urlInfo{Form: outbound.URLNotResolved, Base: "unresolved"}, resolution: "evaluated"}}
 				break
 			}
-			alts = append(alts, alternativeURL{url: classify(segs), resolution: resolutionOf(arm), sprintf: arm.sprinted, joined: arm.joined,
+			alts = append(alts, alternativeURL{url: joinedURL(classify(segs), arm), resolution: resolutionOf(arm), sprintf: arm.sprinted, joined: arm.joined,
 				branch: &branch{line: found.line, arm: k + 1, arms: found.arms}})
 		}
 	}
@@ -548,8 +548,7 @@ func (l *linker) requestBranch(s scope, site facts.GoOutSite, row, method string
 	if urlArg < len(site.Texts) {
 		urlText = site.Texts[urlArg]
 	}
-	// The secret parts of the URL text (a userinfo, a token or
-	// high-entropy path piece) are masked as {redacted}.
+	// The URL text loses its user information and secret query values.
 	urlText = outbound.MaskURLText(urlText)
 	methodText := ""
 	if method == "" && methodArg >= 0 && methodArg < len(site.Texts) {
@@ -831,10 +830,16 @@ func (l *linker) alternative(call, file string, site facts.GoOutSite, s scope, u
 		if u.Trailing {
 			entry["trailing_slash"] = true
 		}
+		if u.Join != outbound.JoinText && u.Base == "unresolved" {
+			entry["base_join"] = u.Join
+		}
 		if u.Origin != "" {
 			entry["origin"] = u.Origin
 		}
-		id := l.resolver.Resolve(l.base(s, site, u))
+		base := l.base(s, site, u)
+		base.Answered = l.declared.Answers(goBaseKey(u), wholeBase(u))
+		id := l.resolver.Resolve(base)
+		id.KeepAddressPath(func(basePath string) string { return outbound.JoinPath(basePath, *u.Template, u.Join) })
 		if b != nil && id.Row != outbound.RowNotPlaced && id.Row != outbound.RowGatewayNotRead {
 			id = l.withBranch(id, file, b)
 		}
@@ -867,10 +872,10 @@ func (l *linker) alternative(call, file string, site facts.GoOutSite, s scope, u
 			l.external(call, file, site.Span, id, confidence, b != nil)
 		case dvApplies:
 			l.rows[outbound.RowDeclaredValue]++
-			id = dv
+			id = dv.WithAddress(id)
 			switch {
 			case id.Placed:
-				link, full := l.linkPlaced(id, e.method, *u.Template, u.Trailing, test)
+				link, full := l.linkPlaced(id, e.method, u, test)
 				status = link.Status
 				entry["candidates"], entry["candidate_count"] = link.Candidates, link.Count
 				if link.Reason != "" {
@@ -896,7 +901,7 @@ func (l *linker) alternative(call, file string, site facts.GoOutSite, s scope, u
 				}
 			}
 		case id.Placed && e.gateway == nil:
-			link, full := l.linkPlaced(id, e.method, *u.Template, u.Trailing, test)
+			link, full := l.linkPlaced(id, e.method, u, test)
 			status = link.Status
 			l.rows[outbound.RowProjectIdentity+"/"+link.Status]++
 			if link.Reason != "" {
@@ -916,7 +921,7 @@ func (l *linker) alternative(call, file string, site facts.GoOutSite, s scope, u
 			// Row SI-D: declared external by you.
 			key := goBaseKey(u)
 			l.rows[outbound.RowDeclaredExternal]++
-			id = outboundlink.DeclaredExternal(key)
+			id = outboundlink.DeclaredExternal(key).WithAddress(id)
 			status = outbound.CallStatusExternal
 			setAttr("external_host", outboundlink.ExternalName(key))
 			setAttr("declared_base", key)
@@ -952,11 +957,11 @@ func (l *linker) alternative(call, file string, site facts.GoOutSite, s scope, u
 			key := goBaseKey(u)
 			did, value, _ := outboundlink.DeclaredService(l.resolver, l.declared, key)
 			l.rows[outbound.RowDeclaredService]++
-			id = did
+			id = did.WithAddress(id)
 			setAttr("declared_base", key)
 			setAttr("declared_service", value)
 			if id.Placed {
-				link, full := l.linkPlaced(id, e.method, *u.Template, u.Trailing, test)
+				link, full := l.linkPlaced(id, e.method, u, test)
 				status = link.Status
 				entry["candidates"], entry["candidate_count"] = link.Candidates, link.Count
 				if link.Reason != "" {
@@ -1005,6 +1010,15 @@ func goBaseKey(u urlInfo) string {
 	return u.Origin
 }
 
+// wholeBase is the base expression a clients.env_bases value may stand for
+// (row SI-D4), "" for a base of another form.
+func wholeBase(u urlInfo) string {
+	if u.Form == outbound.URLTemplateEnvBase {
+		return u.Expression
+	}
+	return ""
+}
+
 // pathEntries reads a call's path entries as emit stores them.
 func pathEntries(v any) []map[string]any {
 	list, _ := v.([]map[string]any)
@@ -1037,7 +1051,7 @@ func (l *linker) taken(identity string) bool {
 func (l *linker) base(s scope, site facts.GoOutSite, u urlInfo) outbound.Base {
 	b := outbound.Base{Language: "go", File: s.file, Line: site.Span.StartLine, Form: u.Form, Expression: u.Expression}
 	if u.Template != nil {
-		b.Path = *u.Template
+		b.Path, b.Join = *u.Template, u.Join
 	}
 	switch u.Form {
 	case outbound.URLLiteralAbsolute, outbound.URLTemplateLiteralOrigin:

@@ -125,7 +125,7 @@ func printProjectQuery(w io.Writer, command string, out query.ProjectResponse, s
 			}
 			fmt.Fprintf(w, "  %s %s %s -> %s %s %s confidence=%s\n", kind, e.SourceRepository, e.Source, e.TargetRepository, e.Target, e.Provenance, contract.ConfidenceText(e.Confidence))
 			if e.ProjectLink {
-				fmt.Fprintf(w, "    assumption: %s\n", e.Assumption)
+				fmt.Fprintf(w, "    assumption: %s\n", plainText(e.Assumption))
 			}
 			if e.Stale {
 				fmt.Fprintf(w, "    stale: %s\n", strings.Join(e.StaleReasons, "; "))
@@ -141,6 +141,7 @@ func printProjectQuery(w io.Writer, command string, out query.ProjectResponse, s
 	for _, e := range out.Ends {
 		fmt.Fprintf(w, "%s %s %s\n", e.Repository, e.Node, e.Text)
 	}
+	printUncalled(w, out.Uncalled)
 	if out.Error != "" {
 		fmt.Fprintln(w, out.Error)
 		if out.Error == "no matching target" && len(out.Candidates) > 0 {
@@ -151,15 +152,26 @@ func printProjectQuery(w io.Writer, command string, out query.ProjectResponse, s
 		}
 	}
 	across := fmt.Sprintf("%d possible callers in other repositories (ambiguous or incomplete, not linked)", len(out.PossibleCallers))
+	if len(out.PossibleCallers) == 0 && callsNamed(out.Uncalled) {
+		// The calls that may reach a route are printed above; a zero
+		// beside them would take them back.
+		across = ""
+	}
 	switch {
 	case command != "impact":
-		if out.Target != nil {
+		if out.Target != nil && across != "" {
 			fmt.Fprintf(w, "Blind spot: %s\n", across)
 		}
 	case !out.BlindSpotData:
-		fmt.Fprintf(w, "Blind spot: name-matched call sites unavailable; %s\n", across)
+		if across != "" {
+			across = "; " + across
+		}
+		fmt.Fprintf(w, "Blind spot: name-matched call sites unavailable%s\n", across)
 	default:
-		fmt.Fprintf(w, "Blind spot: %d possibly missing callers (name-matched call sites), %s\n", out.PossiblyMissingCallers, across)
+		if across != "" {
+			across = ", " + across
+		}
+		fmt.Fprintf(w, "Blind spot: %d possibly missing callers (name-matched call sites)%s\n", out.PossiblyMissingCallers, across)
 		for i, site := range out.PossiblyMissingCallSites {
 			if i == 20 {
 				fmt.Fprintf(w, "  %d more call sites; use --json\n", len(out.PossiblyMissingCallSites)-20)

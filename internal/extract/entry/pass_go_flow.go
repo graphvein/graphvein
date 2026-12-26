@@ -225,7 +225,7 @@ func (p *goPass) eventServes(at goAt) bool {
 			return false
 		}
 	}
-	return p.recordRuns(r, map[*goRec]bool{})
+	return p.recordRuns(r)
 }
 
 // recordRuns reports a record whose body runs on a goroutine the program
@@ -238,7 +238,7 @@ func (p *goPass) eventServes(at goAt) bool {
 // called from a record that runs so, outside go and defer statements
 // (or in a go statement that record waits for), where its flow graph
 // reaches. A declaration only taken as a value is a callback.
-func (p *goPass) recordRuns(r *goRec, visiting map[*goRec]bool) bool {
+func (p *goPass) recordRuns(r *goRec) bool {
 	for r.parent != nil {
 		par := r.parent
 		switch par.asyncBlock(r.f.Block) {
@@ -255,14 +255,12 @@ func (p *goPass) recordRuns(r *goRec, visiting map[*goRec]bool) bool {
 		}
 		r = par
 	}
-	if v, ok := p.runsMemo[r]; ok {
-		return v
-	}
-	if visiting[r] {
-		return false
-	}
-	visiting[r] = true
-	defer delete(visiting, r)
+	return p.runners.ask(r, false, func(v bool) bool { return v }, func() bool { return p.declarationRuns(r) })
+}
+
+// declarationRuns is recordRuns for a declaration: Go starts it, code
+// outside the module may call it, or a function that runs calls it.
+func (p *goPass) declarationRuns(r *goRec) bool {
 	name := r.f.Name
 	main := p.files[r.file].Package == "main"
 	runs := r.f.Receiver == nil && (name == "init" || name == "main" && main)
@@ -283,14 +281,11 @@ func (p *goPass) recordRuns(r *goRec, visiting map[*goRec]bool) bool {
 			if x.flowDead(site.call.Span, nil) || x.literalDead(func(*goRec) []goExit { return nil }) {
 				continue
 			}
-			if p.recordRuns(x, visiting) {
+			if p.recordRuns(x) {
 				runs = true
 				break
 			}
 		}
-	}
-	if len(visiting) == 1 {
-		p.runsMemo[r] = runs
 	}
 	return runs
 }
@@ -301,9 +296,33 @@ type goCallSite struct {
 	call *facts.GoEntryCall
 }
 
-// callSites lists the calls of a declaration in the module's non-test
-// records: calls the pass resolves to it, and for a method every call of
-// a selector with its name (the receiver may be of its type).
+// repoDecl resolves pkg.F to the one declaration of F in a package that
+// another module of the repository holds.
+func (p *goPass) repoDecl(at goAt, c *facts.GoExpr) *goRec {
+	if c == nil || c.Kind != facts.GoSelector {
+		return nil
+	}
+	imp, ok := p.pkg(at, c.Object)
+	if !ok || imp.files != nil {
+		return nil
+	}
+	var found *goRec
+	_, files, _ := p.repoPackage(imp.path)
+	for _, f := range files {
+		if r := p.decls[f][c.Name]; r != nil {
+			if found != nil {
+				return nil
+			}
+			found = r
+		}
+	}
+	return found
+}
+
+// callSites lists the calls of a declaration in the repository's non-test
+// records: calls the pass resolves to it, in its module or as pkg.F from
+// another module of the repository, and for a method every call of a
+// selector with its name (the receiver may be of its type).
 func (p *goPass) callSites(d *goRec) []goCallSite {
 	if p.sites == nil {
 		p.sites = map[*goRec][]goCallSite{}
@@ -320,7 +339,12 @@ func (p *goPass) callSites(d *goRec) []goCallSite {
 					if cl != nil && cl.Kind == facts.GoSelector {
 						p.siteNames[cl.Name] = append(p.siteNames[cl.Name], site)
 					}
-					if t := p.exitDecl(x.atPos(c.Block, c.Span), cl); t != nil {
+					at := x.atPos(c.Block, c.Span)
+					t := p.exitDecl(at, cl)
+					if t == nil {
+						t = p.repoDecl(at, cl)
+					}
+					if t != nil {
 						p.sites[t] = append(p.sites[t], site)
 					}
 				}

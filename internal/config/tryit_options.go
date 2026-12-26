@@ -158,7 +158,7 @@ func CAFileProblem(s string) string {
 var optionKeys = []string{"tls", "use_system_proxy", "limits"}
 
 // decodeOption reads one option key of an environment entry into o.
-// In a project environment (project) every pin names its origin.
+// In an environment with several addresses (project) every pin names its origin.
 func decodeOption(o *EnvironmentOptions, k, v *yaml.Node, project bool) error {
 	switch k.Value {
 	case "tls":
@@ -227,7 +227,7 @@ func decodeTLS(n *yaml.Node, project bool) (TLSOptions, error) {
 						return t, err
 					}
 					if project {
-						return t, errAt(item, "a project environment has a base URL per member, so each pin names its origin: {origin: https://host:port, sha256: ...}")
+						return t, errAt(item, "this environment has several addresses, so say which one each trusted certificate is for: {origin: https://host:port, sha256: ...}")
 					}
 					raw = s
 				}

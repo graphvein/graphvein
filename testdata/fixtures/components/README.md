@@ -31,6 +31,8 @@ repository's self-index links nothing outside this fixture.
 | `uvws` | uv workspace root without `[project]`: CM-W1 |
 | `gomod` | CM-M4, `package main` with `func main` (CK5) |
 | `broken` | invalid `package.json`: CM-U1, unread component of unknown kind |
+| `jvm` | Maven: an aggregator with a Spring Boot parent (CM-W1) and a module that inherits a dependency (CM-M6) |
+| `jvm-gradle` | Gradle: a root script that only configures subprojects (CM-W1), a project with catalog, map and string notation, a Kotlin script with a computed version (CM-M7) |
 | `badgo` | `go.mod` without a module directive: CM-U1 |
 | `e2e` | every file but its manifest is test scope: hidden (CV1) |
 | `internal-tools` | hidden by `architecture.hide` (CV4) |

@@ -2,6 +2,7 @@ package entry
 
 import (
 	"fmt"
+	"maps"
 	"path"
 	"reflect"
 	"slices"
@@ -270,7 +271,20 @@ type goPass struct {
 	// decls maps a file and a declared name (F or T.M) to its record.
 	decls   map[string]map[string]*goRec
 	imports map[string]map[string]goImport
-	own     map[string][]string
+	// unnamedImport marks a file importing a package of its module whose
+	// name the pass cannot tell (importsOf fills it).
+	unnamedImport map[string]bool
+	own           map[string][]string
+	// ownIDs numbers the distinct own file lists (ownID); varMemo and
+	// varTypeMemo memoize packageVar and packageVarType per list and name:
+	// both read every binding of a package, and a large module asks them
+	// for the same few names once per call.
+	ownIDs      map[string]int
+	ownFileIDs  map[string]int
+	varMemo     map[goOwnName]goVarResult
+	varTypeMemo map[goOwnName]goVarTypeResult
+	// naming maps a used name to the files that use it (filesNaming).
+	naming map[string][]string
 	// factories memoizes ECB-K2 per declaration record.
 	factories map[*goRec]*goObj
 	visiting  map[*goRec]bool
@@ -293,23 +307,27 @@ type goPass struct {
 	instances     map[*facts.GoExpr]*goObj
 	instanceOrder []*goObj
 	// occ indexes the occurrences of names (P1', pass_go_occ.go);
-	// closedMemo memoizes closed per class and key, closing counts the
-	// checks in progress (only a finished outermost check is memoized).
-	occ        map[string][]goOcc
-	closedMemo map[string]bool
-	closing    map[string]bool
+	occ map[string][]goOcc
+	// asideMemo holds the answers of argsAside, uses the repository's use
+	// counts.
+	asideMemo map[goParamRef]bool
+	uses      *goUseCount
+	// localTypeMemo holds the locals read for the question localType
+	// answers; noCommandMemo the answers of noCommandByValue.
+	localTypeMemo map[goBoundName]goTypeAt
+	noCommandMemo map[string]bool
+	// repoPackages holds the packages of the repository by import path.
+	repoPackages map[string]goRepoPackage
+	// closing answers closed per class and key.
+	closing *graphQuery[string, bool]
 	// exitMemo memoizes exitsOf per kind and declaration; mcpEvents are
 	// the MCP root events of each record (A7).
-	exitMemo      map[string][2]bool
-	mcpEvents     map[*goRec][]goExit
-	toolsMemo     map[string]bool
-	paramVisiting map[*goRec]bool
-	// originMemo memoizes the constructions a struct field holding a
-	// server may come from (fieldOrigin, EMG-K1); originVisiting and
-	// returnVisiting break cycles through fields and returns.
-	originMemo     map[string]goOriginEntry
-	originVisiting map[string]bool
-	returnVisiting map[*goRec]bool
+	exitMemo  map[string][2]bool
+	mcpEvents map[*goRec][]goExit
+	toolsMemo map[string]bool
+	// origins answers which constructions a server parameter, result or
+	// struct field may come from (EMG-K1).
+	origins *graphQuery[goOriginKey, goOriginEntry]
 	// kindExitMemo memoizes kindExits per kind and record; it is filled
 	// only after the kind's root events are known.
 	kindExitMemo map[string][]goExit
@@ -326,9 +344,9 @@ type goPass struct {
 	// checkMemo the startup checks per kind and guard scope (guardScope).
 	flagProofs map[string]*goFlagProof
 	checkMemo  map[string]string
-	// runsMemo memoizes recordRuns; sites and siteNames index the calls
+	// runners answers recordRuns; sites and siteNames index the calls
 	// of declarations (callSites).
-	runsMemo  map[*goRec]bool
+	runners   *graphQuery[*goRec, bool]
 	sites     map[*goRec][]goCallSite
 	siteNames map[string][]goCallSite
 	// programs maps a package directory to the main packages whose
@@ -346,13 +364,36 @@ type goPass struct {
 	cobraServing   map[*goRec]bool
 }
 
+// goOwnName is a package-level name as the files of one own file list
+// (goPass.ownFiles) see it.
+type goOwnName struct {
+	files int
+	name  string
+}
+
+// goVarResult is one result of goPass.packageVar.
+type goVarResult struct {
+	value *facts.GoExpr
+	at    goAt
+	index int
+	ok    bool
+}
+
+// goVarTypeResult is one result of goPass.packageVarType.
+type goVarTypeResult struct {
+	t  goType
+	ok bool
+}
+
 func newGoPass(in Input, b *Builder) *goPass {
 	p := &goPass{in: in, b: b, files: in.Go, modules: golang.ModulePaths(in.Sources), records: map[string][]*goRec{}, decls: map[string]map[string]*goRec{},
-		imports: map[string]map[string]goImport{}, own: map[string][]string{}, factories: map[*goRec]*goObj{}, visiting: map[*goRec]bool{},
+		imports: map[string]map[string]goImport{}, unnamedImport: map[string]bool{}, own: map[string][]string{},
+		ownIDs: map[string]int{}, ownFileIDs: map[string]int{}, varMemo: map[goOwnName]goVarResult{}, varTypeMemo: map[goOwnName]goVarTypeResult{},
+		factories: map[*goRec]*goObj{}, visiting: map[*goRec]bool{},
 		objects: map[string]*goObj{}, rootFuncs: map[string]map[*goRec]contract.Span{}, reach: map[string]map[*goRec]contract.Span{},
 		late: map[string]map[*goRec]bool{}, executes: map[*goRec][]goExit{}, instances: map[*facts.GoExpr]*goObj{},
-		closedMemo: map[string]bool{}, closing: map[string]bool{}, exitMemo: map[string][2]bool{}, mcpEvents: map[*goRec][]goExit{}, toolsMemo: map[string]bool{}, paramVisiting: map[*goRec]bool{}, originMemo: map[string]goOriginEntry{}, originVisiting: map[string]bool{}, returnVisiting: map[*goRec]bool{}, kindExitMemo: map[string][]goExit{},
-		flagProofs: map[string]*goFlagProof{}, checkMemo: map[string]string{}, runsMemo: map[*goRec]bool{},
+		asideMemo: map[goParamRef]bool{}, localTypeMemo: map[goBoundName]goTypeAt{}, noCommandMemo: map[string]bool{}, repoPackages: map[string]goRepoPackage{}, closing: newGraphQuery[string, bool](), exitMemo: map[string][2]bool{}, mcpEvents: map[*goRec][]goExit{}, toolsMemo: map[string]bool{}, origins: newGraphQuery[goOriginKey, goOriginEntry](), kindExitMemo: map[string][]goExit{},
+		flagProofs: map[string]*goFlagProof{}, checkMemo: map[string]string{}, runners: newGraphQuery[*goRec, bool](),
 		eventEntryMemo: map[string]map[string]bool{}, cobraServing: map[*goRec]bool{}}
 	// Every captured file of a module counts (P2': the module is read
 	// whole); a test file only when it imports a library, for its own
@@ -1147,6 +1188,7 @@ func (p *goPass) importsOf(file string) map[string]goImport {
 		if dir, ok := golang.ModuleImportDir(base, module, imp.Module); ok {
 			n, targets, refusal := golang.ImportPackage(file, dir, p.files)
 			if refusal != "" || n == "" {
+				p.unnamedImport[file] = true
 				continue
 			}
 			name, files = n, p.builtOnly(targets)
@@ -1196,6 +1238,22 @@ func (p *goPass) ownFiles(file string) []string {
 	files := p.builtOnly(golang.OwnPackageFiles(file, golang.Package(path.Dir(file), p.files), p.files))
 	p.own[file] = files
 	return files
+}
+
+// ownID numbers file's own file list: files of one package that see the
+// same files share it.
+func (p *goPass) ownID(file string) int {
+	if id, ok := p.ownFileIDs[file]; ok {
+		return id
+	}
+	key := strings.Join(p.ownFiles(file), "\x00")
+	id, ok := p.ownIDs[key]
+	if !ok {
+		id = len(p.ownIDs)
+		p.ownIDs[key] = id
+	}
+	p.ownFileIDs[file] = id
+	return id
 }
 
 // builtOnly drops the files no build selects (goBuilt: //go:build ignore,
@@ -1511,6 +1569,16 @@ func (p *goPass) assignedIn(rec *goRec, name string) bool {
 // packageVar finds a package-level var of file's package declared once with
 // a value and assigned in no captured record of the package.
 func (p *goPass) packageVar(file, name string) (*facts.GoExpr, goAt, int, bool) {
+	key := goOwnName{p.ownID(file), name}
+	v, ok := p.varMemo[key]
+	if !ok {
+		v.value, v.at, v.index, v.ok = p.findPackageVar(file, name)
+		p.varMemo[key] = v
+	}
+	return v.value, v.at, v.index, v.ok
+}
+
+func (p *goPass) findPackageVar(file, name string) (*facts.GoExpr, goAt, int, bool) {
 	var found *facts.GoEntryVar
 	var foundFile string
 	index := 0
@@ -1760,6 +1828,11 @@ func (p *goPass) namedType(at goAt, t *facts.GoExpr) (goType, bool) {
 	}
 	switch t.Kind {
 	case facts.GoIdentifier:
+		if p.localTypeName(at, t.Name) {
+			// A type parameter or a type of the function hides the
+			// package's type of that name (T147).
+			return goType{}, false
+		}
 		return goType{name: t.Name, files: p.ownFiles(at.file)}, true
 	case facts.GoSelector:
 		if imp, ok := p.pkg(at, t.Object); ok {
@@ -1892,6 +1965,16 @@ func (p *goPass) resultType(at goAt, c *facts.GoExpr) (goType, bool) {
 
 // packageVarType states a package-level var's declared type.
 func (p *goPass) packageVarType(file, name string) (goType, bool) {
+	key := goOwnName{p.ownID(file), name}
+	v, ok := p.varTypeMemo[key]
+	if !ok {
+		v.t, v.ok = p.findPackageVarType(file, name)
+		p.varTypeMemo[key] = v
+	}
+	return v.t, v.ok
+}
+
+func (p *goPass) findPackageVarType(file, name string) (goType, bool) {
 	var found *facts.GoExpr
 	foundFile := ""
 	for _, f := range p.ownFiles(file) {
@@ -1929,6 +2012,9 @@ func (p *goPass) fieldType(t goType, field string) (goType, bool) {
 	for _, fl := range cands[0].s.Fields {
 		for _, n := range fl.Names {
 			if n == field {
+				if goNamesType(&fl.Type, goNameSet(cands[0].s.TypeParams), 0) {
+					return goType{}, false
+				}
 				return p.namedType(goAt{file: cands[0].file}, &fl.Type)
 			}
 		}
@@ -2490,6 +2576,8 @@ type goObj struct {
 	// fixedArgs marks SetArgs on the object: as a root it runs a fixed
 	// argument list, not the program's.
 	fixedArgs bool
+	// escapedAt says where and how the rows lose the object, when known.
+	escapedAt string
 }
 
 type goStore struct {
@@ -2547,9 +2635,10 @@ func (p *goPass) escaped(o *goObj) bool {
 		return o.escape < 0
 	}
 	o.escape = 1
-	for key := range o.holders {
+	for _, key := range slices.Sorted(maps.Keys(o.holders)) {
 		if !p.closed("cobra", key, p.cobraOcc) {
 			o.escape = -1
+			o.escapedAt = p.openPlace(key)
 			break
 		}
 	}
@@ -2820,6 +2909,10 @@ func (p *goPass) provenOther(at goAt, e *facts.GoExpr) bool {
 // that a selector reaches: a struct whose embedded fields are such types,
 // or a named type over a non-library type.
 func (p *goPass) moduleOnly(t goType, depth int) bool {
+	return p.typeOnce("module", t, func() bool { return p.moduleOnlyRead(t, depth) })
+}
+
+func (p *goPass) moduleOnlyRead(t goType, depth int) bool {
 	if depth > goMaxDepth {
 		return false
 	}
@@ -2877,12 +2970,21 @@ func (p *goPass) cobra() {
 	// help or completion command changed, a group added, on a value that
 	// is not one proven object, anywhere in the module's non-test files.
 	unproven := map[string]map[string]bool{}
-	mark := func(module string, what ...string) {
+	marks := map[string][]goModuleMark{}
+	add := func(module string, m goModuleMark) {
 		if unproven[module] == nil {
 			unproven[module] = map[string]bool{}
 		}
+		unproven[module][m.what] = true
+		marks[module] = append(marks[module], m)
+	}
+	// here is the place the loops below read, for the notices.
+	var here goModuleMark
+	mark := func(module string, what ...string) {
 		for _, w := range what {
-			unproven[module][w] = true
+			m := here
+			m.what = w
+			add(module, m)
 		}
 	}
 	matching := map[string]bool{}
@@ -2891,8 +2993,11 @@ func (p *goPass) cobra() {
 		at  goAt
 	}
 	var executes []execute
+	// lost are the Execute* calls on a command the rows cannot name.
+	var lost []goModuleMark
 	var disables []goStore
 	var groupAdds []goGroupAdd
+	var helps []goHelpSet
 	// The Execute* calls first: they are the cobra rows' exits (P3). Test
 	// files are not part of the program (P6).
 	for _, file := range p.order {
@@ -2917,6 +3022,8 @@ func (p *goPass) cobra() {
 				p.executes[r] = append(p.executes[r], goExit{block: c.Block, span: c.Span})
 				if o != nil {
 					executes = append(executes, execute{o, at})
+				} else if t, tat, ok := p.staticType(at, cl.Object, 0); ok && t.Kind == facts.GoPointer && p.isLib(tat, t.Object, goCobra, "Command") {
+					lost = append(lost, goModuleMark{file: file, line: c.Span.StartLine, what: goExprText(cl.Object)})
 				}
 			}
 		}
@@ -2934,6 +3041,7 @@ func (p *goPass) cobra() {
 	// so the module's commands are refused.
 	for _, file := range p.order {
 		if !goTest(file) && p.dotImports(file)[goCobra] {
+			here = goModuleMark{file: file, line: 1, does: "imports cobra with a dot, so its names cannot be told apart from the package's own"}
 			mark(p.moduleOf(file), append(append([]string(nil), allFields...), "args")...)
 		}
 	}
@@ -2977,15 +3085,35 @@ func (p *goPass) cobra() {
 						continue
 					}
 					if p.command(uat, recv, 0) == nil && !p.provenOther(uat, recv) {
+						here = goModuleMark{file: file, line: u.Span.StartLine, rec: at.rec, store: u.Addr || f == "Aliases", does: fmt.Sprintf("uses %s of a value that may be this command", f)}
 						mark(module, what...)
 					}
 				}
 			}
 		}
 		uses(goAt{file: file}, p.files[file].Go.Entry.Uses)
+		// The address of a field of a value that is no name, such as
+		// &x.Root().Use: the uses hold names only (T147 review, A6).
+		addresses := func(at goAt, line int, e *facts.GoExpr) {
+			for _, a := range goFieldAddresses(e, nil, 0) {
+				if p.command(at, a.of, 0) == nil && !p.provenOther(at, a.of) && !p.staticOther(at, a.of) {
+					here = goModuleMark{file: file, line: line, rec: at.rec, store: true, does: fmt.Sprintf("takes the address of %s of a value that may be this command", a.field)}
+					mark(module, a.what)
+				}
+			}
+		}
+		for _, v := range p.files[file].Go.Entry.Vars {
+			for i := range v.Values {
+				addresses(goAt{file: file}, v.Span.StartLine, &v.Values[i])
+			}
+		}
+		for _, r := range p.records[file] {
+			p.recordExprs(r, func(at goAt, e *facts.GoExpr) { addresses(at, at.pos.StartLine, e) })
+		}
 		if p.argsShared(file) {
 			// os.Args written or shared where a write may follow (RG2
 			// A1): the parsed list is not proven the program's.
+			here = goModuleMark{file: file, line: 1, does: "changes os.Args"}
 			mark(module, "args")
 		}
 		for _, r := range p.records[file] {
@@ -2994,11 +3122,16 @@ func (p *goPass) cobra() {
 				s := &r.f.Stores[i]
 				at := r.atPos(s.Block, s.Span)
 				t := &s.Target
+				here = goModuleMark{file: file, line: s.Span.StartLine, rec: r, store: true, does: "stores through a pointer that may point to this command"}
+				if t.Kind != facts.GoUnary {
+					here.does = fmt.Sprintf("sets %s on a value that may be this command", goFieldOf(t))
+				}
 				switch {
 				case t.Kind == facts.GoUnary && t.Value == "*":
 					// *p = v writes a whole command when p may point to
-					// one (A1).
-					if p.command(at, t.Object, 0) == nil && !p.pointeeNoCommand(at, t.Object) && !p.provenOtherValue(at, &s.Value) {
+					// one (A1); *p += v and *p++ need a type with that
+					// operator, which no struct has.
+					if s.Op == "=" && p.command(at, t.Object, 0) == nil && !p.pointeeNoCommand(at, t.Object) && !p.provenOtherValue(at, &s.Value) && !p.pointsAside(at, t.Object) {
 						mark(module, allFields...)
 					}
 					continue
@@ -3085,6 +3218,7 @@ func (p *goPass) cobra() {
 				if cl == nil || cl.Kind != facts.GoSelector {
 					continue
 				}
+				here = goModuleMark{file: file, line: c.Span.StartLine, rec: r, does: fmt.Sprintf("calls %s on a value that may be this command", cl.Name)}
 				switch cl.Name {
 				case "AddCommand":
 					parents, ok := p.commandsAt(at, cl.Object)
@@ -3156,6 +3290,9 @@ func (p *goPass) cobra() {
 						for _, o := range os {
 							o.setHelp = true
 						}
+						if cl.Name == "SetHelpCommand" && len(c.Call.Args) == 1 && !p.isNil(at, &c.Call.Args[0]) {
+							helps = append(helps, goHelpSet{roots: os, help: p.command(at, &c.Call.Args[0], 0), module: module, mark: here})
+						}
 					} else if !p.provenOther(at, cl.Object) {
 						mark(module, "help")
 					}
@@ -3178,6 +3315,27 @@ func (p *goPass) cobra() {
 			}
 		}
 	}
+	// T147: cobra adds a custom help command last, so it hides no other
+	// command, and then checks its group like any child's. With a group
+	// stated or stored, the command it is set on is not claimed; with a
+	// help command the rows do not read, the check is unproven.
+	for _, h := range helps {
+		if h.help == nil {
+			here = h.mark
+			mark(h.module, "implicitgroup")
+			continue
+		}
+		for _, x := range h.help.lineage() {
+			if x.group == "" && !x.groupUnknown {
+				continue
+			}
+			for _, o := range h.roots {
+				o.escape = -1
+				o.escapedAt = fmt.Sprintf("%s sets a help command with a group, which cobra may refuse on every run", h.mark.place())
+			}
+		}
+	}
+	p.crossMarks(marks, add)
 	// os.Args written by another module of the repository that the
 	// module's build compiles (a nested module a replace names by its
 	// directory, a module of the go.work: T104 verification VF2, A3): a
@@ -3191,12 +3349,7 @@ func (p *goPass) cobra() {
 		}
 	}
 	if len(writers) > 0 {
-		modules := make([]string, 0, len(p.modules))
-		for dir := range p.modules {
-			modules = append(modules, dir)
-		}
-		sort.Strings(modules)
-		for _, module := range modules {
+		for _, module := range p.sortedModules() {
 			for _, other := range p.buildModules(module) {
 				if writers[other] {
 					mark(module, "args")
@@ -3292,7 +3445,126 @@ func (p *goPass) cobra() {
 		}
 	}
 	sort.Slice(roots, func(i, j int) bool { return roots[i].key < roots[j].key })
-	p.emitCommands(roots, unproven, matching)
+	// Said only where no command of the module is known to run: elsewhere
+	// the call may run a program that is shown, or refused with a reason of
+	// its own.
+	known := map[string]bool{}
+	for _, o := range roots {
+		known[p.moduleOf(o.file)] = true
+	}
+	for _, l := range lost {
+		p.b.Tag("ECB-K3")
+		if !known[p.moduleOf(l.file)] {
+			p.b.Diagnose(l.file, "info", CodeCommandNameDynamic, fmt.Sprintf("Graphvein cannot tell which command %s is at line %d, so a program run there may be missing", l.what, l.line))
+		}
+	}
+	p.emitCommands(roots, unproven, matching, marks)
+}
+
+// whyDynamic says why a command's name is not read, with the place of the
+// code that decides it when there is one.
+func (p *goPass) whyDynamic(o *goObj, marks []goModuleMark) string {
+	if p.escaped(o) {
+		for _, x := range o.lineage() {
+			if x.escapedAt != "" {
+				return x.escapedAt
+			}
+		}
+		return "Graphvein cannot follow every use of it"
+	}
+	if o.name == "" {
+		return "it has no Use with a plain text name"
+	}
+	for _, s := range o.allStores() {
+		if s.field == goFieldUse {
+			return fmt.Sprintf("%s line %d sets its Use", s.at.file, s.at.pos.StartLine)
+		}
+	}
+	if m := firstMark(marks, goFieldUse); m != nil {
+		return m.place() + " " + m.does
+	}
+	return "its name may change"
+}
+
+// firstMark is the first mark of a part of a command, in file order.
+func firstMark(marks []goModuleMark, what string) *goModuleMark {
+	var out *goModuleMark
+	for i := range marks {
+		m := &marks[i]
+		if m.what == what && (out == nil || m.file < out.file || m.file == out.file && m.line < out.line) {
+			out = m
+		}
+	}
+	return out
+}
+
+// openPlace says where a name that holds a command is first used in a way
+// the closed world does not list, following a function's parameter.
+func (p *goPass) openPlace(key string) string {
+	seen := map[string]bool{}
+	for !seen[key] {
+		seen[key] = true
+		next := ""
+		for _, o := range p.occurrences()[key] {
+			if p.cobraOcc(o) {
+				continue
+			}
+			if o.kind == "arg" && len(o.path) == 0 {
+				if d := p.funcDecl(o.at, callee(o.call.Call)); d != nil {
+					if k, ok := paramKey(d, o.arg); ok && k != "" {
+						next = k
+						break
+					}
+				}
+				return fmt.Sprintf("%s line %d passes it to a function Graphvein does not follow", o.at.file, o.at.pos.StartLine)
+			}
+			return fmt.Sprintf("%s line %d uses it in a way Graphvein does not follow, such as a copy or its address", o.at.file, o.at.pos.StartLine)
+		}
+		if next == "" {
+			break
+		}
+		key = next
+	}
+	return ""
+}
+
+// goFieldOf is the field a store writes, for a notice.
+func goFieldOf(t *facts.GoExpr) string {
+	for t != nil && t.Kind == facts.GoIndex {
+		t = t.Object
+	}
+	if t == nil || t.Name == "" {
+		return "a field"
+	}
+	return t.Name
+}
+
+// goExprText writes a receiver for a notice: a name, a selector or a call.
+func goExprText(e *facts.GoExpr) string {
+	if e != nil {
+		switch e.Kind {
+		case facts.GoIdentifier:
+			return e.Name
+		case facts.GoSelector:
+			if x := goExprText(e.Object); x != "it" {
+				return x + "." + e.Name
+			}
+		case facts.GoCall:
+			if x := goExprText(callee(*e)); x != "it" {
+				return x + "()"
+			}
+		}
+	}
+	return "it"
+}
+
+// goHelpSet is one SetHelpCommand call on proven objects; help is nil when
+// its argument is not proven.
+type goHelpSet struct {
+	roots  []*goObj
+	help   *goObj
+	module string
+	mark   goModuleMark
 }
 
 // goGroupAdd is one AddGroup call on a proven object.
@@ -3321,6 +3593,9 @@ func (p *goPass) pointeeNoCommand(at goAt, ptr *facts.GoExpr) bool {
 	if ptr == nil {
 		return false
 	}
+	if t, tat, ok := p.staticType(at, ptr, 0); ok {
+		return p.typeNoCommand(tat, t, 0)
+	}
 	if ptr.Kind == facts.GoIdentifier {
 		if r := at.scope(ptr.Name); r != nil {
 			prms := append(append([]facts.GoParam(nil), r.f.Params...), r.f.Results...)
@@ -3329,7 +3604,9 @@ func (p *goPass) pointeeNoCommand(at goAt, ptr *facts.GoExpr) bool {
 			}
 			for _, prm := range prms {
 				if prm.Name == ptr.Name {
-					return p.typeNoCommand(r.at(0), &prm.Type, 0)
+					// A block declares the name again, with a value whose
+					// type staticType does not read.
+					return false
 				}
 			}
 			for _, b := range r.f.Bindings {
@@ -3354,6 +3631,9 @@ func (p *goPass) pointeeNoCommand(at goAt, ptr *facts.GoExpr) bool {
 						// standard library, which never imports cobra.
 						if v := &b.Values[i]; v.Kind == facts.GoCall && v.Callee != nil && v.Callee.Kind == facts.GoUnary && v.Callee.Value == "*" && v.Callee.Object != nil && v.Callee.Object.Kind == facts.GoSelector {
 							if nt, ok := p.namedType(r.at(b.Block), v.Callee.Object); ok && nt.lib != "" && !strings.Contains(strings.SplitN(nt.lib, "/", 2)[0], ".") {
+								if _, _, held := p.repoPackage(nt.lib); held {
+									return false
+								}
 								return true
 							}
 						}
@@ -3399,7 +3679,9 @@ func (p *goPass) pointeeNoCommand(at goAt, ptr *facts.GoExpr) bool {
 	if ptr.Kind == facts.GoSelector {
 		if owner, ok := p.typeOf(at, ptr.Object, 0); ok && owner.lib == "" {
 			// The struct the builds declare once (VF A2).
-			if cands := p.typeDecls(owner); len(cands) == 1 && cands[0].s != nil {
+			// A field of a generic struct has the type its instance gives it,
+			// whatever the package calls a type of the parameter's name.
+			if cands := p.typeDecls(owner); len(cands) == 1 && cands[0].s != nil && len(cands[0].s.TypeParams) == 0 {
 				for _, fl := range cands[0].s.Fields {
 					for _, n := range fl.Names {
 						if n == ptr.Name {
@@ -3514,10 +3796,13 @@ func (p *goPass) typeNoCommand(at goAt, t *facts.GoExpr, depth int) bool {
 	}
 	nt, ok := p.namedType(at, x)
 	if !ok {
-		return false
+		return p.outsideType(at, x)
 	}
 	if nt.lib != "" {
-		return !(nt.lib == goCobra && nt.name == "Command")
+		return p.libNoCommand(nt, depth+1)
+	}
+	if x.Kind == facts.GoIndex {
+		return p.exprNoCommandByValue(at, x, depth+1)
 	}
 	// A module type declared over another type: an interface, a
 	// reference type or a non-Command type holds no Command by value.
@@ -3544,7 +3829,9 @@ func (p *goPass) provenOtherValue(at goAt, v *facts.GoExpr) bool {
 		// A shadowed true, false or nil may name a command (GF9).
 		return p.literal(at, v)
 	case facts.GoUnary:
-		return v.Value == "&" || v.Value == "-" || v.Value == "!"
+		if v.Value == "&" || v.Value == "-" || v.Value == "!" {
+			return true
+		}
 	case facts.GoComposite:
 		if v.Type != nil && (v.Type.Kind == facts.GoSlice || v.Type.Kind == facts.GoMap || v.Type.Kind == facts.GoArray) {
 			return true
@@ -3557,14 +3844,20 @@ func (p *goPass) provenOtherValue(at goAt, v *facts.GoExpr) bool {
 					return true
 				}
 			}
-			if p.ownType(at.file, c.Name) {
+			if p.ownType(at.file, c.Name) && !p.localTypeName(at, c.Name) {
 				t := goType{name: c.Name, files: p.ownFiles(at.file)}
 				return p.noCommandByValue(t, 0)
 			}
 		}
 	}
+	if t, tat, ok := p.staticType(at, v, 0); ok && p.exprNoCommandByValue(tat, t, 0) {
+		return true
+	}
 	t, ok := p.typeOfValue(at, v, 0)
-	return ok && !(t.lib == goCobra && t.name == "Command") && (t.lib != "" || p.noCommandByValue(t, 0))
+	if ok && t.lib != "" {
+		return p.libNoCommand(t, 0)
+	}
+	return ok && p.noCommandByValue(t, 0)
 }
 
 // noCommandByValue reports a module type whose values hold no cobra
@@ -3572,12 +3865,39 @@ func (p *goPass) provenOtherValue(at goAt, v *facts.GoExpr) bool {
 // changes no command the rows read: every declaration the builds may
 // select is a reference type (pointer, slice, map, channel, function,
 // interface: the value refers to commands, never holds one), a
-// predeclared type, a standard library type (the standard library never
-// imports cobra), an array of such a type, a named type over one, or a
-// struct whose every field, embedded or not, is one. Any other type (a
-// third-party library type, cobra's own, a type parameter, an anonymous
-// struct) may hold one.
+// predeclared type, a library type other than cobra's Command, an array of
+// such a type, a named type over one, or a struct whose every field,
+// embedded or not, is one. Any other type (cobra's Command, a type
+// parameter) may hold one.
+//
+// A library type is safe whatever its own fields are, as it already is as
+// the pointee itself (typeNoCommand): a command the rows prove is a whole
+// literal held by names only (closed), never a part of another value, so
+// overwriting a library value cannot rewrite one (T147). Every message
+// type protoc-gen-go writes has such fields (protoimpl.MessageState) and a
+// Reset method that stores `*x = T{}`: refusing them refused every command
+// of any program with generated protobuf code.
 func (p *goPass) noCommandByValue(t goType, depth int) bool {
+	return p.typeOnce("value", t, func() bool { return p.noCommandByValueRead(t, depth) })
+}
+
+// typeOnce keeps a question's answer about a module type, so that types
+// holding each other in many ways are read once each.
+func (p *goPass) typeOnce(question string, t goType, read func() bool) bool {
+	if len(t.files) == 0 {
+		return read()
+	}
+	key := question + "\x00" + t.files[0] + "\x00" + t.lib + "\x00" + t.name
+	if v, ok := p.noCommandMemo[key]; ok {
+		return v
+	}
+	goStep()
+	v := read()
+	p.noCommandMemo[key] = v
+	return v
+}
+
+func (p *goPass) noCommandByValueRead(t goType, depth int) bool {
 	if depth > goMaxDepth || t.lib != "" {
 		return false
 	}
@@ -3616,6 +3936,31 @@ func (p *goPass) exprNoCommandByValue(at goAt, e *facts.GoExpr, depth int) bool 
 		return true
 	case facts.GoArray:
 		return p.exprNoCommandByValue(at, e.Object, depth+1)
+	case facts.GoStructType:
+		for i := range e.Elements {
+			if !p.exprNoCommandByValue(at, &e.Elements[i].Value, depth+1) {
+				return false
+			}
+		}
+		return true
+	case facts.GoIndex:
+		// An instantiated generic type (atomic.Pointer[T]): it may hold its
+		// type arguments by value.
+		for i := range e.Args {
+			if !p.exprNoCommandByValue(at, &e.Args[i], depth+1) {
+				return false
+			}
+		}
+		nt, ok := p.namedType(at, e)
+		switch {
+		case len(e.Args) == 0:
+			return false
+		case !ok:
+			return p.outsideType(at, e.Object)
+		case nt.lib == "":
+			return p.genericNoCommand(nt, depth+1)
+		}
+		return p.libNoCommand(nt, depth+1)
 	case facts.GoIdentifier:
 		if (goPredeclared[e.Name] || e.Name == "error" || e.Name == "any") && p.universe(at, e.Name) {
 			return true
@@ -3626,12 +3971,62 @@ func (p *goPass) exprNoCommandByValue(at goAt, e *facts.GoExpr, depth int) bool 
 	}
 	nt, ok := p.namedType(at, e)
 	if !ok {
-		return false
+		return p.outsideType(at, e)
 	}
 	if nt.lib != "" {
-		return !strings.Contains(strings.SplitN(nt.lib, "/", 2)[0], ".")
+		return p.libNoCommand(nt, depth+1)
 	}
 	return p.noCommandByValue(nt, depth)
+}
+
+// genericNoCommand is noCommandByValue for a generic struct of the module
+// whose type arguments hold no command by value: a field of a type
+// parameter's type holds none then.
+func (p *goPass) genericNoCommand(t goType, depth int) bool {
+	return p.typeOnce("generic", t, func() bool { return p.genericNoCommandRead(t, depth) })
+}
+
+func (p *goPass) genericNoCommandRead(t goType, depth int) bool {
+	cands := p.typeDecls(t)
+	for _, c := range cands {
+		if c.s == nil {
+			return false
+		}
+		for i := range c.s.Fields {
+			f := &c.s.Fields[i].Type
+			if f.Kind == facts.GoIdentifier && slices.Contains(c.s.TypeParams, f.Name) {
+				continue
+			}
+			if !p.exprNoCommandByValue(goAt{file: c.file}, f, depth+1) {
+				return false
+			}
+		}
+	}
+	return len(cands) > 0
+}
+
+// outsideType reports a type X.T whose qualifier X no import of the file is
+// known to bind: a package outside the module whose name is not its path's
+// last element (yaml of gopkg.in/yaml.v3). It is not cobra, whose name is
+// its path's last element, and no package of the module, whose names the
+// pass reads (every module import of the file is bound).
+func (p *goPass) outsideType(at goAt, e *facts.GoExpr) bool {
+	if e == nil || e.Kind != facts.GoSelector || e.Object == nil || e.Object.Kind != facts.GoIdentifier || at.declared(e.Object.Name) {
+		return false
+	}
+	if _, bound := p.importsOf(at.file)[e.Object.Name]; bound || p.unnamedImport[at.file] {
+		return false
+	}
+	// A package of another module of the repository whose name is not its
+	// path's last element either: its own declaration decides.
+	for _, imp := range p.files[at.file].Imports {
+		name, files, held := p.repoPackage(imp.Module)
+		if held && (name == "" || name == e.Object.Name) {
+			t := goType{name: e.Name, files: files}
+			return p.noCommandByValue(t, 0) || p.genericNoCommand(t, 0)
+		}
+	}
+	return true
 }
 
 // afterCreation reports a statement placed in the straight-line part of
@@ -3787,6 +4182,8 @@ func (p *goPass) argsShared(file string) bool {
 // evaluated (every handler unproven; EA-3 in the inferred tier).
 type goProg struct {
 	fatal, failed, unproven bool
+	// tree lists the program's commands up to commandLimit.
+	tree *commandTree[*goObj]
 	// fixed marks a program that parses a fixed argument list (SetArgs,
 	// a store to os.Args): every handler unproven in both tiers. ea5Unsafe
 	// marks a program with a conditional registration proven to panic
@@ -3803,7 +4200,7 @@ type goProg struct {
 
 // emitCommands walks every root's tree and emits the nodes in source
 // order, then the subcommand edges.
-func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]bool, matching map[string]bool) {
+func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]bool, matching map[string]bool, marks map[string][]goModuleMark) {
 	var nodes []*goCmdNode
 	type diag struct {
 		file, severity, code, message string
@@ -3860,11 +4257,9 @@ func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]boo
 		return true
 	}
 	dynamic := func(o *goObj) string {
-		if p.escaped(o) {
-			return fmt.Sprintf("the cobra command at line %d is used where the rows cannot follow it (a copy, an address, a call the audit does not list); it is not claimed", o.site.Span.StartLine)
-		}
-		return fmt.Sprintf("the name of the cobra command at line %d is not a literal or may be changed", o.site.Span.StartLine)
+		return fmt.Sprintf("the cobra command at line %d is not read: %s", o.site.Span.StartLine, p.whyDynamic(o, marks[p.moduleOf(o.file)]))
 	}
+
 	// groupCheck decides cobra's group check of a child on its parent
 	// (P5, command.go:1205-1213): "pass", "fail" or "unknown".
 	groupCheck := func(parent, child *goObj) string {
@@ -3900,7 +4295,11 @@ func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]boo
 		return "fail"
 	}
 	var walk func(n *goCmdNode, onPath map[*goObj]bool)
+	var walkOne func(n *goCmdNode, onPath map[*goObj]bool)
 	walk = func(n *goCmdNode, onPath map[*goObj]bool) {
+		n.prog.tree.visit(n.obj, func() { walkOne(n, onPath) })
+	}
+	walkOne = func(n *goCmdNode, onPath map[*goObj]bool) {
 		o := n.obj
 		always, serving, may := selfAdded(o)
 		if may {
@@ -3933,11 +4332,16 @@ func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]boo
 			}
 		}
 		nodes = append(nodes, n)
+		n.prog.tree.add()
 		children := o.allChildren()
 		if o.removed() || unproven[p.moduleOf(o.file)]["children"] {
 			if len(children) > 0 {
 				p.b.Tag("ECB-C1")
-				report(o.file, "info", CodeChildUnproven, fmt.Sprintf("the children of cobra command %q are not claimed: RemoveCommand or ResetCommands may change them", strings.Join(append([]string{n.program}, n.path...), " ")))
+				why := "RemoveCommand or ResetCommands is called on it"
+				if m := firstMark(marks[p.moduleOf(o.file)], "children"); !o.removed() && m != nil {
+					why = m.place() + " " + m.does
+				}
+				report(o.file, "info", CodeChildUnproven, fmt.Sprintf("the children of cobra command %q are not read: %s", strings.Join(append([]string{n.program}, n.path...), " "), why))
 			}
 			return
 		}
@@ -4000,6 +4404,7 @@ func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]boo
 				report(ch.obj.file, "info", CodeChildUnproven, fmt.Sprintf("cobra command %q at line %d is named with a leading \"-\": cobra's argument parsing never routes a word to it, so it and its children are not claimed", ch.obj.name, ch.obj.site.Span.StartLine))
 				continue
 			case onPath[ch.obj]:
+				n.prog.tree.more = true
 				continue
 			}
 			p.b.Tag("ECB-C1")
@@ -4065,6 +4470,20 @@ func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]boo
 			delete(onPath, ch.obj)
 		}
 	}
+	// below are the children walk goes on to, for commands only counted.
+	below := func(o *goObj) []*goObj {
+		if o.removed() || unproven[p.moduleOf(o.file)]["children"] {
+			return nil
+		}
+		var out []*goObj
+		for _, ch := range o.allChildren() {
+			if ch.self || ch.dead || ch.obj == nil || !nameOK(ch.obj) || strings.HasPrefix(ch.obj.name, "-") || groupCheck(o, ch.obj) == "fail" {
+				continue
+			}
+			out = append(out, ch.obj)
+		}
+		return out
+	}
 	for _, o := range roots {
 		if !nameOK(o) {
 			p.b.Tag("ECB-K1")
@@ -4076,7 +4495,7 @@ func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]boo
 		for _, x := range o.lineage() {
 			fixed = fixed || x.fixedArgs
 		}
-		prog := &goProg{unproven: unproven[p.moduleOf(o.file)]["implicitgroup"], fixed: fixed}
+		prog := &goProg{tree: newCommandTree(below), unproven: unproven[p.moduleOf(o.file)]["implicitgroup"], fixed: fixed}
 		prog.checks = p.startupChecks("cobra", o.file, matching[p.moduleOf(o.file)])
 		if prog.checks != goCheckPass {
 			p.b.Tag("ECB-H1")
@@ -4088,6 +4507,9 @@ func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]boo
 			}
 		}
 		walk(&goCmdNode{obj: o, program: o.name, root: true, prog: prog}, map[*goObj]bool{o: true})
+		if text := prog.tree.notice(o.name); text != "" && !prog.fatal {
+			report(o.file, "warning", CodeChildUnproven, text)
+		}
 	}
 	// A program whose group check fails on every run claims nothing.
 	kept := nodes[:0]
@@ -4097,12 +4519,15 @@ func (p *goPass) emitCommands(roots []*goObj, unproven map[string]map[string]boo
 		}
 	}
 	nodes = kept
-	for _, o := range p.objects {
-		reached := false
-		for _, n := range nodes {
-			reached = reached || n.obj == o || n.obj.base == o
+	reached := map[*goObj]bool{}
+	for _, n := range nodes {
+		reached[n.obj] = true
+		if n.obj.base != nil {
+			reached[n.obj.base] = true
 		}
-		if !reached {
+	}
+	for _, o := range p.objects {
+		if !reached[o] {
 			p.b.Tag("ECB-D")
 		}
 	}
@@ -4522,9 +4947,19 @@ func goUnknownOrigin(lib string) goOrigin {
 	return goOrigin{unchecked: lib == goLibGo, middleware: true, hooks: true}
 }
 
+// tooDeep reports the depth limit of the server rules: an origin read there
+// is not kept, since it may be known when asked from nearer.
+func (p *goPass) tooDeep(depth int) bool {
+	if depth > goMaxDepth {
+		p.origins.cut = true
+		return true
+	}
+	return false
+}
+
 // server evaluates a value to a server (EMG-K1).
 func (p *goPass) server(at goAt, e *facts.GoExpr, depth int) (goServer, bool) {
-	if e == nil || depth > goMaxDepth {
+	if e == nil || p.tooDeep(depth) {
 		return goServer{}, false
 	}
 	switch e.Kind {
@@ -4635,15 +5070,19 @@ func (p *goPass) server(at goAt, e *facts.GoExpr, depth int) (goServer, bool) {
 // a test file also those of the test files of its directory (its test
 // build).
 func (p *goPass) paramOrigin(r *goRec, j int, lib string, depth int) (key string, origin goOrigin, known bool) {
-	if r != r.decl || r.f.Name == "" || depth > goMaxDepth {
+	if r != r.decl || r.f.Name == "" || p.tooDeep(depth) {
 		return "", origin, false
 	}
-	if p.paramVisiting[r] {
-		// A cycle through the declaration adds no construction.
-		return "", origin, true
-	}
-	p.paramVisiting[r] = true
-	defer delete(p.paramVisiting, r)
+	// A cycle through the parameter adds no construction.
+	a := p.origins.ask(goOriginKey{rec: r, param: j + 1, lib: lib}, goOriginEntry{known: true}, goNever, func() goOriginEntry {
+		key, origin, known := p.readParamOrigin(r, j, lib, depth)
+		return goOriginEntry{key: key, origin: origin, known: known}
+	})
+	return a.key, a.origin, a.known
+}
+
+// readParamOrigin is paramOrigin's reading of the calls.
+func (p *goPass) readParamOrigin(r *goRec, j int, lib string, depth int) (key string, origin goOrigin, known bool) {
 	inBuild := func(file string) bool {
 		return !goTest(file) || goTest(r.file) && path.Dir(file) == path.Dir(r.file)
 	}
@@ -4740,14 +5179,19 @@ func (p *goPass) serverValue(at goAt, v *facts.GoExpr, lib string, depth int) (g
 func (p *goPass) returnOrigin(at goAt, call *facts.GoExpr, lib string, depth int) (goOrigin, bool) {
 	var origin goOrigin
 	d := p.funcDecl(at, callee(*call))
-	if d == nil || d != d.decl || len(d.f.Results) == 0 || p.serverType(d.at(0), &d.f.Results[0].Type) != lib || depth > goMaxDepth {
+	if d == nil || d != d.decl || len(d.f.Results) == 0 || p.serverType(d.at(0), &d.f.Results[0].Type) != lib || p.tooDeep(depth) {
 		return origin, false
 	}
-	if p.returnVisiting[d] {
-		return origin, true
-	}
-	p.returnVisiting[d] = true
-	defer delete(p.returnVisiting, d)
+	a := p.origins.ask(goOriginKey{rec: d, lib: lib}, goOriginEntry{known: true}, goNever, func() goOriginEntry {
+		origin, known := p.readReturnOrigin(d, lib, depth)
+		return goOriginEntry{origin: origin, known: known}
+	})
+	return a.origin, a.known
+}
+
+// readReturnOrigin is returnOrigin's reading of a declaration's returns.
+func (p *goPass) readReturnOrigin(d *goRec, lib string, depth int) (goOrigin, bool) {
+	var origin goOrigin
 	servers := 0
 	for i := range d.f.Returns {
 		ret := &d.f.Returns[i]
@@ -4781,7 +5225,7 @@ func (p *goPass) returnOrigin(at goAt, call *facts.GoExpr, lib string, depth int
 // joins the writes'.
 func (p *goPass) fieldOrigin(at goAt, owner goType, field, lib string, depth int) (goOrigin, bool) {
 	var origin goOrigin
-	if len(owner.files) == 0 || depth > goMaxDepth {
+	if len(owner.files) == 0 || p.tooDeep(depth) {
 		return origin, false
 	}
 	dir := path.Dir(owner.files[0])
@@ -4789,15 +5233,17 @@ func (p *goPass) fieldOrigin(at goAt, owner goType, field, lib string, depth int
 	if goTest(at.file) {
 		testDir = path.Dir(at.file)
 	}
-	memo := strings.Join([]string{lib, dir, owner.name, field, testDir}, "\x00")
-	if o, done := p.originMemo[memo]; done {
-		return o.origin, o.known
-	}
-	if p.originVisiting[memo] {
-		// A cycle through the field adds no construction.
-		return origin, true
-	}
-	p.originVisiting[memo] = true
+	// A cycle through the field adds no construction.
+	a := p.origins.ask(goOriginKey{lib: lib, field: strings.Join([]string{dir, owner.name, field, testDir}, "\x00")}, goOriginEntry{known: true}, goNever, func() goOriginEntry {
+		origin, known := p.readFieldOrigin(owner, dir, testDir, field, lib, depth)
+		return goOriginEntry{origin: origin, known: known}
+	})
+	return a.origin, a.known
+}
+
+// readFieldOrigin is fieldOrigin's reading of the module's writes.
+func (p *goPass) readFieldOrigin(owner goType, dir, testDir, field, lib string, depth int) (goOrigin, bool) {
+	var origin goOrigin
 	known, writes := true, 0
 	add := func(wat goAt, v *facts.GoExpr) {
 		if !known || p.isNil(wat, v) {
@@ -4915,19 +5361,28 @@ func (p *goPass) fieldOrigin(at goAt, owner goType, field, lib string, depth int
 			}
 		}
 	}
-	delete(p.originVisiting, memo)
-	known = known && writes > 0
-	if len(p.originVisiting) == 0 {
-		p.originMemo[memo] = goOriginEntry{origin: origin, known: known}
-	}
-	return origin, known
+	return origin, known && writes > 0
 }
 
-// goOriginEntry is a memoized field origin.
+// goOriginKey is what may hold a server of lib: a declaration's result, its
+// parameter (param is 1 + its index) or a struct field.
+type goOriginKey struct {
+	rec        *goRec
+	param      int
+	field, lib string
+}
+
+// goOriginEntry is the answer about one: the creation site when every call
+// passes the same (a parameter), and the constructions it may come from.
 type goOriginEntry struct {
+	key    string
 	origin goOrigin
 	known  bool
 }
+
+// goNever keeps no origin before its question is answered: one read at the
+// depth limit may be known when asked from nearer.
+func goNever(goOriginEntry) bool { return false }
 
 // fieldGeneration keys a field holding a server by the stores to it in the
 // registering function before the registration (A10: a store ends the
@@ -5720,6 +6175,25 @@ func (p *goPass) inferCheck(at goAt, h *facts.GoExpr) (in, out string, tag bool)
 		}
 	}
 	return in, out, tag
+}
+
+// localTypeName reports a type name the record at at, or one enclosing it,
+// declares (localTypes, without building the set).
+func (p *goPass) localTypeName(at goAt, name string) bool {
+	if at.rec == nil {
+		return false
+	}
+	list := p.records[at.rec.file]
+	for x, n := at.rec, 0; x != nil && n <= len(list); n++ {
+		if slices.Contains(x.f.LocalTypes, name) {
+			return true
+		}
+		if x.f.Parent <= 0 || x.f.Parent > len(list) {
+			break
+		}
+		x = list[x.f.Parent-1]
+	}
+	return false
 }
 
 // localTypes returns the type names a record and the records enclosing it

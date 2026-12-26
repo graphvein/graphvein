@@ -58,8 +58,10 @@ func ClassifyValue(key, value string) (rule string, withheld bool) {
 	return secretclass.ClassifyValue(key, value)
 }
 
-// MaskURLText masks the secret parts of URL text written in code
-// (secretclass.MaskURLText).
+// MaskURLText removes the user information and the secret query values of
+// URL text written in code (secretclass.MaskURLText). A path segment that is
+// a token stays until every link is made; the run masks it in the records
+// (package secretmask).
 func MaskURLText(text string) string { return secretclass.MaskURLText(text) }
 
 // HasRedacted reports a masked piece in a path or text.
@@ -219,17 +221,4 @@ func dnsLabel(l string) bool {
 // LoopbackHost reports a loopback or unspecified host (`localhost`,
 // `*.localhost`, `127.0.0.0/8`, `0.0.0.0`, `::1`, `::`): the caller's own
 // container, never another service.
-func LoopbackHost(host string) bool {
-	h := strings.ToLower(strings.TrimSuffix(host, "."))
-	if strings.HasPrefix(h, "[") && strings.HasSuffix(h, "]") {
-		h = h[1 : len(h)-1]
-	}
-	if h == "localhost" || strings.HasSuffix(h, ".localhost") {
-		return true
-	}
-	if ip, err := netip.ParseAddr(h); err == nil {
-		ip = ip.Unmap()
-		return ip.IsLoopback() || ip.IsUnspecified()
-	}
-	return false
-}
+func LoopbackHost(host string) bool { return secretclass.LoopbackHost(host) }

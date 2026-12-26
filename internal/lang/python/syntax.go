@@ -56,73 +56,10 @@ func literal(n *parse.Node) (string, bool) {
 	}
 	s = s[i+quote : len(s)-quote]
 	if !strings.Contains(prefix, "r") {
-		var b strings.Builder
-		for j := 0; j < len(s); j++ {
-			if s[j] != '\\' {
-				b.WriteByte(s[j])
-				continue
-			}
-			j++
-			if j >= len(s) {
-				return "", false
-			}
-			switch s[j] {
-			case '\n':
-			case '\r':
-				if j+1 < len(s) && s[j+1] == '\n' {
-					j++
-				}
-			case '\\', '\'', '"':
-				b.WriteByte(s[j])
-			case 'a':
-				b.WriteByte('\a')
-			case 'b':
-				b.WriteByte('\b')
-			case 'f':
-				b.WriteByte('\f')
-			case 'n':
-				b.WriteByte('\n')
-			case 'r':
-				b.WriteByte('\r')
-			case 't':
-				b.WriteByte('\t')
-			case 'v':
-				b.WriteByte('\v')
-			case 'x', 'u', 'U':
-				length := 2
-				if s[j] == 'u' {
-					length = 4
-				}
-				if s[j] == 'U' {
-					length = 8
-				}
-				if j+length >= len(s) {
-					return "", false
-				}
-				v, err := strconv.ParseUint(s[j+1:j+1+length], 16, 32)
-				if err != nil || !utf8.ValidRune(rune(v)) {
-					return "", false
-				}
-				b.WriteRune(rune(v))
-				j += length
-			case 'N':
-				return "", false // Unicode name tables are not a dependency.
-			default:
-				if s[j] >= '0' && s[j] <= '7' {
-					end := j + 1
-					for end < len(s) && end < j+3 && s[end] >= '0' && s[end] <= '7' {
-						end++
-					}
-					v, _ := strconv.ParseUint(s[j:end], 8, 32)
-					b.WriteRune(rune(v))
-					j = end - 1
-				} else {
-					b.WriteByte('\\')
-					b.WriteByte(s[j])
-				}
-			}
+		var ok bool
+		if s, ok = decodeEscapes(s); !ok {
+			return "", false
 		}
-		s = b.String()
 	}
 	if strings.Contains(prefix, "f") {
 		s = strings.ReplaceAll(strings.ReplaceAll(s, "{{", "{"), "}}", "}")
@@ -270,6 +207,18 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 		}
 		return false
 	}
+	// exits holds the function scopes with a return or raise under a
+	// condition so far.
+	exits := map[int]bool{}
+	skipAt := func(pos uint32, scope int) string {
+		switch {
+		case guardedAt(pos):
+			return facts.PythonSkipTry
+		case exits[scope]:
+			return facts.PythonSkipExit
+		}
+		return ""
+	}
 	bind := func(scope int, name string, b facts.PythonBinding) {
 		old := p.Scopes[scope].Bindings[name]
 		b.Count = old.Count + 1
@@ -415,6 +364,9 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			} else {
 				walk(n.Fields["body"], child, id, q, false, modelCtx{cond: true, owner: symbol})
 				shape.function(n, child)
+				if models != nil && scope == 0 && !conditional && !decorated[n.Start] {
+					models.helper(n, child)
+				}
 				if scope == 0 && !decorated[n.Start] {
 					p.Scopes[child].Helper = helperSignature(n, id)
 					if h := p.Scopes[child].Helper; h != nil {
@@ -465,8 +417,12 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 				bind(scope, name, facts.PythonBinding{Value: value, Stable: !conditional, Guarded: guardedAt(n.Start), End: int(n.End)})
 			}
 			if models != nil {
-				models.assign(n, scope)
+				models.assign(n, scope, conditional || mctx.cond)
+				if scope == 0 && !conditional {
+					models.alias(n)
+				}
 			}
+			queries.target(n.Fields["left"])
 			shape.assign(n, scope)
 			outbound.assign(n, scope, conditional, scope > 0 && !p.Scopes[scope].Class && p.Scopes[p.Scopes[scope].Parent].Class)
 		case "augmented_assignment", "named_expression", "for_statement", "for_in_clause":
@@ -488,6 +444,9 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 				left = firstNamed(left)
 			}
 			if left != nil {
+				if models != nil && scope == 0 && !conditional {
+					models.alias(n)
+				}
 				bind(scope, identifier(left.Text), facts.PythonBinding{Value: facts.RouteExpr{Kind: n.Kind, Offset: int(n.Start)}, Stable: !conditional, Guarded: guardedAt(n.Start)})
 			}
 		case "as_pattern":
@@ -510,6 +469,9 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 		case "call":
 			before := len(p.Routes)
 			recordRoute(p, file, source, n, scope, owner, ownerName, conditional, "", false)
+			if len(p.Routes) > before && p.Routes[before].Call.Method == "mount" {
+				p.Routes[before].Skip = skipAt(n.Start, scope)
+			}
 			if len(p.Routes) > before && p.Routes[before].Call.Method == "Mount" {
 				if at, ok := routesLists[n.Start]; ok {
 					p.Routes[before].InRoutesList, p.Routes[before].RoutesCall = true, int(at)
@@ -526,11 +488,19 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			if callee != nil && (callee.Kind == "identifier" || callee.Kind == "attribute") {
 				e := helperCallExpression(n)
 				if len(e.Args)+len(e.Keywords()) > 0 {
-					p.HelperCalls = append(p.HelperCalls, facts.PythonHelperCall{Expression: e, Scope: scope, Conditional: conditional || lazy > 0, Awaited: awaited[n.Start]})
+					p.HelperCalls = append(p.HelperCalls, facts.PythonHelperCall{Expression: e, Scope: scope, Conditional: conditional || lazy > 0, Awaited: awaited[n.Start], Skip: skipAt(n.Start, scope)})
 				}
 				if !conditional && lazy == 0 && (scope == 0 || startGate && p.Scopes[scope].Parent == 0 && !p.Scopes[scope].Class) {
 					p.Starts = append(p.Starts, facts.PythonStartCall{Expression: e, Scope: scope})
 				}
+			}
+		case "identifier":
+			queries.identifier(n, scope)
+		case "attribute":
+			queries.attribute(n, scope, mctx.owner)
+		case "return_statement", "raise_statement":
+			if conditional && scope > 0 {
+				exits[scope] = true
 			}
 		case "await":
 			for _, c := range n.Children {
@@ -599,12 +569,15 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 	}
 	p.Shape = shape.finish()
 	p.Outbound = outbound.finish()
-	if found, annotations, ok := queries.finish(models != nil, p.Scopes); ok {
+	// Gate AG: Alembic revision syntax (T101, ADR 0111).
+	p.Alembic = captureAlembic(root, out.Imports)
+	if found, annotations, uses, ok := queries.finish(root, models != nil, p.Scopes); ok {
 		if p.Models == nil {
 			p.Models = &facts.PythonModels{Version: facts.PythonModelsVersion}
 		}
 		p.Models.Queries = found
 		p.Models.Annotations = annotations
+		p.Models.Uses = uses
 	}
 	out.Python = p
 }
@@ -761,4 +734,76 @@ func moduleAll(root *parse.Node) (*facts.PythonAll, bool) {
 		}
 	}
 	return &facts.PythonAll{Unknown: true}, namespace
+}
+
+// decodeEscapes decodes the backslash escapes of a non-raw Python string
+// literal's body; false for an escape the reader does not decode.
+func decodeEscapes(s string) (string, bool) {
+	var b strings.Builder
+	for j := 0; j < len(s); j++ {
+		if s[j] != '\\' {
+			b.WriteByte(s[j])
+			continue
+		}
+		j++
+		if j >= len(s) {
+			return "", false
+		}
+		switch s[j] {
+		case '\n':
+		case '\r':
+			if j+1 < len(s) && s[j+1] == '\n' {
+				j++
+			}
+		case '\\', '\'', '"':
+			b.WriteByte(s[j])
+		case 'a':
+			b.WriteByte('\a')
+		case 'b':
+			b.WriteByte('\b')
+		case 'f':
+			b.WriteByte('\f')
+		case 'n':
+			b.WriteByte('\n')
+		case 'r':
+			b.WriteByte('\r')
+		case 't':
+			b.WriteByte('\t')
+		case 'v':
+			b.WriteByte('\v')
+		case 'x', 'u', 'U':
+			length := 2
+			if s[j] == 'u' {
+				length = 4
+			}
+			if s[j] == 'U' {
+				length = 8
+			}
+			if j+length >= len(s) {
+				return "", false
+			}
+			v, err := strconv.ParseUint(s[j+1:j+1+length], 16, 32)
+			if err != nil || !utf8.ValidRune(rune(v)) {
+				return "", false
+			}
+			b.WriteRune(rune(v))
+			j += length
+		case 'N':
+			return "", false // Unicode name tables are not a dependency.
+		default:
+			if s[j] >= '0' && s[j] <= '7' {
+				end := j + 1
+				for end < len(s) && end < j+3 && s[end] >= '0' && s[end] <= '7' {
+					end++
+				}
+				v, _ := strconv.ParseUint(s[j:end], 8, 32)
+				b.WriteRune(rune(v))
+				j = end - 1
+			} else {
+				b.WriteByte('\\')
+				b.WriteByte(s[j])
+			}
+		}
+	}
+	return b.String(), true
 }

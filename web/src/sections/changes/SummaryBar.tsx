@@ -80,10 +80,10 @@ export function SummaryBar({ data, runs, onRecheck }: { data: ChangesSummary; ru
       </div>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
         <b className="tabular-nums" data-testid="summary-total">
-          {plural(s.total, "change")}
+          {data.total_all !== undefined ? `${s.total.toLocaleString("en-US")} of ${plural(data.total_all, "change")}` : plural(s.total, "change")}
         </b>
-        <span className="text-muted-foreground" title="records equal once spans are dropped: counted, not listed">
-          · {plural(moves, "move")} counted
+        <span className="text-muted-foreground" title="Only their lines changed, so they aren't listed.">
+          · {moves.toLocaleString("en-US")} more only moved to other lines{data.total_all !== undefined ? " in all services" : ""}
         </span>
         {s.file_metadata_only > 0 && <span className="text-muted-foreground">· {plural(s.file_metadata_only, "file")} with line endings changed only (not a change)</span>}
         {hidden > 0 && <span className="text-muted-foreground">· {plural(hidden, "test-scope item")} hidden</span>}
@@ -93,7 +93,7 @@ export function SummaryBar({ data, runs, onRecheck }: { data: ChangesSummary; ru
           ))}
         </span>
         {s.not_extracted.map((g) => (
-          <NotExtractedChip key={g}>{groupLabel(g)}: not extracted</NotExtractedChip>
+          <NotExtractedChip key={g}>{groupLabel(g)}: not compared</NotExtractedChip>
         ))}
       </div>
       {s.extractor_changed && (

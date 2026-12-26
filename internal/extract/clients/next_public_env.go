@@ -559,10 +559,10 @@ func NextPublicEnvTexts(attrs map[string]any) []LinkAssumption {
 		key, _ := e["key"].(string)
 		line := fmt.Sprint(e["line"])
 		if e["tier"] == "local" {
-			out = append(out, LinkAssumption{AssumeNextEnvLocal, fmt.Sprintf("the value of %s in your local %s (line %s) applies where the Next.js app is built", key, file, line)})
+			out = append(out, LinkAssumption{ID: AssumeNextEnvLocal, Text: fmt.Sprintf("the value of %s in your local %s (line %s) applies where the Next.js app is built", key, file, line)})
 			continue
 		}
-		out = append(out, LinkAssumption{AssumeNextEnvBuild, fmt.Sprintf("the build that produced the deployed app ran without %s set in its environment (and no next.config plugin defines it), so Next.js inlined the value %s gives it (line %s)", key, file, line)})
+		out = append(out, LinkAssumption{ID: AssumeNextEnvBuild, Text: fmt.Sprintf("the build that produced the deployed app ran without %s set in its environment (and no next.config plugin defines it), so Next.js inlined the value %s gives it (line %s)", key, file, line)})
 	}
 	return out
 }

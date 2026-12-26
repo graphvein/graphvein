@@ -36,3 +36,35 @@ var UnknownPrefixWebDefaultForms = upWebDefaultForms
 // to FR-4) and the factory-start claim hook (T092 Revision 3, rows FS-1
 // and FS-2) for the external tests.
 func SetFactoryTag(f func(tag string)) { frTagHook, fsTagHook = f, f }
+
+// SetSpringTag installs the Spring MVC claim-branch hook.
+func SetSpringTag(f func(tag string)) { springTagHook = f }
+
+// SpringPlace is what the configuration rule (row SM-P4) says about a
+// module whose files are sources, for the oracle test: the prefix, the
+// reason it is not known, whether the path rests on no assumption, and the
+// profiles SM-V7 names with their prefixes.
+type SpringPlace struct {
+	Prefix, Unknown string
+	Fact            bool
+	Others          [][2]string
+}
+
+func SpringPlaceOf(sources map[string][]byte, version string, extra []string) SpringPlace {
+	major := 0
+	if version != "" {
+		major = int(version[0] - '0')
+	}
+	for i, e := range extra {
+		extra[i] = "X.java\x00" + e
+	}
+	p := readSpringConfig(".", nil, sources).place(springPlacing{major: major, version: version, extra: extra})
+	out := SpringPlace{Prefix: p.prefix, Unknown: p.unknown, Fact: p.unknown == "" && p.file == "" && p.server == "" && len(p.missing) == 0 && len(p.others) == 0}
+	for _, o := range p.others {
+		out.Others = append(out.Others, [2]string{o.profile, o.prefix})
+	}
+	return out
+}
+
+// SpringFilledTexts are the texts with parts filled in per path.
+var SpringFilledTexts = map[string]string{"SM-V1": springContextPathText, "SM-V7": springOtherProfileText, "SM-V8": springServerText, "SM-V9": springImportText}

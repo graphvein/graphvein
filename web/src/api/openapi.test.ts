@@ -46,6 +46,17 @@ describe("parseOpenApi (T029)", () => {
     expect(users?.notRead).toEqual(["query", "header", "cookie", "requestBody", "responses", "operationId", "summary", "tags", "security", "path_parameter_types"]);
   });
 
+  it("reads where a handler in place starts, and what answers before or around a route", () => {
+    const users = doc.operations.find((o) => o.method === "get" && o.key === "/Users");
+    expect(users).toMatchObject({ handler: null, handlerExpression: null, handlerInline: { file: "src/a.js", line: 7 }, mayAnswerFirst: [], servedThrough: [] });
+    const changed = raw(synthetic) as unknown as { paths: Record<string, Record<string, Record<string, Record<string, unknown>>>> };
+    const x = changed.paths["/Users"]?.get?.["x-graphvein"];
+    if (x === undefined) throw new Error("no extension");
+    x.may_answer_first = ["admin (app.js:4)"];
+    x.served_through = ["mw.Rewrite"];
+    expect(parseOpenApi(changed).operations.find((o) => o.key === "/Users")).toMatchObject({ mayAnswerFirst: ["admin (app.js:4)"], servedThrough: ["mw.Rewrite"] });
+  });
+
   it("reads the root lists", () => {
     expect(doc.userValues.find((v) => v.key === "nextjs_base_path:docs")).toMatchObject({ status: "used", operations: 2 });
     expect(doc.unresolved[0]?.unknown.part).toBe("mount_or_prefix");

@@ -6,7 +6,7 @@
 // The model exists so that every framework's shape extractor (FastAPI,
 // Express, gin, Axum, Next.js, committed specs, ...) writes the same
 // attribute with the same honesty rules, and the generator and the
-// Explorer read one format. The rules are rows SM-1..SM-29 of
+// Explorer read one format. The rules are rows SM-1..SM-35 of
 // docs/contract/claims/route-shape.md; Rows in contract.go lists them in
 // the same order and a test keeps the two 1:1.
 //
@@ -21,9 +21,21 @@ import "strings"
 // A route without it has every section not_read.
 const AttributeKey = "shape"
 
-// ModelVersion is the version of the attribute's own format (row SM-1).
-// A reader refuses any other version instead of guessing at its meaning.
-const ModelVersion = 1
+// FullKey holds the shape when it uses something the first format has no
+// form for (row SM-1): AttributeKey then holds the version alone, so a
+// Graphvein release that reads only the first format says that it can't
+// read this version. Stored and Store know both places.
+const FullKey = "shape_full"
+
+// FirstVersion and ModelVersion are the versions of the attribute's own
+// format (row SM-1). The second adds none_found, read_in_middleware, gaps,
+// assumptions and also. A shape is stored in the first when it uses none
+// of them. A reader refuses any other version instead of guessing at its
+// meaning.
+const (
+	FirstVersion = 1
+	ModelVersion = 2
+)
 
 // Shape is the request and response shape of one route.
 //
@@ -43,7 +55,10 @@ type Shape struct {
 	Security  SecuritySection `json:"security"`
 	Schemes   []Scheme        `json:"security_schemes"`
 	Models    []Model         `json:"models"`
-	Follow    FollowInfo      `json:"follow"`
+	// Assumptions are what the items that name them in Provenance.Assumes
+	// rest on (SM-33).
+	Assumptions []Assumption `json:"assumptions,omitempty"`
+	Follow      FollowInfo   `json:"follow"`
 }
 
 // New returns a shape with every section not_read and the given call
@@ -71,20 +86,35 @@ const (
 	// parameter and whose dependencies were all read. Needs evidence of
 	// kind fact or mapped (SM-3).
 	ProvablyNone State = "provably_none"
-	// Partial: some items were read; more may exist. The reason says what
-	// may be missing (SM-4).
+	// Partial: some items were read; more may exist. The gaps, or the
+	// reason, say what may be missing (SM-4).
 	Partial State = "partial"
 	// Complete: every item is known, proven by a declaration the framework
 	// enforces or by a committed spec (SM-5).
 	Complete State = "complete"
+	// NoneFound: the handler was followed to its end and uses nothing
+	// here, which is not a proof that the route takes nothing: code that
+	// was not read may (SM-31). The reason is NoneInHandler or
+	// NoneBeforeHandler, followed by nothing else.
+	NoneFound State = "none_found"
+)
+
+// The two reasons of a none_found section (row SM-31). The first says
+// only what was read, the handler and the functions it passes its request
+// values to; the second also covers every middleware that runs before the
+// handler, each of them read to its end.
+const (
+	NoneInHandler     = "None used in the handler. Code that runs before it may still read some."
+	NoneBeforeHandler = "None used in the handler or the middleware before it."
 )
 
 // Section is the state shared by every section.
 type Section struct {
 	State State `json:"state"`
-	// Reason says, for partial, what may be missing (an unresolved call,
-	// a dynamic key, a depth cap); optional otherwise.
+	// Reason is the section's own sentence, such as why it holds nothing.
 	Reason string `json:"reason,omitempty"`
+	// Gaps say, one per cause, why items may be missing (SM-32).
+	Gaps []Gap `json:"gaps,omitempty"`
 	// Evidence is the declaration that proves provably_none or complete.
 	Evidence *Provenance `json:"evidence,omitempty"`
 }
@@ -96,11 +126,15 @@ type Section struct {
 const SpecOnlyReason = "not read in the code: every item is mapped from the committed spec"
 
 // CodeState is the section's state as the code alone proves it: not_read
-// for a section whose items all come from a committed spec. The generator
+// for a section whose items all come from a committed spec, or none_found
+// when the code was followed and uses nothing there. The generator
 // describes the code, so it reads this state, never the mapped one.
 func (s Section) CodeState() State {
 	if s.State == Partial && strings.HasPrefix(s.Reason, SpecOnlyReason) {
 		return NotRead
+	}
+	if s.State == Partial && (strings.HasPrefix(s.Reason, NoneInHandler) || strings.HasPrefix(s.Reason, NoneBeforeHandler)) {
+		return NoneFound
 	}
 	return s.State
 }
@@ -141,8 +175,8 @@ const (
 	// ReadByHandler: the handler, or a function it calls, reads the name.
 	ReadByHandler Access = "read_by_handler"
 	// ReadByDependency: a dependency or middleware reads the name (a
-	// FastAPI dependency reading request.headers). Never a declared
-	// parameter of the route.
+	// FastAPI dependency reading request.headers, an Express middleware
+	// mounted before the route). Never a declared parameter of the route.
 	ReadByDependency Access = "read_by_dependency"
 )
 
@@ -282,6 +316,11 @@ const (
 	// Mapped: from a committed spec or a typed frontend client linked to
 	// the route; its confidence is that of the inferred link.
 	Mapped Kind = "mapped"
+	// ReadInMiddleware: a name read, or a response sent, by a middleware
+	// that runs before the route's handler, or a function it calls
+	// (SM-30). The first chain step is the middleware: where it is
+	// registered, and its name.
+	ReadInMiddleware Kind = "read_in_middleware"
 )
 
 // Provenance says how an item is known and where (row SM-11).
@@ -295,8 +334,18 @@ type Provenance struct {
 	// first; empty when the site is in the handler itself.
 	Chain []Step `json:"chain"`
 	// Confidence is 1 for everything read from code; a mapped item takes
-	// the confidence of the inferred link it came through (0.9, 0.7).
+	// the confidence of the inferred link it came through (0.9, 0.7), and
+	// an item that rests on an assumption the assumption's (0.3).
 	Confidence float64 `json:"confidence"`
+	// Assumes names the assumptions of Shape.Assumptions the item rests
+	// on: it is inferred, never a fact (SM-33).
+	Assumes []string `json:"assumes,omitempty"`
+	// Also are the other places that send the same response (SM-34).
+	Also []Step `json:"also,omitempty"`
+	// Condition says why the middleware an item comes from may not run
+	// before this route (registered conditionally, on some mount chains,
+	// order not proven); only on kind read_in_middleware (SM-30).
+	Condition string `json:"condition,omitempty"`
 }
 
 // Step is one place in a call chain: a file and line, and the function
@@ -446,9 +495,14 @@ func (s *Shape) normalize() {
 			s.Follow.Chains[i].Steps = []Step{}
 		}
 	}
-	for _, sec := range s.sections() {
+	for i, sec := range s.sections() {
 		if sec.Evidence != nil {
 			normalizeProvenance(sec.Evidence)
+		}
+		sec.sortGaps()
+		for j := range sec.Gaps {
+			g := &sec.Gaps[j]
+			g.Text = CauseText(SectionNames[i], *g, s.Follow.DepthLimit)
 		}
 	}
 }

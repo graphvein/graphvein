@@ -9,7 +9,7 @@ the same order with the same forms, and `TestModelTypeContract` keeps the
 two 1:1: every row's forms are written in the table below, and every form
 of the code is the form of exactly one row.
 
-A route's request and response shape (rows SM-1..SM-29 in
+A route's request and response shape (rows SM-1..SM-35 in
 [route-shape.md](route-shape.md)) names the models its items use. The
 shape extractors resolve a named model to one declaration (the same
 resolution they use to read its fields); these rows record that
@@ -31,7 +31,7 @@ from a changed model, and say how the impact is labelled.
 | Row | Title | Forms | Rule |
 |---|---|---|---|
 | MT-1 | edge uses_model | `edge:uses_model` | One edge per (route, declaration) from the `route` node to the declaration node. An extensible v1 edge kind (contract v1, "Edge"): no contract version change. Evidence: the file and line of every using item (line-only spans, columns 0). |
-| MT-2 | attribute model_uses | `attribute:model_uses` | The route node attribute `model_uses` lists one entry per (declaration, section, status, kind): `model` (the declaration's identity), `name` (its node name), `section`, `status` (responses only), `kind`, `rule`, `file` and `line` of the first using item; `confidence` only for a mapped use. An optional open attribute: no contract version change. A route with no proven use has no attribute. |
+| MT-2 | attribute model_uses | `attribute:model_uses` | The route node attribute `model_uses` lists one entry per (declaration, section, status, kind): `model` (the declaration's identity), `name` (its node name), `section`, `status` (responses only), `kind`, `rule`, `file` and `line` of the first using item; `confidence` only for a mapped use or one that rests on an assumption (SM-33), then with the texts in `assumptions`. An optional open attribute: no contract version change. A route with no proven use has no attribute. |
 | MT-3 | proven declarations only | `declaration:resolved`, `declaration:emitted` | A use is recorded only for the declaration the shape extractor itself resolved (one unique definition, never a name guess) and only when the indexer emits that node with a declaration kind; any other use is dropped from the attribute and has no edge. A declaration in a file that is not emitted (a rejected TypeScript file, a dropped file) is never an edge target. |
 | MT-4 | FastAPI models | `rule:SH-F22`, `python:base` | A Pydantic or SQLModel class read by SH-F22, and every repository base class whose fields it inherits, for every item whose schema refers to the model (body, response model, form model). |
 | MT-5 | TypeScript types and validators | `rule:SH-E22`, `ts:validator_const` | An interface or type alias read by SH-E22 (Express, Pages Router, App Router), and the module-level const that names a zod or Joi schema read by SH-E20 or SH-E21 (followed through bindings and imports as the reader follows them). |
@@ -39,8 +39,8 @@ from a changed model, and say how the impact is labelled.
 | MT-7 | Rust serde types | `rust:serde_type` | A struct or enum an Axum extractor or response reads through serde (Json, Form, Query, Path), resolved by the Axum shape reader. |
 | MT-8 | nested models | `nested:field`, `nested:items`, `nested:ref` | A declaration read for a field, an array element or a referenced model of the item's schema is a use of the same item. A schema that several values answer with (merged to unknown) keeps the declarations of every value. |
 | MT-9 | kind label | `kind:fact`, `kind:intended`, `kind:returned` | The use takes the using item's kind. One declaration used by items of different kinds or sections has one entry per (section, status, kind). |
-| MT-10 | mapped uses | `kind:mapped` | A mapped item (a committed spec, a typed frontend client) uses a declaration only if its own model names one; today none does (spec schemas are not code declarations), so no mapped use is stored. When one is, its entry carries the link's `confidence`, and an edge whose uses are all mapped is `inferred` with the strongest mapped confidence. |
-| MT-11 | edge provenance | `provenance:fact`, `provenance:inferred` | The edge is a `fact` (confidence 1) when at least one use is read from code (fact, intended or returned): the code names the type. Otherwise MT-10. The kinds stay on the uses: an intended or returned type is labelled as such, never as fact. |
+| MT-10 | mapped uses | `kind:mapped` | A mapped item (a committed spec, a typed frontend client) uses a declaration only if its own model names one; today none does (spec schemas are not code declarations), so no mapped use is stored. When one is, its entry carries the link's `confidence`. A use by an item that rests on an assumption (SM-33) is inferred too, with the item's confidence. An edge whose uses are all mapped or rest on an assumption is `inferred` with the strongest confidence among them. |
+| MT-11 | edge provenance | `provenance:fact`, `provenance:inferred` | The edge is a `fact` (confidence 1) when at least one use is read from code (fact, intended or returned) and rests on no assumption: the code names the type. Otherwise MT-10. The kinds stay on the uses: an intended or returned type is labelled as such, never as fact. |
 | MT-12 | no type, no use | `kind:read_in_handler`, `schema:not_read` | An item of kind `read_in_handler`, an item without a schema and a section that is not read use nothing. Absence of an edge never means "uses no model". |
 | MT-13 | changes: edge on its route | `label:models_changed`, `field:model_edges` | A gained or lost `uses_model` edge is reported on its route's C3 item, labelled `models_changed`, with the declarations gained and lost in the field `model_edges` (as `handler_changed`, Revision 1). A route added or removed carries its edges as context. |
 | MT-14 | impact relation I16 | `relation:I16` | From a seed or reached declaration node, follow incoming `uses_model` edges to the route. A changed model (C2 `body_changed`, `added`, `removed`) reaches every route whose stored shape uses it; the traversal continues from the route by I3 (its callers and the operations documenting it). |
@@ -56,7 +56,7 @@ from a changed model, and say how the impact is labelled.
 The schema view's table detail lists the routes whose request or response
 uses the table's model, and the API section's route detail notes which of
 its shape's models are also database tables. Both read the stored route
-shapes (rows SM-1..SM-29 of the [route shape claims](route-shape.md)) and
+shapes (rows SM-1..SM-35 of the [route shape claims](route-shape.md)) and
 the stored model tables; nothing is extracted again. A link needs proven
 identity: the shape's model and the table are the same declaration node.
 A class that copies a table's fields, or has its name in another file, is

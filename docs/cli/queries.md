@@ -40,6 +40,33 @@ Target lookup with no match or multiple matches exits 1. Ambiguity lists canonic
 identities to retry. Usage errors exit 2; storage/scan errors exit 1. Queries
 with no matching nodes return an empty list successfully.
 
+## Text search
+
+`search <text> [path]` finds a text in the indexed files as they are on disk
+([ADR 0127](../adr/0127-text-search-over-the-source.md)) and prints each line
+below the stored function, route or class around it:
+
+```
+$ graphvein search x-api-key --in server
+function:server/middleware/auth.ts#checkUser
+  server/middleware/auth.ts:13: if (req.header('X-API-Key') === settings.main.apiKey) {
+1 matching line in 1 file (scope production); 321 indexed files searched
+```
+
+| flag | meaning |
+|---|---|
+| `--regexp` | read the text as a regular expression (Go syntax, one line at a time) |
+| `--case-sensitive` | tell upper and lower case apart |
+| `--in PATH` | search only this file or folder, or the files a pattern matches (`web/**/*.ts`) |
+| `--scope SCOPE` | `production` (default), `test`, `documentation`, `generated` or `all`; the lines the other scopes hold are counted |
+| `--context N` | lines shown before and after each match (at most 5) |
+| `--limit N` | maximum matching lines shown (50) |
+| `--json` | one JSON object: the counts, `by_category`, the files not read or not reached, and `results` with `file`, `node`, `category`, `file_state` and `matches` |
+
+Credentials that Graphvein recognises are shown as `*` and are never found. A
+search stops after 10 seconds and then says how many files it did not reach.
+No match exits 0; a text or an expression that cannot be searched exits 2.
+
 ## Stable JSON shape
 
 One UTF-8 JSON object followed by LF, with `freshness` first. Always-present
@@ -84,6 +111,14 @@ fields are:
   followed by callers" (impact: "no stored caller, import, reference or
   route; ..."). The walk ends there because nothing is modelled, not
   because nothing calls it. Empty for query. The text form prints each.
+- `uncalled_routes` (callers and impact; absent when there is none):
+  `{"count", "routes"}`, at most 20 of the routes reached (the target
+  included) without a linked production caller, each with its verdict, the
+  calls that may reach it and why they are not followed, and the client
+  code that is not read (ADR 0114, rows UC-* of
+  [uncalled routes](../contract/claims/uncalled-routes.md)). None of them
+  is a caller. The text form prints the verdict's sentence and one line per
+  call and per client.
 - `total` (query only): the number of stored nodes matching the term;
   `nodes` holds at most `--limit` of them.
 

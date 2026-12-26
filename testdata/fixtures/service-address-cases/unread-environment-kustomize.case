@@ -1,0 +1,28 @@
+# The ConfigMap comes from a generator that is not read.
+none shop/server.js:3 env_value_not_found
+link pay/server.js:3 svc/user the environment variable `USER_URL` is unset
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- pay/package.json --
+{}
+-- k8s/shop.yaml --
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop}
+spec:
+  template:
+    metadata: {labels: {app: shop}}
+    spec: {containers: [{name: shop, image: ex/shop, envFrom: [{configMapRef: {name: shop-env}}]}]}
+-- k8s/kustomization.yaml --
+resources: [shop.yaml]
+configMapGenerator:
+  - name: shop-env
+    literals: ["USER_URL=http://billing:9090"]

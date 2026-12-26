@@ -430,6 +430,9 @@ func (h configHandler) post(w http.ResponseWriter, r *http.Request) error {
 	// ST-30).
 	explorerEditMu.Lock()
 	defer explorerEditMu.Unlock()
+	if err := editable(h.configFile()); err != nil {
+		return err
+	}
 	data, err := readEditFile(h.configFile())
 	if err != nil {
 		return err
@@ -511,7 +514,7 @@ func (h configHandler) post(w http.ResponseWriter, r *http.Request) error {
 	case out.Diff == "" && data != nil:
 		return &apiError{http.StatusBadRequest, "no_change", "the edit changes nothing"}
 	}
-	if err := config.WriteFileAtomic(h.configFile(), next); err != nil {
+	if err := saveConfig(h.configFile(), next); err != nil {
 		return err
 	}
 	out.Applied = true

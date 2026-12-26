@@ -24,7 +24,7 @@ func goShapeSnapshot(t *testing.T, s store.Snapshot) map[string][]string {
 		if n.Kind != "route" {
 			continue
 		}
-		v, ok := n.Attributes[routeshape.AttributeKey]
+		v, ok := routeshape.Stored(n.Attributes)
 		if !ok {
 			byID[n.Identity] = []string{unescape(n.Identity) + ": no shape"}
 			nodes = append(nodes, n.Identity)
@@ -104,7 +104,7 @@ func TestGoShapeDepthOption(t *testing.T) {
 		if n.Kind != "route" || !strings.HasSuffix(unescape(n.Identity), "#GET /deep") {
 			continue
 		}
-		shape, err := routeshape.FromAttribute(n.Attributes[routeshape.AttributeKey])
+		shape, err := routeshape.FromAttribute(storedShape(n))
 		if err != nil {
 			t.Fatal(err)
 		}

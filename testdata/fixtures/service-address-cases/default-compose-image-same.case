@@ -1,0 +1,11 @@
+link shop/server.js:3 svc/user the environment variable `USER_URL` has the value Compose file `compose.yml` sets for service `shop` (`user`)
+-- compose.yml --
+services:
+  shop:
+    image: ex/shop
+    environment: {USER_URL: "http://user:8080"}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});

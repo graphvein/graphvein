@@ -155,6 +155,9 @@ func projectNode(n *contract.Node) string {
 			attrs[k] = v
 		}
 		attrs["shape"] = withoutLines(shape)
+		if full, ok := attrs["shape_full"]; ok {
+			attrs["shape_full"] = withoutLines(full)
+		}
 		c.Attributes = attrs
 	}
 	return canonical(c)

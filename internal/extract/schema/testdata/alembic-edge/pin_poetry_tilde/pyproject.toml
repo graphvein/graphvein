@@ -1,0 +1,5 @@
+[tool.poetry]
+name = "edge"
+
+[tool.poetry.dependencies]
+alembic = { version = "~1.12", optional = true }

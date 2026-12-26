@@ -77,7 +77,7 @@ export function useCoverageOpen(): [boolean, (open: boolean) => void] {
 /** COVERAGE_PANEL_ID is the id of the cards the disclosure controls. */
 export const COVERAGE_PANEL_ID = "api-coverage-panel";
 
-function Row({ t, scope, actions }: { t: TransportSummary; scope: string; actions: CoverageActions }) {
+function Row({ t, scope, actions, filtered }: { t: TransportSummary; scope: string; actions: CoverageActions; filtered: boolean }) {
   // Project mode: the project's counts (T022 MR-UI); the repository's own
   // linked percentage is in the tooltip.
   const project = t.calls.repository_by_status !== null;
@@ -96,6 +96,8 @@ function Row({ t, scope, actions }: { t: TransportSummary; scope: string; action
           <span className="max-w-[180px] truncate text-muted-foreground max-[1299px]:hidden">{t.frameworks.join(", ")}</span>
         )}
       </span>
+      {!filtered && (
+      <>
       <StackedBar parts={barParts(t.transport, t.calls.by_status)} className="w-[96px] flex-none max-[1299px]:w-[72px]" />
       <span className="flex-none text-[12.5px] whitespace-nowrap">
         <span
@@ -109,7 +111,18 @@ function Row({ t, scope, actions }: { t: TransportSummary; scope: string; action
           of {t.calls.total} {callNoun(t.transport, t.calls.total)}
         </span>
       </span>
-      {coverageCells(t.transport, t.calls.by_status, neverScoped(t).count, project).map((cell) => {
+      </>
+      )}
+      {filtered && (
+        // One service: its routes with and without a linked caller. The
+        // calls' own counts are the whole repository's and are left out.
+        <span className={cn(CHIP, "cursor-default")} data-cell="linked">
+          <i aria-hidden="true" className={cn("size-[7px] rounded-[2px]", BAR_CLASS.linked)} />
+          <b className="font-semibold text-foreground tabular-nums">{t.endpoints.length - neverScoped(t).count - (t.possibly_called_in_project ?? 0) - t.endpoints.filter((r) => r.caller_count === 0 && r.flags.includes("unread_use")).length}</b>
+          <span>with a linked caller</span>
+        </span>
+      )}
+      {coverageCells(t.transport, t.calls.by_status, neverScoped(t).count, project).filter((cell) => !filtered || cell.kind === "never").map((cell) => {
         const category = cell.kind === "never" ? "never" : cell.category;
         const tone = cell.kind === "never" ? "never" : CATEGORY_TONE[cell.category];
         const label =
@@ -160,6 +173,7 @@ export function SummaryStrip({
   actions,
   open,
   onOpen,
+  filtered = false,
 }: {
   transports: TransportSummary[];
   scope: string;
@@ -167,8 +181,12 @@ export function SummaryStrip({
   /** Whether the coverage cards are open below the strips. */
   open: boolean;
   onOpen: (open: boolean) => void;
+  /** One service is chosen: the transports hold its rows only, and the
+   * linked percentage, the calls' counts and the coverage cards, which
+   * are the whole repository's, are not shown (ADR 0116). */
+  filtered?: boolean;
 }) {
-  const full = transports.filter((t) => !noneFound(t));
+  const full = transports.filter((t) => (filtered ? t.endpoints.length > 0 : !noneFound(t)));
   if (full.length === 0) return null;
   return (
     <div className="relative flex flex-none items-start rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,.04)]" data-testid="summary-strip">
@@ -176,10 +194,11 @@ export function SummaryStrip({
         {full.map((t) => (
           <div key={t.transport} className="relative">
             <span aria-hidden="true" className={cn("absolute inset-y-1.5 left-0 w-[3px] rounded-r-[2px]", ACCENT[t.transport])} />
-            <Row t={t} scope={scope} actions={actions} />
+            <Row t={t} scope={scope} actions={actions} filtered={filtered} />
           </div>
         ))}
       </div>
+      {!filtered && (
       <button
         type="button"
         aria-expanded={open}
@@ -194,6 +213,7 @@ export function SummaryStrip({
         Coverage and roots
         <ChevronDown aria-hidden="true" className={cn("size-3.5 transition-transform", open && "rotate-180")} />
       </button>
+      )}
     </div>
   );
 }

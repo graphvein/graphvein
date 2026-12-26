@@ -1,0 +1,44 @@
+// Package tagged holds handlers that answer with the line that registers them.
+package tagged
+
+import (
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+
+	"github.com/gin-gonic/gin"
+	"github.com/labstack/echo/v4"
+)
+
+// Served holds the handlers the servers of package cases start, by function.
+var Served = map[string]http.Handler{}
+
+// Serve stands in for http.ListenAndServe. A function may start two servers:
+// the first one that has the path answers.
+func Serve(name string, h http.Handler) {
+	if first := Served[name]; first != nil {
+		second := h
+		h = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			probe := httptest.NewRecorder()
+			if first.ServeHTTP(probe, r.Clone(r.Context())); probe.Code == http.StatusNotFound {
+				second.ServeHTTP(w, r)
+				return
+			}
+			fmt.Fprint(w, probe.Body.String())
+		})
+	}
+	Served[name] = h
+}
+
+// H is a net/http handler.
+func H(line int) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) { fmt.Fprint(w, line) }
+}
+
+// G is a gin handler.
+func G(line int) gin.HandlerFunc { return func(c *gin.Context) { c.String(200, fmt.Sprint(line)) } }
+
+// E is an echo handler.
+func E(line int) echo.HandlerFunc {
+	return func(c echo.Context) error { return c.String(200, fmt.Sprint(line)) }
+}

@@ -29,7 +29,7 @@ func specShapeSnapshot(t *testing.T, s store.Snapshot) map[string][]string {
 			continue
 		}
 		ids = append(ids, n.Identity)
-		v, ok := n.Attributes[routeshape.AttributeKey]
+		v, ok := routeshape.Stored(n.Attributes)
 		if !ok {
 			lines[n.Identity] = []string{unescape(n.Identity) + ": no shape"}
 			continue

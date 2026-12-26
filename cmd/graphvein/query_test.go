@@ -158,3 +158,41 @@ func TestCLIQueryScopeLabels(t *testing.T) {
 		}
 	}
 }
+
+// TestCLIUncalledRoute checks the text output of callers for a route
+// without a linked caller (ADR 0114): the verdict and the call that may
+// reach it, never "no caller" alone.
+func TestCLIUncalledRoute(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/uncalled-routes")); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GRAPHVEIN_SQLITE_PATH", filepath.Join(root, ".graphvein", "index.db"))
+	t.Setenv("GRAPHVEIN_POSTGRES_URL", "")
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"index", root, "--repository", "fixture"}, &stdout, &stderr); code != 0 {
+		t.Fatal(code, stderr.String())
+	}
+	for target, want := range map[string][]string{
+		"route:user/server.js#GET%20%2Fhistory%2F%3Aid": {
+			"No linked caller found. 1 call could not be followed and may reach it.",
+			"may be called by web/static/app.js:9 jQuery ajax GET /api/user/history/{}: fits this route's path, but its client is not read",
+		},
+		"route:user/server.js#PUT%20%2Fsettings": {"No linked caller found. This repository also has htmx attributes, which Graphvein does not read; they may call it.", "not read: htmx attributes in web/templates/settings.html"},
+		"route:user/server.js#DELETE%20%2Fsessions%2F%3Aid": {
+			"No linked caller found. 1 helper function that sends requests could not be followed and may reach it.",
+			"not followed: client/request.ts:2 fetch DELETE is a request helper that gets its address as an argument, and not all its call sites are followed",
+		},
+		"route:user/server.js#GET%20%2Fhealth": {"No caller found among the client calls Graphvein reads."},
+	} {
+		stdout.Reset()
+		if code := run([]string{"callers", target, root, "--repository", "fixture"}, &stdout, &stderr); code != 0 {
+			t.Fatal(code, stderr.String())
+		}
+		for _, line := range want {
+			if !strings.Contains(stdout.String(), "\n  "+line+"\n") {
+				t.Errorf("%s: no line %q in\n%s", target, line, stdout.String())
+			}
+		}
+	}
+}

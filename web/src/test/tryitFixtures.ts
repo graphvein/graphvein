@@ -25,6 +25,7 @@ export const ENVIRONMENTS = {
       remembered: false,
       options: { tls: { pins: [{ origin: null, sha256: "9595c84a" }], ca_file: null }, use_system_proxy: false, limits: { request_bytes: null, response_bytes: 16777216, timeout_seconds: null } },
       effective_limits: { request_bytes: 1048576, response_bytes: 16777216, timeout_seconds: 30 },
+      destination: { environment: "repository:local", label: "local", service: "", base_url: "http://127.0.0.1:8000/api", auth_header: "Authorization", auth_source: "env:API_TOKEN", auth_prefix: "Bearer ", system_proxy: false, pins: "9595c84a", ca_file: "" },
     },
   ],
   files: [{ target: "repository", file: "graphvein.yaml", exists: true, hash: "sha256:abc", writable: true }],

@@ -1,0 +1,18 @@
+<web-app>
+  <servlet>
+    <servlet-name>app</servlet-name>
+    <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+  </servlet>
+  <servlet>
+    <servlet-name>own</servlet-name>
+    <servlet-class>com.example.front.OwnDispatcher</servlet-class>
+  </servlet>
+  <servlet-mapping>
+    <servlet-name>app</servlet-name>
+    <url-pattern>/</url-pattern>
+  </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>own</servlet-name>
+    <url-pattern>/own/*</url-pattern>
+  </servlet-mapping>
+</web-app>

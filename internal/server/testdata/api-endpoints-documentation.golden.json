@@ -5,12 +5,47 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "repository": "scope",
   "root": null,
   "scope": "production",
+  "services": [
+    {
+      "file": "docker-compose.yml",
+      "folder": "api",
+      "id": "compose:api@api",
+      "key": "api",
+      "known": true,
+      "label": "api",
+      "line": 2,
+      "name": "api",
+      "routes": 4,
+      "rule": "context",
+      "service": "compose:api"
+    },
+    {
+      "file": "docker-compose.yml",
+      "folder": "docs/server",
+      "id": "compose:docs@docs/server",
+      "key": "docs",
+      "known": true,
+      "label": "docs",
+      "line": 8,
+      "name": "docs",
+      "routes": 1,
+      "rule": "context",
+      "service": "compose:docs"
+    },
+    {
+      "folder": "doc/tools",
+      "key": "folder:doc/tools",
+      "known": false,
+      "label": "doc/tools/",
+      "routes": 1
+    }
+  ],
   "transports": [
     {
       "callers_precision": {
@@ -50,21 +85,22 @@
           "path_count": 1,
           "pattern": "/documents/:id",
           "scope": null,
+          "service": "docs",
           "shape": {
             "depth_cap": 0,
             "depth_limit": 6,
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 1,
@@ -72,7 +108,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 1,
@@ -83,6 +119,9 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "verdict": "no_caller"
           }
         },
         {
@@ -100,21 +139,22 @@
           "path_count": 1,
           "pattern": "/export",
           "scope": null,
+          "service": "api",
           "shape": {
             "depth_cap": 0,
             "depth_limit": 6,
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -122,7 +162,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 1,
@@ -133,6 +173,9 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "verdict": "no_caller"
           }
         },
         {
@@ -150,21 +193,22 @@
           "path_count": 1,
           "pattern": "/flows/:id",
           "scope": null,
+          "service": "api",
           "shape": {
             "depth_cap": 0,
             "depth_limit": 6,
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 1,
@@ -172,7 +216,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 1,
@@ -200,21 +244,22 @@
           "path_count": 1,
           "pattern": "/flows/:id",
           "scope": null,
+          "service": "api",
           "shape": {
             "depth_cap": 0,
             "depth_limit": 6,
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 1,
@@ -222,7 +267,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 1,
@@ -250,21 +295,22 @@
           "path_count": 1,
           "pattern": "/health",
           "scope": null,
+          "service": "api",
           "shape": {
             "depth_cap": 0,
             "depth_limit": 6,
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -272,7 +318,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 1,
@@ -283,6 +329,9 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "verdict": "no_caller"
           }
         },
         {
@@ -299,21 +348,22 @@
           "path_count": 1,
           "pattern": "/preview",
           "scope": null,
+          "service": "folder:doc/tools",
           "shape": {
             "depth_cap": 0,
             "depth_limit": 6,
             "sections": {
               "body": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "items": 0,
@@ -321,7 +371,7 @@
               },
               "query": {
                 "items": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
                 "items": 1,
@@ -332,6 +382,9 @@
                 "state": "not_read"
               }
             }
+          },
+          "uncalled": {
+            "verdict": "no_caller"
           }
         }
       ],
@@ -382,7 +435,19 @@
           "total": 2
         }
       ],
-      "transport": "http"
+      "transport": "http",
+      "uncalled": {
+        "helper_count": 0,
+        "unknown_address_count": 0,
+        "unread_clients": [],
+        "verdicts": [
+          {
+            "count": 4,
+            "text": "No caller found among the client calls Graphvein reads.",
+            "verdict": "no_caller"
+          }
+        ]
+      }
     }
   ]
 }

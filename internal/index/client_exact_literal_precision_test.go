@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -46,7 +47,7 @@ func TestClientExactLiteralPrecisionGoldenAndReplay(t *testing.T) {
 	want := map[string]link{
 		call + "main.GET%20%60%24%7Bprocess.env.API%7D%2F%24%7Btenant%7D%2Ft017b-reports%60": {route + "GET%20%2Ft017b-api%2F%3Atenant%2Ft017b-reports", 0.6},
 		call + "main.GET%20%60%24%7Bprocess.env.API%7D%2Ft017b-items%60":                     {route + "GET%20%2Ft017b-api%2Ft017b-items", 0.6},
-		call + "main.GET%20%60%24%7Bprocess.env.API%7D%2Ft017b-users%2F7%2Ft017b-edit%60":    {route + "GET%20%2Ft017b-users%2F%3Aid%2Ft017b-edit", 0.9},
+		call + "main.GET%20%60%24%7Bprocess.env.API%7D%2Ft017b-users%2F7%2Ft017b-edit%60":    {route + "GET%20%2Ft017b-users%2F%3Aid%2Ft017b-edit", clients.OpenBaseBand()},
 		call + "resolved.GET%20%27%2Fhealth%27":                                              {"route:fallback.ts#GET%20%2F%3Aid", 0.9},
 		call + "resolved.GET%20%27%2Faccount%2Ft017b-settings%27":                            {route + "GET%20%2F%3Aorg%2Ft017b-settings", 0.9},
 		call + "resolved.POST%20%27%2Fanything%27":                                           {"route:fallback.ts#ANY%20%2A", 0.9},

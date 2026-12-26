@@ -1,0 +1,13 @@
+package main
+
+import "net/http"
+
+func items(w http.ResponseWriter, r *http.Request) {}
+func page(w http.ResponseWriter, r *http.Request)  {}
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /gm-api/items", items)
+	mux.HandleFunc("/", page)
+	http.ListenAndServe(":8080", mux)
+}

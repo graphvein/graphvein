@@ -90,6 +90,15 @@ Each linked target receives one inferred documents_route edge, with the
 operation's source span as evidence. Confidence is 0.9 when the entry has no
 origins and 0.7 otherwise. Alternatives reaching the same target use the strongest
 confidence. These edges describe inferred correspondence, not a declaration fact.
+In a repository with several programs a route path without a literal segment
+takes an operation only under row LF-4 of [the client rules](clients.md).
+Row OA-R1: when the operations of a document of several that match a route
+(linked, ambiguous or test_only) all reach one route, and it answers every
+method (`ANY`), the links are withdrawn and the operations are unmatched: such
+a route says nothing about them, however many match it, and a description of
+another program kept in the repository shares common paths with this one (`PUT
+/metrics`, `GET /metrics`). A configured base path of the document, or an
+operation that reaches a second route, keeps the links.
 Route and client attributes are unchanged, except that a route linked by
 exactly one edge shows the operation's parameters, bodies, responses and
 security as `mapped` items of its `shape` attribute

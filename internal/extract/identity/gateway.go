@@ -38,6 +38,29 @@ type gwSpec struct {
 	command         []string
 	commandGiven    bool
 	entrypointGiven bool
+	// targetGiven is a build target: another stage than the last.
+	targetGiven bool
+	// overlays are the targets of configs, secrets and tmpfs mounts:
+	// paths whose files no reader knows. volumesFrom is set when the
+	// service takes another container's mounts.
+	overlays    []string
+	volumesFrom bool
+	// ports are the container sides of the `ports` entries, as written.
+	ports []string
+}
+
+// overlay names the first configs, secrets or tmpfs mount at, under or
+// above a container path, "" when there is none.
+func (s *gwSpec) overlay(p string) string {
+	if s.volumesFrom {
+		return "volumes_from"
+	}
+	for _, o := range s.overlays {
+		if within(o, p) || within(p, o) {
+			return "the mount at " + o
+		}
+	}
+	return ""
 }
 
 type gwMount struct {
@@ -89,6 +112,14 @@ func gatewaySpecs(g composeGroup, sources map[string][]byte) (map[string]*gwSpec
 			if m["entrypoint"] != nil {
 				s.entrypointGiven = true
 			}
+			if b := ymapOf(m["build"]); b["target"] != nil || b["dockerfile_inline"] != nil {
+				s.targetGiven = true
+			}
+			s.overlays = append(s.overlays, overlaysOf(m)...)
+			s.volumesFrom = s.volumesFrom || len(ysequence(m["volumes_from"])) > 0
+			for _, p := range ysequence(m["ports"]) {
+				s.ports = append(s.ports, containerPort(p))
+			}
 			for _, v := range ysequence(m["volumes"]) {
 				mt, ok := mountOf(v, file)
 				if !ok {
@@ -105,6 +136,104 @@ func gatewaySpecs(g composeGroup, sources map[string][]byte) (map[string]*gwSpec
 		}
 	}
 	return out, project
+}
+
+// overlaysOf are the container paths of a service's configs, secrets and
+// tmpfs mounts, with Compose's default targets.
+func overlaysOf(m map[string]*yaml.Node) []string {
+	var out []string
+	for key, folder := range map[string]string{"configs": "/", "secrets": "/run/secrets"} {
+		for _, n := range ysequence(m[key]) {
+			target, ok := yscalar(n)
+			if !ok {
+				long := ymapOf(n)
+				if target, ok = yscalar(long["target"]); !ok {
+					target, _ = yscalar(long["source"])
+				}
+			}
+			if !strings.HasPrefix(target, "/") {
+				target = path.Join(folder, target)
+			}
+			out = append(out, path.Clean(target))
+		}
+	}
+	tmpfs := ysequence(m["tmpfs"])
+	if m["tmpfs"] != nil && m["tmpfs"].Kind == yaml.ScalarNode {
+		tmpfs = []*yaml.Node{m["tmpfs"]}
+	}
+	for _, n := range tmpfs {
+		target, _, _ := strings.Cut(n.Value, ":")
+		out = append(out, path.Clean(target))
+	}
+	for _, n := range ysequence(m["volumes"]) {
+		long := ymapOf(n)
+		if kind, _ := yscalar(long["type"]); kind == "tmpfs" {
+			target, _ := yscalar(long["target"])
+			out = append(out, path.Clean(target))
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
+// containerPort is the container side of a `ports` entry as written: the
+// long form's target, or the text after the last colon outside `${}`.
+func containerPort(n *yaml.Node) string {
+	text, ok := yscalar(n)
+	if !ok {
+		target, _ := yscalar(ymapOf(n)["target"])
+		return target
+	}
+	depth, start := 0, 0
+	for i := range text {
+		switch {
+		case text[i] == '{':
+			depth++
+		case text[i] == '}':
+			depth--
+		case text[i] == ':' && depth == 0:
+			start = i + 1
+		}
+	}
+	return text[start:]
+}
+
+// publishes reports whether an entry of `ports` publishes a container
+// port; unread names an entry whose value the repository does not give.
+func (s *gwSpec) publishes(port string, pe projectEnv) (published bool, unread string) {
+	want, err := strconv.Atoi(port)
+	if err != nil {
+		return false, ""
+	}
+	for _, p := range s.ports {
+		text := p
+		if deploy.Interpolated(p) {
+			v := interpolate(p, pe.lookup)
+			if len(v.shell) > 0 || v.failed || len(v.local) > 0 {
+				unread = p
+				continue
+			}
+			text = v.text[strings.LastIndex(v.text, ":")+1:]
+		}
+		text, protocol, given := strings.Cut(text, "/")
+		if given && protocol != "tcp" {
+			continue
+		}
+		low, high, ranged := strings.Cut(text, "-")
+		if !ranged {
+			high = low
+		}
+		from, err1 := strconv.Atoi(low)
+		to, err2 := strconv.Atoi(high)
+		if err1 != nil || err2 != nil {
+			unread = p
+			continue
+		}
+		if from <= want && want <= to {
+			return true, ""
+		}
+	}
+	return false, unread
 }
 
 func ymapOf(n *yaml.Node) map[string]*yaml.Node {
@@ -244,11 +373,27 @@ type dockerCopy struct {
 	dest string
 }
 
+// stageNames reads the words after FROM: the image or stage a stage is
+// built from and the stage's own name, "" without one.
+func stageNames(rest string) (base, name string) {
+	words := strings.Fields(rest)
+	for len(words) > 0 && strings.HasPrefix(words[0], "--") {
+		words = words[1:]
+	}
+	if len(words) > 0 {
+		base = strings.ToLower(words[0])
+	}
+	if len(words) == 3 {
+		name = strings.ToLower(words[2])
+	}
+	return base, name
+}
+
 var jsonArray = regexp.MustCompile(`^\s*\[`)
 
-func readDockerStage(file string, src []byte) dockerStage {
-	st := dockerStage{file: file, workdir: "/"}
-	workdir := "/"
+// dockerLines are a Dockerfile's instructions, continuation lines joined
+// and comments dropped.
+func dockerLines(src []byte) []string {
 	var lines []string
 	cur := ""
 	for _, l := range strings.Split(string(src), "\n") {
@@ -266,22 +411,40 @@ func readDockerStage(file string, src []byte) dockerStage {
 		}
 		cur = ""
 	}
-	words := func(rest string) []string {
-		if jsonArray.MatchString(rest) {
-			var arr []string
-			if json.Unmarshal([]byte(rest), &arr) == nil {
-				return arr
-			}
+	return lines
+}
+
+// dockerWords are the words of a command in exec or shell form.
+func dockerWords(rest string) []string {
+	if jsonArray.MatchString(rest) {
+		var arr []string
+		if json.Unmarshal([]byte(rest), &arr) == nil {
+			return arr
 		}
-		return []string{"/bin/sh", "-c", rest}
 	}
-	for _, l := range lines {
+	return []string{"/bin/sh", "-c", rest}
+}
+
+func readDockerStage(file string, src []byte) dockerStage {
+	st := dockerStage{file: file, workdir: "/"}
+	workdir := "/"
+	words := dockerWords
+	// A stage built from an earlier one starts with its files and commands.
+	stages, name := map[string]dockerStage{}, ""
+	for _, l := range dockerLines(src) {
 		instr, rest, _ := strings.Cut(l, " ")
 		rest = strings.TrimSpace(rest)
 		switch strings.ToUpper(instr) {
 		case "FROM":
-			st = dockerStage{file: file, workdir: "/"}
-			workdir = "/"
+			stages[name] = st
+			var base string
+			base, name = stageNames(rest)
+			var earlier bool
+			if st, earlier = stages[base]; !earlier || base == "" {
+				st = dockerStage{file: file, workdir: "/"}
+			}
+			st.copies = append([]dockerCopy{}, st.copies...)
+			workdir = st.workdir
 		case "WORKDIR":
 			if strings.HasPrefix(rest, "/") {
 				workdir = path.Clean(rest)
@@ -422,6 +585,10 @@ func gatewayFiles(cs *composeService, spec *gwSpec, stage *dockerStage, sources 
 	return cf
 }
 
+// gatewayFolders are the folders the gateways read their configuration
+// from.
+var gatewayFolders = map[string]string{gateway.Nginx: "/etc/nginx", gateway.Envoy: "/etc/envoy", gateway.Traefik: "/etc/traefik"}
+
 // gatewayPath reports the container paths a gateway reads its
 // configuration from.
 func gatewayPath(p string) bool {
@@ -470,7 +637,7 @@ func (r *renderer) shown(name, v string) (string, bool) {
 	sh := outbound.ValueShape(v)
 	switch sh.Kind {
 	case outbound.ShapeHost, outbound.ShapeHostPort, outbound.ShapeURL:
-		if !strings.Contains(sh.Host, ".") && !r.known[sh.Host] {
+		if !strings.Contains(sh.Host, ".") && !knownHost(r.known, name, sh.Host) {
 			return "", false
 		}
 		return v, true
@@ -549,13 +716,22 @@ func gatewayNode(cs *composeService, family string, image string, groupServices 
 			f.read[p] = "config"
 		}
 	}
+	if dir := gatewayFolders[family]; dir != "" && cf.unread == "" {
+		cf.unread = spec.overlay(dir)
+	}
 	var t *gateway.Table
-	var tmpl map[string]any
+	var tmpl, served map[string]any
+	script := ""
 	switch {
 	case cf.unread != "":
 		t = &gateway.Table{Family: family, Unread: cf.unread, UnreadRow: "SI-G4"}
+		if family == gateway.Nginx {
+			served = unreadPages(cs, spec, cf.unread, sources)
+		}
 	case family == gateway.Nginx:
-		t, tmpl = nginxTable(cs, spec, stage, cf, image, sources, r)
+		n := nginxTable(cs, spec, stage, cf, image, sources, r, real)
+		t, tmpl, script = n.table, n.template, n.script
+		served = servedFiles(cs, spec, cf, n, f, sources)
 	case family == gateway.Envoy:
 		t, tmpl = envoyTable(spec, stage, cf, sources, r)
 	case family == gateway.Traefik:
@@ -579,6 +755,13 @@ func gatewayNode(cs *composeService, family string, image string, groupServices 
 	if tmpl != nil {
 		attrs["template"] = tmpl
 	}
+	if script != "" {
+		attrs["entrypoint"] = script
+		f.read[script] = "config"
+	}
+	if served != nil {
+		attrs["static"] = served
+	}
 	data, _ := json.Marshal(attrs)
 	id, _ := contract.Identity(KindGateway, cs.m.file, cs.m.name)
 	span := contract.Span{StartLine: cs.m.line, EndLine: cs.m.endLine}
@@ -597,26 +780,45 @@ func templateAttrs(file, renderer string, vars []templateVar) map[string]any {
 	return map[string]any{"file": file, "renderer": renderer, "vars": vs}
 }
 
-func nginxTable(cs *composeService, spec *gwSpec, stage *dockerStage, cf containerFiles, image string, sources map[string][]byte, r *renderer) (*gateway.Table, map[string]any) {
-	unread := func(form string) *gateway.Table {
-		return &gateway.Table{Family: gateway.Nginx, Unread: form, UnreadRow: "NG-16"}
+// nginxRead is what the reader knows of an nginx service: its routing, the
+// template it was rendered from, the entrypoint script read (rows EP) and
+// what the script wrote, and its static files side.
+type nginxRead struct {
+	table    *gateway.Table
+	template map[string]any
+	script   string
+	static   gateway.NginxStatic
+	written  map[string]epWritten
+}
+
+func nginxTable(cs *composeService, spec *gwSpec, stage *dockerStage, cf containerFiles, image string, sources map[string][]byte, r *renderer, env serviceEnv) nginxRead {
+	unread := func(form string) nginxRead {
+		return nginxRead{table: &gateway.Table{Family: gateway.Nginx, Unread: form, UnreadRow: "NG-16"}, static: gateway.NginxStatic{Unread: form}}
 	}
 	if spec.entrypointGiven {
-		return unread("the service's entrypoint is not read"), nil
+		return unread("the service's entrypoint is not read")
 	}
-	if stage != nil && stage.entrypointSet {
-		return unread("the image's entrypoint " + strings.Join(stage.entrypoint, " ") + " (" + stage.file + ") is not read"), nil
+	port := "80"
+	if strings.Contains(image, "unprivileged") {
+		port = "8080"
 	}
 	cmd := spec.command
 	if !spec.commandGiven && stage != nil && stage.cmdSet {
 		cmd = stage.cmd
 	}
+	if stage != nil && stage.entrypointSet {
+		out, reason := scriptedNginx(cs, spec, stage, cf, cmd, port, sources, r, env)
+		if reason != "" {
+			return unread("the image's entrypoint " + strings.Join(stage.entrypoint, " ") + " (" + stage.file + ") is not read" + reason)
+		}
+		return out
+	}
 	if len(cmd) > 0 && path.Base(cmd[0]) != "nginx" && path.Base(cmd[0]) != "nginx-debug" {
-		return unread("the command " + strings.Join(cmd, " ") + " is not read"), nil
+		return unread("the command " + strings.Join(cmd, " ") + " is not read")
 	}
 	for _, a := range cmd {
 		if a == "-c" || a == "-p" {
-			return unread("the command line's configuration path is not read"), nil
+			return unread("the command line's configuration path is not read")
 		}
 	}
 	files := map[string]gateway.NginxFile{}
@@ -634,11 +836,7 @@ func nginxTable(cs *composeService, spec *gwSpec, stage *dockerStage, cf contain
 			files[cp] = gateway.NginxFile{Repo: rp, Content: src}
 		}
 	}
-	port := "80"
-	if strings.Contains(image, "unprivileged") {
-		port = "8080"
-	}
-	return gateway.ReadNginx(files, port, cf.hidden), tmpl
+	return nginxRead{table: gateway.ReadNginx(files, port, cf.hidden), template: tmpl, static: gateway.ReadNginxStatic(files, port, cf.hidden)}
 }
 
 var envsubstStep = regexp.MustCompile(`^envsubst\s*<\s*(\S+)\s*>\s*(\S+)$`)

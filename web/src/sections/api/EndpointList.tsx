@@ -21,6 +21,8 @@ import { entryHits, entryMatches, entryTypedName, FLAG_WORDS, handlerName, langu
 import { ENTRY_LABEL, EntryBadge, Method, PathText, TransportBadge } from "@/sections/api/parts";
 import type { ChangeItem } from "@/api/changes";
 import { itemsFor, markerTitle, VIEW_GROUPS } from "@/sections/changes/markers";
+import { serviceTitle, type ServiceOwner } from "@/api/services";
+import { serviceLabel } from "@/shell/service";
 import { groupHash } from "@/sections/changes/params";
 import { ChangeMarker } from "@/shell/ChangeMarker";
 import { useChangeMarkers } from "@/shell/markers";
@@ -32,9 +34,9 @@ type EntryRow = CliEndpointRow | McpEndpointRow;
 
 type ListItem =
   | (VirtualItem & { kind: "header"; entry?: undefined; summary: TransportSummary; shown: number; never: number; possibly: number; columns: MarkerKind[] })
-  | (VirtualItem & { kind: "row"; entry?: undefined; row: EndpointRow; columns: MarkerKind[] })
+  | (VirtualItem & { kind: "row"; entry?: undefined; row: EndpointRow; columns: MarkerKind[]; service: ServiceOwner | null; callersCh: number })
   | (VirtualItem & { kind: "header"; entry: EntrySummary; shown: number; columns: MarkerKind[] })
-  | (VirtualItem & { kind: "row"; entry: EntrySummary; row: EntryRow; columns: MarkerKind[] });
+  | (VirtualItem & { kind: "row"; entry: EntrySummary; row: EntryRow; columns: MarkerKind[]; service: ServiceOwner | null });
 
 /** entryAriaLabel is the accessible name of a CLI or MCP row in the "All"
  * list: what the user types or sees, the handler, and that callers are
@@ -186,7 +188,37 @@ function NoCaller({ scope, project }: { scope: string; project: boolean }) {
   );
 }
 
-function Row({ row, scope, selected, mark, columns }: { row: EndpointRow; scope: string; selected: boolean; mark: Mark | null; columns: readonly MarkerKind[] }) {
+/** SERVICE_COLUMN is the width of the service column: fixed, so the names
+ * of every row start at one place and a long one is cut (its full text is
+ * the tooltip and the row's accessible name). */
+const SERVICE_COLUMN = "84px";
+
+/** serviceWords is a row's service in its accessible name. */
+function serviceWords(o: ServiceOwner): string {
+  return o.known ? `service ${o.label}` : `folder ${o.label}, service not known`;
+}
+
+/** ServiceName is the muted service of a row; a folder whose service is
+ * not known is in the code font with a trailing slash. */
+function ServiceName({ owner }: { owner: ServiceOwner }) {
+  return (
+    <span className={cn("truncate text-xs text-muted-foreground", !owner.known && "font-mono text-[11.5px]")} title={serviceTitle(owner)} data-testid="row-service" data-known={owner.known}>
+      {owner.label}
+    </span>
+  );
+}
+
+/** callerText is about what CallerCount shows, to size its column when
+ * the service column stands before it. */
+function callerText(r: EndpointRow): string {
+  if (r.caller_count === 0 && mayBeCalled(r)) return `${MAY_BE_CALLED}....`;
+  if (isPossiblyCalledRow(r)) return `${POSSIBLY_CALLED}....`;
+  const p = r.project_caller_count ?? 0;
+  if (p > 0) return `${String(r.caller_count)} +${String(p)} callers`;
+  return r.caller_count > 0 ? `${String(r.caller_count)} callers` : "0 linked.";
+}
+
+function Row({ row, scope, selected, mark, columns, service, callersCh }: { row: EndpointRow; scope: string; selected: boolean; mark: Mark | null; columns: readonly MarkerKind[]; service: ServiceOwner | null; callersCh: number }) {
   // The marker follows the path in the same cell and shrinks before it:
   // the path keeps at least about half the cell, cut with an ellipsis,
   // and the row's tooltip has the full text (T019 Revision 5, R5-6). In a
@@ -196,10 +228,23 @@ function Row({ row, scope, selected, mark, columns }: { row: EndpointRow; scope:
     "group/row group/mrow grid h-full cursor-pointer items-center gap-2 border-b border-border/70 px-3 text-[13px] hover:bg-accent/70",
     selected && "bg-brand-soft shadow-[inset_2px_0_0_hsl(var(--brand))] hover:bg-brand-soft",
   );
+  const callers = <CallerCount n={row.caller_count} scope={scope} may={mayBeCalled(row)} project={row.project_caller_count} possible={row.project_possible_caller_count} />;
+  // With the service column the callers' cell has one width in every row,
+  // so the names stand in one column.
+  const tail = service === null ? callers : (
+    <>
+      <ServiceName owner={service} />
+      <span className="text-right" style={{ minWidth: `${String(callersCh * 0.82)}ch` }}>
+        {callers}
+      </span>
+    </>
+  );
+  const tracks = `${service === null ? "" : `${SERVICE_COLUMN} `}auto${columns.length > 0 ? " auto" : ""}`;
   if (row.transport === "http") {
     return (
       <div
-        className={cn(cls, columns.length > 0 ? "grid-cols-[54px_minmax(0,1fr)_auto_auto]" : "grid-cols-[54px_minmax(0,1fr)_auto]")}
+        className={cls}
+        style={{ gridTemplateColumns: `54px minmax(0,1fr) ${tracks}` }}
         title={
           row.path !== null
             ? endpointLabel(row)
@@ -231,13 +276,13 @@ function Row({ row, scope, selected, mark, columns }: { row: EndpointRow; scope:
           </span>
           {marker}
         </span>
-        <CallerCount n={row.caller_count} scope={scope} may={mayBeCalled(row)} project={row.project_caller_count} possible={row.project_possible_caller_count} />
+        {tail}
         <MarkerSlots columns={columns} hits={routeHits(row)} active={selected} />
       </div>
     );
   }
   return (
-    <div className={cn(cls, columns.length > 0 ? "grid-cols-[minmax(0,1fr)_auto_auto]" : "grid-cols-[minmax(0,1fr)_auto]")} title={endpointLabel(row)}>
+    <div className={cls} style={{ gridTemplateColumns: `minmax(0,1fr) ${tracks}` }} title={endpointLabel(row)}>
       <span className="@container/cell flex min-w-0 items-center gap-1.5">
         <span className="min-w-0 flex-[1_1_auto] truncate font-mono text-[12.5px]" data-testid="endpoint-path">
           {row.transport === "server_action" ? (
@@ -248,7 +293,7 @@ function Row({ row, scope, selected, mark, columns }: { row: EndpointRow; scope:
         </span>
         {marker}
       </span>
-      <CallerCount n={row.caller_count} scope={scope} may={mayBeCalled(row)} project={row.project_caller_count} possible={row.project_possible_caller_count} />
+      {tail}
       <MarkerSlots columns={columns} hits={routeHits(row)} active={selected} />
     </div>
   );
@@ -272,6 +317,7 @@ function Header({
   repository,
   scope,
   filtered,
+  total,
 }: {
   summary: TransportSummary;
   shown: number;
@@ -281,6 +327,8 @@ function Header({
   repository: string;
   scope: string;
   filtered: boolean;
+  /** Every row of the transport when a service is chosen, else null. */
+  total: number | null;
 }) {
   return (
     <MarkerColumnHeader
@@ -301,8 +349,8 @@ function Header({
       <span className="ml-auto flex items-center gap-2.5 tabular-nums">
         <span>
           <b className="font-semibold">{shown}</b>
-          {filtered ? <span className="text-muted-foreground"> of {summary.endpoints.length}</span> : null}{" "}
-          <span className="text-muted-foreground">{endpointNoun(summary.transport, summary.endpoints.length)}</span>
+          {filtered || total !== null ? <span className="text-muted-foreground"> of {total ?? summary.endpoints.length}</span> : null}{" "}
+          <span className="text-muted-foreground">{endpointNoun(summary.transport, total ?? summary.endpoints.length)}</span>
         </span>
         <span className="text-muted-foreground" title={NO_LINKED_CALLER_HINT} data-testid="group-no-caller">
           {never} {neverCalledLabel(scope, undefined, summary.never_called_in_project !== null).toLowerCase()}
@@ -355,7 +403,7 @@ function ListLegend({ groups }: { groups: readonly { key: string; name: string; 
  * the frameworks, that callers are not modelled, the inferred records
  * left to the transport's tab and, for a mixed repository, the server's
  * partial sentence in the title (row EF-125). */
-function EntryHeader({ summary, shown, repository, filtered, columns }: { summary: EntrySummary; shown: number; repository: string; filtered: boolean; columns: readonly MarkerKind[] }) {
+function EntryHeader({ summary, shown, repository, filtered, total, columns }: { summary: EntrySummary; shown: number; repository: string; filtered: boolean; total: number | null; columns: readonly MarkerKind[] }) {
   const t = summary.transport;
   const noun = t === "cli" ? (summary.fact_count === 1 ? "command" : "commands") : summary.fact_count === 1 ? "tool" : "tools";
   return (
@@ -375,7 +423,7 @@ function EntryHeader({ summary, shown, repository, filtered, columns }: { summar
       <span className="ml-auto flex items-center gap-2.5 tabular-nums">
         <span title={summary.partial === null ? undefined : `${summary.partial}.`}>
           <b className="font-semibold">{shown}</b>
-          {filtered ? <span className="text-muted-foreground"> of {summary.fact_count}</span> : null} <span className="text-muted-foreground">{noun}</span>
+          {filtered || total !== null ? <span className="text-muted-foreground"> of {total ?? summary.fact_count}</span> : null} <span className="text-muted-foreground">{noun}</span>
           {summary.partial !== null && summary.languages_read.length > 0 && <span className="text-muted-foreground"> in {languageList(summary.languages_read)} code</span>}
         </span>
         <span className="text-muted-foreground" title="Shells, scripts and MCP clients call these from outside the repository">
@@ -395,14 +443,15 @@ function EntryHeader({ summary, shown, repository, filtered, columns }: { summar
  * name the user types or sees, the flags without a marker in words, a
  * proven handler's name and the marker column (the same markers as the
  * CLI and MCP tabs); no caller cell (callers are not modelled). */
-function EntryListRow({ row, selected, columns }: { row: EntryRow; selected: boolean; columns: readonly MarkerKind[] }) {
+function EntryListRow({ row, selected, columns, service }: { row: EntryRow; selected: boolean; columns: readonly MarkerKind[]; service: ServiceOwner | null }) {
   const proven = row.handler === "function" && row.handler_id !== null;
   return (
     <div
       className={cn(
-        "group/row group/mrow grid h-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2 border-b border-border/70 px-3 text-[13px] hover:bg-accent/70",
+        "group/row group/mrow grid h-full cursor-pointer items-center gap-2 border-b border-border/70 px-3 text-[13px] hover:bg-accent/70",
         selected && "bg-brand-soft shadow-[inset_2px_0_0_hsl(var(--brand))] hover:bg-brand-soft",
       )}
+      style={{ gridTemplateColumns: `minmax(0,1fr) auto ${service === null ? "" : `${SERVICE_COLUMN} `}auto auto` }}
       title={entryTypedName(row)}
       data-testid="all-entry-row"
     >
@@ -416,6 +465,7 @@ function EntryListRow({ row, selected, columns }: { row: EntryRow; selected: boo
           </span>
         ))}
       </span>
+      {service !== null && <ServiceName owner={service} />}
       <span className="font-mono text-xs whitespace-nowrap text-foreground">{proven ? handlerName(row) : ""}</span>
       <MarkerSlots columns={columns} hits={entryHits(row, [])} active={selected} />
     </div>
@@ -428,6 +478,11 @@ export interface EndpointListProps {
    * "All" tab, row EF-125): their fact rows only. */
   entries?: EntrySummary[];
   repository: string;
+  /** The owners the rows' service keys name: the service column is shown
+   * while they are given (all services, ADR 0116). total says how many
+   * rows there are without the service filter, when one is chosen. */
+  owners?: readonly ServiceOwner[] | null;
+  totals?: ReadonlyMap<string, number> | null;
   /** The scope the caller counts were read in (the endpoints answer's scope). */
   scope: string;
   query: string;
@@ -449,7 +504,7 @@ interface Mark {
 
 /** EndpointList renders the list card. */
 export function EndpointList(props: EndpointListProps) {
-  const { transports, entries, query } = props;
+  const { transports, entries, query, owners = null, totals = null } = props;
   const markers = useChangeMarkers(VIEW_GROUPS.api);
   const markOf = (id: string): Mark | null => {
     if (markers.kind !== "ok") return null;
@@ -462,6 +517,9 @@ export function EndpointList(props: EndpointListProps) {
   const gone = markers.kind === "ok" ? markers.items.filter((i) => i.record === "node" && (i.kind === "route" || i.kind === "ipc_command") && i.change === "removed" && (props.scope === "all" || !i.test)) : [];
   const { items, legends } = useMemo(() => {
     const out: ListItem[] = [];
+    const byKey = new Map((owners ?? []).map((o) => [o.key, o]));
+    const ownerOf = (key: string | undefined): ServiceOwner | null =>
+      owners === null || key === undefined ? null : (byKey.get(key) ?? { key, label: serviceLabel(key, []), known: !key.startsWith("folder:"), folder: "", file: "", line: 0, assumption: null });
     const legends: { key: string; name: string; items: LegendItem[]; noun: string; shown: number; assumed: number }[] = [];
     for (const t of transports) {
       if (t.endpoints.length === 0) continue;
@@ -469,7 +527,8 @@ export function EndpointList(props: EndpointListProps) {
       const hits = rows.map(routeHits);
       const columns = markerColumns(hits);
       out.push({ key: `h:${t.transport}`, kind: "header", summary: t, shown: rows.length, never: rows.filter((r) => isNeverRow(r) && !mayBeCalled(r)).length, possibly: rows.filter(isPossiblyCalledRow).length, columns });
-      for (const row of rows) out.push({ key: row.id, kind: "row", row, columns });
+      const callersCh = owners === null ? 0 : Math.max(0, ...rows.map((r) => callerText(r).length));
+      for (const row of rows) out.push({ key: row.id, kind: "row", row, columns, service: ownerOf(row.service), callersCh });
       legends.push({ key: t.transport, name: TRANSPORT_LABEL[t.transport], items: groupLegendItems(hits, columns), noun: endpointNoun(t.transport, rows.length), shown: rows.length, assumed: rows.filter((r) => r.flags.includes("path_assumed")).length });
     }
     for (const e of entries ?? []) {
@@ -478,13 +537,14 @@ export function EndpointList(props: EndpointListProps) {
       const hits = rows.map((r) => entryHits(r, []));
       const columns = markerColumns(hits);
       out.push({ key: `h:${e.transport}`, kind: "header", entry: e, shown: rows.length, columns });
-      for (const row of rows) out.push({ key: row.id, kind: "row", entry: e, row, columns });
+      for (const row of rows) out.push({ key: row.id, kind: "row", entry: e, row, columns, service: ownerOf(row.service) });
       legends.push({ key: e.transport, name: ENTRY_LABEL[e.transport], items: groupLegendItems(hits, columns), noun: e.transport === "cli" ? "commands" : "tools", shown: rows.length, assumed: 0 });
     }
     return { items: out, legends };
-  }, [transports, entries, query]);
+  }, [transports, entries, query, owners]);
   const shown = items.filter((i) => i.kind === "row").length;
   const groups = items.filter((i) => i.kind === "header").length;
+  const notReadTexts = (entries ?? []).map((e) => e.registrations_not_read).filter((x): x is string => x !== null);
   const emptyTransport = transports.length === 1 && transports[0]?.endpoints.length === 0 ? transports[0] : undefined;
 
   return (
@@ -514,22 +574,23 @@ export function EndpointList(props: EndpointListProps) {
         ariaLabel="Endpoints"
         optionLabel={(item) => {
           if (item.kind !== "row") return "";
-          if (item.entry !== undefined) return entryAriaLabel(item.row);
+          const service = item.service === null ? "" : `, ${serviceWords(item.service)}`;
+          if (item.entry !== undefined) return entryAriaLabel(item.row) + service;
           const mark = markOf(item.row.id);
-          return rowAriaLabel(item.row, props.scope) + (mark === null ? "" : `, ${markerTitle(mark.items, mark.baseText).replace(/: open in Changes$/, "")}`);
+          return rowAriaLabel(item.row, props.scope) + service + (mark === null ? "" : `, ${markerTitle(mark.items, mark.baseText).replace(/: open in Changes$/, "")}`);
         }}
         renderRow={(item, selected) =>
           item.kind !== "row" ? null : item.entry !== undefined ? (
-            <EntryListRow row={item.row} selected={selected} columns={item.columns} />
+            <EntryListRow row={item.row} selected={selected} columns={item.columns} service={item.service} />
           ) : (
-            <Row row={item.row} scope={props.scope} selected={selected} mark={markOf(item.row.id)} columns={item.columns} />
+            <Row row={item.row} scope={props.scope} selected={selected} mark={markOf(item.row.id)} columns={item.columns} service={item.service} callersCh={item.callersCh} />
           )
         }
         renderHeader={(item) =>
           item.kind !== "header" ? null : item.entry !== undefined ? (
-            <EntryHeader summary={item.entry} shown={item.shown} repository={props.repository} filtered={query !== ""} columns={item.columns} />
+            <EntryHeader summary={item.entry} shown={item.shown} repository={props.repository} filtered={query !== ""} total={totals?.get(item.entry.transport) ?? null} columns={item.columns} />
           ) : (
-            <Header summary={item.summary} shown={item.shown} never={item.never} possibly={item.possibly} columns={item.columns} repository={props.repository} scope={props.scope} filtered={query !== ""} />
+            <Header summary={item.summary} shown={item.shown} never={item.never} possibly={item.possibly} columns={item.columns} repository={props.repository} scope={props.scope} filtered={query !== ""} total={totals?.get(item.summary.transport) ?? null} />
           )
         }
         empty={
@@ -538,7 +599,9 @@ export function EndpointList(props: EndpointListProps) {
               ? `${TRANSPORT_LABEL[emptyTransport.transport]}: no ${endpointNoun(emptyTransport.transport, 2)} found ${filesWhere(props.scope)}`
               : query !== ""
                 ? `No route or command matches "${query}"`
-                : `No routes or commands found ${filesWhere(props.scope)}`}
+                : notReadTexts.length > 0
+                  ? `No route found ${filesWhere(props.scope)}. ${notReadTexts.join(". ")}.`
+                  : `No routes or commands found ${filesWhere(props.scope)}`}
           </div>
         }
       />

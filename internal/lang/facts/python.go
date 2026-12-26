@@ -54,6 +54,9 @@ type PythonFacts struct {
 	// PythonOutbound); absent for files that import none of requests,
 	// httpx, aiohttp, urllib, uvicorn and flask.
 	Outbound *PythonOutbound `json:",omitempty"`
+	// Alembic is the Alembic revision syntax (gate AG, ADR 0111); absent
+	// for files without an absolute alembic import.
+	Alembic *PythonAlembic `json:",omitempty"`
 }
 
 // PythonAll is a module's `__all__`: Names when the file's only
@@ -223,6 +226,8 @@ type PythonHelperCall struct {
 	Expression           RouteExpr
 	Scope                int
 	Conditional, Awaited bool
+	// Skip is as on PythonRoute.
+	Skip string `json:",omitempty"`
 }
 
 // PythonBinding records declarations, assignments and imported names without
@@ -259,7 +264,18 @@ type PythonRoute struct {
 	// call's offset, the key the linker finds its object under.
 	InRoutesList bool
 	RoutesCall   int
+	// Skip says why a mount call may not run although no condition is
+	// written around it (PythonSkipTry, PythonSkipExit); "" otherwise.
+	Skip string `json:",omitempty"`
 }
+
+// The ways a statement of a body may be skipped (PythonRoute.Skip and
+// PythonHelperCall.Skip): it is in a try body, or a return or raise under a
+// condition stands before it in its function.
+const (
+	PythonSkipTry  = "try"
+	PythonSkipExit = "exit"
+)
 
 // PythonModelsVersion identifies the model payload shape. Readers treat any
 // other version as a cache miss, so a shape change never reuses stale syntax.
@@ -269,7 +285,10 @@ type PythonRoute struct {
 // to SQLAlchemy declarative classes, adds Tables (gate G4's reduced Core
 // Table calls), keeps the returned expression of a declared_attr method and
 // the condition of an if block in a class body; version 2 entries miss once.
-const PythonModelsVersion = 3
+// Version 4 (ADR 0110 Revision 4) adds Aliases, Helpers and the legacy query
+// chains of Queries (session.query(...), User.query); version 3 entries miss
+// once.
+const PythonModelsVersion = 4
 
 // PythonModels is the model syntax that model linking (T018c2) and
 // code-to-table linking (T018h) read, captured only in files that import
@@ -295,12 +314,62 @@ type PythonModels struct {
 	// Sites holds post-definition mutation sites and DDL event hooks (gate
 	// G5): they take completeness away from a model table, never add a fact.
 	Sites []PythonModelSite `json:",omitempty"`
+	// QueryAttributes holds the assignments <X>.query = ... and
+	// <X>.query_class = ... (version 4):
+	// SQLAlchemy's scoped_session.query_property() set on a base class.
+	QueryAttributes []PythonModelQueryAttribute `json:",omitempty"`
 	// Queries holds the query-building and session-method call chains (ADR
 	// 0060), in source order.
 	Queries []PythonModelQuery `json:",omitempty"`
+	// Uses holds every use of a local name that holds a captured chain
+	// (version 4), in source order: what later code does with a query.
+	Uses []PythonModelUse `json:",omitempty"`
 	// Annotations holds, per function scope, the annotations of the
 	// parameters a query chain names, sorted by scope index.
 	Annotations []PythonModelAnnotations `json:",omitempty"`
+	// Aliases holds the module-level annotation aliases of a G1 file
+	// (version 4), in source order: X = Annotated[...], X = Optional[...],
+	// X = A | B and type X = ....
+	Aliases []PythonModelAlias `json:",omitempty"`
+	// Helpers holds the module-level functions of a G1 file whose one
+	// return is a call (version 4), in source order: the SQLAlchemy front
+	// end reads a helper returning a column (row SA-M9).
+	Helpers []PythonModelHelper `json:",omitempty"`
+}
+
+// PythonModelAlias is one module-level name bound to an annotation: syntax
+// only; whether the name is bound once and what it names is decided at link
+// time.
+type PythonModelAlias struct {
+	Name string
+	Line int
+	// Statement marks PEP 695's `type X = ...`, whose value SQLAlchemy
+	// resolves differently from an assigned alias.
+	Statement bool `json:",omitempty"`
+	Value     PythonModelExpr
+}
+
+// PythonModelHelper is one undecorated module-level function whose only
+// return statement is its last statement and returns a call.
+type PythonModelHelper struct {
+	Name string
+	Line int
+	// Scope is the function's own scope, in which its body's names
+	// resolve.
+	Scope int
+	// Parameters are the plain parameters in order, the first Positional of
+	// them bindable by position; Open marks a function with *args or
+	// **kwargs.
+	Parameters []PythonModelParameter `json:",omitempty"`
+	Positional int                    `json:",omitempty"`
+	Open       bool                   `json:",omitempty"`
+	Return     PythonModelExpr
+}
+
+// PythonModelParameter is a helper's parameter with its default value.
+type PythonModelParameter struct {
+	Name    string
+	Default *PythonModelExpr `json:",omitempty"`
 }
 
 // PythonModelTable is one call whose callee's last segment is Table (gate
@@ -323,7 +392,9 @@ type PythonModelTable struct {
 
 // PythonModelQuery is the outermost call of one call chain with a link in
 // the closed list select, insert, update, delete, text, get, get_one, add,
-// add_all, merge or refresh (each with its capture filter, ADR 0060). The
+// add_all, merge, refresh or (version 4) query (each with its capture
+// filter, ADR 0060), or a chain or bare attribute on a class's query
+// attribute (User.query.filter(...), User.query). The
 // statement or session call is kept whole so the linker proves the table
 // where the statement is built, not where it runs.
 type PythonModelQuery struct {
@@ -337,8 +408,51 @@ type PythonModelQuery struct {
 	// else the file node: the source of the edge (T018h rule W1).
 	Owner string
 	// Expression is the reduced chain: the outermost call, whose Object
-	// holds the call it is chained on, down to the first link.
+	// holds the call it is chained on, down to the first link; a bare
+	// User.query (version 4) is kind name. In a chain on a legacy query an
+	// unread argument (kind other) keeps the dotted names it holds in Args.
 	Expression PythonModelExpr
+	// PythonModelContext says where the chain's value goes (version 4).
+	PythonModelContext
+	// Shadowed are the parameters of the lambdas around the chain: such a
+	// name is the parameter, not what the scope binds.
+	Shadowed []string `json:",omitempty"`
+}
+
+// PythonModelQueryAttribute is one assignment to an attribute named query or
+// query_class:
+// the dotted receiver, the reduced value, and whether it runs only on some
+// path (in a function, an if, a try).
+type PythonModelQueryAttribute struct {
+	Line int
+	// Attribute is query or query_class.
+	Attribute   string
+	Receiver    string
+	Conditional bool `json:",omitempty"`
+	Value       PythonModelExpr
+}
+
+// PythonModelContext is what the code around an expression does with its
+// value. Use is one of assign (Binding is the name), return, iterate (a
+// loop, a subscript, an unpacking), argument (Callee is the call's dotted
+// callee, or "." and the method of a call on another expression),
+// attribute (Callee is the attribute read), statement (the value is
+// dropped) or other.
+type PythonModelContext struct {
+	Use     string `json:",omitempty"`
+	Binding string `json:",omitempty"`
+	Callee  string `json:",omitempty"`
+}
+
+// PythonModelUse is one use of a name holding a captured chain: the name
+// alone (Expression kind name) or the outermost call of a chain on it
+// (users.filter(...).all()).
+type PythonModelUse struct {
+	Name       string
+	Scope      int `json:",omitempty"`
+	Line       int
+	Expression PythonModelExpr
+	PythonModelContext
 }
 
 // PythonModelAnnotations is one function scope's annotated parameters that a
@@ -414,7 +528,14 @@ type PythonModelMember struct {
 // dotted callee and reduced arguments, everything else kind other.
 type PythonModelExpr struct {
 	// Kind is one of name, literal, call, subscript, union, tuple, list,
-	// dict, lambda or other.
+	// dict, lambda, fstring (the Alembic payload only, version 5: Args are
+	// the parts, str literals and the reduced replacement fields), format
+	// (an f-string field with a conversion or format specification, its
+	// expression in Args), operator (the Alembic payload only: an operator
+	// expression, an attribute of a call's result or a subscript of an
+	// expression, its operands in Args) or other. A chain on a statement or
+	// legacy query (version 4) also has kind operator (its operands in
+	// Args) and compare (== or != in Name, the two sides in Args).
 	Kind string
 	// Name is the dotted name (name), the dotted callee (call) or the
 	// subscript base (subscript).
@@ -443,7 +564,8 @@ type PythonModelKeyword struct {
 
 var (
 	pythonModelMemberKinds = map[string]bool{"annotated": true, "assign": true, "method": true, "class": true, "other": true}
-	pythonModelExprKinds   = map[string]bool{"name": true, "literal": true, "call": true, "subscript": true, "union": true, "tuple": true, "list": true, "dict": true, "lambda": true, "other": true}
+	pythonModelExprKinds   = map[string]bool{"name": true, "literal": true, "call": true, "subscript": true, "union": true, "tuple": true, "list": true, "dict": true, "lambda": true, "fstring": true, "format": true, "operator": true, "compare": true, "other": true}
+	pythonModelUses        = map[string]bool{"assign": true, "return": true, "iterate": true, "argument": true, "attribute": true, "statement": true, "other": true}
 	pythonModelLitKinds    = map[string]bool{"str": true, "int": true, "float": true, "bool": true, "none": true, "ellipsis": true, "bytes": true}
 	pythonModelSiteKinds   = map[string]bool{"append_column": true, "append_constraint": true, "append_foreign_key": true, "set_add": true, "attribute_assign": true, "constraint_call": true, "ddl_hook": true}
 )
@@ -482,8 +604,33 @@ func (m *PythonModels) Valid() bool {
 		}
 	}
 	for _, q := range m.Queries {
-		if q.Span.StartLine <= 0 || q.Span.EndLine < q.Span.StartLine || q.Scope < 0 || q.Owner == "" || q.Expression.Kind != "call" || !q.Expression.valid() {
+		if q.Span.StartLine <= 0 || q.Span.EndLine < q.Span.StartLine || q.Scope < 0 || q.Owner == "" || q.Expression.Kind != "call" && q.Expression.Kind != "name" || !q.Expression.valid() {
 			return false
+		}
+	}
+	for _, a := range m.QueryAttributes {
+		if a.Line <= 0 || a.Attribute == "" || a.Receiver == "" || !a.Value.valid() {
+			return false
+		}
+	}
+	for _, u := range m.Uses {
+		if u.Name == "" || u.Line <= 0 || u.Scope < 0 || !pythonModelUses[u.Use] || u.Expression.Kind != "call" && u.Expression.Kind != "name" || !u.Expression.valid() {
+			return false
+		}
+	}
+	for _, a := range m.Aliases {
+		if a.Name == "" || a.Line <= 0 || !a.Value.valid() {
+			return false
+		}
+	}
+	for _, h := range m.Helpers {
+		if h.Name == "" || h.Line <= 0 || h.Scope <= 0 || h.Positional < 0 || h.Positional > len(h.Parameters) || h.Return.Kind != "call" || !h.Return.valid() {
+			return false
+		}
+		for _, p := range h.Parameters {
+			if p.Name == "" || p.Default != nil && !p.Default.valid() {
+				return false
+			}
 		}
 	}
 	for i, a := range m.Annotations {
@@ -530,6 +677,16 @@ func (p *PythonFacts) ModelsValid() bool {
 	}
 	for _, a := range p.Models.Annotations {
 		if a.Scope >= len(p.Scopes) {
+			return false
+		}
+	}
+	for _, u := range p.Models.Uses {
+		if u.Scope >= len(p.Scopes) {
+			return false
+		}
+	}
+	for _, h := range p.Models.Helpers {
+		if h.Scope >= len(p.Scopes) {
 			return false
 		}
 	}

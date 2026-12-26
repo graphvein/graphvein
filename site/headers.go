@@ -36,7 +36,7 @@ func (s *site) headers() string {
 		"  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
 		"  Strict-Transport-Security: max-age=31536000",
 	}
-	if !s.c.Config.PublicRepository {
+	if !s.c.Config.PublicRepository || s.opt.Preview {
 		lines = append(lines, "  X-Robots-Tag: noindex")
 	}
 	return strings.Join(lines, "\n") + "\n"

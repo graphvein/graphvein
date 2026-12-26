@@ -140,7 +140,7 @@ func TestOutboundContract(t *testing.T) {
 			continue
 		}
 		head, cond, _ := strings.Cut(assumeCell, "(")
-		ids := regexp.MustCompile(`SI-V\d+|EA-\d+`)
+		ids := regexp.MustCompile(`SI-V\d+|EA-\d+|user_declared_\w+`)
 		if got := ids.FindAllString(head, -1); !reflect.DeepEqual(got, r.Assumes) {
 			t.Errorf("%s: assumptions %v in the document, code %v", r.ID, got, r.Assumes)
 		}
@@ -189,6 +189,8 @@ func TestOutboundContract(t *testing.T) {
 	add("side", TSSides...)
 	add("path", PathForms...)
 	add("join", Joins...)
+	add("base_join", "text")
+	add("base_join", BaseJoins...)
 	add("format", Formats...)
 	add("type", Types...)
 	add("gateway", Gateways...)

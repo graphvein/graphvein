@@ -36,6 +36,10 @@ type Options struct {
 	// of up to BatchSize records. The caller knows the total from the stream it
 	// wrote; ingest itself does not.
 	Progress func(records int)
+	// ReadAhead reads and validates the next records on another goroutine
+	// while a batch is written. The input must be a finished file: ingestion
+	// waits for its last read before it returns.
+	ReadAhead bool
 }
 
 // StreamWithOptions lets external producers prove successful exit before publication.
@@ -108,8 +112,14 @@ func StreamWithOptions(ctx context.Context, input io.Reader, s store.Store, opti
 		progress()
 		return nil
 	}
+	next := func() (contract.Event, error) { return profileNext(reader) }
+	if options.ReadAhead {
+		ahead, stop := readAhead(reader)
+		defer stop()
+		next = ahead
+	}
 	for {
-		event, err := profileNext(reader)
+		event, err := next()
 		if err != nil {
 			if err == io.EOF {
 				break
@@ -140,6 +150,43 @@ func StreamWithOptions(ctx context.Context, input io.Reader, s store.Store, opti
 		err = fmt.Errorf("line %d: committing snapshot: %w", lastLine, err)
 	}
 	return tx.Writes(), err
+}
+
+// readAhead calls reader.Next on its own goroutine, up to BatchSize events
+// ahead of the returned function, which yields them in order; after an error
+// (io.EOF included) it must not be called again. stop ends the goroutine and
+// waits for it.
+func readAhead(reader *contract.Reader) (next func() (contract.Event, error), stop func()) {
+	type read struct {
+		event contract.Event
+		err   error
+	}
+	reads := make(chan read, BatchSize)
+	done := make(chan struct{})
+	go func() {
+		defer close(reads)
+		for {
+			event, err := profileNext(reader)
+			select {
+			case reads <- read{event, err}:
+			case <-done:
+				return
+			}
+			if err != nil {
+				return
+			}
+		}
+	}()
+	next = func() (contract.Event, error) {
+		r := <-reads
+		return r.event, r.err
+	}
+	stop = func() {
+		close(done)
+		for range reads {
+		}
+	}
+	return next, stop
 }
 
 func profileNext(reader *contract.Reader) (contract.Event, error) {

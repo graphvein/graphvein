@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 
@@ -25,6 +26,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/outboundlink"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/python"
+	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -55,7 +57,7 @@ type Input struct {
 // CachePass is the pass's name in the re-index cache.
 const CachePass = "outbound"
 
-const cacheFormat = "outbound-cache-2"
+const cacheFormat = "outbound-cache-6"
 
 type cached struct {
 	Nodes       []contract.Node       `json:"nodes"`
@@ -76,8 +78,7 @@ func tag(row string) {
 }
 
 // Link reads the outbound calls of every Python file with an outbound
-// payload: client_call nodes (language python), the service_listener
-// nodes of Python listen calls (row LP-1), external_system nodes and
+// payload: client_call nodes (language python), external_system nodes and
 // their calls_external, calls_route and contains edges.
 func Link(in Input) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	var files []string
@@ -127,7 +128,7 @@ func cacheKey(in Input) string {
 		h.Write([]byte(s + "\x00"))
 	}
 	for _, n := range in.Nodes {
-		if n.Kind == "route" || strings.HasPrefix(n.Kind, "compose_") || strings.HasPrefix(n.Kind, "kubernetes_") || n.Kind == identity.KindListener || n.Kind == identity.KindHelmChart || n.Kind == identity.KindGateway {
+		if n.Kind == "route" || slices.Contains(identity.ModelKinds, n.Kind) {
 			data, _ := json.Marshal(n)
 			h.Write(data)
 		}
@@ -151,20 +152,27 @@ type linker struct {
 	helpers map[string]*helperUse
 }
 
+// Listeners are the service_listener nodes of the files' listen calls (row
+// LP-1), which every pass that places calls reads (package listeners).
+func Listeners(python map[string]facts.Facts, modules *python.ModuleResolver) []contract.Node {
+	var out []contract.Node
+	for _, f := range facts.Paths(python) {
+		if p := python[f].Python; p != nil && p.Outbound != nil {
+			out = append(out, newFileState(f, p, modules).listeners()...)
+		}
+	}
+	return out
+}
+
 func link(in Input, files []string) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	l := &linker{in: in, external: map[string]bool{}, helpers: map[string]*helperUse{}}
 	states := map[string]*fileState{}
-	var listeners []contract.Node
 	for _, f := range files {
-		st := newFileState(f, in.Python[f].Python, in.Modules)
-		states[f] = st
-		listeners = append(listeners, st.listeners()...)
+		states[f] = newFileState(f, in.Python[f].Python, in.Modules)
 	}
-	model := append(append([]contract.Node{}, in.Nodes...), listeners...)
-	l.model = identity.NewModel(model)
+	l.model = identity.NewModel(in.Nodes).Declare(l.in.Declared)
 	l.endpoints = outboundlink.New(in.Nodes)
 	l.all = clients.NewStoredRouteMatcher(l.endpoints.Routes())
-	l.nodes = append(l.nodes, listeners...)
 	for _, f := range files {
 		l.file(states[f])
 	}
@@ -260,7 +268,7 @@ func (l *linker) call(st *fileState, ev evaluator, c facts.PythonOutboundCall, q
 	text := q.library
 	if q.head != outbound.CallUnreadLibrary {
 		alts = ev.eval(q.url, c.Scope, 0)
-		// The secret parts of the URL text are masked as {redacted}.
+		// The URL text loses its user information and secret query values.
 		text = outbound.MaskURLText(mask(urlText(q.url), alts))
 	}
 	name := q.method + " " + text
@@ -352,6 +360,9 @@ func (l *linker) alternative(st *fileState, ev evaluator, c facts.PythonOutbound
 	}
 	tag(formRow(u.form))
 	e["form"] = u.form
+	if j := baseJoin(u); j != outbound.JoinText {
+		e["base_join"] = j
+	}
 	if len(alt.branches) > 0 {
 		var refs []any
 		for _, b := range alt.branches {
@@ -414,6 +425,12 @@ func (l *linker) alternative(st *fileState, ev evaluator, c facts.PythonOutbound
 		l.settle(st, e, u, q, outbound.Identity{Row: outbound.RowNotPlaced, Reason: outbound.ReasonPlaceholderHost}, id, c, scope, alt, baseAttrs(attrs, e, several))
 		return e
 	}
+	wholeBase := ""
+	base := baseAttrs(attrs, e, several)
+	if !u.hostOnly && !u.composed && u.form == outbound.URLTemplateEnvBase {
+		wholeBase, _ = base["base_expression"].(string)
+	}
+	query.Answered = l.in.Declared.Answers(outbound.BaseKey(base, e), wholeBase)
 	p := l.model.Resolve(query)
 	if p.Row == outbound.RowGatewayNotRead && u.known {
 		p = l.model.Hop(p, finalPath(u, p.BasePath))
@@ -423,6 +440,7 @@ func (l *linker) alternative(st *fileState, ev evaluator, c facts.PythonOutbound
 		return e
 	}
 	sid := identity.FromPlacement(p)
+	sid.KeepAddressPath(func(basePath string) string { return finalPath(u, basePath) })
 	if p.Status == identity.StatusPlaced || p.Status == identity.StatusExternal {
 		// A value one arm of a branch picks (OB-A9): the branch
 		// assumption SI-V19 of every arm it was taken from.
@@ -458,7 +476,7 @@ func (l *linker) settle(st *fileState, e pathEntry, u urlForm, q request, sid ou
 	switch l.in.Declared.Declared(key) {
 	case outbound.IdentityDeclaredExternal:
 		tag(outbound.RowDeclaredExternal)
-		did := outboundlink.DeclaredExternal(key)
+		did := outboundlink.DeclaredExternal(key).WithAddress(sid)
 		e["status"] = outbound.CallStatusExternal
 		e["external_host"] = outboundlink.ExternalName(key)
 		e["service_identity"] = outboundlink.IdentityAttribute(did)
@@ -478,9 +496,9 @@ func (l *linker) settle(st *fileState, e pathEntry, u urlForm, q request, sid ou
 	case outbound.IdentityDeclaredService:
 		// Row SI-D3: declared by you one of the project's services.
 		tag(outbound.RowDeclaredService)
-		value := l.in.Declared.Services[key]
+		value := l.in.Declared.Services[secretclass.StoredText(key)]
 		p := l.model.DeclaredService(key, value)
-		did := identity.FromPlacement(p)
+		did := identity.FromPlacement(p).WithAddress(sid)
 		e["declared_base"], e["declared_service"] = key, value
 		if did.Placed {
 			l.placed(st, e, u, q, p, did, id, c, scope)
@@ -497,7 +515,7 @@ func (l *linker) settle(st *fileState, e pathEntry, u urlForm, q request, sid ou
 		if v, declared := l.in.Declared.Value(expression); declared {
 			base["declared_env_base"] = v.Attribute()
 			if p, applies := l.model.DeclaredValue(st.file, v, u.path); applies {
-				did := identity.FromPlacement(p)
+				did := identity.FromPlacement(p).WithAddress(sid)
 				switch {
 				case did.Placed:
 					l.placed(st, e, u, q, p, did, id, c, scope)
@@ -654,12 +672,24 @@ func finalPath(u urlForm, basePath string) string {
 		return u.path
 	case "httpx":
 		code, req, _ := strings.Cut(u.path, "\x00")
-		return httpxMerge(strings.TrimSuffix(basePath, "/")+code, req)
+		return httpxMerge(basePath+code, req)
 	}
-	if basePath == "" || basePath == "/" {
-		return u.path
+	if u.bare {
+		// The base alone: its own path, read with a final slash.
+		return strings.TrimSuffix(basePath, "/") + "/"
 	}
-	return strings.TrimSuffix(basePath, "/") + u.path
+	return outbound.JoinPath(basePath, u.path, outbound.JoinText)
+}
+
+// baseJoin is the base_join value of an alternative (row OB-A11).
+func baseJoin(u urlForm) string {
+	switch u.joinPath {
+	case "replace":
+		return outbound.JoinPyURL
+	case "httpx":
+		return outbound.JoinHTTPX
+	}
+	return outbound.JoinText
 }
 
 func displayPath(u urlForm) string {
@@ -746,14 +776,14 @@ func (l *linker) documentation(st *fileState, e pathEntry, u urlForm, q request,
 	}
 	path := displayPath(u)
 	e["template"] = path
-	if outbound.HasRedacted(path) {
-		// A masked path piece (a token) is never matched to a route.
-		e["status"] = "unmatched"
-		return
-	}
 	req := clients.CallRequest{Method: q.method, Template: path, Scope: scope, Base: "unresolved"}
 	if u.host != "" && !u.composed {
 		req.Base, req.Origin = "none", u.scheme+"://"+hostPort(u.host, u.port)
+	} else if declared == "" && u.env != nil && !u.hostOnly && !u.composed && u.joinPath != "replace" {
+		// Rows AB-1 and AB-3 of docs/extract/clients.md: the variable is
+		// taken to hold no path, unless the code's own default has one.
+		req.LeftOut.Setting = u.env.env
+		req.BaseNotDropped = u.env.hasDefault && clients.BasePathOf(u.env.def) != ""
 	}
 	r := l.all.Call(req)
 	e["status"], e["match"], e["candidates"], e["candidate_count"] = r.Status, nilIfEmpty(r.Match), r.Candidates, r.CandidateCount
@@ -762,6 +792,9 @@ func (l *linker) documentation(st *fileState, e pathEntry, u urlForm, q request,
 	}
 	conf := r.Confidence
 	assumes := append([]string{}, r.Assumes...)
+	if slices.Contains(assumes, clients.AssumeOpenBase) {
+		e[clients.BaseSettingAttribute] = req.LeftOut.Setting
+	}
 	if versioned(st.file) {
 		assumes = append(assumes, clients.AssumeVersionedDocs)
 	}

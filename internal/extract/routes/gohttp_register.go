@@ -307,11 +307,34 @@ func (l *goLinker) register(at goAt, c *facts.GoRouteCall, site, fw string, recv
 	if !l.oapiRegistration(at, &reg, &args[patternArg]) {
 		pattern, literal, ok := l.constant(at, &args[patternArg])
 		if !ok {
+			named := fw == goNetHTTP || fw == goChi && (name == "Handle" || name == "HandleFunc")
+			if b, based := l.patternBase(at, &args[patternArg], named); based {
+				// Row UP-12.
+				if fw == goEcho {
+					l.echoOpaque(at, reg, nil, methods, false)
+					l.unreadPath(methods, b.text(), b.tail, false)
+				}
+				if fw == goNetHTTP {
+					// Its full pattern is no known sibling (GR-C7).
+					for _, id := range recv.objects {
+						l.muxOpaque[id] = true
+						l.muxOpaqueAt[id] = append(l.muxOpaqueAt[id], at)
+					}
+				}
+				pattern, literal, ok = b.tail, b.literal, true
+				if b.method != "" {
+					pattern = b.method + " " + b.tail
+				}
+				l.basedOn(at, &reg, b, &args[patternArg], c.Span)
+			}
+		}
+		if !ok {
 			l.count(file, site, goDynamicPattern)
 			l.diagnostic(file, "route_dynamic_pattern", goArgText(args[patternArg]), c.Span)
 			if fw == goEcho {
 				// GE-C2 (T108): it may replace any route of its methods.
 				l.echoOpaque(at, reg, nil, methods, false)
+				l.unreadPath(methods, goArgText(args[patternArg]), "", false)
 			}
 			return
 		}
@@ -756,6 +779,7 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 	g := l.safeCompose()
 	l.graph = g
 	l.assignHopKeys()
+	l.shareSettings(g)
 	var nodes []contract.Node
 	var edges []contract.Edge
 	repeats := map[string]int{}
@@ -769,6 +793,10 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 			continue
 		}
 		q := reg.method + " " + reg.name
+		if reg.written != "" {
+			// Never the name of the route at the path itself.
+			q = reg.method + " " + PrefixDisplay("", reg.name, false)
+		}
 		key := reg.file + "#" + q
 		repeats[key]++
 		if repeats[key] > 1 {
@@ -793,7 +821,13 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 			middleware = []string{}
 		}
 		paths := allPaths[i]
+		for j := range paths {
+			paths[j].pathEntry = l.withEarlier(identity, paths[j].pathEntry)
+		}
 		attrs := map[string]any{"framework": reg.framework, "method": reg.method, "pattern": reg.pattern, "handler": nil, "handler_inline": false, "middleware": middleware, "paths": paths}
+		if reg.written != "" {
+			attrs["pattern"] = reg.written
+		}
 		unmounted := false
 		if len(paths) == 0 && l.gateRefused[identity] {
 			// GR-C7: the hop reaches the router, but another pattern
@@ -815,11 +849,16 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 			// A route whose full paths are all test scope keeps the
 			// unresolved mounts of its production chains for its entries
 			// (UP-9 per scope); they are stored only on a pathless route.
-			if mounts = l.mountEntries(g, *reg); len(mounts) > 0 && len(paths) == 0 {
-				attrs[MountAttribute] = mounts
+			mounts = l.mountEntries(g, *reg)
+			if stored := storedMounts(mounts); len(stored) > 0 && len(paths) == 0 {
+				attrs[MountAttribute] = stored
 			}
 		}
 		if entries := goKeepRouted(l.pathMW[identity], l.safeUnknownPrefixPaths(*reg, paths, mounts, unmounted)); len(entries) > 0 && !l.precedenceRefused[identity] {
+			for j := range entries {
+				p := l.withEarlier(identity, pathEntry{Assumptions: entries[j].Assumptions, MayAnswerFirst: entries[j].MayAnswerFirst})
+				entries[j].Assumptions, entries[j].MayAnswerFirst = p.Assumptions, p.MayAnswerFirst
+			}
 			attrs[UnknownPrefixAttribute] = entries
 		}
 		if testscope.Classify(reg.file, l.rules) == testscope.Test {
@@ -888,7 +927,7 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 		}
 		handlerID, _ := attrs["handler"].(string)
 		if shape, built := l.safeShape(reg, handlerID); shape != nil {
-			attrs[routeshape.AttributeKey] = shape
+			routeshape.Store(attrs, shape)
 			// Model-type uses (row MT-6).
 			routeshape.SetModelUses(attrs, built)
 		}
@@ -897,6 +936,15 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 	}
 	l.graph = g
 	return nodes, edges
+}
+
+// withEarlier adds GR-V12 to a path another route of an unread path may take.
+func (l *goLinker) withEarlier(identity string, p pathEntry) pathEntry {
+	if list := l.earlier[identity]; len(list) > 0 {
+		p.Assumptions = goUnion(p.Assumptions, []string{goEarlierAssumption})
+		p.MayAnswerFirst = goUnion(p.MayAnswerFirst, list)
+	}
+	return p
 }
 
 // safeCompose builds the composition graph; a failure becomes a warning

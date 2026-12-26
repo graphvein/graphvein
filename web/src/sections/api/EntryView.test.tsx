@@ -553,6 +553,22 @@ describe("All tab and empty CLI and MCP tabs", () => {
     expect(tsTab.getAttribute("title")).toContain("No CLI command found in TypeScript/JavaScript code (2 inferred, holding only under named assumptions)");
   });
 
+  it("EF-129: commands found and not read are never \"none found\"", () => {
+    const text = "Found, but not read: 59 commands registered with click in llm/cli.py";
+    const s = { ...emptied(summaryOf(mcpFacts).s), registrations_not_read: text };
+    toolbar([s], [], "mcp");
+    const tab = screen.getByRole("button", { name: /^MCP tools/ });
+    expect(tab.textContent).toBe("MCP toolsfound, not read");
+    expect(tab.getAttribute("data-none-found")).toBeNull();
+    expect(tab.getAttribute("title")).toBe(`${text}.`);
+    cleanup();
+    render(<EntryView summary={s} assumptions={[]} scope="production" root={null} sub="facts" onSub={vi.fn()} selected={null} onSelect={vi.fn()} reload={0} client={noClient} />);
+    expect(screen.getByTestId("strip-not-read-mcp").textContent).toBe(`${text}. Show the files`);
+    // Said once in the view: no second line in the strip or the list.
+    expect(screen.queryByTestId("strip-count-mcp")).toBeNull();
+    expect(screen.queryByTestId("no-facts")).toBeNull();
+  });
+
   it("EF-126: the strip of a partial tab with no fact record names the language read", () => {
     const mixed = emptied(summaryOf(withPartial(cliMixed)).s);
     render(<EntryView summary={mixed} assumptions={[]} scope="production" root={null} sub="facts" onSub={vi.fn()} selected={null} onSelect={vi.fn()} reload={0} client={noClient} />);

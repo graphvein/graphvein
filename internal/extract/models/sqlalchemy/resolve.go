@@ -219,6 +219,7 @@ func (l *linker) dbInstance(file string, scope int, dotted string) *group {
 	// add_models_to_shell, disable_autonaming. metadata, model_class and
 	// disable_autonaming change the tables or their names: the group is D.
 	for _, k := range call.keywords {
+		g.queryClass = g.queryClass || k == "query_class"
 		switch k {
 		case "session_options", "engine_options", "query_class", "add_models_to_shell", "app":
 		default:

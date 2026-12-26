@@ -13,6 +13,7 @@ import { useEditor } from "@/hooks/useEditor";
 import { EDITOR_OFF, ideLabel } from "@/lib/ide";
 import { cn } from "@/lib/utils";
 import { autoCell, defaultCell, dialectFacts, foreignKeyCell, keyChip, modelTypeCell, nullCell, referenceEntries, toolTypeCell, typeCell, type Cell } from "@/sections/schema/cells";
+import { inferredOf } from "@/sections/schema/catalogue";
 import { columnDialects, columnUnclaimed, dialectDefault, dialectNullable, dialectType, DialectValues } from "@/sections/schema/Dialects";
 import { RowChip } from "@/sections/schema/RowChip";
 import { factLabel, mappedClaims, UnverifiedChip } from "@/sections/schema/Verification";
@@ -326,7 +327,8 @@ export function ColumnGrid({ columns, completeness, names, changed, onTable, vis
                     <td className={cn(td, "font-mono")}>
                       {name}
                       <NodeMarker id={c.node.identity} groups={VIEW_GROUPS.tables} className="ml-1.5 align-[1px]" />
-                      {!model && <RowChip claims={c.claims} source={why.source} restsOn={why.restsOn} name={`${why.table}.${name}`} />}
+                      {!model && <RowChip claims={c.claims} source={why.source} restsOn={why.restsOn} name={`${why.table}.${name}`} attrs={c.node.attributes} />}
+                      {model && inferredOf(c.node.attributes).length > 0 && <RowChip claims={[]} source={why.source} restsOn={why.restsOn} name={`${why.table}.${name}`} attrs={c.node.attributes} />}
                       {model && <ColumnUnverified c={c} name={`${why.table}.${name}`} why={why} completeness={completeness} />}
                     </td>
                     <td className={td} data-testid="cell-type">

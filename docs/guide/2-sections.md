@@ -19,7 +19,22 @@ pick, the calls matched to it. The cards above the list count the calls that
 are linked, unmatched, dynamic or behind a wrapper; select a count to see the
 calls behind it. The Flow tab draws a route's callers, its handler and the
 tables it reads and writes. In a project, calls from the other repositories
-are listed too.
+are listed too. A route without a linked caller names the calls that may
+still reach it and the client code Graphvein does not read.
+
+## Services: which part a route belongs to
+
+Which service answers this route? Where the Compose files of a repository
+build two or more services that have routes, each route shows its service.
+Choose one to see only its routes; the choice also applies to the Explorer,
+to Changes and to What Graphvein couldn't read. A folder whose service is
+not known is listed by its folder.
+
+"Name this service" gives such a folder a name. You can also list the hosts
+and ports at which other code reaches it. The next index run then links
+server-side calls to those addresses to its routes, marked "declared by
+you". You see what changes before anything is written to `graphvein.yaml`
+([configuration](../config.md)).
 
 ## Changes: what a change reaches
 
@@ -37,20 +52,28 @@ so it cannot tell whether the behaviour changes.
 How do the parts connect? [Architecture](#/architecture) draws the
 components (apps, services, databases, external systems) and the links
 between them. Select a card or a row to follow its chain step by step; the
-Depth control (1 to 10, 6 unless you choose another) sets how far.
+Depth control (1 to 10, 6 unless you choose another) sets how far. On a large
+repository each card shows its name, kind and one count; zoom in or select a
+card for the rest. "Show" beside the legend opens the libraries.
 
 ## Schema: tables and what they rest on
 
 What is in the database? [Schema](#/schema) shows the tables built from your
-SQL migrations and ORM models, column by column, with the routes that use
+SQL and Alembic migrations and ORM models, column by column, with the routes that use
 them. The Assumptions tab lists what a schema fact rests on, for example that
 the committed migrations apply in order.
 
 ## Explorer: API documentation and Try it out
 
 What does this API accept and return? [Explorer](#/explorer) is API
-documentation generated from the index. The Spec view shows the OpenAPI
-document, which you can download as JSON or YAML. Try it out sends a request
+documentation generated from the index. An operation opens in sections: path,
+query, headers, cookies, request body and responses. What middleware reads or
+answers before the handler is listed apart, with the middleware's name.
+"None used in the handler" means that Graphvein read the handler and found
+nothing there; a section it did not read says so.
+
+The Spec view shows the OpenAPI document, which you can download as JSON or
+YAML; several services have one document each. Try it out sends a request
 to an environment you set in `graphvein.yaml` (or the project manifest),
 always through the Graphvein server so its guardrails apply: a GET is sent
 at once, anything else first shows you the exact request to confirm, and an
@@ -113,8 +136,8 @@ code. A count that is not available says so; it is never shown as zero.
 ## Found, not read
 
 A line such as "Hono found in 2 manifests, not read" says that a manifest
-(`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod` or
-`Cargo.toml`) declares a framework Graphvein does not read. Its routes,
+(`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`,
+`Cargo.toml`, `pom.xml`, `build.gradle` or `composer.json`) declares a framework Graphvein does not read. Its routes,
 procedures or models are not shown, so a route missing there is not proof
 that there is none. The line counts manifests only: a declared package may
 be unused. It appears on the [Overview](#/overview) and the [API](#/api)

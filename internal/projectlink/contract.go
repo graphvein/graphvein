@@ -1,6 +1,9 @@
 package projectlink
 
-import "strings"
+import (
+	"fmt"
+	"strings"
+)
 
 // Row is one row of the claim contract table in
 // docs/extract/project-links.md. The pass gives every source exactly one
@@ -120,6 +123,21 @@ func row(id string) Row {
 // server, so without a consumes entry it never links to another member's
 // route (T022 review).
 const ServerSpecReason = "spec of a server repository"
+
+// WithoutBaseReason is the reason of an outcome without a candidate whose
+// address matches routes only when its base address, which may hold a path,
+// is left out (row AB-3 of docs/extract/clients.md): the route of the first,
+// and what to declare.
+func WithoutBaseReason(routes []string, base string) string {
+	more := ""
+	if n := len(routes) - 1; n > 0 {
+		more = fmt.Sprintf(" and %d more", n)
+	}
+	if base != "" {
+		base = " " + base
+	}
+	return "This call matches " + routes[0] + more + " only without its base address" + base + ", which may hold a path. If the server receives it without that path, add this code's folder with the value \"\" under clients.base_paths in this repository's graphvein.yaml."
+}
 
 // NoIndexedCandidate ends the reason of a PL-R7 outcome whose indexed
 // candidate providers have no matching route: the source may reach only

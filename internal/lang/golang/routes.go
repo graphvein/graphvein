@@ -147,7 +147,9 @@ type routeCapture struct {
 	// those of standard-library imports.
 	imports map[string]bool
 	stdlib  map[string]bool
-	out     *facts.GoRoutes
+	// httptest are the names of the file's net/http/httptest import.
+	httptest map[string]bool
+	out      *facts.GoRoutes
 	// records maps a captured function literal to its record index.
 	records map[*parse.Node]int
 	// relevance memoizes relevant per function node.
@@ -193,8 +195,29 @@ func captureRouteSyntax(g *facts.GoFacts, file string, source []byte, root *pars
 	if g.Routes != nil {
 		g.Routes.Generated = generatedServer(source, imports)
 	}
-	g.Wrappers, g.Requests = captureRequestSyntax(root, imports)
-	g.Names = nameUses(root, imports)
+	g.Wrappers, g.Strippers, g.Requests = captureRequestSyntax(root, imports)
+	var owners map[string][]string
+	g.Names, owners = nameUses(root, imports)
+	if g.Routes == nil {
+		// A gated file states the owners of its unkept stores instead
+		// (GoRoutes.StoreOwners).
+		g.StoreOwners = owners
+	}
+	if g.Embeds = embeds(root); len(g.Embeds) > 0 {
+		tagRoute("RN-embeds", struct{ Embeds bool }{true})
+	}
+	if g.InnerFields, g.InnerStructs = innerTypes(root); len(g.InnerFields) > 0 {
+		tagRoute("RN-inner", struct{ InnerFields bool }{true})
+	}
+	if len(g.InnerStructs) > 0 {
+		tagRoute("RN-twins", struct{ InnerStructs bool }{true})
+	}
+	if g.OutsideArgs = outsideArgs(root); len(g.OutsideArgs) > 0 {
+		tagRoute("RN-args", struct{ OutsideArgs bool }{true})
+	}
+	if g.Unvalued = unvalued(root); len(g.Unvalued) > 0 {
+		tagRoute("RN-unvalued", struct{ Unvalued bool }{true})
+	}
 	resultUses(g, root, imports)
 }
 
@@ -273,7 +296,7 @@ func namedResult(t *parse.Node) bool {
 // captureRoutes applies the route gate and captures the file's router
 // syntax; nil when the file does not pass the gate (row RG-D).
 func captureRoutes(source []byte, root *parse.Node, imports []facts.Import, test bool) *facts.GoRoutes {
-	c := &routeCapture{source: source, names: map[string]string{}, imports: map[string]bool{}, stdlib: map[string]bool{}, records: map[*parse.Node]int{}, relevance: map[*parse.Node]bool{}, uses: map[int]map[string]bool{}}
+	c := &routeCapture{source: source, names: map[string]string{}, imports: map[string]bool{}, stdlib: map[string]bool{}, httptest: map[string]bool{}, records: map[*parse.Node]int{}, relevance: map[*parse.Node]bool{}, uses: map[int]map[string]bool{}}
 	gate := ""
 	http := ""
 	for _, imp := range imports {
@@ -286,6 +309,9 @@ func captureRoutes(source []byte, root *parse.Node, imports []facts.Import, test
 			}
 			c.imports[alias] = true
 			c.stdlib[alias] = c.stdlib[alias] || std
+			// A server a test makes says nothing of the program: only
+			// other files keep the calls (contract row GR-C6).
+			c.httptest[alias] = c.httptest[alias] || !test && imp.Module == "net/http/httptest"
 		}
 		pkg, row := routerPackage(imp.Module)
 		if pkg == "" {
@@ -309,15 +335,15 @@ func captureRoutes(source []byte, root *parse.Node, imports []facts.Import, test
 		}
 	}
 	c.http = http
-	if gate == "" && http != "" && mentions(root, http) {
+	if gate == "" && (http != "" && mentions(root, http) || c.testFactory(root)) {
 		gate = "RG-http"
 	}
 	if gate == "" && c.callsEntry(root) {
 		gate = "RG-generated"
 	}
-	if gate == "" && http != "" && c.fieldGate(root) {
+	if gate == "" && c.fieldGate(root) {
 		// Row RG-field (T126): a registration or subrouter call
-		// on a field chain in a file importing net/http; the router
+		// on a field chain, whatever the file imports; the router
 		// type is the field's, declared in another file. Its route
 		// chains are read as gorilla/mux's where the field is one.
 		gate = "RG-field"
@@ -537,6 +563,35 @@ func (c *routeCapture) serveSyntax(n *parse.Node) bool {
 	return op != nil && op.Kind == "identifier" && c.names[op.Text] == "http" && (field == "StripPrefix" || serveMembers[field])
 }
 
+// testServer reports a selector naming one of net/http/httptest's server
+// constructors (contract row GR-C6).
+func (c *routeCapture) testServer(n *parse.Node) bool {
+	op := n.Fields["operand"]
+	return n.Kind == "selector_expression" && op != nil && op.Kind == "identifier" && c.httptest[op.Text] && testServe[facts.Text(n.Fields["field"])]
+}
+
+// testFactory reports a call of a httptest server constructor on the
+// result of a call of a function of the package (contract row GR-C6): the
+// router is made elsewhere, so nothing else marks the function or file.
+func (c *routeCapture) testFactory(n *parse.Node) bool {
+	if len(c.httptest) == 0 || n == nil {
+		return false
+	}
+	if callee := n.Fields["function"]; n.Kind == "call_expression" && callee != nil && c.testServer(callee) && n.Fields["arguments"] != nil {
+		if args := kids(n.Fields["arguments"]); len(args) == 1 && args[0].Kind == "call_expression" {
+			if f := args[0].Fields["function"]; f != nil && f.Kind == "identifier" && !goBuiltinFuncs[f.Text] {
+				return true
+			}
+		}
+	}
+	for _, ch := range n.Children {
+		if c.testFactory(ch) {
+			return true
+		}
+	}
+	return false
+}
+
 // serveCall reports a call of a standard-library function (x.F, x a
 // standard-library import, net/http included) that is a net/http serving
 // function or whose arguments hold a net/http StripPrefix or serving call
@@ -552,7 +607,7 @@ func (c *routeCapture) serveCall(n *parse.Node) bool {
 	if op == nil || op.Kind != "identifier" || !c.stdlib[op.Text] {
 		return false
 	}
-	if c.names[op.Text] == "http" && serveMembers[facts.Text(callee.Fields["field"])] {
+	if c.names[op.Text] == "http" && serveMembers[facts.Text(callee.Fields["field"])] || c.testServer(callee) {
 		return true
 	}
 	return c.holdsServe(n.Fields["arguments"], false)
@@ -567,7 +622,7 @@ func (c *routeCapture) holdsServe(n *parse.Node, server bool) bool {
 	}
 	switch n.Kind {
 	case "call_expression":
-		if callee := n.Fields["function"]; callee != nil && c.serveSyntax(callee) {
+		if callee := n.Fields["function"]; callee != nil && (c.serveSyntax(callee) || c.testServer(callee)) {
 			return true
 		}
 	case "composite_literal":
@@ -892,7 +947,7 @@ func (c *routeCapture) relevant(fn *parse.Node) bool {
 			case "func_literal":
 				return c.relevant(n)
 			case "call_expression":
-				if c.entryCall(n) {
+				if c.entryCall(n) || c.testFactory(n) {
 					return true
 				}
 				if c.routerNamed(n) {
@@ -1707,6 +1762,14 @@ func (c *routeCapture) finish(fr *frame, f *facts.GoRouteFunc) {
 			}
 		}
 	}
+	for i, b := range fr.bindings {
+		// x.NotFoundHandler = h on a mux subrouter answers its whole
+		// prefix (contract row GM-C2): x's binding is kept although no
+		// kept syntax uses it.
+		if name := facts.Text(muxNotFoundTarget(b.target)); c.mux && !kept[i] && name != "" {
+			used[name] = true
+		}
+	}
 	for changed := true; changed; {
 		changed = false
 		for i, b := range fr.bindings {
@@ -1849,4 +1912,19 @@ func (c *routeCapture) argTexts(n *parse.Node, e *facts.GoExpr) {
 		e.Args[i].Text = strings.Join(strings.Fields(string(c.source[a.Start:a.End])), "")
 		tagRoute("RE-text", struct{ Text string }{e.Args[i].Text})
 	}
+}
+
+// muxNotFoundTarget is x of a target x.NotFoundHandler or
+// x.MethodNotAllowedHandler; nil for any other target.
+func muxNotFoundTarget(t *parse.Node) *parse.Node {
+	if t == nil || t.Kind != "selector_expression" {
+		return nil
+	}
+	if f := facts.Text(t.Fields["field"]); f != "NotFoundHandler" && f != "MethodNotAllowedHandler" {
+		return nil
+	}
+	if op := t.Fields["operand"]; op != nil && op.Kind == "identifier" {
+		return op
+	}
+	return nil
 }

@@ -1,0 +1,19 @@
+# The service publishes the port the calls use; a base with parentheses.
+link shop/server.js:3 svc/user the environment variable `U` is unset where `shop/server.js` runs, so the default `localhost` names service `user`
+link shop/server.js:4 svc/user localhost:3101 is the address of user
+-- compose.yml --
+services:
+  user:
+    image: ex/user
+    ports: ["3101:3100"]
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.U || "http://localhost:3101") + "/users");
+  await fetch(`${process.env.V ?? "http://localhost:3101"}/users`);
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "compose:user", addresses: ["localhost:3101"]}

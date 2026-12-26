@@ -1,0 +1,19 @@
+[
+ {"name": "ng-app", "html": "<html><body ng-app=\"a\"></body></html>", "app": "a", "strict": false},
+ {"name": "data prefix", "html": "<html data-ng-app=\"a\"><body></body></html>", "app": "a", "strict": false},
+ {"name": "colon prefix", "html": "<html ng:app=\"a\"><body></body></html>", "app": "a", "strict": false},
+ {"name": "x prefix", "html": "<html><body x-ng-app='a'></body></html>", "app": "a", "strict": false},
+ {"name": "upper case, no quotes", "html": "<HTML NG-APP=a><BODY></BODY></HTML>", "app": "a", "strict": false},
+ {"name": "first of two", "html": "<html><body><div ng-app=\"a\"></div><div ng-app=\"b\"></div></body></html>", "app": "a", "strict": false},
+ {"name": "prefix order before document order", "html": "<html><body><div data-ng-app=\"b\"></div><div ng-app=\"a\"></div></body></html>", "app": "a", "strict": false},
+ {"name": "strict", "html": "<html><body ng-app=\"a\" ng-strict-di></body></html>", "app": "a", "strict": true},
+ {"name": "strict with another prefix", "html": "<html><body ng-app=\"a\" data-ng-strict-di></body></html>", "app": "a", "strict": true},
+ {"name": "strict on another element", "html": "<html ng-strict-di><body ng-app=\"a\"></body></html>", "app": "a", "strict": false},
+ {"name": "commented out", "html": "<html><!-- <body ng-app=\"b\"> --><body><p ng-app=\"a\"></p></body></html>", "app": "a", "strict": false},
+ {"name": "in a script text", "html": "<html><body><script type=\"text/plain\"><i ng-app=\"b\"></i></script><p ng-app=\"a\"></p></body></html>", "app": "a", "strict": false},
+ {"name": "repeated attribute", "html": "<html><body ng-app=\"a\" ng-app=\"b\"></body></html>", "app": "a", "strict": false},
+ {"name": "entity", "html": "<html><body ng-app=\"&#97;\"></body></html>", "app": "a", "strict": false},
+ {"name": "in a title", "html": "<html><head><title><i ng-app=\"b\"></title></head><body></body></html>", "app": "", "strict": false},
+ {"name": "in a template", "html": "<html><body><template><template></template><p ng-app=\"b\"></p></template><p ng-app=\"a\"></p></body></html>", "app": "a", "strict": false},
+ {"name": "none", "html": "<html><body></body></html>", "app": "", "strict": false}
+]

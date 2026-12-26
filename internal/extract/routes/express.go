@@ -3,6 +3,7 @@ package routes
 
 import (
 	"fmt"
+	"maps"
 	"sort"
 	"strings"
 	"unicode"
@@ -57,6 +58,10 @@ type resolver struct {
 	// before any scanned candidate (nodeRequire, row CJ-U1): the mount
 	// being resolved names it in its route_mount_unresolved diagnostic.
 	unscanned string
+	// aliased holds the files of the module-alias registrations the
+	// expression being resolved was read through (row CJ-U5;
+	// resolveAliased).
+	aliased []string
 }
 
 func (r *resolver) binding(file string, scope int, name string) (facts.RouteBinding, int, bool) {
@@ -131,7 +136,7 @@ func (r *resolver) resolve(file string, scope int, e facts.RouteExpr, depth int,
 	return value{}
 }
 
-// call resolves a call expression: a required module (rows CJ-U1..CJ-U4),
+// call resolves a call expression: a required module (rows CJ-U1..CJ-U5),
 // a factory of the allowlist, or a router factory's call (rows EF-1..EF-5),
 // awaited or not.
 func (r *resolver) call(file string, scope int, e facts.RouteExpr, depth int, seen map[string]bool, awaited bool) value {
@@ -140,10 +145,17 @@ func (r *resolver) call(file string, scope int, e facts.RouteExpr, depth int, se
 	}
 	if e.Object.Kind == "identifier" && e.Object.Name == "require" && len(e.Args) == 1 && e.Args[0].Kind == "literal" {
 		if _, _, shadowed := r.binding(file, scope, "require"); !shadowed {
-			if target, local := r.requiredFile(file, e.Args[0].Name); local {
+			if target, local := r.requiredFile(file, e.Args[0].Name, e.Offset); local {
 				return r.commonJSModule(target, depth, seen)
 			}
 			return value{kind: "import", file: e.Args[0].Name, name: "default"}
+		}
+	}
+	if e.Object.Kind == "member_expression" && (e.Object.Name == "use" || e.Object.Name == "param") && e.Object.Object != nil && len(e.Args) > 0 {
+		// Row DA-E1: use and param return the app or router itself.
+		if v := r.resolve(file, scope, *e.Object.Object, depth, seen); v.kind == "app" || v.kind == "router" {
+			tagAuth("DA-E1/chain")
+			return v
 		}
 	}
 	v := r.resolve(file, scope, *e.Object, depth, seen)
@@ -390,6 +402,9 @@ type mount struct {
 	// >= 0.137.0).
 	site     *entrySite
 	fromBase bool
+	// aliases are the module-alias registrations the mount was read
+	// through (row CJ-U5).
+	aliases []string
 }
 
 // expressMount is an Express mount with its prefix read under the `use`
@@ -418,6 +433,12 @@ type pathEntry struct {
 	// MayAnswerFirst names, for RO-V1 and RO-V2, the entries added
 	// before the path that may answer its requests first.
 	MayAnswerFirst []string `json:"may_answer_first,omitempty"`
+	// AliasRegistrations names, for MA-3, the files whose module-alias
+	// registration the path's modules are loaded through (row CJ-U5).
+	AliasRegistrations []string `json:"alias_registrations,omitempty"`
+	// Texts are the assumptions' texts that name something of this path
+	// (RO-V3's and RO-V4's mount), by id.
+	Texts map[string]string `json:"assumption_texts,omitempty"`
 	// via is the chain that composed the entry (entry order);
 	// never stored.
 	via []viaStep
@@ -429,12 +450,18 @@ type pathEntry struct {
 // the named wrappers and earlier entries are united.
 func mergeEntryAssumptions(old *pathEntry, p pathEntry) {
 	if len(old.Assumptions) == 0 || len(p.Assumptions) == 0 {
-		old.Assumptions, old.ServedThrough, old.MayAnswerFirst = nil, nil, nil
+		old.Assumptions, old.ServedThrough, old.MayAnswerFirst, old.AliasRegistrations, old.Texts = nil, nil, nil, nil, nil
 		return
 	}
 	old.Assumptions = goUnion(old.Assumptions, p.Assumptions)
 	old.ServedThrough = goUnion(old.ServedThrough, p.ServedThrough)
 	old.MayAnswerFirst = goUnion(old.MayAnswerFirst, p.MayAnswerFirst)
+	old.AliasRegistrations = goUnion(old.AliasRegistrations, p.AliasRegistrations)
+	if len(p.Texts) > 0 {
+		texts := maps.Clone(p.Texts)
+		maps.Copy(texts, old.Texts)
+		old.Texts = texts
+	}
 }
 
 // Link rebuilds route nodes, containment and handler edges from cached candidates.
@@ -454,6 +481,9 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		file   string
 		call   facts.RouteCall
 		object value
+		// aliases are the module-alias registrations the receiver was
+		// read through (row CJ-U5).
+		aliases []string
 	}
 	var registrations []registration
 	var mounts []expressMount
@@ -461,7 +491,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 	// a constant (T029 FU-2): their routes' paths below the hop are
 	// stored for a user value.
 	var unknownMounts []expressUnknownMount
-	auth := newExpressAuth(&r)
+	auth := newExpressAuth(&r, rules)
 	// mounted are the apps a `use` consumes (T035): Express
 	// serves a mounted app only below its mount (Express 4.21.1 and 5.1.0
 	// answer 404 at the sub-app's own paths on the app that mounts it),
@@ -508,7 +538,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 			return a.EndColumn < b.EndColumn
 		})
 		for _, c := range calls {
-			object := r.resolve(file, c.Scope, c.Receiver, 0, nil)
+			object, receiverAliases := r.resolveAliased(file, c.Scope, c.Receiver)
 			if r.sharedInstance(object) {
 				efTag("EF-5/instance")
 				// Row EF-5: one call's object of a router factory. A
@@ -524,7 +554,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 				continue
 			}
 			if c.Method != "use" {
-				registrations = append(registrations, registration{file, c, object})
+				registrations = append(registrations, registration{file, c, object, receiverAliases})
 				continue
 			}
 			if len(c.Args) == 0 {
@@ -533,12 +563,16 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 			event := auth.addUse(file, c, object)
 			prefix, resolution, start := "", "literal", 0
 			if len(c.Args) > 1 {
-				first := r.resolve(file, c.Scope, c.Args[0], 0, nil)
+				first, prefixAliases := r.resolveAliased(file, c.Scope, c.Args[0])
 				if first.kind != "app" && first.kind != "router" {
 					start = 1
+					receiverAliases = goUnion(receiverAliases, prefixAliases)
 					if first.kind != "literal" || (c.Args[0].Kind != "literal" && !first.constant) {
 						diagnostic(file, "route_prefix_unresolved", "info", c.Args[0].Text, c.Span)
-						unknownMounts = append(unknownMounts, r.unknownMount(file, c, object.key, rules, consume)...)
+						for _, u := range r.unknownMount(file, c, object.key, rules, consume) {
+							u.aliases = goUnion(u.aliases, receiverAliases)
+							unknownMounts = append(unknownMounts, u)
+						}
 						continue
 					}
 					prefix = first.name
@@ -556,7 +590,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 			}
 			for i, argument := range c.Args[start:] {
 				r.unscanned = ""
-				target := r.resolve(file, c.Scope, argument, 0, nil)
+				target, aliases := r.resolveAliased(file, c.Scope, argument)
 				if target.kind != "app" && target.kind != "router" {
 					text := argument.Text
 					if r.unscanned != "" {
@@ -570,11 +604,12 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 				if target.kind == "app" {
 					consume(target.key, file)
 				}
-				mounts = append(mounts, expressMount{mount{from: object.key, to: target.key, prefix: prefix, resolution: resolution, conditional: c.Conditional, scope: testscope.Classify(file, rules)}, prefixPaths})
+				mounts = append(mounts, expressMount{mount{from: object.key, to: target.key, prefix: prefix, resolution: resolution, conditional: c.Conditional, scope: testscope.Classify(file, rules), aliases: goUnion(receiverAliases, aliases)}, prefixPaths})
 				auth.addSite(object.key, target.key, event, start+i, prefix)
 			}
 		}
 	}
+	auth.addParams()
 	auth.addEscapes(auth.inlineCalls())
 	auth.sortEvents()
 	// Traverse each root independently. A branch-local visited set terminates cycles
@@ -583,14 +618,14 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 	// blocked names, per object, the mount prefixes no row reads that a
 	// chain reached it through (T028 review).
 	blocked := map[string][]string{}
-	var visit func(string, string, bool, bool, string, testscope.Scope, map[string]bool)
-	visit = func(object, prefix string, optional, conditional bool, resolution string, scope testscope.Scope, seen map[string]bool) {
+	var visit func(string, string, bool, bool, string, testscope.Scope, []string, map[string]bool)
+	visit = func(object, prefix string, optional, conditional bool, resolution string, scope testscope.Scope, aliases []string, seen map[string]bool) {
 		if seen[object] {
 			return
 		}
 		seen[object] = true
 		defer delete(seen, object)
-		paths[object] = append(paths[object], pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Optional: optional, Scope: scope})
+		paths[object] = append(paths[object], aliasEntry(pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Optional: optional, Scope: scope}, aliases))
 		for _, m := range mounts {
 			if m.from == object {
 				res := resolution
@@ -602,7 +637,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 					blocked[m.to] = append(blocked[m.to], m.prefix)
 				}
 				for _, alternative := range m.prefixPaths.alternatives {
-					visit(m.to, prefix+"/"+alternative, optional || m.prefixPaths.optional, conditional || m.conditional, res, chainScope(scope, m.scope), seen)
+					visit(m.to, prefix+"/"+alternative, optional || m.prefixPaths.optional, conditional || m.conditional, res, chainScope(scope, m.scope), goUnion(aliases, m.aliases), seen)
 				}
 			}
 		}
@@ -618,14 +653,14 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 	relative := make([]map[string][]pathEntry, len(unknownMounts))
 	for i, u := range unknownMounts {
 		into := map[string][]pathEntry{}
-		var walk func(object, prefix string, optional, conditional bool, resolution string, scope testscope.Scope, seen map[string]bool)
-		walk = func(object, prefix string, optional, conditional bool, resolution string, scope testscope.Scope, seen map[string]bool) {
+		var walk func(object, prefix string, optional, conditional bool, resolution string, scope testscope.Scope, aliases []string, seen map[string]bool)
+		walk = func(object, prefix string, optional, conditional bool, resolution string, scope testscope.Scope, aliases []string, seen map[string]bool) {
 			if seen[object] {
 				return
 			}
 			seen[object] = true
 			defer delete(seen, object)
-			into[object] = append(into[object], pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Optional: optional, Scope: scope})
+			into[object] = append(into[object], aliasEntry(pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Optional: optional, Scope: scope}, aliases))
 			for _, m := range mounts {
 				if m.from != object {
 					continue
@@ -635,11 +670,11 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 					res = "constant"
 				}
 				for _, alternative := range m.prefixPaths.alternatives {
-					walk(m.to, prefix+"/"+alternative, optional || m.prefixPaths.optional, conditional || m.conditional, res, chainScope(scope, m.scope), seen)
+					walk(m.to, prefix+"/"+alternative, optional || m.prefixPaths.optional, conditional || m.conditional, res, chainScope(scope, m.scope), goUnion(aliases, m.aliases), seen)
 				}
 			}
 		}
-		walk(u.to, "", false, u.conditional, "literal", u.scope, map[string]bool{})
+		walk(u.to, "", false, u.conditional, "literal", u.scope, u.aliases, map[string]bool{})
 		relative[i] = into
 	}
 	// An app a `use` consumes is still a root when a serving form proves
@@ -658,7 +693,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		if mounted[root] {
 			conditional = served[root]
 		}
-		visit(root, "", false, conditional, "literal", testscope.Classify(r.objectFiles[root], rules), map[string]bool{})
+		visit(root, "", false, conditional, "literal", testscope.Classify(r.objectFiles[root], rules), nil, map[string]bool{})
 	}
 	mountsAbove := expressHopsAbove(unknownMounts, relative, paths, blocked)
 	// Route layers: every registration is a layer of its router's stack
@@ -724,6 +759,12 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 			h := args[len(args)-1]
 			inline := h.Kind == "arrow_function" || h.Kind == "function_expression"
 			attrs["handler_inline"] = inline
+			if inline {
+				// Where the function starts, when not on the route's own line.
+				if line := modules.LineAt(file, h.Offset); line > c.Span.StartLine {
+					attrs["handler_line"] = line
+				}
+			}
 			if !inline {
 				if handler := r.handler(file, c, h); handler != "" {
 					attrs["handler"] = handler
@@ -744,6 +785,9 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		mounted, unknown, errorHandlers, answerFirst := auth.routeMiddleware(file, c, reg.object.key, method, pattern.Name, step)
 		if len(mounted) > 0 {
 			attrs["mounted_middleware"] = mounted
+		}
+		if callbacks := auth.paramCallbacks(file, c, reg.object.key, pattern.Name); len(callbacks) > 0 {
+			attrs["param_callbacks"] = callbacks
 		}
 		if len(unknown) > 0 {
 			attrs["mounted_middleware_unknown"] = unknown
@@ -777,7 +821,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		var composed []pathEntry
 		for _, p := range paths[reg.object.key] {
 			for _, alternative := range read.alternatives {
-				composed = append(composed, pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional || factoryConditional, Resolution: p.Resolution, Optional: p.Optional || read.optional, Scope: chainScope(p.Scope, registrationScope)})
+				composed = append(composed, aliasEntry(pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional || factoryConditional, Resolution: p.Resolution, Optional: p.Optional || read.optional, Scope: chainScope(p.Scope, registrationScope), Assumptions: p.Assumptions, AliasRegistrations: p.AliasRegistrations}, reg.aliases))
 			}
 		}
 		for _, entry := range composed {
@@ -791,6 +835,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 					entries[at].Resolution = "literal"
 				}
 				entries[at].Optional = entries[at].Optional || entry.Optional
+				mergeEntryAssumptions(&entries[at], entry)
 			} else {
 				unique[full] = len(entries)
 				entries = append(entries, entry)
@@ -808,7 +853,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 			// path entry, so every path carries it.
 			for i := range entries {
 				entries[i].Conditional = true
-				entries[i].Assumptions = []string{catchAllAssumption}
+				entries[i].Assumptions = goUnion(entries[i].Assumptions, []string{catchAllAssumption})
 				entries[i].MayAnswerFirst = answerFirst
 			}
 		}
@@ -830,7 +875,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		production, testOnly := scopedPaths(scopes)
 		var hopMounts []mountEntry
 		if !production && read.refusal == "" {
-			if list := expressMountEntries(unknownMounts, relative, mountsAbove, reg.object.key, read, registrationScope, factoryConditional); len(list) > 0 {
+			if list := expressMountEntries(unknownMounts, relative, mountsAbove, reg.object.key, read, registrationScope, factoryConditional, reg.aliases); len(list) > 0 {
 				hopMounts = list
 				if len(entries) == 0 {
 					attrs[MountAttribute] = list

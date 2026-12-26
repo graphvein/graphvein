@@ -47,6 +47,21 @@ its own (`docs/extract/routes.md`, FastAPI section):
   guard keeps its own root, conditional (`/own`), beside `/srv/own`.
 - M21 an app a test serves with `uvicorn.run`: no own root (`/sbt/by-test`
   only).
+- M22 routers included in a function that then calls a helper of another
+  file, which mounts the page at `/`: added before the mount, so
+  `/page-api/about` is kept. M23 the helper is called before the include:
+  `/early-page-api/about` is shadowed. M24 a helper registers `/registered`,
+  the mount follows the helper's call: kept.
+- M25 the mount is made in a function that takes no app: its order against
+  the route is not read; `/unordered` is kept, conditional, with RO-V3.
+- M26, M27 a helper that calls a helper mounts the page: `/deep-late` and
+  `/both` are shadowed, `/deep-early` is kept.
+- M28, M29 an earlier mount under a condition (written there, or in a helper
+  called there): `/maybe` and `/maybe-helper` are kept, conditional, with
+  RO-V4.
+- M30 a mount after an early `return`: `/after-exit` is kept with RO-V4,
+  `/in-exit`, added by the same run after the mount, is shadowed.
+- M31 a mount in a `try` body: `/after-try` is kept with RO-V4.
 - `api-new/` requires `fastapi>=0.137.0`: N1 a mount on an
   included `APIRouter(prefix="/p")` composes below the include prefix
   without the router's own prefix (`/i/rm/s`); N2 the same at a prefix

@@ -14,6 +14,7 @@
 import { createContext, Fragment, useContext, useMemo, useState, type ReactNode } from "react";
 
 import type { SchemaSummary } from "@/api/schema";
+import { fetchServicesOf, NO_SERVICES, type Services } from "@/api/services";
 import { fetchUnread, type FileWithoutFacts, type UnreadFetcher, type UnreadList, type UnreadPage } from "@/api/unread";
 import type { IdeLink, IdeStatus } from "@/api/endpoints";
 import { MarkerLegend, MarkerSlots } from "@/components/markers/Markers";
@@ -30,9 +31,12 @@ import { IdeButton, Method, WrappedPath } from "@/sections/api/parts";
 import { apiHash, parseApiParams } from "@/sections/api/params";
 import { explorerPrefixHash } from "@/sections/explorer/params";
 import { refusalReason, toolLabel } from "@/sections/schema/tools";
-import { COPY_HEADER, DOCUMENT_SCOPE_PRODUCTION, PATH_AS_SENT_TITLE, pathReasonText, DOCUMENT_SCOPE_TESTS, REGISTRATIONS_NOT_STORED_TITLE, ROUTES_WITHHELD_TITLE, SCHEMA_REFUSED_TITLE, cards, schemaText, extensionLabel, fileGroups, pageText, pathsSentence, parseUnreadParams, projectText, reasonText, routePathsComplete, unplacedText, unreadHash, type Card } from "@/sections/unread/model";
+import { formatShortTime } from "@/lib/time";
+import { codeName } from "@/lib/words";
+import { COPY_HEADER, PATH_AS_SENT_TITLE, pathSentText, DOCUMENT_SCOPE_TESTS, REGISTRATIONS_NOT_STORED_TITLE, ROUTES_WITHHELD_TITLE, SCHEMA_REFUSED_TITLE, cards, schemaText, extensionLabel, fileGroups, pageText, pathsSentence, parseUnreadParams, projectText, reasonText, routePathsComplete, unplacedText, unreadHash, type Card } from "@/sections/unread/model";
 import { HelpPanel } from "@/sections/unread/HelpPanel";
 import { useProject } from "@/shell/project";
+import { fileServiceOptions, isUnknownService, ServiceGone, serviceLabel, ServiceSelect, useServiceChoice, useServicesVersion } from "@/shell/service";
 
 /** SHOWN is how many items a list shows before "Show all". */
 const SHOWN = 8;
@@ -91,6 +95,18 @@ function sectionsMarker(sections: readonly string[]): MarkerHit | null {
 }
 function fileMarker(f: { stored: boolean; code: string }): MarkerHit | null {
   return !f.stored && f.code === "file_binary" ? { kind: "binary", text: "file_binary (no record stored)" } : null;
+}
+
+/** MountedCode is what is mounted: a name, or "inline function" for one
+ * written in place, with its code in the tooltip and at the line beside
+ * it. */
+function MountedCode({ code, message }: { code: string | null | undefined; message: string }) {
+  const name = code === null || code === undefined ? message : codeName(code);
+  return (
+    <span className={name === "inline function" ? undefined : "font-mono text-[12.5px]"} title={name === code ? undefined : (code ?? undefined)}>
+      {name}
+    </span>
+  );
 }
 
 /** Item is one row: what, where (linked to the editor) and an action. */
@@ -288,7 +304,7 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
         {!rp.document.available && <p className="m-0 text-[13px] text-dynamic">Routes without a full path and mounts: not available ({reasonText(rp.document.reason, rp.document.error)}).</p>}
         {rp.document.available && (
           <p className="m-0 text-[12.5px] text-muted-foreground" data-testid="unread-document-scope">
-            Mounts and routes without a full path: {tests ? DOCUMENT_SCOPE_TESTS : DOCUMENT_SCOPE_PRODUCTION}.
+            {tests ? `${DOCUMENT_SCOPE_TESTS}.` : "Mounts and routes without a full path, in production code."}
           </p>
         )}
         <Bounded
@@ -357,7 +373,7 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
         <Bounded
           title="Mounts whose router is not known (no path claimed through them)"
           list={rp.mounts_unresolved}
-          render={(d, i) => <Item key={`${d.file}:${String(i)}`} what={<span className="font-mono text-[12.5px]">{d.expression ?? d.message}</span>} file={d.file} line={d.line} ide={d.ide} status={ide} aside="no path claimed" />}
+          render={(d, i) => <Item key={`${d.file}:${String(i)}`} what={<MountedCode code={d.expression} message={d.message} />} file={d.file} line={d.line} ide={d.ide} status={ide} aside="no path claimed" />}
         />
         <Bounded
           title={ROUTES_WITHHELD_TITLE}
@@ -416,7 +432,7 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
         <Bounded
           title={PATH_AS_SENT_TITLE}
           list={cc.path_as_sent}
-          render={(c) => <Item key={c.id} what={<span className="font-mono text-[12.5px]">{c.name}</span>} file={c.file} line={c.line} ide={c.ide} status={ide} aside={`sends ${c.path} · ${pathReasonText(c.reason)}`} />}
+          render={(c) => <Item key={c.id} what={<span className="font-mono text-[12.5px]">{c.name}</span>} file={c.file} line={c.line} ide={c.ide} status={ide} aside={pathSentText(c)} />}
         />
         {code.available ? (
           <Bounded
@@ -474,6 +490,13 @@ function PageSections({ page, prefix }: { page: UnreadPage; prefix: string }) {
           list={fi.records_dropped}
           render={(f, i) => (f.file === "" ? <RunItem key={`run:${String(i)}`} message={f.message} /> : <Item key={`${f.file}:${String(i)}`} what={f.message} file={f.file} line={f.line} ide={f.ide} status={ide} aside={f.code} />)}
         />
+        {fi.registrations_not_read.total > 0 && (
+          <Bounded
+            title="Commands and MCP tools found, but not read"
+            list={fi.registrations_not_read}
+            render={(f, i) => <Item key={`${f.file}:${String(i)}`} what={f.message} file={f.file} line={f.line} ide={f.ide} status={ide} />}
+          />
+        )}
         <Bounded
           title="TypeScript or JavaScript structure outside the claim contract (claims nothing)"
           list={fi.structure_outside_contract}
@@ -529,7 +552,7 @@ function scrollTo(id: string): void {
 }
 
 /** UnreadSection is the page. fetcher replaces the request in tests. */
-export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: { status: StatusView; fetcher?: UnreadFetcher; schema?: SchemaSummary | null }) {
+export function UnreadSection({ status, fetcher = fetchUnread, schema = null, services: servicesFetcher }: { status: StatusView; fetcher?: UnreadFetcher; schema?: SchemaSummary | null; services?: (repository: string | null, options: { signal?: AbortSignal }) => Promise<Services> }) {
   const hash = useHash();
   const params = parseUnreadParams(hash);
   const project = useProject();
@@ -539,12 +562,23 @@ export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: 
   const scope = params.tests ? "all" : "production";
   const requestEditor = editor.requestEditor;
   const run = status.kind === "ok" ? (status.status.index.last_run?.finished_at ?? "") : "";
+  // The services of the shown repository or member (ADR 0116); the project
+  // scope shows every member and is not filtered. A test's fetcher without
+  // services reads as not split.
+  const version = useServicesVersion();
+  const load0 = servicesFetcher ?? (fetcher === fetchUnread ? fetchServicesOf : undefined);
+  const of = member === "all" ? undefined : (member ?? null);
+  const listed = useApiRequest(load0 === undefined || of === undefined || status.kind !== "ok" ? null : JSON.stringify(["unread-services", of, run, version]), (signal) => load0?.(of ?? null, { signal }) ?? Promise.resolve(NO_SERVICES));
+  const services = listed.state.kind === "ok" ? listed.state.data : NO_SERVICES;
+  const options = fileServiceOptions(services);
+  const [service, setService] = useServiceChoice(services.several, of ?? null);
   const request = useApiRequest(
-    JSON.stringify(["unread", scope, member ?? null, requestEditor ?? null, run]),
-    (signal) => fetcher({ scope, ...(member !== undefined ? { member } : {}), ...withEditor(requestEditor) }, { signal }),
-    requestEditor === undefined,
+    JSON.stringify(["unread", scope, member ?? null, requestEditor ?? null, run, service, version]),
+    (signal) => fetcher({ scope, ...(member !== undefined ? { member } : {}), ...(service !== null ? { service } : {}), ...withEditor(requestEditor) }, { signal }),
+    requestEditor === undefined || listed.state.kind === "loading",
   );
   const load = request.state;
+  const gone = service !== null && load.kind === "failed" && isUnknownService(load.error);
 
   const answer = load.kind === "ok" ? load.data : null;
   const cardList = answer === null ? null : answer.kind === "page" ? cards(answer.page.counts, {}, answer.page.scope) : cards(answer.project.totals, answer.project.not_available, answer.project.scope);
@@ -557,7 +591,7 @@ export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: 
 
   const copy = () => {
     if (answer === null) return;
-    const lines = [COPY_HEADER, "", ...(answer.kind === "page" ? pageText(answer.page) : projectText(answer.project)), ...schemaText(schema?.refused_sources ?? null)];
+    const lines = [COPY_HEADER, ...(service === null ? [] : [`Service: ${serviceLabel(service, [...services.services, ...services.withoutRoutes])}`]), "", ...(answer.kind === "page" ? pageText(answer.page) : projectText(answer.project)), ...(service === null ? schemaText(schema?.refused_sources ?? null) : [])];
     void copyText(lines.join("\n")).then((ok) => {
       setCopied(ok ? "Copied" : "Could not copy: select the text on the page");
     });
@@ -570,7 +604,7 @@ export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: 
           <h1 className="m-0 text-[22px] leading-tight font-semibold tracking-[-0.01em]">What Graphvein couldn&apos;t read</h1>
           <p className="m-0 text-[13px] text-muted-foreground">
             {project !== null ? `Project ${project.project.project}` : (firstPage?.repository ?? (status.kind === "ok" ? status.status.repository : ""))}
-            {indexed !== null && ` · index of ${new Date(indexed.finished_at).toLocaleString()}`}
+            {indexed !== null && ` · index of ${formatShortTime(indexed.finished_at)}`}
             {ext !== null && ` · ${ext}`}. Facts behind these items are shown as unknown in the other views, never as absent.{" "}
             {params.tests ? "Production and test code." : "Production code only."}
           </p>
@@ -603,6 +637,7 @@ export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: 
               </select>
             </label>
           )}
+          {services.several && <ServiceSelect options={options} service={service} onService={setService} title="Show what was not read in one service's folder" />}
           <label className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-[13px]">
             <input
               type="checkbox"
@@ -621,9 +656,17 @@ export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: 
           </span>
         </div>
       </div>
-      {load.kind === "failed" && <p className="m-0 text-[13px] text-destructive">The page could not be loaded: {load.error.message}</p>}
+      {gone && (
+        <ServiceGone
+          service={service}
+          onAll={() => {
+            setService(null);
+          }}
+        />
+      )}
+      {load.kind === "failed" && !gone && <p className="m-0 text-[13px] text-destructive">The page could not be loaded: {load.error.message}</p>}
       {project === null && status.kind === "ok" && <HelpPanel run={run} />}
-      <div className="grid grid-cols-5 gap-3 max-[1180px]:grid-cols-3 max-[700px]:grid-cols-2" data-testid="unread-cards">
+      <div className={cn("grid grid-cols-5 gap-3 max-[1180px]:grid-cols-3 max-[700px]:grid-cols-2", gone && "hidden")} data-testid="unread-cards">
         {cardList === null
           ? Array.from({ length: 5 }, (_, i) => <div key={i} className="h-[118px] animate-pulse rounded-[calc(var(--radius)+2px)] border bg-muted/40" />)
           : cardList.map((c) => (
@@ -650,7 +693,7 @@ export function UnreadSection({ status, fetcher = fetchUnread, schema = null }: 
             <PageSections page={m} prefix={`${m.repository}-`} />
           </div>
         ))}
-      {answer !== null && schema !== null && <SchemaPart summary={schema} />}
+      {answer !== null && schema !== null && service === null && <SchemaPart summary={schema} />}
     </div>
   );
 }

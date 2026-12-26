@@ -1,0 +1,11 @@
+# The env file is absent; its template says another host.
+none shop/server.js:3 caller_not_in_one_service
+-- compose.yml --
+services:
+  shop:
+    image: ex/shop
+    env_file: shop.env
+  billing:
+    image: ex/billing
+-- shop.env.example --
+U=http://billing:9090

@@ -1,0 +1,9 @@
+{
+  "name": "express-commonjs-alias-fixture",
+  "private": true,
+  "_moduleAliases": { "~": "." },
+  "dependencies": {
+    "express": "^4.21.1",
+    "module-alias": "^2.2.3"
+  }
+}

@@ -1,0 +1,5 @@
+name: shop
+dependencies:
+  dio: ^5.0.0
+  private:
+    git: https://svc:{{P:pub-git}}@git.example.net/private.git

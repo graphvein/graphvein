@@ -1,0 +1,26 @@
+# The caller's own program listens on the port too.
+none shop/server.js:3
+link jobs/server.js:3 svc/user localhost:8080 is the address of user
+-- shop/Dockerfile --
+FROM node:22
+EXPOSE 8080
+-- svc/user/Dockerfile --
+FROM node:22
+EXPOSE 8080
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- jobs/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:8080/users");
+  await fetch("http://host.docker.internal:8080/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: user, addresses: ["localhost:8080", "host.docker.internal:8080"]}

@@ -11,7 +11,7 @@ import (
 // shape that does not decode or breaks a model invariant is never served
 // as knowledge: shape is nil and the error says why.
 func routeShape(n contract.Node) (*routeshape.Shape, *string) {
-	value, ok := n.Attributes[routeshape.AttributeKey]
+	value, ok := routeshape.Stored(n.Attributes)
 	if !ok {
 		return nil, nil
 	}

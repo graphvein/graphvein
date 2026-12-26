@@ -2,7 +2,7 @@
 
 ADR 0053; task T018c1 (capture) and T018c2 (model linking); payload version
 2 (query sites and parameter annotations, gate GQ) from ADR 0060, task T018h.
-Aggregate extractor version: extractors-70 (payload version 3, ADR 0110); extractors-49 (29 from T018c1: cached Python
+Aggregate extractor version: extractors-71 (70 from ADR 0110: payload version 3); extractors-49 (29 from T018c1: cached Python
 facts gained the `Models` payload; 30 from T018f: provenance attributes on
 schema records; 31 from T018g0: model group key, column claims and
 verification; 32 from T018g2: the cached TypeScript model payload; 33 and 34
@@ -24,8 +24,21 @@ present, not read", never as "no models".
 ## Payload
 
 `facts.PythonFacts.Models` (JSON `Models`, omitted when absent), type
-`facts.PythonModels`, version 3 (`facts.PythonModelsVersion`; version 2
-entries are a cache miss once; version 3 is ADR 0110, extractors-70).
+`facts.PythonModels`, version 4 (`facts.PythonModelsVersion`; older entries
+are a cache miss once; version 3 is ADR 0110, extractors-70, version 4 its
+Revision 4, extractors-71).
+
+- **`Aliases` (version 4, ADR 0110, row SA-M8).** In a G1 file, each
+  unconditional module-level assignment of one name to `Annotated[...]`,
+  `Optional[...]`, `Union[...]` or `A | B`, and each non-generic PEP 695
+  `type X = ...` (`Statement`): name, line and the reduced annotation. A
+  name assigned a plain name needs no record (its binding holds it).
+- **`Helpers` (version 4, row SA-M9).** In a G1 file, each undecorated,
+  unconditional, module-level function, not `async`, whose only `return` is
+  the last statement of its body and returns a call with a dotted callee,
+  without a `yield`: name, line, its own scope index, the plain parameters
+  with their literal or reduced defaults, how many of them bind by position,
+  `Open` for `*args` or `**kwargs`, and the reduced returned call.
 
 - **G1 file gate.** Only a file with an absolute `import`/`from ... import`
   whose module's first dotted segment is `sqlmodel` or `sqlalchemy` (or,
@@ -115,7 +128,7 @@ entries are a cache miss once; version 3 is ADR 0110, extractors-70).
 ## Query sites (payload version 2, ADR 0060)
 
 Code-to-table linking (T018h, `docs/contract/claims/table-access.md`, rows
-CT-P1..CT-P5) reads two more fields. They are syntax filtered at capture by
+CT-P1..CT-P6) reads two more fields. They are syntax filtered at capture by
 the cheapest test that keeps every site a row can claim or refuse; every
 decision (is `select` sqlalchemy's, is the receiver a session, is the
 argument a model class) is made at link time through the resolver.
@@ -150,6 +163,30 @@ argument a model class) is made at link time through the resolver.
     positional argument is not a literal (`router.delete("/items")` is not
     captured). The argument's form is not filtered further: a site whose
     object class is unproven is an unknown record, so it must be seen.
+  - **(version 4, row CT-P6)** `query`: a method call whose first argument
+    is not a literal (`<r>.query(M)`), and a method of a class's query attribute, spelled
+    `<Class>.query.<method>` with a capital first letter, or `cls.query`. A
+    bare `<Class>.query` that is no part of a longer attribute and no
+    assignment target is captured as an expression of kind `name`. A file
+    with a class's query attribute passes gate GQ.
+  - **(version 4)** In a chain on a legacy query or on `select`, `insert`,
+    `update` or `delete`, arguments and keyword values are read to a depth
+    of 8: operators (kind `operator`, operands in `Args`), `==` and `!=`
+    (kind `compare`), and literals by kind only, without their text. An
+    unread argument (`other`) keeps the dotted names it holds in `Args`,
+    nested statements left out.
+  - **(version 4)** Each site says where its value goes: `Use` (`assign` with
+    `Binding`, `return`, `iterate`, `argument` with `Callee`, `attribute`,
+    `statement` or `other`), and `Shadowed`, the parameters of the lambdas
+    around it.
+- **`Uses` (version 4)** (`[]facts.PythonModelUse`, source order). Every use
+  of a local name that holds a captured statement or legacy query, or a
+  chain on such a name: the name, its scope and line, the outermost call of
+  the chain on it, and where that value goes.
+- **`QueryAttributes` (version 4).** Every assignment to `<X>.query` or
+  `<X>.query_class`: line, receiver, value, and whether it runs only on some
+  path.
+- **Sites.**
   Calls in a captured chain's arguments are examined as chains of their own
   (`insert(M).from_select(cols, select(N))` gives two sites; an executed
   statement `session.exec(select(M))` gives the inner `select` only). Each
@@ -175,7 +212,7 @@ argument a model class) is made at link time through the resolver.
   annotation as a str literal. Unannotated parameters are not listed (their
   names stay in `Scopes[].Parameters`).
 - **Validity.** `Valid()` also rejects a query with no owner, a span without
-  a line, an expression that is no call, an `Object` on anything but a call,
+  a line, an expression that is neither a call nor a name, an `Object` on anything but a call,
   and annotations that are empty, unsorted or hold a damaged expression;
   `ModelsValid()` checks both scope indexes.
 - **Known gaps.** A statement extended after assignment (`stmt =

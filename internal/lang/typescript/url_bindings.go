@@ -72,6 +72,10 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 	// scope of the new expression; resolvers their first two parameters,
 	// the resolving functions (row CP-10's timer check).
 	executors := map[*parse.Node]int{}
+	// builderMembers are the arrow function members of a `const` bound to
+	// a plain object literal (row UB-2): each arrow's helper is stored on
+	// that binding under its key.
+	builderMembers := map[*parse.Node]builderMember{}
 	var resolvers []resolverParam
 	var dynamicCode []mutation
 	withStatement := false
@@ -110,6 +114,18 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 	// resolve the write sites of reassigned helpers.
 	nodeScope := map[*parse.Node]int{}
 	forOuter := map[*parse.Node]int{}
+	// classScopes and functionScopes are the URL scopes a class declaration
+	// stands in and a function's parameters are bound in (cacheClasses).
+	classScopes := map[*parse.Node]int{}
+	functionScopes := map[*parse.Node]int{}
+	// newSites are the constructions with the URL scope they stand in.
+	type newSite struct {
+		node  *parse.Node
+		scope int
+	}
+	newSites := map[int]newSite{}
+	// elementScopes are the URL scopes the JSX elements stand in, by offset.
+	elementScopes := map[int]int{}
 	newScope := func(parent int, function bool) int {
 		r.URLScopes = append(r.URLScopes, facts.RouteScope{Parent: parent, Function: function, Bindings: map[string]facts.RouteBinding{}})
 		return len(r.URLScopes) - 1
@@ -204,7 +220,7 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 						// is an alias of the object at O.k.
 						aliasUses = append(aliasUses, aliasUse{at: mutation{scope, n.Text}, path: path, importOnly: true})
 					} else if call := callKind(stack); call != "direct" {
-						unsafeImports = append(unsafeImports, unsafeImport{mutation{scope, n.Text}, call == "member"})
+						unsafeImports = append(unsafeImports, unsafeImport{mutation{scope, n.Text}, call == "member", memberCallName(stack)})
 					}
 				}
 			} else if receiver != "" {
@@ -247,6 +263,12 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 		}
 		if n.Kind == "new_expression" && text(n.Fields["constructor"]) == "URL" {
 			hasURL = true
+		}
+		if n.Kind == "new_expression" {
+			newSites[int(n.Start)] = newSite{n, scope}
+		}
+		if n.Kind == "jsx_opening_element" || n.Kind == "jsx_self_closing_element" {
+			elementScopes[int(n.Start)] = scope
 		}
 		switch n.Kind {
 		case "import_statement":
@@ -293,6 +315,11 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 						builtDecls[scopedName{scope, name.Text}] = f
 					}
 				}
+				if constant {
+					for arrow, key := range plainObjectArrows(v) {
+						builderMembers[arrow] = builderMember{scope: scope, name: name.Text, key: key, owner: variableIdentity(out, n)}
+					}
+				}
 				if v != nil && (v.Kind == "arrow_function" || v.Kind == "function_expression") {
 					walk(v, scope, name.Text, constant, single)
 				} else {
@@ -326,6 +353,10 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 						}
 						r.URLScopes[scope].Bindings[e.name] = facts.RouteBinding{Pattern: p}
 					}
+				} else if constant && single && v != nil {
+					for name, e := range patternEntries(m, name, v) {
+						r.URLScopes[scope].Bindings[name] = facts.RouteBinding{Entry: e}
+					}
 				}
 				patternValues(name, scope)
 				walk(v, scope, "", false, false)
@@ -333,6 +364,7 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 			return
 		case "function_declaration", "generator_function_declaration", "function_expression", "arrow_function", "method_definition":
 			child := newScope(scope, true)
+			functionScopes[n] = child
 			name := boundName
 			if name == "" {
 				name = text(n.Fields["name"])
@@ -350,6 +382,17 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 			}
 			var helper *facts.URLHelper
 			var parameters []facts.ClientParameter
+			// positional is row UB-3's parameter list (destructured stays
+			// false when a parameter is no plain name or simple pattern).
+			var positional []facts.URLPatternParameter
+			destructured, patterned := true, false
+			rest := ""
+			member, isMember := builderMembers[n]
+			if isMember && name == "" {
+				// Row UB-2: the helper of an object member, keyed by the
+				// evaluator (no node carries it).
+				identity = "builder"
+			}
 			eligible := identity != "" && n.Kind != "generator_function_declaration" && n.Kind != "method_definition"
 			for _, t := range n.Tokens {
 				if t == "async" || t == "*" {
@@ -361,8 +404,14 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 				if p.Kind == "identifier" {
 					items = []*parse.Node{p}
 				}
-				for _, item := range items {
+				for i, item := range items {
 					if item.Kind == "comment" {
+						continue
+					}
+					if name := restParameter(item); name != "" && i == len(items)-1 && !writtenParameter(writes[pwKey{n.Start, n.Kind}], name) {
+						// Row SJ-1: the arguments after the others, as a list.
+						rest, destructured = name, false
+						r.URLScopes[child].Bindings[name] = facts.RouteBinding{}
 						continue
 					}
 					pn := item.Fields["pattern"]
@@ -373,6 +422,12 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 						pn = item
 					}
 					if pn == nil || pn.Kind != "identifier" && pn.Kind != "undefined" {
+						if properties, ok := builderObjectPattern(item, pn, m); ok {
+							positional = append(positional, facts.URLPatternParameter{Properties: properties})
+							patterned = true
+						} else {
+							destructured = false
+						}
 						eligible = false
 						// Row CP-7: every name a parameter pattern declares
 						// (destructuring, a JavaScript default's left side, a
@@ -389,6 +444,8 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 						resolvers = append(resolvers, resolverParam{at: scopedName{child, pn.Text}, promise: outer})
 					}
 					parameters = append(parameters, facts.ClientParameter{Name: pn.Text, Default: m.url(item.Fields["value"])})
+					positional = append(positional, facts.URLPatternParameter{Name: pn.Text})
+					destructured = destructured && item.Fields["value"] == nil
 					r.URLScopes[child].Bindings[pn.Text] = facts.RouteBinding{Value: facts.RouteExpr{Kind: "parameter"}}
 				}
 				// Default values and destructuring defaults are references
@@ -423,6 +480,19 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 				statements = []facts.URLStatement{{Kind: "return_statement", Expression: m.url(body), Span: span(body)}}
 			}
 			eligible = eligible && eligibleURLStatements(statements)
+			if isMember && name == "" {
+				if b, _, found := urlBinding(r, member.scope, member.name); found && b.Evaluation != nil {
+					markWritten(parameters, writes[pwKey{n.Start, n.Kind}])
+					h := &facts.URLHelper{Owner: member.owner, Scope: child, Eligible: eligible, Parameters: parameters, Rest: rest, Body: statements}
+					if !eligible {
+						h.Body = nil
+					}
+					if b.Evaluation.Builders == nil {
+						b.Evaluation.Builders = map[string]*facts.URLHelper{}
+					}
+					b.Evaluation.Builders[member.key] = h
+				}
+			}
 			if name != "" && n.Kind != "method_definition" {
 				old := r.URLScopes[scope].Bindings[name]
 				if old.Evaluation == nil {
@@ -437,8 +507,12 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 				// Rows PW-1..PW-10 (T082): the helper's own parameter
 				// write flags, which row QM-2 reads.
 				markWritten(parameters, writes[pwKey{n.Start, n.Kind}])
-				old.Evaluation.Helper = &facts.URLHelper{Identity: identity, Scope: child, Eligible: eligible, BoundConst: boundName != "", Parameters: parameters, Body: statements}
+				old.Evaluation.Helper = &facts.URLHelper{Identity: identity, Scope: child, Eligible: eligible, BoundConst: boundName != "", Parameters: parameters, Rest: rest, Body: statements}
 				helper = old.Evaluation.Helper
+				if destructured && patterned && identity != "" && n.Kind != "generator_function_declaration" && n.Kind != "method_definition" && !slices.Contains(n.Tokens, "async") && !slices.Contains(n.Tokens, "*") && eligibleURLStatements(statements) && !patternWritten(positional, writes[pwKey{n.Start, n.Kind}]) && (boundName == "" || constant) {
+					// Row UB-3: plain names and simple object patterns.
+					helper.Destructuring = &facts.URLDestructuring{Parameters: positional, Body: statements}
+				}
 				old.Value = orvalTransportSyntax(n, identity, parameters, r, out)
 				old.Evaluation.Value = facts.RouteExpr{}
 				if !eligible {
@@ -479,6 +553,7 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 				bindPatternNames(r.URLScopes[scope].Bindings, p)
 			}
 		case "class_declaration", "abstract_class_declaration", "enum_declaration":
+			classScopes[n] = scope
 			if name := text(n.Fields["name"]); name != "" {
 				r.URLScopes[scope].Bindings[name] = facts.RouteBinding{}
 			}
@@ -516,6 +591,8 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 	walk(root, 0, "", false, false)
 	cacheIncrementalLets(r, lets, sites)
 	markBuiltObjects(r, builtRefs, builtDecls)
+	cacheDocumentBases(root, r, sites)
+	cacheClasses(m, root, r, classScopes, functionScopes)
 	markReassignedHelpers(r, sites, nodeScope, forOuter)
 	for _, f := range viaFetch {
 		if _, _, bound := urlBinding(r, f.at.scope, f.receiver); bound {
@@ -629,6 +706,17 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 		c := &r.Clients[i]
 		c.URLScope = callScopes[callKey{c.Expression.Offset, c.Span.EndLine, c.Span.EndColumn}]
 	}
+	for i := range r.News {
+		c := &r.News[i]
+		if at, ok := newSites[c.Expression.Offset]; ok {
+			c.Expression, c.URLScope = m.url(at.node), at.scope
+		}
+	}
+	for i := range r.Elements {
+		c := &r.Elements[i]
+		c.URLScope = elementScopes[c.Expression.Offset]
+	}
+	cachePageKeys(m, root, r, functionScopes, func(n *parse.Node) int { return nodeScope[n] })
 	// Client-only expressions carry richer values; routes retain their old syntax.
 	byOffset := map[callKey]*parse.Node{}
 	var calls func(*parse.Node)
@@ -683,6 +771,16 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 				b.Pattern = &copied
 				scope.Bindings[name] = b
 			}
+			if e := b.Entry; e != nil {
+				copied := *e
+				copied.Source = compact(e.Source)
+				if e.Default != nil {
+					d := compact(*e.Default)
+					copied.Default = &d
+				}
+				b.Entry = &copied
+				scope.Bindings[name] = b
+			}
 			if b.Evaluation != nil {
 				for i := range b.Evaluation.BuiltWrites {
 					w := &b.Evaluation.BuiltWrites[i]
@@ -696,11 +794,21 @@ func cacheURLSyntax(m *exprMemo, root *parse.Node, r *facts.RouteFacts, out *Fac
 					}
 				}
 				b.Evaluation.Value = compact(b.Evaluation.Value)
-				if h := b.Evaluation.Helper; h != nil {
+				for _, h := range b.Evaluation.Helpers() {
 					for i := range h.Parameters {
 						h.Parameters[i].Default = compact(h.Parameters[i].Default)
 					}
 					compactURLStatements(h.Body, compact)
+					if d := h.Destructuring; d != nil {
+						for i := range d.Parameters {
+							for j := range d.Parameters[i].Properties {
+								d.Parameters[i].Properties[j].Default = compact(d.Parameters[i].Properties[j].Default)
+							}
+						}
+						if len(h.Body) == 0 {
+							compactURLStatements(d.Body, compact)
+						}
+					}
 				}
 			}
 		}
@@ -749,8 +857,8 @@ func keyOfCall(n *parse.Node) callKey {
 
 // fetchSafeReference reports whether the identifier at the end of stack
 // (its ancestors before it) is a reference row CP-1 admits: the second
-// argument of a direct fetch, a spread source in an object literal, or the
-// object of a member read chain that is not written, deleted, updated or
+// argument of a direct fetch, a spread source in an object literal or a JSX
+// element, or the object of a member read chain that is not written, deleted, updated or
 // called. Declared names never reach it: the walk visits values only.
 // An identifier inside a type query (`typeof O` in a type) is no value
 // reference. Transparent wrappers (parentheses, assertions) are skipped.
@@ -785,7 +893,12 @@ func fetchSafeReference(stack []*parse.Node) (bool, string) {
 	value, parent := stack[at], stack[at-1]
 	switch parent.Kind {
 	case "spread_element":
-		return at >= 2 && stack[at-2].Kind == "object", ""
+		// Into an object literal, or as the attributes of a JSX element: both
+		// copy the entries (row CP-1).
+		return at >= 2 && (stack[at-2].Kind == "object" || stack[at-2].Kind == "jsx_expression"), ""
+	case "variable_declarator":
+		// `const { a, b: c } = O` reads entries (row CP-1).
+		return parent.Fields["value"] == value && readsEntries(parent.Fields["name"]), ""
 	case "arguments":
 		if at < 2 {
 			return false, ""
@@ -1267,6 +1380,9 @@ func memberAlias(stack []*parse.Node) (aliasUse, bool) {
 			top--
 			path = append(path, aliasKey(stack[top]))
 		}
+	} else if parent.Kind == "variable_declarator" && parent.Fields["value"] == stack[at] && readsEntries(parent.Fields["name"]) {
+		// The names are aliases of the objects the entries hold.
+		return aliasUse{path: facts.MemberPath{{Any: true}}}, true
 	} else if parent.Kind != "spread_element" {
 		return aliasUse{}, false
 	}
@@ -1288,6 +1404,26 @@ func memberAlias(stack []*parse.Node) (aliasUse, bool) {
 		return aliasUse{}, false
 	}
 	return aliasUse{path: path, declared: declared, receiver: receiver}, true
+}
+
+// readsEntries reports an object pattern that binds names to entries of its
+// value and to nothing else: no rest, no pattern inside.
+func readsEntries(pattern *parse.Node) bool {
+	if pattern == nil || pattern.Kind != "object_pattern" {
+		return false
+	}
+	for _, c := range pattern.Children {
+		switch c.Kind {
+		case "comment", "shorthand_property_identifier_pattern", "object_assignment_pattern":
+		case "pair_pattern":
+			if v := c.Fields["value"]; v == nil || v.Kind != "identifier" {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 // keptValue reports whether the value at stack[i] is kept beyond its
@@ -1587,6 +1723,9 @@ func receiverPath(stack []*parse.Node) (facts.MemberPath, bool) {
 type unsafeImport struct {
 	at         scopedName
 	memberCall bool
+	// member is the property name of a member call (empty for a computed
+	// member or no member call).
+	member string
 }
 
 // callKind reports how the identifier at the end of stack is called:
@@ -1626,6 +1765,18 @@ func markUnsafeImports(r *facts.RouteFacts, refs []unsafeImport) {
 	for _, ref := range refs {
 		m := ref.at
 		b, at, ok := urlBinding(r, m.scope, m.name)
+		if ok && b.Module != "" && !ref.memberCall && !b.EscapedBeyondCall {
+			// Row WO-R2: an escape a member call alone is not.
+			b.EscapedBeyondCall = true
+			r.URLScopes[at].Bindings[m.name] = b
+		}
+		if ok && b.Module != "" && ref.memberCall {
+			// Row UB-2: the names this module calls as O.m(...).
+			if i, found := slices.BinarySearch(b.MemberCalls, ref.member); !found {
+				b.MemberCalls = slices.Insert(slices.Clone(b.MemberCalls), i, ref.member)
+				r.URLScopes[at].Bindings[m.name] = b
+			}
+		}
 		if !ok || b.Module == "" || b.MemberEscaped || ref.memberCall && b.Export == "*" {
 			// A namespace member call ns.f() runs with the namespace
 			// object as this, which no code can write.
@@ -1734,4 +1885,16 @@ func resolving(r *facts.RouteFacts, resolvers []resolverParam, at scopedName) bo
 // (T082) writes the parameter name: a written resolve may hold a string.
 func writtenParameter(w *paramWrites, name string) bool {
 	return w != nil && (w.all || w.names[name])
+}
+
+// restParameter is the name of a parameter `...name`, "" for any other.
+func restParameter(item *parse.Node) string {
+	n := item
+	if item.Kind == "required_parameter" {
+		n = item.Fields["pattern"]
+	}
+	if n == nil || n.Kind != "rest_pattern" || len(n.Children) != 1 || n.Children[0].Kind != "identifier" {
+		return ""
+	}
+	return n.Children[0].Text
 }

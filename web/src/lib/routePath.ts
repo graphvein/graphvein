@@ -5,6 +5,8 @@
 // are distinct paths. Every view that shows a route's full path reads it
 // through servedPath so the slash is never dropped.
 
+import { assumption, SPRING_SHORT, type Assumption } from "@/lib/assumptions";
+
 /** servedPath is a stored `paths` entry's template with its trailing slash
  * restored, or null when the entry has no template. */
 export function servedPath(entry: unknown): string | null {
@@ -32,6 +34,9 @@ export interface PrefixUnknownPath {
   /** The unresolved mount the entry comes from, or null. */
   hop: string | null;
   scope: "test" | "production";
+  /** The route's own words for the reason (Spring MVC), or the value in front
+   * of the path (prefixSettingText), when it stores one. */
+  text?: string;
 }
 
 /** PREFIX_REASON_TEXT words each reason, as the server does. */
@@ -42,9 +47,16 @@ export const PREFIX_REASON_TEXT: Record<string, string> = {
 };
 
 /** prefixReasonText is "prefix unknown: <why>" for a reason code. */
-export function prefixReasonText(reason: string): string {
+export function prefixReasonText(reason: string, own?: string): string {
+  if (own !== undefined) return `prefix unknown: ${own}`;
   const t = PREFIX_REASON_TEXT[reason];
   return t === undefined ? "prefix unknown" : `prefix unknown: ${t}`;
+}
+
+/** prefixSettingText names the one value the code puts in front of a path, as
+ * the server's routes.PrefixSettingText does. */
+export function prefixSettingText(setting: string): string {
+  return `the code puts \`${setting}\` in front of this path, and Graphvein can't read its value`;
 }
 
 /** isFullPathEntry reports a stored `paths` entry that is a full composed
@@ -64,7 +76,9 @@ export function prefixDisplay(above: string, template: string, trailingSlash: bo
 export function prefixUnknownPaths(attrs: Record<string, unknown>): PrefixUnknownPath[] {
   const out: PrefixUnknownPath[] = [];
   const seen = new Set<string>();
-  const add = (p: PrefixUnknownPath) => {
+  const own = typeof attrs.prefix_unknown_reason === "string" ? attrs.prefix_unknown_reason : undefined;
+  const add = (entry: PrefixUnknownPath) => {
+    const p = own === undefined ? entry : { ...entry, text: own };
     const key = `${p.path}\u0000${p.reason}\u0000${p.scope}`;
     if (!seen.has(key)) {
       seen.add(key);
@@ -81,6 +95,7 @@ export function prefixUnknownPaths(attrs: Record<string, unknown>): PrefixUnknow
       reason: typeof e.prefix_reason === "string" ? e.prefix_reason : "",
       hop: typeof e.hop === "string" ? e.hop : null,
       scope: e.scope === "test" ? "test" : "production",
+      ...(typeof e.prefix_setting === "string" && e.prefix_setting !== "" ? { text: prefixSettingText(e.prefix_setting) } : {}),
     });
   }
   for (const e of entries(attrs.paths)) {
@@ -90,17 +105,34 @@ export function prefixUnknownPaths(attrs: Record<string, unknown>): PrefixUnknow
   return out;
 }
 
-/** shownRoutePath is the path a view shows for a route from its stored
- * attributes: the first full composed path as served, else the first path
- * whose prefix the code does not fix ("…" for the prefix), else null. */
-export function shownRoutePath(attrs: Record<string, unknown>): string | null {
-  const paths = Array.isArray(attrs.paths) ? attrs.paths : [];
-  for (const p of paths) {
-    if (!isFullPathEntry(p)) continue;
-    const s = servedPath(p);
-    if (s !== null) return s;
+/** ShownPath is the one path a view shows for a route: a full path, or
+ * one whose prefix the code does not fix. */
+export type ShownPath = { kind: "full"; path: string; test: boolean } | { kind: "prefix"; path: string; prefix: PrefixUnknownPath };
+
+/** chosenPath picks the one path every view shows for a route, as the
+ * server does (routePath and prefixPath of internal/server/apidata.go): in
+ * the tests-only scope ("test") the first path of test code, in every
+ * other scope the first that is not, else the first. A path only a test
+ * mounts is never shown in place of a production path whose prefix the
+ * code does not fix. null when no path is stored. */
+export function chosenPath(attrs: Record<string, unknown>, scope = "production"): ShownPath | null {
+  const inScope = (test: boolean) => test === (scope === "test");
+  const full: { kind: "full"; path: string; test: boolean }[] = [];
+  for (const p of Array.isArray(attrs.paths) ? (attrs.paths as unknown[]) : []) {
+    const path = isFullPathEntry(p) ? servedPath(p) : null;
+    if (path !== null) full.push({ kind: "full", path, test: (p as Record<string, unknown>).scope === "test" });
   }
-  return prefixUnknownPaths(attrs)[0]?.path ?? null;
+  const prefixed = prefixUnknownPaths(attrs);
+  const production = scope !== "test" && full.every((p) => p.test) && prefixed.some((p) => p.scope !== "test");
+  const [first] = full;
+  if (first !== undefined && !production) return full.find((p) => inScope(p.test)) ?? first;
+  const prefix = prefixed.find((p) => inScope(p.scope === "test")) ?? prefixed[0];
+  return prefix === undefined ? null : { kind: "prefix", path: prefix.path, prefix };
+}
+
+/** shownRoutePath is chosenPath's text ("…" for an unknown prefix). */
+export function shownRoutePath(attrs: Record<string, unknown>, scope?: string): string | null {
+  return chosenPath(attrs, scope)?.path ?? null;
 }
 
 // Path assumptions: a full composed path may rest on an
@@ -111,9 +143,20 @@ export function shownRoutePath(attrs: Record<string, unknown>): string | null {
 
 /** PATH_ASSUMPTION_TEXT words each path assumption, as the server does. */
 export const PATH_ASSUMPTION_TEXT: Record<string, string> = {
-  "GR-V5": "the path is served through a wrapper not proven to keep it: assumes the wrapper passes the request on unchanged",
+  "GR-V5": "the wrapper function around this route passes requests on with their path unchanged",
+  "GR-V11": "the value in front of this path is only a path, without a method or a host",
+  "GR-V12": "another route of the same router, which Graphvein can't compare with this one, doesn't take this path",
   "RO-V1": "a mount at an unknown prefix may answer first: assumes the mount added before the route, whose prefix the code does not read, does not take this path",
   "RO-V2": "a mounted app's catch-all may answer first: assumes the app or router mounted earlier below this path's prefix passes the request on",
+  "RO-V3": "this route is added before the mount that would otherwise take its path",
+  "RO-V4": "the app runs without the mount that is made only under a condition and would take this path",
+  // Spring MVC (ADR 0118).
+  ...SPRING_SHORT,
+  "SM-V2": "the app uses a Spring version before 6, which also accepts a trailing slash",
+  "SM-V3": "the value sent matches the pattern the route asks for",
+  "SM-V4": "the parent class of this controller, which isn't in the repository, adds no path prefix",
+  "SM-V5": "the app registers this controller and serves it from its root",
+  "SM-V6": "the call sends the parameters or headers the route asks for",
   // Declared route prefixes (ADR 0108): the server's routes.PathAssumptionText.
   user_declared_route_prefix: "declared by you in graphvein.yaml (routes.prefixes): the hop above this route adds the declared prefix; Graphvein did not read it from the code",
   user_declared_route_prefix_shadowing: "another pattern beside the declared hop may answer this path first: Graphvein could not check the routers beside the hop without its prefix",
@@ -129,6 +172,8 @@ export function declaredPath(a: PathAssumptions): boolean {
 export interface PathAssumptions {
   ids: string[];
   names: string[];
+  /** The texts that name something of this path (SM-V1, SM-V7, SM-V8, SM-V9), by id. */
+  texts: Record<string, string>;
 }
 
 /** pathAssumptions reads a stored `paths` entry's assumptions, or null when
@@ -139,12 +184,48 @@ export function pathAssumptions(entry: unknown): PathAssumptions | null {
   const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
   const ids = strings(o.assumptions);
   if (ids.length === 0) return null;
-  return { ids, names: [...strings(o.served_through), ...strings(o.may_answer_first)] };
+  return { ids, names: [...strings(o.served_through), ...strings(o.may_answer_first)], texts: ownTexts(o.assumption_texts) };
+}
+
+function ownTexts(v: unknown): Record<string, string> {
+  if (typeof v !== "object" || v === null) return {};
+  return Object.fromEntries(Object.entries(v).filter((e): e is [string, string] => typeof e[1] === "string"));
+}
+
+/** assumptionText is the shown text of one of a path's assumptions. */
+export function assumptionText(a: PathAssumptions, id: string): string {
+  return a.texts[id] ?? PATH_ASSUMPTION_TEXT[id] ?? "an assumption of the route extraction";
+}
+
+/** pathAssumption is one assumption of a path as the pages write it.
+ * text is the server's own, where it sends one; names are the wrappers or
+ * mounts it is about, for the tooltip. */
+export function pathAssumption(id: string, text: string | null = null, names: readonly string[] = []): Assumption {
+  const a = assumption({ id, text: text ?? PATH_ASSUMPTION_TEXT[id] ?? `Graphvein has no text for the assumption ${id}` });
+  const about = (clause: string, what: string) => clause.replace("registered before this route", `registered before ${what}`);
+  return {
+    ...a,
+    full: `${about(a.full, "it")}${names.length > 0 && /^(GR|RO)-/.test(id) ? ` (${names.join(", ")})` : ""}`,
+    only: (n) => about(a.clause, n === 1 ? "it" : "them"),
+  };
+}
+
+/** entryAssumptions are the assumptions of one stored path entry; none for
+ * a path a declaration places, which carries its own mark. The entry's own
+ * texts (assumption_texts) come before the general ones. */
+export function entryAssumptions(entry: unknown): Assumption[] {
+  const a = pathAssumptions(entry);
+  if (a === null || declaredPath(a)) return [];
+  return a.ids.map((id) => {
+    const x = pathAssumption(id, a.texts[id] ?? null, a.names);
+    // Two paths can rest on one row for different files.
+    return { ...x, id: `${id}|${a.texts[id] ?? ""}` };
+  });
 }
 
 /** pathAssumptionTitle is the tooltip of a path's assumptions. */
 export function pathAssumptionTitle(a: PathAssumptions): string {
-  const texts = a.ids.map((id) => `${id}: ${PATH_ASSUMPTION_TEXT[id] ?? "an assumption of the route extraction"}`);
+  const texts = a.ids.map((id) => `${id}: ${assumptionText(a, id)}`);
   return a.names.length > 0 ? `${texts.join("; ")} (${a.names.join(", ")})` : texts.join("; ");
 }
 

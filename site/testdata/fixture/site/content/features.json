@@ -1,4 +1,5 @@
 {
+  "ask_title": "What you can ask it",
   "map_title": "What it answers",
   "map_intro": "Start from a question.",
   "groups": [
@@ -6,7 +7,8 @@
       "title": "Understand",
       "pages": [
         "/features/callers/"
-      ]
+      ],
+      "shot": "hero.png"
     }
   ],
   "pages": [

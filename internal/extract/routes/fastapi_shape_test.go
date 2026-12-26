@@ -175,7 +175,7 @@ func projectShapes(t *testing.T, s store.Snapshot) goldenShapes {
 			continue
 		}
 		r := goldenRoute{Identity: n.Identity, Sections: map[string]goldenSection{}, Chains: []string{}}
-		value, ok := n.Attributes[routeshape.AttributeKey]
+		value, ok := routeshape.Stored(n.Attributes)
 		if !ok {
 			out.Routes = append(out.Routes, r)
 			continue

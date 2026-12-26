@@ -133,14 +133,14 @@ func clientPrecisionExpected() map[string]clientPrecisionWant {
 		"ns.ts:4":      dynamic("CP-8", ""),
 		"ns.ts:6":      dynamic("CP-8", ""),
 		// CP-5: "" or a loopback origin stays an environment base.
-		"env.ts:4": linked("CP-U", "GET", env, 0.9),
+		"env.ts:4": linked("CP-U", "GET", env, clients.OpenBaseBand()),
 		// A path fallback (T086 Revision 1): with the variable unset
 		// Node sends /base/t081-env, so no tier proves the path.
 		"env.ts:5":  dynamic("CP-5", "GET"),
-		"env.ts:6":  linked("CP-U", "GET", env, 0.9),
-		"env.ts:7":  linked("CP-U", "GET", env, 0.9),
-		"env.ts:8":  linked("CP-U", "GET", env, 0.9),
-		"env.ts:9":  linked("CP-U", "GET", env, 0.9),
+		"env.ts:6":  linked("CP-U", "GET", env, clients.OpenBaseBand()),
+		"env.ts:7":  linked("CP-U", "GET", env, clients.OpenBaseBand()),
+		"env.ts:8":  linked("CP-U", "GET", env, clients.OpenBaseBand()),
+		"env.ts:9":  linked("CP-U", "GET", env, clients.OpenBaseBand()),
 		"env.ts:10": dynamic("CP-5", "GET"),
 		"env.ts:11": dynamic("CP-5", "GET"),
 		"env.ts:12": dynamic("CP-5", "GET"),

@@ -109,8 +109,8 @@ func chainTool(ctx context.Context, s *Server, in chainArgs, e *Envelope) error 
 					e.addAssumption(Assumption{ID: str(m["id"]), Text: str(m["text"]), Row: "MC-20"})
 				}
 			}
-		case "map":
-			e.omit("map")
+		case "map", "ide", "place_links":
+			e.omit(k)
 		case "up", "down":
 			side, ok := val.(map[string]any)
 			if !ok {
@@ -138,24 +138,36 @@ func chainTool(ctx context.Context, s *Server, in chainArgs, e *Envelope) error 
 // with this directory. The view is read only when the target is neither
 // an identity nor a path.
 func (s *Server) isComponent(ctx context.Context, repo, dir string) bool {
+	for _, c := range s.components(ctx, repo) {
+		if str(c["id"]) == dir {
+			return true
+		}
+	}
+	return false
+}
+
+// components are the architecture view's components, none when it cannot be
+// read.
+func (s *Server) components(ctx context.Context, repo string) []map[string]any {
 	q := url.Values{"scope": {"all"}}
 	if s.opt.Project != nil {
 		q.Set("repository", repo)
 	}
 	raw, err := s.reader.Read(ctx, "/api/v0/architecture", q)
 	if err != nil {
-		return false
+		return nil
 	}
 	v, err := decode(raw)
 	if err != nil {
-		return false
+		return nil
 	}
+	var out []map[string]any
 	for _, c := range listOf(v["components"]) {
-		if m, _ := c.(map[string]any); str(m["id"]) == dir {
-			return true
+		if m, ok := c.(map[string]any); ok {
+			out = append(out, m)
 		}
 	}
-	return false
+	return out
 }
 
 // chainSide maps one direction of the chain: every member past the start

@@ -1,20 +1,20 @@
 [
-  "route:server/api.go#GET%20%2F%7Borg%7D%2Fupb%2Fsettings paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/{org}/upb/settings\"}]",
+  "route:server/api.go#GET%20%2F%7Borg%7D%2Fupb%2Fsettings paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/{org}/upb/settings\"}]",
   "route:server/api.go#GET%20%2Fapp%2F%2A paths=[{\"conditional\":false,\"resolution\":\"literal\",\"template\":\"/k/app/{*}\"}] entries=null",
-  "route:server/api.go#GET%20%2Fdaily paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/daily\"}]",
-  "route:server/api.go#GET%20%2Fupb%2Ffiles%2F paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/files\",\"trailing_slash\":true}]",
-  "route:server/api.go#GET%20%2Fupb%2Finner%2F%7Bname%7D paths=[] entries=[{\"above\":\"/outer\",\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29%402\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/inner/{name}\"}]",
-  "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/known/items\"}]",
+  "route:server/api.go#GET%20%2Fdaily paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/daily\"}]",
+  "route:server/api.go#GET%20%2Fupb%2Ffiles%2F paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/upb/files\",\"trailing_slash\":true}]",
+  "route:server/api.go#GET%20%2Fupb%2Finner%2F%7Bname%7D paths=[] entries=[{\"above\":\"/outer\",\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29%402\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/upb/inner/{name}\"}]",
+  "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/upb/known/items\"}]",
   "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems%402 paths=[{\"conditional\":false,\"resolution\":\"literal\",\"template\":\"/k/upb/known/items\"}] entries=null",
-  "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/orders/{id}\"}]",
-  "route:server/api.go#GET%20%2Fupb%2Freports%2F%7Bid%7D paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#Reports%20root.Handle%28prefix%2B%22%2F%22%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/reports/{id}\"}]",
-  "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/shared/list\"}]",
-  "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist%402 paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28other%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/shared/list\"}]",
-  "route:server/api.go#GET%20%2Fupb%2Fstats%2Fdaily paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/stats/daily\"}]",
-  "route:server/api.go#GET%20%2Fupb%2Fwidgets%2Flist paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#Widgets%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/widgets/list\"}]",
-  "route:server/api.go#GET%20%2Fupbping paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upbping\"}]",
-  "route:server/api.go#POST%20%2Fupb%2Forders paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"template\":\"/upb/orders\"}]",
-  "route:server/api_test.go#GET%20%2Fupb%2Ftestonly%2Fitems paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api_test.go#TestBase%20r.Route%28t.Name%28%29%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"resolution\":\"literal\",\"scope\":\"test\",\"template\":\"/upb/testonly/items\"}]",
+  "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/upb/orders/{id}\"}]",
+  "route:server/api.go#GET%20%2Fupb%2Freports%2F%7Bid%7D paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#Reports%20root.Handle%28prefix%2B%22%2F%22%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"prefix\",\"resolution\":\"literal\",\"template\":\"/upb/reports/{id}\"}]",
+  "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/upb/shared/list\"}]",
+  "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist%402 paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28other%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"other\",\"resolution\":\"literal\",\"template\":\"/upb/shared/list\"}]",
+  "route:server/api.go#GET%20%2Fupb%2Fstats%2Fdaily paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/upb/stats/daily\"}]",
+  "route:server/api.go#GET%20%2Fupb%2Fwidgets%2Flist paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#Widgets%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/upb/widgets/list\"}]",
+  "route:server/api.go#GET%20%2Fupbping paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/upbping\"}]",
+  "route:server/api.go#POST%20%2Fupb%2Forders paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api.go#API%20r.Route%28base%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"base\",\"resolution\":\"literal\",\"template\":\"/upb/orders\"}]",
+  "route:server/api_test.go#GET%20%2Fupb%2Ftestonly%2Fitems paths=[] entries=[{\"conditional\":false,\"hop\":\"mount:server/api_test.go#TestBase%20r.Route%28t.Name%28%29%29\",\"prefix\":\"unresolved\",\"prefix_reason\":\"route_prefix_unresolved\",\"prefix_setting\":\"t.Name()\",\"resolution\":\"literal\",\"scope\":\"test\",\"template\":\"/upb/testonly/items\"}]",
   {
     "confidence": 0.6,
     "evidence": [
@@ -213,6 +213,7 @@
       "method": "GET",
       "paths": [
         {
+          "base_setting": "VITE_API",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,
@@ -298,6 +299,7 @@
       "method": "GET",
       "paths": [
         {
+          "base_setting": "VITE_API",
           "candidate_count": 0,
           "candidates": [],
           "conditional": false,

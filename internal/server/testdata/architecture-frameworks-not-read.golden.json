@@ -60,6 +60,17 @@
       },
       {
         "area": "http_routes",
+        "framework": "Javalin",
+        "manifest_count": 1,
+        "manifests": [
+          "java/build.gradle"
+        ],
+        "packages": [
+          "io.javalin:javalin"
+        ]
+      },
+      {
+        "area": "http_routes",
         "framework": "Jersey",
         "manifest_count": 1,
         "manifests": [
@@ -104,18 +115,7 @@
       },
       {
         "area": "http_routes",
-        "framework": "Spring Web MVC",
-        "manifest_count": 1,
-        "manifests": [
-          "java/pom.xml"
-        ],
-        "packages": [
-          "org.springframework.boot:spring-boot-starter-web"
-        ]
-      },
-      {
-        "area": "http_routes",
-        "framework": "Spring WebFlux",
+        "framework": "Spring WebFlux functional routes",
         "manifest_count": 1,
         "manifests": [
           "kt/build.gradle.kts"
@@ -193,6 +193,17 @@
       },
       {
         "area": "orm",
+        "framework": "MyBatis",
+        "manifest_count": 1,
+        "manifests": [
+          "kt/build.gradle.kts"
+        ],
+        "packages": [
+          "org.mybatis:mybatis"
+        ]
+      },
+      {
+        "area": "orm",
         "framework": "Peewee",
         "manifest_count": 1,
         "manifests": [
@@ -219,28 +230,18 @@
       {
         "declarations_not_read": 1,
         "forms": [
-          "map_notation"
-        ],
-        "manifest": "java/build.gradle",
-        "reason": "read in part: 1 declaration not read (map notation group: ...: 1); frameworks they declare are not listed"
-      },
-      {
-        "declarations_not_read": 1,
-        "forms": [
           "property_reference"
         ],
         "manifest": "java/pom.xml",
         "reason": "read in part: 1 declaration not read (property reference ${...}: 1); frameworks they declare are not listed"
       },
       {
-        "declarations_not_read": 3,
+        "declarations_not_read": 1,
         "forms": [
-          "version_catalog",
-          "platform",
-          "interpolation"
+          "version_catalog"
         ],
         "manifest": "kt/build.gradle.kts",
-        "reason": "read in part: 3 declarations not read (version catalog reference libs.x: 1, platform(...): 1, interpolated coordinate $: 1); frameworks they declare are not listed"
+        "reason": "read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed"
       }
     ],
     "reason": null
@@ -306,6 +307,17 @@
       },
       {
         "area": "http_routes",
+        "framework": "Javalin",
+        "manifest_count": 1,
+        "manifests": [
+          "java/build.gradle"
+        ],
+        "packages": [
+          "io.javalin:javalin"
+        ]
+      },
+      {
+        "area": "http_routes",
         "framework": "Jersey",
         "manifest_count": 1,
         "manifests": [
@@ -339,18 +351,7 @@
       },
       {
         "area": "http_routes",
-        "framework": "Spring Web MVC",
-        "manifest_count": 1,
-        "manifests": [
-          "java/pom.xml"
-        ],
-        "packages": [
-          "org.springframework.boot:spring-boot-starter-web"
-        ]
-      },
-      {
-        "area": "http_routes",
-        "framework": "Spring WebFlux",
+        "framework": "Spring WebFlux functional routes",
         "manifest_count": 1,
         "manifests": [
           "kt/build.gradle.kts"
@@ -428,6 +429,17 @@
       },
       {
         "area": "orm",
+        "framework": "MyBatis",
+        "manifest_count": 1,
+        "manifests": [
+          "kt/build.gradle.kts"
+        ],
+        "packages": [
+          "org.mybatis:mybatis"
+        ]
+      },
+      {
+        "area": "orm",
         "framework": "Peewee",
         "manifest_count": 1,
         "manifests": [
@@ -454,28 +466,18 @@
       {
         "declarations_not_read": 1,
         "forms": [
-          "map_notation"
-        ],
-        "manifest": "java/build.gradle",
-        "reason": "read in part: 1 declaration not read (map notation group: ...: 1); frameworks they declare are not listed"
-      },
-      {
-        "declarations_not_read": 1,
-        "forms": [
           "property_reference"
         ],
         "manifest": "java/pom.xml",
         "reason": "read in part: 1 declaration not read (property reference ${...}: 1); frameworks they declare are not listed"
       },
       {
-        "declarations_not_read": 3,
+        "declarations_not_read": 1,
         "forms": [
-          "version_catalog",
-          "platform",
-          "interpolation"
+          "version_catalog"
         ],
         "manifest": "kt/build.gradle.kts",
-        "reason": "read in part: 3 declarations not read (version catalog reference libs.x: 1, platform(...): 1, interpolated coordinate $: 1); frameworks they declare are not listed"
+        "reason": "read in part: 1 declaration not read (version catalog reference libs.x: 1); frameworks they declare are not listed"
       }
     ],
     "reason": null

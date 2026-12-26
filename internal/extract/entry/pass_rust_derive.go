@@ -193,7 +193,9 @@ type rsCmd struct {
 	parent *rsCmd
 	// children in registration order; childrenUnread when a part of the
 	// level is not read (ECL-K2, ECL-B2, ECL-D).
-	children       []*rsCmd
+	children []*rsCmd
+	// types are the structs whose fields the command takes (row EF-19).
+	types          []rsItemRef
 	childrenUnread bool
 	aliases        []string
 	aliasesUnknown bool
@@ -527,6 +529,7 @@ func (p *rsPass) structInto(c *rsCmd, ref rsItemRef, ctx *rsDeriveCtx, named *st
 	ctx.seen = append(ctx.seen, key)
 	defer func() { ctx.seen = ctx.seen[:len(ctx.seen)-1] }()
 	it := ref.f.e.Items[ref.i]
+	c.types = append(c.types, ref)
 	p.values(ctx, ref.f, it.Span, it.Attrs, nil)
 	if it.Shape != "named" && it.Shape != "unit" && len(it.Fields) > 0 {
 		c.childrenUnread = true

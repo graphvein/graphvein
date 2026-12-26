@@ -138,8 +138,8 @@ func TestPlantedTokens(t *testing.T) {
 		if strings.Contains(shown, planted) {
 			t.Errorf("Redact(%s=%q) shows %q (rule %q, withheld %v)", c.key, c.value, shown, rule, withheld)
 		}
-		if strings.Contains(MaskURLText(`"`+c.value+`"`), planted) && strings.Contains(c.value, "://") && !strings.Contains(c.value, "?") && !strings.Contains(c.value, "#") {
-			t.Errorf("MaskURLText kept the planted text of %q", c.value)
+		if strings.Contains(MaskPathTokens(MaskURLText(`"`+c.value+`"`), nil), planted) && strings.Contains(c.value, "://") && !strings.Contains(c.value, "?") && !strings.Contains(c.value, "#") {
+			t.Errorf("masking kept the planted text of %q", c.value)
 		}
 	}
 }
@@ -177,12 +177,12 @@ func TestRedact(t *testing.T) {
 	}
 	for text, want := range map[string]string{
 		`"` + slackHooks + `T0PLANT01/B0PLANT02/q8Zr4LmT2vXw9KpN3sYc7HdE"`: `"` + slackHooks + `T0PLANT01/B0PLANT02/{redacted}"`,
-		`"https://user:planted-pw@db.internal/x"`:                          `"https://{redacted}@db.internal/x"`,
+		`"https://user:planted-pw@db.internal/x"`:                          `"https://db.internal/x"`,
 		`f"{BASE}/hooks/` + ghToken + `0123456789abcdef/run"`:              `f"{BASE}/hooks/{redacted}/run"`,
 		`"http://catalog:8000/items/{item_id}"`:                            `"http://catalog:8000/items/{item_id}"`,
 		`os.Getenv("PAYMENTS_URL")+"/charges"`:                             `os.Getenv("PAYMENTS_URL")+"/charges"`,
 	} {
-		if got := MaskURLText(text); got != want {
+		if got := MaskPathTokens(MaskURLText(text), nil); got != want {
 			t.Errorf("MaskURLText(%s) = %s, want %s", text, got, want)
 		}
 	}

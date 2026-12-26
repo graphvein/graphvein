@@ -107,11 +107,53 @@ func (p *goPass) runAnalysis() *goRuns {
 			methods[d.f.Name] = append(methods[d.f.Name], d)
 		}
 	}
+	// The declarations a declaration's body may call, each once: every
+	// entry point that reaches it walks the same ones.
+	calls := map[*goRec][]*goRec{}
+	callsOf := func(d *goRec) []*goRec {
+		if out, ok := calls[d]; ok {
+			return out
+		}
+		var out []*goRec
+		seen := map[*goRec]bool{}
+		add := func(ts []*goRec) {
+			for _, t := range ts {
+				if !seen[t] {
+					seen[t] = true
+					out = append(out, t)
+				}
+			}
+		}
+		for _, x := range p.records[d.file] {
+			if x.decl != d || x != d && !p.literalChainUsed(x) {
+				continue
+			}
+			for i := range x.f.Calls {
+				c := &x.f.Calls[i]
+				if x.neverBlock(c.Block) || x.flowDead(c.Span, nil) {
+					continue
+				}
+				cl := callee(c.Call)
+				// Every declaration of the name: several are in
+				// files different builds select, and each runs in
+				// the builds that select it (VF A2).
+				if ts := p.declsOf(x.atPos(c.Block, c.Span), cl); len(ts) > 0 {
+					add(ts)
+					continue
+				}
+				if cl != nil && cl.Kind == facts.GoSelector {
+					add(methods[cl.Name])
+				}
+			}
+		}
+		calls[d] = out
+		return out
+	}
 	visit := func(id string, start *goRec) {
 		work := []*goRec{start}
 		for len(work) > 0 {
-			d := work[0]
-			work = work[1:]
+			d := work[len(work)-1]
+			work = work[:len(work)-1]
 			if runs.entries[d] == nil {
 				runs.entries[d] = map[string]bool{}
 			}
@@ -119,26 +161,9 @@ func (p *goPass) runAnalysis() *goRuns {
 				continue
 			}
 			runs.entries[d][id] = true
-			for _, x := range p.records[d.file] {
-				if x.decl != d || x != d && !p.literalChainUsed(x) {
-					continue
-				}
-				for i := range x.f.Calls {
-					c := &x.f.Calls[i]
-					if x.neverBlock(c.Block) || x.flowDead(c.Span, nil) {
-						continue
-					}
-					cl := callee(c.Call)
-					// Every declaration of the name: several are in
-					// files different builds select, and each runs in
-					// the builds that select it (VF A2).
-					if ts := p.declsOf(x.atPos(c.Block, c.Span), cl); len(ts) > 0 {
-						work = append(work, ts...)
-						continue
-					}
-					if cl != nil && cl.Kind == facts.GoSelector {
-						work = append(work, methods[cl.Name]...)
-					}
+			for _, t := range callsOf(d) {
+				if !runs.entries[t][id] {
+					work = append(work, t)
 				}
 			}
 		}
@@ -213,6 +238,23 @@ func (p *goPass) external(d *goRec) bool {
 	return p.namedElsewhere(d, name, false)
 }
 
+// filesNaming lists the non-test Go files some build selects that use a
+// name (GoFacts.Names), indexed once for the pass.
+func (p *goPass) filesNaming(key string) []string {
+	if p.naming == nil {
+		p.naming = map[string][]string{}
+		for file, f := range p.files {
+			if f.Go == nil || !strings.HasSuffix(file, ".go") || goTest(file) || !goBuilt(file, f) {
+				continue
+			}
+			for name := range f.Go.Names {
+				p.naming[name] = append(p.naming[name], file)
+			}
+		}
+	}
+	return p.naming[key]
+}
+
 // namedElsewhere reports a name used as a value (GoFacts.Names) in a
 // non-test Go file of the declaration's package (a method: of the module),
 // or called where the payload keeps no call record: a file without
@@ -221,10 +263,7 @@ func (p *goPass) external(d *goRec) bool {
 func (p *goPass) namedElsewhere(d *goRec, key string, method bool) bool {
 	module := p.moduleOf(d.file)
 	dir := path.Dir(d.file)
-	for file, f := range p.files {
-		if f.Go == nil || !strings.HasSuffix(file, ".go") || goTest(file) || !goBuilt(file, f) {
-			continue
-		}
+	for _, file := range p.filesNaming(key) {
 		if method {
 			if p.moduleOf(file) != module {
 				continue
@@ -232,10 +271,7 @@ func (p *goPass) namedElsewhere(d *goRec, key string, method bool) bool {
 		} else if path.Dir(file) != dir {
 			continue
 		}
-		u, ok := f.Go.Names[key]
-		if !ok {
-			continue
-		}
+		u := p.files[file].Go.Names[key]
 		if u.Values > 0 {
 			return true
 		}

@@ -1,0 +1,23 @@
+# A chart in another application's folder is that application's.
+link shop/server.js:3 svc/user the environment variable `USER_URL` is unset
+none svc/billing/server.js:3 helm_not_evaluable
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- svc/billing/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- svc/billing/package.json --
+{}
+-- svc/billing/chart/Chart.yaml --
+apiVersion: v2
+name: x
+version: 1.0.0
+-- svc/billing/chart/templates/d.yaml --
+env:
+  - name: USER_URL
+    value: {{ .Values.u }}

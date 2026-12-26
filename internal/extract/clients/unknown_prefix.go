@@ -3,6 +3,7 @@ package clients
 import (
 	"slices"
 	"sort"
+	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 )
@@ -29,6 +30,12 @@ type prefixPath struct {
 	// Assumptions are the path assumptions the entry rests on (GR-V5,
 	// RO-V1, RO-V2), carried by a link through it.
 	Assumptions []string `json:"assumptions"`
+	// Setting is the unread value in front of the path as the code writes
+	// it; "" when the route names none.
+	Setting string  `json:"prefix_setting"`
+	Hop     *string `json:"hop"`
+	// VariablePatterns are the expressions of a Spring path's variables.
+	VariablePatterns map[string]string `json:"variable_patterns"`
 }
 
 // Assumption ids of the tier (rows UP-V1 and UP-V2).
@@ -49,9 +56,40 @@ const (
 // UnknownPrefixAssumptions are the shown texts of the tier's assumptions,
 // by id, as the public claim contract states them.
 var UnknownPrefixAssumptions = map[string]string{
-	AssumeUnknownPrefix:    "The route is served below a prefix the code does not fix (configuration or an unproven hop); the call is taken to reach it because its path ends with the route's proven path below that prefix.",
-	AssumeSamePrefix:       "The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration).",
+	AssumeUnknownPrefix: "The route is served below a prefix the code does not fix (configuration or an unproven hop); the call is taken to reach it because its path ends with the route's proven path below that prefix.",
+	AssumeSamePrefix:    "The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration).",
+	// Shown with both names filled in (SameSettingText).
+	AssumeSameSetting:      "The value in front of this call's address and the value the server puts in front of the route are the same path.",
 	AssumeDeclaredProvider: "A consumes entry of the project manifest names the provider (and, for a literal origin, that origin): the call is taken to reach that provider's server, below a prefix its code does not fix.",
+}
+
+// routePrefixSetting is, on a linked path entry, the value the server puts in
+// front of the route (row UP-24).
+const routePrefixSetting = "route_prefix_setting"
+
+// SameSettingText is the shown text of AssumeSameSetting for a call's stored
+// attributes: one text per pair of values, joined.
+func SameSettingText(attrs map[string]any) string {
+	var out []string
+	for _, p := range objectList(attrs["paths"]) {
+		setting, _ := p[routePrefixSetting].(string)
+		if setting == "" || p["status"] != "linked" {
+			continue
+		}
+		base, _ := p[BaseSettingAttribute].(string)
+		if base == "" {
+			base, _ = attrs["base_expression"].(string)
+			base = strings.TrimPrefix(strings.TrimPrefix(base, "import.meta.env."), "process.env.")
+		}
+		text := "the base address of this call and `" + setting + "` in the server are the same path"
+		if base != "" {
+			text = "`" + base + "` in front of this call and `" + setting + "` in the server are the same path"
+		}
+		if !slices.Contains(out, text) {
+			out = append(out, text)
+		}
+	}
+	return strings.Join(out, "; ")
 }
 
 // unknownPrefixTier marks, on an alternative's attributes during linking,
@@ -59,6 +97,24 @@ var UnknownPrefixAssumptions = map[string]string{
 // entries. It is never stored: linkPaths removes it; RouteMatcher.Call
 // reports it as CallResult.UnknownPrefix.
 const unknownPrefixTier = "unknown_prefix_tier"
+
+// AssumeSameSetting is UP-V2 for a route that stands behind a named value
+// (row UP-24): its text names both values.
+const AssumeSameSetting = "UP-V4"
+
+// behindSetting reports an entry read from a value and a known path (rows
+// UP-1, UP-12 and UP-23, T150), whose links no evidence pack has judged.
+func (p prefixPath) behindSetting() bool {
+	return slices.Contains(p.Assumptions, "GR-V11")
+}
+
+// valueName is what tells the value in front of an entry from others.
+func (p prefixPath) valueName() string {
+	if p.Setting != "" || p.Hop == nil {
+		return p.Setting
+	}
+	return *p.Hop
+}
 
 // upMatch is how one route relates to a call in this tier.
 type upMatch struct {
@@ -76,6 +132,8 @@ type upMatch struct {
 	// unless plain).
 	plain   bool
 	assumes []string
+	// setting is the value in front of the matching entry (UP-24).
+	setting string
 }
 
 // upFound is what the unknown-prefix tier finds for one alternative: the
@@ -88,6 +146,7 @@ type upFound struct {
 	// assumes are the path assumptions of the single route's qualifying
 	// entries (upMatch.assumes; none when one of them rests on none).
 	assumes []string
+	setting string
 }
 
 // linkUnknownPrefix runs the tier for one alternative that the existing
@@ -137,12 +196,21 @@ func (m matcher) linkUnknownPrefix(identity, file string, span contract.Span, at
 	attrs["assumes"] = []string{AssumeUnknownPrefix}
 	if found.aligned {
 		attrs["assumes"] = []string{AssumeUnknownPrefix, AssumeSamePrefix}
+		if found.setting != "" {
+			upTag("UP-24")
+			attrs["assumes"] = []string{AssumeUnknownPrefix, AssumeSameSetting}
+			attrs[routePrefixSetting] = found.setting
+		}
 	}
 	// Step UP-G: the path assumptions of the entries the
 	// link rests on follow the tier's own.
 	attrs["assumes"] = append(attrs["assumes"].([]string), found.assumes...)
 	// A draft path assumption (GR-V7): "not yet checked on real code".
 	confidence := CapPendingPathConfidence(0.6, found.assumes)
+	if attrs[basePath] != nil {
+		// The address holds a path the base may have (row AB-2).
+		confidence = openBaseLink(attrs, confidence, false)
+	}
 	return []contract.Edge{{Type: "edge", Kind: "calls_route", Source: identity, Target: ids[0], Provenance: "inferred", Confidence: confidence, Evidence: []contract.Evidence{{File: file, Span: span}}}}
 }
 
@@ -251,8 +319,13 @@ func (m matcher) upCandidates(attrs map[string]any, call []string, method string
 			if p.Template == "" {
 				continue
 			}
-			if otherSlashForm(r.framework, routePath{Template: p.Template, TrailingSlash: p.TrailingSlash}, slash) {
+			if at := (routePath{Template: p.Template, TrailingSlash: p.TrailingSlash}); otherSlashForm(r, at, slash) || slashUnknown(r, at, slash) {
 				slashRefused = true
+				continue
+			}
+			if aligned && p.behindSetting() && (attrs[outsideServer] == true || p.valueName() == "") {
+				// Row UP-24: the base names a system outside, or the
+				// value is not one value.
 				continue
 			}
 			above := segments(p.Above)
@@ -272,6 +345,16 @@ func (m matcher) upCandidates(attrs map[string]any, call []string, method string
 				if !literal {
 					continue
 				}
+				if p.behindSetting() && strings.HasPrefix(v[len(v)-1], "{*") {
+					// Row UP-24: it takes every address below, so nothing
+					// says that this one is meant for it.
+					qualified = false
+				}
+				if at := len(call) - len(v); at >= 0 && len(p.VariablePatterns) > 0 {
+					if refused, _ := springValues(p.VariablePatterns, v, call[at:]); refused {
+						continue // row SM-L3
+					}
+				}
 				set := production
 				if p.Scope == "test" && !test {
 					set = testOnly
@@ -280,6 +363,9 @@ func (m matcher) upCandidates(attrs map[string]any, call []string, method string
 				got.literal = true
 				got.qualified = got.qualified || qualified
 				got.head = got.head || head
+				if qualified && p.behindSetting() && got.setting == "" {
+					got.setting = p.Setting
+				}
 				if qualified {
 					got.plain = got.plain || len(p.Assumptions) == 0
 					for _, id := range p.Assumptions {
@@ -325,7 +411,7 @@ func (m matcher) upCandidates(attrs map[string]any, call []string, method string
 	}
 	found := upFound{ids: ids, qualified: true, isTest: isTest, aligned: aligned}
 	if got := chosen[ids[0]]; len(ids) == 1 && !got.plain {
-		found.assumes = got.assumes
+		found.assumes, found.setting = got.assumes, got.setting
 	}
 	return found, true
 }

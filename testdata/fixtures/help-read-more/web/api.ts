@@ -1,6 +1,7 @@
 // fetchData forwards its first argument to fetch with a request built from
-// its options; the `??=` write is outside rows DO-2 to DO-4, so no rule
-// proves it a wrapper: it is the client-wrapper question of this fixture.
+// its options; the `??=` write is outside rows DO-2 to DO-4, and its callers
+// take their paths from a package that is not here (row HP-1), so no rule
+// reads it: it is the client-wrapper question of this fixture.
 interface FetchOptions {
   data?: unknown;
   method?: string;

@@ -22,6 +22,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // Linker matches placed calls against the routes of their endpoint. It
@@ -51,7 +52,7 @@ func (l *Linker) Routes() []contract.Node { return l.routes }
 // endpointMatcher returns the stored-route matcher of one endpoint (its
 // folder minus the folders of the services nested in it).
 func (l *Linker) endpointMatcher(id outbound.Identity) clients.RouteMatcher {
-	key := id.Endpoint + "\x00" + strings.Join(id.Exclude, "\x00")
+	key := id.Endpoint + "\x00" + strings.Join(id.Exclude, "\x00") + "\x01" + strings.Join(id.More, "\x00")
 	if m, ok := l.matchers[key]; ok {
 		return m
 	}
@@ -80,31 +81,14 @@ type Placed struct {
 	Reason string
 }
 
-// JoinBase is the path a call reaches: the base URL's own path joined to
-// the call's path with one slash (string concatenation, as Go and a
-// Python f-string build it).
-func JoinBase(basePath, template string) string {
-	return joinBase(basePath, template)
-}
-
 // EndpointPath is the path a placed call's endpoint receives: the
-// gateway's forwarded path after a hop, else the base path joined.
-func EndpointPath(id outbound.Identity, template string) string {
+// gateway's forwarded path after a hop, else the base's path and the
+// call's as the client joins them (row OB-A11).
+func EndpointPath(id outbound.Identity, template, join string) string {
 	if id.GatewayPath != "" {
 		return id.GatewayPath
 	}
-	return joinBase(id.BasePath, template)
-}
-
-func joinBase(basePath, template string) string {
-	base := strings.TrimSuffix(basePath, "/")
-	if base == "" {
-		return template
-	}
-	if template == "/" {
-		return base + "/"
-	}
-	return base + template
+	return outbound.JoinPath(id.BasePath, template, join)
 }
 
 // Origin is the origin of a placed identity's resolved base.
@@ -132,10 +116,6 @@ func Origin(id outbound.Identity) string {
 func (l *Linker) Link(id outbound.Identity, method, full string, trailing, test bool) Placed {
 	if method == "" {
 		return Placed{Status: "dynamic", Candidates: []string{}}
-	}
-	if outbound.HasRedacted(full) {
-		// A masked path piece (a token) is never matched to a route.
-		return Placed{Status: "unmatched", Candidates: []string{}}
 	}
 	if reason := outbound.PathReason(full); reason != "" {
 		// Row OB-A10: which route receives the path is the server's own
@@ -180,7 +160,7 @@ func Edge(call, target, file string, span contract.Span, confidence float64) con
 // path and is never suggested, nor is a match only on routes whose prefix
 // is not read.
 func (l *Linker) Suggested(method, template string, trailing, test bool) (string, bool) {
-	if method == "" || template == "" || outbound.HasRedacted(template) || outbound.PathReason(template) != "" {
+	if method == "" || template == "" || outbound.PathReason(template) != "" {
 		return "", false
 	}
 	if !l.everyBuilt {
@@ -304,6 +284,18 @@ func IdentityAttribute(id outbound.Identity) map[string]any {
 	if id.Endpoint != "" {
 		out["endpoint"] = id.Endpoint
 	}
+	if len(id.More) > 0 {
+		out["endpoints"] = append([]string{id.Endpoint}, id.More...)
+	}
+	if id.Address != "" {
+		out["address"] = id.Address
+		if id.AddressFrom != "" {
+			out["address_from"] = id.AddressFrom
+		}
+		if id.AddressPath != "" && !id.Placed {
+			out["address_path"] = id.AddressPath
+		}
+	}
 	if len(id.Assumes) > 0 {
 		out["assumes"] = append([]string(nil), id.Assumes...)
 	}
@@ -383,9 +375,9 @@ func ExternalName(key string) string {
 // the rules of row SI-7: against every route of the repository, as the
 // in-repository rules of the same form (an origin when the base is a
 // literal one, else an unresolved base). It is never matched across
-// repositories. A masked path piece is never matched.
+// repositories.
 func (l *Linker) Example(method, template, origin string, trailing, test bool) clients.CallResult {
-	if method == "" || template == "" || outbound.HasRedacted(template) {
+	if method == "" || template == "" {
 		return clients.CallResult{Status: "unmatched", Candidates: []string{}}
 	}
 	if outbound.PathReason(template) != "" {
@@ -416,7 +408,7 @@ func (l *Linker) Example(method, template, origin string, trailing, test bool) c
 // identity is linked as any placed call (Link); a member declaration is
 // unplaced with reason declared_member, for the project pass.
 func DeclaredService(r outbound.Resolver, d outbound.Declarations, key string) (outbound.Identity, string, bool) {
-	value := d.Services[key]
+	value := d.Services[secretclass.StoredText(key)]
 	if key == "" || value == "" || d.Declared(key) != outbound.IdentityDeclaredService {
 		return outbound.Identity{}, "", false
 	}

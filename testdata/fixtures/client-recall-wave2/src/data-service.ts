@@ -1,0 +1,26 @@
+import request from './request';
+import spreadDefault from './spread-default';
+import methodDefault from './method-default';
+import valueDefault from './value-default';
+import escaped from './escaped-default';
+import { namedObj } from './shaped';
+import * as endpoints from './api-endpoints';
+import { deep, deepOk } from './deep';
+import { userViaSetter } from './base-setter';
+import { userUnguarded } from './base-unguarded';
+
+export const getUser = () => request.get(endpoints.user());
+export const getAgent = (id: string) => request.get(endpoints.agent(id));
+export const restore = (id: string) => request.post(endpoints.restoreFile(id), {});
+export const getPlain = () => request.get(endpoints.plain());
+export const getMisplaced = () => request.get(endpoints.misplaced());
+export const getBare = () => request.get(endpoints.bare());
+export const getDeep = () => request.get(deep());
+export const getDeepOk = () => request.get(deepOk());
+export const getSetter = () => request.get(userViaSetter());
+export const getUnguarded = () => request.get(userUnguarded());
+export const viaSpread = () => spreadDefault.get('/api/plain');
+export const viaMethod = () => methodDefault.get('/api/plain');
+export const viaValue = () => valueDefault.get('/api/plain');
+export const viaEscaped = () => escaped.get('/api/plain');
+export const viaNamed = () => namedObj.get('/api/plain');

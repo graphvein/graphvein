@@ -6,9 +6,8 @@
 
 import type { ShapeProvenance } from "@/api/routeShape";
 import { ShapeKindChip, useShapeKindTitle } from "@/components/precision/ProvChip";
-import { useLabelStyle } from "@/hooks/useLabels";
+import { PathTail } from "@/components/PathTail";
 import { ChipIdeButton } from "@/sections/explorer/chipLinks";
-import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 /** shortFile keeps the last two segments of a path for a chip; the
@@ -30,19 +29,19 @@ export function chainText(p: ShapeProvenance): string {
 export function ProvenanceChip({ p, className }: { p: ShapeProvenance; className?: string }) {
   const kindTitle = useShapeKindTitle(p);
   const chain = chainText(p);
+  // A middleware's first step is its registration, not a call.
+  const calls = p.kind === "read_in_middleware" ? p.chain.length - 1 : p.chain.length;
   const title = `${kindTitle}\n${p.file}:${String(p.line)}${chain !== "" ? `\nvia ${chain}` : ""}`;
   return (
     <span
       title={title}
       data-testid="provenance-chip"
       data-kind={p.kind}
-      className={cn("inline-flex h-5 max-w-full flex-none items-center gap-1.5 rounded-[5px] border border-border bg-background pr-1.5 pl-0.5 align-middle text-[11.5px] leading-none whitespace-nowrap text-foreground", className)}
+      className={cn("inline-flex h-5 max-w-full min-w-0 items-center gap-1.5 rounded-[5px] border border-border bg-background pr-1.5 pl-0.5 align-middle text-[11.5px] leading-none whitespace-nowrap text-foreground", className)}
     >
       <ShapeKindChip p={p} size="sm" />
-      <span className="min-w-0 truncate font-mono text-[11px] text-foreground/80">
-        {shortFile(p.file)}:{p.line}
-      </span>
-      {p.chain.length > 0 && <span className="font-mono text-[10.5px] text-foreground/70">+{p.chain.length} call{p.chain.length === 1 ? "" : "s"}</span>}
+      <PathTail file={shortFile(p.file)} line={p.line} className="text-[11px] text-foreground/80" />
+      {calls > 0 && <span className="flex-none font-mono text-[10.5px] text-foreground/70">+{calls} call{calls === 1 ? "" : "s"}</span>}
       <ChipIdeButton file={p.file} line={p.line} />
     </span>
   );
@@ -93,18 +92,6 @@ export function PathKey({ path }: { path: string }) {
           <span key={i}>{p}</span>
         ),
       )}
-    </span>
-  );
-}
-
-/** RowTag is the technical style's claim row tag (OG-76 ...); plain hides
- * it and keeps it in the tooltip. */
-export function RowTag({ row, why }: { row: string; why: string }) {
-  const style = useLabelStyle();
-  const l = label(style, "documentRow", { row, why });
-  return (
-    <span title={l.title} data-testid="row-tag" className="inline-flex h-5 items-center rounded-[5px] border border-dashed px-1.5 font-mono text-[10.5px] text-muted-foreground">
-      {l.text !== "" ? l.text : "x-graphvein only"}
     </span>
   );
 }

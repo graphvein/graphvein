@@ -366,6 +366,11 @@ export function SetStrip({ group: g, cards, onSelectGroup, onShowStatements, hid
               Assumes the {g.platform.name === "supabase" ? "Supabase" : g.platform.name} platform objects ({g.platform.assumption}): {g.platform.objects.join("; ")}
             </span>
           )}
+          {g.set_assumptions.map((a) => (
+            <span key={`set:${a.id}`} className="text-xs text-muted-foreground" data-testid="group-set-assumption">
+              Assumes ({a.id}): {a.text}
+            </span>
+          ))}
           {g.platform?.assumptions.map((a) => (
             <span key={`${a.id}:${a.text}`} className="text-xs text-muted-foreground" data-testid="group-platform-assumption">
               Assumes ({a.id}): {a.text}

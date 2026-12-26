@@ -9,7 +9,182 @@ Unreleased.
 
 ## [Unreleased]
 
-## [0.4.2] - 2026-12-22
+## [0.4.3] - 2026-12-26
+
+### Security
+
+- Passwords and tokens that Graphvein recognises in source code are masked
+  before they are stored (ADR 0122). v0.4.2 stored the user name, password
+  and query of a URL in a call, and other string literals of the code in the
+  cache. A credential it does not recognise is stored like any other text.
+  Run `graphvein index` once for every repository and project; with
+  Postgres, run `VACUUM FULL` afterwards, and replace credentials that were
+  in a shared database.
+- Try it sends only to the address, and with the login, that the page
+  shows (row TI-57). In v0.4.2 a tab left open while an environment's
+  address changed in its file could send a GET request to the new address
+  while it showed the old one.
+
+### Added
+
+- Spring MVC routes from annotated controllers, with the path prefix of the
+  committed configuration (ADR 0118), and Maven and Gradle build files read
+  as text (ADR 0117): Java modules are components of the architecture map.
+- Servlets and JSP pages found, not read, counted on the API page.
+- The service of a route, where Compose files build two or more services
+  that have routes (ADR 0116): a filter in API, Explorer, Changes and "What
+  Graphvein couldn't read", one OpenAPI document per service (`graphvein
+  openapi --service`, `--out-dir`), an address and a login per service in
+  Try it, and "Name this service" (`services.folders` in `graphvein.yaml`).
+- Links to a named service by the addresses you list for it, marked
+  "declared by you" and shown in a preview first (ADR 0121).
+- AngularJS `$http` calls, followed through the nginx service that serves
+  their page (ADR 0113), and nginx locations with a login check. robot-shop
+  with the Spring routes: 21 linked calls (4 before), 31 routes (22 before).
+- Text search: `search_text` over MCP and `graphvein search` in the terminal
+  find a text or a regular expression in the indexed files and name the
+  function or route around each match (ADR 0127). Recognised credentials are
+  masked and cannot be searched for.
+- What Express, gin and chi middleware reads and answers before the
+  handler, the state "none used in the handler", and a new operation page in
+  the Explorer (ADR 0119).
+- Alembic migrations of Alembic 1.18 to 1.20, read without running them
+  (ADR 0111).
+- SQLAlchemy: queries in the older style (`session.query`, `Model.query`),
+  annotation aliases and column helpers (ADR 0110 Revision 4). redash: 191
+  read links (7 before), 162 columns (88 before, 50 now with an inferred
+  name).
+- Routes without a linked caller say which calls may still reach them and
+  which client code is not read, in the UI, the command line and over MCP
+  (ADR 0114).
+- CommonJS `require`, `module-alias`, axios objects passed between modules
+  and workspace packages without a committed build output (ADR 0112, ADR
+  0070 Revision 2). LibreChat: 359 links (26 before).
+- Go: more forms of routers in struct fields, path prefixes that are
+  constants of another module, and empty gorilla/mux paths (ADR 0076
+  Revision 5, ADR 0101 Revision 4). Mattermost: 694 API routes below an
+  unknown prefix (30 before).
+- API client classes (an axios instance or a wrapped `fetch` in a class) and
+  `useSWR` with a named fetcher or the application's provider (ADR 0125).
+  seerr: 308 links (174 before).
+- API calls whose path is handed to a function, a hook or a component
+  (`save({ path: '/name' })`, `useDiscover('/api/movies')`,
+  `<Slider url="/api/tv" />`), shown where the path is written (ADR 0128).
+  seerr: 346 links with both, owncast: 127 (68 before), all checked against the
+  source and correct.
+- `import { create } from 'axios'`, read as `axios.create`.
+- Go routes behind a base path from configuration (`basePath + "/cart"`, a
+  group or a stripped prefix): listed with the known part of the path, and
+  the value in front of it named (ADR 0124).
+- Commands and MCP tools registered in a form Graphvein does not read: named
+  with a count as "found, not read" in the CLI and MCP tabs, on "What
+  Graphvein couldn't read" and over MCP, instead of "none found".
+- Frontend addresses written in pieces: relative addresses with a `<base
+  href>`, constants of the bundler's configuration, class fields, and axios
+  interceptors that write a prefix or a base (ADR 0120).
+- The assumption of a link whose address starts with a setting Graphvein
+  cannot read, named on the link ("`API_URL` holds no path, so `/items` is
+  the whole address").
+
+### Changed
+
+- Graphvein finds far more callers of Go methods. It now follows the declared
+  type of variables, fields and results, and reads calls inside function
+  literals. In miniflux, 633 of 917 methods now show a caller (171 before), in
+  owncast 701 of 1,969 (315 before). Calls into another module of the same
+  repository are linked too, where a `go.work` or a `replace` line makes the
+  build use its folder. Calls through an interface still aren't linked.
+- MCP: a target that names nothing is answered with the nearest names and the
+  lines that hold the text instead of an error. `callers`, `source` and
+  `table` answer for each of up to five nodes with one name. A file, a line
+  of it and a name in it are targets (ADR 0127).
+- MCP: `overview` and `unresolved` are short by default. langflow: 14,400 and
+  11,900 characters (65,900 and 64,400 before); `detail: "full"` gives
+  everything.
+- Faster indexing of large repositories (ADR 0115, ADR 0094 Revision 3).
+  langflow: first index 137 s (216 s before), update after one changed file
+  64 s (102 s before), memory about the same; means of two runs of each
+  version on the same 4-processor machine, which also did other work.
+- API descriptions in YAML of several megabytes are read much faster:
+  growthbook's first index takes 117 s (437 s without this change).
+- The architecture map of a repository with more than 14 parts: short
+  cards, external systems in blocks, the band of libraries closed.
+- The callers list shows a caller, its place and what changes its meaning;
+  details are icons with a tooltip.
+- The number beside a link is explained as "Higher numbers mean stronger
+  evidence for a link. The number isn't a probability."
+- Links behind an environment variable that is not known have 0.8 instead
+  of 0.9; behind any other setting, to an application's own route through a
+  setting, and with a relative address 0.3 (ADR 0120). langflow's 760
+  documentation examples go to 0.8.
+- An assumption that several items of a list share is stated once, above
+  the list; the Impact tab states it once above its groups.
+- Models that an Alembic revision defines for its own use are no tables of
+  today's schema. mealie: 69 tables (101 before).
+- The store has a new schema version (7): v0.4.2 and older versions cannot
+  open it after the first index run.
+- The extractor version is `extractors-71`: the first index after
+  upgrading parses every file again and rebuilds the caches.
+
+### Fixed
+
+- A call of a local variable or parameter with the name of a function was
+  sometimes stored as a call of that function (Go, Python, Rust).
+- Links: a route of a Go server that only a test starts takes no call of the
+  application (onyx: 60 wrong links). An OpenAPI document of which only one
+  route that answers every method matches is not linked to it.
+- FastAPI: a page mounted at `/` by a helper function took the path of routes
+  that are added before it. mealie: 171 routes with a full path (1 before).
+- Links: a route that accepts every path takes a call only with evidence
+  that the calling code talks to its program (row LF-4). A call through an
+  axios client whose address is changed in a way Graphvein cannot follow is
+  not linked, and one with a place that was not read has a lower confidence.
+- A base address that names another host keeps it: its calls no longer link
+  to the repository's own routes as if the host were not there. A base with
+  a written path is no longer left out (ADR 0120).
+- Some Go programs built with cobra, among them the GitHub CLI, memos and
+  jaeger, showed no commands in v0.4.2. They're shown again, and more
+  programs are read than before.
+- A default address in code is used only when nothing that may run the code
+  sets the variable. `service.namespace` of a Kubernetes Service is no
+  external system.
+- A configured base address that ends in a slash, joined with a path that
+  starts with one, gives `//`: such a call is no longer linked to the route
+  with one slash, and "What Graphvein couldn't read" names the path sent
+  (ADR 0123).
+- Go: two owners created in one statement were read as one, which could
+  give a wrong route path.
+- SQLAlchemy: an annotation that could not be resolved was read as not null
+  and without keys; an annotated foreign key without a type had the
+  annotation's type instead of its target's; `from_statement` kept the read
+  of the replaced select.
+- Two crashes while indexing (a cast argument with a comma, an unterminated
+  string in `Object.assign(`), and an index run that did not end in
+  reasonable time on a very large minified script.
+- MCP: whole-number arguments written as `3.0` or `1e2` are accepted again;
+  0.4.2 refused them.
+- Documentation: how many frontend calls get a link is counted from the
+  source code now. v0.4.3 links 96% in langflow, 95% in seerr and 87% in
+  owncast. The figures of v0.3.0, v0.3.1 and v0.4.0 left out calls and are
+  replaced; the evidence page says which.
+- Documentation: a comparison with two similar tools on 35 questions, with the
+  questions, answers and verdicts
+  ([data](docs/evidence/comparison-v0.4.3.md)).
+
+### Known limits
+
+- Java: only annotated Spring MVC controllers give routes; no Java HTTP
+  client, no JPA model and no request or response shape is read.
+- Services come from Compose files only; a listed address links calls of
+  its own repository only.
+- FastAPI middleware is not read.
+- Go calls through an interface aren't linked; a call on an object in
+  TypeScript or Python is linked to its method only in simple cases.
+- 50 routes of opencloud and pomerium that 0.4.2 listed with a path, or a
+  part of it, have none: code in these repositories may replace their router.
+- langflow's three Alembic tables stay partial.
+
+## [0.4.2] - 2026-12-21
 
 ### Added
 

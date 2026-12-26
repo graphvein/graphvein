@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"maps"
 	"path"
 	"regexp"
 	"slices"
@@ -10,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 )
 
 // This file holds the rules T018f adds to the schema endpoints (ADR 0055,
@@ -169,6 +171,9 @@ type schemaUnreadTool struct {
 	Tool   string  `json:"tool"`
 	Path   *string `json:"path"`
 	Marker *string `json:"marker"`
+	// Reason is why the schema pass refused an Alembic set; omitted when
+	// it gave none.
+	Reason *string `json:"reason,omitempty"`
 	Files  *int    `json:"files"`
 }
 
@@ -451,6 +456,7 @@ func drizzlePath(f string, named map[string]bool) bool {
 // migrations.path names follows it (internal/extract/models/prisma).
 const (
 	codePrismaMigrations   = "schema_model_migrations"
+	codeAlembicUnread      = "schema_alembic_unread"
 	prismaMigrationsMarker = "Prisma Migrate migrations directory (not read): "
 	// drizzleMigrationsMarker is the Drizzle linker's message part before
 	// a config's migrations folder (internal/extract/models/drizzle), with
@@ -464,6 +470,10 @@ const (
 	// diesel.toml's migrations directory (internal/extract/models/diesel
 	// MigrationsMarker), with the same code.
 	dieselMigrationsMarker = "Diesel migrations directory (not read): "
+	// alembicReadMarker is the schema pass's marker of an Alembic script
+	// directory it read (T101): the "found, not read" entry for that
+	// directory is dropped.
+	alembicReadMarker = "Alembic script directory (read): "
 )
 
 // gormV1MarkerText is the part of every GO-U1 marker the store filters on
@@ -589,6 +599,42 @@ func namedMigrations(diagnostics []contract.Diagnostic, hashes map[string]string
 		named[dir] = true
 	}
 	return named
+}
+
+var alembicRefused = regexp.MustCompile(`^(.+): Alembic set (.+?) is not read: (.+) \[contract AL-[A-Z]\d+\]$`)
+
+// refusedAlembic maps the script directory of each Alembic set the schema
+// pass refused to its reason (diagnostic schema_alembic_unread).
+func refusedAlembic(diagnostics []contract.Diagnostic) map[string]string {
+	out := map[string]string{}
+	for _, d := range diagnostics {
+		if m := alembicRefused.FindStringSubmatch(d.Message); m != nil && m[1] == d.File {
+			out[m[2]] = m[3]
+		}
+	}
+	return out
+}
+
+// withoutReadAlembic drops the Alembic entries whose script directory the
+// schema pass read, and the bare marker of their alembic.ini, and gives a
+// refused set its reason.
+func withoutReadAlembic(list []schemaUnreadTool, read map[string]bool, refused map[string]string) []schemaUnreadTool {
+	if len(read) == 0 && len(refused) == 0 {
+		return list
+	}
+	out := []schemaUnreadTool{}
+	for _, u := range list {
+		if u.Tool == "alembic" && u.Path != nil {
+			if read[*u.Path] {
+				continue
+			}
+			if why, ok := refused[*u.Path]; ok {
+				u.Reason = &why
+			}
+		}
+		out = append(out, u)
+	}
+	return out
 }
 
 // alembicPath reports a path unreadTools reads: env.py, script.py.mako,
@@ -1157,13 +1203,18 @@ func claimRows(n contract.Node) (rows []string, ok bool) {
 // tableRestsOn is the assumptions every fact of a table rests on: for a
 // migration table, the intersection of the assumption sets of the rows of
 // every claim of its columns and indexes (nil when a record has no claims
-// list, or no claim at all); for a model table, its stored assumptions.
+// list, or no claim at all); for a model table and an Alembic one, its
+// stored assumptions.
 func tableRestsOn(t contract.Node, records []contract.Node) []string {
 	if modelRecord(t) {
 		list, ok := stringArray(t.Attributes["assumptions"])
 		if !ok {
 			return nil
 		}
+		return sortedKeys(setOf(list...))
+	}
+	if list, ok := stringArray(t.Attributes["assumptions"]); ok {
+		// An Alembic table (ADR 0111) names what every fact of it rests on.
 		return sortedKeys(setOf(list...))
 	}
 	var common map[string]bool
@@ -1189,6 +1240,50 @@ func tableRestsOn(t contract.Node, records []contract.Node) []string {
 		return nil
 	}
 	return sortedKeys(common)
+}
+
+// inferredAssumptions are the assumptions of the inferred tier a record or
+// single facts of it rest on (an Alembic record's assumes and
+// inferred_facts, ADR 0111).
+func inferredAssumptions(n contract.Node) []string {
+	ids, _ := stringArray(n.Attributes["assumes"])
+	parts, _ := n.Attributes["inferred_facts"].(map[string]any)
+	for _, raw := range parts {
+		if part, ok := raw.(map[string]any); ok {
+			list, _ := stringArray(part["assumes"])
+			ids = append(ids, list...)
+		}
+	}
+	return ids
+}
+
+// setAssumptions are an Alembic set's assumptions as the view shows them:
+// the text of one of the inferred tier ends with what it was checked on.
+func setAssumptions(v any) any {
+	list, ok := v.([]any)
+	if !ok {
+		return v
+	}
+	out := make([]any, 0, len(list))
+	for _, raw := range list {
+		a, _ := raw.(map[string]any)
+		text, isText := a["text"].(string)
+		band, isBand := a["evidence"].(string)
+		if !isText || !isBand {
+			out = append(out, raw)
+			continue
+		}
+		n, ok := intValue(a["adjudicated"])
+		if !ok {
+			out = append(out, raw)
+			continue
+		}
+		served := maps.Clone(a)
+		served["evidence_label"] = entrypoint.EvidenceLabel(band, int(n))
+		served["text"] = text + " (inferred; " + entrypoint.EvidenceLabel(band, int(n)) + ")"
+		out = append(out, served)
+	}
+	return out
 }
 
 // groupRestsOn is the union of the assumption sets of every row behind a
@@ -1224,8 +1319,20 @@ func groupRestsOn(model bool, tables, records, migrations []contract.Node) []str
 		for _, row := range rows {
 			add(row)
 		}
+		for _, id := range inferredAssumptions(r) {
+			union[id] = true
+		}
 	}
 	for _, t := range tables {
+		list, _ := stringArray(t.Attributes["assumptions"])
+		for _, id := range append(list, inferredAssumptions(t)...) {
+			union[id] = true
+		}
+		if len(list) > 0 {
+			// An Alembic table's reasons say what was not read: no fact
+			// rests on the rows they name.
+			continue
+		}
 		for _, raw := range objectsOrRaw(t.Attributes["reasons"]) {
 			m, isObject := raw.(map[string]any)
 			if !isObject {

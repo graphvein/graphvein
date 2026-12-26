@@ -17,16 +17,17 @@
 // repositories. Rows 26 and 27 are manifest editing's (T022 B10): an
 // operation's name and a selector field. Rows 28 to 30 are the sidebar's
 // project member list (T022 MR-UI): the link status line, a member's
-// freshness and the default-selection note. Rows 59 to 64 are the
-// Explorer's (T029): the provenance chip, a section's state, an
-// operation's path marker, how a name was read, a value set by you and the
-// claim row that keeps an item out of the standard fields. Rows 65 to 68
+// freshness and the default-selection note. Rows 59 and 61 to
+// 63 are the Explorer's (T029): the provenance chip, an operation's path
+// marker, how a name was read and a value set by you (rows 60, 64 and 71
+// are retired: a section's state, an item's claim row and the lead of a
+// shared assumption are whole sentences now, sections/explorer and
+// lib/assumptions.ts). Rows 65 to 68
 // are the Explorer's Try it out (T029 part B): a base URL suggestion's
 // source, where an environment's auth comes from, why a request asks for a
 // confirmation, and why a response was cut. Rows 69 to 73 are T073's
 // quieter API pages: a list row's "0 linked", the group header's path
-// assumption count, the lead of an assumption every caller shares, the
-// route header's unverified count and the Flow legend strip's count of
+// assumption count, the route header's unverified count and the Flow legend strip's count of
 // kinds with no line.
 //
 // Row 9 reads the same in both styles: it is the route's full path, a
@@ -72,13 +73,18 @@ export function confidenceNumber(c: number): string {
   return Number.isInteger(c) ? c.toFixed(1) : String(c);
 }
 
+/** NUMBER_NOTE is the one sentence on what the numbers mean. An assumption
+ * checked on little real code lowers a link's number, down to 0.3, so no
+ * text calls it fixed per match rule. */
+export const NUMBER_NOTE = "Higher numbers mean stronger evidence for a link.";
+
 /** RANK_NOTE says once, in a tooltip of a plain label that shows a
  * confidence, what the number is (T041). */
-export const RANK_NOTE = "The number is a fixed rank per match rule, not a probability.";
+export const RANK_NOTE = `${NUMBER_NOTE} The number isn't a probability.`;
 
 /** SHAPE_NOTE is RANK_NOTE for an Explorer provenance chip (row 59): its
  * number is fixed per kind (claim row SM-11), not per match rule. */
-export const SHAPE_NOTE = "The number is fixed per kind (1.0 for anything read from code; a mapped item takes its link's rank), not a probability.";
+export const SHAPE_NOTE = "The number is fixed per kind (1.0 for anything read from code; a mapped item takes its link's number), not a probability.";
 
 /** withNumber puts a stored confidence beside a plain word (T041): "Exact
  * path match · 0.9", the one "rule · number" form of the plain style. */
@@ -116,25 +122,13 @@ export type WordedTier = "fact" | "exact" | "suffix";
 
 const TIER_WORD: Record<WordedTier, string> = { fact: "Fact", exact: "Exact path match", suffix: "Path suffix match" };
 
-/** The legend's explanation of a worded tier. Both styles show the
- * numbers in the chip (T041), so the explanation carries none. */
+/** The legend's explanation of a worded tier. The number of a line depends
+ * on what its link rests on, so it stands on the line and not here. */
 const TIER_DETAIL: Record<WordedTier, { technical: string }> = {
   fact: { technical: "exposure or invoke" },
   exact: { technical: "URL matches the route path" },
   suffix: { technical: "base URL or route prefix unresolved" },
 };
-
-/** The fixed confidences of a worded tier's match rules. */
-const TIER_NUMBERS: Record<WordedTier, string> = { fact: "1.0", exact: "0.9 / 0.7", suffix: "0.6" };
-
-/** The plain chip shows the first rank only, kept short (T041: about 24
- * characters per visible plain label); a second rank is in its tooltip. */
-const TIER_NUMBERS_SHORT: Record<WordedTier, string> = { fact: "1.0", exact: "0.9", suffix: "0.6" };
-
-/** The second rank of a tier, said in the plain chip's tooltip. */
-const TIER_SECOND_RANK: Partial<Record<WordedTier, string>> = { exact: "0.7 when the call's origin is assumed, not proven" };
-
-const TIER_TECHNICAL: Record<WordedTier, string> = { fact: `fact ${TIER_NUMBERS.fact}`, exact: `exact ${TIER_NUMBERS.exact}`, suffix: `suffix ${TIER_NUMBERS.suffix}` };
 
 /** kindWords says a stored kind ("client_call") as words ("client call"). */
 export function kindWords(kind: string): string {
@@ -164,7 +158,7 @@ export interface RouteText {
   title: string;
 }
 
-const FOOTNOTE_START = "Fact paths read “depends on”, inferred paths “may depend on”; ";
+const FOOTNOTE_START = "“Depends on it” rests on facts only, “may be affected” on at least one inferred step; ";
 
 function entry<A>(e: Entry<A>): Entry<A> {
   return e;
@@ -206,8 +200,8 @@ export const LABELS = {
    * explanation. */
   legendTier: entry<WordedTier>({
     rows: { 8: "exact" },
-    plain: (t) => ({ text: `${TIER_WORD[t]} · ${TIER_NUMBERS_SHORT[t]}`, title: `${TIER_DETAIL[t].technical}${TIER_SECOND_RANK[t] !== undefined ? `; ${TIER_SECOND_RANK[t]}` : ""}. ${RANK_NOTE}` }),
-    technical: (t) => ({ text: TIER_TECHNICAL[t], title: `${TIER_DETAIL[t].technical} (${TIER_WORD[t]})` }),
+    plain: (t) => ({ text: TIER_WORD[t], title: `${TIER_DETAIL[t].technical}. ${NUMBER_NOTE}` }),
+    technical: (t) => ({ text: t, title: `${TIER_DETAIL[t].technical} (${TIER_WORD[t]}). ${NUMBER_NOTE}` }),
   }),
   /** Changes: a route's full path (row 9), the same in both styles. */
   route: entry<RouteText>({
@@ -600,13 +594,6 @@ export const LABELS = {
     },
     technical: (a) => ({ text: `${a.kind} ${confidenceNumber(a.confidence)} ${a.rule}`, title: `${SHAPE_KIND_WORD[a.kind] ?? a.kind}: ${SHAPE_KIND_MEANING[a.kind] ?? "a kind this UI does not know"}` }),
   }),
-  /** Explorer: a section's state line (row 60, SM-2..SM-5, OG-41). Plain
-   * never says "none" for a section that was not read. */
-  sectionState: entry<{ state: string; section: string }>({
-    rows: { 60: { state: "not_read", section: "query" } },
-    plain: (a) => ({ text: SECTION_STATE_WORD[a.state] ?? a.state, title: `${a.section}: state ${a.state}` }),
-    technical: (a) => ({ text: a.state, title: `${a.section}: ${SECTION_STATE_WORD[a.state] ?? a.state}` }),
-  }),
   /** Explorer: where an operation's path comes from when it is not a
    * literal read from code (row 61, OG-43, OG-92). */
   resolution: entry<string>({
@@ -625,14 +612,6 @@ export const LABELS = {
     rows: { 63: "unused" },
     plain: (s) => ({ text: s === "used" ? "set by you, used" : s === "unused" ? "set by you, not used" : `set by you, ${s}`, title: `explorer.path_values status ${s}` }),
     technical: (s) => ({ text: `set_by_you ${s}`, title: s === "used" ? "set by you, used" : "set by you, not used" }),
-  }),
-  /** Explorer: the claim row that keeps an item out of the standard
-   * fields (row 64, OG-73..OG-87). Plain hides the id; it stays in the
-   * tooltip with the reason. */
-  documentRow: entry<{ row: string; why: string }>({
-    rows: { 64: { row: "OG-76", why: "a name read in code: its type and whether it must be sent are not read" } },
-    plain: (a) => ({ text: "", title: `not a standard OpenAPI field (${a.row}): ${a.why}` }),
-    technical: (a) => ({ text: a.row, title: `not a standard OpenAPI field: ${a.why}` }),
   }),
   // T029 Explorer, Try it out (rows 65-68, part B): a base URL
   // suggestion's source, where an environment's auth comes from, why a
@@ -691,13 +670,6 @@ export const LABELS = {
     rows: { 70: { count: 266, of: 273, noun: "routes" } },
     plain: (a) => ({ text: `path rests on an assumption · ${a.count === a.of ? "all" : `${String(a.count)} of ${String(a.of)}`}`, title: `Path assumption on ${String(a.count)} of ${String(a.of)} ${a.noun}: named on the route, and marked on every row that has it (flag path_assumed)` }),
     technical: (a) => ({ text: `path_assumed · ${a.count === a.of ? "all" : `${String(a.count)} of ${String(a.of)}`}`, title: `A composed path rests on an assumption on ${String(a.count)} of ${String(a.of)} ${a.noun}; marked on every row that has it` }),
-  }),
-  /** Callers: the lead of an assumption every caller of the list carries
-   * with the same text, said once above the table (row 71). */
-  sharedAssumption: entry<{ count: number; code: string }>({
-    rows: { 71: { count: 2, code: "path_assumed" } },
-    plain: (a) => ({ text: `${a.count === 2 ? "Both callers rest" : `All ${String(a.count)} callers rest`} on one assumption.`, title: `Said once: every caller below carries this reason (${a.code}) with the same text` }),
-    technical: (a) => ({ text: `${a.code} on ${String(a.count)} callers:`, title: `Every caller below rests on the same assumption, said once` }),
   }),
   /** Route header: the facts a Precise label does not cover, as a count
    * with the facts in the tooltip (row 72); technical lists them. */
@@ -917,7 +889,7 @@ function statusList(by: Readonly<Record<string, number>>): string {
 }
 
 /** SHAPE_KIND_WORD says a shape item's kind (SM-6..SM-10) in words. */
-const SHAPE_KIND_WORD: Record<string, string> = { fact: "Fact", read_in_handler: "Read in handler", intended: "Intended", returned: "Returned", mapped: "Mapped" };
+const SHAPE_KIND_WORD: Record<string, string> = { fact: "Fact", read_in_handler: "Read in handler", intended: "Intended", returned: "Returned", mapped: "Mapped", read_in_middleware: "Read in middleware" };
 
 /** SHAPE_KIND_MEANING is the one-line meaning of a kind, for tooltips. */
 const SHAPE_KIND_MEANING: Record<string, string> = {
@@ -925,6 +897,7 @@ const SHAPE_KIND_MEANING: Record<string, string> = {
   read_in_handler: "a name read in the handler or a function it calls; its type and whether it must be sent are not read",
   intended: "a static type nothing checks at runtime",
   returned: "the declared type of a returned value, not validated by the framework",
+  read_in_middleware: "read or sent by a middleware that runs before the handler; its type and whether it must be sent are not read",
   mapped: "from a committed spec or a typed client linked to the route, at that link's confidence",
 };
 
@@ -956,6 +929,9 @@ const REASON_WORD: Record<string, string> = {
   method_override: "a method override turns this GET or HEAD into another method",
   body_on_get_or_head: "a GET or HEAD with a body is treated as changing data",
   free_form_path: "a free-form path does not match the operation",
+  shared_address: "one address for all services: it asks each time",
+  unknown_service: "Graphvein doesn't know which service this is, so it asks every time.",
+  new_route: "This route was added after you chose \"don't ask again\".",
 };
 
 /** TRUNCATION_WORD says why a response body was cut (TI-15). */
@@ -965,17 +941,6 @@ const TRUNCATION_WORD: Record<string, string> = {
   read_error: "cut by a read error",
 };
 
-/** SECTION_STATE_WORD says a section state (SM-2..SM-5) in words. */
-const SECTION_STATE_WORD: Record<string, string> = {
-  not_read: "Not read by Graphvein",
-  provably_none: "None, proven",
-  // A proven-empty header, query or cookie section of an operation whose
-  // security scheme reads (or may read) there: the scheme's credential is
-  // not "none" (T029 part B).
-  none_besides_scheme: "None besides the security scheme",
-  partial: "Partial: more may exist",
-  complete: "Complete",
-};
 
 const RESOLUTION_WORD: Record<string, string> = {
   literal: "path as written",

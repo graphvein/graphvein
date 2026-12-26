@@ -41,9 +41,11 @@ func destructuredExpected() map[string]clientPrecisionWant {
 		// The wrappers' own requests (rows DO-1 to DO-4 admit them).
 		"api.ts:29": wrapper("DO-2"),
 		"api.ts:46": wrapper("DO-1"),
-		// A nested wrapper passing a const options object: the existing
-		// rule keeps a supplied nonliteral options argument unknown.
-		"api.ts:39": dynamic("DO-D"),
+		// A nested function with a const options object is no wrapper by
+		// these rows; its callers' paths are read by row HP-1.
+		"api.ts:39":     wrapper("DO-D"),
+		"callers.ts:12": linked("DO-D", "GET"),
+		"callers.ts:13": linked("DO-D", "POST"),
 		// DO-1: no options (the default GET), POST with a body and the
 		// computed CSRF header (DO-4) and the headers object (DO-3), a
 		// shorthand data, DELETE with auth false, the CP-2 casing, an
@@ -66,17 +68,27 @@ func destructuredExpected() map[string]clientPrecisionWant {
 		"callers.ts:19": dynamic("DO-1"),
 		// DO-D: a bare pattern source, a renamed element, a method write,
 		// an else branch, a loop, an escape, a closure write, a write
-		// after the fetch: no wrapper, the fetch's own request stays.
-		"refused.ts:9":  dynamic("DO-D"),
-		"refused.ts:14": dynamic("DO-D"),
-		"refused.ts:20": dynamic("DO-D"),
-		"refused.ts:30": dynamic("DO-D"),
-		"refused.ts:38": dynamic("DO-D"),
-		"refused.ts:44": dynamic("DO-D"),
-		"refused.ts:51": dynamic("DO-D"),
-		"refused.ts:56": dynamic("DO-D"),
-		// A computed key of a module let (DO-4 refuses the whole init).
-		"refused.ts:66": dynamic("DO-4"),
+		// after the fetch, and a computed key of a module let (DO-4 refuses
+		// the whole init): no wrapper by these rows. The callers' paths are
+		// read by row HP-1, their method where no write of it is possible.
+		"refused.ts:9":  wrapper("DO-D"),
+		"refused.ts:14": wrapper("DO-D"),
+		"refused.ts:20": wrapper("DO-D"),
+		"refused.ts:30": wrapper("DO-D"),
+		"refused.ts:38": wrapper("DO-D"),
+		"refused.ts:44": wrapper("DO-D"),
+		"refused.ts:51": wrapper("DO-D"),
+		"refused.ts:56": wrapper("DO-D"),
+		"refused.ts:66": wrapper("DO-4"),
+		"refused.ts:78": linked("DO-D", "POST"),
+		"refused.ts:79": linked("DO-D", "POST"),
+		"refused.ts:80": dynamic("DO-D"),
+		"refused.ts:81": linked("DO-D", "POST"),
+		"refused.ts:82": linked("DO-D", "PUT"),
+		"refused.ts:83": linked("DO-D", "PUT"),
+		"refused.ts:84": linked("DO-D", "PATCH"),
+		"refused.ts:85": linked("DO-D", "PATCH"),
+		"refused.ts:86": linked("DO-4", "DELETE"),
 		// A headers object stored twice (DO-3 refuses it; row FI-13
 		// then refuses the unknown headers).
 		"refused.ts:75": wrapper("DO-3"),

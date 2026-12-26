@@ -7,7 +7,7 @@ import { useState } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { FlowResponse } from "@/api/flow";
-import { buildGraph, COL, COLUMNS, type GraphOptions, type Hops } from "@/sections/api/flow/graph";
+import { buildGraph, edgeFacts, COL, COLUMNS, type GraphOptions, type Hops } from "@/sections/api/flow/graph";
 import FlowTab, { fitsChain, layoutAtCap, type LayoutRunner } from "@/sections/api/flow/FlowTab";
 import { CAPTION_ROW, CAPTION_ROW_GAP, chainColumns, estimatedGap, placeCaption, TABLE_GAP } from "@/sections/api/flow/layout";
 import { CARD_MAX_W, CARD_MIN_CAP, captionWidth, cardCap, cardSize } from "@/sections/api/flow/measure";
@@ -205,6 +205,16 @@ describe("Flow tab", () => {
     expect(summary.textContent).toContain("1 near miss");
     expect(summary.textContent).toContain("3 functions call an owner or enclosing function (hop 2; not callers of this route)");
     expect(screen.getAllByText("calls makeHooks.useGetFlow (contains this call)")).toHaveLength(2);
+  });
+
+  it("says once above the canvas what the drawn calls rest on, without a row's id", async () => {
+    const f = flowGolden("flow-route-literal-origin");
+    await renderFlow(f);
+    expect(screen.getByTestId("assumption-line").textContent).toMatch(/assumes? that origin http:\/\/localhost:4000 is this repository's server\.$/);
+    const e = f.edges.findIndex((x) => x.assumptions.length > 0);
+    const line = buildGraph(f, { hops: 2, nearMisses: true, tiers: new Set(FILTER_TIERS) }).edges.find((x) => x.origin.type !== "candidate" && x.origin.index === e);
+    if (line === undefined) throw new Error("fixture changed");
+    expect(edgeFacts(f, line)).toContain("assumes that origin http://localhost:4000 is this repository's server");
   });
 
   it("selects a card on click, with a toolbar for every card action", async () => {

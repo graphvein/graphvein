@@ -1,47 +1,229 @@
 {
   "lead": "Trace any route, call or table across your stack.",
-  "sublead": "Frontend calls behind a route, its handler, the tables it may read or write, and what a change reaches.",
-  "eyebrow": "Preview release · Runs locally · No LLM · Apache {apache-version}",
-  "cards_title": "Measured on real repositories",
-  "cards": [
+  "sublead": "Graphvein maps your code: what calls a route, what handles it, which tables it may touch.",
+  "meta": "Preview · Runs locally · No LLM needed · Apache {apache-version}",
+  "trace": {
+    "title": "Sign-up in langflow",
+    "rest": ", from the page to the tables",
+    "stops": [
+      {
+        "kind": "Page",
+        "name": "SignUp",
+        "at": "SignUpPage/index.tsx:48"
+      },
+      {
+        "kind": "Call",
+        "name": "useAddUser",
+        "at": "use-post-add-user.ts:16",
+        "mark": "Inferred · 0.9"
+      },
+      {
+        "kind": "Route",
+        "verb": "POST",
+        "name": "/api/v1/users/"
+      },
+      {
+        "kind": "Handler",
+        "name": "add_user",
+        "at": "api/v1/users.py:57"
+      },
+      {
+        "kind": "Tables",
+        "tables": [
+          {
+            "name": "user",
+            "use": "may read and write"
+          },
+          {
+            "name": "folder",
+            "use": "reads and writes"
+          }
+        ]
+      }
+    ]
+  },
+  "proof": {
+    "title": "Claude Code is right more often with Graphvein",
+    "text": "Opus {bench-model}, {bench-runs} answers on two projects we test with.",
+    "sides": [
+      {
+        "label": "on its own",
+        "number": "claude-base"
+      },
+      {
+        "label": "with Graphvein",
+        "number": "claude-mcp"
+      }
+    ],
+    "of": "of {bench-runs} right",
+    "source": "docs/evidence/benchmark/results-2026-11-24.md",
+    "source_label": "How we measured",
+    "source_name": "How we measured Claude Code"
+  },
+  "found": {
+    "title": "{links-correct} links checked, all correct",
+    "text": "Graphvein doesn't find every call: between {linked-low} and {linked-high} in three projects we test with. Calls it sees but can't link are listed.",
+    "source": "docs/evidence/link-precision.md",
+    "source_label": "How we measured",
+    "source_name": "How we measured the links",
+    "bars": {
+      "title": "How much Graphvein finds",
+      "text": "Frontend calls linked to the right server route, in three projects we test with.",
+      "checked": "{links-correct} links checked against the source code, all correct.",
+      "projects": [
+        {
+          "name": "langflow",
+          "what": "AI workflow builder",
+          "number": "linked-langflow"
+        },
+        {
+          "name": "seerr",
+          "what": "media request manager",
+          "number": "linked-seerr"
+        },
+        {
+          "name": "owncast",
+          "what": "live streaming server",
+          "number": "linked-owncast"
+        }
+      ]
+    }
+  },
+  "stack": {
+    "title": "Does it read your stack?",
+    "items": [
+      {
+        "name": "TypeScript, JavaScript",
+        "reads": "React, Next.js, Angular, Express, Prisma, Drizzle"
+      },
+      {
+        "name": "Python",
+        "reads": "FastAPI, SQLAlchemy, SQLModel, Alembic"
+      },
+      {
+        "name": "Go",
+        "reads": "net/http, chi, gin, echo, gorilla/mux, GORM"
+      },
+      {
+        "name": "Rust",
+        "reads": "Axum, Tauri, Diesel, sqlx"
+      },
+      {
+        "name": "Java",
+        "reads": "Routes of Spring MVC controllers"
+      }
+    ],
+    "more": {
+      "text": "Everything it reads, and what it doesn’t yet",
+      "page": "/status/"
+    }
+  },
+  "sure": {
+    "title": "Every answer says how it was found",
+    "items": [
+      {
+        "kind": "fact",
+        "label": "Fact",
+        "text": "Read straight from the code."
+      },
+      {
+        "kind": "inferred",
+        "label": "Inferred",
+        "text": "Matched by a rule, with a number for how strong the evidence is."
+      },
+      {
+        "kind": "unknown",
+        "label": "Unknown",
+        "text": "Listed, never guessed, never counted as zero."
+      }
+    ],
+    "links": [
+      {
+        "text": "How Graphvein decides",
+        "page": "/how-graphvein-decides/"
+      },
+      {
+        "text": "How it is verified",
+        "page": "/how-it-is-verified/"
+      },
+      {
+        "text": "Known gaps",
+        "page": "docs/known-gaps.md"
+      }
+    ]
+  },
+  "start": {
+    "title": "Try it on your own code",
+    "text": "Download it for Windows, macOS or Linux, then run two commands in your repository.",
+    "fine": "Preview release {release-version}.",
+    "more": {
+      "text": "What works today",
+      "page": "/status/"
+    }
+  },
+  "decides_intro": "Everything Graphvein shows carries a label that says how it was found. Higher numbers mean stronger evidence for a link. The number isn't a probability.",
+  "decides": [
     {
-      "number": "links-correct",
-      "label": "caller links judged in three repos, all correct",
-      "text": "",
-      "source": "docs/evidence/link-precision.md",
-      "source_label": "How we measured"
+      "kind": "fact",
+      "title": "Fact",
+      "rank": "{rank-fact}",
+      "body": "Read straight from the code, for example a route registration. A fact always has the number {rank-fact}."
     },
     {
-      "number": "recall-app-seerr",
-      "number_to": "recall-app-langflow",
-      "label": "of client calls linked in application code (seerr, langflow)",
-      "text": "",
-      "source": "docs/evidence/link-precision.md",
-      "source_anchor": "recall-in-application-code",
-      "source_label": "How we measured"
+      "kind": "inferred",
+      "title": "Inferred, with a number",
+      "rank": "{rank-exact} · {rank-setting} · {rank-assumed} · {rank-suffix}",
+      "body": "Two things matched by a rule, for example a frontend call to a route by its URL. Higher numbers mean stronger evidence for a link. The number isn't a probability. An exact path match is {rank-exact}. It is {rank-setting} when the address starts with an environment variable that is not known, and {rank-assumed} when the call’s base URL is assumed rather than proven. A path suffix match is {rank-suffix}. An assumption that was checked on little real code lowers the number, down to {rank-unchecked}."
     },
     {
-      "number": "wrong-edges",
-      "label": "TS/JS call edges in {corpora} codebases",
-      "text": "",
-      "source": "docs/evidence/call-binding.md",
-      "source_label": "How we measured"
+      "kind": "unknown",
+      "title": "Unknown",
+      "rank": "—",
+      "body": "The code does not say, for example a URL built at runtime. Graphvein lists these instead of guessing, and never counts an unknown as zero or as “no change”."
     },
     {
-      "number": "claude-base",
-      "number_to": "claude-mcp",
-      "range_sep": " → ",
-      "label": "Claude Code answers right, without vs with the MCP server",
-      "text": "Correct runs out of {bench-runs}",
-      "source": "docs/evidence/benchmark/results-2026-11-24.md",
-      "source_label": "How we measured"
+      "kind": "precise",
+      "title": "Precision labels",
+      "rank": "Precise · Best effort",
+      "body": "Each area is labelled Precise or Best effort. Precise never means complete. Precise structure covers four languages (Go, Python, Rust and TypeScript/JavaScript); calls are Best effort in every language."
+    }
+  ],
+  "verified_intro": "Every claim the site makes points to public material you can check.",
+  "verified": [
+    {
+      "title": "Claim contract tables",
+      "body": "Where an extractor covers a large language or framework surface, every form it models has exactly one row, and every other form falls to a single unknown default branch. Tests keep the code and the tables {claims-one-to-one}.",
+      "page": "docs/contract/claims/README.md"
+    },
+    {
+      "title": "Decision records",
+      "body": "Design decisions are recorded as ADRs: context, options considered, decision, consequences and known gaps.",
+      "page": "docs/adr/"
+    },
+    {
+      "title": "Golden fixtures and tests",
+      "body": "Extractors and linkers are tested against committed fixtures with golden output.",
+      "repo": "testdata/"
+    },
+    {
+      "title": "CI on Windows, macOS and Linux",
+      "body": "CI runs the main module on all three, with cgo disabled.",
+      "repo": ".github/workflows/"
+    },
+    {
+      "title": "Agent benchmark: method and answers",
+      "body": "For the benchmark of coding agents with and without the MCP server, the questions, the method, a row for every run and the final answers are published. Answers are graded by a script against facts verified from the source code; no language model judges an answer.",
+      "page": "docs/evidence/benchmark/README.md"
+    },
+    {
+      "title": "Release checksums and provenance",
+      "body": "Each release lists a checksum for every archive, and every archive has a build provenance attestation from the release workflow.",
+      "repo": ".github/workflows/release.yml"
     }
   ],
   "reads": {
     "title": "What it reads",
-    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript, and the outgoing HTTP calls of Go, Python, Rust and Node.js code, linked between services where the deployment files prove the service. Maven, Gradle and Composer manifests name the frameworks they declare as found, not read. CLI commands and MCP tools are facts in Go and Rust (some details inferred) and inferred in TypeScript and Python. A frontend-only repository gets the architecture map, call flows and change impact; in a project with its backend, its calls link to the backend's routes. “Not read yet” marks a gap; “—”, a kind of fact the language or file type does not have.",
-    "link": "Full status →",
-    "page": "/status/",
+    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript, and the outgoing HTTP calls of Go, Python, Rust and Node.js code, linked between services where the deployment files prove the service or you list its address. Of Java, annotated Spring MVC controllers give routes; Maven, Gradle and Composer files name the other frameworks they declare as found, not read. CLI commands and MCP tools are facts in Go and Rust (some details inferred) and inferred in TypeScript and Python. A frontend-only repository gets the architecture map, call flows and change impact; in a project with its backend, its calls link to the backend's routes. “Not read yet” marks a gap; “—”, a kind of fact the language or file type does not have.",
     "columns": [
       "Pages and components",
       "HTTP routes",
@@ -56,7 +238,7 @@
         "cells": [
           "Angular (components, DI, router, templates), React (components, react-router), Next.js (pages, server actions)",
           "Express, Next.js",
-          "fetch, axios, Angular HttpClient, hey-api, Orval, Supabase JS, Tauri invoke, Next.js public env values; in Node.js also got, ky, undici, node-fetch, request",
+          "fetch, axios, Angular HttpClient, AngularJS $http behind nginx, useSWR, hey-api, Orval, Supabase JS, Tauri invoke, Next.js public env values; in Node.js also got, ky, undici, node-fetch, request",
           "Prisma, Drizzle, Sequelize, TypeORM, Supabase types",
           "commander, yargs, MCP SDK (inferred)"
         ],
@@ -81,7 +263,7 @@
           "not read yet",
           "FastAPI",
           "requests, httpx, aiohttp, urllib",
-          "SQLModel, SQLAlchemy",
+          "SQLModel, SQLAlchemy, Alembic migrations",
           "click, Typer, MCP SDK, FastMCP (inferred)"
         ],
         "span": ""
@@ -123,10 +305,22 @@
         "span": ""
       },
       {
-        "name": "Java, C#, Dart",
+        "name": "Java",
+        "note": "structure is Best effort",
+        "cells": [
+          "not read yet",
+          "Spring MVC (annotated controllers)",
+          "found, not read",
+          "found, not read",
+          "not read yet"
+        ],
+        "span": ""
+      },
+      {
+        "name": "C#, Dart",
         "note": "",
         "cells": [],
-        "span": "Structure only, Best effort; Maven and Gradle frameworks found, not read"
+        "span": "Structure only, Best effort"
       }
     ]
   },
@@ -150,105 +344,10 @@
     "serve_comment": "web UI at http://{serve-address}/",
     "more": "Building and testing need only Go; Node is needed only to change the web UI."
   },
-  "terminal_note": "",
-  "status_short": "Preview release ({release-version}); contributions welcome. Index and serve one repository or several, in a local web UI and over MCP.",
-  "decides_short": [
-    {
-      "text": "Fact {rank-fact}: read straight from the code.",
-      "page": "/how-graphvein-decides/"
-    },
-    {
-      "text": "Inferred {rank-exact}, {rank-assumed} or {rank-suffix}: a fixed rank per match rule, not a probability.",
-      "page": "/how-graphvein-decides/"
-    },
-    {
-      "text": "Unknown: listed, never guessed, never counted as zero.",
-      "page": "docs/known-gaps.md"
-    },
-    {
-      "text": "Precise or Best effort: labelled per area, with the reason.",
-      "page": "/how-graphvein-decides/"
-    }
-  ],
-  "decides_intro": "Everything Graphvein shows carries a label that says how it was found. The number next to a link is a fixed rank per match rule, not a probability.",
-  "decides": [
-    {
-      "kind": "fact",
-      "title": "Fact",
-      "rank": "{rank-fact}",
-      "body": "Read straight from the code, for example a route registration. A fact always has the number {rank-fact}."
-    },
-    {
-      "kind": "inferred",
-      "title": "Inferred, with a fixed rank",
-      "rank": "{rank-exact} · {rank-assumed} · {rank-suffix}",
-      "body": "Two things matched by a rule, for example a frontend call to a route by its URL. The number is a fixed rank per match rule, not a probability: an exact path match is {rank-exact}, or {rank-assumed} when the call’s base URL is assumed rather than proven, and a path suffix match is {rank-suffix}."
-    },
-    {
-      "kind": "unknown",
-      "title": "Unknown",
-      "rank": "—",
-      "body": "The code does not say, for example a URL built at runtime. Graphvein lists these instead of guessing, and never counts an unknown as zero or as “no change”."
-    },
-    {
-      "kind": "precise",
-      "title": "Precision labels",
-      "rank": "Precise · Best effort",
-      "body": "Each area is labelled Precise or Best effort. Precise never means complete. Precise structure covers four languages (Go, Python, Rust and TypeScript/JavaScript); calls are Best effort in every language."
-    }
-  ],
-  "verified_short": [
-    {
-      "text": "Claim contract tables: one row per modelled form.",
-      "page": "docs/contract/claims/README.md"
-    },
-    {
-      "text": "Design decisions recorded as ADRs.",
-      "page": "docs/adr/"
-    },
-    {
-      "text": "Benchmark method and every run published.",
-      "page": "docs/evidence/benchmark/README.md"
-    },
-    {
-      "text": "Golden fixtures and tests, CI on Windows, macOS and Linux.",
-      "page": "/how-it-is-verified/"
-    }
-  ],
-  "verified_intro": "Every claim the site makes points to public material you can check.",
-  "verified": [
-    {
-      "title": "Claim contract tables",
-      "body": "Where an extractor covers a large language or framework surface, every form it models has exactly one row, and every other form falls to a single unknown default branch. Tests keep the code and the tables {claims-one-to-one}.",
-      "page": "docs/contract/claims/README.md"
-    },
-    {
-      "title": "Decision records",
-      "body": "Design decisions are recorded as ADRs: context, options considered, decision, consequences and known gaps.",
-      "page": "docs/adr/"
-    },
-    {
-      "title": "Golden fixtures and tests",
-      "body": "Extractors and linkers are tested against committed fixtures with golden output.",
-      "repo": "testdata/"
-    },
-    {
-      "title": "CI on Windows, macOS and Linux",
-      "body": "CI runs the main module on all three, with cgo disabled.",
-      "repo": ".github/workflows/"
-    },
-    {
-      "title": "Benchmark method and raw results",
-      "body": "Questions, method, every run’s row and final answer are published. Answers are graded by a script against facts verified from the source code; no language model judges an answer.",
-      "page": "docs/evidence/benchmark/README.md"
-    },
-    {
-      "title": "Release checksums and provenance",
-      "body": "Each release lists a checksum for every archive, and every archive has a build provenance attestation from the release workflow.",
-      "repo": ".github/workflows/release.yml"
-    }
-  ],
-  "gallery_title": "More screenshots",
-  "coming": [],
-  "footer": "No cookies, no tracking, no third-party scripts or fonts."
+  "footer": "No cookies, no tracking, no third-party scripts or fonts.",
+  "show": {
+    "bars": true,
+    "chart": true,
+    "tokens": true
+  }
 }

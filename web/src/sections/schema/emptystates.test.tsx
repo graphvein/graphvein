@@ -5,20 +5,22 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import type { UnreadTool } from "@/api/schema";
+import { readUnreadTools, type UnreadTool } from "@/api/schema";
 import { NoneFound, noneTitle, schemaPassesText } from "@/sections/schema/EmptyStates";
+import { unreadTitle } from "@/sections/schema/SourceCards";
 import { craftedSummary } from "@/test/schemaFixtures";
 
 describe("found-none page wording (T066)", () => {
   it("lists every source read today and keeps Prisma out of the not-read list", () => {
     render(<NoneFound summary={craftedSummary({ found: "none", repository: "owncast", sources_read: ["migrations", "models"], unread_tools: [] })} />);
     const reads = screen.getByTestId("none-looks-for").textContent;
-    for (const s of ["sqlx", "Supabase", "SQLModel", "Prisma schemas", "Drizzle", "Sequelize", "TypeORM", "Diesel", "GORM v2", "Supabase generated types"]) {
+    for (const s of ["sqlx", "Supabase", "alembic.ini", "SQLModel", "SQLAlchemy", "Prisma schemas", "Drizzle", "Sequelize", "TypeORM", "Diesel", "GORM v2", "Supabase generated types"]) {
       expect(reads).toContain(s);
     }
     const notRead = screen.getByTestId("none-not-read").textContent;
     expect(notRead).not.toMatch(/Prisma,/);
-    expect(notRead).toContain("SQLAlchemy declarative classes that are not SQLModel");
+    expect(notRead).toContain("Django models");
+    expect(notRead).not.toMatch(/Alembic|SQLAlchemy/);
     const footer = screen.getByTestId("none-footer").textContent;
     expect(footer).toContain("looked for migration sets and model tables in every indexed file.");
     expect(footer).not.toContain("Cargo");
@@ -49,5 +51,13 @@ describe("found-none page wording (T066)", () => {
     render(<NoneFound summary={craftedSummary({ found: "none", sources_read: ["migrations", "models"], unread_tools: tools })} />);
     const items = Array.from(screen.getByTestId("none-unread-tools").querySelectorAll("li"), (li) => li.textContent);
     expect(items).toEqual(["GORM v1 imports in model (3 files): not read yet.", "Diesel migrations directory crates/db/migrations (1 file): not read yet."]);
+  });
+
+  it("says why an Alembic set was refused", () => {
+    const refused: UnreadTool = { tool: "alembic", path: "db", marker: "alembic.ini", files: 2, reason: "the repository pins alembic 1.12.1" };
+    render(<NoneFound summary={craftedSummary({ found: "none", sources_read: ["migrations", "models"], unread_tools: [refused] })} />);
+    expect(screen.getByTestId("none-unread-tools").textContent).toContain("not read: the repository pins alembic 1.12.1.");
+    expect(unreadTitle(refused)).toBe("Alembic migrations found, not read");
+    expect(readUnreadTools([refused, { ...refused, reason: null }])).toEqual([refused, { tool: "alembic", path: "db", marker: "alembic.ini", files: 2 }]);
   });
 });

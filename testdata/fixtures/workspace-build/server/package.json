@@ -1,0 +1,14 @@
+{
+  "name": "@ws/server",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "@ws/server-kit": "*",
+    "@ws/shared": "*",
+    "@ws/fixed": "*",
+    "@ws/api-client": "*",
+    "@ws/globbed": "*",
+    "@ws/scripted": "*"
+  }
+}

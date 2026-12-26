@@ -37,6 +37,10 @@ type Builder struct {
 	// say (admitted). Link runs a pass once more with it to split the
 	// records (row EF-18).
 	factTier bool
+	// held are the registration sites records rest on beside their own
+	// (Hold), registrations what the pass's files register (row EF-19).
+	held          map[string]bool
+	registrations registrationSet
 }
 
 // admitted returns the band a family's records resting on the sets carry

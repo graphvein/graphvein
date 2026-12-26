@@ -20,7 +20,9 @@
 //   the map is never presented as an absence.
 
 import type { Across, ArchitectureResponse, Cell, ChainEdge, ChainMember, Component, Database, ExternalCaller, ExternalSystem, Ghost, Link, RemoteMember, Stub } from "@/api/architecture";
+import { declaredAddress } from "@/components/DeclaredLink";
 import type { HiddenParts } from "@/lib/labels";
+import type { ExtBlock, Loose } from "@/sections/architecture/large";
 
 /** ShowOptions are the Show toggles. Libraries (the band, AG4 as revised
  * by T067) and SDK chips (AG5) are on by default; tests and docs are off
@@ -56,10 +58,16 @@ export type MapNode =
   // stub: the SDK chip on the card (AG5), null when none or toggled off;
   // fan: the card's line chip into the band; narrow: the 180 px card the
   // map uses above NARROW_CARDS cards (kind on the second line).
-  | { type: "component"; id: string; component: Component; ghosts: Ghost[]; expanded: boolean; across: Across | null; stub: Stub | null; fan: Fan | null; narrow: boolean }
+  // twin (a large map): another card has the same name, so the folder is
+  // shown with it.
+  | { type: "component"; id: string; component: Component; ghosts: Ghost[]; expanded: boolean; across: Across | null; stub: Stub | null; fan: Fan | null; narrow: boolean; twin?: boolean }
   | { type: "database"; id: string; database: Database }
-  // external: a CE9 card, one per external host the calls reach.
-  | { type: "external"; id: string; system: ExternalSystem }
+  // external: a CE9 card, one per external host the calls reach; block:
+  // the large map's block it is a row of.
+  | { type: "external"; id: string; system: ExternalSystem; block?: string; alone?: boolean }
+  // A large map's blocks and groups (large.ts).
+  | ExtBlock
+  | Loose
   // The libraries band (one per map) and its chips.
   | { type: "band"; id: string; band: Band }
   | { type: "library"; id: string; component: Component; users: number; display: string; row: number }
@@ -108,6 +116,8 @@ export interface MapEdge {
   /** external lines (CE9): one caller's calls to an external system;
    * dashed when every one is inferred (SI-E2 or a branch). */
   external?: ExternalCaller;
+  /** The external systems a large map's line to a block reaches. */
+  hosts?: string[];
 }
 
 export interface MapModel {
@@ -117,6 +127,18 @@ export interface MapModel {
   /** Cards on the map, band chips not counted (the minimap shows above
    * MINIMAP_CARDS). */
   cards: number;
+  /** A large map (large.ts): text sized for the whole view. */
+  large?: boolean;
+}
+
+/** declaredLine says whether the calls behind a line rest on an address
+ * the user gave: all of them (its own dash), some, or none. A link lists its
+ * first calls only, so a line with more is never "all". */
+export function declaredLine(e: MapEdge): "all" | "some" | "none" {
+  const members = e.links.flatMap((l) => l.members);
+  const n = members.filter((m) => declaredAddress(m.assumptions) !== null).length;
+  const listed = e.links.every((l) => l.count <= l.members.length);
+  return n === 0 ? "none" : n === members.length && listed ? "all" : "some";
 }
 
 /** Fan is a card's line chip into the band: the summed count of its
@@ -194,9 +216,10 @@ export function placement(c: Component, show: ShowOptions): "card" | "libraries"
  * link's own counts when it is mixed itself, else its member count). */
 export function mergeCells(cells: readonly { cell: Cell; weight: number }[]): Cell {
   const first = cells[0];
-  if (first === undefined) return { value: "?", state: "unknown", source: "unknown: no link", rows: [], counts: null };
+  if (first === undefined) return { value: "?", state: "unknown", source: "unknown: no link", rows: [], counts: null, middleware: null };
+  if (cells.length === 1) return first.cell;
   const same = cells.every((c) => c.cell.value === first.cell.value && c.cell.state === first.cell.state);
-  if (same && first.cell.state !== "mixed") return first.cell;
+  if (same && first.cell.state !== "mixed") return first.cell.middleware === null ? first.cell : { ...first.cell, middleware: null };
   const counts: Record<string, number> = {};
   const rows: string[] = [];
   for (const { cell, weight } of cells) {
@@ -204,7 +227,7 @@ export function mergeCells(cells: readonly { cell: Cell; weight: number }[]): Ce
     if (cell.counts !== null) for (const [v, n] of Object.entries(cell.counts)) counts[v] = (counts[v] ?? 0) + n;
     else counts[cell.value] = (counts[cell.value] ?? 0) + weight;
   }
-  return { value: "mixed", state: "mixed", source: "members differ; counts per value", rows, counts };
+  return { value: "mixed", state: "mixed", source: "members differ; counts per value", rows, counts, middleware: null };
 }
 
 /** linkCells merges the cells of the links of one line. */
@@ -542,9 +565,11 @@ export function focusOf(model: MapModel, selected: { node: string | null; edge: 
   if (selected.node === null || !model.nodes.some((n) => n.id === selected.node && n.type !== "band")) return null;
   nodes.add(selected.node);
   for (const e of model.edges) {
-    if (e.source === selected.node || e.target === selected.node) {
+    const host = e.hosts?.includes(selected.node) === true;
+    if (e.source === selected.node || e.target === selected.node || host) {
       edges.add(e.id);
       nodes.add(e.source).add(e.target);
+      if (!host) for (const h of e.hosts ?? []) nodes.add(h);
     }
   }
   return { nodes, edges };

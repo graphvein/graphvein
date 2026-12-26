@@ -34,12 +34,15 @@ only edited to replace references to internal planning records.
 | [prisma-models.md](prisma-models.md) | Prisma models | 0057 | `internal/extract/models/prisma` |
 | [python-models-syntax.md](python-models-syntax.md) | Python model syntax payload | 0053 | `internal/lang/python`, `internal/extract/models/sqlmodel` |
 | [python-models-linking.md](python-models-linking.md) | Python model linking | 0054 | `internal/extract/models/sqlmodel` |
+| [route-services.md](route-services.md) | the service a route belongs to: Compose build folders, folders you name, the addresses calls to them are linked by, the documents and addresses per service | 0116, 0121 | `internal/routeservice` |
 | [route-model-types.md](route-model-types.md) | routes that use a database model (MT-20..MT-29: the Schema view's routes, the route detail's tables) | 0081 | `internal/server` |
 | [settings.md](settings.md) | the Settings page's keys, value origins and guarded `graphvein.yaml` edit | 0088 | `internal/config`, `internal/server` |
 | [sequelize-models.md](sequelize-models.md) | Sequelize models | 0061 | `internal/extract/models/sequelize` |
 | [shape-differences.md](shape-differences.md) | request differences of a link (what a call sends, what the route reads) | 0081 | `internal/shapediff`, `internal/extract/routes`, `internal/server` |
+| [spring-mvc.md](spring-mvc.md) | annotated Spring MVC controllers as routes, their refusals and assumptions | 0118 | `internal/extract/routes`, `internal/lang/java` |
 | [table-access.md](table-access.md) | code-to-table access | 0060 | `internal/extract/tableaccess` |
 | [typeorm-models.md](typeorm-models.md) | TypeORM models | 0064 | `internal/extract/models/typeorm` |
+| [uncalled-routes.md](uncalled-routes.md) | routes without a linked caller: verdicts, possible callers, client code that is not read | 0114 | `internal/uncalled`, `internal/extract/clientsnotread`, `internal/server`, `internal/query`, `internal/mcp` |
 | [unknown-prefix-paths.md](unknown-prefix-paths.md) | routes whose prefix is unknown, their client links | 0084 | `internal/extract/routes`, `internal/extract/clients`, `internal/server` |
 | [workspace.md](workspace.md) | the workspace registry, multi-index dispatch, warm indexes, typed folder paths | 0087 | `internal/workspace`, `internal/server` |
 

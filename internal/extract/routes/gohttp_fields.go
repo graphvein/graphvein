@@ -63,6 +63,8 @@ type goOwner struct {
 	kind string
 	rec  *goRecord
 	decl int
+	// at is the owner's position among the names decl declares.
+	at   int
 	path []string
 	// typ and file are the owner's struct type.
 	typ  *facts.GoExpr
@@ -70,7 +72,7 @@ type goOwner struct {
 }
 
 func (o goOwner) key() string {
-	return fmt.Sprintf("%s:%s#%d/%s", o.kind, o.rec.key, o.decl, strings.Join(o.path, "."))
+	return fmt.Sprintf("%s:%s#%d.%d/%s", o.kind, o.rec.key, o.decl, o.at, strings.Join(o.path, "."))
 }
 
 // goFieldParam is a receiver's router field read in a method (GR-F2).
@@ -140,13 +142,19 @@ func (l *goLinker) exprType(at goAt, e *facts.GoExpr) (*facts.GoExpr, string) {
 
 // fieldIndex collects, once, the kept writes of every struct field: the
 // assignments with a field target (row RL-field) and the keyed elements of
-// composite literals in kept syntax. untyped are the field names with an
-// assignment whose owner type is not proven.
+// composite literals in kept syntax. untypedWrites are the files of each
+// field name's assignments whose owner type is not proven.
 func (l *goLinker) fieldIndex() {
 	if l.fieldWrites != nil {
 		return
 	}
-	l.fieldWrites, l.untypedWrites = map[string][]goFieldWrite{}, map[string]bool{}
+	l.fieldWrites, l.untypedWrites = map[string][]goFieldWrite{}, map[string]map[string]bool{}
+	untyped := func(name, file string) {
+		if l.untypedWrites[name] == nil {
+			l.untypedWrites[name] = map[string]bool{}
+		}
+		l.untypedWrites[name][file] = true
+	}
 	var lits func(at goAt, e *facts.GoExpr)
 	lits = func(at goAt, e *facts.GoExpr) {
 		if e == nil {
@@ -160,10 +168,10 @@ func (l *goLinker) fieldIndex() {
 				}
 				if _, _, key := l.structField(at.rec.file, e.Type, el.Key.Name); key != "" {
 					l.fieldWrites[key] = append(l.fieldWrites[key], goFieldWrite{at: at, value: &el.Value, lit: e})
-				} else {
+				} else if !l.storeElsewhere(at.rec.file, at.rec.file, e.Type, el.Key.Name) {
 					// A kept key whose literal type is not proven may
 					// write any field of that name (row RN-stores).
-					l.untypedWrites[el.Key.Name] = true
+					untyped(el.Key.Name, at.rec.file)
 				}
 			}
 		}
@@ -196,7 +204,9 @@ func (l *goLinker) fieldIndex() {
 					_, _, key = l.structField(tfile, t, bd.Target.Name)
 				}
 				if key == "" {
-					l.untypedWrites[bd.Target.Name] = true
+					if t == nil || !l.storeElsewhere(file, tfile, t, bd.Target.Name) {
+						untyped(bd.Target.Name, file)
+					}
 					continue
 				}
 				l.fieldWrites[key] = append(l.fieldWrites[key], goFieldWrite{at: at, value: &bd.Values[0], target: bd.Target, stmt: j})
@@ -246,6 +256,22 @@ func (l *goLinker) fieldIndex() {
 		}
 		l.fieldWrites[key] = out
 	}
+}
+
+// programWrites are the kept writes of a field a read in file from may
+// see: go build leaves the _test.go files out of the program, so a read
+// outside them does not see theirs.
+func (l *goLinker) programWrites(from, key string) []goFieldWrite {
+	if goTestFile(from) {
+		return l.fieldWrites[key]
+	}
+	var out []goFieldWrite
+	for _, w := range l.fieldWrites[key] {
+		if !goTestFile(w.at.rec.file) {
+			out = append(out, w)
+		}
+	}
+	return out
 }
 
 // goExprKey is a compact structural key of an expression.
@@ -310,9 +336,9 @@ func (l *goLinker) ownerOf(at goAt, e *facts.GoExpr) (goOwner, bool) {
 			if bd.Kind != facts.GoBindDefine && bd.Kind != facts.GoBindVar || len(bd.Values) != len(bd.Names) {
 				return goOwner{}, false
 			}
-			v := bd.Values[hasName(bd.Names, e.Name)]
-			if lit := goLiteral(&v); lit != nil {
-				return goOwner{kind: "lit", rec: n.rec, decl: n.decl, typ: lit.Type, file: n.rec.file}, true
+			i := hasName(bd.Names, e.Name)
+			if lit := goLiteral(&bd.Values[i]); lit != nil {
+				return goOwner{kind: "lit", rec: n.rec, decl: n.decl, at: i, typ: lit.Type, file: n.rec.file}, true
 			}
 		}
 	case facts.GoSelector:
@@ -330,8 +356,8 @@ func (l *goLinker) ownerOf(at goAt, e *facts.GoExpr) (goOwner, bool) {
 		// A nested owner: every write of the field is a composite
 		// literal key whose value is a fresh literal.
 		l.fieldIndex()
-		ws := l.fieldWrites[key]
-		if len(ws) == 0 || l.untypedWrites[e.Name] || l.storesOutside(e.Name) > 0 {
+		ws := l.programWrites(at.rec.file, key)
+		if len(ws) == 0 || l.untypedStore(at.rec.file, key, e.Name) || l.storesOutside(at.rec.file, key, e.Name) > 0 {
 			return goOwner{}, false
 		}
 		for _, w := range ws {
@@ -339,7 +365,7 @@ func (l *goLinker) ownerOf(at goAt, e *facts.GoExpr) (goOwner, bool) {
 				return goOwner{}, false
 			}
 		}
-		out := goOwner{kind: o.kind, rec: o.rec, decl: o.decl, path: append(append([]string(nil), o.path...), e.Name), typ: ft, file: sfile}
+		out := goOwner{kind: o.kind, rec: o.rec, decl: o.decl, at: o.at, path: append(append([]string(nil), o.path...), e.Name), typ: ft, file: sfile}
 		if out.kind == "lit" {
 			// The nested literal of this owner's own literal.
 			if l.ownerLiteral(out) == nil {
@@ -369,7 +395,7 @@ func goLiteral(v *facts.GoExpr) *facts.GoExpr {
 // is not a keyed literal).
 func (l *goLinker) ownerLiteral(o goOwner) *facts.GoExpr {
 	bd := o.rec.fn.Bindings[o.decl]
-	lit := goLiteral(&bd.Values[0])
+	lit := goLiteral(&bd.Values[o.at])
 	for _, name := range o.path {
 		if lit == nil {
 			return nil
@@ -390,10 +416,10 @@ func (l *goLinker) ownerLiteral(o goOwner) *facts.GoExpr {
 // GR-F2); ok false when no row reads it.
 func (l *goLinker) fieldRead(at goAt, e *facts.GoExpr, fw, key string) (goValue, bool) {
 	l.fieldIndex()
-	if l.untypedWrites[e.Name] || l.storesOutside(e.Name) > 0 {
+	if l.untypedStore(at.rec.file, key, e.Name) || l.storesOutside(at.rec.file, key, e.Name) > 0 {
 		return goValue{}, false
 	}
-	ws := l.fieldWrites[key]
+	ws := l.programWrites(at.rec.file, key)
 	if len(ws) == 1 {
 		// GR-F1: one writer for every owner.
 		w := ws[0]
@@ -602,7 +628,7 @@ func (l *goLinker) fieldStoreRead(at goAt, value *facts.GoExpr, file string, t *
 	if t == nil {
 		return false
 	}
-	ft, sfile, _ := l.structField(file, t, name)
+	ft, sfile, key := l.structField(file, t, name)
 	if ft == nil {
 		return false
 	}
@@ -610,7 +636,7 @@ func (l *goLinker) fieldStoreRead(at goAt, value *facts.GoExpr, file string, t *
 		return false
 	}
 	l.fieldIndex()
-	if l.untypedWrites[name] || l.storesOutside(name) > 0 {
+	if l.untypedStore(at.rec.file, key, name) || l.storesOutside(at.rec.file, key, name) > 0 {
 		return false
 	}
 	v := l.eval(at, value, fmt.Sprintf("fieldstore:%d:%d", at.pos.line, at.pos.col))
@@ -738,35 +764,4 @@ func (l *goLinker) paramRooted(id string) bool {
 		id = o.parent
 	}
 	return false
-}
-
-// storesOutside counts the store-position uses of a field name in the
-// module that no kept write holds (row RN-stores, T126 review 2, V1): in a
-// file with route payload its Unkept "=.f" count, in any other file every
-// such use (Names Stores). A field GR-F1 or GR-F2 reads, and every field
-// on an owner's path, must have none: a tuple assignment, an op-assignment,
-// &x.f, a write in a file the route gate does not keep or a FieldByName
-// lookup may give the field another router.
-func (l *goLinker) storesOutside(name string) int {
-	key := "=." + name
-	if n, ok := l.unkeptMemo[key]; ok {
-		return n
-	}
-	n := 0
-	for _, file := range facts.Paths(l.files) {
-		g := l.files[file].Go
-		if g == nil {
-			continue
-		}
-		if g.Routes != nil {
-			n += g.Routes.Unkept[key]
-		} else {
-			n += g.Names["."+name].Stores
-		}
-	}
-	if l.unkeptMemo == nil {
-		l.unkeptMemo = map[string]int{}
-	}
-	l.unkeptMemo[key] = n
-	return n
 }

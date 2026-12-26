@@ -196,7 +196,20 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; the return annotation is validated from FastAPI 0.89.0; no pyproject.toml proves that version",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The return annotation is validated from FastAPI 0.89.0"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "No pyproject.toml proves that version"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -508,7 +521,28 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; an exception handler for starlette.exceptions.HTTPException (app/main.py:17) can rewrite a raised HTTPException; the return annotation is validated from FastAPI 0.89.0; no pyproject.toml proves that version; an exception handler for fastapi.exceptions.RequestValidationError (app/main.py:34) can replace the 422 response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "An exception handler for starlette.exceptions.HTTPException (app/main.py:17) can rewrite a raised HTTPException"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "The return annotation is validated from FastAPI 0.89.0"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "No pyproject.toml proves that version"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "An exception handler for fastapi.exceptions.RequestValidationError (app/main.py:34) can replace the 422 response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -834,7 +868,27 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/main.py:72); an exception handler for fastapi.exceptions.RequestValidationError (app/main.py:34) can replace the 422 response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "app/main.py",
+                        "function": "code",
+                        "line": 72
+                      }
+                    ],
+                    "text": "A returned value is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "An exception handler for fastapi.exceptions.RequestValidationError (app/main.py:34) can replace the 422 response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -1128,7 +1182,24 @@
                 "state": "complete"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; an exception handler for starlette.exceptions.HTTPException (app/main.py:17) can rewrite a raised HTTPException; an exception handler for status 418 (app/main.py:35) can rewrite a raised HTTPException; an exception handler for fastapi.exceptions.RequestValidationError (app/main.py:34) can replace the 422 response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "An exception handler for starlette.exceptions.HTTPException (app/main.py:17) can rewrite a raised HTTPException"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "An exception handler for status 418 (app/main.py:35) can rewrite a raised HTTPException"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "An exception handler for fastapi.exceptions.RequestValidationError (app/main.py:34) can replace the 422 response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },

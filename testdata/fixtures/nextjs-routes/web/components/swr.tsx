@@ -13,7 +13,7 @@ export function Lists(id: string, ready: boolean, key: string) {
   const { data: b } = useSWR(ready ? `/api/docs/${id}` : null, fetcher);
   // NX-L2: an inline axios fetcher.
   const { data: c } = useSWRImmutable('/api/health', (u) => axios.get(u).then((r) => r.data));
-  // D: a block-bodied inline fetcher.
+  // SK-3: a block-bodied inline fetcher.
   const { data: d } = useSWR('/api/items', async (url: string) => {
     const r = await fetch(url);
     return r.json();

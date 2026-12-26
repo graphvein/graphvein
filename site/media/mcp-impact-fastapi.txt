@@ -35,7 +35,7 @@
         "file": "frontend/src/client/sdk.gen.ts",
         "line": 308,
         "provenance": "inferred",
-        "confidence": 0.9
+        "confidence": 0.8
       },
       {
         "claim": "may depend on",
@@ -44,7 +44,7 @@
         "file": "frontend/src/client/sdk.gen.ts",
         "line": 307,
         "provenance": "inferred",
-        "confidence": 0.9
+        "confidence": 0.8
       }
     ],
     "unknowns": [
@@ -54,7 +54,7 @@
       },
       {
         "kind": "unknown_calls_in_result_files",
-        "text": "59 unresolved call sites in the files of these results; none names a reached function"
+        "text": "58 unresolved call sites in the files of these results; none names a reached function"
       }
     ]
   }

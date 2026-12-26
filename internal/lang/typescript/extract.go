@@ -2,7 +2,9 @@
 package typescript
 
 import (
+	"bytes"
 	"fmt"
+	"maps"
 	"path"
 	"sort"
 	"strings"
@@ -123,6 +125,13 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 		return func() { cur = outer }
 	}
 	var sites []callSite
+	// The CommonJS require sites of the file (rows RQ-1..RQ-5): their
+	// calls are claim sites, not require_call forms.
+	reqSites := requireSites(file, root)
+	reqCalls := map[*parse.Node]bool{}
+	for _, site := range reqSites {
+		reqCalls[site.call] = true
+	}
 	// bodies marks the function and static block bodies: each opens a
 	// function scope (var declarations land there) instead of a block
 	// scope; the value is what `this` is in it.
@@ -806,7 +815,9 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 				case callee.Kind == "import":
 					unread(&out, unreadDynamicImport, 1)
 				case callee.Kind == "identifier" && callee.Text == "require":
-					unread(&out, unreadRequireCall, 1)
+					if !reqCalls[call] {
+						unread(&out, unreadRequireCall, 1)
+					}
 				case callee.Kind == "identifier" && callee.Text == "eval":
 					// A direct eval may declare var bindings in its
 					// function (TSX-15) and assign any binding it sees
@@ -896,6 +907,13 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 			repeated[node.QualifiedName] = repeatedIDs[node.Identity]
 		}
 	}
+	if _, shadowed := moduleScope.names["require"]; shadowed && len(reqSites) > 0 {
+		// A module-level declaration of require: the calls may not load
+		// modules (row RQ-1).
+		unread(&out, unreadRequireCall, len(reqSites))
+		reqSites = nil
+	}
+	requireRefs := bindRequires(reqSites, moduleScope)
 	markWrites(writes, evals, constDecls)
 	written := resolveMemberWrites(propertyWrites, aliases)
 	checkCalls(out.Calls, sites, fileSymbols{symbols: symbols, methods: methods, repeated: repeated}, members, written)
@@ -918,9 +936,47 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 		out.TypeScript.Bridges = syn
 	}
 	extractRoutes(file, source, root, &out)
+	if len(reqSites) > 0 {
+		if out.TypeScript == nil {
+			out.TypeScript = &facts.TypeScriptFacts{}
+		}
+		for _, site := range reqSites {
+			requireTag("RQ-1")
+			imp := Import{Module: site.module, Bindings: map[string]string{}, Span: span(site.statement)}
+			for local, exported := range site.bindings {
+				imp.Bindings[local] = exported
+			}
+			out.TypeScript.Requires = append(out.TypeScript.Requires, imp)
+		}
+		if out.Routes != nil {
+			out.TypeScript.CommonJS = commonJSBindings(out.Routes.CommonJS, moduleScope, requireRefs)
+		}
+	} else if ext := path.Ext(file); out.Routes != nil && out.Routes.CommonJS != nil && (ext == ".js" || ext == ".cjs") {
+		if cj := commonJSBindings(out.Routes.CommonJS, moduleScope, nil); cj != nil {
+			if out.TypeScript == nil {
+				out.TypeScript = &facts.TypeScriptFacts{}
+			}
+			out.TypeScript.CommonJS = cj
+		}
+	}
+	if writes, loads := readModuleUses(root); len(writes)+len(loads) > 0 {
+		if out.TypeScript == nil {
+			out.TypeScript = &facts.TypeScriptFacts{}
+		}
+		out.TypeScript.ExportWrites, out.TypeScript.ExportLoads = writes, loads
+	}
+	if bytes.Contains(source, []byte("module-alias")) {
+		if regs := aliasRegistrations(file, root, reqSites, moduleScope); len(regs) > 0 {
+			if out.TypeScript == nil {
+				out.TypeScript = &facts.TypeScriptFacts{}
+			}
+			out.TypeScript.Aliases = regs
+		}
+	}
 	extractShapes(root, &out)
 	extractNext(file, root, &out)
 	extractActions(source, root, &out)
+	extractAngularJS(source, root, &out)
 	extractEntry(file, source, root, &out)
 	return out
 }
@@ -1031,6 +1087,23 @@ func typeOnlyStatement(n *parse.Node) bool {
 	return false
 }
 
+// edgeAssumptions lists a file's assumptions in id and text order.
+func edgeAssumptions(assumed map[[2]string]map[int]bool) []facts.EdgeAssumption {
+	var out []facts.EdgeAssumption
+	for key, lines := range assumed {
+		a := facts.EdgeAssumption{ID: key[0], Text: key[1]}
+		for line := range lines {
+			a.Lines = append(a.Lines, line)
+		}
+		sort.Ints(a.Lines)
+		out = append(out, a)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].ID+"\x00"+out[i].Text < out[j].ID+"\x00"+out[j].Text
+	})
+	return out
+}
+
 // Link rebuilds all cross-file edges, including candidates from unchanged cached files.
 func Link(files map[string]Facts) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	return LinkWithResolver(files, NewModuleResolver(files, nil))
@@ -1059,7 +1132,7 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 	withheld := RejectedOwners(files)
 	for _, file := range paths {
 		f := files[file]
-		f.UnknownSites = nil
+		f.UnknownSites, f.EdgeAssumptions = nil, nil
 		if Rejected(f) {
 			// Row TS-F2: no contains, imports or calls edge; the count only.
 			diagnostics = append(diagnostics, unreadDiagnostic(file, f.TypeScript.Unread)...)
@@ -1082,6 +1155,28 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 			if c.Module != "" && !seenExports[key] {
 				imports = append(imports, Import{Module: c.Module, Span: c.Span})
 				seenExports[key] = true
+			}
+		}
+		// assumed collects what the file's inferred edges rest on.
+		assumed := map[[2]string]map[int]bool{}
+		assume := func(e *contract.Edge, use *BuildUse, registrations string) {
+			note := func(id, text string, confidence float64) {
+				if e.Provenance != "inferred" || confidence < e.Confidence {
+					e.Provenance, e.Confidence = "inferred", confidence
+				}
+				key := [2]string{id, text}
+				if assumed[key] == nil {
+					assumed[key] = map[int]bool{}
+				}
+				for _, v := range e.Evidence {
+					assumed[key][v.Span.StartLine] = true
+				}
+			}
+			if use != nil {
+				note("WS-V1", use.Text(), use.confidence())
+			}
+			if registrations != "" {
+				note("MA-3", resolver.aliasText(registrations), aliasConfidence)
 			}
 		}
 		counts := map[string]int{}
@@ -1112,16 +1207,35 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 				continue
 			}
 			resolution := resolver.Resolve(file, imp.Module)
+			bound := resolver
+			if built := resolver.Built(); built != nil && resolution.Refusal == unreadWorkspaceEntry {
+				if v := built.Resolve(file, imp.Module); v.Build != nil {
+					resolution, bound = v, built
+				} else {
+					workspaceBuildTag("WS-U")
+				}
+			}
 			switch {
 			case resolution.Refusal != "":
 				structureTag("D")
 				counts[resolution.Refusal]++
 			case resolution.File != "":
-				structureTag(resolution.Row)
 				target := resolution.File
-				edges = append(edges, edge("imports", id("file", file, file), id("file", target, target), file, imp.Span))
+				e := edge("imports", id("file", file, file), id("file", target, target), file, imp.Span)
+				if resolution.Build != nil {
+					workspaceBuildTag(resolution.Row)
+					assume(&e, resolution.Build, "")
+				} else {
+					structureTag(resolution.Row)
+				}
+				edges = append(edges, e)
 				for local, name := range imp.Bindings {
-					bindings[local] = resolver.ImportBinding(file, imp.Module, name, "")
+					b := bound.ImportBinding(file, imp.Module, name, "")
+					if built := resolver.Built(); built != nil && b == (ExportBinding{}) {
+						// An export chain that passes such an output.
+						b = built.ImportBinding(file, imp.Module, name, "")
+					}
+					bindings[local] = b
 				}
 			case resolution.External:
 				// Row TS-I5: a package of this name outside the repository.
@@ -1144,6 +1258,61 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 				diagnostics = append(diagnostics, contract.Diagnostic{Type: "diagnostic", File: file, Severity: "warning", Code: "unresolved_import", Message: "relative import " + imp.Module + " is unavailable"})
 			}
 		}
+		if f.TypeScript != nil {
+			// Rows RQ-1..RQ-4 and MA-3: the CommonJS require sites,
+			// resolved as Node's loader resolves them.
+			for _, imp := range f.TypeScript.Requires {
+				resolution := resolver.ResolveRequire(file, imp.Module, imp.Span.StartLine)
+				bound := resolver
+				if built := resolver.Built(); built != nil && (resolution.Refusal == unreadWorkspaceEntry || resolution.Refusal == unreadRequireUnscanned) {
+					if v := built.ResolveRequire(file, imp.Module, imp.Span.StartLine); v.Build != nil {
+						resolution, bound = v, built
+					} else {
+						workspaceBuildTag("WS-U")
+					}
+				}
+				switch {
+				case resolution.Refusal != "":
+					structureTag("D")
+					counts[resolution.Refusal]++
+				case resolution.File != "":
+					e := edge("imports", id("file", file, file), id("file", resolution.File, resolution.File), file, imp.Span)
+					if resolution.Build != nil {
+						workspaceBuildTag(resolution.Row)
+						assume(&e, resolution.Build, "")
+					} else {
+						requireTag(resolution.Row)
+					}
+					if resolution.Row == "MA-3" {
+						// Holds under the assumption that the module-alias
+						// registration ran before this module loaded.
+						assume(&e, nil, file)
+					}
+					edges = append(edges, e)
+					for local, name := range imp.Bindings {
+						requireTag("RQ-5")
+						bindings[local] = bound.RequireBinding(file, imp, name)
+					}
+				case resolution.External:
+					requireTag(resolution.Row)
+					packageName := packageName(imp.Module)
+					identity := id("external", ".", "npm:"+packageName)
+					if !externals[identity] {
+						attrs := map[string]any{"ecosystem": "npm", "name": packageName}
+						hash, _ := contract.SyntheticHash(attrs)
+						nodes = append(nodes, contract.Node{Type: "node", Identity: identity, Kind: "external", Level: 1, Name: packageName, QualifiedName: "npm:" + packageName, File: ".", ContentHash: hash, Attributes: attrs})
+						externals[identity] = true
+					}
+					edges = append(edges, edge("imports", id("file", file, file), identity, file, imp.Span))
+					for local := range imp.Bindings {
+						externalBindings[local] = true
+					}
+				default:
+					requireTag(resolution.Row)
+					diagnostics = append(diagnostics, contract.Diagnostic{Type: "diagnostic", File: file, Severity: "warning", Code: "unresolved_import", Message: "relative require " + imp.Module + " is unavailable"})
+				}
+			}
+		}
 		diagnostics = append(diagnostics, unreadDiagnostic(file, counts)...)
 		external, unknown := 0, 0
 		type callEnd struct{ line, column int }
@@ -1158,12 +1327,13 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 		// Match by the expression's end as well: the TS grammar sometimes
 		// includes await in the ordinary call span but not the client span.
 		usedSites := map[contract.Span]bool{}
+		var tree *symbolTree
 		for _, call := range f.Calls {
 			site, hasSite := staticSites[callEnd{call.Span.EndLine, call.Span.EndColumn}]
 			if hasSite {
 				usedSites[site.Span] = true
 			}
-			target := ""
+			target, through := "", ExportBinding{}
 			if !call.Shadowed && call.Lexical != "" {
 				// The call's lexical binding is this declaration, although
 				// the qualified-name lookup below would pick another one
@@ -1179,27 +1349,28 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 					}
 					target = symbols[name]
 				}
-				scope := call.Scope
 				// An import binding resolves through the module resolver
 				// only (row TSX-23).
-				for target == "" && !call.LexicalImport {
-					target = symbols[join(scope, name)]
-					if scope == "" {
-						break
+				if target == "" && !call.LexicalImport {
+					if tree == nil {
+						tree = newSymbolTree(maps.Keys(symbols))
 					}
-					if i := strings.LastIndex(scope, "."); i >= 0 {
-						scope = scope[:i]
-					} else {
-						scope = ""
+					if q := tree.link(call.Scope, name); q != "" {
+						target = symbols[q]
 					}
 				}
 				if target == "" {
 					base, member, _ := strings.Cut(name, ".")
 					binding := bindings[base]
 					if member != "" {
-						binding = resolver.Member(binding, member)
+						members := resolver
+						if built := resolver.Built(); built != nil && binding.Aliased && binding.Namespace && !binding.CommonJS {
+							members = built
+						}
+						binding = members.Member(binding, member)
 					}
 					target = binding.Identity
+					through = binding
 					if binding.External {
 						externalBindings[base] = true
 					}
@@ -1239,7 +1410,13 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 				}
 				continue
 			}
-			edges = append(edges, edge("calls", call.Source, target, file, call.Span))
+			e := edge("calls", call.Source, target, file, call.Span)
+			if through.Aliased {
+				// Bound through a module-alias specifier (row MA-3) or a
+				// workspace build output (rows WS-3, WS-4).
+				assume(&e, through.Build, through.Registrations)
+			}
+			edges = append(edges, e)
 		}
 		// Existing ordinary extraction omits module evaluation and anonymous
 		// top-level callbacks. Add only proven static calls at those sites;
@@ -1259,6 +1436,7 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 				}
 			}
 		}
+		f.EdgeAssumptions = edgeAssumptions(assumed)
 		files[file] = f
 		diagnostics = append(diagnostics, facts.Unresolved(file, external, unknown)...)
 	}
@@ -1271,6 +1449,11 @@ func LinkWithResolver(files map[string]Facts, resolver *ModuleResolver) ([]contr
 		key := e.Kind + "\x00" + e.Source + "\x00" + e.Target
 		if old, ok := merged[key]; ok {
 			old.Evidence = append(old.Evidence, e.Evidence...)
+			if old.Provenance != "fact" && e.Provenance == "fact" {
+				// A site that proves the edge outranks one that holds
+				// under an assumption (row MA-3).
+				old.Provenance, old.Confidence = e.Provenance, e.Confidence
+			}
 			merged[key] = old
 		} else {
 			merged[key] = e

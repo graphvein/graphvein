@@ -1,6 +1,6 @@
 # ADR 0107 - Outbound HTTP calls in Python, Go and Rust, and service identity
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21; released in v0.4.1)
 **Date:** 2026-12-13
 
 ## Context
@@ -229,7 +229,7 @@ separately.
 
 ## Revision 1 (T123): declared values place by host and port; image builds
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 Context. An answer to the environment base question of "Help Graphvein
 read more" (ADR 0108) that is a server address (`http://localhost:4005`)
@@ -292,7 +292,7 @@ port only a Python listen call names is not placed by SI-15.
 
 ## Revision 2 (2026-12-20): Go client wrappers (T126)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 The held-out sweep of 2026-12-14 found ollama's API client sending every
 request through two methods, `do` and `stream`, that join the receiver's
@@ -338,7 +338,7 @@ file, and invocations on a value other than the receiver are not read.
 
 ## Revision 3 (T126 review 2: the wrapper local)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 Finding V5: a wrapper local `u := c.base.JoinPath(path)` replaced whole
 (`*u = url.URL{...}`) or written through a field's address
@@ -349,3 +349,38 @@ pointee another expression may change (`Alias`: a store through it, a
 field's address, or a read of the whole value as an assignment's value,
 a returned or sent value or a literal element); such a local is no
 wrapper local (row OB-GO5).
+
+## Revision 4 (routes that accept every path, across programs)
+
+**Status:** Proposed
+
+A route path without a literal segment (`/`, `/{id}`, a catch-all) accepts
+any request, so matching it says nothing about which server a call is
+meant for. In repositories with several programs such a route of an
+unrelated program (a documentation command, a test server) took browser
+calls whose real route was not read.
+
+- **Row LF-4 (`docs/extract/clients.md`).** When the production routes do
+  not all belong to one program, such a path takes a call only if the
+  route's program holds the calling file as its nearest one, or another
+  call of the same package links to that program by a path with a literal
+  segment. A link counts as evidence only when its route belongs to one
+  program, and a test file's link only for test files. The
+  other routes are then matched without it.
+- **Programs.** A Go file belongs to the main packages whose import
+  closure holds it; any other file to the nearest directory with a
+  manifest. Files of two languages in one directory belong to two
+  programs, a Go file no main package holds to none (T126 review 4).
+- **Weak evidence.** A link at 0.3, resting on an unchecked path
+  assumption, is no evidence.
+- **Project links.** Against another member, only a `consumes` entry of
+  the caller is evidence.
+- **API documents.** An operation of a committed OpenAPI document follows
+  the same rule: another operation of the document must link to that
+  program by a path with a literal segment. The specification of an
+  unrelated service in test data no longer documents a catch-all.
+- **Unchanged.** One-program repositories, Next.js routes and `net/http`
+  host patterns, and calls the service identity rows place (they name
+  their endpoint).
+- **Cost.** A package whose only calls go to a separate program's
+  catch-all is unmatched: a possible miss, never a false link.

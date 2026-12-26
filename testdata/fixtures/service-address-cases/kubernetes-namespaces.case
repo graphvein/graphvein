@@ -1,0 +1,56 @@
+# `shop` runs in namespace a, `pay` in b; the user named b's Service.
+none shop/server.js:3
+link shop/server.js:4 svc/user user.b:8080 is the address of user
+link pay/server.js:3 svc/user user:8080 is the address of user
+none tools/server.js:3 identity_ambiguous
+-- k8s.yaml --
+apiVersion: v1
+kind: Service
+metadata: {name: user, namespace: a}
+spec: {selector: {app: user}, ports: [{port: 8080}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: user, namespace: b}
+spec: {selector: {app: user}, ports: [{port: 8080}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop, namespace: a}
+spec:
+  template:
+    metadata: {labels: {app: shop}}
+    spec: {containers: [{name: shop, image: ex/shop}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pay, namespace: b}
+spec:
+  template:
+    metadata: {labels: {app: pay}}
+    spec: {containers: [{name: pay, image: ex/pay}]}
+-- compose.yml --
+services:
+  shop: {build: ./shop, image: ex/shop}
+  pay: {build: ./pay, image: ex/pay}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/users");
+  await fetch("http://user.b:8080/users");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/users");
+});
+-- tools/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "kubernetes:b/user", addresses: ["user:8080", "user.b:8080"]}

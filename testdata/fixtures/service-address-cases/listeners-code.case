@@ -1,0 +1,45 @@
+# cart's Python program has the port, for a call of any language.
+link shop/server.js:3 cart port `3100` on `localhost` is served by service `cart`
+link gate/main.go:9 cart port `3100` on `localhost` is served by service `cart`
+link jobs/run.py:3 cart port `3100` on `localhost` is served by service `cart`
+diagnostic localhost:3100 already belongs to cart/ (cart/app.py:7).
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+-- jobs/run.py --
+import requests
+
+requests.get("http://localhost:3100/users")
+-- jobs/pyproject.toml --
+[project]
+name = "jobs"
+-- gate/go.mod --
+module gate
+
+go 1.22
+-- gate/main.go --
+package main
+
+import (
+	"net/http"
+)
+
+func main() {
+	// asks the users
+	http.Get("http://localhost:3100/users")
+}
+-- cart/app.py --
+import uvicorn
+from fastapi import FastAPI
+app = FastAPI()
+@app.get("/users")
+def users(): return []
+
+uvicorn.run(app, port=3100)
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "user", addresses: ["localhost:3100"]}

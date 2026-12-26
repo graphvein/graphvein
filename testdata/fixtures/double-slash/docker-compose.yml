@@ -1,0 +1,9 @@
+services:
+  billing:
+    build: ./billing
+  users:
+    build: ./users
+  stock:
+    build: ./stock
+  caller:
+    build: ./caller

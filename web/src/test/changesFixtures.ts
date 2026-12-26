@@ -12,6 +12,7 @@ import previousRev1Rev2 from "../../../testdata/fixtures/change-impact.previous-
 import previousRev2Rev3 from "../../../testdata/fixtures/change-impact.previous-rev2-rev3.golden.json";
 import models from "../../../testdata/fixtures/change-impact.models.golden.json";
 import entryReached from "../../../testdata/fixtures/change-impact.entry-reached.golden.json";
+import prismaUnbound from "../../../testdata/fixtures/change-impact.prisma-unbound.golden.json";
 import refRev1Rev3 from "../../../testdata/fixtures/change-impact.ref-rev1-rev3.golden.json";
 
 import { ApiError } from "@/api/client";
@@ -39,6 +40,8 @@ export const CHANGE_GOLDENS = {
   models,
   // T104 row G9: a function a route, commands and a tool reach.
   "entry-reached": entryReached,
+  // T019 Revision 4: query sites that may also use the table (relation I8).
+  "prisma-unbound": prismaUnbound,
 } as const;
 
 export type ChangeCase = keyof typeof CHANGE_GOLDENS;
@@ -133,7 +136,7 @@ export interface FakeChanges {
   /** The golden every read answers from. */
   case?: ChangeCase;
   /** Summary answers by base; an Error rejects. Default: the golden. */
-  summary?: (base: string) => ChangesSummary | Error;
+  summary?: (base: string, service: string | null) => ChangesSummary | Error;
   bases?: ChangesBases | Error;
   /** The ref job answers: POST, then each GET in turn (the last repeats). */
   refs?: (RefJob | null)[];
@@ -152,9 +155,9 @@ export function fakeChangesClient(o: FakeChanges = {}): ChangesClient {
       calls.push("bases");
       return settle(o.bases ?? basesFor(c));
     },
-    summary: (base) => {
-      calls.push(`summary:${base}`);
-      return settle(o.summary !== undefined ? o.summary(base) : summaryOf(c));
+    summary: (base, _o, service) => {
+      calls.push(`summary:${base}${service === undefined || service === null ? "" : `:${service}`}`);
+      return settle(o.summary !== undefined ? o.summary(base, service ?? null) : summaryOf(c));
     },
     items: (p) => {
       calls.push(`items:${JSON.stringify(p)}`);

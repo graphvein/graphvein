@@ -96,10 +96,10 @@ func goParserRejects(file string, source []byte) bool {
 }
 
 // goParse parses a file with go/parser, as row GS-F2 and the shape payload
-// (shape.go) read it.
+// (shape.go) read it, names resolved in their lexical scopes (localNames).
 func goParse(file string, source []byte) (*ast.File, *token.FileSet, error) {
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, file, source, parser.SkipObjectResolution)
+	f, err := parser.ParseFile(fset, file, source, 0)
 	return f, fset, err
 }
 
@@ -110,6 +110,14 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 	out := facts.Facts{Exports: map[string]string{}}
 	initCount, blankCount := 0, 0
 	unread := map[string]int{}
+	parsed, fset, perr := goParse(file, source)
+	rejected := perr != nil
+	names := localNames(parsed, fset)
+	var callees map[calleeSpan]goCallee
+	var callSyntax *facts.GoCalls
+	if !rejected {
+		callSyntax, callees, out.Diagnostics = safeCaptureCalls(file, parsed, fset, out.Diagnostics)
+	}
 	var declarations func(*parse.Node)
 	declarations = func(n *parse.Node) {
 		if n == nil {
@@ -170,21 +178,6 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 			}
 			q := name
 			kind := "function"
-			locals := map[string]string{}
-			shadow := map[string]bool{}
-			params := func(p *parse.Node) {
-				if p == nil {
-					return
-				}
-				for _, c := range p.Children {
-					for _, v := range identifiers(c) {
-						locals[v] = namedType(c.Fields["type"])
-						shadow[v] = true
-					}
-				}
-			}
-			params(n.Fields["parameters"])
-			params(n.Fields["receiver"])
 			if n.Kind == "method_declaration" {
 				kind = "method"
 				receiver := methodReceiver(n)
@@ -214,77 +207,53 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 			if name != "init" && name != "_" {
 				out.Exports[q] = identity
 			}
-			// Bound local names are collected before resolving calls. Assignment
-			// inference is deliberately absent; only explicit named types qualify.
-			var collect func(*parse.Node)
-			collect = func(c *parse.Node) {
-				if c == nil || c.Kind == "func_literal" {
-					return
-				}
-				switch c.Kind {
-				case "var_spec":
-					for _, v := range identifiers(c) {
-						if shadow[v] {
-							locals[v] = ""
-						} else {
-							locals[v] = namedType(c.Fields["type"])
-						}
-						shadow[v] = true
-					}
-				case "short_var_declaration", "range_clause":
-					if left := c.Fields["left"]; left != nil {
-						for _, v := range identifiers(left) {
-							shadow[v] = true
-						}
-					}
-				case "const_spec":
-					for _, v := range identifiers(c) {
-						shadow[v] = true
-						locals[v] = ""
-					}
-				}
-				for _, v := range c.Children {
-					collect(v)
-				}
-			}
-			collect(n.Fields["body"])
-			var calls func(*parse.Node, bool)
-			calls = func(c *parse.Node, inLiteral bool) {
+			// Every call of the body belongs to this declaration, those in its
+			// function literals too. The callee's syntax is read by go/parser
+			// (callsyntax.go); Name serves the counts and the GORM rows.
+			var calls func(*parse.Node)
+			calls = func(c *parse.Node) {
 				if c == nil {
 					return
 				}
-				inLiteral = inLiteral || c.Kind == "func_literal"
-				if c.Kind == "call_expression" {
+				// tree-sitter reads F[T](x) as a conversion to a generic type.
+				instance := c.Kind == "type_conversion_expression" && c.Fields["type"] != nil && c.Fields["type"].Kind == "generic_type"
+				if c.Kind == "call_expression" || instance {
+					call := facts.Call{Source: identity, Scope: q, Span: facts.Span(c)}
 					callee := c.Fields["function"]
-					callName := ""
-					staticName := ""
-					blocked := false
+					if instance {
+						callee = c.Fields["type"]
+					}
 					if callee != nil {
-						if callee.Kind == "identifier" {
-							callName = callee.Text
-							blocked = shadow[callName]
+						end := callee.End
+						if args := c.Fields["type_arguments"]; args != nil {
+							end = args.End // F[T] is one expression in Go
 						}
-						if callee.Kind == "selector_expression" {
-							operand := callee.Fields["operand"]
-							member := facts.Text(callee.Fields["field"])
-							staticName = member
-							if operand != nil && operand.Kind == "identifier" {
-								callName = operand.Text + "." + member
-								if typ := locals[operand.Text]; typ != "" {
-									callName = "@receiver:" + typ + "." + member
-								} else {
-									blocked = shadow[operand.Text]
-								}
-							}
+						if read, ok := callees[calleeSpan{int(callee.Start), int(end)}]; ok {
+							call.Callee = read.node
+							call.Span.EndLine, call.Span.EndColumn = read.end.Line, read.end.Column-1
 						}
 					}
-					out.Calls = append(out.Calls, facts.Call{StaticName: staticName, Source: identity, Scope: q, Name: callName, Span: facts.Span(c), Shadowed: blocked || inLiteral})
+					if callee != nil && callee.Kind == "identifier" {
+						call.Name = callee.Text
+						_, call.Shadowed = names[int(callee.Start)]
+					} else if callee != nil && callee.Kind == "selector_expression" {
+						call.StaticName = facts.Text(callee.Fields["field"])
+						if x := callee.Fields["operand"]; x != nil && x.Kind == "identifier" {
+							call.Name = x.Text + "." + call.StaticName
+							typ, local := names[int(x.Start)]
+							if typ != "" {
+								call.Name = "@receiver:" + typ + "." + call.StaticName
+							}
+							call.Shadowed = local
+						}
+					}
+					out.Calls = append(out.Calls, call)
 				}
 				for _, v := range c.Children {
-					calls(v, inLiteral)
+					calls(v)
 				}
 			}
-			calls(n.Fields["body"], false)
+			calls(n.Fields["body"])
 			return
 		}
 		for _, c := range n.Children {
@@ -294,8 +263,6 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 	declarations(root)
 	refuseRedeclarations(&out, unread)
 	out.Go, out.Diagnostics = safeCaptureGo(file, source, root, out.Imports, out.Diagnostics)
-	parsed, fset, perr := goParse(file, source)
-	rejected := perr != nil
 	if out.Go != nil && !rejected && !shapeTestFile(file) {
 		out.Go.Shapes, out.Go.Marshalers, out.Diagnostics = safeCaptureShapes(file, parsed, fset, out.Diagnostics)
 		out.Go.Outbound, out.Diagnostics = safeCaptureOutbound(file, source, parsed, fset, out.Diagnostics)
@@ -317,6 +284,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 		out.Exports = map[string]string{}
 	}
 	if out.Go != nil {
+		out.Go.Calls = callSyntax
 		out.Go.Build = buildLines(source)
 		out.Go.Rejected = rejected
 		if len(unread) > 0 {
@@ -460,6 +428,20 @@ func safeCaptureOutbound(file string, source []byte, parsed *ast.File, fset *tok
 	return captureOutbound(file, source, parsed, fset), diagnostics
 }
 
+// safeCaptureCalls captures the call payload (callsyntax.go); a failure
+// keeps the file's other facts and records a warning, so the file's calls and
+// declarations claim nothing and every other file is read.
+func safeCaptureCalls(file string, parsed *ast.File, fset *token.FileSet, diagnostics []contract.Diagnostic) (payload *facts.GoCalls, callees map[calleeSpan]goCallee, out []contract.Diagnostic) {
+	defer func() {
+		if v := recover(); v != nil {
+			payload, callees = nil, nil
+			out = append(diagnostics, contract.Diagnostic{Type: "diagnostic", File: file, Severity: "warning", Code: "model_syntax_capture_failed", Message: fmt.Sprintf("%s call syntax capture: %v", file, v)})
+		}
+	}()
+	payload, callees = captureCalls(parsed, fset)
+	return payload, callees, diagnostics
+}
+
 // goCaptureFunc is captureGo; tests replace it to check the recover guard.
 var goCaptureFunc = captureGo
 
@@ -482,44 +464,36 @@ func ModulePaths(sources map[string][]byte) map[string]string {
 	return out
 }
 
-func callable(paths []string, name string, files map[string]facts.Facts) string {
-	identity := ""
-	for _, p := range paths {
-		for _, n := range files[p].Nodes {
-			if (n.Kind == "function" || n.Kind == "method") && n.QualifiedName == name {
-				if identity != "" {
-					return ""
-				}
-				identity = n.Identity
-			}
-		}
-	}
-	return identity
+// Repository is what Link reads beside the Go files' facts.
+type Repository struct {
+	// Unread are the paths that were found and not read: a Go file among
+	// them may declare a method.
+	Unread []string
+	// Sources are the scanned files: go.mod, go.work and the build files.
+	// Vendor holds the vendor/modules.txt of each module or workspace
+	// directory (ModuleCopies).
+	Sources, Vendor map[string][]byte
 }
 
-// Link resolves only package functions and explicitly typed same-package
-// methods. Every "package in this directory" it names is Package's: import
-// edges, the files and name an import binds, and the files a call without
-// a qualifier sees.
-func Link(files map[string]facts.Facts, modules map[string]string) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+// Link resolves imports, and the calls of functions and of methods on a
+// declared type (callresolve.go). Every "package in this directory" it names
+// is Package's: import edges, the files and name an import binds, and the
+// files a call without a qualifier sees. repository says what else was found;
+// without it no call leaves its module.
+func Link(files map[string]facts.Facts, modules map[string]string, repository ...Repository) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	nodes := map[string]contract.Node{}
 	var edges []contract.Edge
 	var diagnostics []contract.Diagnostic
-	packages := map[string]GoPackage{}
-	packageOf := func(dir string) GoPackage {
-		pkg, ok := packages[dir]
-		if !ok {
-			pkg = Package(dir, files)
-			packages[dir] = pkg
-		}
-		return pkg
+	var found Repository
+	if len(repository) > 0 {
+		found = repository[0]
 	}
+	calls := newCallResolver(files, modules, found)
 	for _, file := range facts.Paths(files) {
 		f := files[file]
 		f.UnknownSites = nil
 		structureTag("GS-F1")
 		edges = append(edges, f.Edges...)
-		bindings := map[string][]string{}
 		externalBindings := map[string]bool{}
 		unread := map[string]int{}
 		if f.Go != nil {
@@ -568,13 +542,12 @@ func Link(files map[string]facts.Facts, modules map[string]string) ([]contract.N
 				}
 				continue
 			}
-			var packageName string
 			var targets []string
 			refusal := ""
-			if pkg := packageOf(dir); pkg.Refusal != "" {
+			if pkg := calls.packageOf(dir); pkg.Refusal != "" {
 				refusal = pkg.Refusal
 			} else {
-				packageName, targets, refusal = ImportPackage(file, dir, files)
+				_, targets, refusal = ImportPackage(file, dir, files)
 			}
 			if linkImports {
 				switch {
@@ -592,41 +565,19 @@ func Link(files map[string]facts.Facts, modules map[string]string) ([]contract.N
 					edges = append(edges, facts.Edge("imports", facts.ID("file", file, file), facts.ID("file", target, target), file, imp.Span))
 				}
 			}
-			if packageName == "" {
-				// A refused or unresolved package binds nothing.
-				continue
-			}
-			for alias := range imp.Bindings {
-				// The default binding is the package clause, which need not match
-				// the last import path segment (notably semantic version paths).
-				if !imp.ExplicitAlias {
-					alias = packageName
-				}
-				if alias != "_" && alias != "." {
-					bindings[alias] = targets
-				}
-			}
 		}
-		own := OwnPackageFiles(file, packageOf(path.Dir(file)), files)
 		external, unknown := 0, 0
 		for _, call := range f.Calls {
 			target := ""
-			if !call.Shadowed && call.Name != "" {
-				if !strings.Contains(call.Name, ".") || strings.HasPrefix(call.Name, "@receiver:") {
-					target = callable(own, strings.TrimPrefix(call.Name, "@receiver:"), files)
-				}
-				if target == "" {
-					parts := strings.Split(call.Name, ".")
-					if len(parts) == 2 && exported(parts[1]) {
-						if paths, ok := bindings[parts[0]]; ok {
-							target = callable(paths, parts[1], files)
-						}
-					}
+			if call.Callee != 0 {
+				row := ""
+				if target, row = calls.target(calls.open(file), call.Callee); target != "" {
+					structureTag(row)
 				}
 			}
 			if target == "" {
 				base := strings.Split(call.Name, ".")[0]
-				if !call.Shadowed && (externalBindings[base] || facts.Builtin(call.Name, "append cap clear close complex copy delete imag len make max min new panic print println real recover")) {
+				if !call.Shadowed && (externalBindings[base] && !calls.reads(file, base) || facts.Builtin(call.Name, "append cap clear close complex copy delete imag len make max min new panic print println real recover")) {
 					external++
 				} else {
 					unknown++

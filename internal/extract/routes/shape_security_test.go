@@ -113,7 +113,7 @@ func TestSecurityShapeFixtureRows(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, n := range snapshot.Nodes {
-		v, ok := n.Attributes[routeshape.AttributeKey]
+		v, ok := routeshape.Stored(n.Attributes)
 		if n.Kind != "route" || !ok {
 			continue
 		}

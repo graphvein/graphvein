@@ -33,6 +33,90 @@ type modelTable struct {
 	// other table.
 	eager     []string
 	eagerOpen bool
+	// queryAttribute says how the class has Flask-SQLAlchemy's query
+	// attribute ("default", or "custom" with its own query class; empty:
+	// not at all), attributes the class attributes read as columns, and
+	// derived whether a class of the repository derives from the class
+	// (row CT-P6).
+	queryAttribute string
+	attributes     map[string]bool
+	derived        bool
+	// relations are the class's relationships by name. polymorphic is set
+	// when every SELECT on the class joins the tables of its subclasses
+	// (joins; null when polymorphicOpen), propertyLoads when loading the
+	// class evaluates an SQL expression that is not read.
+	relations                    map[string]relation
+	polymorphic, polymorphicOpen bool
+	joins                        []string
+	propertyLoads                bool
+	// single is set for a single-table subclass: identity is its parent's
+	// table.
+	single bool
+}
+
+// relation is one relationship of a class: its target's table and the
+// secondary table (empty: not known, none), and whether SQLAlchemy compares
+// it by a foreign key of the class's own table.
+type relation struct {
+	target, secondary string
+	localKey          bool
+}
+
+// loadFacts reads what a class's record says of the statements SQLAlchemy
+// builds for it (internal/extract/models/sqlalchemy/loads.go).
+func (t *modelTable) loadFacts(attrs map[string]any) {
+	ids := func(key string) (list []string, set, open bool) {
+		v, ok := attrs[key]
+		if !ok {
+			return nil, false, false
+		}
+		switch x := v.(type) {
+		case []string:
+			return append([]string(nil), x...), true, false
+		case []any:
+			return namesOf(x), true, false
+		}
+		return nil, true, true
+	}
+	t.eager, _, t.eagerOpen = ids("eager_loads")
+	t.joins, t.polymorphic, t.polymorphicOpen = ids("polymorphic_loads")
+	t.propertyLoads, _ = attrs["property_loads"].(bool)
+	t.queryAttribute, _ = attrs["query_attribute"].(string)
+	t.relations = map[string]relation{}
+	for _, m := range recordList(attrs["relationships"]) {
+		name, _ := m["name"].(string)
+		r := relation{}
+		r.target, _ = m["target"].(string)
+		r.secondary, _ = m["secondary"].(string)
+		r.localKey, _ = m["local_key"].(bool)
+		t.relations[name] = r
+	}
+}
+
+func namesOf(list []any) []string {
+	var out []string
+	for _, x := range list {
+		if s, ok := x.(string); ok {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func recordList(v any) []map[string]any {
+	switch list := v.(type) {
+	case []map[string]any:
+		return list
+	case []any:
+		var out []map[string]any
+		for _, x := range list {
+			if m, ok := x.(map[string]any); ok {
+				out = append(out, m)
+			}
+		}
+		return out
+	}
+	return nil
 }
 
 // pythonModelTools are the model front ends whose tables the Python rows
@@ -60,25 +144,21 @@ func modelTables(nodes []contract.Node) map[string]modelTable {
 		t.schema, _ = n.Attributes["schema"].(string)
 		t.schemaKnown, _ = n.Attributes["schema_known"].(bool)
 		t.set, _ = n.Attributes["set"].(string)
-		if v, ok := n.Attributes["eager_loads"]; ok {
-			switch list := v.(type) {
-			case []string:
-				t.eager = append([]string(nil), list...)
-			case []any:
-				for _, x := range list {
-					if id, ok := x.(string); ok {
-						t.eager = append(t.eager, id)
-					}
-				}
-			default:
-				t.eagerOpen = true
-			}
-		}
+		t.loadFacts(n.Attributes)
 		if v, ok := n.Attributes["inherits"]; ok {
 			joined[n.Identity] = true
 			parent[n.Identity] = v
 		}
 		out[class] = t
+		for _, m := range recordList(n.Attributes["single_table"]) {
+			// A single-table subclass: its rows are in this table, what a
+			// load reads is its own.
+			sub, _ := m["class"].(string)
+			st := t
+			st.loadFacts(m)
+			st.single = true
+			out[sub] = st
+		}
 	}
 	for class, t := range out {
 		if !joined[t.identity] {
@@ -147,6 +227,11 @@ type pythonFile struct {
 	// executedLocal maps a query span to the execution calls that run it
 	// through a local (R5-A1: statement = select(M); session.exec(statement)).
 	executedLocal map[contract.Span][]contract.Span
+	// legacy is set while a CT-P6 chain is read: cls then names the class
+	// of its classmethod.
+	legacy bool
+	// shadowed are the lambda parameters around the chain being read.
+	shadowed []string
 }
 
 // linkPythonFile reads a file's query sites and returns the spans of the
@@ -278,6 +363,12 @@ func (l pythonFile) modelOf(scope int, dotted string) (modelTable, bool) {
 	if dotted == "" || l.in.Resolver == nil {
 		return modelTable{}, false
 	}
+	if hasString(l.shadowed, strings.SplitN(dotted, ".", 2)[0]) {
+		return modelTable{}, false
+	}
+	if l.legacy && dotted == "cls" {
+		return l.classModel(scope)
+	}
 	b := l.in.Resolver.Callable(l.file, scope, dotted)
 	if b.External || b.File == "" || b.Syntax.Value.Kind != "class_definition" || b.Syntax.Count != 1 || !b.Syntax.Stable {
 		return modelTable{}, false
@@ -324,6 +415,10 @@ func (l pythonFile) entity(scope int, e facts.PythonModelExpr) (modelTable, stri
 // session method (CT-P3, CT-P4), or no site.
 func (l pythonFile) site(q facts.PythonModelQuery) (site, bool, bool) {
 	links := chain(q.Expression)
+	l.shadowed = q.Shadowed
+	if s, ok := l.claimPythonQuery(q, links); ok {
+		return s, true, true
+	}
 	if len(links) == 0 {
 		return site{}, false, false
 	}
@@ -514,198 +609,6 @@ func addOp(m map[string]map[string]bool, identity, op string) {
 	m[identity][op] = true
 }
 
-// claimPythonSelect is row CT-P1's branch: every entity and join target
-// that resolves to a model of the group is read.
-func (l pythonFile) claimPythonSelect(q facts.PythonModelQuery, links []facts.PythonModelExpr) site {
-	s := l.newSite(q, "CT-P1", "sqlmodel")
-	s.fact = true
-	l.in.tag("CT-P1")
-	unresolved, unresolvedCalls := 0, 0
-	from := false
-	// implicit are the models a call entity's arguments name
-	// (func.max(Item.id)): SQLAlchemy adds them to the FROM list, a form the
-	// row does not claim (Revision 3: site_partial).
-	implicit := map[string]bool{}
-	implicitOpen := false
-	try := func(e facts.PythonModelExpr, entity bool) {
-		t, form, ok := l.entity(q.Scope, e)
-		if !ok {
-			if entity && e.Kind == "call" {
-				if refs, readable := l.modelRefs(q.Scope, e, 0); len(refs) > 0 {
-					for _, id := range refs {
-						implicit[id] = true
-					}
-					implicitOpen = implicitOpen || !readable
-					return
-				}
-				// func.count() and the like: no table of their own when
-				// select_from names the FROM.
-				unresolvedCalls++
-				return
-			}
-			unresolved++
-			return
-		}
-		l.in.tag("CT-P1/" + form)
-		addOp(s.reads, t.identity, "select")
-		if entity && (form == "model class" || form == "aliased(M)") {
-			s.loaded = append(s.loaded, t.identity)
-		}
-	}
-	for _, arg := range links[0].Args {
-		try(arg, true)
-	}
-	for _, link := range links[1:] {
-		switch link.Name {
-		case "select_from", "join", "outerjoin":
-			l.in.tag("CT-P1/." + link.Name)
-			if len(link.Args) > 0 {
-				before := len(s.reads)
-				try(link.Args[0], false)
-				from = from || link.Name == "select_from" && len(s.reads) > before
-			}
-		case "join_from":
-			l.in.tag("CT-P1/.join_from")
-			for i := 0; i < 2 && i < len(link.Args); i++ {
-				try(link.Args[i], false)
-			}
-		}
-	}
-	if !from {
-		unresolved += unresolvedCalls
-	}
-	if unresolved > 0 || len(s.reads) == 0 {
-		s.refuse(ReasonEntityUnresolved, len(s.reads) > 0, nil)
-		return s
-	}
-	var extra []string
-	for id := range implicit {
-		if s.reads[id] == nil {
-			extra = append(extra, id)
-		}
-	}
-	if len(extra) > 0 || implicitOpen && len(implicit) > 0 {
-		sort.Strings(extra)
-		if implicitOpen {
-			extra = nil
-		}
-		s.refuse(ReasonSitePartial+": a function entity names a model the row does not claim (implicit FROM)", true, extra)
-	}
-	return s
-}
-
-// modelRefs lists the model tables a call entity's arguments name (M or
-// M.c, at any depth of the reduced call); readable is false when an
-// argument is a form the payload does not keep or a name that is no
-// model, so other tables may hide in it.
-func (l pythonFile) modelRefs(scope int, e facts.PythonModelExpr, depth int) ([]string, bool) {
-	var refs []string
-	readable := depth < 8
-	var exprs []facts.PythonModelExpr
-	exprs = append(exprs, e.Args...)
-	for _, k := range e.Keywords {
-		exprs = append(exprs, k.Value)
-	}
-	for _, a := range exprs {
-		switch a.Kind {
-		case "literal":
-		case "name":
-			if t, _, ok := l.entity(scope, a); ok {
-				refs = append(refs, t.identity)
-			} else {
-				readable = false
-			}
-		case "call":
-			r, ok := l.modelRefs(scope, a, depth+1)
-			refs = append(refs, r...)
-			readable = readable && ok
-		default:
-			readable = false
-		}
-	}
-	return refs, readable
-}
-
-// claimPythonWrite is row CT-P2's branch: the statement's target model is
-// written.
-func (l pythonFile) claimPythonWrite(q facts.PythonModelQuery, links []facts.PythonModelExpr, kind string) site {
-	s := l.newSite(q, "CT-P2", "sqlmodel")
-	s.fact = true
-	l.in.tag("CT-P2/" + kind)
-	op := kind
-	for _, link := range links[1:] {
-		if link.Name == "on_conflict_do_update" {
-			l.in.tag("CT-P2/on_conflict_do_update")
-			op = "upsert"
-		}
-	}
-	var t modelTable
-	ok := false
-	if len(links[0].Args) > 0 && links[0].Args[0].Kind == "name" {
-		t, ok = l.modelOf(q.Scope, links[0].Args[0].Name)
-	}
-	if !ok {
-		s.refuse(ReasonEntityUnresolved, false, nil)
-		return s
-	}
-	addOp(s.writes, t.identity, op)
-	if extra := l.predicateModels(q.Scope, links[1:], t.identity); len(extra) > 0 {
-		// update(User).where(User.id == Item.owner_id) can read item (an
-		// UPDATE ... FROM): the row claims only the target (R5-C3).
-		s.refuse(ReasonSitePartial+": a predicate names a model the row does not claim", true, extra)
-	}
-	return s
-}
-
-// predicateModels lists the model tables other than the target that a
-// write's .where/.filter arguments name where the payload keeps them: a
-// model class or column (M, M.c), a column method (M.c.is_(...)), or such
-// a name inside a call's arguments. A nested statement (select(...)) is
-// its own site and is not read here; a comparison or other operator is
-// kind other in the payload, so a model named only there is not seen (the
-// documented gap, as for .where in selects).
-func (l pythonFile) predicateModels(scope int, links []facts.PythonModelExpr, target string) []string {
-	found := map[string]bool{}
-	var walk func(e facts.PythonModelExpr, depth int)
-	walk = func(e facts.PythonModelExpr, depth int) {
-		if depth > 8 {
-			return
-		}
-		switch e.Kind {
-		case "name":
-			if t, _, ok := l.entity(scope, e); ok {
-				found[t.identity] = true
-			}
-		case "call":
-			if e.Object == nil && pythonStatements[l.canonical(scope, e.Name)] != "" {
-				return
-			}
-			if e.Object == nil {
-				if i := strings.LastIndex(e.Name, "."); i > 0 {
-					walk(facts.PythonModelExpr{Kind: "name", Name: e.Name[:i]}, depth+1)
-				}
-			}
-			for _, a := range e.Args {
-				walk(a, depth+1)
-			}
-		case "list", "tuple":
-			for _, a := range e.Args {
-				walk(a, depth+1)
-			}
-		}
-	}
-	for _, link := range links {
-		if link.Name != "where" && link.Name != "filter" {
-			continue
-		}
-		for _, a := range link.Args {
-			walk(a, 0)
-		}
-	}
-	delete(found, target)
-	return sortedSet(found)
-}
-
 // receiverProof sets a session site's provenance: fact when the receiver
 // is proven, else inferred under TA-V3c.
 func (s *site) receiverProof(fact bool) {
@@ -729,7 +632,7 @@ func (l pythonFile) claimPythonGet(q facts.PythonModelQuery, call facts.PythonMo
 	s := l.newSite(q, "CT-P3", "sqlmodel")
 	s.receiverProof(fact)
 	addOp(s.reads, t.identity, "get")
-	s.loaded = append(s.loaded, t.identity)
+	s.loaded = append(s.loaded, t)
 	return s, true
 }
 
@@ -762,7 +665,7 @@ func (l pythonFile) claimPythonObject(q facts.PythonModelQuery, call facts.Pytho
 			addOp(s.writes, t.identity, op)
 		} else {
 			addOp(s.reads, t.identity, op)
-			s.loaded = append(s.loaded, t.identity)
+			s.loaded = append(s.loaded, t)
 		}
 	}
 	return s
@@ -928,6 +831,9 @@ const sqlmodelGroupName = "models/sqlmodel/."
 func modelGroups(models map[string]modelTable) []*migrationSet {
 	byName := map[string]*migrationSet{}
 	for _, t := range models {
+		if t.single {
+			continue
+		}
 		name := t.set
 		if t.tool == "sqlmodel" || name == "" {
 			name = sqlmodelGroupName
@@ -1003,25 +909,47 @@ func finishModelSite(s *site, models map[string]modelTable) {
 	// An entity whose class loads other tables with it (eager
 	// relationships, polymorphic_load subclasses; T101 review F11).
 	var loads []string
-	eagerOpen := false
-	for _, id := range s.loaded {
-		t := byID[id]
-		eagerOpen = eagerOpen || t.eagerOpen
-		for _, x := range t.eager {
-			if s.reads[x] == nil {
-				loads = append(loads, x)
-			}
+	eagerOpen, property := false, false
+	for _, t := range s.loaded {
+		eagerOpen, property = eagerOpen || t.eagerOpen, property || t.propertyLoads
+		loads = append(loads, t.eager...)
+	}
+	for _, t := range s.counted {
+		property = property || t.propertyLoads
+	}
+	var joins []string
+	joinsOpen := false
+	for _, t := range s.selected {
+		if t.polymorphic {
+			joinsOpen = joinsOpen || t.polymorphicOpen
+			joins = append(joins, t.joins...)
 		}
 	}
-	if len(loads) == 0 && !eagerOpen {
+	s.also(joins, joinsOpen, "every query on the class also joins the tables of its subclasses")
+	// What the joins already say is not said twice.
+	loads = slices.DeleteFunc(loads, func(id string) bool { return hasString(joins, id) })
+	s.also(loads, eagerOpen && !joinsOpen, "loading the class also reads the tables of its eager relationships or subclasses")
+	s.also(nil, property, "loading the class also runs an SQL expression that Graphvein couldn't read")
+}
+
+// also makes a site partial by tables SQLAlchemy reads beside the claimed
+// ones; open says that not all of them are known.
+func (s *site) also(ids []string, open bool, why string) {
+	var list []string
+	for _, id := range ids {
+		if s.reads[id] == nil {
+			list = append(list, id)
+		}
+	}
+	if len(list) == 0 && !open {
 		return
 	}
-	sort.Strings(loads)
-	loads = slices.Compact(loads)
-	if eagerOpen {
-		loads = nil
+	sort.Strings(list)
+	list = slices.Compact(list)
+	if open {
+		list = nil
 	}
-	s.extra = append(s.extra, Unknown{Row: s.row, Line: s.span.StartLine, Span: s.span, Tool: s.tool, Reason: ReasonSitePartial + ": the ORM also loads the tables of eagerly loaded relationships or polymorphic_load subclasses", Partial: true, Candidates: loads})
+	s.extra = append(s.extra, Unknown{Row: s.row, Line: s.span.StartLine, Span: s.span, Tool: s.tool, Reason: ReasonSitePartial + ": " + why, Partial: true, Candidates: list})
 }
 
 // unresolvedTool labels a Python site that claims no model table (T101

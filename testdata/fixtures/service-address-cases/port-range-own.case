@@ -1,0 +1,15 @@
+# The service's own range.
+link shop/server.js:3 svc/user localhost:3100 is the address of user
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+-- compose.yml --
+services:
+  user: {image: ex/user, ports: ["3000-3200:3000-3200"]}
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "compose:user", addresses: ["localhost:3100"]}

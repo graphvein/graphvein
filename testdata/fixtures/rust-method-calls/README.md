@@ -235,3 +235,9 @@ branch before Revision 7 claimed, except `k6.rs` `from_mut` (a correct
 `&mut self` to `&self` claim that K6's default refuses); with `nope`, `app21` does not compile
 (E0034, the configured `use` and glob next to the derived traits), the
 default build is the one that does.
+
+`app24` holds the names a pattern (`if let`, `while let`, a match arm, a
+shorthand field), an inner function's parameter or a type parameter binds:
+the module's `run` and `A::new` return 1, everything else 2, and only the
+functions named `right_*` keep a calls edge to them (rustc 1.97: they
+return 1, every other function 2).

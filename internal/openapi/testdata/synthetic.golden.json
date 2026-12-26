@@ -134,6 +134,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/a.js",
+                "function": "auth",
+                "line": 7
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -141,6 +151,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/a.js",
+            "line": 7
+          },
           "line": 7,
           "may_be_shadowed": [
             {
@@ -189,6 +203,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/a.js",
+                "function": "auth",
+                "line": 6
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -196,6 +220,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/a.js",
+            "line": 6
+          },
           "line": 6,
           "may_be_shadowed": [
             {
@@ -705,7 +733,12 @@
             ],
             "sections": {
               "body": {
-                "reason": "form fields not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Form fields not read"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
@@ -722,27 +755,52 @@
                 "state": "provably_none"
               },
               "header": {
-                "reason": "middleware not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Middleware not read"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
               "path": {
-                "reason": "x",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "X"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "query": {
-                "reason": "a callee was not resolved",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A callee was not resolved"
+                  }
+                ],
                 "standard": 2,
                 "state": "partial"
               },
               "responses": {
-                "reason": "error statuses not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Error statuses not read"
+                  }
+                ],
                 "standard": 3,
                 "state": "partial"
               },
               "security": {
-                "reason": "a dependency was not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependency was not read"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -1004,7 +1062,12 @@
                 "state": "not_read"
               },
               "header": {
-                "reason": "dependencies may read more headers",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Dependencies may read more headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -1021,12 +1084,22 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "depth cap reached (4)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Depth cap reached (4)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "error statuses not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Error statuses not read"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -1046,7 +1119,7 @@
             "stops": {
               "depth_cap": 1
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/items/{id}"
         }
@@ -1201,7 +1274,7 @@
           "resolution": "literal",
           "route": "route:app/keys.py#GET%20%2Fbroken",
           "rule": "FastAPI routes (ADR 0015, ADR 0019)",
-          "shape_error": "route shape version 2 is not 1",
+          "shape_error": "another Graphvein version stored it (format 3); index the repository again",
           "template": "/broken"
         }
       },
@@ -1226,6 +1299,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/app.ts",
+                "function": "auth",
+                "line": 3
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -1233,6 +1316,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/app.ts",
+            "line": 3
+          },
           "line": 3,
           "not_read": [
             "query",
@@ -1284,7 +1371,12 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "depth cap reached (2)",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Depth cap reached (2)"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -2115,6 +2207,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/orders.js",
+                "function": "auth",
+                "line": 4
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -2122,6 +2224,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/orders.js",
+            "line": 4
+          },
           "line": 4,
           "may_be_shadowed": [
             {
@@ -2181,6 +2287,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/orders.js",
+                "function": "auth",
+                "line": 3
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -2188,6 +2304,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/orders.js",
+            "line": 3
+          },
           "line": 3,
           "not_read": [
             "query",
@@ -2379,6 +2499,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/router.js",
+                "function": "auth",
+                "line": 3
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -2390,6 +2520,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/router.js",
+            "line": 3
+          },
           "line": 3,
           "not_read": [
             "query",
@@ -2561,6 +2695,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/orders.js",
+                "function": "auth",
+                "line": 6
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -2568,6 +2712,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/orders.js",
+            "line": 6
+          },
           "line": 6,
           "may_be_shadowed": [
             {
@@ -2624,6 +2772,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/orphan.js",
+                "function": "auth",
+                "line": 11
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -2631,6 +2789,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/orphan.js",
+            "line": 11
+          },
           "line": 11,
           "not_read": [
             "query",
@@ -2679,6 +2841,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/a.js",
+                "function": "auth",
+                "line": 8
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -2686,6 +2858,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/a.js",
+            "line": 8
+          },
           "line": 8,
           "may_be_shadowed": [
             {
@@ -2753,6 +2929,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/orphan.js",
+                "function": "auth",
+                "line": 6
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -2760,6 +2946,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/orphan.js",
+            "line": 6
+          },
           "line": 6,
           "not_read": [
             "query",
@@ -2816,6 +3006,16 @@
               "auth"
             ]
           },
+          "before_handler": {
+            "may_run": [],
+            "runs": [
+              {
+                "file": "src/orphan.js",
+                "function": "auth",
+                "line": 9
+              }
+            ]
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [],
@@ -2823,6 +3023,10 @@
           "framework": "express",
           "handler": null,
           "handler_expression": null,
+          "handler_inline": {
+            "file": "src/orphan.js",
+            "line": 9
+          },
           "line": 9,
           "not_read": [
             "query",
@@ -2901,6 +3105,9 @@
           "resolution": "literal",
           "route": "route:cmd/web/main.go#GET%20%2Fwrapped",
           "rule": "Go routes, GR rows (ADR 0076)",
+          "served_through": [
+            "mw.Wrap"
+          ],
           "template": "/wrapped"
         }
       },

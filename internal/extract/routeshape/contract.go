@@ -14,7 +14,7 @@ type Row struct {
 // the default row D: it is not stored (the section stays not_read or
 // partial with a reason).
 var Rows = []Row{
-	{"SM-1", "attribute and model version", []string{"attribute:" + AttributeKey, "version:1"}},
+	{"SM-1", "attribute and model version", []string{"attribute:" + AttributeKey, "attribute:" + FullKey, "version:1", "version:2"}},
 	{"SM-2", "not_read", []string{"state:" + string(NotRead)}},
 	{"SM-3", "provably_none", []string{"state:" + string(ProvablyNone)}},
 	{"SM-4", "partial", []string{"state:" + string(Partial)}},
@@ -48,6 +48,12 @@ var Rows = []Row{
 	{"SM-27", "stop at an unproven target", []string{"stop:" + string(StopUnresolved), "stop:" + string(StopAmbiguous), "stop:" + string(StopExternal)}},
 	{"SM-28", "stop at a value that cannot be read further", []string{"stop:" + string(StopTransformed), "stop:" + string(StopOpaqueType)}},
 	{"SM-29", "chain records and depth statistics", nil},
+	{"SM-30", "kind read_in_middleware", []string{"kind:" + string(ReadInMiddleware)}},
+	{"SM-31", "none_found", []string{"state:" + string(NoneFound)}},
+	{"SM-32", "gaps: why a section may be incomplete", causeForms()},
+	{"SM-33", "assumptions", []string{"assumption:" + AssumptionRuleMiddleware, "assumption:" + AssumptionRuleBuild}},
+	{"SM-34", "every place that sends a response", nil},
+	{"SM-35", "middleware registered before the handler", nil},
 	{"D", "anything no row covers", nil},
 }
 
@@ -57,4 +63,12 @@ var stopRows = map[Stop]string{
 	StopBudget: "SM-26", StopResolverError: "SM-26",
 	StopUnresolved: "SM-27", StopAmbiguous: "SM-27", StopExternal: "SM-27",
 	StopTransformed: "SM-28", StopOpaqueType: "SM-28",
+}
+
+func causeForms() []string {
+	out := make([]string, len(Causes))
+	for i, c := range Causes {
+		out[i] = "cause:" + string(c)
+	}
+	return out
 }

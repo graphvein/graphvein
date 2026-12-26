@@ -1,4 +1,4 @@
-// Records the README and website hero clip: a scripted walk through a
+// Records the tour of the website's features page: a scripted walk through a
 // running `graphvein serve`, captured frame by frame from Chromium.
 //
 // Usage (from the repository root, with a server already running):
@@ -24,10 +24,11 @@ const scenes = require('./scenes.cjs');
 
 const WIDTH = 1440;
 const HEIGHT = 900;
-// WAIT_KEEP is how much of each wait for the server or the page (settle)
-// stays in the clip: the rest is cut, so the clip's pace does not depend on
+// DRAWN is the time a view gets to draw after its placeholders are gone,
+// in milliseconds. It is cut from the clip with the wait before it (settle),
+// so that the clip shows no loading state and its pace does not depend on
 // the machine or the size of the index.
-const WAIT_KEEP = 0.3;
+const DRAWN = 150;
 
 // overlay runs in the page before the app: light theme, plain labels, no
 // first-run banner, and the caption and pointer elements.
@@ -91,17 +92,20 @@ class Recorder {
   }
 
   // settle waits for the app's requests to finish and its placeholders to go.
-  // The wait is cut from the clip but for its last WAIT_KEEP seconds (or
-  // `extra`, when longer: time for a view to draw its lines).
-  async settle(extra = 400) {
+  // That wait is cut from the clip; `extra` milliseconds of the drawn view
+  // stay. `until` is an element to wait for as well, for a view that says
+  // in words that it is loading.
+  async settle(extra = 400, until = null) {
     const from = Date.now() / 1000;
     await this.page.waitForLoadState('networkidle').catch(() => {});
     await this.page
       .waitForFunction(() => document.querySelectorAll('.animate-pulse, [aria-busy="true"]').length === 0, null, { timeout: 15000 })
       .catch(() => {});
+    if (until) await this.page.locator(until).first().waitFor({ timeout: 60000 });
+    await this.page.waitForTimeout(DRAWN);
     const ready = Date.now() / 1000;
     await this.page.waitForTimeout(extra);
-    this.waits.push([from, Math.max(from, ready - WAIT_KEEP)]);
+    this.waits.push([from, ready]);
   }
 
   // scene starts a named scene with its caption; the first scene starts the clip.
@@ -155,7 +159,7 @@ class Recorder {
     await this.page.evaluate(() => document.getElementById('hero-pointer')?.classList.add('down'));
     await this.page.mouse.click(x, y);
     await this.page.evaluate(() => document.getElementById('hero-pointer')?.classList.remove('down'));
-    await this.settle(opts.settle ?? 300);
+    await this.settle(opts.settle ?? 300, opts.until);
   }
 
   // type writes text into a field, one key at a time.

@@ -248,6 +248,7 @@ func (e *Envelope) omitHow(field, how string) {
 var omitHowDefault = map[string]string{
 	"ide":                "editor links: open the file at file and line; the source tool shows the lines",
 	"shape_links":        "editor links of shape items: the source tool shows the lines",
+	"place_links":        "editor links of the places an assumption rests on: open the file at file and line",
 	"node.ide":           "editor link: open the file at file and line; the source tool shows the lines",
 	"node.attributes":    "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them",
 	"node.content_hash":  "the stored content hash: file_state says whether the file still has it",
@@ -447,6 +448,10 @@ type toolError struct {
 	code       string
 	message    string
 	candidates []any
+	// miss is set when the target of a valid question names nothing (MC-54),
+	// matches when it names several nodes (MC-55).
+	miss    *lookupMiss
+	matches []candidate
 }
 
 func (t *toolError) Error() string { return t.code + ": " + t.message }

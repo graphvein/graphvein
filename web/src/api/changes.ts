@@ -14,6 +14,7 @@
 // (change kinds, causes, reasons, wordings, labels, caps, relations) are
 // kept as any string; the views fall back to the raw value.
 
+import { parseOwner, type ServiceOwner } from "@/api/services";
 import { parseLinkAssumptions, type LinkAssumption } from "@/api/architecture";
 import type { PrefixUnknownPath } from "@/lib/routePath";
 import { ApiError, fetchJSON, requestRepository } from "@/api/client";
@@ -37,6 +38,8 @@ import {
   type JSONObject,
   type Signal,
   type Span,
+  parsePlaceLinks,
+  type PlaceLinks,
 } from "@/api/endpoints";
 import { KINDS, type ProvenanceKind } from "@/api/routeShape";
 
@@ -301,6 +304,11 @@ export interface Summary {
 export interface ChangesSummary extends ChangesHeader {
   base: string;
   summary: Summary;
+  /** The changes in each service's and folder's files, while the routes
+   * are split by service (ADR 0116); absent otherwise. */
+  services?: (ServiceOwner & { changes: number })[];
+  /** The changes without the service filter, when one was asked for. */
+  total_all?: number;
 }
 
 function parseSide(value: unknown, path: string): SideInfo {
@@ -357,7 +365,9 @@ export function parseSummaryBody(value: unknown, path = "summary"): Summary {
 
 export function parseSummary(value: unknown): ChangesSummary {
   const obj = object(value, "summary response");
-  return { ...parseHeader(obj, "summary response"), base: str(obj, "base", "summary response"), summary: parseSummaryBody(obj.summary) };
+  return { ...parseHeader(obj, "summary response"), base: str(obj, "base", "summary response"), summary: parseSummaryBody(obj.summary),
+    ...(obj.services === undefined || obj.services === null ? {} : { services: array(obj.services, "summary.services").map((v, i) => ({ ...parseOwner(v, `summary.services[${String(i)}]`), changes: count(object(v, `summary.services[${String(i)}]`), "changes", `summary.services[${String(i)}]`) })) }),
+    ...(obj.total_all === undefined || obj.total_all === null ? {} : { total_all: count(obj, "total_all", "summary response") }) };
 }
 
 // Items -----------------------------------------------------------------------
@@ -687,6 +697,9 @@ export interface TableUse {
 
 /** ChangesImpact is GET /api/v0/changes/impact (one page of paths). */
 export interface ChangesImpact extends ChangesHeader {
+  /** The editor links of the places its links' assumptions name; absent or
+   * null when it has none. */
+  places?: PlaceLinks;
   base: string;
   seeds: string[];
   depth: number;
@@ -906,6 +919,7 @@ export function parseImpact(value: unknown): ChangesImpact {
     ...parseHeader(obj, "impact"),
     base: str(obj, "base", "impact"),
     ...parseImpactBody(obj, "impact"),
+    places: parsePlaceLinks(obj, "impact"),
     total: count(obj, "total", "impact"),
     next_cursor: strOrNull(obj, "next_cursor", "impact"),
   };
@@ -968,6 +982,9 @@ export interface ItemsParams {
   raw?: boolean;
   cursor?: string | null;
   limit?: number;
+  /** Only the items in one service's files, and the ones without a
+   * file (ADR 0116). */
+  service?: string | null;
 }
 
 export interface ImpactParams {
@@ -976,10 +993,12 @@ export interface ImpactParams {
   depth?: number;
   cursor?: string | null;
   limit?: number;
+  /** The editor of the places' links; absent: the repository's. */
+  editor?: string;
 }
 
-export function summaryPath(base: string): string {
-  return `/api/v0/changes/summary${query([["base", base]])}`;
+export function summaryPath(base: string, service: string | null = null): string {
+  return `/api/v0/changes/summary${query([["base", base], ["service", service]])}`;
 }
 
 export function itemsPath(p: ItemsParams): string {
@@ -990,6 +1009,7 @@ export function itemsPath(p: ItemsParams): string {
     ["q", p.q],
     ["tests", p.tests === true ? "true" : null],
     ["raw", p.raw === true ? "true" : null],
+    ["service", p.service],
     ["cursor", p.cursor],
     ["limit", p.limit],
   ])}`;
@@ -1005,14 +1025,14 @@ export const PROJECT_IMPACT_PATH = "/api/v0/project/changes/impact";
  * name (the project endpoint refuses it). */
 export function impactPath(p: ImpactParams): string {
   const project = requestRepository() !== null && !p.base.startsWith("ref:");
-  return `${project ? PROJECT_IMPACT_PATH : "/api/v0/changes/impact"}${query([["base", p.base], ["id", p.id], ["depth", p.depth], ["cursor", p.cursor], ["limit", p.limit]])}`;
+  return `${project ? PROJECT_IMPACT_PATH : "/api/v0/changes/impact"}${query([["base", p.base], ["id", p.id], ["depth", p.depth], ["cursor", p.cursor], ["limit", p.limit], ["editor", p.editor]])}`;
 }
 
 /** ChangesClient is what the compare chip and the Changes section
  * request; tests pass their own. */
 export interface ChangesClient {
   bases(options: Signal): Promise<ChangesBases>;
-  summary(base: string, options: Signal): Promise<ChangesSummary>;
+  summary(base: string, options: Signal, service?: string | null): Promise<ChangesSummary>;
   items(p: ItemsParams, options: Signal): Promise<ChangesItems>;
   impact(p: ImpactParams, options: Signal): Promise<ChangesImpact>;
   refs(options: Signal): Promise<RefJob | null>;
@@ -1026,7 +1046,7 @@ export interface ChangesClient {
  * getJSON retries once more, like every view read. */
 export const httpChangesClient: ChangesClient = {
   bases: (o) => getJSON("/api/v0/changes/bases", parseBases, o),
-  summary: (base, o) => getJSON(summaryPath(base), parseSummary, o),
+  summary: (base, o, service) => getJSON(summaryPath(base, service ?? null), parseSummary, o),
   items: (p, o) => getJSON(itemsPath(p), parseItems, o),
   impact: (p, o) => getJSON(impactPath(p), parseImpact, o),
   refs: (o) => getJSON("/api/v0/changes/refs", parseRefs, o),

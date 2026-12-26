@@ -9,4 +9,4 @@ import "embed"
 var Files embed.FS
 
 // Version prevents an older binary from silently misreading a newer database.
-const Version = 6
+const Version = 7

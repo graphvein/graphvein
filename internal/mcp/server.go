@@ -124,7 +124,9 @@ func New(opt Options) *Server {
 // session. It states nothing the tools and the envelope do not.
 var instructions = instructionsBase + " Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds." + layerLines()
 
-const instructionsBase = "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files."
+const instructionsBase = "Graphvein answers questions about this codebase from a stored index: routes and their handlers, callers, what a change reaches, tables and the code that uses them, unresolved calls. Search for and use its tools before reading files." +
+	" Start with names and links; a target is a name, an identity, 'METHOD /path', a file or file:line. Use search_text for settings, topics, SQL and messages, and to check that a list is complete: its matches are text, not facts." +
+	" Every answer states its freshness, unknowns, assumptions and caps. An empty result never proves absence."
 
 // instructionLayers are the layers of an answer, one line each with its
 // selector (row MC-43). A later layer (what the user declares, answers
@@ -204,7 +206,7 @@ func toolFor[In any](call func(ctx context.Context, s *Server, in In, e *Envelop
 			// current (R1).
 			err := s.freshness(ctx, e, t.name == "status")
 			if err == nil {
-				err = call(ctx, s, in, e)
+				err = answer(ctx, s, in, e, call)
 			}
 			if err == nil {
 				err = s.recheck(ctx, e)
@@ -215,6 +217,41 @@ func toolFor[In any](call func(ctx context.Context, s *Server, in In, e *Envelop
 			return s.encode(e, err), nil, nil
 		})
 	}
+}
+
+// answer runs a tool, and answers for a target that names nothing (MC-54)
+// or only a few nodes (MC-55) instead of refusing it.
+func answer[In any](ctx context.Context, s *Server, in In, e *Envelope, call func(ctx context.Context, s *Server, in In, e *Envelope) error) error {
+	err := call(ctx, s, in, e)
+	var te *toolError
+	if !errors.As(err, &te) {
+		return err
+	}
+	if te.miss != nil {
+		if done, merr := s.answerMiss(ctx, e, te.message, te.miss); done || merr != nil {
+			return merr
+		}
+		return err
+	}
+	each, ok := any(in).(eachTarget[In])
+	if !ok || len(te.matches) < 2 || len(te.matches) > maxAnswered || !answersEach[e.Tool] {
+		return err
+	}
+	var parts []*Envelope
+	for _, c := range te.matches {
+		one, ok := each.at(c)
+		if !ok {
+			return err
+		}
+		part := newEnvelope(e.Tool)
+		part.Repository, part.Project, part.Freshness, part.changed, part.checked, part.status = e.Repository, e.Project, e.Freshness, e.changed, e.checked, e.status
+		if perr := call(ctx, s, one, part); perr != nil {
+			part.Error = s.refusal(perr)
+		}
+		parts = append(parts, part)
+	}
+	e.mergeEach(te, parts, s.opt.Project != nil)
+	return nil
 }
 
 // encode turns an envelope and the tool's error into the tool result

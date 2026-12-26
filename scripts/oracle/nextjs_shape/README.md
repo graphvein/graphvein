@@ -13,6 +13,11 @@ graphvein index <copy of the fixture> --emit snap.ndjson
 bash scripts/oracle/nextjs_shape/nextjs_shape.sh --scratch "$SCRATCH" --snapshot snap.ndjson
 ```
 
+`forms.sh` (same `--scratch`, `--sets`) runs the 25 handlers of
+`testdata/fixtures/nextjs-shape-forms`, which answer with the query or body
+they read: a section stored as `none_found` or `provably_none` must not come
+back.
+
 Under a shared lock, run it as `flock -o LOCK bash ...` so that no
 server it starts inherits the lock. It writes only under `--scratch` (per release `result.json`: counts,
 disagreements, notes; the build and server logs) and exits 1 when anything

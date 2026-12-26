@@ -30,16 +30,62 @@ type Environment struct {
 	// production, ...). Only the labels in ProductionLabels change the
 	// server's behaviour: they need an acknowledgement before any send.
 	Label string
-	// BaseURL is the URL every operation path is appended to.
+	// BaseURL is the URL every operation path is appended to. It is empty
+	// (Text "") when BaseURLs gives an address per service instead: an
+	// environment has one or the other, never both.
 	BaseURL BaseURL
+	// BaseURLs are the addresses of a repository of several services, by
+	// service (ADR 0116), in file order.
+	BaseURLs []ServiceBaseURL
 	// Auth, when set, names the header the server fills from an
 	// environment variable (or from a value typed in the UI for the
-	// session).
+	// session). It goes with BaseURL; with BaseURLs each entry has its
+	// own, so one service's credential is never sent to another.
 	Auth *Auth
 	// Options are TLS trust, proxy use and limits (all off by default).
 	Options EnvironmentOptions
 	// Line is the file line of the entry, for messages.
 	Line int
+}
+
+// ServiceBaseURL is one service's address in an environment, with the auth
+// header of that service only.
+type ServiceBaseURL struct {
+	// Service is the identity the address was given for: the service's
+	// reference and folders ("compose:cart@cart"), or folder:<dir> for an
+	// application folder whose service is not known (Owner.ID of
+	// internal/routeservice). An entry that is no service's identity is
+	// used by nothing until the user confirms it.
+	Service string
+	BaseURL BaseURL
+	Auth    *Auth
+}
+
+// ForService returns the address of service in an environment with an
+// address per service.
+func (e Environment) ForService(id string) (ServiceBaseURL, bool) {
+	for _, b := range e.BaseURLs {
+		if b.Service == id {
+			return b, true
+		}
+	}
+	return ServiceBaseURL{}, false
+}
+
+// ServiceKeyProblem says why s is not a valid key of base_urls, or "".
+func ServiceKeyProblem(s string) string {
+	if s == "" || len(s) > 512 {
+		return "must be 1 to 512 characters"
+	}
+	for _, c := range s {
+		if c < 0x20 || c == 0x7f {
+			return "must not contain control characters"
+		}
+	}
+	if s == "folder:*" {
+		return "must name one service or one folder"
+	}
+	return ""
 }
 
 // Auth names one request header whose value never passes through the
@@ -319,12 +365,22 @@ func decodeTryIt(n *yaml.Node) (TryIt, error) {
 	}
 	names := map[string]bool{}
 	for _, item := range items {
-		fields, err := entries(item, "tryit environment", append([]string{"name", "label", "base_url", "auth"}, optionKeys...)...)
+		fields, err := entries(item, "tryit environment", append([]string{"name", "label", "base_url", "base_urls", "auth", "auths"}, optionKeys...)...)
 		if err != nil {
 			return t, err
 		}
 		e := Environment{Line: item.Line}
-		var baseNode *yaml.Node
+		var baseNode, urlsNode, authNode, authsNode *yaml.Node
+		for _, f := range fields {
+			switch f[0].Value {
+			case "base_urls":
+				urlsNode = f[1]
+			case "auth":
+				authNode = f[0]
+			case "auths":
+				authsNode = f[1]
+			}
+		}
 		for _, f := range fields {
 			k, v := f[0], f[1]
 			switch k.Value {
@@ -350,6 +406,12 @@ func decodeTryIt(n *yaml.Node) (TryIt, error) {
 						return t, errAt(v, "%v", err)
 					}
 				}
+			case "base_urls":
+				if e.BaseURLs, err = decodeServiceURLs(v); err != nil {
+					return t, err
+				}
+			case "auths":
+				// Read below, once every address is known.
 			case "auth":
 				a, err := decodeAuth(v)
 				if err != nil {
@@ -357,7 +419,9 @@ func decodeTryIt(n *yaml.Node) (TryIt, error) {
 				}
 				e.Auth = &a
 			default:
-				if err := decodeOption(&e.Options, k, v, false); err != nil {
+				// With an address per service each pin names its origin, as
+				// in a project environment.
+				if err := decodeOption(&e.Options, k, v, urlsNode != nil); err != nil {
 					return t, err
 				}
 			}
@@ -365,12 +429,31 @@ func decodeTryIt(n *yaml.Node) (TryIt, error) {
 		for _, need := range []struct {
 			ok   bool
 			name string
-		}{{e.Name != "", "name"}, {e.Label != "", "label"}, {baseNode != nil, "base_url"}} {
+		}{{e.Name != "", "name"}, {e.Label != "", "label"}, {baseNode != nil || urlsNode != nil, "base_url (or base_urls, an address per service)"}} {
 			if !need.ok {
 				return t, errAt(item, "a tryit environment needs %s", need.name)
 			}
 		}
-		if err := checkPinOrigins(item, e.Options, e.BaseURL.Origin()); err != nil {
+		switch {
+		case baseNode != nil && urlsNode != nil:
+			return t, errAt(urlsNode, "a tryit environment has base_url (one address) or base_urls (an address per service), not both")
+		case urlsNode != nil && authNode != nil:
+			return t, errAt(authNode, "with base_urls, auth is given per service, so one service's credential is never sent to another: auths: {<service>: {header, env}}")
+		case urlsNode == nil && authsNode != nil:
+			return t, errAt(authsNode, "auths goes with base_urls; an environment with one base_url takes auth")
+		case authsNode != nil:
+			if err := decodeServiceAuths(authsNode, e.BaseURLs); err != nil {
+				return t, err
+			}
+		}
+		origins := []string{e.BaseURL.Origin()}
+		if urlsNode != nil {
+			origins = nil
+			for _, b := range e.BaseURLs {
+				origins = append(origins, b.BaseURL.Origin())
+			}
+		}
+		if err := checkPinOrigins(item, e.Options, origins...); err != nil {
 			return t, err
 		}
 		if names[e.Name] {
@@ -380,6 +463,57 @@ func decodeTryIt(n *yaml.Node) (TryIt, error) {
 		t.Environments = append(t.Environments, e)
 	}
 	return t, nil
+}
+
+// decodeServiceURLs reads base_urls of a repository's environment.
+func decodeServiceURLs(n *yaml.Node) ([]ServiceBaseURL, error) {
+	fields, err := entries(n, "base_urls")
+	if err != nil {
+		return nil, err
+	}
+	var out []ServiceBaseURL
+	for _, f := range fields {
+		if p := ServiceKeyProblem(f[0].Value); p != "" {
+			return nil, errAt(f[0], "a service in base_urls %s", p)
+		}
+		s, err := scalarString(f[1], "base_urls."+f[0].Value)
+		if err != nil {
+			return nil, err
+		}
+		b, err := ParseBaseURL(s)
+		if err != nil {
+			return nil, errAt(f[1], "%v", err)
+		}
+		out = append(out, ServiceBaseURL{Service: f[0].Value, BaseURL: b})
+	}
+	if len(out) == 0 {
+		return nil, errAt(n, "base_urls needs at least one service: URL")
+	}
+	return out, nil
+}
+
+// decodeServiceAuths reads auths into the addresses of its services.
+func decodeServiceAuths(n *yaml.Node, urls []ServiceBaseURL) error {
+	fields, err := entries(n, "auths")
+	if err != nil {
+		return err
+	}
+	for _, f := range fields {
+		a, err := decodeAuth(f[1])
+		if err != nil {
+			return err
+		}
+		found := false
+		for i := range urls {
+			if urls[i].Service == f[0].Value {
+				urls[i].Auth, found = &a, true
+			}
+		}
+		if !found {
+			return errAt(f[0], "auths names %s, which has no address in base_urls", f[0].Value)
+		}
+	}
+	return nil
 }
 
 func decodeAuth(n *yaml.Node) (Auth, error) {
@@ -537,14 +671,18 @@ func environmentNode(name, label string, urls *yaml.Node, urlKey string, auth *A
 	m := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
 	m.Content = append(m.Content, str("name"), str(name), str("label"), str(label), str(urlKey), urls)
 	if auth != nil {
-		a := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map", Content: []*yaml.Node{str("header"), str(auth.Header), str("env"), str(auth.Env)}}
-		if auth.Prefix != "" {
-			a.Content = append(a.Content, str("prefix"), str(auth.Prefix))
-		}
-		m.Content = append(m.Content, str("auth"), a)
+		m.Content = append(m.Content, str("auth"), authNode(auth))
 	}
 	m.Content = append(m.Content, optionNodes(o)...)
 	return m
+}
+
+func authNode(auth *Auth) *yaml.Node {
+	a := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map", Content: []*yaml.Node{str("header"), str(auth.Header), str("env"), str(auth.Env)}}
+	if auth.Prefix != "" {
+		a.Content = append(a.Content, str("prefix"), str(auth.Prefix))
+	}
+	return a
 }
 
 // environmentsSequence returns root's tryit.environments list, creating the
@@ -586,6 +724,146 @@ func AddTryItEnvironment(data []byte, e Environment) ([]byte, error) {
 		list.Content = append(list.Content, environmentNode(e.Name, e.Label, str(e.BaseURL.Text), "base_url", e.Auth, e.Options))
 		return nil
 	})
+}
+
+// AddTryItServiceEnvironment returns graphvein.yaml's text with a new
+// environment that holds one service's address (base_urls, and auths when
+// b has an auth header).
+func AddTryItServiceEnvironment(data []byte, name, label string, b ServiceBaseURL) ([]byte, error) {
+	if data == nil {
+		data = []byte("version: 1\n")
+	}
+	return editManifest(data, func(root *yaml.Node) error {
+		list, err := environmentsSequence(root)
+		if err != nil {
+			return err
+		}
+		urls := &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map", Content: []*yaml.Node{str(b.Service), str(b.BaseURL.Text)}}
+		m := environmentNode(name, label, urls, "base_urls", nil, EnvironmentOptions{})
+		if b.Auth != nil {
+			m.Content = append(m.Content, str("auths"), &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map", Content: []*yaml.Node{str(b.Service), authNode(b.Auth)}})
+		}
+		list.Content = append(list.Content, m)
+		return nil
+	})
+}
+
+// SetTryItServiceBaseURL returns graphvein.yaml's text with a service's
+// address, and its auth header when b has one, set in the existing
+// environment name, which has base_urls. from, when set, is the entry the
+// address was given under before; it becomes b's. The entry's auth header
+// is removed unless b has one, keepAuth is set, or neither the entry nor
+// its address changes: a credential never follows to another address, or
+// to another service, unasked. Certificate pins of an origin that no
+// address has any more are removed. Other services are never changed.
+func SetTryItServiceBaseURL(data []byte, name string, b ServiceBaseURL, from string, keepAuth bool) ([]byte, error) {
+	return editManifest(data, func(root *yaml.Node) error {
+		list, err := environmentsSequence(root)
+		if err != nil {
+			return err
+		}
+		item := findByKey(list, "name", name)
+		if item == nil {
+			return fmt.Errorf("graphvein.yaml has no tryit environment %s", name)
+		}
+		urls := mappingValue(item, "base_urls")
+		if urls == nil || urls.Kind != yaml.MappingNode {
+			return fmt.Errorf("line %d: environment %s has no base_urls mapping", item.Line, name)
+		}
+		if from != "" {
+			if mappingValue(urls, b.Service) != nil {
+				return fmt.Errorf("environment %s already has an address for %s", name, b.Service)
+			}
+			if mappingValue(urls, from) == nil {
+				return fmt.Errorf("environment %s has no address for %s", name, from)
+			}
+			renameKey(urls, from, b.Service)
+		}
+		moved := from != ""
+		if old := mappingValue(urls, b.Service); old != nil {
+			if text, err := ParseBaseURL(old.Value); err != nil || text.Text != b.BaseURL.Text {
+				moved = true
+				v := str(b.BaseURL.Text)
+				v.HeadComment, v.LineComment, v.FootComment = old.HeadComment, old.LineComment, old.FootComment
+				*old = *v
+			}
+		} else {
+			urls.Content = append(urls.Content, str(b.Service), str(b.BaseURL.Text))
+		}
+		auths := mappingValue(item, "auths")
+		if auths != nil && auths.Kind == yaml.MappingNode {
+			if from != "" {
+				renameKey(auths, from, b.Service)
+			}
+			if moved && !keepAuth && b.Auth == nil {
+				removeKey(auths, b.Service)
+				if len(auths.Content) == 0 {
+					removeKey(item, "auths")
+				}
+			}
+		}
+		dropPins(item, urls)
+		if b.Auth == nil {
+			return nil
+		}
+		if auths == nil {
+			auths = &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+			item.Content = append(item.Content, str("auths"), auths)
+		}
+		v := authNode(b.Auth)
+		if old := mappingValue(auths, b.Service); old != nil {
+			v.HeadComment, v.LineComment, v.FootComment = old.HeadComment, old.LineComment, old.FootComment
+			*old = *v
+		} else {
+			auths.Content = append(auths.Content, str(b.Service), v)
+		}
+		return nil
+	})
+}
+
+// dropPins removes the pinned certificates of item whose origin none of its
+// addresses has any more: a pin is for one origin, and the file would not
+// load with it.
+func dropPins(item, urls *yaml.Node) {
+	tls := mappingValue(item, "tls")
+	if tls == nil {
+		return
+	}
+	pins := mappingValue(tls, "pinned_sha256")
+	if pins == nil || pins.Kind != yaml.SequenceNode {
+		return
+	}
+	has := map[string]bool{}
+	for i := 1; i < len(urls.Content); i += 2 {
+		if b, err := ParseBaseURL(urls.Content[i].Value); err == nil {
+			has[b.Origin()] = true
+		}
+	}
+	kept := pins.Content[:0]
+	for _, p := range pins.Content {
+		origin, err := NormalizeOrigin(scalarField(p, "origin"))
+		if err != nil || has[origin] {
+			kept = append(kept, p)
+		}
+	}
+	if pins.Content = kept; len(kept) > 0 {
+		return
+	}
+	removeKey(tls, "pinned_sha256")
+	if len(tls.Content) == 0 {
+		removeKey(item, "tls")
+	}
+}
+
+// renameKey renames key of the mapping m, comments kept; nothing without it.
+func renameKey(m *yaml.Node, key, to string) {
+	for i := 0; i+1 < len(m.Content); i += 2 {
+		if m.Content[i].Value == key {
+			n := str(to)
+			n.HeadComment, n.LineComment, n.FootComment = m.Content[i].HeadComment, m.Content[i].LineComment, m.Content[i].FootComment
+			m.Content[i] = n
+		}
+	}
 }
 
 // AddProjectTryItEnvironment returns the manifest with a new project

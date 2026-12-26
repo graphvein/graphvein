@@ -888,6 +888,45 @@ becomes `T019-r8`.
   head graph holds it; when the head route no longer lists the use, the
   step keeps only the relation wording and the name.
 
+## Documents and addresses per service
+
+**Status:** Proposed (2026-12-23)
+
+Revises "One document per repository", `servers` and the environments of
+this ADR for a repository whose routes belong to several services; the
+decision and its options are in [ADR 0116](0116-services-of-routes.md).
+Nothing changes for any other repository.
+
+- **Generation.** Beside the repository's document, one document per
+  service and per application folder whose service is not known (rows
+  OG-53..OG-55). The repository's document keeps its bytes. `servers` of a
+  service's document are that service's addresses.
+- **Environments.** An environment in `graphvein.yaml` has one `base_url`
+  or an address per service (`base_urls`), never both; with `base_urls`
+  the auth header is given per service (`auths`) and each pinned
+  certificate names its origin, as in the project manifest.
+- **Which address.** The server derives the service from the stored route,
+  a free-form path included, and refuses when the environment has no
+  address for it. The page names no service in `prepare` or `send`. The
+  egress policy of a send still holds one origin only: that address's.
+- **One address for all services.** An environment with one `base_url`
+  stays usable and says so. Which service answers there is not known, so
+  "don't ask again" does not apply: every request that can change data asks
+  each time.
+- **Identity.** `base_urls` and `auths` are keyed by the service's identity,
+  its reference and folders, never by its name alone; an entry that is no
+  service's now is not used until it is confirmed.
+- **What the page showed.** `prepare` and `send` carry the destination the
+  page shows, and the server refuses when it would do anything else (row
+  TI-57). This holds for every environment of this ADR, with or without
+  services; the page no longer selects an environment again by itself when
+  the server says that none is selected.
+- **Session state.** Typed auth values, grants and confirmations belong to
+  one service at one address, and end with any change of what the services
+  are. Selecting an environment, and acknowledging a
+  production one, covers all of its addresses, which the warning lists; a
+  changed or added address ends both.
+
 ## Known gaps
 
 - Graphvein does not store which app object serves a route; one document

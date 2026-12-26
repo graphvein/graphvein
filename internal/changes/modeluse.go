@@ -41,9 +41,11 @@ type ModelUseLabel struct {
 	Rule    string  `json:"rule"`
 	File    string  `json:"file"`
 	Line    int     `json:"line"`
-	// Confidence is 1 for a use read from code and the link's for a
-	// mapped use (row MT-10).
-	Confidence float64 `json:"confidence"`
+	// Confidence is 1 for a use read from code, the link's for a mapped
+	// use and the assumption's for one that rests on Assumptions (row
+	// MT-10).
+	Confidence  float64  `json:"confidence"`
+	Assumptions []string `json:"assumptions,omitempty"`
 }
 
 // modelRouteNodes reads the route nodes of the current candidates' I16
@@ -82,6 +84,13 @@ func modelStep(route *contract.Node, model string) *ModelStep {
 		u := ModelUseLabel{Confidence: 1}
 		if c, ok := number(m["confidence"]); ok {
 			u.Confidence = c
+		}
+		if list, ok := m["assumptions"].([]any); ok {
+			for _, v := range list {
+				if t, ok := v.(string); ok {
+					u.Assumptions = append(u.Assumptions, t)
+				}
+			}
 		}
 		u.Section, _ = m["section"].(string)
 		u.Kind, _ = m["kind"].(string)

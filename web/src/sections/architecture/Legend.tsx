@@ -2,10 +2,12 @@
 // one line by default (X+ "Legend >"), so it never covers cards on a small
 // canvas; open, it lists every family and state the map can draw.
 
-import { ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { ChevronRight, UserPen } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
+import { DeclaredSample } from "@/components/DeclaredLink";
 import { useLabelStyle } from "@/hooks/useLabels";
+import { formatCount } from "@/lib/count";
 import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
@@ -29,8 +31,24 @@ function Cell({ cls }: { cls: string }) {
   return <span aria-hidden="true" className={cn("inline-block h-[12px] w-[14px] rounded-[2px]", cls)} />;
 }
 
-/** Legend is the map's key, bottom left of the canvas. */
-export function Legend() {
+/** LibrariesLine is a large map's libraries band while it is closed: how
+ * many there are, how many a part uses, and the way to open it. */
+export function LibrariesLine({ libraries, used, open, onToggle }: { libraries: number; used: number; open: boolean; onToggle: () => void }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap" data-testid="libraries-line">
+      <span>
+        Libraries · {formatCount(libraries)} · {used === 0 ? "none used by a part" : `${formatCount(used)} used by a part`}
+      </span>
+      <button type="button" aria-expanded={open} aria-label={open ? "Hide the libraries" : "Show the libraries"} className="rounded-md border px-1.5 py-0.5 font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring" onClick={onToggle}>
+        {open ? "Hide" : "Show"}
+      </button>
+    </span>
+  );
+}
+
+/** Legend is the map's key, bottom left of the canvas; children stand
+ * beside it. */
+export function Legend({ children = null }: { children?: ReactNode }) {
   const style = useLabelStyle();
   const [open, setOpen] = useState(false);
   return (
@@ -54,6 +72,7 @@ export function Legend() {
         >
           Legend <ChevronRight aria-hidden="true" className={cn("size-3.5 transition-transform", open && "rotate-90")} />
         </button>
+        {children}
       </div>
       {open && (
         <div className="mt-1.5 grid gap-1 border-t pt-1.5">
@@ -75,6 +94,11 @@ export function Legend() {
                 <line x1="0" y1="4" x2="22" y2="4" stroke="hsl(var(--muted-foreground))" strokeWidth="1.3" strokeDasharray="2 4" />
               </svg>
               SDK imports (no protocol)
+            </span>
+            <span className="inline-flex items-center gap-1" title="These calls are linked by an address you gave in graphvein.yaml." data-testid="legend-declared">
+              <DeclaredSample />
+              <UserPen aria-hidden="true" className="size-3.5 text-dynamic" />
+              Declared by you
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

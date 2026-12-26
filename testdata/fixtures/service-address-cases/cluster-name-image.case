@@ -1,0 +1,17 @@
+# The Service's code is only named by you.
+link shop/server.js:3 svc/user user.a:8080 is the address of user
+-- k8s.yaml --
+apiVersion: v1
+kind: Service
+metadata: {name: user, namespace: a}
+spec: {selector: {app: user}, ports: [{port: 8080}]}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.U || "http://user.a:8080") + "/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "kubernetes:a/user", addresses: ["user.a:8080"]}

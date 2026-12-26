@@ -24,7 +24,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ApiError } from "@/api/client";
 import type { DocOperation, OpenApiDocument } from "@/api/openapi";
-import { authMissingDetails, certificateDetails, limitDetails, type CertificateDetails, type Environment, type Part, type Prepared, type Sent, type TryRequest } from "@/api/tryit";
+import { authMissingDetails, certificateDetails, DESTINATION_CHANGED, isDestinationChange, limitDetails, type CertificateDetails, type Environment, type Part, type Prepared, type Sent, type TryRequest } from "@/api/tryit";
 import { Button } from "@/components/ui/button";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
@@ -35,7 +35,7 @@ import { Modal } from "@/sections/explorer/tryit/Modal";
 import { CopyButton } from "@/sections/explorer/tryit/CopyButton";
 import { bodyTemplate, bytesText, curlCommand, fileToBase64, isMultipart, LIMIT_NAME, limitText, newRow, opensslFingerprint, pathParams, prefillRows, unavailableReason, type KeyValue } from "@/sections/explorer/tryit/model";
 import { authFrom, ResponseView } from "@/sections/explorer/tryit/ResponseView";
-import { errorText, useTryIt, type TryItContextValue } from "@/sections/explorer/tryit/TryIt";
+import { errorText, noteRefused, useTryIt, type TryItContextValue } from "@/sections/explorer/tryit/TryIt";
 
 const HEAD = "text-[11.5px] font-semibold tracking-[.06em] text-muted-foreground uppercase";
 const INPUT = "h-8 min-w-0 rounded-md border bg-background px-2 font-mono text-[12.5px]";
@@ -59,6 +59,9 @@ type Flow =
   | { kind: "error"; error: unknown; req: TryRequest | null }
   /** A confirmation (or the auth question) was prepared for an
    * environment that is no longer selected: it is closed, nothing sent. */
+  /** Refused: the page showed another destination. */
+  | { kind: "changed"; method: string }
+  | { kind: "login-kept" }
   | { kind: "dropped"; method: string; from: string; to: string | null };
 
 /** KeyValues is the query or header table of the builder. */
@@ -142,11 +145,12 @@ function Confirmation({ flow, env, onCancel, onSend, onRemember }: { flow: Extra
   const style = useLabelStyle();
   const p = flow.prepared;
   const danger = p.method === "DELETE" || p.production;
+  const service = p.service ?? null;
   return (
     <div className={cn("grid gap-2 rounded-md border px-3 py-2.5 text-[12.5px]", danger ? "border-unmatched/60 bg-unmatched-soft" : "border-dynamic/50 bg-dynamic-soft")} role="group" aria-label="Confirm the request" data-testid="tryit-confirm">
       <div className="flex items-center gap-1.5 text-[13.5px] font-semibold">
         <TriangleAlert aria-hidden="true" className={cn("size-4", danger ? "text-unmatched" : "text-dynamic")} />
-        Send {p.method} to {env !== null && <LabelChip env={env} />}
+        Send {p.method} to {service !== null ? `${service} in ` : ""}{env !== null && <LabelChip env={env} />}
         {env?.name ?? p.environment}?
       </div>
       <div className="min-w-0 font-mono text-[12px] [overflow-wrap:anywhere]" data-testid="confirm-request">
@@ -155,14 +159,14 @@ function Confirmation({ flow, env, onCancel, onSend, onRemember }: { flow: Extra
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[12px]">
         <dt className="text-muted-foreground">Headers</dt>
         <dd className="font-mono [overflow-wrap:anywhere]">{p.headers.length > 0 ? p.headers.join(", ") : "none typed"}</dd>
-        <dt className="text-muted-foreground">Auth</dt>
+        <dt className="text-muted-foreground">Login</dt>
         <dd>
           {p.authHeader !== null ? (
             <>
               <span className="font-mono">{p.authHeader}</span> {authFrom(p, env)} (value never shown)
             </>
           ) : p.sendWithoutAuth ? (
-            "sent without auth (your choice)"
+            "sent without a login (your choice)"
           ) : (
             "none configured"
           )}
@@ -188,7 +192,7 @@ function Confirmation({ flow, env, onCancel, onSend, onRemember }: { flow: Extra
             <dt className="text-muted-foreground">Proxy</dt>
             <dd className={cn(p.proxyCleartext && "text-dynamic")}>
               {p.proxy}
-              {p.proxyCleartext ? ": http://, the proxy sees the request in clear, auth value included" : ""}
+              {p.proxyCleartext ? ": http://, the proxy sees the request in clear, login included" : ""}
             </dd>
           </>
         )}
@@ -205,7 +209,7 @@ function Confirmation({ flow, env, onCancel, onSend, onRemember }: { flow: Extra
         })}
       </ul>
       {p.production && <p className="font-medium text-unmatched">{p.environment} is labelled {p.label}: this acts on real data.</p>}
-      {!p.freeForm && (
+      {!p.freeForm && p.shared !== true && !p.confirmationReasons.includes("unknown_service") && (
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -215,7 +219,7 @@ function Confirmation({ flow, env, onCancel, onSend, onRemember }: { flow: Extra
             }}
             data-testid="confirm-remember"
           />
-          Don&apos;t ask again for {env?.name ?? "this environment"} until I switch
+          Don&apos;t ask again for {service !== null ? `${service} in ` : ""}{env?.name ?? "this environment"} until I switch
         </label>
       )}
       <div className="flex gap-2">
@@ -223,7 +227,7 @@ function Confirmation({ flow, env, onCancel, onSend, onRemember }: { flow: Extra
           Cancel
         </Button>
         <Button size="sm" variant={danger ? "destructive" : "default"} onClick={onSend} data-testid="confirm-send">
-          Send {p.method}
+          Send {p.method}{service !== null ? ` to ${service}` : ""}
         </Button>
       </div>
     </div>
@@ -317,7 +321,7 @@ function CertificateDialog({ d, env, onClose, onTrust }: { d: CertificateDetails
 /** ErrorBox shows a refusal with what the user can do about it. env is
  * the environment the refused request was prepared for; the selection
  * may have changed since, and the action offered depends on it. */
-function ErrorBox({ error, t, env, onRetry, onRetryIn }: { error: unknown; t: TryItContextValue; env: Environment | null; onRetry: (() => void) | null; onRetryIn: ((env: Environment) => void) | null }) {
+function ErrorBox({ error, t, env, onRetry }: { error: unknown; t: TryItContextValue; env: Environment | null; onRetry: (() => void) | null }) {
   const limit = limitDetails(error);
   const code = error instanceof ApiError ? error.code : undefined;
   return (
@@ -340,38 +344,6 @@ function ErrorBox({ error, t, env, onRetry, onRetryIn }: { error: unknown; t: Tr
           )}
         </span>
       )}
-      {(code === "environment_not_selected" || code === "production_acknowledgement_required") &&
-        (env !== null && t.selected?.id === env.id ? (
-          // The server lost the switch (another tab, a restart): select
-          // the same environment again, through the warning.
-          <Button
-            size="xs"
-            variant="outline"
-            className="justify-self-start"
-            onClick={() => {
-              t.select(env, onRetry ?? undefined, true);
-            }}
-            data-testid="select-again"
-          >
-            Select {env.name} again
-          </Button>
-        ) : t.selected !== null && onRetryIn !== null ? (
-          <span className="flex flex-wrap items-center gap-2" data-testid="switched">
-            This request was prepared for {env?.name ?? "another environment"}; {t.selected.name} is selected now.
-            <Button
-              size="xs"
-              variant="outline"
-              onClick={() => {
-                if (t.selected !== null) onRetryIn(t.selected);
-              }}
-              data-testid="prepare-in-selected"
-            >
-              Prepare it again for {t.selected.name}
-            </Button>
-          </span>
-        ) : (
-          <span data-testid="switched">No environment is selected now: choose one in the bar above.</span>
-        ))}
       {code === "confirmation_required" && onRetry !== null && (
         <Button size="xs" variant="outline" className="justify-self-start" onClick={onRetry}>
           Prepare it again
@@ -429,6 +401,19 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
     const active = document.activeElement;
     if (active === null || active === document.body) sendRef.current?.focus();
   }, [flow.kind]);
+  // The refusal outlives the panel: when the operation moved to another
+  // service its block, and this panel, are gone.
+  const said = useRef<Parameters<typeof noteRefused>[0]>(null);
+  useEffect(() => {
+    said.current = flow.kind === "changed" ? { method: flow.method, path: op.key } : null;
+    if (flow.kind === "changed" || flow.kind === "busy") noteRefused(null);
+  });
+  useEffect(
+    () => () => {
+      if (said.current !== null) noteRefused(said.current);
+    },
+    [],
+  );
   const selectedId = t?.selected?.id ?? null;
   const selectedName = t?.selected?.name ?? null;
   useEffect(() => {
@@ -443,17 +428,18 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
   /** envOf is the environment a request or response was made for, which
    * may no longer be the selected one. */
   const envOf = (id: string): Environment | null => t.envs?.environments.find((e) => e.id === id) ?? null;
-  const unavailable = unavailableReason(t.envs?.environments ?? null, env);
+  const unavailable = unavailableReason(t.envs?.environments ?? null, env, t.scope?.service?.label ?? null);
 
   const multipart = (): Part[] =>
     parts
       .filter((p) => p.name !== "")
       .map((p) => (p.file !== null ? { name: p.name, filename: p.file.name, content_type: p.file.type || "application/octet-stream", data_base64: p.file.data } : { name: p.name, value: p.value }));
 
-  const build = (envId: string): TryRequest => {
+  const build = (e: Environment): TryRequest => {
     const pairs = (rows: KeyValue[]) => rows.filter((r) => r.enabled && r.name !== "").map((r) => ({ name: r.name, value: r.value }));
     const req: TryRequest = {
-      environment: envId,
+      environment: e.id,
+      shown: e.destination ?? undefined,
       route: op.route,
       path: freeForm ? ffPath : op.key,
       method: freeForm ? ffMethod : op.method.toUpperCase(),
@@ -472,7 +458,19 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
 
   const token = () => latest.current?.envs?.token ?? "";
 
+  /** changed: the request would not go where the page says. The page reads
+   * everything again, shows it, and waits for a new press; it never selects
+   * an environment or sends by itself (TI-57). */
+  const changed = (req: TryRequest) => {
+    setFlow({ kind: "changed", method: req.method });
+    t.readAgain();
+  };
+
   const fail = (error: unknown, req: TryRequest | null) => {
+    if (isDestinationChange(error) && req !== null) {
+      changed(req);
+      return;
+    }
     const cert = certificateDetails(error);
     if (cert !== null) {
       setFlow({ kind: "certificate", details: cert, environment: req?.environment ?? null });
@@ -511,14 +509,7 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
           return;
         }
         if (p.acknowledgementRequired || !p.selected) {
-          // The switch was not recorded (another tab switched): select
-          // again, through the production warning when it is one.
-          const e = latest.current?.envs?.environments.find((x) => x.id === req.environment);
-          setFlow({ kind: "idle" });
-          if (e !== undefined)
-            latest.current?.select(e, () => {
-              start(req);
-            });
+          changed(req);
           return;
         }
         if (p.confirmationRequired) {
@@ -535,7 +526,7 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
 
   const copyCurl = () => {
     if (env === null) return;
-    const req = build(env.id);
+    const req = build(env);
     t.client.prepare(req, token()).then(
       (p) => {
         const text = curlCommand(p, env, { headers: req.headers ?? [], body: req.body ?? null, contentType: req.content_type ?? "", multipart: req.multipart ?? null });
@@ -556,10 +547,10 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
   /** follow sends a redirect's target once, as a free-form request in the
    * environment that holds it (TI-46): with its own confirmation and that
    * environment's production rules. */
-  const followIn = (environmentId: string, sent: Sent, req: TryRequest) => {
+  const followIn = (e: Environment | undefined, sent: Sent, req: TryRequest) => {
     const f = sent.redirectFollow;
-    if (f === null) return;
-    const next: TryRequest = { environment: environmentId, route: op.route, path: f.path, method: f.method, free_form: true, query: f.query, headers: req.headers ?? [] };
+    if (f === null || e === undefined) return;
+    const next: TryRequest = { environment: e.id, shown: e.destination ?? undefined, route: op.route, path: f.path, method: f.method, free_form: true, query: f.query, headers: req.headers ?? [] };
     if (f.keepsBody) {
       if (req.multipart !== undefined) next.multipart = req.multipart;
       if (req.body !== undefined) next.body = req.body;
@@ -576,18 +567,18 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
           if (f.environment !== null) {
             const target = t.envs?.environments.find((e) => e.id === f.environment);
             if (target === undefined) return;
-            if (target.selected) followIn(target.id, sent, req);
+            if (target.selected) followIn(target, sent, req);
             else
-              t.select(target, () => {
-                followIn(target.id, sent, req);
+              t.select(target, (now) => {
+                followIn(now?.environments.find((e) => e.id === target.id), sent, req);
               });
           } else if (f.suggestedEnvironment !== null) {
             t.openAdd({
               url: f.suggestedEnvironment.base_url,
               name: f.suggestedEnvironment.name,
               source: `the redirect of ${sent.method} ${sent.url}`,
-              then: (id) => {
-                followIn(id, sent, req);
+              then: (id, now) => {
+                followIn(now?.environments.find((e) => e.id === id), sent, req);
               },
             });
           }
@@ -597,7 +588,11 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
   const method = freeForm ? ffMethod : op.method.toUpperCase();
   const missing = !freeForm && params.some((p) => (values[p.name] ?? "") === "");
   const asks = freeForm || !(method === "GET" || method === "HEAD");
-  const sendText = asks && env?.remembered !== true ? `Send ${method}…` : `Send ${method}`;
+  // The server derives the service from the route; the page only names it.
+  const service = t.scope?.service ?? null;
+  const to = service === null ? "" : ` to ${service.label}`;
+  const sendText = asks && env?.remembered !== true ? `Send ${method}${to}…` : `Send ${method}${to}`;
+  const shownPath = freeForm ? ffPath : op.key.replace(/\{([^}]+)\}/g, (m, n: string) => ((values[n] ?? "") !== "" ? encodeURIComponent(values[n] ?? "") : m));
 
   return (
     <div ref={panelRef} className="grid gap-3 rounded-md border bg-background p-3" data-testid="tryit-panel">
@@ -607,7 +602,13 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
         </h4>
         {env !== null && (
           <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-[12.5px] text-muted-foreground" data-testid="tryit-env">
-            in <LabelChip env={env} /> <b className="text-foreground">{env.name}</b> <span className="font-mono text-[12px]">{env.baseUrl}</span> · environment and auth from the bar above
+            {service !== null ? (
+              <>
+                to <b className="text-foreground">{service.label}</b>
+              </>
+            ) : null}{" "}
+            in <LabelChip env={env} /> <b className="text-foreground">{env.name}</b> <span className="font-mono text-[12px]">{env.baseUrl}</span>
+            {service === null ? " · environment and login from the bar above" : env.shared === true ? " · one address for all services" : ""}
           </span>
         )}
         <Button size="xs" variant="outline" className="ml-auto" onClick={onClose}>
@@ -620,19 +621,28 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
           Production: requests act on real data.
         </p>
       )}
+      {flow.kind === "changed" && (
+        <p role="alert" className="rounded-md border border-dynamic/50 bg-dynamic-soft px-3 py-2 text-[12.5px]" data-testid="destination-changed">
+          {env !== null && env.production && !env.acknowledged
+            ? `Not sent: ${env.name} is a production environment. Press Send to review the warning.`
+            : env !== null
+            ? DESTINATION_CHANGED
+            : "Not sent: the environment has changed. Select it again, then press Send."}
+        </p>
+      )}
       {unavailable !== null ? (
         <div className="grid gap-2 rounded-md border border-dashed px-3 py-2 text-[12.5px]" data-testid="tryit-unavailable">
           {unavailable}
-          {t.envs !== null && t.envs.environments.length === 0 && (
+          {t.envs !== null && (t.envs.environments.length === 0 || env?.addressMissing === true) && (
             <Button
               size="xs"
               variant="outline"
               className="justify-self-start"
               onClick={() => {
-                t.openAdd({ url: "http://127.0.0.1:8000" });
+                t.openAdd(service === null ? { url: "http://127.0.0.1:8000" } : { url: "", ...(env !== null ? { name: env.name } : {}) });
               }}
             >
-              Add an environment…
+              {service === null ? "Add an environment…" : `Set the Try it address of ${service.label}…`}
             </Button>
           )}
         </div>
@@ -705,7 +715,7 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
             <KeyValues title="Headers" rows={headers} setRows={setHeaders} addText="Add a header" />
             {env !== null && env.auth.header !== null && (
               <p className="text-[11.5px] text-muted-foreground">
-                <span className="font-mono">{env.auth.header}</span> is set by the server from the environment&apos;s auth; its value never reaches this page.
+                <span className="font-mono">{env.auth.header}</span> is set by the server from the environment&apos;s login; its value never reaches this page.
               </p>
             )}
             <div className="grid gap-1.5">
@@ -850,10 +860,20 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
               />
             ) : (
               <div className="flex flex-wrap items-center gap-2">
+                {service !== null && env !== null && (
+                  <div className="min-w-0 basis-full font-mono text-[12.5px] [overflow-wrap:anywhere]" data-testid="tryit-destination">
+                    <span className="text-muted-foreground">{method}</span> {env.baseUrl}
+                    {shownPath}
+                  </div>
+                )}
                 <Button
                   ref={sendRef}
                   onClick={() => {
-                    if (env !== null) start(build(env.id));
+                    if (env === null) return;
+                    // The server lost the acknowledgement: this press shows
+                    // the warning, the next one sends.
+                    if (env.production && !env.acknowledged) t.select(env, undefined, true);
+                    else start(build(env));
                   }}
                   disabled={env === null || flow.kind === "busy" || missing}
                   variant={method === "DELETE" ? "destructive" : "default"}
@@ -876,7 +896,7 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
                         : method === "GET" || method === "HEAD"
                           ? `${method} is sent without asking`
                           : env?.remembered === true
-                            ? `not asking again for ${env.name} until you switch`
+                            ? `not asking again for ${service !== null ? `${service.label} in ` : ""}${env.name} until you switch`
                             : "asks before sending"}
                 </span>
               </div>
@@ -885,6 +905,11 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
               <pre className="overflow-auto rounded-md border bg-code-bg px-2.5 py-1.5 font-mono text-[11.5px] leading-[1.5] whitespace-pre-wrap [overflow-wrap:anywhere]" data-testid="curl-text">
                 {curl}
               </pre>
+            )}
+            {flow.kind === "login-kept" && (
+              <p role="status" className="text-[12.5px] text-muted-foreground" data-testid="login-kept">
+                The login is kept for this session. Press Send to use it.
+              </p>
             )}
             {flow.kind === "dropped" && (
               <p role="status" className="rounded-md border border-dynamic/50 bg-dynamic-soft px-3 py-2 text-[12.5px]" data-testid="confirm-dropped">
@@ -901,15 +926,7 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
                   flow.req !== null
                     ? () => {
                         const r = flow.req;
-                        if (r !== null) start({ ...r, confirmation: undefined, remember: undefined });
-                      }
-                    : null
-                }
-                onRetryIn={
-                  flow.req !== null
-                    ? (target) => {
-                        const r = flow.req;
-                        if (r !== null) start({ ...r, environment: target.id, confirmation: undefined, remember: undefined });
+                        if (r !== null) start({ ...r, shown: envOf(r.environment)?.destination ?? undefined, confirmation: undefined, remember: undefined });
                       }
                     : null
                 }
@@ -936,7 +953,7 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
       )}
       {flow.kind === "auth-missing" && env !== null && (
         <Modal
-          title={`No value for ${flow.header}`}
+          title={`No login: ${flow.header} has no value`}
           tone="warn"
           testId="auth-missing"
           onClose={() => {
@@ -965,20 +982,19 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
               }}
               data-testid="send-without-auth"
             >
-              Send without auth
+              Send without a login
             </Button>
             <Button
               size="sm"
               onClick={() => {
-                const req = flow.req;
                 setFlow({ kind: "idle" });
                 t.openSessionAuth(env, () => {
-                  start({ ...req, send_without_auth: undefined, confirmation: undefined });
+                  setFlow({ kind: "login-kept" });
                 });
               }}
               data-testid="enter-value"
             >
-              Enter a value for this session…
+              Enter a login for this session…
             </Button>
           </div>
         </Modal>
@@ -997,7 +1013,7 @@ export function TryItPanel({ op, doc, onClose }: { op: DocOperation; doc: OpenAp
             if (of === null) return;
             const env = of;
             t.openSettings(env, {
-              addPin: { origin: env.source === "project" ? d.origin : null, sha256: d.certificate.sha256 },
+              addPin: { origin: env.source === "project" || (env.addresses ?? []).length > 0 ? d.origin : null, sha256: d.certificate.sha256 },
               note: d.changed ? (
                 <span>
                   <b>Changed certificate.</b> The new fingerprint is added beside the pinned one{d.pinnedSha256.length === 1 ? "" : "s"}; remove the old pin if the server was reissued.

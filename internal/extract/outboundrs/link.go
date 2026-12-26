@@ -628,6 +628,9 @@ func (l *linker) classify(ev *evaluator, s scope, e facts.RustOutExpr, library s
 		return urlInfo{Form: outbound.URLNotResolved, Base: "unresolved"}
 	}
 	u := classify(segs)
+	if ev.replace {
+		u.Join = outbound.JoinURL
+	}
 	if u.Template == nil || u.Form == outbound.URLNotResolved {
 		return u
 	}

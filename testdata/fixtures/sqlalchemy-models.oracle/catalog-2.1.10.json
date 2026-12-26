@@ -1426,6 +1426,110 @@
    },
    "module": "sa_c2_explicit"
   },
+  "sa_c2b_mutable": {
+   "catalog": {
+    "postgresql": {
+     "enums": [],
+     "tables": {
+      "mutables": {
+       "columns": {
+        "id": {
+         "default": "nextval('mutables_id_seq'::regclass)",
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "options": {
+         "default": null,
+         "nullable": false,
+         "type": "JSON"
+        },
+        "tracked": {
+         "default": null,
+         "nullable": false,
+         "type": "TEXT"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "tracked"
+         ],
+         "name": "ix_mutables_tracked",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      }
+     }
+    },
+    "sqlite": {
+     "tables": {
+      "mutables": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "options": {
+         "default": null,
+         "nullable": false,
+         "type": "JSON"
+        },
+        "tracked": {
+         "default": null,
+         "nullable": false,
+         "type": "TEXT"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "tracked"
+         ],
+         "name": "ix_mutables_tracked",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      }
+     }
+    }
+   },
+   "metadata": {
+    "mutables": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "Integer"
+     },
+     "options": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "JSON"
+     },
+     "tracked": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "Text"
+     }
+    }
+   },
+   "module": "sa_c2b_mutable"
+  },
   "sa_c3_dialect_nullable": {
    "catalog": {
     "postgresql": {
@@ -1715,6 +1819,277 @@
     }
    },
    "module": "sa_c3_dialect_nullable"
+  },
+  "sa_c6_annotated_fk": {
+   "catalog": {
+    "postgresql": {
+     "enums": [],
+     "tables": {
+      "chained": {
+       "columns": {
+        "id": {
+         "default": "nextval('chained_id_seq'::regclass)",
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "narrow_id": {
+         "default": null,
+         "nullable": false,
+         "type": "BIGINT"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "narrow_id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "narrow"
+        }
+       ],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      },
+      "narrow": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "BIGINT"
+        },
+        "wide_name": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(9)"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "wide"
+        },
+        {
+         "columns": [
+          "wide_name"
+         ],
+         "ondelete": null,
+         "referred": [
+          "name"
+         ],
+         "table": "wide"
+        }
+       ],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      },
+      "wide": {
+       "columns": {
+        "id": {
+         "default": "nextval('wide_id_seq'::regclass)",
+         "nullable": false,
+         "type": "BIGINT"
+        },
+        "name": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(9)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "name"
+         ],
+         "name": "wide_name_key",
+         "partial": false,
+         "unique": true
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "name"
+         ],
+         "name": "wide_name_key"
+        }
+       ]
+      }
+     }
+    },
+    "sqlite": {
+     "tables": {
+      "chained": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "narrow_id": {
+         "default": null,
+         "nullable": false,
+         "type": "BIGINT"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "narrow_id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "narrow"
+        }
+       ],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      },
+      "narrow": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "BIGINT"
+        },
+        "wide_name": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(9)"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "wide"
+        },
+        {
+         "columns": [
+          "wide_name"
+         ],
+         "ondelete": null,
+         "referred": [
+          "name"
+         ],
+         "table": "wide"
+        }
+       ],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      },
+      "wide": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "BIGINT"
+        },
+        "name": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(9)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "name"
+         ],
+         "name": null
+        }
+       ]
+      }
+     }
+    }
+   },
+   "metadata": {
+    "chained": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "Integer"
+     },
+     "narrow_id": {
+      "foreign_keys": [
+       "narrow.id"
+      ],
+      "nullable": false,
+      "primary_key": false,
+      "type": "BigInteger"
+     }
+    },
+    "narrow": {
+     "id": {
+      "foreign_keys": [
+       "wide.id"
+      ],
+      "nullable": false,
+      "primary_key": true,
+      "type": "BigInteger"
+     },
+     "wide_name": {
+      "foreign_keys": [
+       "wide.name"
+      ],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     }
+    },
+    "wide": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "BigInteger"
+     },
+     "name": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     }
+    }
+   },
+   "module": "sa_c6_annotated_fk"
   },
   "sa_c6_foreign_keys": {
    "catalog": {
@@ -2318,6 +2693,395 @@
   "sa_k4_generic_repr": {
    "import_error": "AttributeError: module 'sqlalchemy.orm.attributes' has no attribute 'ScalarAttributeImpl'",
    "module": "sa_k4_generic_repr"
+  },
+  "sa_m10_unread": {
+   "catalog": {
+    "postgresql": {
+     "enums": [],
+     "tables": {
+      "m10_member": {
+       "columns": {
+        "code": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(4)"
+        },
+        "id": {
+         "default": "nextval('m10_member_id_seq'::regclass)",
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "lead_id": {
+         "default": null,
+         "nullable": true,
+         "type": "INTEGER"
+        },
+        "legacy_backup": {
+         "default": null,
+         "nullable": true,
+         "type": "INTEGER"
+        },
+        "legacy_owner": {
+         "default": null,
+         "nullable": true,
+         "type": "INTEGER"
+        },
+        "number": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "slot": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "team_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "lead_id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "m10_team"
+        },
+        {
+         "columns": [
+          "legacy_backup"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "m10_team"
+        },
+        {
+         "columns": [
+          "team_id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "m10_team"
+        }
+       ],
+       "indexes": [
+        {
+         "columns": [
+          "team_id"
+         ],
+         "name": "ix_m10_member_team",
+         "partial": false,
+         "unique": false
+        },
+        {
+         "columns": [
+          "code"
+         ],
+         "name": "m10_member_code_key",
+         "partial": false,
+         "unique": true
+        },
+        {
+         "columns": [
+          "slot"
+         ],
+         "name": "m10_member_slot_key",
+         "partial": false,
+         "unique": true
+        },
+        {
+         "columns": [
+          "team_id",
+          "slot"
+         ],
+         "name": "uq_m10_member",
+         "partial": false,
+         "unique": true
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "code"
+         ],
+         "name": "m10_member_code_key"
+        },
+        {
+         "columns": [
+          "slot"
+         ],
+         "name": "m10_member_slot_key"
+        },
+        {
+         "columns": [
+          "team_id",
+          "slot"
+         ],
+         "name": "uq_m10_member"
+        }
+       ]
+      },
+      "m10_team": {
+       "columns": {
+        "id": {
+         "default": "nextval('m10_team_id_seq'::regclass)",
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "team_label": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(9)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "team_label"
+         ],
+         "name": "ix_m10_team_team_label",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      }
+     }
+    },
+    "sqlite": {
+     "tables": {
+      "m10_member": {
+       "columns": {
+        "code": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(4)"
+        },
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "lead_id": {
+         "default": null,
+         "nullable": true,
+         "type": "INTEGER"
+        },
+        "legacy_backup": {
+         "default": null,
+         "nullable": true,
+         "type": "INTEGER"
+        },
+        "legacy_owner": {
+         "default": null,
+         "nullable": true,
+         "type": "INTEGER"
+        },
+        "number": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "slot": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "team_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "lead_id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "m10_team"
+        },
+        {
+         "columns": [
+          "legacy_backup"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "m10_team"
+        },
+        {
+         "columns": [
+          "team_id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "m10_team"
+        }
+       ],
+       "indexes": [
+        {
+         "columns": [
+          "team_id"
+         ],
+         "name": "ix_m10_member_team",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "slot"
+         ],
+         "name": null
+        },
+        {
+         "columns": [
+          "code"
+         ],
+         "name": null
+        },
+        {
+         "columns": [
+          "team_id",
+          "slot"
+         ],
+         "name": "uq_m10_member"
+        }
+       ]
+      },
+      "m10_team": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "team_label": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(9)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "team_label"
+         ],
+         "name": "ix_m10_team_team_label",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      }
+     }
+    }
+   },
+   "metadata": {
+    "m10_member": {
+     "code": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "Integer"
+     },
+     "lead_id": {
+      "foreign_keys": [
+       "m10_team.id"
+      ],
+      "nullable": true,
+      "primary_key": false,
+      "type": "Integer"
+     },
+     "legacy_backup": {
+      "foreign_keys": [
+       "m10_team.id"
+      ],
+      "nullable": true,
+      "primary_key": false,
+      "type": "Integer"
+     },
+     "legacy_owner": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "Integer"
+     },
+     "number": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "Integer"
+     },
+     "slot": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "Integer"
+     },
+     "team_id": {
+      "foreign_keys": [
+       "m10_team.id"
+      ],
+      "nullable": false,
+      "primary_key": false,
+      "type": "Integer"
+     }
+    },
+    "m10_team": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "Integer"
+     },
+     "team_label": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     }
+    }
+   },
+   "module": "sa_m10_unread"
   },
   "sa_m4b_polymorphic_load": {
    "catalog": {
@@ -3297,6 +4061,1172 @@
     }
    },
    "module": "sa_m7_core_alias"
+  },
+  "sa_m8_annotated_alias": {
+   "catalog": {
+    "postgresql": {
+     "enums": [],
+     "tables": {
+      "aliased": {
+       "columns": {
+        "caption": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(50)"
+        },
+        "code": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR"
+        },
+        "handle": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR"
+        },
+        "head": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(80)"
+        },
+        "id": {
+         "default": "nextval('aliased_id_seq'::regclass)",
+         "nullable": false,
+         "type": "BIGINT"
+        },
+        "inline": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(7)"
+        },
+        "loose": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(30)"
+        },
+        "maybe": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR"
+        },
+        "named": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(3)"
+        },
+        "owner_id": {
+         "default": null,
+         "nullable": false,
+         "type": "BIGINT"
+        },
+        "strict": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR"
+        },
+        "subtitle": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(50)"
+        },
+        "tight": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(30)"
+        },
+        "title": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(50)"
+        },
+        "uniq": {
+         "default": "'b'::character varying",
+         "nullable": false,
+         "type": "VARCHAR"
+        },
+        "uniq_off": {
+         "default": "'d'::character varying",
+         "nullable": false,
+         "type": "VARCHAR"
+        },
+        "user_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "owner_id"
+         ],
+         "ondelete": "CASCADE",
+         "referred": [
+          "id"
+         ],
+         "table": "owner"
+        }
+       ],
+       "indexes": [
+        {
+         "columns": [
+          "uniq"
+         ],
+         "name": "aliased_uniq_key",
+         "partial": false,
+         "unique": true
+        },
+        {
+         "columns": [
+          "head"
+         ],
+         "name": "ix_aliased_head",
+         "partial": false,
+         "unique": false
+        },
+        {
+         "columns": [
+          "subtitle"
+         ],
+         "name": "ix_aliased_subtitle",
+         "partial": false,
+         "unique": false
+        },
+        {
+         "columns": [
+          "title"
+         ],
+         "name": "ix_aliased_title",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "uniq"
+         ],
+         "name": "aliased_uniq_key"
+        }
+       ]
+      },
+      "owner": {
+       "columns": {
+        "id": {
+         "default": "nextval('owner_id_seq'::regclass)",
+         "nullable": false,
+         "type": "BIGINT"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      }
+     }
+    },
+    "sqlite": {
+     "tables": {
+      "aliased": {
+       "columns": {
+        "caption": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(50)"
+        },
+        "code": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR"
+        },
+        "handle": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR"
+        },
+        "head": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(80)"
+        },
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "BIGINT"
+        },
+        "inline": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(7)"
+        },
+        "loose": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(30)"
+        },
+        "maybe": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR"
+        },
+        "named": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(3)"
+        },
+        "owner_id": {
+         "default": null,
+         "nullable": false,
+         "type": "BIGINT"
+        },
+        "strict": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR"
+        },
+        "subtitle": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(50)"
+        },
+        "tight": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(30)"
+        },
+        "title": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(50)"
+        },
+        "uniq": {
+         "default": "'b'",
+         "nullable": false,
+         "type": "VARCHAR"
+        },
+        "uniq_off": {
+         "default": "'d'",
+         "nullable": false,
+         "type": "VARCHAR"
+        },
+        "user_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "owner_id"
+         ],
+         "ondelete": "CASCADE",
+         "referred": [
+          "id"
+         ],
+         "table": "owner"
+        }
+       ],
+       "indexes": [
+        {
+         "columns": [
+          "head"
+         ],
+         "name": "ix_aliased_head",
+         "partial": false,
+         "unique": false
+        },
+        {
+         "columns": [
+          "subtitle"
+         ],
+         "name": "ix_aliased_subtitle",
+         "partial": false,
+         "unique": false
+        },
+        {
+         "columns": [
+          "title"
+         ],
+         "name": "ix_aliased_title",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "uniq"
+         ],
+         "name": null
+        }
+       ]
+      },
+      "owner": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "BIGINT"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      }
+     }
+    }
+   },
+   "metadata": {
+    "aliased": {
+     "caption": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     },
+     "code": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     },
+     "handle": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "head": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "BigInteger"
+     },
+     "inline": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "loose": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     },
+     "maybe": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     },
+     "named": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "owner_id": {
+      "foreign_keys": [
+       "owner.id"
+      ],
+      "nullable": false,
+      "primary_key": false,
+      "type": "BigInteger"
+     },
+     "strict": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "subtitle": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     },
+     "tight": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "title": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "uniq": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "uniq_off": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "user_id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "Integer"
+     }
+    },
+    "owner": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "BigInteger"
+     }
+    }
+   },
+   "module": "sa_m8_annotated_alias"
+  },
+  "sa_m8_closed_annotations": {
+   "catalog": {
+    "postgresql": {
+     "enums": [],
+     "tables": {
+      "closed": {
+       "columns": {
+        "id": {
+         "default": "nextval('closed_id_seq'::regclass)",
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "payload": {
+         "default": null,
+         "nullable": true,
+         "type": "JSON"
+        },
+        "short": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(5)"
+        },
+        "status": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(4)"
+        },
+        "token": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(64)"
+        },
+        "verdict": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(3)"
+        },
+        "wide": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(50)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "token"
+         ],
+         "name": "closed_token_key",
+         "partial": false,
+         "unique": true
+        },
+        {
+         "columns": [
+          "status"
+         ],
+         "name": "ix_closed_status",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "token"
+         ],
+         "name": "closed_token_key"
+        }
+       ]
+      }
+     }
+    },
+    "sqlite": {
+     "tables": {
+      "closed": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "payload": {
+         "default": null,
+         "nullable": true,
+         "type": "JSON"
+        },
+        "short": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(5)"
+        },
+        "status": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(4)"
+        },
+        "token": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(64)"
+        },
+        "verdict": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(3)"
+        },
+        "wide": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(50)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "status"
+         ],
+         "name": "ix_closed_status",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "token"
+         ],
+         "name": null
+        }
+       ]
+      }
+     }
+    }
+   },
+   "metadata": {
+    "closed": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "Integer"
+     },
+     "payload": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "JSON"
+     },
+     "short": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "Short"
+     },
+     "status": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "token": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "verdict": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "wide": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "Wide"
+     }
+    }
+   },
+   "module": "sa_m8_closed_annotations"
+  },
+  "sa_m8_shared": {
+   "catalog": {
+    "postgresql": {
+     "enums": [],
+     "tables": {}
+    },
+    "sqlite": {
+     "tables": {}
+    }
+   },
+   "metadata": {},
+   "module": "sa_m8_shared"
+  },
+  "sa_m8_type_statement": {
+   "catalog": {
+    "postgresql": {
+     "enums": [],
+     "tables": {
+      "typed": {
+       "columns": {
+        "id": {
+         "default": "nextval('typed_id_seq'::regclass)",
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "maybe": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR"
+        },
+        "short": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(7)"
+        },
+        "short_none": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(9)"
+        },
+        "word": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "short"
+         ],
+         "name": "ix_typed_short",
+         "partial": false,
+         "unique": false
+        },
+        {
+         "columns": [
+          "short_none"
+         ],
+         "name": "ix_typed_short_none",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      }
+     }
+    },
+    "sqlite": {
+     "tables": {
+      "typed": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "maybe": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR"
+        },
+        "short": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(7)"
+        },
+        "short_none": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(9)"
+        },
+        "word": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "short"
+         ],
+         "name": "ix_typed_short",
+         "partial": false,
+         "unique": false
+        },
+        {
+         "columns": [
+          "short_none"
+         ],
+         "name": "ix_typed_short_none",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      }
+     }
+    }
+   },
+   "metadata": {
+    "typed": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "Integer"
+     },
+     "maybe": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     },
+     "short": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "short_none": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     },
+     "word": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     }
+    }
+   },
+   "module": "sa_m8_type_statement"
+  },
+  "sa_m9_helpers": {
+   "catalog": {
+    "postgresql": {
+     "enums": [],
+     "tables": {
+      "m9_child": {
+       "columns": {
+        "id": {
+         "default": "nextval('m9_child_id_seq'::regclass)",
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "kind": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(5)"
+        },
+        "note": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(12)"
+        },
+        "other_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "parent_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "third_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "other_id"
+         ],
+         "ondelete": "CASCADE",
+         "referred": [
+          "id"
+         ],
+         "table": "m9_parent"
+        },
+        {
+         "columns": [
+          "parent_id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "m9_parent"
+        },
+        {
+         "columns": [
+          "third_id"
+         ],
+         "ondelete": "SET NULL",
+         "referred": [
+          "id"
+         ],
+         "table": "m9_parent"
+        }
+       ],
+       "indexes": [
+        {
+         "columns": [
+          "kind"
+         ],
+         "name": "ix_m9_child_kind",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      },
+      "m9_core": {
+       "columns": {
+        "id": {
+         "default": "nextval('m9_core_id_seq'::regclass)",
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "word": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(4)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      },
+      "m9_parent": {
+       "columns": {
+        "id": {
+         "default": "nextval('m9_parent_id_seq'::regclass)",
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "parent_label": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(20)"
+        },
+        "short": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(8)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [
+        {
+         "columns": [
+          "parent_label"
+         ],
+         "name": "m9_parent_parent_label_key",
+         "partial": false,
+         "unique": true
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "parent_label"
+         ],
+         "name": "m9_parent_parent_label_key"
+        }
+       ]
+      }
+     }
+    },
+    "sqlite": {
+     "tables": {
+      "m9_child": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "kind": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(5)"
+        },
+        "note": {
+         "default": null,
+         "nullable": false,
+         "type": "VARCHAR(12)"
+        },
+        "other_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "parent_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "third_id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        }
+       },
+       "foreign_keys": [
+        {
+         "columns": [
+          "other_id"
+         ],
+         "ondelete": "CASCADE",
+         "referred": [
+          "id"
+         ],
+         "table": "m9_parent"
+        },
+        {
+         "columns": [
+          "parent_id"
+         ],
+         "ondelete": null,
+         "referred": [
+          "id"
+         ],
+         "table": "m9_parent"
+        },
+        {
+         "columns": [
+          "third_id"
+         ],
+         "ondelete": "SET NULL",
+         "referred": [
+          "id"
+         ],
+         "table": "m9_parent"
+        }
+       ],
+       "indexes": [
+        {
+         "columns": [
+          "kind"
+         ],
+         "name": "ix_m9_child_kind",
+         "partial": false,
+         "unique": false
+        }
+       ],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      },
+      "m9_core": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "word": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(4)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": []
+      },
+      "m9_parent": {
+       "columns": {
+        "id": {
+         "default": null,
+         "nullable": false,
+         "type": "INTEGER"
+        },
+        "parent_label": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(20)"
+        },
+        "short": {
+         "default": null,
+         "nullable": true,
+         "type": "VARCHAR(8)"
+        }
+       },
+       "foreign_keys": [],
+       "indexes": [],
+       "primary_key": [
+        "id"
+       ],
+       "unique_constraints": [
+        {
+         "columns": [
+          "parent_label"
+         ],
+         "name": null
+        }
+       ]
+      }
+     }
+    }
+   },
+   "metadata": {
+    "m9_child": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "Integer"
+     },
+     "kind": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     },
+     "note": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": false,
+      "type": "String"
+     },
+     "other_id": {
+      "foreign_keys": [
+       "m9_parent.id"
+      ],
+      "nullable": false,
+      "primary_key": false,
+      "type": "Integer"
+     },
+     "parent_id": {
+      "foreign_keys": [
+       "m9_parent.id"
+      ],
+      "nullable": false,
+      "primary_key": false,
+      "type": "Integer"
+     },
+     "third_id": {
+      "foreign_keys": [
+       "m9_parent.id"
+      ],
+      "nullable": false,
+      "primary_key": false,
+      "type": "Integer"
+     }
+    },
+    "m9_core": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "Integer"
+     },
+     "word": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     }
+    },
+    "m9_parent": {
+     "id": {
+      "foreign_keys": [],
+      "nullable": false,
+      "primary_key": true,
+      "type": "Integer"
+     },
+     "parent_label": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     },
+     "short": {
+      "foreign_keys": [],
+      "nullable": true,
+      "primary_key": false,
+      "type": "String"
+     }
+    }
+   },
+   "module": "sa_m9_helpers"
   },
   "sa_p1_alias_later": {
    "import_error": "NameError: name 'NN' is not defined",

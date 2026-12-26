@@ -23,7 +23,7 @@ func NewResolver(m *Model) Resolver { return Resolver{Model: m} }
 // false for a base the layer does not read (a configuration object, a
 // parameter: SI-6 base_not_read).
 func QueryFor(b outbound.Base) (Query, bool) {
-	q := Query{File: b.File}
+	q := Query{File: b.File, Answered: b.Answered}
 	switch {
 	case b.Origin != "":
 		q.Host, q.Port, q.Scheme = b.Host, b.Port, originScheme(b.Origin)
@@ -55,35 +55,23 @@ func (r Resolver) Resolve(b outbound.Base) outbound.Identity {
 	}
 	p := r.Model.Resolve(q)
 	if p.Row == outbound.RowGatewayNotRead {
-		p = r.Model.Hop(p, JoinPath(p.BasePath, b.Path))
+		p = r.Model.Hop(p, outbound.JoinPath(p.BasePath, b.Path, b.Join))
 	}
 	return FromPlacement(p)
-}
-
-// JoinPath is the path a base with path basePath sends for a call path
-// (one slash between them), as the language passes join them.
-func JoinPath(basePath, p string) string {
-	base := strings.TrimSuffix(basePath, "/")
-	if base == "" || p == "" {
-		return p
-	}
-	if p == "/" {
-		return base + "/"
-	}
-	return base + p
 }
 
 // FromPlacement is the service_identity of a placement.
 func FromPlacement(p Placement) outbound.Identity {
 	id := outbound.Identity{Row: p.Row, Reason: p.Reason, Service: p.Service, Host: p.Host, Port: p.Port, Scheme: p.Scheme,
 		BasePath: p.BasePath, Confidence: p.Confidence, Band: p.Band, Identity: identityForm(p.Row),
-		GatewayPath: p.GatewayPath, GatewayRoute: p.GatewayRoute, GatewayForm: p.GatewayForm}
+		GatewayPath: p.GatewayPath, GatewayRoute: p.GatewayRoute, GatewayForm: p.GatewayForm,
+		Address: p.Address, AddressPath: p.AddressPath, AddressFrom: p.AddressFrom}
 	if p.Status == StatusPlaced && p.GatewayPath != "" {
 		id.Gateway = p.Gateway
 	}
 	switch p.Status {
 	case StatusPlaced:
-		id.Placed, id.Endpoint, id.Exclude = true, p.Endpoint, append([]string(nil), p.Exclude...)
+		id.Placed, id.Endpoint, id.Exclude, id.More = true, p.Endpoint, append([]string(nil), p.Exclude...), append([]string(nil), p.More...)
 	case StatusExternal:
 		id.ExternalHost = p.ExternalHost
 	default:

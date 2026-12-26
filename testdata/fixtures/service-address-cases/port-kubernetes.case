@@ -1,0 +1,17 @@
+none shop/server.js:3
+diagnostic line 4: the address user:9090 of user links no call: The service user listens on ports 8080 and 8081 (k8s.yaml:1), not 9090.
+-- k8s.yaml --
+apiVersion: v1
+kind: Service
+metadata: {name: user}
+spec: {selector: {app: user}, ports: [{name: web, port: 8080}, {name: admin, port: 8081}]}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:9090/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "kubernetes:default/user", addresses: ["user:9090"]}

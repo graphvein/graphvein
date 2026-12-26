@@ -60,10 +60,12 @@ type requestCapture struct {
 	imports map[string]bool
 }
 
-// captureRequestSyntax returns the wrappers and request helpers of a file
-// that imports net/http (rows RW-* and RQ-*); nothing for any other file.
-func captureRequestSyntax(root *parse.Node, imports []facts.Import) ([]facts.GoWrapper, []facts.GoRequestFunc) {
+// captureRequestSyntax returns the wrappers, strippers and request helpers
+// of a file that imports net/http (rows RW-* and RQ-*); nothing for any
+// other file.
+func captureRequestSyntax(root *parse.Node, imports []facts.Import) ([]facts.GoWrapper, []facts.GoStripper, []facts.GoRequestFunc) {
 	c := &requestCapture{imports: map[string]bool{}}
+	names := map[string]string{}
 	for _, imp := range imports {
 		for alias := range imp.Bindings {
 			if !imp.ExplicitAlias {
@@ -73,15 +75,17 @@ func captureRequestSyntax(root *parse.Node, imports []facts.Import) ([]facts.GoW
 				continue
 			}
 			c.imports[alias] = true
+			names[imp.Module] = alias
 			if imp.Module == "net/http" {
 				c.http = alias
 			}
 		}
 	}
 	if c.http == "" || root == nil {
-		return nil, nil
+		return nil, nil, nil
 	}
 	var wrappers []facts.GoWrapper
+	var strippers []facts.GoStripper
 	var requests []facts.GoRequestFunc
 	for _, d := range root.Children {
 		if d.Kind != "function_declaration" && d.Kind != "method_declaration" || d.Fields["body"] == nil {
@@ -91,6 +95,9 @@ func captureRequestSyntax(root *parse.Node, imports []facts.Import) ([]facts.GoW
 			if w, ok := c.wrapper(d, handler); ok {
 				tagRoute("RW-wrapper", w)
 				wrappers = append(wrappers, w)
+			} else if w, ok := c.stripper(d, handler, names["strings"], names["net/url"]); ok {
+				tagRoute("RW-strip", w)
+				strippers = append(strippers, w)
 			} else {
 				tagRoute("RW-D", d.Kind)
 			}
@@ -103,7 +110,7 @@ func captureRequestSyntax(root *parse.Node, imports []facts.Import) ([]facts.GoW
 		}
 		tagRoute("RQ-D", d.Kind)
 	}
-	return wrappers, requests
+	return wrappers, strippers, requests
 }
 
 // httpType reports a qualified type http.<name> through the file's net/http

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 
@@ -13,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/projectlink"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/traverse"
+	"github.com/graphvein/graphvein/internal/uncalled"
 )
 
 // ProjectOptions asks for callers or impact at project scope (ADR 0075
@@ -64,7 +66,8 @@ type ProjectResult struct {
 	Assumptions []string      `json:"assumptions,omitempty"`
 	Stale       bool          `json:"stale,omitempty"`
 	// EntryAssumptions are the assumptions of the inferred CLI commands
-	// and MCP tools the path's inferred steps rest on (EntryAssumption).
+	// and MCP tools the path's inferred steps rest on (EntryAssumption),
+	// and those of its inferred imports and calls steps (edgeAssumptions).
 	EntryAssumptions []EntryAssumption `json:"entry_assumptions,omitempty"`
 }
 
@@ -126,7 +129,11 @@ type ProjectResponse struct {
 	Caps   []string         `json:"caps"`
 	Bounds []traverse.Bound `json:"bounds"`
 	Ends   []ProjectEnd     `json:"ends"`
-	Error  string           `json:"error,omitempty"`
+	// Uncalled are the routes among the target and the results that no
+	// production call of any member is linked to and no project outcome
+	// names as possible (ADR 0114); absent when there is none.
+	Uncalled *UncalledRoutes `json:"uncalled_routes,omitempty"`
+	Error    string          `json:"error,omitempty"`
 }
 
 // ProjectEnd is an End in one member.
@@ -446,6 +453,26 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 		return out, err
 	}
 	out.Caps, out.Bounds = walk.Caps(), walk.Bounds()
+	for i := range out.Results {
+		r := &out.Results[i]
+		for _, st := range r.Path {
+			var keys []projectKey
+			for _, id := range assumedFiles([]contract.Edge{st.Edge}) {
+				keys = append(keys, projectKey{st.SourceRepository, id})
+			}
+			if err := fetch(keys); err != nil {
+				return out, err
+			}
+			for _, a := range edgeAssumptions([]contract.Edge{st.Edge}, func(id string) (contract.Node, bool) {
+				n, ok := byKey[projectKey{st.SourceRepository, id}]
+				return n, ok
+			}) {
+				if !slices.Contains(r.EntryAssumptions, a) {
+					r.EntryAssumptions = append(r.EntryAssumptions, a)
+				}
+			}
+		}
+	}
 	sort.Slice(out.Results, func(i, j int) bool {
 		a, b := out.Results[i], out.Results[j]
 		if a.Distance != b.Distance {
@@ -481,6 +508,36 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 				out.PossibleCallers = append(out.PossibleCallers, ProjectPossibleCaller{Route: store.ProjectNodeRef{Repository: n.Repository, Identity: n.Identity}, PossibleCaller: pc})
 			}
 		}
+	}
+	possible := map[projectKey]bool{}
+	for _, p := range out.PossibleCallers {
+		possible[projectKey{p.Route.Repository, p.Route.Identity}] = true
+	}
+	var refs []routeRef
+	for _, n := range routes {
+		if n.Kind == "route" {
+			refs = append(refs, routeRef{n.Repository, byKey[projectKey{n.Repository, n.Identity}]})
+		}
+	}
+	linked := func(r routeRef) bool {
+		if possible[projectKey{r.repository, r.node.Identity}] {
+			return true
+		}
+		for _, l := range view.LinksTo(r.repository, r.node.Identity) {
+			if l.Kind == projectlink.KindCallsRoute && members[l.Source.Repository] {
+				return true
+			}
+		}
+		return false
+	}
+	if out.Uncalled, err = uncalledRoutes(ctx, s, refs, linked, true, func() (uncalled.Facts, error) {
+		var names []string
+		for _, m := range opt.Project.Members {
+			names = append(names, m.Repository)
+		}
+		return uncalled.ReadProject(ctx, s, names, view.Set.Links, uncalled.Options{Include: uncalled.Production, IncludeFile: uncalled.ProductionFile, MemberInclude: uncalled.Production, MemberIncludeFile: uncalled.ProductionFile})
+	}); err != nil {
+		return out, err
 	}
 	if opt.Command == "impact" {
 		if err := projectUnknowns(ctx, s, opt.Project, files, &out); err != nil {

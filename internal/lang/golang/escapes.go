@@ -4,6 +4,7 @@ import (
 	"path"
 	"strings"
 
+	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
 )
@@ -551,7 +552,7 @@ func (c *routeCapture) requestLiteral(n *parse.Node) bool {
 // name are all calls it reads and nothing else uses the name (a value in
 // a map, a field, an argument, a return, ...: called where no rule reads
 // the call).
-func nameUses(root *parse.Node, imports []facts.Import) map[string]facts.GoNameUse {
+func nameUses(root *parse.Node, imports []facts.Import) (map[string]facts.GoNameUse, map[string][]string) {
 	paths := map[string]string{}
 	for _, imp := range imports {
 		for alias := range imp.Bindings {
@@ -638,7 +639,11 @@ func nameUses(root *parse.Node, imports []facts.Import) map[string]facts.GoNameU
 		}
 	}
 	walk(root)
-	for k, n := range fieldStores(root, nil) {
+	owned, unproven := readStores(root, nil)
+	if len(owned) > 0 {
+		tagRoute("RN-owners", struct{ StoreOwners bool }{true})
+	}
+	for k, n := range unproven {
 		u := out[k]
 		u.Stores += n
 		out[k] = u
@@ -646,9 +651,9 @@ func nameUses(root *parse.Node, imports []facts.Import) map[string]facts.GoNameU
 	}
 	tagRoute("RN-names", struct{ Names bool }{len(out) > 0})
 	if len(out) == 0 {
-		return nil
+		return nil, owned
 	}
-	return out
+	return out, owned
 }
 
 // netServe are the net/http functions serving a handler, by argument
@@ -704,6 +709,40 @@ func resultUses(g *facts.GoFacts, root *parse.Node, imports []facts.Import) {
 			s := f.Span
 			if (row > s.StartLine || row == s.StartLine && col >= s.StartColumn) && (row < s.EndLine || row == s.EndLine && col <= s.EndColumn) {
 				return true
+			}
+		}
+		return false
+	}
+	// inKept reports a node inside syntax the captured records hold.
+	inKept := func(n *parse.Node) bool {
+		row, col := int(n.Row)+1, int(n.Column)
+		holds := func(s contract.Span) bool {
+			return (row > s.StartLine || row == s.StartLine && col >= s.StartColumn) && (row < s.EndLine || row == s.EndLine && col <= s.EndColumn)
+		}
+		for i := range captured {
+			f := &captured[i]
+			if !holds(f.Span) {
+				continue
+			}
+			for j := range f.Calls {
+				if holds(f.Calls[j].Span) {
+					return true
+				}
+			}
+			for j := range f.Bindings {
+				if holds(f.Bindings[j].Span) {
+					return true
+				}
+			}
+			for j := range f.Returns {
+				if holds(f.Returns[j].Span) {
+					return true
+				}
+			}
+			for j := range f.Escapes {
+				if holds(f.Escapes[j].Span) {
+					return true
+				}
 			}
 		}
 		return false
@@ -878,6 +917,20 @@ func resultUses(g *facts.GoFacts, root *parse.Node, imports []facts.Import) {
 								record(k, facts.GoResultUse{Use: facts.GoResultUnchecked, Result: -1, Line: int(n.Row) + 1})
 							}
 						}
+					}
+				}
+			}
+		}
+		if n.Kind == "call_expression" && inCaptured(n) {
+			// The handler of a StripPrefix in a call the capture leaves
+			// out: a registration on something no rule proves a router
+			// (T150). The router is served there, not at its own paths.
+			if p := parent[n]; p != nil && p.Kind == "argument_list" && kids(p)[0] != n {
+				strip := parent[p]
+				f, name := n.Fields["function"], strip.Fields["function"]
+				if f != nil && name != nil && httpName != "" && name.Kind == "selector_expression" && facts.Text(name.Fields["operand"]) == httpName && facts.Text(name.Fields["field"]) == "StripPrefix" && !inKept(n) {
+					if k, module := key(f); k != "" && module {
+						record(k, facts.GoResultUse{Use: facts.GoResultOther, Result: -1, Callee: "http.StripPrefix", Line: int(n.Row) + 1})
 					}
 				}
 			}

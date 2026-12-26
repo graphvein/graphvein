@@ -75,6 +75,30 @@ func NewServer() *Server {|' "$fixture/muxfields/$f" > "$app/muxfields/$f"
 		sed -e 's|http.ListenAndServe(":8080", |Dump(|' "$fixture/muxreview/$f" > "$app/muxreview/$f"
 	done
 	printf '\nvar Dump func(*mux.Router) error\n\nvar _ http.Handler\n' >> "$app/muxreview/runs.go"
+	# T126 Revision 3: empty mux paths and the owners of field stores.
+	mkdir -p "$app/muxempty" "$app/muxowners/other"
+	for f in muxempty/main.go muxowners/owners.go muxowners/stores.go muxowners/other/other.go; do
+		sed -e 's|http.ListenAndServe(":8080", |Dump(|' \
+			-e 's|"example.com/echomux/|"echomuxoracle/|' "$fixture/$f" > "$app/$f"
+	done
+	# T126 review 3: its repros, and go-routes-mux-exact (no StrictSlash).
+	mkdir -p "$app/muxthird" "$app/muxexact" "$app/muxgeneric/set"
+	cp "$fixture/muxgeneric/set/set.go" "$app/muxgeneric/set/"
+	sed -e 's|http.ListenAndServe(":8080", |Dump(|' -e 's|"example.com/echomux/|"echomuxoracle/|' "$fixture/muxgeneric/serve.go" > "$app/muxgeneric/serve.go"
+	printf '\nvar Dump func(*mux.Router) error\n' >> "$app/muxgeneric/serve.go"
+	grep -q 'Dump(root)' "$app/muxgeneric/serve.go" || die "muxgeneric: serving call not found"
+	for f in serve.go stores.go owners.go bare.go; do
+		sed -e 's|http.ListenAndServe(":8080", |Dump(|' "$fixture/muxthird/$f" > "$app/muxthird/$f"
+	done
+	sed -e 's|http.ListenAndServe(":8080", |Dump(|' "$fixture/../go-routes-mux-exact/exact.go" > "$app/muxexact/exact.go"
+	printf '\nvar Dump func(*mux.Router) error\n' >> "$app/muxthird/serve.go"
+	printf '\nvar Dump func(*mux.Router) error\n' >> "$app/muxexact/exact.go"
+	printf '\nvar _ http.Handler\n' >> "$app/muxthird/owners.go"
+	grep -q 'Dump(root)' "$app/muxthird/serve.go" || die "muxthird: serving call not found"
+	grep -q 'Dump(r)' "$app/muxexact/exact.go" || die "muxexact: serving call not found"
+	printf '\nvar Dump func(*mux.Router) error\n' | tee -a "$app/muxempty/main.go" >> "$app/muxowners/stores.go"
+	grep -q 'Dump(r)' "$app/muxempty/main.go" || die "muxempty: serving call not found"
+	grep -q 'Dump(root)' "$app/muxowners/owners.go" || die "muxowners: serving call not found"
 	grep -q 'Dump(b.TwiceR)' "$app/muxreview/runs.go" || die "muxreview: serving call not found"
 	grep -q 'Dump(s.RootRouter)' "$app/muxfields/server.go" || die "muxfields: serving call not found"
 	grep -q 'Dump(e)' "$app/echoapp/main.go" || die "echoapp: serving call not found"

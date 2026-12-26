@@ -22,6 +22,7 @@ import {
   keyChip,
   modelTypeCell,
   notModeledReason,
+  reasonWords,
   nullCell,
   orderCell,
   primaryKeyCell,
@@ -45,6 +46,7 @@ type Case = [string, () => { rule: RuleId; text?: string; unknown?: boolean } | 
 const CASES: Case[] = [
   ["type string", () => typeCell({ type: "serial", type_resolved: "integer", collation: "C" }), "type.written", "serial → integer"],
   ["type missing", () => typeCell({}), "type.unknown", "unknown"],
+  ["type written only (Alembic, T101)", () => typeCell({ type: null, type_written: "sa.String(32)" }), "type.unknown", "unknown"],
   ["type number", () => typeCell({ type: 4 }), "type.unknown", "unknown"],
   ["nullable false", () => nullCell({ nullable: false }), "nullable.false", "not null"],
   ["nullable true", () => nullCell({ nullable: true }), "nullable.true", "nullable"],
@@ -129,7 +131,7 @@ const CASES: Case[] = [
   ["schema missing", () => schemaCell({}), "schema.unknown", "unknown"],
   ["schema number", () => schemaCell({ schema: 1 }), "schema.unknown", "unknown"],
   ["complete", () => completenessBadge("complete", {}), "completeness.complete", "Complete"],
-  ["in source", () => completenessBadge("complete_in_source", { opaque_after: 5 }), "completeness.in_source", "Complete as far as the migrations show · 5 opaque after"],
+  ["in source", () => completenessBadge("complete_in_source", { opaque_after: 5 }), "completeness.in_source", "Complete as far as the migrations show · 5 later statements not read"],
   ["partial", () => completenessBadge("partial", { reasons: [{}, {}] }), "completeness.partial", "Partial · 2 reasons"],
   ["unknown", () => completenessBadge("unknown", {}), "completeness.unknown", "Unknown"],
   ["completeness other", () => completenessBadge("complete!", {}), "completeness.unknown", "Unknown"],
@@ -151,7 +153,7 @@ const CASES: Case[] = [
   ["absence other state", () => absenceCell("complete!", "no foreign keys"), "absence.unknown", "none known (last known)"],
   ["absence with unresolved", () => absenceCell("complete", "pointer references no table", ["app.target"]), "absence.unresolved", "no linked table; unresolved: app.target"],
   ["incoming proven", () => incomingAbsenceCell("t:a", "complete", "no table references a", inSet("complete", [["t:a", "complete", 0], ["t:b", "complete_in_source", 0]])), "absence.incoming.proven", "no table references a"],
-  ["incoming in source", () => incomingAbsenceCell("t:a", "complete_in_source", "no table references a", inSet("complete", [["t:a", "complete_in_source", 0]])), "absence.incoming.unknown", "none known (opaque statements run after this table is created)"],
+  ["incoming in source", () => incomingAbsenceCell("t:a", "complete_in_source", "no table references a", inSet("complete", [["t:a", "complete_in_source", 0]])), "absence.incoming.unknown", "none known (some later statements couldn't be read)"],
   ["incoming partial", () => incomingAbsenceCell("t:a", "partial", "no table references a", inSet("complete", [["t:a", "partial", 0]])), "absence.incoming.unknown", "none known (last known)"],
   ["incoming table list", () => incomingAbsenceCell("t:a", "complete", "no table references a", inSet("may_be_incomplete", [["t:a", "complete", 0]])), "absence.incoming.unknown", "none known (table list may be incomplete)"],
   ["incoming table list null", () => incomingAbsenceCell("t:a", "complete", "no table references a", inSet(null, [["t:a", "complete", 0]])), "absence.incoming.unknown", "none known (table list may be incomplete)"],
@@ -170,11 +172,12 @@ const CASES: Case[] = [
   ["table_list not_modeled", () => tableListRule("not_modeled"), "table_list.not_modeled", null],
   ["table_list null", () => tableListRule(null), "table_list.unknown", null],
   ["table_list other", () => tableListRule("complete "), "table_list.unknown", null],
-  ["reason opaque", () => tableListReason("opaque_statements", 6), "tl_reason.opaque_statements", "6 opaque statements can create or change objects the migrations do not show."],
-  ["reason opaque, total unknown", () => tableListReason("opaque_statements", null), "tl_reason.opaque_statements", "Opaque statements can create or change objects the migrations do not show."],
+  ["reason opaque", () => tableListReason("opaque_statements", 6), "tl_reason.opaque_statements", "Graphvein couldn't read what 6 statements do. They may create or change tables that aren't listed here."],
+  ["reason opaque, total unknown", () => tableListReason("opaque_statements", null), "tl_reason.opaque_statements", "Graphvein couldn't read what some statements do. They may create or change tables that aren't listed here."],
   ["reason member", () => tableListReason("member_unreadable", 0), "tl_reason.member_unreadable", null],
   ["reason config", () => tableListReason("unsupported_config", 0), "tl_reason.unsupported_config", null],
   ["reason unsupported", () => tableListReason("unsupported_statements", 0), "tl_reason.unsupported_statements", null],
+  ["reason unread Alembic operations", () => tableListReason("unread_operations", 0), "tl_reason.unread_operations", null],
   ["reason counts", () => tableListReason("statement_counts_unknown", 0), "tl_reason.statement_counts_unknown", null],
   ["reason model unread", () => tableListReason("model_unread", null), "tl_reason.model_unread", null],
   ["reason model core", () => tableListReason("model_core_tables", null), "tl_reason.model_core_tables", null],
@@ -201,6 +204,15 @@ const CASES: Case[] = [
   ["nm analysed", () => notModeledReason("not_analysed"), "nm_reason.not_analysed", null],
   ["nm other", () => notModeledReason("future"), "nm_reason.unknown", null],
 ];
+
+describe("stored reasons in words", () => {
+  it("says what Graphvein could not read, and keeps the rest", () => {
+    expect(reasonWords('an if statement whose condition the pass does not decide ("created_at" in column_names); its operations on this table are not applied')).toBe('Graphvein can\'t tell whether "created_at" in column_names is true, so the changes inside this if statement aren\'t shown.');
+    expect(reasonWords("a PrimaryKeyConstraint the pass does not read")).toBe("Graphvein couldn't read this PrimaryKeyConstraint.");
+    expect(reasonWords("COLLATE on a type the pass does not prove collatable")).toBe("COLLATE on a type Graphvein doesn't prove collatable");
+    expect(reasonWords("a changed default")).toBe("a changed default");
+  });
+});
 
 describe("cell rules", () => {
   it.each(CASES)("%s", (_, run, rule, text) => {

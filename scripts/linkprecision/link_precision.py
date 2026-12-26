@@ -59,7 +59,11 @@ def tier_of(confidence, match, origin):
         return "suffix-0.6"
     if confidence >= 0.9:
         return "exact-0.9"
-    return "exact-origin-0.7"
+    if confidence >= 0.8:  # an environment variable that is not read stands before the path (row AB-1)
+        return "exact-setting-0.8"
+    if confidence >= 0.7:
+        return "exact-origin-0.7"
+    return "exact-assumed-%.1f" % confidence  # an assumption checked on little real code
 
 
 def line_of(record):

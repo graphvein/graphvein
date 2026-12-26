@@ -22,8 +22,13 @@ import (
 
 	"echomuxoracle/echoapp"
 	"echomuxoracle/muxapp"
+	"echomuxoracle/muxempty"
+	"echomuxoracle/muxexact"
+	"echomuxoracle/muxgeneric"
 	"echomuxoracle/muxfields"
+	"echomuxoracle/muxowners"
 	"echomuxoracle/muxreview"
+	"echomuxoracle/muxthird"
 )
 
 var param = regexp.MustCompile(`\{([A-Za-z0-9_-]+)(:[^}]*)?\}`)
@@ -34,6 +39,9 @@ func sample(raw string) string {
 	s := param.ReplaceAllStringFunc(raw, func(m string) string {
 		if strings.Contains(m, "[0-9]") {
 			return "7"
+		}
+		if strings.Contains(m, "[a-z]") {
+			return "abc"
 		}
 		return "s1"
 	})
@@ -150,6 +158,22 @@ func main() {
 	// a factory run once per run of its caller (claimed).
 	muxreview.Dump = muxapp.Dump
 	for _, serve := range []func() error{muxreview.ServeFlip, muxreview.ServeTuple, muxreview.ServeAddr, muxreview.ServeShare, muxreview.ServeLate, muxreview.ServeDeferred, muxreview.ServeTwice, muxreview.ServeFactory, muxreview.ServeOnce} {
+		_ = serve()
+	}
+	// T126 Revision 3: empty paths (GM-R3) and the owners of field stores
+	// (GR-F1).
+	muxempty.Dump, muxowners.Dump = muxapp.Dump, muxapp.Dump
+	for _, serve := range []func() error{muxempty.Serve, muxempty.ServeStrict, muxempty.ServeEncoded, muxempty.ServeOrder,
+		muxowners.ServeKeyed, muxowners.ServeElided, muxowners.ServeOutside, muxowners.ServeApart, muxowners.ServeLacks, muxowners.ServeTested,
+		muxowners.ServePromoted, muxowners.ServeAliased, muxowners.ServeSwitched, muxowners.ServeConverted, muxowners.ServeGeneric, muxowners.ServeForeign} {
+		_ = serve()
+	}
+
+	// T126 review 3: stores without a stated type, StrictSlash, string
+	// prefixes, and slash forms without StrictSlash.
+	muxthird.Dump, muxexact.Dump, muxgeneric.Dump = muxapp.Dump, muxapp.Dump, muxapp.Dump
+	for _, serve := range []func() error{muxthird.ServeWrapped, muxthird.ServeMarked, muxthird.ServeDefined, muxthird.ServePlaced, muxthird.ServeStored, muxthird.ServeReached, muxthird.ServeLent, muxgeneric.Serve, muxthird.ServePlain,
+		muxthird.ServeStrictEmpty, muxthird.ServeStrictRoot, muxthird.ServeNotFound, muxthird.ServeNotFoundAlone, muxthird.ServeTrees, muxexact.Serve} {
 		_ = serve()
 	}
 

@@ -2,6 +2,7 @@ package routes
 
 import (
 	"fmt"
+	"go/ast"
 	"sort"
 	"strings"
 
@@ -36,6 +37,8 @@ type goServe struct {
 	conditional bool
 	file        string
 	blocked     string
+	// hop is the unread prefix a blocked position stops at (row UP-23).
+	hop *mountHop
 	// via are the files of the parameter bindings that carry the object
 	// to a helper's serving position (test scope).
 	via []string
@@ -67,9 +70,14 @@ func (l *goLinker) serving(rec *goRecord) {
 						if i, ok := goServeArg[c.Name]; ok && i < len(e.Args) {
 							l.serveAt(at, span, &e.Args[i], fmt.Sprintf("%s/a%d", site, i))
 						}
+					} else if ok && goTestServer(imp, c.Name) && len(e.Args) == 1 {
+						l.testServeAt(at, &e.Args[0], site+"/a0")
 					}
 				}
 			case facts.GoComposite:
+				if l.testServerConfig(at, e, site) {
+					return
+				}
 				if t := e.Type; t != nil && t.Kind == facts.GoSelector && t.Name == "Server" {
 					if imp, ok := l.importOf(at, t.Object); ok && imp.framework == goNetHTTP {
 						for i := range e.Elements {
@@ -115,6 +123,108 @@ func (l *goLinker) serving(rec *goRecord) {
 		c := &fn.Calls[k]
 		visit(goAt{rec, c.Block, goStart(c.Span)}, c.Span, &c.Call, fmt.Sprintf("%s/vc%d", rec.key, k))
 	}
+	for k := range fn.Escapes {
+		// A test server the payload keeps no call of (one stored in a
+		// field).
+		if x := &fn.Escapes[k]; l.testServerArgument(rec, x) {
+			l.testServeAt(goAt{rec, x.Block, goStart(x.Span)}, &x.Value, fmt.Sprintf("%s/ve%d", rec.key, k))
+		}
+	}
+}
+
+// testServeAt records the routers a net/http/httptest server serves (row
+// GR-C6): the handler is the router itself, made in the same function (or
+// one it encloses), or a call of a function that makes it
+// (testFactoryCalls).
+func (l *goLinker) testServeAt(at goAt, h *facts.GoExpr, site string) {
+	if goTestFile(at.rec.file) {
+		// The program's own tests serve its routers too.
+		return
+	}
+	made := (*goRecord)(nil)
+	if h.Kind == facts.GoCall && h.Callee != nil && h.Callee.Kind == facts.GoIdentifier {
+		if made = l.calledRecord(at, h); made == nil {
+			return
+		}
+		if l.testFactories == nil {
+			l.testFactories = map[*goRecord]map[string]bool{}
+		}
+		if l.testFactories[made] == nil {
+			l.testFactories[made] = map[string]bool{}
+		}
+		l.testFactories[made][site] = true
+	} else if !goDirect(h) {
+		return
+	}
+	for _, id := range l.eval(at, h, site).objects {
+		if rec := l.createdIn[id]; rec != nil && (within(at.rec, rec) || made != nil && rec == made) {
+			if l.testServed == nil {
+				l.testServed = map[string]bool{}
+			}
+			l.testServed[id] = true
+		}
+	}
+}
+
+// testServerConfig reads the router of an httptest.Server literal: the
+// Handler of the http.Server literal its Config holds. ok says that the
+// literal was one.
+func (l *goLinker) testServerConfig(at goAt, e *facts.GoExpr, site string) (ok bool) {
+	t := e.Type
+	if t == nil || t.Kind != facts.GoSelector || t.Name != "Server" {
+		return false
+	}
+	if imp, found := l.importOf(at, t.Object); !found || imp.path != "net/http/httptest" {
+		return false
+	}
+	for i := range e.Elements {
+		el := &e.Elements[i]
+		if el.Key == nil || el.Key.Kind != facts.GoIdentifier || el.Key.Name != "Config" {
+			continue
+		}
+		v := &el.Value
+		if v.Kind == facts.GoUnary && v.Value == "&" && v.Object != nil {
+			v = v.Object
+		}
+		if v.Kind != facts.GoComposite || !l.httpServerType(at, v.Type) {
+			continue
+		}
+		for j := range v.Elements {
+			if k := v.Elements[j].Key; k != nil && k.Kind == facts.GoIdentifier && k.Name == "Handler" {
+				l.testServeAt(at, &v.Elements[j].Value, fmt.Sprintf("%s/e%d/e%d", site, i, j))
+			}
+		}
+	}
+	return true
+}
+
+// testFactory reports a function only test servers use: unexported, and
+// every use of its name in the package outside _test.go files is a call
+// that is a constructor's whole argument.
+func (l *goLinker) testFactory(rec *goRecord) bool {
+	sites := l.testFactories[rec]
+	name := rec.fn.Name
+	if len(sites) == 0 || rec.fn.Receiver != nil || name == "" || ast.IsExported(name) {
+		return false
+	}
+	calls := 0
+	for _, file := range l.ownFiles(rec.file) {
+		if goTestFile(file) {
+			continue
+		}
+		g := l.files[file].Go
+		if g == nil || g.Names[name].Values > 0 {
+			return false
+		}
+		calls += g.Names[name].Calls
+	}
+	return calls == len(sites)
+}
+
+// testOnly reports a root only a httptest server serves (onlyTests), in a
+// file that is no _test.go file.
+func (l *goLinker) testOnly(g *goGraph, root string) bool {
+	return l.testServed[root] && len(g.starts[root]) == 0 && l.onlyTests(root, false)
 }
 
 // serverVar reports a name whose stated type (GR-H2's typing: a parameter
@@ -143,6 +253,7 @@ type goServeState struct {
 	wrappers    []string
 	conditional bool
 	blocked     string
+	hop         *mountHop
 	// returns is set inside a module function's returns: a parameter's
 	// object there depends on the call and is not recorded.
 	returns bool
@@ -178,7 +289,7 @@ func (l *goLinker) serveValue(at goAt, span contract.Span, e *facts.GoExpr, st g
 			if len(st.context) > 0 && l.objects[id] != nil && l.objects[id].framework == goChi {
 				wrappers = append(append([]string(nil), wrappers...), st.context...)
 			}
-			s := goServe{object: id, strip: st.strip, resolution: st.resolution, wrappers: wrappers, conditional: st.conditional, file: at.rec.file, blocked: st.blocked, methods: goUnion(st.methods, v.methods)}
+			s := goServe{object: id, strip: st.strip, resolution: st.resolution, wrappers: wrappers, conditional: st.conditional, file: at.rec.file, blocked: st.blocked, hop: st.hop, methods: goUnion(st.methods, v.methods)}
 			if !l.servedKeys[s.key()] {
 				l.servedKeys[s.key()] = true
 				l.served[id] = append(l.served[id], s)
@@ -235,13 +346,18 @@ func (l *goLinker) serveValue(at goAt, span contract.Span, e *facts.GoExpr, st g
 				switch {
 				case c.Name == "StripPrefix" && len(e.Args) == 2:
 					l.composed[e] = true
-					l.serveValue(at, span, &e.Args[1], l.stripped(at, span, &e.Args[0], st, site), site+"/a1", seen)
+					l.serveValue(at, span, &e.Args[1], l.stripped(at, span, e, &e.Args[0], st, site, upFormServed), site+"/a1", seen)
 					return
 				case goPathPreserving[c.Name] && len(e.Args) >= 1:
 					l.serveValue(at, span, &e.Args[0], st, site+"/a0", seen)
 					return
 				}
 			}
+		}
+		if prefix, handler, ok := l.stripperCall(at, e); ok {
+			l.composed[e] = true
+			l.serveValue(at, span, &e.Args[handler], l.stripped(at, span, e, prefix, st, site, upFormOwnStrip), fmt.Sprintf("%s/a%d", site, handler), seen)
+			return
 		}
 		if param, context, form, methods, ok := l.wrapperDecl(at, e); ok {
 			// A path-preserving wrapper (GR-O7) serves its handler
@@ -299,34 +415,38 @@ func (l *goLinker) serveValue(at goAt, span contract.Span, e *facts.GoExpr, st g
 // prefix that starts with '/', does not end with '/' and holds no template
 // syntax is appended; "" changes nothing (StripPrefix returns the handler
 // itself); any other prefix blocks the path (route_prefix_unresolved).
-func (l *goLinker) stripped(at goAt, span contract.Span, p *facts.GoExpr, st goServeState, site string) goServeState {
-	if st.blocked != "" {
+func (l *goLinker) stripped(at goAt, span contract.Span, call, p *facts.GoExpr, st goServeState, site, form string) goServeState {
+	text, literal, ok := l.constant(at, p)
+	if ok && text == "" {
 		return st
 	}
-	text, literal, ok := l.constant(at, p)
-	reason := ""
-	switch {
-	case !ok:
-		reason = "prefix is not a constant"
-	case text == "":
+	reason := "prefix is not a constant"
+	if ok {
+		reason = stripRefusal(text)
+	}
+	if st.blocked != "" {
+		// Another prefix is taken off below the unread one.
+		if st.hop != nil && reason == "" {
+			st.hop = l.behindStrip(st.hop, text)
+		} else {
+			st.hop = nil
+		}
 		return st
-	case !strings.HasPrefix(text, "/"):
-		reason = "prefix does not start with '/', so no request path has it"
-	case strings.HasSuffix(text, "/"):
-		reason = "prefix ends with '/', so the inner handler sees a path without its leading '/'"
-	case strings.ContainsAny(text, "{}*:"):
-		reason = "prefix holds template syntax"
 	}
 	if reason != "" {
 		st.blocked = "route_prefix_unresolved"
+		st.hop = l.stripHop(at, site+"\x00strip", call, p, span, form, st.strip)
 		key := at.rec.file + "\x00" + site + "\x00strip"
 		if !l.counted[key] {
 			l.counted[key] = true
 			name := goArgText(*p)
+			if st.hop != nil && st.hop.setting != "" {
+				name = st.hop.setting
+			}
 			if name == "" {
 				name = goExprText(p)
 			}
-			l.diagnostic(at.rec.file, "route_prefix_unresolved", "http.StripPrefix("+name+", ...) ("+reason+"; no path is claimed through it)", span)
+			l.diagnostic(at.rec.file, "route_prefix_unresolved", goExprText(call.Callee)+"("+name+", ...) ("+reason+"; no path is claimed through it)", span)
 		}
 		return st
 	}
@@ -381,6 +501,35 @@ func goExprText(e *facts.GoExpr) string {
 		return "func(...){...}"
 	}
 	return "?"
+}
+
+// servedHops are the unread prefixes a root is served below (row UP-23),
+// through the parameters bound to it too; as serveStarts, a position in test
+// code says nothing about a production root.
+func (l *goLinker) servedHops(id string) []goStop {
+	production := l.scope(l.objects[id].file) == ""
+	type item struct {
+		id          string
+		conditional bool
+		via         []string
+	}
+	var out []goStop
+	seen := map[string]bool{id: true}
+	for queue := []item{{id: id}}; len(queue) > 0; queue = queue[1:] {
+		it := queue[0]
+		for _, s := range l.served[it.id] {
+			if s.hop != nil && !(production && l.testServe(s.file, it.via)) {
+				out = append(out, goStop{object: id, hop: s.hop, wrappers: s.wrappers, methods: s.methods, conditional: s.conditional || it.conditional})
+			}
+		}
+		for _, b := range l.bindings {
+			if b.object == it.id && !seen[b.param] {
+				seen[b.param] = true
+				queue = append(queue, item{b.param, it.conditional || b.conditional, append(append([]string(nil), it.via...), b.file)})
+			}
+		}
+	}
+	return out
 }
 
 // serveStarts are the chain starts of a root object from its serving

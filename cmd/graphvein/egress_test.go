@@ -172,7 +172,7 @@ func TestMCPSessionMakesNoNetworkAttempts(t *testing.T) {
 	inW.Write([]byte(`{"jsonrpc":"2.0","method":"notifications/initialized"}` + "\n"))
 	tools, _ := call("tools/list", map[string]any{})["tools"].([]any)
 	arguments := map[string]map[string]any{
-		"find": {"term": "Help"}, "endpoint": {"target": "Help"}, "source": {"target": "Help"},
+		"find": {"term": "Help"}, "search_text": {"text": "Help"}, "endpoint": {"target": "Help"}, "source": {"target": "Help"},
 		"callers": {"target": "Help"}, "impact": {"target": "Help"},
 		"chain": {"target": "Help"}, "table": {"target": "Help"}, "change_impact": {"group": "code"},
 	}

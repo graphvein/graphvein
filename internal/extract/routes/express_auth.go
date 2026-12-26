@@ -2,11 +2,13 @@ package routes
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/testscope"
 )
 
 // This file composes Express `app.use` / `router.use` middleware onto the
@@ -33,6 +35,8 @@ var ExpressAuthContract = []AuthRow{
 	{"DA-E3", "use calls in a module function's body on a parameter receiving the app or router, read at its only call with that object (top level, unguarded)"},
 	{"DA-E4", "route(p).all(f...) chained before a method of the same route(p): route middleware of that method"},
 	{"DA-E5", "a use middleware argument that is a function of length 4 or more: an error handler, listed apart from mounted middleware"},
+	{"DA-E6", "app.param / router.param callbacks for a parameter of the route's path or of a path that mounts its router"},
+	{"DA-E7", "a site in a test file, for a route in none: left out"},
 	{"DAD", "every other form"},
 }
 
@@ -101,6 +105,15 @@ func (ev *expressEvent) pos() (string, int, contract.Span) {
 	return ev.file, ev.scope, ev.span
 }
 
+// site is the file whose code makes the event happen: the call that runs
+// the function holding a DA-E3 use, else the event's own.
+func (ev *expressEvent) site() string {
+	if ev.place != nil {
+		return ev.place.file
+	}
+	return ev.file
+}
+
 // expressSite is one mount: event's argument arg mounts to under from.
 type expressSite struct {
 	from, to string
@@ -115,11 +128,180 @@ type expressAuth struct {
 	events map[string][]*expressEvent
 	sites  []expressSite
 	routes map[string][]*routeLayer
+	params map[string][]paramCallback
+	// rules decide which files are tests, and tests remembers it.
+	rules testscope.Rules
+	tests map[string]bool
+	// served leaves out what a test file registers, mounts or receives
+	// while the chains of a route from other files are read (DA-E7).
+	served bool
 }
 
-func newExpressAuth(r *resolver) *expressAuth {
-	return &expressAuth{r: r, events: map[string][]*expressEvent{}, routes: map[string][]*routeLayer{}}
+// testSite reports a site in a test file (internal/testscope, with the
+// user's tests.include and tests.exclude).
+func (x *expressAuth) testSite(file string) bool {
+	t, ok := x.tests[file]
+	if !ok {
+		t = testscope.Classify(file, x.rules) == testscope.Test
+		x.tests[file] = t
+	}
+	return t
 }
+
+// leftOut reports a site that says nothing about the chain being read: a
+// test registers it on an app of its own, or on the served app for the
+// test alone.
+func (x *expressAuth) leftOut(file string) bool {
+	if !x.served || !x.testSite(file) {
+		return false
+	}
+	tagAuth("DA-E7/test")
+	return true
+}
+
+// servedChains are the mount chains of a route in no test file, over
+// sites in no test file; when a test holds the only mount, all of them.
+func (x *expressAuth) servedChains(object string, at anchor, pattern string) ([][]level, bool) {
+	x.served = !x.testSite(at.file)
+	chains, ok := x.chains(object, at, pattern)
+	if x.served && len(chains) == 0 {
+		x.served = false
+		if chains, ok = x.chains(object, at, pattern); len(chains) == 0 {
+			x.served = true
+		}
+	}
+	return chains, ok
+}
+
+func newExpressAuth(r *resolver, rules testscope.Rules) *expressAuth {
+	return &expressAuth{r: r, rules: rules, tests: map[string]bool{}, events: map[string][]*expressEvent{}, routes: map[string][]*routeLayer{}, params: map[string][]paramCallback{}}
+}
+
+// paramCallback is an `app.param(name, f)` or `router.param(name, f)`
+// call (DA-E6); names is nil when the name is not read.
+type paramCallback struct {
+	file     string
+	span     contract.Span
+	names    []string
+	callback facts.RouteExpr
+}
+
+// addParams records the param callbacks of every proven app and router.
+// Express 4.21.1 (`lib/router/index.js` process_params) and 5.1.0 (router
+// 2.2.0) run them before the first layer of that router that has the
+// parameter, whatever the order of registration, `use` paths included.
+func (x *expressAuth) addParams() {
+	for _, file := range facts.Paths(x.r.files) {
+		data := x.r.files[file].Routes
+		if data == nil {
+			continue
+		}
+		for _, c := range data.Clients {
+			e := c.Expression
+			if e.Kind != "call_expression" || e.Object == nil || e.Object.Kind != "member_expression" || e.Object.Name != "param" || e.Object.Object == nil || len(e.Args) != 2 {
+				continue
+			}
+			v := x.r.resolve(file, c.Scope, *e.Object.Object, 0, nil)
+			if v.kind != "app" && v.kind != "router" {
+				continue
+			}
+			p := paramCallback{file: file, span: c.Span, callback: e.Args[1]}
+			list := []facts.RouteExpr{e.Args[0]}
+			if e.Args[0].Kind == "array" {
+				if v.kind == "router" {
+					continue // only app.param reads a list of names
+				}
+				list = e.Args[0].Args
+			}
+			for _, a := range list {
+				if n := x.r.resolve(file, c.Scope, a, 0, nil); n.kind == "literal" && (a.Kind == "literal" || n.constant) {
+					p.names = append(p.names, n.name)
+				} else {
+					p.names = nil
+					break
+				}
+			}
+			x.params[v.key] = append(x.params[v.key], p)
+		}
+	}
+}
+
+// paramCallbacks are the param callbacks that run, or may run, before a
+// route: those of each router of its mount chains for a parameter of the
+// path matched there.
+func (x *expressAuth) paramCallbacks(file string, c facts.RouteCall, object, pattern string) []map[string]any {
+	if len(x.params) == 0 {
+		return nil
+	}
+	chains, _ := x.servedChains(object, anchor{file: file, scope: c.Scope, span: c.Span}, pattern)
+	defer func() { x.served = false }()
+	if len(chains) == 0 {
+		chains = [][]level{{{object: object, path: pattern}}}
+	}
+	type entry struct {
+		p     paramCallback
+		count int
+		sure  bool
+	}
+	found := map[string]*entry{}
+	var order []string
+	for _, chain := range chains {
+		seen := map[string]bool{}
+		for i := len(chain) - 1; i >= 0; i-- {
+			own := chain[i].path
+			if i > 0 {
+				own = strings.TrimSuffix(own, "/"+chain[i-1].path)
+			}
+			for _, p := range x.params[chain[i].object] {
+				if x.leftOut(p.file) {
+					continue
+				}
+				if len(segments(own)) == 0 || !strings.ContainsAny(own, ":{*") {
+					continue
+				}
+				if p.names != nil && !anyParameter(own, p.names) {
+					continue
+				}
+				key := fmt.Sprintf("%s%v", p.file, p.span)
+				if seen[key] {
+					continue
+				}
+				seen[key] = true
+				if found[key] == nil {
+					found[key] = &entry{p: p, sure: p.names != nil}
+					order = append(order, key)
+				}
+				found[key].count++
+			}
+		}
+	}
+	var out []map[string]any
+	for _, key := range order {
+		e := found[key]
+		m := map[string]any{"name": whitespace(e.p.callback.Text), "file": e.p.file, "span": e.p.span}
+		switch {
+		case !e.sure:
+			m["reason"] = "conditional registration: the parameter's name is not read"
+		case e.count < len(chains):
+			m["reason"] = "declared on some mount chains only"
+		}
+		tagAuth("DA-E6/param")
+		out = append(out, m)
+	}
+	return out
+}
+
+// anyParameter reports a path that has a parameter of one of names.
+func anyParameter(path string, names []string) bool {
+	for _, m := range pathParameter.FindAllStringSubmatch(path, -1) {
+		if exContains(names, m[1]) {
+			return true
+		}
+	}
+	return false
+}
+
+var pathParameter = regexp.MustCompile(`[:*]([A-Za-z0-9_$]+)`)
 
 // routeSite is one route registration call in its file.
 type routeSite struct {
@@ -194,6 +376,10 @@ type routeLayer struct {
 
 // addRouteLayer records registration c on object as a route layer.
 func (x *expressAuth) addRouteLayer(file string, c facts.RouteCall, object string, step chainStep) {
+	x.routes[object] = append(x.routes[object], x.routeLayer(file, c, step))
+}
+
+func (x *expressAuth) routeLayer(file string, c facts.RouteCall, step chainStep) *routeLayer {
 	args := c.Args
 	l := &routeLayer{file: file, scope: c.Scope, span: c.Span, method: strings.ToUpper(c.Method), group: step.group, conditional: c.Conditional}
 	pattern := c.Pattern
@@ -218,7 +404,7 @@ func (x *expressAuth) addRouteLayer(file string, c facts.RouteCall, object strin
 		names = append(names, whitespace(a.Text))
 	}
 	l.expression = strings.Join(names, ", ")
-	x.routes[object] = append(x.routes[object], l)
+	return l
 }
 
 // methodMayRun says whether a route layer of method layer runs for
@@ -374,11 +560,24 @@ func (x *expressAuth) addSite(from, to string, ev *expressEvent, arg int, prefix
 // addEscapes records every call that receives a proven object as an
 // argument (directly or as an object-literal property value) and is not
 // a method of a proven object: the callee may register middleware on it.
+// The same holds for an object given to a constructor, put in a list or
+// assigned to a member, and for an app in an object literal.
 func (x *expressAuth) addEscapes(read map[inlineKey]bool) {
 	for _, file := range facts.Paths(x.r.files) {
 		data := x.r.files[file].Routes
 		if data == nil {
 			continue
+		}
+		for _, g := range data.GivenAway {
+			v := x.r.resolve(file, g.Scope, g.Value, 0, nil)
+			if v.kind != "app" && (v.kind != "router" || g.Kind == "object") {
+				continue
+			}
+			to := whitespace(g.To)
+			if g.Kind == "new" {
+				to = "new " + to
+			}
+			x.events[v.key] = append(x.events[v.key], &expressEvent{file: file, object: v.key, scope: g.Scope, span: g.Span, escape: to, prefix: "/"})
 		}
 		for _, cc := range data.Clients {
 			e := cc.Expression
@@ -433,11 +632,19 @@ type anchor struct {
 	arg   int
 }
 
+// before orders two calls of one body: by where they start, and of two
+// calls of one chain (`app.use(a).use(b)`), which start together, by
+// where they end.
 func before(a, b contract.Span) bool {
-	if a.StartLine != b.StartLine {
+	switch {
+	case a.StartLine != b.StartLine:
 		return a.StartLine < b.StartLine
+	case a.StartColumn != b.StartColumn:
+		return a.StartColumn < b.StartColumn
+	case a.EndLine != b.EndLine:
+		return a.EndLine < b.EndLine
 	}
-	return a.StartColumn < b.StartColumn
+	return a.EndColumn < b.EndColumn
 }
 
 // order says whether ev runs before the anchor on object: "before",
@@ -564,11 +771,11 @@ func (x *expressAuth) chains(object string, at anchor, path string) ([][]level, 
 			return
 		}
 		top := chain[len(chain)-1]
-		if x.r.objects[top.object] == "app" {
+		if x.r.objects[top.object] == "app" && !x.leftOut(x.r.objectFiles[top.object]) {
 			out = append(out, append([]level(nil), chain...))
 		}
 		for _, s := range x.sites {
-			if s.to != top.object || seen[s.from] {
+			if s.to != top.object || seen[s.from] || x.leftOut(s.event.file) {
 				continue
 			}
 			seen[s.from] = true
@@ -597,6 +804,9 @@ func (x *expressAuth) subtreeMiddleware(object string, seen map[string]bool) boo
 	}
 	seen[object] = true
 	for _, ev := range x.events[object] {
+		if x.leftOut(ev.site()) {
+			continue
+		}
 		if ev.escape != "" {
 			return true
 		}
@@ -607,7 +817,7 @@ func (x *expressAuth) subtreeMiddleware(object string, seen map[string]bool) boo
 		}
 	}
 	for _, s := range x.sites {
-		if s.from == object && x.subtreeMiddleware(s.to, seen) {
+		if s.from == object && !x.leftOut(s.event.file) && x.subtreeMiddleware(s.to, seen) {
 			return true
 		}
 	}
@@ -624,12 +834,12 @@ func (x *expressAuth) subtreeRoute(object, prefix, method, path string, seen map
 	}
 	seen[object] = true
 	for _, rl := range x.routes[object] {
-		if methodMayRun(rl.method, method) && (rl.dynamic || !routeDisjoint(prefix+"/"+rl.pattern, path)) {
+		if !x.leftOut(rl.file) && methodMayRun(rl.method, method) && (rl.dynamic || !routeDisjoint(prefix+"/"+rl.pattern, path)) {
 			return rl.expression + " (" + rl.method + " " + rl.pattern + ")"
 		}
 	}
 	for _, st := range x.sites {
-		if st.from == object {
+		if st.from == object && !x.leftOut(st.event.file) {
 			if h := x.subtreeRoute(st.to, prefix+"/"+st.prefix, method, path, seen); h != "" {
 				return h
 			}
@@ -663,7 +873,7 @@ func (x *expressAuth) chainMiddleware(chain []level, method, group string) (fact
 		// next() acts as middleware: `app.all('*', requireAuth)`).
 		seenGroup := map[string]bool{}
 		for _, rl := range x.routes[lv.object] {
-			if i == 0 && rl.group == group || seenGroup[rl.group] || !methodMayRun(rl.method, method) {
+			if x.leftOut(rl.file) || i == 0 && rl.group == group || seenGroup[rl.group] || !methodMayRun(rl.method, method) {
 				continue
 			}
 			if x.orderAt(rl.file, rl.scope, rl.span, lv.at, objectFile) == "after" {
@@ -677,7 +887,7 @@ func (x *expressAuth) chainMiddleware(chain []level, method, group string) (fact
 		}
 		for _, ev := range x.events[lv.object] {
 			o := x.order(ev, lv.at, objectFile)
-			if o == "after" {
+			if x.leftOut(ev.site()) || o == "after" {
 				continue
 			}
 			if ev.escape != "" {
@@ -803,7 +1013,8 @@ func (x *expressAuth) routeMiddleware(file string, c facts.RouteCall, object, me
 	if group == "" {
 		group = chainKey(file, c)
 	}
-	chains, ok := x.chains(object, anchor{file: file, scope: c.Scope, span: c.Span}, pattern)
+	chains, ok := x.servedChains(object, anchor{file: file, scope: c.Scope, span: c.Span}, pattern)
+	defer func() { x.served = false }()
 	var extra []mwEntry
 	if !ok {
 		reason := fmt.Sprintf("more than %d mount chains", maxExpressChains)

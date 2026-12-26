@@ -21,10 +21,12 @@ var commonJSContract = []struct {
 	{"CJ-U2", []string{"`require(\"spec\").name`"}, []string{"C3", "R7"}},
 	{"CJ-U3", []string{"`const { name, key: local } = require(\"spec\")`", "default value", "`const { Router } = require(\"express\")`"}, []string{"C4", "C5", "R11"}},
 	{"CJ-U4", []string{"`require(\"pkg\")`", "factory allowlist"}, nil},
+	{"CJ-U5", []string{"module-alias", "MA-3", "before its registration"}, []string{"A1", "A2"}},
 	{"CJ-E1", []string{"`module.exports = E`", "once"}, []string{"C1", "C7", "C9", "C12"}},
 	{"CJ-E2", []string{"`module.exports = { name, key: E }`", "spread"}, []string{"C3"}},
 	{"CJ-E3", []string{"`exports.name = E`", "`module.exports.name = E`"}, []string{"C4", "C5"}},
-	{"CJ-E4", []string{"inside a function, branch or loop", "`exports = E`", "`Object.assign`", "ESM `export`"}, []string{"R3", "R4", "R6", "R10"}},
+	{"CJ-E4", []string{"inside a function, branch or loop", "`exports = E`", "`Object.assign`", "ESM `export`"}, []string{"R3", "R4", "R6", "R10", "M3", "M4"}},
+	{"CJ-E5", []string{"`module.exports = E`", "`module.exports.name = E`", "router", "`handle`", "`set`"}, []string{"M1", "M2"}},
 	{"D", []string{"every other form"}, nil},
 }
 
@@ -50,7 +52,7 @@ func TestCommonJSContract(t *testing.T) {
 		t.Fatalf("docs rows %v, code rows %v", ids, want)
 	}
 	// The unscanned-candidate fixture names its cases U and K.
-	for fixture, pattern := range map[string]string{"express-commonjs": `(?m)^- ([CR]\d+) `, "express-commonjs-unscanned": `(?m)^- ([UK]\d+) `} {
+	for fixture, pattern := range map[string]string{"express-commonjs": `(?m)^- ([CR]\d+) `, "express-commonjs-unscanned": `(?m)^- ([UK]\d+) `, "express-commonjs-alias": `(?m)^- ([AM]\d+) `} {
 		readme, err := os.ReadFile("../../../testdata/fixtures/" + fixture + "/README.md")
 		if err != nil {
 			t.Fatal(err)

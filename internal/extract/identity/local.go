@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/extract/outbound"
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // Local hosts (developer decision 2026-12-13, rows SI-14 and SI-15): a
@@ -20,11 +21,11 @@ import (
 // (`local_port_not_unique`) with the candidate services for the Help
 // kind. A local host is never public and never an external system.
 
-// LocalHost reports a host the local rows read: loopback, host.docker.internal,
-// a private IP address, or a .local or .lan name.
+// LocalHost reports a host the local rows read: loopback, a container
+// engine's name for its machine (host.docker.internal), a private IP address, or a .local or .lan name.
 func LocalHost(host string) bool {
 	h := strings.ToLower(strings.TrimSuffix(host, "."))
-	if outbound.LoopbackHost(h) || h == "host.docker.internal" || strings.HasSuffix(h, ".local") && !strings.HasSuffix(h, ".cluster.local") || strings.HasSuffix(h, ".lan") {
+	if outbound.LoopbackHost(h) || secretclass.MachineHost(h) || strings.HasSuffix(h, ".local") && !strings.HasSuffix(h, ".cluster.local") || strings.HasSuffix(h, ".lan") {
 		return true
 	}
 	h = strings.TrimSuffix(strings.TrimPrefix(h, "["), "]")
@@ -34,9 +35,33 @@ func LocalHost(host string) bool {
 	return false
 }
 
-// localDefault carries the code default a local host came from (SI-V3).
+// localDefault carries the code default a local host came from (SI-V3), or
+// the assumptions of the setting that gives the variable the same value.
 type localDefault struct {
 	x, file string
+	sets    map[string]map[string]string
+}
+
+// name adds the assumptions behind the host to a placement's.
+func (d *localDefault) name(sets map[string]map[string]string, caller, host, service string) {
+	if d == nil {
+		return
+	}
+	if d.sets == nil {
+		sets["SI-V3"] = map[string]string{"X": d.x, "caller service": caller, "d": host, "s": service}
+	}
+	for id, values := range d.sets {
+		sets[id] = withService(values, service, "")
+	}
+}
+
+// withService is values with the service's name and folder added.
+func withService(values map[string]string, service, folder string) map[string]string {
+	out := map[string]string{"s": service, "folder": folder}
+	for k, v := range values {
+		out[k] = v
+	}
+	return out
 }
 
 // local places a call to a local host.
@@ -99,9 +124,7 @@ func (m *Model) selfCall(c *composeView, host, port, p, scheme string, def *loca
 	if len(c.buildDotenvVars) > 0 && c.folderRule == "dockerfile" {
 		sets["SI-V8"] = map[string]string{"X": strings.Join(c.buildDotenvVars, ", "), ".env file": dotenvOf(c)}
 	}
-	if def != nil {
-		sets["SI-V3"] = map[string]string{"X": def.x, "caller service": c.service, "d": host, "s": c.service}
-	}
+	def.name(sets, c.service, host, c.service)
 	return withAssumptions(out, sets)
 }
 
@@ -117,6 +140,12 @@ func (m *Model) ownedBy(folder string, c *composeView) bool {
 		}
 	}
 	return true
+}
+
+// portIn reports a port that a published port or range holds.
+func portIn(published, p string) bool {
+	match, _ := declaresPort([]string{published}, p)
+	return match
 }
 
 // hostListener is one program listening on a port of a machine outside
@@ -148,7 +177,7 @@ func (m *Model) hostListeners(p string) []hostListener {
 			continue
 		}
 		for _, pub := range c.published {
-			if h, _, _ := strings.Cut(pub, ":"); h == p {
+			if h, _, _ := strings.Cut(pub, ":"); portIn(h, p) {
 				tag("LP-4")
 				out = append(out, hostListener{folder: c.folder, service: c.service, source: c.group, compose: c})
 			}
@@ -207,6 +236,9 @@ func (m *Model) listenerCall(file, host, port, p, scheme string, def *localDefau
 		return out
 	}
 	l := found[0]
+	if outbound.LoopbackHost(host) && m.runsInContainer(file, []string{l.folder}) {
+		return notPlaced(outbound.ReasonLocalhostInContainer)
+	}
 	out := Placement{Status: StatusPlaced, Row: outbound.RowLocalListener, Service: l.service, Endpoint: l.folder, Host: host, Port: port, Scheme: scheme}
 	if l.compose != nil {
 		out.Deployment, out.ComposeFile, out.Exclude = DeploymentCompose, l.compose.group, m.excluded(l.compose)
@@ -215,7 +247,7 @@ func (m *Model) listenerCall(file, host, port, p, scheme string, def *localDefau
 	}
 	sets := map[string]map[string]string{"SI-V18": {"p": p, "host": host, "s": l.service, "source": l.source}}
 	if def != nil {
-		sets["SI-V3"] = map[string]string{"X": def.x, "caller service": def.file, "d": host, "s": l.service}
+		def.name(sets, def.file, host, l.service)
 	}
 	return withAssumptions(out, sets)
 }

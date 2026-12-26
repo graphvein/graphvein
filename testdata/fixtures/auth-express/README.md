@@ -17,6 +17,8 @@ docs/contract/claims/architecture-graph.md; golden `auth-express.golden.json`).
   `configureAll` with an object pattern, a guarded use and a use after an
   early return) or left as escapes (called twice, async, aliased, passed
   on). `app.js` re-exports the `configured.js` apps for the oracle.
+- `chained.js`: `use` calls chained on what `use` returns, and `param`
+  callbacks (row DA-E6).
 - `libs.js`, `options.js`, `cjs.cjs`: the DA-E2 auth library factories
   (syntax only, never loaded; the packages are not installed).
 - `earlier.js`, `earlier4.js`, `express5/earlier5.js` (AG-RF, rows DA-E1,

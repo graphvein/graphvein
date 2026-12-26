@@ -1,0 +1,13 @@
+# old: https://svc:{{P:folder-comment}}@h.example.net
+CATALOG_API=http://svc:{{P:folder-url}}@orders:8000/v1?token={{P:folder-query}}
+CATALOG_HOOK=https://hooks.example.net/in/{{R:folder-path}}
+CATALOG_SHORT=http://orders:8000/{{S:folder-short}}
+CATALOG_HOST={{P:folder-host}}
+CATALOG_WORD={{P:folder-word}}
+CATALOG_RANDOM={{R:folder-random}}
+CATALOG_LIST=a,{{P:folder-list}},https://svc:{{P:folder-list-url}}@h.example.net
+DB_PASSWORD={{P:folder-password}}
+DB_DSN=host=db user=svc password={{P:folder-dsn}} dbname=app
+export QUOTED_API="http://svc:{{P:folder-quoted}}@orders:8000"
+MIXED_API=http://svc:${DB_PASSWORD}@orders:8000/${CATALOG_RANDOM}
+{{P:folder-key}}

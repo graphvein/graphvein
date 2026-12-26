@@ -266,32 +266,23 @@ func (p *goPass) mentionedUncaptured(key string) bool {
 // closed reports a variable key whose every occurrence passes ok (P1');
 // cycles through parameters count as closed while they are checked.
 func (p *goPass) closed(class, key string, ok func(goOcc) bool) bool {
-	memo := class + "\x00" + key
-	if v, done := p.closedMemo[memo]; done {
-		return v
-	}
-	if p.closing[memo] {
-		return true
-	}
-	p.closing[memo] = true
-	v := !p.mentionedUncaptured(key)
-	if i := strings.LastIndex(key, "."); i >= 0 && goConstNames[key[i+1:]] {
-		// A declaration named true, false, nil or iota: the capture reads
-		// its uses as the literals (GoBoolean, GoNil) and keeps no
-		// occurrence of them, so the world is never closed (GF9).
-		v = false
-	}
-	for _, o := range p.occurrences()[key] {
-		if !v {
-			break
+	return p.closing.ask(class+"\x00"+key, true, func(v bool) bool { return !v }, func() bool {
+		if p.mentionedUncaptured(key) {
+			return false
 		}
-		v = ok(o)
-	}
-	delete(p.closing, memo)
-	if len(p.closing) == 0 || !v {
-		p.closedMemo[memo] = v
-	}
-	return v
+		if i := strings.LastIndex(key, "."); i >= 0 && goConstNames[key[i+1:]] {
+			// A declaration named true, false, nil or iota: the capture
+			// reads its uses as the literals (GoBoolean, GoNil) and keeps
+			// no occurrence of them, so the world is never closed (GF9).
+			return false
+		}
+		for _, o := range p.occurrences()[key] {
+			if !ok(o) {
+				return false
+			}
+		}
+		return true
+	})
 }
 
 // paramKey is the variable key of a declaration's parameter j ("" when
@@ -312,7 +303,7 @@ func (p *goPass) cobraOcc(o goOcc) bool {
 	switch o.kind {
 	case "call":
 		if len(o.path) == 0 {
-			return cobraReadMethods[o.method] && o.method != "SetHelpCommand" || cobraOtherMethods[o.method]
+			return cobraReadMethods[o.method] || cobraOtherMethods[o.method]
 		}
 		// A method of a field value (x.CompletionOptions.M(), x.Flags...):
 		// a value field.

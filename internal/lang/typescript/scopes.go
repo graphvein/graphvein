@@ -1,6 +1,8 @@
 package typescript
 
 import (
+	"iter"
+	"maps"
 	"sort"
 	"strings"
 
@@ -9,7 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/parse"
 )
 
-// The call binding model (T046, rows TSX-1 to TSX-26 of
+// The call binding model (T046, rows TSX-1 to TSX-27 of
 // docs/lang/typescript-resolution.md). Link time resolves a call's callee
 // name by qualified names: the enclosing named declarations outward, then
 // the file's imports. Qualified names do not see anonymous functions,
@@ -61,6 +63,9 @@ type binding struct {
 	// written marks a binding some code of the file writes after its
 	// declaration (TSX-19): a call through it may reach another value.
 	written bool
+	// mutable marks a require binding (TSX-27) a `let` or `var`
+	// declarator made: unlike an import, a write can change it.
+	mutable bool
 }
 
 // member is a method that is an own property of a class or of an
@@ -228,7 +233,7 @@ type writeSite struct {
 func markWrites(writes []writeSite, evals []*lexScope, constDecls map[*parse.Node]bool) {
 	mark := func(s *lexScope, name string) {
 		b := s.names[name]
-		if b.constant || b.kind == bindImport || constDecls[b.decl] {
+		if b.constant || b.kind == bindImport && !b.mutable || constDecls[b.decl] {
 			return
 		}
 		b.written = true
@@ -268,14 +273,14 @@ type fileSymbols struct {
 // the file by owner (TSX-25) and through receivers of unknown owner
 // (TSX-26).
 func checkCalls(calls []facts.Call, sites []callSite, file fileSymbols, members map[string]member, written memberWrites) {
-	symbols := file.symbols
+	symbols := newSymbolTree(maps.Keys(file.symbols))
 	for _, site := range sites {
 		call := &calls[site.index]
 		if call.Name == "" {
 			continue
 		}
 		base, rest, _ := strings.Cut(call.Name, ".")
-		linked := linkSymbol(symbols, call.Scope, call.Name)
+		linked := symbols.link(call.Scope, call.Name)
 		row, ok := decideCall(call, site.scope, base, rest, linked, file, members, written)
 		if !ok {
 			call.Shadowed = true
@@ -313,6 +318,9 @@ func decideCall(call *facts.Call, scope *lexScope, base, rest, linked string, fi
 		// A name no scope of the file binds is a global or an undeclared
 		// name: no declaration of the file stands for it.
 		return "TSX-17", linked == ""
+	case found.kind == bindImport && found.written:
+		// A `let` or `var` require binding written later (TSX-27).
+		return "TSX-19", false
 	case found.kind == bindImport:
 		if rest != "" && written.unknownBlocks(rest) {
 			// The import is a receiver of unknown owner: a write of a
@@ -877,29 +885,95 @@ func selfBind(n *parse.Node) bool {
 	return first != nil && first.Kind == receiver.Kind && first.Text == receiver.Text
 }
 
-// linkSymbol is the qualified name link time resolves name to through the
-// file's declarations from scope outward (LinkWithResolver), or "".
-func linkSymbol(symbols map[string]bool, scope, name string) string {
-	for {
-		if q := join(scope, name); symbols[q] {
-			return q
+// symbolTree holds the qualified names of a file's declarations by their
+// segments, so that a name is looked for from a scope outward without
+// writing out the qualified name of every level: functions nested in each
+// other have names as long as they are deep.
+type symbolTree struct {
+	root symbolNode
+	// last are the names' last segments: a name with none of them is no
+	// declaration at any level.
+	last map[string]bool
+	// scope and path keep the nodes of the scope asked last (nil past the
+	// last known one), from the root.
+	scope string
+	path  []*symbolNode
+	// steps counts the nodes looked at.
+	steps int
+}
+
+type symbolNode struct {
+	children map[string]*symbolNode
+	declared bool
+}
+
+func newSymbolTree(names iter.Seq[string]) *symbolTree {
+	t := &symbolTree{last: map[string]bool{}}
+	for q := range names {
+		n := &t.root
+		for segment := range strings.SplitSeq(q, ".") {
+			next := n.children[segment]
+			if next == nil {
+				next = &symbolNode{}
+				if n.children == nil {
+					n.children = map[string]*symbolNode{}
+				}
+				n.children[segment] = next
+			}
+			n = next
 		}
-		if scope == "" {
-			return ""
-		}
-		if i := strings.LastIndex(scope, "."); i >= 0 {
-			scope = scope[:i]
-		} else {
-			scope = ""
+		n.declared = true
+		t.last[q[strings.LastIndexByte(q, '.')+1:]] = true
+	}
+	return t
+}
+
+// link is the qualified name link time resolves name to through the file's
+// declarations from scope outward (LinkWithResolver), or "".
+func (t *symbolTree) link(scope, name string) string {
+	if !t.last[name[strings.LastIndexByte(name, '.')+1:]] {
+		return ""
+	}
+	if t.path == nil || t.scope != scope {
+		t.scope, t.path = scope, append(t.path[:0], &t.root)
+		if scope != "" {
+			n := &t.root
+			for segment := range strings.SplitSeq(scope, ".") {
+				if n != nil {
+					n = n.children[segment]
+				}
+				t.steps++
+				t.path = append(t.path, n)
+			}
 		}
 	}
+	for i, end := len(t.path)-1, len(scope); i >= 0; i-- {
+		n := t.path[i]
+		for rest, more := name, true; more && n != nil; {
+			var segment string
+			segment, rest, more = strings.Cut(rest, ".")
+			n = n.children[segment]
+			t.steps++
+		}
+		if n != nil && n.declared {
+			return join(scope[:end], name)
+		}
+		if end = strings.LastIndexByte(scope[:end], '.'); end <= 0 {
+			// Only the file's level is left.
+			if i > 1 {
+				i = 1
+			}
+			end = 0
+		}
+	}
+	return ""
 }
 
 // BindingRows are the rows of the call binding model, in document order
 // (docs/lang/typescript-resolution.md, "Call binding model"); a contract
 // test keeps them 1:1 with the table and with the branches that report
 // them.
-var BindingRows = []string{"TSX-1", "TSX-2", "TSX-3", "TSX-4", "TSX-5", "TSX-6", "TSX-7", "TSX-8", "TSX-9", "TSX-10", "TSX-11", "TSX-12", "TSX-13", "TSX-14", "TSX-15", "TSX-16", "TSX-17", "TSX-18", "TSX-19", "TSX-20", "TSX-21", "TSX-22", "TSX-23", "TSX-24", "TSX-25", "TSX-26"}
+var BindingRows = []string{"TSX-1", "TSX-2", "TSX-3", "TSX-4", "TSX-5", "TSX-6", "TSX-7", "TSX-8", "TSX-9", "TSX-10", "TSX-11", "TSX-12", "TSX-13", "TSX-14", "TSX-15", "TSX-16", "TSX-17", "TSX-18", "TSX-19", "TSX-20", "TSX-21", "TSX-22", "TSX-23", "TSX-24", "TSX-25", "TSX-26", "TSX-27"}
 
 // BindingDecision is what the call binding model decided for one call:
 // the row, and whether the call stays resolvable. Tests read it through

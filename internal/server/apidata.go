@@ -2,13 +2,13 @@ package server
 
 import (
 	"encoding/json"
-	"path"
 	"sort"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
+	"github.com/graphvein/graphvein/internal/routeservice"
 )
 
 // This file holds the pure parts of the API section (ADR 0042): transports,
@@ -46,7 +46,7 @@ var (
 	httpTransport = transport{
 		Name: "http", EndpointKind: "route", CallKind: "client_call", CallEdge: "calls_route", ExposeEdge: "exposes_route",
 		HandlerAttr: "handler", FrameworkAttr: "framework",
-		Known: setOf("linked", "ambiguous", "unmatched", "dynamic", "test_only", "wrapper", "generated"),
+		Known: setOf("linked", "ambiguous", "unmatched", "dynamic", "test_only", "wrapper", "generated", "external", "unplaced"),
 	}
 	tauriTransport = transport{
 		Name: "tauri_ipc", EndpointKind: "ipc_command", CallKind: "ipc_call", CallEdge: "invokes_command", ExposeEdge: "exposes_command",
@@ -205,41 +205,10 @@ func stringList(v any) []string {
 	return out
 }
 
-// manifestNames are the file names that make a directory a source root, in
-// byte order so the reported manifest is the first one of a directory.
-var manifestNames = []string{"Cargo.toml", "deno.json", "deno.jsonc", "go.mod", "package.json", "pyproject.toml", "setup.cfg", "setup.py"}
-
-// sourceRoot finds the source root of a calling site's file: the deepest
-// directory holding a stored manifest (a key of stored), else the file's
-// first path segment, else "." for a file at the repository root or a
-// synthetic node. manifest is the manifest's path, or nil for a fallback.
-// Only stored files count, so an ignored manifest never makes a root and
-// the result is reproducible from the index alone.
+// sourceRoot is the application folder rule the views share with the
+// services of routes (routeservice.SourceRoot).
 func sourceRoot(file string, stored map[string]bool) (root string, manifest *string) {
-	if file == "." || file == "" {
-		return ".", nil
-	}
-	dir := path.Dir(file)
-	for {
-		for _, name := range manifestNames {
-			candidate := name
-			if dir != "." {
-				candidate = dir + "/" + name
-			}
-			if stored[candidate] {
-				return dir, &candidate
-			}
-		}
-		if dir == "." {
-			break
-		}
-		dir = path.Dir(dir)
-	}
-	first, _, found := strings.Cut(file, "/")
-	if !found {
-		return ".", nil
-	}
-	return first, nil
+	return routeservice.SourceRoot(file, stored)
 }
 
 // lessRoot orders source roots: "." first, then byte order.
@@ -816,6 +785,8 @@ type cliRow struct {
 	Line         *int     `json:"line"`
 	Scope        any      `json:"scope"`
 	Flags        []string `json:"flags"`
+	// Service is as a route row's.
+	Service string `json:"service,omitempty"`
 	entryRowTier
 }
 
@@ -839,6 +810,8 @@ type mcpRow struct {
 	Line         *int     `json:"line"`
 	Scope        any      `json:"scope"`
 	Flags        []string `json:"flags"`
+	// Service is as a route row's.
+	Service string `json:"service,omitempty"`
 	entryRowTier
 }
 

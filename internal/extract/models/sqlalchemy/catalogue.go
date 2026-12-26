@@ -8,9 +8,12 @@ import (
 
 // The catalogue of the SQLAlchemy claim contract for the schema API's
 // /api/v0/schema/assumptions (ADR 0055 option 6A): the assumptions
-// SA-V1..SA-V6 and the rows of docs/extract/schema-sqlalchemy.md "Claim
+// SA-V1..SA-V7 and the rows of docs/extract/schema-sqlalchemy.md "Claim
 // contract", each with the function that holds its claim branch.
 // TestSQLAlchemyClaimContract keeps this table and the docs table 1:1.
+
+// columnNameText is SA-V7; a record states it with its own file and line.
+const columnNameText = "the call at <file:line>, which Graphvein could not fully read, does not give the column another name"
 
 var assumptions = []models.Assumption{
 	{ID: "SA-V1", Title: "Pins", Text: "The SQLAlchemy (and Flask-SQLAlchemy) version the nearest uv.lock, poetry.lock, requirements file or exact pyproject.toml pin names created the tables; 2.0.x and 2.1.x are read with per-major cells, other majors are D, and without a pin the cells that differ by major are unknown."},
@@ -19,6 +22,7 @@ var assumptions = []models.Assumption{
 	{ID: "SA-V4", Title: "Schema deployed", Text: "The database was made by create_all for the reached classes or by migrations that match them; a migration set of the same repository is compared and reported as overlap, never merged."},
 	{ID: "SA-V5", Title: "No runtime type map edits", Text: "type_annotation_map is read only as a literal class attribute of the base; event hooks that resolve types are absent."},
 	{ID: "SA-V6", Title: "Dialect", Text: "Facts that differ by dialect are claimed per dialect for sqlite and postgresql only; the dialect is never inferred from the models."},
+	{ID: "SA-V7", Title: "Column named after its attribute", Text: columnNameText},
 }
 
 // Assumptions returns the contract's assumptions in id order.
@@ -49,8 +53,12 @@ var contractRows = []models.ContractEntry{
 	{ID: "SA-M5", Branch: "scan", Summary: "the mixin's columns on each mapped subclass"},
 	{ID: "SA-M6", Branch: "scan", Summary: "no member"},
 	{ID: "SA-M7", Branch: "columnCallee", Summary: "a column from a functools.partial alias of Column or mapped_column"},
+	{ID: "SA-M8", Branch: "readAnnotation", Summary: "the aliased annotation, with the mapped_column of Annotated[...] merged under the class's own call"},
+	{ID: "SA-M9", Branch: "helperCall", Summary: "a column from the Column or mapped_column call a one-return module function returns"},
+	{ID: "SA-M10", Branch: "unreadPositional", Summary: "the column by name, every fact the unread part may set unknown; a name only assumed is an inferred record (SA-V7)"},
 	{ID: "SA-C1", Branch: "annotationType", Summary: "the type the annotation maps to, rendered by T1"},
 	{ID: "SA-C2", Branch: "explicitType", Summary: "the explicit type, rendered by T1"},
+	{ID: "SA-C2b", Branch: "mutableType", Summary: "the type as_mutable is given, rendered by T1"},
 	{ID: "SA-C3", Branch: "record", Summary: "nullability, per dialect for a primary key that is nullable in the metadata"},
 	{ID: "SA-C4", Branch: "enumType", Summary: "enum types per dialect"},
 	{ID: "SA-C5", Branch: "readColumnCall", Summary: "primary key, index, unique, defaults"},

@@ -349,29 +349,29 @@ func (f *fileState) listeners() []contract.Node {
 			}
 			head, portIndex = "flask.run", 1
 		}
-		port, detail := listenDefaults[head], head+" default port"
+		port, detail, env := listenDefaults[head], head+" default port", ""
 		arg, given := argument(e, portIndex, "port")
 		if portIndex < 0 {
 			arg, given = argument(e, 99, "port")
 		}
 		if given {
-			p, d, ok := f.portValue(arg, c.Scope)
+			p, d, x, ok := f.portValue(arg, c.Scope)
 			if !ok {
 				continue
 			}
-			port, detail = p, head+d
+			port, detail, env = p, head+d, x
 		}
 		tag("LP-1")
-		out = append(out, identity.ListenerNode(f.file, c.Span.StartLine, port, path.Dir(f.file), identity.ListenCode, detail+" in "+f.file))
+		out = append(out, identity.CodeListener(f.file, c.Span.StartLine, port, path.Dir(f.file), env, detail+" in "+f.file))
 	}
 	return out
 }
 
 // portValue reads a listen port argument.
-func (f *fileState) portValue(e facts.RouteExpr, scope int) (string, string, bool) {
+func (f *fileState) portValue(e facts.RouteExpr, scope int) (port, detail, env string, ok bool) {
 	switch e.Kind {
 	case "integer":
-		return e.Name, " port=" + e.Name, true
+		return e.Name, " port=" + e.Name, "", true
 	case "identifier":
 		vals, ok := f.nameValues(e.Name, scope)
 		if ok && len(vals) == 1 {
@@ -380,9 +380,9 @@ func (f *fileState) portValue(e facts.RouteExpr, scope int) (string, string, boo
 	case "call":
 		if e.Object != nil && e.Object.Kind == "identifier" && e.Object.Name == "int" && len(e.Args) == 1 {
 			if h, ok := f.envRead(e.Args[0], scope); ok && h.hasDefault && isDigits(h.def) {
-				return h.def, " port (the default of " + h.env + ")", true
+				return h.def, " port (the default of " + h.env + ")", h.env, true
 			}
 		}
 	}
-	return "", "", false
+	return "", "", "", false
 }

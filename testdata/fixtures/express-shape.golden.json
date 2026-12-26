@@ -5,14 +5,31 @@
       "identity": "route:src/legacy.js#POST%20%2Fpick",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "call_not_followed",
+              "places": [
+                {
+                  "file": "src/legacy.js",
+                  "function": "pick",
+                  "line": 7
+                }
+              ]
+            },
+            {
+              "cause": "no_body_parser"
+            },
+            {
+              "cause": "content_type"
+            }
+          ],
           "items": [],
-          "reason": "a call was not followed (ambiguous at src/legacy.js:7); no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
           "state": "not_read"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -86,8 +103,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -97,12 +114,16 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "router_above"
+            }
+          ],
           "items": [],
-          "reason": "response bodies not claimed: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may change the response; status of res.end at src/legacy.js:8 not proven: middleware mounted before the route is not proven (not mounted from a proven app: middleware of the routers above is not read) and may set a status",
           "state": "not_read"
         },
         "security": {
@@ -110,7 +131,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -118,12 +139,16 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "no_cookie_parser"
+            }
+          ],
           "items": [],
-          "reason": "req.cookies is read but cookie-parser is not proven mounted",
           "state": "not_read"
         },
         "follow": {
@@ -193,8 +218,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -211,10 +236,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -230,7 +260,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -238,13 +267,24 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/plain.ts#POST%20%2Fecho",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "no_body_parser"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -272,13 +312,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -347,8 +386,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -365,10 +404,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -397,7 +441,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -405,13 +448,46 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/plain.ts#POST%20%2Fjoi",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/plain.ts",
+                  "function": "Joi schema",
+                  "line": 18
+                }
+              ],
+              "text": "The Joi schema isn't required(), so it accepts a request without a body"
+            },
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/plain.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 18
+                }
+              ],
+              "text": "A failed joi validate may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "no_body_parser"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -438,13 +514,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; the Joi schema at src/plain.ts:18 is not required() at its root and no body parser is proven before the route: req.body may be undefined, which it accepts; a joi validate at src/plain.ts:18 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -513,8 +588,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -531,10 +606,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -589,7 +669,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -597,7 +676,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -605,13 +684,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -680,8 +759,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -698,10 +777,25 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "middleware_changes",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "plainText",
+                  "line": 220
+                }
+              ]
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -717,7 +811,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others; response bodies not claimed: route middleware plainText (src/probes.ts:223) uses the response other than by a send that ends the request (src/probes.ts:220) and may change the response; content type of res.json at src/probes.ts:224 not claimed: route middleware plainText (src/probes.ts:223) uses the response other than by a send that ends the request (src/probes.ts:220)",
           "state": "partial"
         },
         "security": {
@@ -725,7 +818,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -733,13 +826,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -808,8 +901,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -826,12 +919,38 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "middleware_changes",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline middleware\u003e",
+                  "line": 227
+                },
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline middleware\u003e",
+                  "line": 228
+                }
+              ]
+            },
+            {
+              "cause": "middleware_answers",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline middleware\u003e",
+                  "line": 226
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "response bodies not claimed: mounted middleware (req:Request,res:Response,next:NextFunction)=\u003e{constorig=res.json.bind(res);res.json=(v:any)=\u003eorig({data:v,wrapped:true});next();} (src/probes.ts:226) uses the response other than by a send that ends the request (src/probes.ts:227) and may change the response; status of res.json at src/probes.ts:232 not proven: mounted middleware (req:Request,res:Response,next:NextFunction)=\u003e{constorig=res.json.bind(res);res.json=(v:any)=\u003eorig({data:v,wrapped:true});next();} (src/probes.ts:226) uses the response other than by a send that ends the request (src/probes.ts:227) and may set a status",
           "state": "not_read"
         },
         "security": {
@@ -839,7 +958,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -847,13 +966,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -921,9 +1040,34 @@
           "depth_limit": 6
         },
         "header": {
-          "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
+          "items": [
+            {
+              "access": "read_by_dependency",
+              "name": "authorization",
+              "presence": "unknown",
+              "provenance": {
+                "chain": [
+                  {
+                    "file": "src/probes.ts",
+                    "function": "\u003cinline middleware\u003e",
+                    "line": 248
+                  }
+                ],
+                "confidence": 1,
+                "file": "src/probes.ts",
+                "kind": "read_in_middleware",
+                "line": 249,
+                "rule": "SH-E40"
+              },
+              "schema": null
+            }
+          ],
+          "state": "partial"
         },
         "models": [],
         "path": {
@@ -940,10 +1084,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -970,9 +1119,40 @@
                 "type": "object"
               },
               "status": "200"
+            },
+            {
+              "content_type": "application/json",
+              "provenance": {
+                "chain": [
+                  {
+                    "file": "src/probes.ts",
+                    "function": "\u003cinline middleware\u003e",
+                    "line": 248
+                  }
+                ],
+                "confidence": 1,
+                "file": "src/probes.ts",
+                "kind": "read_in_middleware",
+                "line": 250,
+                "rule": "SH-E41"
+              },
+              "schema": {
+                "additional": "unknown",
+                "fields": [
+                  {
+                    "name": "unauthorized",
+                    "presence": "unknown",
+                    "schema": {
+                      "reason": "value not read",
+                      "type": "unknown"
+                    }
+                  }
+                ],
+                "type": "object"
+              },
+              "status": "401"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -980,7 +1160,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -988,13 +1168,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -1062,9 +1242,34 @@
           "depth_limit": 6
         },
         "header": {
-          "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
+          "items": [
+            {
+              "access": "read_by_dependency",
+              "name": "x-role",
+              "presence": "unknown",
+              "provenance": {
+                "chain": [
+                  {
+                    "file": "src/probes.ts",
+                    "function": "requireRole('admin')",
+                    "line": 256
+                  }
+                ],
+                "confidence": 1,
+                "file": "src/probes.ts",
+                "kind": "read_in_middleware",
+                "line": 240,
+                "rule": "SH-E40"
+              },
+              "schema": null
+            }
+          ],
+          "state": "partial"
         },
         "models": [],
         "path": {
@@ -1081,10 +1286,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -1111,9 +1321,40 @@
                 "type": "object"
               },
               "status": "200"
+            },
+            {
+              "content_type": "application/json",
+              "provenance": {
+                "chain": [
+                  {
+                    "file": "src/probes.ts",
+                    "function": "requireRole('admin')",
+                    "line": 256
+                  }
+                ],
+                "confidence": 1,
+                "file": "src/probes.ts",
+                "kind": "read_in_middleware",
+                "line": 241,
+                "rule": "SH-E41"
+              },
+              "schema": {
+                "additional": "unknown",
+                "fields": [
+                  {
+                    "name": "forbidden",
+                    "presence": "unknown",
+                    "schema": {
+                      "reason": "value not read",
+                      "type": "unknown"
+                    }
+                  }
+                ],
+                "type": "object"
+              },
+              "status": "403"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -1121,7 +1362,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -1129,13 +1370,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -1204,8 +1445,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -1222,10 +1463,40 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "middleware_changes",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline middleware\u003e",
+                  "line": 263
+                },
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline middleware\u003e",
+                  "line": 264
+                }
+              ]
+            },
+            {
+              "cause": "middleware_answers",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline middleware\u003e",
+                  "line": 262
+                }
+              ]
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1241,7 +1512,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others; response bodies not claimed: mounted middleware (req:Request,res:Response,next:NextFunction)=\u003e{constorig=res.json.bind(res);res.json=(v:any)=\u003eorig({data:v,wrapped:true});next();} (src/probes.ts:262) uses the response other than by a send that ends the request (src/probes.ts:263) and may change the response; content type of res.json at src/probes.ts:268 not claimed: mounted middleware (req:Request,res:Response,next:NextFunction)=\u003e{constorig=res.json.bind(res);res.json=(v:any)=\u003eorig({data:v,wrapped:true});next();} (src/probes.ts:262) uses the response other than by a send that ends the request (src/probes.ts:263)",
           "state": "partial"
         },
         "security": {
@@ -1249,7 +1519,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -1257,13 +1527,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -1332,8 +1602,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -1350,10 +1620,25 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "type_elsewhere",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "res.type",
+                  "line": 166
+                }
+              ]
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1382,7 +1667,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others; content type of res.json at src/probes.ts:166 not claimed: res.type at src/probes.ts:166 may set a Content-Type",
           "state": "partial"
         },
         "security": {
@@ -1390,7 +1674,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -1398,13 +1682,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -1473,8 +1757,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -1491,10 +1775,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1512,7 +1801,6 @@
               "status": "204"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -1520,7 +1808,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -1528,13 +1816,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -1603,8 +1891,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -1621,10 +1909,25 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "type_elsewhere",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "res.set",
+                  "line": 172
+                }
+              ]
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1653,7 +1956,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others; content type of res.json at src/probes.ts:173 not claimed: res.set at src/probes.ts:172 may set a Content-Type",
           "state": "partial"
         },
         "security": {
@@ -1661,7 +1963,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -1669,13 +1971,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -1743,6 +2045,22 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "req.headers",
+                  "line": 191
+                }
+              ],
+              "text": "req.headers[\"X-Token\"] never matches, because Node writes header names in lower case"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -1759,7 +2077,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist; req.headers read with \"X-Token\" never matches: Node lowercases header names (src/probes.ts:191)",
           "state": "partial"
         },
         "models": [],
@@ -1777,10 +2094,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -1817,7 +2139,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -1825,7 +2146,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -1833,13 +2154,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -1908,8 +2229,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -1926,12 +2247,23 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "middleware_changes",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline middleware\u003e",
+                  "line": 178
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "response bodies not claimed: route middleware (req:Request,res:Response,next:NextFunction)=\u003e{res.status(202);next();} (src/probes.ts:177) uses the response other than by a send that ends the request (src/probes.ts:178) and may change the response; status of res.json at src/probes.ts:181 not proven: route middleware (req:Request,res:Response,next:NextFunction)=\u003e{res.status(202);next();} (src/probes.ts:177) uses the response other than by a send that ends the request (src/probes.ts:178) and may set a status",
           "state": "not_read"
         },
         "security": {
@@ -1939,13 +2271,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fa1",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 212
+                }
+              ],
+              "text": "A failed zod parse may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -1979,13 +2330,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parse at src/probes.ts:212 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -2054,8 +2404,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -2071,6 +2421,11 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -2087,10 +2442,14 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -2145,7 +2504,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -2153,13 +2511,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp1",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 17
+                }
+              ],
+              "text": "A failed zod parse may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -2193,13 +2570,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parse at src/probes.ts:17 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -2268,8 +2644,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -2285,6 +2661,11 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -2301,10 +2682,14 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -2333,7 +2718,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -2341,13 +2725,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp13",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -2390,13 +2782,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -2465,8 +2856,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [
           {
@@ -2523,10 +2914,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -2555,7 +2951,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -2563,13 +2958,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp17",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 42
+                }
+              ],
+              "text": "A failed zod parse may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -2603,13 +3017,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parse at src/probes.ts:42 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -2683,8 +3096,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -2700,11 +3113,27 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "call_not_followed",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "Object.keys",
+                  "line": 41
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "a call was not followed (unresolved at src/probes.ts:41)",
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -2733,7 +3162,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -2741,13 +3169,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp18",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 47
+                }
+              ],
+              "text": "A failed zod parse may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -2781,13 +3228,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parse at src/probes.ts:47 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -2856,8 +3302,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -2873,6 +3319,11 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -2889,10 +3340,14 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -2921,7 +3376,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -2929,13 +3383,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp19",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -2969,13 +3431,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -3044,8 +3505,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -3062,10 +3523,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -3094,7 +3560,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -3102,13 +3567,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp2",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 22
+                }
+              ],
+              "text": "A failed zod parseAsync may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -3142,13 +3626,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parseAsync at src/probes.ts:22 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -3217,8 +3700,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -3235,10 +3718,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -3267,7 +3755,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -3275,13 +3762,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp20",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -3315,13 +3810,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -3390,8 +3884,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -3407,6 +3901,11 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -3423,10 +3922,14 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -3481,7 +3984,6 @@
               "status": "404"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -3489,13 +3991,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp2b",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "check",
+                  "line": 30
+                }
+              ],
+              "text": "A failed zod parse may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -3535,13 +4056,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parse at src/probes.ts:30 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -3616,8 +4136,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -3634,10 +4154,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -3666,7 +4191,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -3674,13 +4198,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp2c",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 26
+                }
+              ],
+              "text": "A failed zod parseAsync may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -3714,13 +4257,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parseAsync at src/probes.ts:26 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -3789,8 +4331,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -3807,10 +4349,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -3839,7 +4386,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -3847,13 +4393,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp2d",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -3893,13 +4447,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -3974,8 +4527,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -3992,10 +4545,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -4024,7 +4582,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -4032,21 +4589,36 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp3",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 65
+                }
+              ],
+              "text": "The code doesn't test the result of a zod safeParse, so its schema isn't enforced"
+            },
+            {
+              "cause": "content_type"
+            }
+          ],
           "items": [],
-          "reason": "a zod safeParse whose result is not tested (src/probes.ts:65); body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "not_read"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -4115,8 +4687,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -4133,10 +4705,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -4191,7 +4768,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -4199,21 +4775,36 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp3b",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 72
+                }
+              ],
+              "text": "The code doesn't test the result of a zod safeParse, so its schema isn't enforced"
+            },
+            {
+              "cause": "content_type"
+            }
+          ],
           "items": [],
-          "reason": "a zod safeParse whose result is not tested (src/probes.ts:72); body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "not_read"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -4282,8 +4873,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -4300,10 +4891,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -4332,7 +4928,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -4340,21 +4935,36 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp3c",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 79
+                }
+              ],
+              "text": "The code doesn't test the result of a zod safeParse, so its schema isn't enforced"
+            },
+            {
+              "cause": "content_type"
+            }
+          ],
           "items": [],
-          "reason": "a zod safeParse whose result is not tested (src/probes.ts:79); body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "not_read"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -4423,8 +5033,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -4441,14 +5051,26 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
               "provenance": {
+                "also": [
+                  {
+                    "file": "src/probes.ts",
+                    "function": "\u003cinline handler\u003e",
+                    "line": 83
+                  }
+                ],
                 "chain": [],
                 "confidence": 1,
                 "file": "src/probes.ts",
@@ -4473,7 +5095,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -4481,13 +5102,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp3d",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -4521,13 +5150,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -4596,8 +5224,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -4614,10 +5242,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -4672,7 +5305,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -4680,13 +5312,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp3e",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 97
+                }
+              ],
+              "text": "A failed joi validate may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -4713,13 +5364,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a joi validate at src/probes.ts:97 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -4788,8 +5438,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -4806,10 +5456,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -4864,7 +5519,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -4872,13 +5526,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp4",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/probes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 38
+                }
+              ],
+              "text": "A failed zod parse may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -4912,13 +5585,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parse at src/probes.ts:38 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -4987,8 +5659,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -5005,10 +5677,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -5037,7 +5714,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -5045,13 +5721,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp5",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -5094,13 +5778,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -5169,8 +5852,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -5187,10 +5870,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -5245,7 +5933,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -5253,13 +5940,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp5a",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -5293,13 +5988,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -5368,8 +6062,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -5386,10 +6080,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -5444,7 +6143,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -5452,13 +6150,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp5s",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -5493,13 +6199,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -5568,8 +6273,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -5586,10 +6291,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -5644,7 +6354,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -5652,13 +6361,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp6",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -5699,13 +6416,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -5774,8 +6490,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -5792,10 +6508,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -5850,7 +6571,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -5858,13 +6578,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp7",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -5899,13 +6627,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -5974,8 +6701,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -5992,10 +6719,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -6050,7 +6782,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -6058,13 +6789,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp8",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -6102,13 +6841,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -6177,8 +6915,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -6195,10 +6933,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -6253,7 +6996,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -6261,13 +7003,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fp9",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -6301,13 +7051,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -6376,8 +7125,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -6394,10 +7143,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -6426,7 +7180,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -6434,13 +7187,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/probes.ts#POST%20%2Fq1",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -6467,13 +7228,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -6542,8 +7302,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -6560,10 +7320,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -6618,7 +7383,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -6626,7 +7390,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -6634,13 +7398,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -6709,8 +7473,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -6727,12 +7491,23 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "status_elsewhere",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "res.send",
+                  "line": 104
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "status of res.send at src/routes.ts:104 not proven (a status may be set elsewhere)",
           "state": "not_read"
         },
         "security": {
@@ -6740,7 +7515,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -6748,13 +7523,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -6823,8 +7598,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [
           {
@@ -6879,6 +7654,11 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "declared",
@@ -6990,10 +7770,14 @@
               }
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -7056,7 +7840,6 @@
               "status": "422"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -7064,7 +7847,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -7072,13 +7855,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -7147,8 +7930,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -7164,6 +7947,11 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -7180,12 +7968,22 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "status_not_read",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 100
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "a status not read (src/routes.ts:100)",
           "state": "not_read"
         },
         "security": {
@@ -7193,7 +7991,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -7201,13 +7999,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -7276,8 +8074,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -7294,10 +8092,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -7316,7 +8119,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -7324,7 +8126,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -7332,13 +8134,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -7419,8 +8221,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -7437,12 +8239,23 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "errors",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 90
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "an error is passed to next (src/routes.ts:90): its status is set by an error handler, not read",
           "state": "not_read"
         },
         "security": {
@@ -7450,7 +8263,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -7458,13 +8271,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -7533,8 +8346,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -7551,12 +8364,24 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 123
+                }
+              ],
+              "text": "Graphvein doesn't read what res.download sends"
+            }
+          ],
           "items": [],
-          "reason": "res.download is not read (src/routes.ts:123)",
           "state": "not_read"
         },
         "security": {
@@ -7564,7 +8389,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -7572,13 +8397,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -7647,8 +8472,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -7665,10 +8490,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -7686,7 +8516,6 @@
               "status": "204"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -7694,7 +8523,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -7702,13 +8531,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -7777,8 +8606,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -7795,12 +8624,23 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "status_elsewhere",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "res.json",
+                  "line": 165
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "status of res.json at src/routes.ts:165 not proven (a status may be set elsewhere)",
           "state": "not_read"
         },
         "security": {
@@ -7808,7 +8648,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -7816,13 +8656,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -7897,8 +8737,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -7931,11 +8771,27 @@
           "state": "complete"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "whole_value",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 110
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "read as a whole or with a computed key (src/routes.ts:110)",
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -7959,7 +8815,6 @@
               "status": "404"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -7967,7 +8822,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -7975,13 +8830,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -8050,8 +8905,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -8068,10 +8923,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -8087,7 +8947,6 @@
               "status": "301"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -8095,7 +8954,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -8103,13 +8962,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -8178,8 +9037,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -8196,10 +9055,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -8215,7 +9079,6 @@
               "status": "302"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -8223,7 +9086,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -8231,10 +9094,15 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -8251,7 +9119,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "follow": {
@@ -8320,6 +9187,11 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -8350,7 +9222,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "models": [
@@ -8453,6 +9324,11 @@
           "state": "complete"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -8469,10 +9345,14 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -8507,6 +9387,7 @@
               "content_type": "application/json",
               "provenance": {
                 "chain": [],
+                "condition": "it may depend on the request's method or path",
                 "confidence": 1,
                 "file": "src/routes.ts",
                 "kind": "read_in_handler",
@@ -8538,7 +9419,6 @@
               "status": "404"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -8546,20 +9426,42 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#GET%20%2Fwrapped",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "wrap(postReview)",
+                  "line": 115
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: handler wrap(postReview) is not a proven function",
           "state": "not_read"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "wrap(postReview)",
+                  "line": 115
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: handler wrap(postReview) is not a proven function",
           "state": "not_read"
         },
         "follow": {
@@ -8567,8 +9469,19 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "wrap(postReview)",
+                  "line": 115
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: handler wrap(postReview) is not a proven function",
           "state": "not_read"
         },
         "models": [],
@@ -8585,13 +9498,35 @@
           "state": "provably_none"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "wrap(postReview)",
+                  "line": 115
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: handler wrap(postReview) is not a proven function",
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "handler_not_read",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "wrap(postReview)",
+                  "line": 115
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "handler not read: handler wrap(postReview) is not a proven function",
           "state": "not_read"
         },
         "security": {
@@ -8599,13 +9534,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Farticles",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -8676,13 +9619,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -8751,8 +9693,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [
           {
@@ -8814,10 +9756,25 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "errors",
+              "places": [
+                {
+                  "file": "src/handlers.ts",
+                  "function": "createArticle",
+                  "line": 11
+                }
+              ]
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -8846,7 +9803,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others; an error is thrown (src/handlers.ts:11): its status is set by error handling, not read",
           "state": "partial"
         },
         "security": {
@@ -8854,13 +9810,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Farticles%2F%3Aslug%2Fcomments",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -8915,13 +9879,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -8996,8 +9959,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [
           {
@@ -9063,10 +10026,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -9082,7 +10050,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -9090,13 +10057,31 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Fdeep",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "depth_limit",
+              "places": [
+                {
+                  "file": "src/deep.ts",
+                  "function": "level7",
+                  "line": 21
+                }
+              ]
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -9138,13 +10123,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; depth cap reached (6) at src/deep.ts:21: raise index.shape_depth to read further; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -9285,8 +10269,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -9303,12 +10287,23 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "depth_limit",
+              "places": [
+                {
+                  "file": "src/deep.ts",
+                  "function": "level7",
+                  "line": 21
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "depth cap reached (6) at src/deep.ts:21: raise index.shape_depth to read further",
           "state": "not_read"
         },
         "security": {
@@ -9316,13 +10311,56 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Fmerge",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "whole_value",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 76
+                }
+              ]
+            },
+            {
+              "cause": "call_not_followed",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "saveAll",
+                  "line": 76
+                },
+                {
+                  "file": "src/routes.ts",
+                  "function": "save",
+                  "line": 77
+                },
+                {
+                  "file": "src/routes.ts",
+                  "function": "merge",
+                  "line": 78
+                },
+                {
+                  "file": "src/routes.ts",
+                  "function": "helper.run",
+                  "line": 80
+                }
+              ]
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -9350,13 +10388,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; read as a whole or with a computed key (src/routes.ts:76); a call was not followed (transformed at src/routes.ts:76); a call was not followed (transformed at src/routes.ts:77); a call was not followed (external at src/routes.ts:78); a call was not followed (unresolved at src/routes.ts:80); body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -9481,8 +10518,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -9499,10 +10536,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -9520,7 +10562,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -9528,13 +10569,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Forders",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -9584,13 +10633,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -9699,8 +10747,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -9717,10 +10765,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -9755,7 +10808,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -9763,13 +10815,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Fprofiles",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "checkProfile",
+                  "line": 135
+                }
+              ],
+              "text": "A failed zod safeParse may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -9802,13 +10873,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod safeParse at src/routes.ts:135 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -9883,8 +10953,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -9901,10 +10971,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -9922,7 +10997,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -9930,21 +11004,35 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Freplaced",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "written",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 153
+                }
+              ]
+            },
+            {
+              "cause": "content_type"
+            }
+          ],
           "items": [],
-          "reason": "the request value is replaced in code (src/routes.ts:153): names read are not claimed; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "not_read"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -10013,8 +11101,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -10031,10 +11119,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -10063,7 +11156,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -10071,13 +11163,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Freviews",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -10170,13 +11270,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -10245,8 +11344,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [
           {
@@ -10295,10 +11394,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -10327,7 +11431,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -10335,13 +11438,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Fsessions",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -10375,13 +11486,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -10450,8 +11560,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -10468,10 +11578,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -10526,7 +11641,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -10534,21 +11648,36 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Fsessions%2Floose",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 44
+                }
+              ],
+              "text": "The code doesn't test the result of a zod safeParse, so its schema isn't enforced"
+            },
+            {
+              "cause": "content_type"
+            }
+          ],
           "items": [],
-          "reason": "a zod safeParse whose result is not tested (src/routes.ts:44); body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "not_read"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -10617,8 +11746,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -10635,10 +11764,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -10667,7 +11801,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -10675,13 +11808,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Fsignup",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -10717,13 +11858,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -10792,8 +11932,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -10810,10 +11950,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -10831,7 +11976,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -10839,13 +11983,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Ftries",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "src/routes.ts",
+                  "function": "\u003cinline handler\u003e",
+                  "line": 144
+                }
+              ],
+              "text": "A failed zod parse may not stop the request, so its schema is shown as intended"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -10897,13 +12060,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; a zod parse at src/routes.ts:144 may not stop the request (not a top-level statement before every send, not awaited, inside a try block, reached through such a call, or tested in a called function): its schema is intended; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -10972,8 +12134,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -10990,10 +12152,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -11011,7 +12178,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -11019,13 +12185,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#POST%20%2Fusers",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -11077,13 +12251,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -11152,8 +12325,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -11170,10 +12343,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -11210,7 +12388,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -11218,13 +12395,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/routes.ts#PUT%20%2Farticles%2F%3Aslug",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -11258,13 +12443,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (src/app.ts:12) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -11333,8 +12517,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -11368,10 +12552,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -11400,7 +12589,6 @@
               "status": "200"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -11408,13 +12596,31 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:src/validated.ts#POST%20%2Fpets",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "spec_validator",
+              "places": [
+                {
+                  "file": "src/validated.ts",
+                  "function": "OpenApiValidator.middleware({apiSpec:'./openapi.yaml'})",
+                  "line": 7
+                }
+              ]
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -11442,13 +12648,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; an OpenAPI validator (OpenApiValidator.middleware({apiSpec:'./openapi.yaml'}), src/validated.ts:7) is mounted before this route: the committed spec decides the request shape; body parser express.json() (src/validated.ts:6) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "an OpenAPI validator (OpenApiValidator.middleware({apiSpec:'./openapi.yaml'}), src/validated.ts:7) is mounted before this route: the committed spec decides the request shape",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -11517,8 +12722,8 @@
         },
         "header": {
           "items": [],
-          "reason": "an OpenAPI validator (OpenApiValidator.middleware({apiSpec:'./openapi.yaml'}), src/validated.ts:7) is mounted before this route: the committed spec decides the request shape",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -11535,10 +12740,15 @@
         },
         "query": {
           "items": [],
-          "reason": "an OpenAPI validator (OpenApiValidator.middleware({apiSpec:'./openapi.yaml'}), src/validated.ts:7) is mounted before this route: the committed spec decides the request shape",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -11567,7 +12777,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -11575,13 +12784,32 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:v5/src/server.ts#POST%20%2Fq1",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "v5/src/server.ts",
+                  "function": "Joi schema",
+                  "line": 16
+                }
+              ],
+              "text": "The Joi schema isn't required(), so it accepts a request without a body"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -11608,13 +12836,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; the Joi schema at v5/src/server.ts:16 is not required() at its root: a request without a JSON body is accepted, so presence is not claimed; body parser express.json() (v5/src/server.ts:8) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -11683,8 +12910,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -11701,10 +12928,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -11759,7 +12991,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -11767,13 +12998,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:v5/src/server.ts#POST%20%2Fq2",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -11800,13 +13039,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (v5/src/server.ts:8) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -11875,8 +13113,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -11893,10 +13131,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -11951,7 +13194,6 @@
               "status": "400"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -11959,13 +13201,21 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:v5/src/server.ts#POST%20%2Fq3",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -11992,13 +13242,12 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; body parser express.json() (v5/src/server.ts:8) is mounted; the content type is not read",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -12067,8 +13316,8 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -12085,10 +13334,15 @@
         },
         "query": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
@@ -12117,7 +13371,6 @@
               "status": "201"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
           "state": "partial"
         },
         "security": {
@@ -12125,7 +13378,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -12133,13 +13386,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "Next.js parses the body by content type; the content type is not read; the route serves every method: reads of all req.method branches are merged",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "the route serves every method: reads of all req.method branches are merged",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -12208,8 +13461,8 @@
         },
         "header": {
           "items": [],
-          "reason": "the route serves every method: reads of all req.method branches are merged",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -12246,10 +13499,19 @@
         },
         "query": {
           "items": [],
-          "reason": "the route serves every method: reads of all req.method branches are merged",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The file handles every method, and what its branches for each method use is listed together"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -12265,7 +13527,6 @@
               "status": "307"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others; the route serves every method: reads of all req.method branches are merged",
           "state": "partial"
         },
         "security": {
@@ -12273,7 +13534,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
@@ -12281,13 +13542,13 @@
       "shape": {
         "body": {
           "items": [],
-          "reason": "Next.js parses the body by content type; the content type is not read; the route serves every method: reads of all req.method branches are merged",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "the route serves every method: reads of all req.method branches are merged",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [
@@ -12356,8 +13617,8 @@
         },
         "header": {
           "items": [],
-          "reason": "the route serves every method: reads of all req.method branches are merged",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -12374,10 +13635,19 @@
         },
         "query": {
           "items": [],
-          "reason": "the route serves every method: reads of all req.method branches are merged",
-          "state": "not_read"
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The file handles every method, and what its branches for each method use is listed together"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -12395,7 +13665,6 @@
               "status": "204"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others; the route serves every method: reads of all req.method branches are merged",
           "state": "partial"
         },
         "security": {
@@ -12403,13 +13672,25 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     {
       "identity": "route:web/pages/api/items/%5Bid%5D.ts#ANY%20%2Fapi%2Fitems%2F%7Bid%7D",
       "shape": {
         "body": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The file handles every method, and what its branches for each method use is listed together"
+            },
+            {
+              "cause": "content_type"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -12437,10 +13718,18 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist; Next.js parses the body by content type; the content type is not read; the route serves every method: reads of all req.method branches are merged",
           "state": "partial"
         },
         "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The file handles every method, and what its branches for each method use is listed together"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -12457,7 +13746,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist; the route serves every method: reads of all req.method branches are merged",
           "state": "partial"
         },
         "follow": {
@@ -12526,6 +13814,15 @@
           "depth_limit": 6
         },
         "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The file handles every method, and what its branches for each method use is listed together"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -12542,7 +13839,6 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist; the route serves every method: reads of all req.method branches are merged",
           "state": "partial"
         },
         "models": [],
@@ -12576,6 +13872,15 @@
           "state": "complete"
         },
         "query": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The file handles every method, and what its branches for each method use is listed together"
+            },
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "access": "read_by_handler",
@@ -12592,14 +13897,29 @@
               "schema": null
             }
           ],
-          "reason": "names read in code; others may exist; the route serves every method: reads of all req.method branches are merged",
           "state": "partial"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "The file handles every method, and what its branches for each method use is listed together"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
           "items": [
             {
               "content_type": "application/json",
               "provenance": {
+                "also": [
+                  {
+                    "file": "web/pages/api/items/[id].ts",
+                    "function": "handler",
+                    "line": 14
+                  }
+                ],
                 "chain": [],
                 "confidence": 1,
                 "file": "web/pages/api/items/[id].ts",
@@ -12629,7 +13949,6 @@
               "status": "405"
             }
           ],
-          "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others; the route serves every method: reads of all req.method branches are merged",
           "state": "partial"
         },
         "security": {
@@ -12637,7 +13956,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     }
   ]

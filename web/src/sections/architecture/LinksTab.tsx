@@ -8,17 +8,20 @@
 // every cell with its state and source.
 
 import { LinkTierChip } from "@/components/precision/ProvChip";
-import { LinkAssumptions } from "@/components/LinkAssumptions";
+import { LinkAssumptionLine, LinkAssumptionMark, ProjectAssumptionLine, ProjectAssumptionMark } from "@/components/LinkAssumptions";
 import { ChevronDown, ChevronRight, Download, Network, Search, X } from "lucide-react";
 import { Fragment, useState, type ReactNode } from "react";
 
 import type { ArchitectureResponse, Cell, Link, LinkMember } from "@/api/architecture";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { formatCount } from "@/lib/count";
 import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { counted } from "@/lib/words";
 import { FAMILY_TEXT, Glyph } from "@/sections/architecture/Glyph";
-import { NotProvenList, shortName } from "@/sections/architecture/Inspector";
+import { MiddlewareList } from "@/sections/architecture/MiddlewareCell";
+import { NotProvenList, NotProvenSection, shortName } from "@/sections/architecture/Inspector";
 import { endpointName } from "@/sections/architecture/model";
 import { arrangeNotProven, notProvenCount } from "@/sections/architecture/notProven";
 
@@ -76,17 +79,28 @@ function CellCell({ cell, lead }: { cell: Cell; lead?: ReactNode }) {
   const state = label(style, "cellState", cell.state);
   const source = label(style, "cellSource", { source: cell.source, state: cell.state, rows: cell.rows });
   return (
-    <td className="px-3 py-2 align-top">
+    <td className="px-3 py-2 align-top [overflow-wrap:anywhere]">
       {lead}
       <div className="flex flex-wrap items-baseline gap-x-1.5">
         <span className={cn("font-medium", cell.state === "unknown" && "rounded border border-dashed border-never-bar px-1 text-muted-foreground")}>{cell.value}</span>
-        <span className="text-xs text-muted-foreground" title={state.title}>
-          {state.text}
-        </span>
+        {/* Where the value comes from is the same on most rows: it waits in
+            the state word's tooltip. */}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span tabIndex={0} className="rounded-sm text-xs text-muted-foreground underline decoration-dotted underline-offset-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`${state.text}. ${source.text}`} data-testid="cell-state">
+              {state.text}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" sideOffset={6} className="max-w-[340px]">
+            {source.text}
+          </TooltipContent>
+        </Tooltip>
       </div>
-      <div className="text-xs break-words text-muted-foreground" title={source.title}>
-        {source.text}
-      </div>
+      {style === "technical" && (
+        <div className="text-xs break-words text-muted-foreground" title={source.title}>
+          {source.text}
+        </div>
+      )}
       {cell.counts !== null && (
         <div className="mt-0.5 text-xs">
           {Object.entries(cell.counts).map(([v, n]) => (
@@ -95,6 +109,23 @@ function CellCell({ cell, lead }: { cell: Cell; lead?: ReactNode }) {
             </span>
           ))}
         </div>
+      )}
+    </td>
+  );
+}
+
+/** AuthCell is what runs before the routes: the server's list for an HTTP
+ * link, and in words why there is none for the others. */
+function AuthCell({ cell }: { cell: Cell }) {
+  return (
+    <td className="px-3 py-2 align-top [overflow-wrap:anywhere]">
+      {cell.middleware !== null ? (
+        <MiddlewareList list={cell.middleware} />
+      ) : (
+        <>
+          <div>{cell.state === "unknown" ? "Not known" : cell.value}</div>
+          <div className="text-xs text-muted-foreground">{cell.source.replace(/^unknown: /, "")}</div>
+        </>
       )}
     </td>
   );
@@ -130,8 +161,9 @@ function LinkRow({ data, l, open, onToggle }: { data: ArchitectureResponse; l: L
             <span>
               {endpointName(data, l.source)} {l.family === "in_process" ? "⇄" : "→"} {endpointName(data, l.target)}
               {l.repository !== null && (
-                <span className="block text-xs font-normal text-muted-foreground" title={l.assumptions.join("\n")} data-testid="link-across">
-                  linked across repositories · {l.assumptions[0] ?? "assumption not stated"}
+                <span className="group/mrow flex items-center gap-0.5 text-xs font-normal text-muted-foreground" data-testid="link-across">
+                  linked across repositories
+                  <ProjectAssumptionMark texts={l.assumptions} />
                 </span>
               )}
             </span>
@@ -168,15 +200,17 @@ function LinkRow({ data, l, open, onToggle }: { data: ArchitectureResponse; l: L
               .join(" · ")}
           </div>
         </td>
-        <CellCell cell={l.cells.auth} />
+        <AuthCell cell={l.cells.auth} />
         <CellCell cell={l.cells.tls} />
       </tr>
       {open && (
         <tr className="bg-brand-soft/20">
           <td colSpan={5} className="px-3 pb-3">
+            <LinkAssumptionLine lists={l.members.map((m) => m.assumptions)} className="py-1" />
+            {l.repository !== null && <ProjectAssumptionLine texts={l.assumptions} className="py-1" />}
             <ul className="grid max-h-[320px] gap-0.5 overflow-auto rounded-md border bg-card p-1.5 text-[12.5px]" data-testid="link-members">
               {l.members.map((m) => (
-                <li key={`${m.source}>${m.target}`} className="grid grid-cols-[minmax(0,2fr)_minmax(0,2fr)_auto_minmax(0,2fr)] gap-x-3 px-1.5 py-0.5">
+                <li key={`${m.source}>${m.target}`} className="group/mrow grid grid-cols-[minmax(0,2fr)_minmax(0,2fr)_auto_minmax(0,2fr)] gap-x-3 px-1.5 py-0.5">
                   <span className="truncate font-mono" title={m.source}>
                     {m.source_repository !== null && <span className="font-sans text-muted-foreground">{m.source_repository}: </span>}
                     {shortName(m.source)}
@@ -189,13 +223,13 @@ function LinkRow({ data, l, open, onToggle }: { data: ArchitectureResponse; l: L
                       <span className="ml-1.5 font-sans text-muted-foreground">as written {m.path}</span>
                     )}
                   </span>
-                  <span>
+                  <span className="inline-flex items-center gap-0.5">
                     <LinkTierChip tier={m.tier} size="sm" />
+                    <LinkAssumptionMark list={m.assumptions} />
                   </span>
                   <span className="truncate text-muted-foreground" title={m.auth ?? ""}>
                     {m.auth ?? ""}
                   </span>
-                  {m.assumptions.length > 0 && <LinkAssumptions list={m.assumptions} className="col-span-4" />}
                 </li>
               ))}
             </ul>
@@ -228,11 +262,12 @@ export function LinksTab({ data, chain = null }: { data: ArchitectureResponse; c
   ];
   const th = "px-3 py-2 text-left text-xs font-medium text-muted-foreground";
   return (
+    <TooltipProvider delayDuration={200}>
     <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_320px] overflow-hidden max-[1100px]:grid-cols-1 max-[1100px]:overflow-auto" data-testid="links-tab">
       <div className="flex min-h-0 min-w-0 flex-col max-[1100px]:min-h-fit">
         <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
           <span className="text-sm font-semibold">Links</span>
-          <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs">{data.links.length} links</span>
+          <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs">{counted(data.links.length, { one: "link", many: "links" })}</span>
           <label className="flex h-8 min-w-[180px] flex-1 items-center gap-1.5 rounded-md border bg-background px-2 text-[13px] sm:max-w-[320px]">
             <Search aria-hidden="true" className="size-3.5 text-muted-foreground" />
             <input
@@ -291,8 +326,8 @@ export function LinksTab({ data, chain = null }: { data: ArchitectureResponse; c
                 <th className={cn(th, "w-[20%]")}>From → To</th>
                 <th className={cn(th, "w-[22%]")}>Protocol</th>
                 <th className={cn(th, "w-[14%]")}>Links</th>
-                <th className={th}>Auth</th>
-                <th className={th}>TLS</th>
+                <th className={cn(th, "w-[26%]")}>Middleware</th>
+                <th className={cn(th, "w-[18%]")}>TLS</th>
               </tr>
             </thead>
             <tbody>
@@ -313,7 +348,7 @@ export function LinksTab({ data, chain = null }: { data: ArchitectureResponse; c
               {between.length === 0 && sql.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-3 py-6 text-center text-muted-foreground">
-                    No link matches.
+                    {data.links.length === 0 ? "No stored link between components." : "No link matches."}
                   </td>
                 </tr>
               )}
@@ -368,8 +403,9 @@ export function LinksTab({ data, chain = null }: { data: ArchitectureResponse; c
         </div>
       </div>
       <aside className="min-h-0 overflow-auto border-l bg-card px-4 py-3 max-[1100px]:border-t max-[1100px]:border-l-0" aria-label="Not proven">
-        <h3 className="mb-2 text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">Not proven · {notProvenCount(notProven)}</h3>
-        {data.not_proven.length > 0 ? <NotProvenList data={data} items={data.not_proven} /> : <p className="text-xs text-muted-foreground">The answer lists no entry.</p>}
+        <NotProvenSection title="Not proven" count={notProvenCount(notProven)}>
+          <NotProvenList data={data} items={data.not_proven} />
+        </NotProvenSection>
         {Object.keys(data.not_drawn).length > 0 && (
           <>
             <h3 className="mt-4 mb-1.5 text-[11.5px] font-semibold tracking-wide text-muted-foreground uppercase">Counted, not drawn</h3>
@@ -385,5 +421,6 @@ export function LinksTab({ data, chain = null }: { data: ArchitectureResponse; c
         )}
       </aside>
     </div>
+    </TooltipProvider>
   );
 }

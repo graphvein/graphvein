@@ -10,6 +10,7 @@ import type { Cell } from "@/api/architecture";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { MiddlewareList } from "@/sections/architecture/MiddlewareCell";
 import type { Cells } from "@/sections/architecture/model";
 
 // A server action (CE7) is an HTTP POST to its page: it shares HTTP's
@@ -122,6 +123,16 @@ export function CellLine({ name, cell }: { name: string; cell: Cell }) {
   const style = useLabelStyle();
   const state = label(style, "cellState", cell.state);
   const source = label(style, "cellSource", { source: cell.source, state: cell.state, rows: cell.rows });
+  if (cell.middleware !== null) {
+    return (
+      <div className="grid grid-cols-[72px_1fr] gap-x-3 gap-y-0.5 text-[13px]" data-testid={`cell-${name}`}>
+        <span className="text-muted-foreground">Middleware</span>
+        <span className="min-w-0 [overflow-wrap:anywhere]">
+          <MiddlewareList list={cell.middleware} />
+        </span>
+      </div>
+    );
+  }
   return (
     <div className="grid grid-cols-[72px_1fr] gap-x-3 gap-y-0.5 text-[13px]" data-testid={`cell-${name}`}>
       <span className="text-muted-foreground">{name}</span>

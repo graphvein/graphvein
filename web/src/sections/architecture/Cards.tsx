@@ -28,7 +28,7 @@ import {
   Terminal,
   type LucideIcon,
 } from "lucide-react";
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { Across, Component } from "@/api/architecture";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,14 +42,18 @@ import { AssumptionChip } from "@/sections/api/entryParts";
 import type { InferredKind } from "@/api/architecture";
 import { KindTextPlain, inferredOnly, mainKind } from "@/sections/architecture/kindText";
 import { FAMILY_TEXT, Glyph } from "@/sections/architecture/Glyph";
+import { ExtBlockCard, ExternalRow, LargeCard, LooseGroup, Scaled } from "@/sections/architecture/LargeCards";
+import { cardName, type MapText } from "@/sections/architecture/large";
 import { BAND_FOOT_H, EXP_HEADER, FAN_H, FILTER_H, FOOTER_H, LIST_ROWS_H, MARKER_H } from "@/sections/architecture/layout";
+import { useDetail } from "@/sections/architecture/useDetail";
+import { cardKey, Frame } from "@/sections/architecture/Frame";
 import { databaseTitle, type BandRow, type MapNode } from "@/sections/architecture/model";
 import { CONTAINER_HEAD } from "@/sections/architecture/layout";
 import { memberPath, memberTitle } from "@/sections/architecture/chain";
 import { filterRows, isList, type Row } from "@/sections/architecture/rows";
 
 /** bandRows: the band's row tops (the band node only). */
-export type CardNode = Node<{ node: MapNode; width: number; height: number; bandRows?: number[] | null }, "card">;
+export type CardNode = Node<{ node: MapNode; width: number; height: number; bandRows?: number[] | null; text: MapText | null }, "card">;
 
 const KIND_ICON: Record<string, LucideIcon> = {
   server: Server,
@@ -95,70 +99,13 @@ function countChips(c: Component): CountChip[] {
   return out;
 }
 
-/** cardKey turns Enter and Space on a card into a click. */
-function cardKey(e: KeyboardEvent<HTMLElement>, act: () => void) {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    act();
-  }
-}
-
-function Frame({
-  id,
-  name,
-  dim,
-  selected,
-  muted = false,
-  dashed = false,
-  children,
-  onSelect,
-}: {
-  id: string;
-  name: string;
-  dim: boolean;
-  selected: boolean;
-  muted?: boolean;
-  dashed?: boolean;
-  children: ReactNode;
-  onSelect: () => void;
-}) {
-  return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-pressed={selected}
-      aria-label={name}
-      data-arch-card={id}
-      data-dim={dim ? "true" : undefined}
-      onClick={(e) => {
-        e.stopPropagation();
-        onSelect();
-      }}
-      onKeyDown={(e) => {
-        cardKey(e, onSelect);
-      }}
-      className={cn(
-        "relative flex h-full w-full cursor-pointer flex-col gap-1.5 overflow-hidden rounded-[10px] border bg-card px-3 py-2.5 text-left shadow-[0_1px_2px_hsl(240_10%_4%/.05)] outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring",
-        dashed && "border-dashed border-never-bar",
-        muted && "bg-canvas text-muted-foreground shadow-none",
-        selected && "border-brand ring-2 ring-brand/35",
-        dim && "opacity-35",
-      )}
-    >
-      <Handle type="target" position={Position.Top} isConnectable={false} />
-      {children}
-      <Handle type="source" position={Position.Bottom} isConnectable={false} />
-    </div>
-  );
-}
-
-function Head({ icon: Icon, name, right, tone, extra }: { icon: LucideIcon; name: string; right: ReactNode; tone?: string; extra?: ReactNode }) {
+function Head({ icon: Icon, name, title = name, right, tone, extra }: { icon: LucideIcon; name: string; title?: string; right: ReactNode; tone?: string; extra?: ReactNode }) {
   return (
     <div className="flex min-w-0 items-center gap-2">
       <span className={cn("grid size-6 flex-none place-items-center rounded-md", tone ?? "bg-brand-soft text-brand-text")}>
         <Icon aria-hidden="true" className="size-3.5" />
       </span>
-      <span className="min-w-0 truncate text-[14.5px] font-semibold" title={name}>
+      <span className="min-w-0 truncate text-[14.5px] font-semibold" title={title}>
         {name}
       </span>
       <span className="ml-auto min-w-0 flex-none truncate text-xs text-muted-foreground">{right}</span>
@@ -182,7 +129,8 @@ function ComponentCard({ node, dim, selected }: { node: Extract<MapNode, { type:
     <Frame id={node.id} name={`Component ${c.name}${dashed ? ", inferred" : ""}`} dim={dim} selected={selected} dashed={dashed} onSelect={() => { a.selectNode(node.id); }}>
       <Head
         icon={Icon}
-        name={c.name}
+        name={cardName(c.name)}
+        title={c.name}
         {...(dashed ? { tone: "bg-dynamic-soft text-dynamic" } : {})}
         right={node.narrow ? null : <KindText c={c} kind={kind} className={dashed ? "italic" : ""} />}
         extra={
@@ -737,9 +685,12 @@ function FoldCard({ node }: { node: Extract<MapNode, { type: "fold" }> }) {
 export function MapCard({ data }: NodeProps<CardNode>) {
   const a = useMapActions();
   const n = data.node;
-  const dim = a.focus !== null && !a.focus.nodes.has(n.id) && n.type !== "band" && n.type !== "more";
+  const dim = a.focus !== null && !a.focus.nodes.has(n.id) && n.type !== "band" && n.type !== "more" && n.type !== "loose";
   const selected = a.selectedNode === n.id;
   const numbers = a.chain?.numbers.get(n.id);
+  const text = data.text;
+  const detail = useDetail(text);
+  const small = text !== null && detail !== "full";
   let body: ReactNode;
   switch (n.type) {
     case "container":
@@ -752,7 +703,7 @@ export function MapCard({ data }: NodeProps<CardNode>) {
       body = <FoldCard node={n} />;
       break;
     case "component": {
-      const card = n.expanded ? <ExpandedCard node={n} dim={dim} selected={selected} /> : <ComponentCard node={n} dim={dim} selected={selected} />;
+      const card = small && !n.expanded ? <LargeCard node={n} text={text} detail={detail} width={data.width} dim={dim} selected={selected} /> : n.expanded ? <ExpandedCard node={n} dim={dim} selected={selected} /> : <ComponentCard node={n} dim={dim} selected={selected} />;
       body =
         n.fan === null ? (
           card
@@ -765,22 +716,29 @@ export function MapCard({ data }: NodeProps<CardNode>) {
       break;
     }
     case "band":
-      body = <BandCard node={n} rows={data.bandRows ?? []} />;
+      body = <Scaled text={text} width={data.width} height={data.height}><BandCard node={n} rows={data.bandRows ?? []} /></Scaled>;
       break;
     case "library":
       body = <LibraryChip node={n} dim={dim} on={(a.focus !== null && !dim) || a.hoverNodes.has(n.id)} selected={selected} dirs={a.bandDirs} />;
+      body = <Scaled text={text} width={data.width} height={data.height}>{body}</Scaled>;
       break;
     case "more":
-      body = <MoreChip node={n} on={(a.focus !== null && a.focus.nodes.has(n.id)) || a.hoverNodes.has(n.id)} />;
+      body = <Scaled text={text} width={data.width} height={data.height}><MoreChip node={n} on={(a.focus !== null && a.focus.nodes.has(n.id)) || a.hoverNodes.has(n.id)} /></Scaled>;
       break;
     case "database":
-      body = <DatabaseCard node={n} dim={dim} selected={selected} />;
+      body = small ? <LargeCard node={n} text={text} detail={detail} width={data.width} dim={dim} selected={selected} /> : <DatabaseCard node={n} dim={dim} selected={selected} />;
       break;
     case "external":
-      body = <ExternalCard node={n} dim={dim} selected={selected} />;
+      body = n.block !== undefined && text !== null ? <ExternalRow node={n} text={text} detail={detail} dim={dim} selected={selected} /> : <ExternalCard node={n} dim={dim} selected={selected} />;
+      break;
+    case "extblock":
+      body = text === null ? null : <ExtBlockCard node={n} text={text} detail={detail} dim={dim} />;
+      break;
+    case "loose":
+      body = text === null ? null : <LooseGroup node={n} text={text} detail={detail} />;
       break;
     case "repository":
-      body = <RepositoryCard node={n} dim={dim} selected={selected} />;
+      body = small ? <LargeCard node={n} text={text} detail={detail} width={data.width} dim={dim} selected={selected} /> : <RepositoryCard node={n} dim={dim} selected={selected} />;
       break;
   }
   // The band lines of the card or chip under the pointer, or holding the
@@ -795,12 +753,11 @@ export function MapCard({ data }: NodeProps<CardNode>) {
       onFocus={hoverable ? () => { a.setHover(n.id, "focus"); } : undefined}
       onBlur={hoverable ? () => { a.setHover(null, "focus"); } : undefined}
     >
-      {numbers !== undefined && numbers.length > 0 && <StepBadges numbers={numbers} />}
+      {numbers !== undefined && numbers.length > 0 && (small ? <div className="absolute -top-2 -left-3.5 z-10" style={{ transform: `scale(${String(text.small / 12)})`, transformOrigin: "0 0" }}><StepBadges numbers={numbers} /></div> : <StepBadges numbers={numbers} />)}
       {body}
     </div>
   );
 }
-
 
 /** FanChip is a card's line chip into the band (T062 A): the families,
  * the summed count of its card-library links, the libraries they reach and

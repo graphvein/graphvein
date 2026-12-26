@@ -1,0 +1,6 @@
+# A value that is not read may be another one.
+none shop/server.js:3 env_value_not_found
+-- shop/Dockerfile --
+FROM node:22
+ARG TARGET
+ENV U=$TARGET

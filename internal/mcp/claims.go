@@ -60,6 +60,15 @@ var claimRows = []claimRow{
 	{"MC-46", "documentation scope"},
 	{"MC-47", "unresolved: file filter"},
 	{"MC-48", "frameworks found, not read, in answers"},
+	{"MC-49", "uncalled verdicts in lists"},
+	{"MC-50", "uncalled verdict of a route"},
+	{"MC-51", "endpoints: uncalled filter"},
+	{"MC-52", "service of a route"},
+	{"MC-53", "search_text"},
+	{"MC-54", "answers without a match"},
+	{"MC-55", "a name of a few nodes"},
+	{"MC-56", "places in the code as targets"},
+	{"MC-57", "short overview and unresolved"},
 	{"MC-D", "default"},
 }
 

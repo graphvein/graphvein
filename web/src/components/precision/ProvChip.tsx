@@ -148,6 +148,15 @@ export function useShapeKindTitle(p: { kind: string; rule: string; confidence: n
   return label(useLabelStyle(), "shapeKind", { kind: p.kind, rule: p.rule, confidence: p.confidence }).title;
 }
 
+const LINK_WORD: Record<string, string> = { http: "HTTP link", tauri_ipc: "Tauri link", server_action: "server action link", in_process: "in-process link", sql: "database link" };
+
+/** linkWording is the step between two components in words: the server
+ * writes the family and the row of the link, "in_process link (CE4)". */
+export function linkWording(wording: string): string {
+  const family = /^(\w+) link \(CE\d+\)$/.exec(wording)?.[1];
+  return (family !== undefined ? LINK_WORD[family] : undefined) ?? wording;
+}
+
 /** ChainEdgeLabel is a followed chain edge (row 43): the server's wording,
  * then its tier as a chip, the row id after it in the technical style.
  * The tooltip is the table's. */
@@ -156,7 +165,7 @@ export function ChainEdgeLabel({ edge, after, className }: { edge: { wording: st
   const l = label(style, "chainEdge", edge);
   return (
     <span title={l.title} className={cn("inline-flex flex-wrap items-center gap-1", className)} data-testid="chain-edge">
-      <span className={cn(edge.dashed && "italic")}>{edge.wording}</span>
+      <span className={cn(edge.dashed && "italic")}>{linkWording(edge.wording)}</span>
       <TierChip tier={linkTierOf(edge.tier)} label={{ ...label(style, "linkTier", edge.tier), title: "" }} size="sm" testId="link-tier" />
       {style === "technical" && <span>({edge.row})</span>}
       {after}

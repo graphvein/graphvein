@@ -5,7 +5,7 @@ import type { EndpointDetail } from "@/api/endpoints";
 import { LabelProvider } from "@/hooks/useLabels";
 import { LABELS_KEY } from "@/lib/labelChoice";
 import { edgeLabel } from "@/lib/labels";
-import { CallersTable, STACK_BELOW_PX } from "@/sections/api/CallersTable";
+import { CallersTable } from "@/sections/api/CallersTable";
 import { ideLabel } from "@/sections/api/parts";
 import { detailGolden } from "@/test/apiFixtures";
 
@@ -26,7 +26,7 @@ function table(d: EndpointDetail) {
 
 function rowOrder(container: HTMLElement): string[] {
   return [...container.querySelectorAll("tbody tr")].map((tr) =>
-    tr.hasAttribute("data-caller") ? `caller:${tr.querySelector("[data-category]")?.getAttribute("data-category") ?? ""}` : tr.hasAttribute("data-near-miss") ? "near" : "sep",
+    tr.hasAttribute("data-caller") ? `caller:${tr.getAttribute("data-category") ?? ""}` : tr.hasAttribute("data-near-miss") ? "near" : "sep",
   );
 }
 
@@ -35,10 +35,15 @@ describe("CallersTable", () => {
     const d = detailGolden("api-endpoint-route");
     const { container } = table(d);
     expect(rowOrder(container)).toEqual(["caller:linked", "caller:linked", "caller:linked", "caller:linked", "sep", "caller:dynamic"]);
-    expect(screen.getByText(/Linked alternative of a dynamic call/)).toBeTruthy();
+    expect(screen.getByText(/^Some addresses not linked/)).toBeTruthy();
     const f5 = container.querySelector('tr[data-caller*="partlyDynamic"]');
-    expect(f5?.querySelector('[data-reason="alternative_linked"]')).not.toBeNull();
-    expect(screen.getByRole("heading", { name: /4 linked · 1 not fully linked/ })).toBeTruthy();
+    // The reasons wait behind Details.
+    expect(f5?.querySelector("[data-reason]")).toBeNull();
+    fireEvent.click(within(f5 as HTMLElement).getByRole("button", { name: /^Details of/ }));
+    // "1 of 2 addresses linked" stands for the reason that a link exists.
+    expect(within(f5 as HTMLElement).getByText("1 of 2 addresses linked")).toBeTruthy();
+    expect(f5?.querySelector('[data-reason="alternative_linked"]')).toBeNull();
+    expect(screen.getByRole("heading", { name: /4 linked · 1 partly linked/ })).toBeTruthy();
   });
 
   it("never renders a dynamic or unmatched call without a stored edge", () => {
@@ -103,13 +108,13 @@ describe("CallersTable", () => {
     Element.prototype.scrollIntoView = scroll;
     const { container } = table(d);
     // LINKED is not linked: it is its own F5 group under "other".
-    const linkedRows = [...container.querySelectorAll('tr[data-caller] [data-category="linked"]')];
+    const linkedRows = [...container.querySelectorAll('tr[data-caller][data-category="linked"]')];
     expect(linkedRows).toHaveLength(2);
-    const other = container.querySelector('[data-category="other"]');
+    const other = container.querySelector('span[data-category="other"]');
     expect(other?.textContent).toBe("Other: LINKED");
     expect(screen.getByText(/Linked alternative of a call with status LINKED/)).toBeTruthy();
     expect(screen.getByTestId("near-misses-incomplete").textContent).toContain("1 ambiguous or test-only call lists only their first 10 candidates");
-    fireEvent.click(screen.getByRole("button", { name: /Jump to not fully linked/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Jump to partly linked/ }));
     expect((scroll.mock.contexts[0] as HTMLElement).textContent).toContain("Linked alternative");
     // Missing files are marked per caller.
     expect(within(container).getAllByText("missing").length).toBe(d.callers.length + d.near_misses.length);
@@ -147,7 +152,7 @@ describe("CallersTable", () => {
     expect(screen.getAllByRole("link", { name: "Open in My Editor" })).toHaveLength(d.callers.length);
   });
 
-  it("shows the wrapper and conditional badges and the changed chip", () => {
+  it("shows an icon with its sentence for a wrapper and a condition, and the changed chip", () => {
     const d = detailGolden("api-endpoint-command");
     const c = d.callers.find((x) => x.node.attributes.conditional === true);
     if (c === undefined) throw new Error("fixture changed");
@@ -157,10 +162,12 @@ describe("CallersTable", () => {
     w.node.attributes.wrapper_identity = "function:web/src/ipcwrap.ts#call";
     const { container } = table(d);
     const row = container.querySelector(`tr[data-caller="${c.node.identity}"]`);
-    expect(row?.textContent).toContain("conditional");
+    expect(row?.querySelector('[data-marker="conditional"]')?.getAttribute("aria-label")).toMatch(/^Conditional: may call, depending on/);
     expect(row?.textContent).toContain("changed");
-    expect(container.querySelector(`tr[data-caller="${w.node.identity}"]`)?.textContent).toContain("via wrapper");
-    expect(container.querySelectorAll("tr[data-caller]")[0]?.textContent).not.toContain("via wrapper");
+    expect(container.querySelector(`tr[data-caller="${w.node.identity}"] [data-marker="wrapper"]`)).not.toBeNull();
+    expect(container.querySelectorAll("tr[data-caller]")[0]?.querySelector('[data-marker="wrapper"]')).toBeNull();
+    // The legend says every icon once, in words.
+    expect(screen.getByTestId("marker-legend").textContent).toContain("through a wrapper function");
     expect(container.textContent).toContain("test");
   });
 });
@@ -172,7 +179,7 @@ describe("edge words (T025)", () => {
     expect(edgeWords(e("inferred", 0.7, "exact"))).toBe("Exact path match · 0.7");
     expect(edgeWords(e("inferred", 0.6, "suffix"))).toBe("Path suffix match · 0.6");
     expect(edgeWords({ kind: "exposes_route", provenance: "fact", confidence: 1, match: null })).toBe("Fact · 1.0");
-    expect(edgeTitle(e("inferred", 0.9, "exact"))).toBe("Stored calls_route edge: inferred 0.9 exact. The number is a fixed rank per match rule, not a probability.");
+    expect(edgeTitle(e("inferred", 0.9, "exact"))).toBe("Stored calls_route edge: inferred 0.9 exact. Higher numbers mean stronger evidence for a link. The number isn't a probability.");
     // An inferred edge with no match field: the provenance word and its
     // number (T041, row 4).
     expect(edgeWords(e("inferred", 0.9, null))).toBe("Inferred · 0.9");
@@ -206,31 +213,49 @@ describe("technical labels (T025b)", () => {
   });
 });
 
-describe("narrow table (T078)", () => {
-  // jsdom applies no container query; the classes say what a browser
-  // does below STACK_BELOW_PX of the table's width: the caller cell spans
-  // the row, Status and Confidence stack on a second line, the open
-  // buttons stay at the right, and the header row is for screen readers.
-  it("stacks Status and Confidence under the caller below the container width", () => {
-    for (const golden of ["api-endpoint-route", "api-endpoint-route-ambiguous"] as const) {
-      const { container, unmount } = table(detailGolden(golden));
-      const q = `@max-[${String(STACK_BELOW_PX)}px]/callers:`;
-      expect(container.querySelector('[data-testid="callers-table"]')?.className).toContain("@container/callers");
-      expect(container.querySelector("table")?.className).toContain(`${q}block`);
-      expect(container.querySelector("thead")?.className).toContain(`${q}sr-only`);
-      const rows = [...container.querySelectorAll("tr[data-caller], tr[data-near-miss]")];
-      expect(rows.length).toBeGreaterThan(0);
-      for (const tr of rows) {
-        expect(tr.className).toContain(`${q}grid`);
-        const [caller, status, confidence, open] = [...tr.children].map((td) => td.className);
-        expect(caller).toContain(`${q}col-span-2`);
-        expect(status).toContain(`${q}row-start-2`);
-        expect(confidence).toContain(`${q}col-start-2`);
-        expect(open).toContain(`${q}row-span-2`);
-        // One copy of each cell: nothing is rendered twice for the narrow form.
-        expect(tr.children.length).toBe(4);
-      }
-      unmount();
+describe("a caller's row", () => {
+  it("is two lines at rest and opens the call's code on Details", () => {
+    const d = detailGolden("api-endpoint-route");
+    const { container } = table(d);
+    const row = container.querySelector<HTMLElement>("tr[data-caller]");
+    if (row === null) throw new Error("no caller in the golden");
+    expect(row.children.length).toBe(2);
+    expect(row.children[0]?.children.length).toBe(2);
+    fireEvent.click(within(row).getByRole("button", { name: /^Details of/ }));
+    expect(within(row).getByTestId("caller-details").textContent).not.toBe("");
+  });
+
+  it("says how many of a call's addresses are linked", () => {
+    const d = detailGolden("api-endpoint-route");
+    const partly = d.callers.find((c) => c.node.attributes.status !== "linked");
+    if (partly === undefined) throw new Error("fixture changed");
+    partly.node.attributes.paths = [{ status: "linked" }, { status: "unmatched" }];
+    table(d);
+    expect(screen.getByText("1 of 2 addresses linked")).toBeTruthy();
+    expect(screen.getByText(/^Some addresses not linked/)).toBeTruthy();
+  });
+
+  // ADR 0121: links made by an address the user gave.
+  it("says an address the callers share once and marks each row; its line opens the service's panel", () => {
+    const reason = { code: "service_assumed", text: "Assumption: user:8080 is the address of user, as you declared in graphvein.yaml", detail: "user_declared_service_address" };
+    const d = detailGolden("api-endpoint-route");
+    d.callers = d.callers.filter((c) => c.node.attributes.status === "linked").map((c) => ({ ...c, reasons: [reason] }));
+    const { container, unmount } = table(d);
+    expect(screen.getByTestId("assumption-line").textContent).toMatch(/ callers rest on 1 assumption · Show$/);
+    fireEvent.click(screen.getByTestId("assumptions-toggle"));
+    expect(screen.getByTestId("assumption-item").textContent).toBe("user:8080 is the address of user, as you declared in graphvein.yaml. change or remove");
+    expect(screen.getByTestId("declared-change").getAttribute("href")).toBe("#/explorer?named=user%3A8080");
+    const rows = [...container.querySelectorAll<HTMLElement>("tr[data-caller]")];
+    expect(rows.length).toBeGreaterThan(1);
+    for (const r of rows) {
+      expect(r.querySelector('[data-marker="declared"]')?.getAttribute("aria-label")).toBe("Declared by you: user:8080 is the address of user, as you declared in graphvein.yaml");
     }
+    unmount();
+    // One caller: its own row says it.
+    const [only] = d.callers;
+    if (only === undefined) throw new Error("fixture changed");
+    d.callers = [only];
+    table(d);
+    expect(screen.getByTestId("assumption-line").textContent).toContain("This caller rests on 1 assumption");
   });
 });

@@ -10,7 +10,7 @@
 // what may be missing. No function turns a missing field into "none".
 
 import type { DocMedia, DocOperation, DocParameter, NotStandardItem, OpenApiDocument, OpenApiSchema } from "@/api/openapi";
-import type { SectionState, ShapeParam, ShapeProvenance, ShapeSchema } from "@/api/routeShape";
+import type { SectionState, ShapeGap, ShapeParam, ShapeProvenance, ShapeSchema } from "@/api/routeShape";
 
 /** The sections of an expanded operation, in Swagger's order. */
 export const SECTION_KEYS = ["path", "query", "header", "cookie", "body", "responses", "security"] as const;
@@ -26,17 +26,6 @@ export const SECTION_TITLE: Record<SectionKey, string> = {
   security: "Security",
 };
 
-/** The x-graphvein.not_read name of a section (OG-41). */
-const NOT_READ_NAME: Record<SectionKey, string> = {
-  path: "path_parameter_types",
-  query: "query",
-  header: "header",
-  cookie: "cookie",
-  body: "requestBody",
-  responses: "responses",
-  security: "security",
-};
-
 /** What a section claims as a whole. Besides the stored states:
  * "template" is a path section without a stored shape whose names come
  * from the route's template (types not read, OG-26), "no_template_params"
@@ -44,10 +33,11 @@ const NOT_READ_NAME: Record<SectionKey, string> = {
  * "declared" a security section written from FastAPI security dependencies
  * (OG-30) without a stored shape section. */
 export type SectionStatus =
-  | { kind: "not_read"; note?: string }
+  | { kind: "not_read"; note?: string; gaps?: ShapeGap[] }
   | { kind: "provably_none"; evidence: ShapeProvenance | null; note?: string }
   | { kind: "none_besides_scheme"; evidence: ShapeProvenance | null; schemes: string[] }
-  | { kind: "partial"; reason: string | null }
+  | { kind: "none_found"; reason: string }
+  | { kind: "partial"; reason: string | null; gaps: ShapeGap[] }
   | { kind: "complete"; evidence: ShapeProvenance | null; note?: string }
   | { kind: "template" }
   | { kind: "no_template_params" }
@@ -68,7 +58,9 @@ export interface ItemView {
   inDocument: boolean;
   row: string | null;
   why: string | null;
-  /** Extra facts in words (a content type, a Starlette path convertor). */
+  /** A response's content type; null when it is not read or none. */
+  contentType: string | null;
+  /** Extra facts in words (a Starlette path convertor). */
   notes: string[];
   /** Set for a name a security scheme of the operation reads (a header,
    * query parameter or cookie): the scheme's name. Such an item is not a
@@ -99,9 +91,10 @@ export function sectionStatus(op: DocOperation, key: SectionKey): SectionStatus 
     // source of the section's items (T029 SH-O, rows SH-O3 and SH-O18).
     const note = stored.reason !== null && stored.reason !== "" ? { note: stored.reason } : {};
     if (s === "provably_none") return { kind: "provably_none", evidence: stored.evidence, ...note };
-    if (s === "partial") return { kind: "partial", reason: stored.reason };
+    if (s === "none_found") return { kind: "none_found", reason: stored.reason ?? "" };
+    if (s === "partial") return { kind: "partial", reason: stored.reason, gaps: stored.gaps };
     if (s === "complete") return { kind: "complete", evidence: stored.evidence, ...note };
-    return { kind: "not_read", ...note };
+    return { kind: "not_read", ...note, ...(stored.gaps.length > 0 ? { gaps: stored.gaps } : {}) };
   }
   if (key === "path") {
     // Names come from the path key itself (OG-11); without a stored shape
@@ -112,12 +105,6 @@ export function sectionStatus(op: DocOperation, key: SectionKey): SectionStatus 
   // Without a stored section the document names the field in not_read;
   // a field missing from not_read is still never claimed as "none".
   return { kind: "not_read" };
-}
-
-/** notReadNames lists the not_read names of the document for a key, for
- * tooltips ("x-graphvein.not_read: query"). */
-export function notReadName(key: SectionKey): string {
-  return NOT_READ_NAME[key];
 }
 
 function refName(ref: string): string {
@@ -223,11 +210,12 @@ function paramItem(p: DocParameter, op: DocOperation): ItemView {
     inDocument: true,
     row: null,
     why: null,
+    contentType: null,
     notes,
   };
 }
 
-function mediaItem(name: string, m: DocMedia, op: DocOperation, extra: string[]): ItemView {
+function mediaItem(name: string, m: DocMedia, op: DocOperation): ItemView {
   return {
     name,
     type: m.schema === null ? "schema not read" : openapiTypeText(m.schema),
@@ -238,7 +226,8 @@ function mediaItem(name: string, m: DocMedia, op: DocOperation, extra: string[])
     inDocument: true,
     row: null,
     why: null,
-    notes: [m.contentType, ...extra],
+    contentType: m.contentType,
+    notes: [],
   };
 }
 
@@ -254,7 +243,7 @@ export function sectionItems(op: DocOperation, key: SectionKey): ItemView[] {
   if (key === "path" || key === "query" || key === "header" || key === "cookie") {
     for (const p of op.parameters) if (p.in === key) out.push(paramItem(p, op));
   } else if (key === "body") {
-    for (const m of op.requestBody ?? []) out.push({ ...mediaItem(m.contentType, m, op, []), notes: [] });
+    for (const m of op.requestBody ?? []) out.push(mediaItem(m.contentType, m, op));
   } else if (key === "responses") {
     for (const r of op.responses ?? []) {
       if (r.content.length === 0) {
@@ -268,10 +257,11 @@ export function sectionItems(op: DocOperation, key: SectionKey): ItemView[] {
           inDocument: true,
           row: null,
           why: null,
+          contentType: null,
           notes: [],
         });
       }
-      for (const m of r.content) out.push(mediaItem(r.status, m, op, []));
+      for (const m of r.content) out.push(mediaItem(r.status, m, op));
     }
   } else {
     for (const req of op.security ?? []) {
@@ -287,6 +277,7 @@ export function sectionItems(op: DocOperation, key: SectionKey): ItemView[] {
         inDocument: true,
         row: null,
         why: null,
+        contentType: null,
         notes: [],
       });
     }
@@ -304,6 +295,7 @@ export function sectionItems(op: DocOperation, key: SectionKey): ItemView[] {
         inDocument: false,
         row: n.row,
         why: n.why,
+        contentType: null,
         notes: [],
       });
     } else if (n.section === "body") {
@@ -317,6 +309,7 @@ export function sectionItems(op: DocOperation, key: SectionKey): ItemView[] {
         inDocument: false,
         row: n.row,
         why: n.why,
+        contentType: null,
         notes: [],
       });
     } else if (n.section === "responses") {
@@ -330,7 +323,8 @@ export function sectionItems(op: DocOperation, key: SectionKey): ItemView[] {
         inDocument: false,
         row: n.row,
         why: n.why,
-        notes: n.item.content_type !== null ? [n.item.content_type] : [],
+        contentType: n.item.content_type,
+        notes: [],
       });
     } else {
       // The security section (the union's last variant).
@@ -344,6 +338,7 @@ export function sectionItems(op: DocOperation, key: SectionKey): ItemView[] {
         inDocument: false,
         row: n.row,
         why: n.why,
+        contentType: null,
         notes: [],
       });
     }
@@ -460,6 +455,7 @@ export function schemeItems(op: DocOperation, key: SectionKey, reads: readonly S
       inDocument: false,
       row: null,
       why: null,
+      contentType: null,
       notes: [],
       readBy: r.scheme,
     }));
@@ -534,7 +530,7 @@ function entryText(v: unknown): { text: string; detail: string | null } {
 }
 
 /** authLines lists the route's stored auth attributes in a fixed order. */
-export function authLines(op: DocOperation): AuthLine[] {
+export function authLines(op: Pick<DocOperation, "auth">): AuthLine[] {
   const out: AuthLine[] = [];
   for (const attribute of Object.keys(AUTH_TITLE)) {
     const v = op.auth[attribute];
@@ -713,6 +709,18 @@ export function routeOperations(doc: Pick<OpenApiDocument, "operations">, route:
   const own = doc.operations.filter((o) => o.route === route);
   if (own.length > 0) return { ops: own, equivalent: false };
   return { ops: doc.operations.filter((o) => o.equivalentRegistrations.includes(route)), equivalent: true };
+}
+
+/** namesRoute reports that the document says anything of a route: an
+ * operation, or an entry of one of its lists. */
+export function namesRoute(doc: OpenApiDocument, route: string): boolean {
+  return (
+    doc.operations.some((o) => o.route === route || o.equivalentRegistrations.includes(route)) ||
+    doc.unresolved.some((u) => u.route === route) ||
+    doc.unrepresentable.some((u) => u.route === route) ||
+    doc.conflicts.some((c) => c.routes.includes(route)) ||
+    doc.anyMethod.some((a) => a.route === route)
+  );
 }
 
 /** routeAbsentText says why the document has no operation for a route a

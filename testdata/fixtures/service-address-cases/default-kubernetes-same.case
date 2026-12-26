@@ -1,0 +1,19 @@
+link shop/server.js:3 svc/user the caller runs in the namespace of Kubernetes Service `user` (`a`)
+-- shop.yaml --
+apiVersion: v1
+kind: Service
+metadata: {name: user, namespace: a}
+spec: {selector: {app: user}, ports: [{port: 8080}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop, namespace: a}
+spec:
+  selector: {matchLabels: {app: shop}}
+  template:
+    metadata: {labels: {app: shop}}
+    spec:
+      containers:
+        - name: shop
+          image: ex/shop
+          env: [{name: U, value: "http://user:8080"}]

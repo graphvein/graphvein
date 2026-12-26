@@ -18,6 +18,8 @@ export type Category =
   | "unproven"
   | "plugin"
   | "global"
+  | "external"
+  | "unplaced"
   | "other";
 
 /** CATEGORY_ORDER is the order of the coverage cells after the M5 five
@@ -34,6 +36,8 @@ export const CATEGORY_ORDER: readonly Category[] = [
   "unproven",
   "plugin",
   "global",
+  "external",
+  "unplaced",
   "other",
 ];
 
@@ -56,6 +60,13 @@ const SHARED: Record<string, Category> = {
   ambiguous_across: "ambiguous_across",
 };
 
+/** The calls of a server to another host or to a service Graphvein could not
+ * tell (docs/contract/claims/outbound-http.md). */
+const HTTP_ONLY: Record<string, Category> = {
+  external: "external",
+  unplaced: "unplaced",
+};
+
 const TAURI_ONLY: Record<string, Category> = {
   registry_unproven: "unproven",
   acl_possible: "unproven",
@@ -70,6 +81,7 @@ export function categoryOf(transport: Transport, raw: string): Category {
   // Object.hasOwn: a status such as "constructor" or "__proto__" must not
   // find an inherited property.
   if (Object.hasOwn(SHARED, raw)) return SHARED[raw] ?? "other";
+  if (transport === "http" && Object.hasOwn(HTTP_ONLY, raw)) return HTTP_ONLY[raw] ?? "other";
   if (transport === "tauri_ipc" && Object.hasOwn(TAURI_ONLY, raw)) return TAURI_ONLY[raw] ?? "other";
   return "other";
 }
@@ -79,6 +91,7 @@ export function categoryOf(transport: Transport, raw: string): Category {
 export function knownStatuses(transport: Transport, category: Category): string[] {
   const out: string[] = [];
   for (const [raw, c] of Object.entries(SHARED)) if (c === category) out.push(raw);
+  if (transport === "http") for (const [raw, c] of Object.entries(HTTP_ONLY)) if (c === category) out.push(raw);
   if (transport === "tauri_ipc") for (const [raw, c] of Object.entries(TAURI_ONLY)) if (c === category) out.push(raw);
   return out;
 }
@@ -95,6 +108,8 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   unproven: "Unproven",
   plugin: "Plugin",
   global: "Global",
+  external: "External",
+  unplaced: "Unknown service",
   other: "Other",
 };
 
@@ -113,6 +128,8 @@ export const CATEGORY_TONE: Record<Category, "linked" | "across" | "unmatched" |
   unproven: "other",
   plugin: "other",
   global: "other",
+  external: "other",
+  unplaced: "other",
   other: "other",
 };
 

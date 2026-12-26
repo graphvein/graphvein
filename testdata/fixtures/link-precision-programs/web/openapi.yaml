@@ -1,0 +1,7 @@
+openapi: 3.0.3
+info: { title: The shop, version: "1" }
+paths:
+  /gm-api/items:
+    get: { responses: { "200": { description: ok } } }
+  /gm-settings/theme:
+    get: { responses: { "200": { description: ok } } }

@@ -1,0 +1,12 @@
+{
+  "name": "@forms/kit",
+  "version": "1.0.0",
+  "main": "dist/index.cjs",
+  "exports": {
+    ".": { "require": { "default": "./dist/index.cjs" } },
+    "./extra": { "require": { "default": "./dist/extra.cjs" } }
+  },
+  "scripts": { "build": "tsdown" },
+  "dependencies": { "zod": "4.1.12" },
+  "devDependencies": { "tsdown": "^0.22.2" }
+}

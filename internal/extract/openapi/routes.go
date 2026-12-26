@@ -21,9 +21,61 @@ type LinkOptions struct {
 	// the run's call-following depth limit, stored on a shape created here.
 	Routes     []contract.Node
 	ShapeDepth int
+	// Programs decides which program an open route belongs to (row LF-4 of
+	// docs/extract/clients.md); nil applies no such rule.
+	Programs *clients.OpenRoutes
 }
 
-func (p *pass) linkOperation(n contract.Node) {
+// openOperation is an operation an open route of another program takes or
+// ties; take stores its links.
+type openOperation struct {
+	node contract.Node
+	take func([]contract.Edge)
+}
+
+// unplaced reports an operation row LF-4 decides: a route path without a
+// literal segment is among its candidates, and the layout does not place
+// the document with that route's program.
+func (p *pass) unplaced(n contract.Node) bool {
+	if p.options.Programs == nil {
+		return false
+	}
+	for _, entry := range n.Attributes["paths"].([]map[string]any) {
+		if list, _ := entry["candidates"].([]string); p.options.Programs.Unplaced(n.File, list) {
+			return true
+		}
+	}
+	return false
+}
+
+// placeOpen links the waiting operations of one document, whose edges
+// start at linked (row LF-4): an open route takes one only when another
+// operation of the document links to that route's program by a path with a
+// literal segment, and not under the document's own literal origins.
+func (p *pass) placeOpen(linked int) {
+	if len(p.open) == 0 {
+		return
+	}
+	documented := map[string]bool{}
+	for _, e := range p.edges[linked:] {
+		if e.Kind != "documents_route" || e.Confidence < originFree {
+			continue
+		}
+		if program, ok := p.options.Programs.Names(e.Target); ok {
+			documented[program] = true
+		}
+	}
+	for _, o := range p.open {
+		o.take(p.linkOperation(o.node, p.options.Programs.Admitted(p.options.Matcher, o.node.File, documented)))
+	}
+	p.open = nil
+}
+
+// originFree is the confidence of an operation without literal origins.
+const originFree = 0.9
+
+// linkOperation matches an operation's paths and returns its links.
+func (p *pass) linkOperation(n contract.Node, matcher clients.RouteMatcher) []contract.Edge {
 	paths := n.Attributes["paths"].([]map[string]any)
 	base, configured := "", false
 	keyLength := -1
@@ -51,14 +103,14 @@ func (p *pass) linkOperation(n contract.Node) {
 			// Row LF-1: the spec's servers are not proven to be this
 			// repository's server, so a literal-free route is no candidate.
 			origins, _ := entry["origins"].([]string)
-			result := p.options.Matcher.Exact(clients.ExactRequest{Method: n.Attributes["method"].(string), Template: template, Scope: scope, TrailingSlash: entry["trailing_slash"] == true, UnprovenOrigin: len(origins) > 0})
+			result := matcher.Exact(clients.ExactRequest{Method: n.Attributes["method"].(string), Template: template, Scope: scope, TrailingSlash: entry["trailing_slash"] == true, UnprovenOrigin: len(origins) > 0})
 			entry["status"] = result.Status
 			entry["candidates"], entry["candidate_count"] = result.Candidates, result.CandidateCount
 			if result.Match != "" {
 				entry["match"] = result.Match
 			}
 			if result.Status == "linked" {
-				confidence := 0.9
+				confidence := originFree
 				if len(entry["origins"].([]string)) > 0 {
 					confidence = 0.7
 				}
@@ -78,8 +130,81 @@ func (p *pass) linkOperation(n contract.Node) {
 		targets = append(targets, target)
 	}
 	sort.Strings(targets)
+	var edges []contract.Edge
 	for _, target := range targets {
-		p.edges = append(p.edges, byTarget[target])
+		edges = append(edges, byTarget[target])
+	}
+	return edges
+}
+
+// dropLoneAny withdraws the links of a document of several operations whose
+// matching operations all reach one route, and that route answers every
+// method (row OA-R1): such a route says nothing about an operation's method,
+// however many operations match it, and a description of another program (a
+// vendored API) shares common paths with this one, as /metrics. A base path
+// the user configured for the document is evidence enough. start and linked
+// are where the document's nodes and edges begin.
+func (p *pass) dropLoneAny(start, linked int) {
+	reached := map[string]bool{}
+	for _, e := range p.edges[linked:] {
+		if e.Kind == "documents_route" {
+			reached[e.Target] = true
+		}
+	}
+	if len(reached) != 1 {
+		return
+	}
+	var matched []contract.Node
+	operations := 0
+	for _, n := range p.nodes[start:] {
+		if n.Kind != "api_operation" {
+			continue
+		}
+		operations++
+		if n.Attributes["status"] == "unmatched" || n.Attributes["status"] == "unresolved" {
+			continue
+		}
+		matched = append(matched, n)
+		paths, _ := n.Attributes["paths"].([]map[string]any)
+		for _, entry := range paths {
+			if entry["resolution"] == "configured" {
+				return
+			}
+			candidates, _ := entry["candidates"].([]string)
+			for _, id := range candidates {
+				reached[id] = true
+			}
+		}
+	}
+	if len(reached) != 1 || operations < 2 {
+		return
+	}
+	if p.anyRoutes == nil {
+		p.anyRoutes = map[string]bool{}
+		for _, r := range p.options.Routes {
+			p.anyRoutes[r.Identity] = r.Attributes["method"] == "ANY"
+		}
+	}
+	for id := range reached {
+		if !p.anyRoutes[id] {
+			return
+		}
+	}
+	kept := p.edges[:linked]
+	for _, e := range p.edges[linked:] {
+		if e.Kind != "documents_route" {
+			kept = append(kept, e)
+		}
+	}
+	p.edges = kept
+	for _, n := range matched {
+		paths, _ := n.Attributes["paths"].([]map[string]any)
+		for _, entry := range paths {
+			entry["status"], entry["match"] = "unmatched", nil
+			entry["candidates"], entry["candidate_count"] = []string{}, 0
+		}
+		n.Attributes["status"] = "unmatched"
+		delete(p.mapped, n.Identity)
 	}
 }
 

@@ -51,12 +51,52 @@ func (embeddedOnly) Load(url string) (any, error) {
 
 // Validate checks the published structural schemas and canonical graph semantics.
 func Validate(record any) error {
+	_, err := Encode(record)
+	return err
+}
+
+// Encode validates a record as Validate does and returns its wire form, so a
+// caller that needs both encodes the record once.
+func Encode(record any) ([]byte, error) {
 	data, err := json.Marshal(record)
 	if err != nil {
-		return fmt.Errorf("encoding record: %w", err)
+		return nil, fmt.Errorf("encoding record: %w", err)
 	}
-	_, _, err = decode(data, true)
-	return err
+	value := typed(record)
+	if value == nil || bytes.Contains(data, replacementEscape) {
+		// Another type, or a string that is not UTF-8 and is not what the
+		// wire form says: judge what a reader would decode.
+		if _, _, err := decode(data, true); err != nil {
+			return nil, err
+		}
+		return data, nil
+	}
+	if _, _, err := structure(data, true); err != nil {
+		return nil, err
+	}
+	if err := semantic(value); err != nil {
+		return nil, err
+	}
+	return data, nil
+}
+
+// replacementEscape is what json.Marshal writes for bytes that are not UTF-8.
+var replacementEscape = []byte(`\ufffd`)
+
+// typed returns the body record types as semantic reads them, nil for any
+// other value.
+func typed(record any) any {
+	switch v := record.(type) {
+	case File:
+		return &v
+	case Node:
+		return &v
+	case Edge:
+		return &v
+	case Diagnostic:
+		return &v
+	}
+	return nil
 }
 
 // Decode ignores extension fields but reports their JSON paths for diagnostics.
@@ -65,66 +105,12 @@ func Decode(data []byte) (any, []string, error) {
 }
 
 func decode(data []byte, explain bool) (any, []string, error) {
-	if !utf8.Valid(data) {
-		return nil, nil, fmt.Errorf("invalid UTF-8 record")
-	}
-	if err := uniqueKeys(data); err != nil {
+	obj, typ, err := structure(data, explain)
+	if err != nil {
 		return nil, nil, err
 	}
-	var raw map[string]json.RawMessage
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return nil, nil, fmt.Errorf("invalid JSON object")
-	}
-	var typ string
-	if err := json.Unmarshal(raw["type"], &typ); err != nil {
-		return nil, nil, fmt.Errorf("missing record type")
-	}
-	if typ == "header" {
-		var version int
-		_ = json.Unmarshal(raw["contract_version"], &version)
-		if version != Version {
-			return nil, nil, fmt.Errorf("unsupported contract_version %d; supported: %d", version, Version)
-		}
-	}
-	var value any
-	switch typ {
-	case "header":
-		value = &Header{}
-	case "file":
-		value = &File{}
-	case "node":
-		value = &Node{}
-	case "edge":
-		value = &Edge{}
-	case "diagnostic":
-		value = &Diagnostic{}
-	case "footer":
-		value = &Footer{}
-	default:
-		return nil, nil, fmt.Errorf("unknown record type %q", typ)
-	}
-	compiled, err := loadSchemas()
-	if err != nil {
-		return nil, nil, fmt.Errorf("loading contract schemas: %w", err)
-	}
-	var obj any
+	value := recordTypes[typ]()
 	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	if err := decoder.Decode(&obj); err != nil {
-		return nil, nil, fmt.Errorf("invalid JSON object")
-	}
-	if err := compiled[typ].Validate(obj); err != nil {
-		if explain {
-			if validation, ok := err.(*jsonschema.ValidationError); ok {
-				for len(validation.Causes) > 0 {
-					validation = validation.Causes[0]
-				}
-				return nil, nil, fmt.Errorf("invalid %s record: schema validation failed: %s", typ, validation.Error())
-			}
-		}
-		return nil, nil, fmt.Errorf("invalid %s record: schema validation failed", typ)
-	}
-	decoder = json.NewDecoder(bytes.NewReader(data))
 	decoder.UseNumber()
 	if err := decoder.Decode(value); err != nil {
 		return nil, nil, fmt.Errorf("decoding %s: %w", typ, err)
@@ -135,6 +121,69 @@ func decode(data []byte, explain bool) (any, []string, error) {
 	unknown := unknownFields(obj, reflect.TypeOf(value), "")
 	sort.Strings(unknown)
 	return value, unknown, nil
+}
+
+// recordTypes makes an empty record of each wire type.
+var recordTypes = map[string]func() any{
+	"header":     func() any { return &Header{} },
+	"file":       func() any { return &File{} },
+	"node":       func() any { return &Node{} },
+	"edge":       func() any { return &Edge{} },
+	"diagnostic": func() any { return &Diagnostic{} },
+	"footer":     func() any { return &Footer{} },
+}
+
+// structure checks one wire record against its type's schema and returns it
+// decoded without a Go type, and its type name.
+func structure(data []byte, explain bool) (any, string, error) {
+	if !utf8.Valid(data) {
+		return nil, "", fmt.Errorf("invalid UTF-8 record")
+	}
+	obj, err := uniqueValue(data)
+	if err != nil {
+		return nil, "", err
+	}
+	fields, ok := obj.(map[string]any)
+	if !ok && obj != nil {
+		return nil, "", fmt.Errorf("invalid JSON object")
+	}
+	var typ string
+	switch v, ok := fields["type"]; {
+	case v != nil:
+		if typ, ok = v.(string); !ok {
+			return nil, "", fmt.Errorf("missing record type")
+		}
+	case !ok:
+		return nil, "", fmt.Errorf("missing record type")
+	}
+	if typ == "header" {
+		var version int
+		if n, ok := fields["contract_version"].(json.Number); ok {
+			_ = json.Unmarshal([]byte(n), &version)
+		}
+		if version != Version {
+			return nil, "", fmt.Errorf("unsupported contract_version %d; supported: %d", version, Version)
+		}
+	}
+	if recordTypes[typ] == nil {
+		return nil, "", fmt.Errorf("unknown record type %q", typ)
+	}
+	compiled, err := loadSchemas()
+	if err != nil {
+		return nil, "", fmt.Errorf("loading contract schemas: %w", err)
+	}
+	if err := compiled[typ].Validate(obj); err != nil {
+		if explain {
+			if validation, ok := err.(*jsonschema.ValidationError); ok {
+				for len(validation.Causes) > 0 {
+					validation = validation.Causes[0]
+				}
+				return nil, "", fmt.Errorf("invalid %s record: schema validation failed: %s", typ, validation.Error())
+			}
+		}
+		return nil, "", fmt.Errorf("invalid %s record: schema validation failed", typ)
+	}
+	return obj, typ, nil
 }
 
 func semantic(value any) error {

@@ -43,14 +43,14 @@ function Row({ m, i, selected, changed }: { m: SchemaMigration; i: number; selec
       {(opaque === null || unsupported === null) && (
         <span
           className="flex-none rounded-md border border-dashed border-muted-foreground/70 px-1.5 text-xs text-muted-foreground italic"
-          title={`opaque: ${rawText(a.opaque)}, unsupported: ${rawText(a.unsupported)} (not analysed)`}
+          title={`not read: ${rawText(a.opaque)}, not supported: ${rawText(a.unsupported)} (not analysed)`}
           data-testid="counts-unknown"
         >
           counts unknown
         </span>
       )}
-      {opaque !== null && opaque > 0 && <span className="flex-none rounded-md border px-1.5 text-xs">{opaque} opaque</span>}
-      {unsupported !== null && unsupported > 0 && <span className="flex-none rounded-md border border-dynamic/50 bg-dynamic-soft px-1.5 text-xs text-dynamic">{unsupported} unsupported</span>}
+      {opaque !== null && opaque > 0 && <span className="flex-none rounded-md border px-1.5 text-xs">{opaque} not read</span>}
+      {unsupported !== null && unsupported > 0 && <span className="flex-none rounded-md border border-dynamic/50 bg-dynamic-soft px-1.5 text-xs text-dynamic">{unsupported} not supported</span>}
       {m.creates.length > 0 && (
         <span className="flex-none rounded-md bg-muted px-1.5 text-xs">
           +{m.creates.length} {m.creates.length === 1 ? "table" : "tables"}
@@ -136,17 +136,18 @@ export function MigrationList({ groups, selected, selectedGroup, onSelect, onSel
  * whose tool is not known (the set: null group among them), never listing
  * "unknown" as if it were a tool (Review fixes R3). */
 export function footerText(known: readonly string[], unknownGroups: number): string {
-  const parts = [...known];
-  if (unknownGroups > 0) parts.push(`unknown tool for ${String(unknownGroups)} ${unknownGroups === 1 ? "group" : "groups"}`);
-  return `Order by tool: ${parts.join(", ")}.`;
+  const unknown = unknownGroups > 0 ? `The tool of ${String(unknownGroups)} ${unknownGroups === 1 ? "group" : "groups"} isn't known.` : "";
+  if (known.length === 0) return unknown;
+  const names = known.length === 1 ? (known[0] ?? "") : `${known.slice(0, -1).join(", ")} and ${known[known.length - 1] ?? ""}`;
+  return `Migrations are in the order in which ${names} ${known.length === 1 ? "runs" : "run"} them.${unknown === "" ? "" : ` ${unknown}`}`;
 }
 
 const STATS: [string, string][] = [
   ["statements", "Statements"],
-  ["modeled", "Modeled"],
+  ["modeled", "Read"],
   ["no_effect", "No effect"],
-  ["unsupported", "Unsupported"],
-  ["opaque", "Opaque"],
+  ["unsupported", "Not supported"],
+  ["opaque", "Not read"],
   ["errors", "Errors"],
 ];
 
@@ -172,10 +173,10 @@ export function effectsText(kind: "creates" | "alters", n: number, objects: Obje
   if (objects === "unknown") return { text: "unknown (whether the set's tables were extracted is not known)", unknown: true };
   const counts = ["statements", "opaque", "unsupported", "errors"].map((k) => attrInt(attrs, k));
   if (objects === "not_extracted" || counts.some((c) => c === null)) return { text: "not extracted (the statements were not analysed)", unknown: true };
-  if (kind === "alters") return { text: "No modeled ALTER, RENAME or DROP.", unknown: false };
+  if (kind === "alters") return { text: "Graphvein read no ALTER, RENAME or DROP here.", unknown: false };
   const unmodeled = (counts[1] ?? 0) + (counts[2] ?? 0) + (counts[3] ?? 0);
   if (unmodeled === 0) return { text: "No table.", unknown: false };
-  return { text: `No modeled CREATE TABLE; ${String(unmodeled)} opaque, unsupported or failed ${unmodeled === 1 ? "statement" : "statements"} may create tables.`, unknown: true };
+  return { text: `Graphvein read no CREATE TABLE here. ${String(unmodeled)} ${unmodeled === 1 ? "statement" : "statements"} it couldn't read may create tables.`, unknown: true };
 }
 
 function Effects({ e, testId }: { e: { text: string; unknown: boolean } | null; testId: string }) {

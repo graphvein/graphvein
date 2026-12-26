@@ -5,11 +5,13 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/openapi"
+	"github.com/graphvein/graphvein/internal/routeservice"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/storeloc"
 )
@@ -23,6 +25,8 @@ func openapiCommand(args []string, stdout, stderr io.Writer) int {
 	repo := f.String("repository", "", "logical repository ID (defaults to graphvein.yaml, then the directory name); with --project, the member")
 	format := f.String("format", openapi.FormatJSON, "json or yaml")
 	out := f.String("out", "", "write the document to this file instead of standard output")
+	service := f.String("service", "", "write the document of one service: its name, or folder:DIR for routes whose service is not known")
+	outDir := f.String("out-dir", "", "write one document per service into this directory")
 	projectArg := f.String("project", "", "project manifest (graphvein-project.yaml) or its directory: write the document of one member")
 	var positional []string
 	rest := args
@@ -36,17 +40,22 @@ func openapiCommand(args []string, stdout, stderr io.Writer) int {
 		positional = append(positional, f.Arg(0))
 		rest = f.Args()[1:]
 	}
-	usage := "usage: graphvein openapi [path] [--format json|yaml] [--out file] [--repository ID] | graphvein openapi --project DIR [--repository MEMBER] [--format json|yaml] [--out file]"
-	if len(positional) > 1 || *format != openapi.FormatJSON && *format != openapi.FormatYAML || *projectArg != "" && len(positional) > 0 {
+	usage := "usage: graphvein openapi [path] [--service NAME] [--format json|yaml] [--out file | --out-dir DIR] [--repository ID] | graphvein openapi --project DIR [--repository MEMBER] [--service NAME] [--format json|yaml] [--out file | --out-dir DIR]"
+	if len(positional) > 1 || *outDir != "" && (*out != "" || *service != "") || *format != openapi.FormatJSON && *format != openapi.FormatYAML || *projectArg != "" && len(positional) > 0 {
 		fmt.Fprintln(stderr, usage)
 		return 2
 	}
-	repoGiven := false
+	repoGiven, serviceGiven, outDirGiven := false, false, false
 	f.Visit(func(fl *flag.Flag) {
-		if fl.Name == "repository" {
-			repoGiven = true
-		}
+		repoGiven = repoGiven || fl.Name == "repository"
+		serviceGiven = serviceGiven || fl.Name == "service"
+		outDirGiven = outDirGiven || fl.Name == "out-dir"
 	})
+	// An unset variable of a script never means the whole repository.
+	if serviceGiven && *service == "" || outDirGiven && *outDir == "" {
+		fmt.Fprintln(stderr, "--service and --out-dir need a value; leave the flag out for the whole repository's document")
+		return 2
+	}
 	ctx := context.Background()
 	var (
 		s           store.Store
@@ -106,7 +115,65 @@ func openapiCommand(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "repository %s is not indexed; run graphvein index first\n", repository)
 		return 1
 	}
-	data, err := openapi.Encode(openapi.Generate(in), *format)
+	if in.Services, err = routeservice.Read(ctx, s, repository, cfg.ServiceFolders); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	serversOf := func(o routeservice.Owner) []openapi.Server {
+		return openapi.ServiceServers(projectEnvs, cfg.TryIt.Environments, repository, o.ID)
+	}
+	if *outDir != "" {
+		return writeServiceDocuments(in, *outDir, *format, serversOf, stderr)
+	}
+	var doc *openapi.Document
+	if *service != "" {
+		var found *routeservice.Owner
+		var keys []string
+		parts := openapi.Parts(in)
+		for i := range parts {
+			keys = append(keys, parts[i].Key)
+			if parts[i].Key == *service {
+				found = &parts[i].Owner
+			}
+		}
+		switch {
+		case parts == nil:
+			fmt.Fprintf(stderr, "no service %q: fewer than two known services own routes of %s, so it has one document; leave out --service\n", *service, repository)
+			return 2
+		case found == nil:
+			fmt.Fprintf(stderr, "no route belongs to a service %q (services: %s)\n", *service, strings.Join(keys, ", "))
+			return 2
+		}
+		in.Servers = serversOf(*found)
+		doc = openapi.GeneratePart(in, *found)
+	} else {
+		doc = openapi.Generate(in)
+		if n, owners := openapi.ServicesInConflict(in, doc); n > 0 {
+			var names, folders []string
+			for _, o := range owners {
+				if o.Known {
+					names = append(names, o.Label)
+				} else {
+					folders = append(folders, o.Label)
+				}
+			}
+			who := "services (" + strings.Join(names, ", ") + ")"
+			if len(folders) > 0 {
+				unknown := "folders whose service is not known (" + strings.Join(folders, ", ") + ")"
+				if len(names) == 0 {
+					who = unknown
+				} else {
+					who += " and " + unknown
+				}
+			}
+			paths := "1 equal route as a conflict"
+			if n > 1 {
+				paths = fmt.Sprintf("%d equal routes as conflicts", n)
+			}
+			fmt.Fprintf(stderr, "note: %s register equal routes, so this document lists %s, without an operation; --out-dir DIR writes one document per service, --service NAME one of them\n", who, paths)
+		}
+	}
+	data, err := openapi.Encode(doc, *format)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -119,6 +186,36 @@ func openapiCommand(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if err := config.WriteFileAtomic(*out, data); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 1
+	}
+	return 0
+}
+
+// writeServiceDocuments writes one document per service into dir, created
+// when absent, and names each on stderr. A repository whose routes are not
+// split by service gets its one document, named after the repository, so a
+// script need not tell the two apart. Other files of dir are left alone.
+func writeServiceDocuments(in openapi.Input, dir, format string, servers func(routeservice.Owner) []openapi.Server, stderr io.Writer) int {
+	var files []openapi.File
+	var err error
+	if parts := openapi.Parts(in); parts != nil {
+		files, err = openapi.Files(in, parts, format, servers)
+	} else {
+		var data []byte
+		data, err = openapi.Encode(openapi.Generate(in), format)
+		files = []openapi.File{{Name: openapi.SafeFileName(in.Repository) + "." + format, Data: data}}
+	}
+	if err == nil {
+		err = os.MkdirAll(dir, 0o755)
+	}
+	for i := 0; err == nil && i < len(files); i++ {
+		path := filepath.Join(dir, files[i].Name)
+		if err = config.WriteFileAtomic(path, files[i].Data); err == nil {
+			fmt.Fprintln(stderr, "wrote "+path)
+		}
+	}
+	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}

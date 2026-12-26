@@ -155,6 +155,9 @@ func Classified(e EnvEntry) (value *string, hidden *string) {
 		text := "hidden: " + secretclass.RuleText(rule) + " (" + rule + ")"
 		return nil, &text
 	}
+	if strings.Contains(shown, "://") {
+		shown = secretclass.MaskSegments(shown, secretclass.ShortToken)
+	}
 	return &shown, nil
 }
 

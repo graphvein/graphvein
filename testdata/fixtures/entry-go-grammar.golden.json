@@ -1,6 +1,6 @@
 {
   "diagnostics": [
-    "dotimport/plain.go info cli_name_dynamic: the name of the cobra root command at line 7 is not a literal or may be changed",
+    "dotimport/plain.go info cli_name_dynamic: the cobra root command at line 7 is not read: dotimport/dotimport.go line 1 imports cobra with a dot, so its names cannot be told apart from the package's own",
     "typealias/typealias.go info cli_child_unproven: a child of cobra command \"typealias\" at line 15 is not proven"
   ],
   "edges": [

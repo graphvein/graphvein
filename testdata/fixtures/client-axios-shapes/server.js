@@ -1,0 +1,12 @@
+const express = require('express');
+const app = express();
+const h = (req, res) => res.json({});
+app.get('/api/plain', h);
+app.get('/v2/api/plain', h);
+app.post('/api/plain', h);
+app.get('/api/user', h);
+app.get('/api/me', h);
+app.get('/svc/api/user', h);
+app.get('/items', h);
+app.get('/svc/items', h);
+app.listen(3000);

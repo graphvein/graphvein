@@ -88,7 +88,7 @@ func TestParameterWrites(t *testing.T) {
 	}
 	// Written parameters: no wrapper, and no wrapper-derived invocation.
 	notWrappers := []string{"web/ipc.ts:4", "recovered.ts:2"}
-	for _, line := range []int{13, 15, 17, 18, 20, 21, 22, 23, 25, 26, 28, 30, 32} {
+	for _, line := range []int{13, 15, 17, 18, 20, 21, 22, 23, 25, 26, 28} {
 		notWrappers = append(notWrappers, fmt.Sprintf("wrappers.ts:%d", line))
 	}
 	for _, line := range []int{2, 3, 4, 5, 6, 8, 9, 10, 11} {
@@ -100,12 +100,19 @@ func TestParameterWrites(t *testing.T) {
 		}
 	}
 	invocations := []string{"recovered.ts:3", "web/ipc.ts:7"}
-	for line := 4; line <= 16; line++ {
+	for line := 4; line <= 14; line++ {
 		invocations = append(invocations, fmt.Sprintf("calls.ts:%d", line))
 	}
 	for _, key := range invocations {
 		if s, ok := got[key]; ok {
 			t.Errorf("%s invokes a callable that writes its parameter: %+v", key, s)
+		}
+	}
+	// A written method or options parameter leaves the path readable (row
+	// HP-1): a call without a method.
+	for _, key := range []string{"calls.ts:15", "calls.ts:16"} {
+		if s := got[key]; s.status != "dynamic" || s.edges != 0 {
+			t.Errorf("%s gives a path to a function that writes its method: %+v", key, s)
 		}
 	}
 	golden.Check(t, "../../testdata/fixtures/parameter-writes.golden.json", projection)

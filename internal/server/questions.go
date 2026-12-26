@@ -24,6 +24,7 @@ import (
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/helpkind"
 	"github.com/graphvein/graphvein/internal/openapi"
+	"github.com/graphvein/graphvein/internal/routeservice"
 	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -102,6 +103,7 @@ var helpRows = []helpRow{
 	{"HR-44", "one question after an answer", "TestQuestionsMergedAfterAnswer"},
 	{"HR-45", "preview and re-link", "TestQuestionsServerSideBases"},
 	{"HR-46", "removing what placed nothing", "TestQuestionsDeclaredNotPlaced"},
+	{"HR-47", "unplaced outbound: a service you named", "TestQuestionsNamedService"},
 	{"HR-D", "default", "TestHelpContractTable"},
 }
 
@@ -253,7 +255,7 @@ type serviceChoice struct {
 // records and the project's members.
 func (d *helpData) loadServices(opt Options, rd *reader) error {
 	var stored []contract.Node
-	for _, kind := range identityKinds {
+	for _, kind := range identity.ModelKinds {
 		list, err := rd.nodes(kind)
 		if err != nil {
 			return err
@@ -294,6 +296,28 @@ func (d *helpData) loadServices(opt Options, rd *reader) error {
 		d.services = append(d.services, serviceChoice{value: v, label: "Our service " + name + " (Kubernetes Service, namespace " + ns + ")",
 			evidence: helpkind.Evidence{File: n.File, Line: lineOf(n), Text: "Service " + name}})
 	}
+	// Row HR-47: the services the user named, whose folder no deployment
+	// file gives.
+	named := routeservice.Named(compose, d.cfg.ServiceFolders)
+	d.identity.Declare(outbound.Declarations{Named: named, Tests: d.cfg.Tests})
+	for _, s := range named {
+		v := s.Reference
+		if !config.ValidServiceValue(v) {
+			v = config.ServiceNamed + v
+		}
+		if seen[v] {
+			continue
+		}
+		seen[v] = true
+		evidence := helpkind.Evidence{File: config.File, Text: "services.folders"}
+		for _, f := range d.cfg.ServiceFolders {
+			if f.Service == s.Reference {
+				evidence.Line = intPtr(f.Line)
+				break
+			}
+		}
+		d.services = append(d.services, serviceChoice{value: v, label: "Our service " + s.Name + " (code in " + strings.Join(s.Folders, "/, ") + "/, named by you)", folder: s.Folders[0], evidence: evidence})
+	}
 	if opt.project != nil {
 		for _, m := range opt.project.names {
 			if m == opt.Repository {
@@ -306,10 +330,6 @@ func (d *helpData) loadServices(opt Options, rd *reader) error {
 	sort.SliceStable(d.services, func(i, j int) bool { return d.services[i].value < d.services[j].value })
 	return nil
 }
-
-// identityKinds are the node kinds identity.NewModel reads.
-var identityKinds = []string{identity.KindCompose, identity.KindKubernetesService, identity.KindKubernetesWorkload, identity.KindHelmChart,
-	identity.KindListener, identity.KindGateway, identity.KindIngress, identity.KindImageBuild}
 
 type wrapperInfo struct {
 	fn, call contract.Node
@@ -586,6 +606,13 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 		q.Evidence = []helpkind.Evidence{{File: m.File, Line: intPtr(m.Line), Text: m.Hop}}
 		hop := shortHop(m.Hop)
 		q.Question = fmt.Sprintf("What prefix does `%s` (%s:%d) add in front of its %d %s?", hop, m.File, m.Line, m.Routes, pluralWord(m.Routes, "route", "routes"))
+		if m.Covers == openapi.MountCoversRoot && m.Setting == "" {
+			// Something above the hop is not read either (row HR-15).
+			q.Question = fmt.Sprintf("Which path stands in front of the %d %s below `%s` (%s:%d)?", m.Routes, pluralWord(m.Routes, "route", "routes"), hopCode(m.Hop), m.File, m.Line)
+		}
+		if m.Setting != "" {
+			q.Question = fmt.Sprintf("What path does `%s` hold? The code puts it in front of %d %s (%s:%d).", shortHop(m.Setting), m.Routes, pluralWord(m.Routes, "route", "routes"), m.File, m.Line)
+		}
 		// Presets: the prefixes the calls linked through the unknown
 		// prefix imply (UP-V1), the explorer's value set by you.
 		presets := map[string]*helpkind.Preset{}
@@ -627,6 +654,17 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 				pr.Evidence = append(pr.Evidence, helpkind.Evidence{File: config.File, Text: "explorer.path_values: set by you in the Explorer"})
 			}
 		}
+		for _, old := range earlierAnswers(m, d.cfg) {
+			pr := presets[old.value]
+			if pr == nil {
+				pr = &helpkind.Preset{ID: "earlier:" + old.value, Value: old.value, Label: old.value + " · from your earlier answer", Source: "earlier", Evidence: []helpkind.Evidence{}}
+				presets[old.value] = pr
+			}
+			pr.Evidence = append(pr.Evidence, old.evidence)
+			if note := "This question changed. " + replacedNote(m); !slices.Contains(q.Notes, note) {
+				q.Notes = append(q.Notes, note)
+			}
+		}
 		for _, pr := range presets {
 			if pr.Source == "calls" {
 				pr.Label = fmt.Sprintf("%s · %d %s link with this prefix", pr.Value, pr.Count, pluralWord(pr.Count, "call", "calls"))
@@ -635,6 +673,9 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 		}
 		helpkind.SortPresets(q.Presets)
 		q.Answer = routePrefixAnswer(m, q.Presets, d.routes)
+		if m.Covers == openapi.MountCoversRoot && m.Setting == "" {
+			q.Answer.Hint = "Type the whole path in front of these routes."
+		}
 		if m.Covers == openapi.MountCoversNothing {
 			q.Question = fmt.Sprintf("Does `%s` (%s:%d) pass its %d %s on unchanged?", hop, m.File, m.Line, m.Routes, pluralWord(m.Routes, "route", "routes"))
 			q.Answer = helpkind.Answer{Form: "yes_no", Other: false, Hint: "Choose yes when the code adds nothing in front of these routes.", More: "Yes declares the prefix / (nothing added) in graphvein.yaml routes.prefixes; it applies at the next index run."}
@@ -668,12 +709,83 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 			continue
 		}
 		reason := routepaths.DeclaredPrefixReasonText(routepaths.PrefixNoHop)
-		out = append(out, helpkind.Question{Kind: helpkind.RoutePrefix, Key: p.Hop, Question: "This declared prefix applies to nothing: " + reason + ".",
+		question := "This declared prefix applies to nothing: " + reason + "."
+		for _, m := range d.doc.Mounts {
+			if slices.ContainsFunc(m.Replaces, func(r openapi.MountReplaced) bool { return r.Key == p.Hop }) {
+				reason = strings.TrimSuffix(replacedNote(m), ".")
+				question = "This earlier answer is no longer used. " + replacedNote(m)
+				break
+			}
+		}
+		out = append(out, helpkind.Question{Kind: helpkind.RoutePrefix, Key: p.Hop, Question: question,
 			Evidence: []helpkind.Evidence{{File: config.File, Line: intPtr(p.Line), Text: "routes.prefixes"}}, Presets: []helpkind.Preset{}, Hidden: []helpkind.Hidden{}, Notes: []string{}, DependsOn: []string{},
 			Answer: helpkind.Answer{Form: "path", Hint: "Remove this declaration: nothing uses it."}, Gain: helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: "route_prefix.v1", Parts: map[string]int{}},
 			Declared: &helpkind.Declared{Value: p.Value, Line: p.Line, Reason: &reason}})
 	}
 	return out
+}
+
+// earlierAnswer is the answer of an older hop, as the hop that replaces it
+// takes it.
+type earlierAnswer struct {
+	value    string
+	evidence helpkind.Evidence
+}
+
+// earlierAnswers reads the answers graphvein.yaml still gives for hops m
+// replaces: without the known part that is read now. One that does not end in
+// it is left out, never guessed.
+func earlierAnswers(m openapi.Mount, cfg config.Config) []earlierAnswer {
+	var out []earlierAnswer
+	add := func(value, known string, e helpkind.Evidence) {
+		rest, ok := strings.CutSuffix(value, known)
+		if !ok {
+			return
+		}
+		if rest == "" {
+			rest = "/"
+		}
+		out = append(out, earlierAnswer{rest, e})
+	}
+	for _, r := range m.Replaces {
+		for _, p := range cfg.Routes.Prefixes {
+			if p.Hop == r.Key {
+				add(p.Value, r.KnownPart, helpkind.Evidence{File: config.File, Line: intPtr(p.Line), Text: "routes.prefixes: " + p.Value})
+			}
+		}
+		for _, pv := range cfg.Explorer.PathValues {
+			if pv.Key == r.Key {
+				add(pv.Value, r.KnownPart, helpkind.Evidence{File: config.File, Text: "explorer.path_values: " + pv.Value})
+			}
+		}
+	}
+	return out
+}
+
+// replacedNote says how the question of a hop changed.
+func replacedNote(m openapi.Mount) string {
+	name := m.Setting
+	if name == "" {
+		name = hopCode(m.Hop)
+	}
+	var known []string
+	for _, r := range m.Replaces {
+		if part := "`" + r.KnownPart + "`"; r.KnownPart != "" && !slices.Contains(known, part) {
+			known = append(known, part)
+		}
+	}
+	if len(known) == 0 {
+		return "Graphvein now asks for the value of `" + name + "`."
+	}
+	return "Graphvein now reads " + strings.Join(known, " and ") + " itself and asks for `" + name + "` alone."
+}
+
+// hopCode is a hop's code without the reason some hops store behind it.
+func hopCode(hop string) string {
+	if i := strings.Index(hop, " ("); i > 0 {
+		hop = hop[:i]
+	}
+	return shortHop(hop)
 }
 
 func declaredPathsOf(routes []contract.Node, hop string) int {
@@ -1225,8 +1337,8 @@ func baseShape(calls []contract.Node, routes []contract.Node) (template, missing
 	}
 	for _, c := range calls {
 		for _, p := range objects(c.Attributes["paths"]) {
-			t, ok := p["template"].(string)
-			if !ok || t == "" {
+			t := clients.OwnAddress(p)
+			if t == "" {
 				continue
 			}
 			if template == "" {
@@ -1737,6 +1849,8 @@ var unplacedReasonWords = map[string]string{
 // words, for "declared but not placed: <reason>" (row HR-43).
 var notPlacedWords = map[string]string{
 	outbound.ReasonGatewayNotRead:        "the gateway's routing for it is not read",
+	outbound.ReasonPageServerNotRead:     "the server the page is loaded from is not proven",
+	outbound.ReasonPageRequestsChanged:   "the page's code can change its requests",
 	outbound.ReasonIdentityAmbiguous:     "the deployment files name more than one service for it",
 	outbound.ReasonHostNotAService:       "its host names no service of this project",
 	outbound.ReasonServiceFolderUnknown:  "the service's code folder is not known (no Compose build, skaffold.yaml artifact or build command builds its image)",
@@ -1770,6 +1884,10 @@ func notPlaced(reason string) string {
 	}
 	return reason
 }
+
+// NotPlacedText is a stored unplaced_reason in plain words, for the MCP
+// server's unresolved tool.
+func NotPlacedText(reason string) string { return notPlaced(reason) }
 
 // declaredNotPlaced is the Help panel's reason of a declaration that
 // places none of its calls (row HR-43).
@@ -1918,7 +2036,7 @@ func effectOfChoices(value string, g *unplacedGroup, routes []contract.Node, sit
 		for _, c := range g.calls {
 			method, _ := c.Attributes["method"].(string)
 			template, _ := unplacedPath(c)
-			r := l.Link(id, method, outboundlink.JoinBase(id.BasePath, template), false, false)
+			r := l.Link(id, method, outbound.JoinPath(id.BasePath, template, outbound.JoinText), false, false)
 			after := linkState{Status: r.Status, Assumes: append([]string{}, id.Assumes...)}
 			if r.Status == "linked" {
 				linked++

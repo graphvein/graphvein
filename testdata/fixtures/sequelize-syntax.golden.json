@@ -29,10 +29,10 @@
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
+      "code": "unresolved_import",
       "file": "models/area.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
+      "message": "relative require ../utils/selector is unavailable",
+      "severity": "warning",
       "type": "diagnostic"
     },
     {
@@ -45,28 +45,21 @@
     {
       "code": "ts_structure_unread",
       "file": "models/index.js",
-      "message": "4 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=4)",
+      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
-      "code": "ts_structure_unread",
+      "code": "unresolved_import",
       "file": "models/legacy.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
-      "severity": "info",
+      "message": "relative require ./base is unavailable",
+      "severity": "warning",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "plain/other.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=2)",
-      "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "ts_structure_unread",
-      "file": "utils/getConfig.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
+      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=2)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -317,6 +310,63 @@
       "provenance": "fact",
       "source": "file:models/Order.ts#models%2FOrder.ts",
       "target": "file:lib/sequelize.ts#lib%2Fsequelize.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "models/index.js",
+          "span": {
+            "end_column": 36,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:models/index.js#models%2Findex.js",
+      "target": "file:models/area.js#models%2Farea.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "models/index.js",
+          "span": {
+            "end_column": 48,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:models/index.js#models%2Findex.js",
+      "target": "file:utils/getConfig.js#utils%2FgetConfig.js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "utils/getConfig.js",
+          "span": {
+            "end_column": 43,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:utils/getConfig.js#utils%2FgetConfig.js",
+      "target": "file:config/config.js#config%2Fconfig.js",
       "type": "edge"
     }
   ],

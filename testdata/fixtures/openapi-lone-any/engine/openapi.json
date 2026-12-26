@@ -1,0 +1,8 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Engine", "version": "1" },
+  "paths": {
+    "/metrics": { "put": { "responses": { "204": { "description": "set" } } }, "get": { "responses": { "200": { "description": "ok" } } } },
+    "/machine": { "get": { "responses": { "200": { "description": "ok" } } } }
+  }
+}

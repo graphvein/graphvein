@@ -33,7 +33,7 @@ type goRow struct {
 	Forms []string
 }
 
-// goContract is the claim contract in the docs' order: 53 rows plus D
+// goContract is the claim contract in the docs' order: 58 rows plus D
 // (GR-K4, the zero-value ServeMux, was added by step GR2, GR-C6, the
 // serving positions, by step GR4, GR-O7, path-preserving wrappers, by
 // step GR5, GR-G1, oapi-codegen generated servers, by step GR6, and GR-O8,
@@ -60,6 +60,7 @@ var goContract = []goRow{
 	{ID: "GR-R3", Side: goSideClaim, Unit: "GR2", Forms: []string{"`GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS(p, h...)`", "`Any(p, h...)`", "`Handle(m, p, h...)`", "`Match(ms, p, h...)`"}},
 	{ID: "GR-R4", Side: goSideClaim, Unit: "GR2", Forms: []string{"`Static(p, dir)`", "`StaticFS(p, fs)`", "`StaticFile(p, file)`", "`StaticFileFS(p, file, fs)`"}},
 	{ID: "GR-P1", Side: goSideClaim, Unit: "GR2", Forms: []string{"string literal", "constant", "`+`"}},
+	{ID: "GR-P3", Side: goSideClaim, Unit: "T126", Forms: []string{"`go.work`", "`replace`", "`required version`"}},
 	{ID: "GR-P2", Side: goSideClaim, Unit: "GR2"},
 	{ID: "GR-C1", Side: goSideClaim, Unit: "GR3"},
 	{ID: "GR-C2", Side: goSideClaim, Unit: "GR3"},
@@ -91,6 +92,7 @@ var goContract = []goRow{
 	{ID: "GM-O2", Side: goSideClaim, Unit: "T098"},
 	{ID: "GM-R1", Side: goSideClaim, Unit: "T098", Forms: []string{"`r.HandleFunc(p, f)`", "`r.Handle(p, h)`", "`r.Path(p)`", "`.Methods(ms...)`"}},
 	{ID: "GM-R2", Side: goSideClaim, Unit: "T098"},
+	{ID: "GM-R3", Side: goSideClaim, Unit: "T126"},
 	{ID: "GM-P1", Side: goSideClaim, Unit: "T098"},
 	{ID: "GM-C1", Side: goSideClaim, Unit: "T098"},
 	{ID: "GM-C2", Side: goSideClaim, Unit: "T098", Forms: []string{"call order"}},

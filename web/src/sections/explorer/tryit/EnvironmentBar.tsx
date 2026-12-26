@@ -17,7 +17,7 @@ import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { LabelChip } from "@/sections/explorer/tryit/dialogs";
 import { rovingKey } from "@/sections/explorer/tryit/roving";
-import { useTryIt } from "@/sections/explorer/tryit/TryIt";
+import { useTryIt, type TryItScope } from "@/sections/explorer/tryit/TryIt";
 
 /** AuthLine says where the selected environment's auth comes from, never
  * a value: the variable (set or not), or a value typed for the session. */
@@ -28,7 +28,7 @@ function AuthLine({ env }: { env: Environment }) {
   const l = label(style, "tryAuth", { header: a.header, env: a.env, set: a.envSet, session: a.sessionValue, prefix: a.prefix });
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-[12.5px]" data-testid="env-auth">
-      <span className="text-muted-foreground">Auth</span>
+      <span className="text-muted-foreground">Login</span>
       <span className={cn("inline-flex h-6 items-center gap-1 rounded-md border px-1.5", a.env !== null && !a.envSet && !a.sessionValue && "border-dynamic/50 text-dynamic")} title={l.title}>
         <KeyRound aria-hidden="true" className="size-3.5" />
         <span className="font-mono text-[12px]">{l.text}</span>
@@ -43,7 +43,7 @@ function AuthLine({ env }: { env: Environment }) {
           data-testid="clear-session-auth"
         >
           <X aria-hidden="true" />
-          Clear the session value
+          Clear the session login
         </Button>
       ) : (
         <Button
@@ -54,7 +54,7 @@ function AuthLine({ env }: { env: Environment }) {
           }}
           data-testid="enter-session-auth"
         >
-          Enter a value for this session
+          Enter a login for this session
         </Button>
       )}
     </div>
@@ -90,12 +90,36 @@ function SuggestionRow({ s, onUse }: { s: Suggestion; onUse: () => void }) {
   );
 }
 
+/** ServicePicker stands for the suggestions while every service is shown:
+ * they are read from one service's own files. */
+function PerServiceNote() {
+  return (
+    <p className="text-[12.5px] text-muted-foreground" data-testid="suggestions-per-service">
+      Suggestions are read from one service&apos;s own files. Choose a service, or use “Set Try it address” beside its name.
+    </p>
+  );
+}
+
+/** addressText is what an environment's address reads as: its base URL,
+ * or for an environment with an address per service, how many of the shown
+ * services and folders have one. */
+export function addressText(env: Environment, scope: TryItScope | null): { text: string; mono: boolean } {
+  if (scope === null) return { text: env.baseUrl, mono: true };
+  const addresses = env.addresses ?? [];
+  if (addresses.length === 0) return { text: `${env.baseUrl}, one address for all services`, mono: false };
+  if (scope.service !== null) return env.baseUrl !== "" ? { text: env.baseUrl, mono: true } : { text: `no address for ${scope.service.label}`, mono: false };
+  const of = scope.parts.filter((p) => addresses.some((a) => a.service === p.key)).length;
+  const what = scope.parts.every((p) => p.known) ? "services" : "services and folders";
+  return { text: `an address for ${String(of)} of ${String(scope.parts.length)} ${what}`, mono: false };
+}
+
 /** Picker is the popover with the environments, Add a URL and the
  * suggestions. */
 function Picker({ onClose }: { onClose: () => void }) {
   const t = useTryIt();
   const [url, setUrl] = useState("");
-  const suggestions = useApiRequest(t === null ? null : "suggestions", (signal) => t?.client.suggestions({ signal }) ?? Promise.reject(new Error("no try-it")));
+  const all = t !== null && t.scope !== null && t.scope.service === null;
+  const suggestions = useApiRequest(t === null || all ? null : `suggestions ${t.scope?.service?.key ?? ""}`, (signal) => t?.client.suggestions({ signal }) ?? Promise.reject(new Error("no try-it")));
   if (t === null || t.envs === null) return null;
   const envs = t.envs;
   return (
@@ -136,8 +160,8 @@ function Picker({ onClose }: { onClose: () => void }) {
                   <span className="flex min-w-0 items-center gap-2">
                     <LabelChip env={e} />
                     <b className="font-semibold whitespace-nowrap">{e.name}</b>
-                    <span className="min-w-0 truncate font-mono text-[12px]" title={e.baseUrl}>
-                      {e.baseUrl}
+                    <span className={cn("min-w-0 truncate text-[12px]", addressText(e, t.scope).mono && "font-mono")} title={addressText(e, t.scope).text}>
+                      {addressText(e, t.scope).text}
                     </span>
                   </span>
                   <span className="flex flex-wrap gap-x-2 text-[11px] text-muted-foreground">
@@ -205,7 +229,9 @@ function Picker({ onClose }: { onClose: () => void }) {
           Suggested from the repository
           <span className="font-normal tracking-normal normal-case">used only after you pick one</span>
         </div>
-        {suggestions.state.kind === "ok" ? (
+        {all ? (
+          <PerServiceNote />
+        ) : suggestions.state.kind === "ok" ? (
           suggestions.state.data.suggestions.length === 0 ? (
             <p className="text-[12.5px] text-muted-foreground">No base URL is suggested: no published port, router, spec server or listen call was read.</p>
           ) : (
@@ -256,12 +282,12 @@ export function EnvironmentBar({ openAtStart = false }: { openAtStart?: boolean 
                   <>
                     <LabelChip env={env} />
                     <b className="font-semibold">{env.name}</b>
-                    <span className="min-w-0 truncate font-mono text-[12px]">{env.baseUrl}</span>
+                    <span className={cn("min-w-0 truncate text-[12px]", addressText(env, t.scope).mono ? "font-mono" : "text-muted-foreground")}>{addressText(env, t.scope).text}</span>
                   </>
                 ) : t.envs === null ? (
                   <span className="text-muted-foreground">{t.loadError !== null ? "not read" : "reading…"}</span>
                 ) : t.envs.environments.length === 0 ? (
-                  <span className="text-muted-foreground">none configured: add one</span>
+                  <span className="text-muted-foreground">{t.scope?.service != null ? `no address for ${t.scope.service.label}: add one` : "none configured: add one"}</span>
                 ) : (
                   <span className="text-muted-foreground">none selected</span>
                 )}
@@ -284,7 +310,7 @@ export function EnvironmentBar({ openAtStart = false }: { openAtStart?: boolean 
             </Popover.Portal>
           </Popover.Root>
         </div>
-        {env !== null && <AuthLine env={env} />}
+        {env !== null && !(t.scope !== null && (t.scope.service === null || env.addressMissing === true)) && <AuthLine env={env} />}
         {env !== null && (
           <Button
             size="xs"

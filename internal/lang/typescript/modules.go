@@ -3,7 +3,10 @@ package typescript
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"path"
+	"slices"
+	"sort"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -32,6 +35,10 @@ type ModuleResolution struct {
 	// family consumers that need a package identity read it as the package
 	// through Package and the export bindings.
 	DeclaredPackage bool
+	// Build is the build output File is the source of (rows WS-3, WS-4);
+	// only a Built resolver sets it, and the resolution holds under
+	// BuildAssumption.
+	Build *BuildUse
 }
 
 // Package reports whether family consumers (models, table access,
@@ -46,6 +53,38 @@ type ExportBinding struct {
 	File, Name, Identity string
 	Namespace, External  bool
 	Ambiguous            bool
+	// CommonJS marks the value of a CommonJS module (row RQ-5): its
+	// members are read from File's CommonJS bindings.
+	CommonJS bool
+	// Aliased marks a binding reached through a module-alias specifier
+	// (row MA-3) or a workspace build output (rows WS-3, WS-4): it holds
+	// under the row's assumption, so its calls edge is inferred.
+	Aliased bool
+	// Build and Registrations name what Aliased rests on: the build output
+	// read as its source, and a file whose package scope registers the
+	// alias.
+	Build         *BuildUse
+	Registrations string
+}
+
+// restingOn is b with what o rests on added.
+func (b ExportBinding) restingOn(o ExportBinding) ExportBinding {
+	b.Aliased = b.Aliased || o.Aliased
+	if b.Build == nil {
+		b.Build = o.Build
+	}
+	if b.Registrations == "" {
+		b.Registrations = o.Registrations
+	}
+	return b
+}
+
+// throughBuild is b with the build output use added (nil: none).
+func (b ExportBinding) throughBuild(use *BuildUse) ExportBinding {
+	if use == nil || b.File == "" {
+		return b
+	}
+	return b.restingOn(ExportBinding{Aliased: true, Build: use})
 }
 
 // ModuleResolver shares inventory-only decisions across calls, imports and routes.
@@ -73,10 +112,31 @@ type ModuleResolver struct {
 	// skipped or dropped files; directories with a trailing "/"), set by
 	// WithUnread. Only the CommonJS loader rows read it (Unread).
 	unread map[string]bool
+	// unreadNames are the names of unread, sorted.
+	unreadNames []string
 	// generated holds the configurations SvelteKit generates and the
 	// repository does not hold (rows SK-1..SK-6), by path; TS-C1 reads
 	// them as scanned configurations, only through `extends`.
 	generated map[string][]byte
+	// require memoizes the CommonJS require rows for the relink
+	// (require.go).
+	require *requireState
+	// buildConfigs holds the bundler configurations read; builds maps the
+	// build outputs of the workspace packages to their sources (rows WS-1,
+	// WS-2), computed on first use; usesBuilds marks a Built resolver, built
+	// the shared one, buildUses what it read. lookingUpBuilds and
+	// foundBuild serve one lookup (builtLookup).
+	buildConfigs map[string]BuildConfigFile
+	builds       map[string]*BuildUse
+	usesBuilds   bool
+	built        *ModuleResolver
+	buildUses    map[string]*BuildUse
+	// buildFiles maps a source file to the build outputs that led to it.
+	buildFiles      map[string]map[string]bool
+	lookingUpBuilds bool
+	foundBuild      *BuildUse
+	// exportsWritten caches writtenExports.
+	exportsWritten map[string]map[string]bool
 }
 
 // ResolverOption sets an input of the resolver that is not scanned
@@ -86,6 +146,7 @@ type ResolverOption func(*resolverInputs)
 type resolverInputs struct {
 	svelteKit       map[string]SvelteKitFile
 	svelteKitUnread []string
+	buildConfigs    map[string]BuildConfigFile
 }
 
 // WithSvelteKit gives the resolver the readings of the SvelteKit
@@ -111,6 +172,7 @@ func (r *ModuleResolver) WithUnread(paths []string) *ModuleResolver {
 	for _, p := range paths {
 		r.unread[p] = true
 	}
+	r.unreadNames = slices.Sorted(maps.Keys(r.unread))
 	return r
 }
 
@@ -166,6 +228,7 @@ func NewModuleResolver(files map[string]Facts, sources map[string][]byte, option
 	}
 	r.workspaceLinks()
 	r.workspaceOutputs()
+	r.buildConfigs = in.buildConfigs
 	r.prepareStaticCalls()
 	return r
 }
@@ -300,6 +363,11 @@ func (r *ModuleResolver) resolveSite(file, module string) ModuleResolution {
 	}
 	name := packageName(module)
 	if r.linkedPackage(file, name) {
+		// Rows WS-3 and WS-U: the entry may be the output of a build the
+		// repository's configuration names.
+		if use := r.builtLookup(func() string { return r.resolveWith(file, module, o).file }); use != nil {
+			return ModuleResolution{File: use.Source, Row: "WS-3", Build: use}
+		}
 		return ModuleResolution{Refusal: unreadWorkspaceEntry}
 	}
 	if candidates, matched := pathsCandidates(module, o); matched {
@@ -307,7 +375,13 @@ func (r *ModuleResolver) resolveSite(file, module string) ModuleResolution {
 		// inventory: the compiler goes on to node_modules, but the targets
 		// are often generated or ignored files of this repository, so the
 		// name proves no package. The targets are kept for generated-client
-		// prediction (Orval), as for a relative import.
+		// prediction (Orval), as for a relative import. When the repository
+		// neither holds a target nor ignores one, and a package.json at or
+		// above the file declares the package, the compiler's next step
+		// finds that package (row TS-I5).
+		if validPackageName(name) && !r.scannedPackageName(name) && r.declaredDependency(file, name) && !r.mayHoldTarget(name, candidates) {
+			return ModuleResolution{External: true, Row: "TS-I5", Candidates: candidates}
+		}
 		return ModuleResolution{Refusal: unreadPathsTargetMissing, Candidates: candidates}
 	}
 	if !validPackageName(name) {
@@ -327,6 +401,38 @@ func (r *ModuleResolver) resolveSite(file, module string) ModuleResolution {
 	// files outside the scanned inventory look like package names too: no
 	// package.json in reach declares this one, so nothing proves a package.
 	return ModuleResolution{Refusal: unreadUndeclaredPackage}
+}
+
+// mayHoldTarget reports whether a `paths` target of the package name may
+// exist on disk where Graphvein did not read it: an ignored or skipped file
+// of that path with some extension, or an ignored directory of that name or
+// above it. A target inside node_modules is the installed package itself
+// when its path continues with the package's name (or with its `@types`
+// package), and another module otherwise.
+func (r *ModuleResolver) mayHoldTarget(name string, candidates []string) bool {
+	for _, c := range candidates {
+		if at := strings.LastIndex("/"+c, "/node_modules/"); at >= 0 {
+			rest := ("/" + c)[at+len("/node_modules/"):]
+			types := "@types/" + strings.Replace(strings.TrimPrefix(name, "@"), "/", "__", 1)
+			if rest == name || strings.HasPrefix(rest, name+"/") || rest == types || strings.HasPrefix(rest, types+"/") {
+				continue
+			}
+			return true
+		}
+		if strings.HasPrefix(c, "..") {
+			// Outside the repository.
+			return true
+		}
+		if _, ok := r.Unread(c); ok {
+			return true
+		}
+		for _, start := range []string{c + ".", c + "/"} {
+			if i := sort.SearchStrings(r.unreadNames, start); i < len(r.unreadNames) && strings.HasPrefix(r.unreadNames[i], start) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // unreadDeclaredPackage reports whether a bare specifier of a file whose
@@ -388,6 +494,9 @@ func nodeBuiltin(module string) bool {
 	rest, ok := strings.CutPrefix(module, "node:")
 	return ok && nodeBuiltins[rest]
 }
+
+// NodeBuiltin reports whether a specifier names a Node built-in module.
+func NodeBuiltin(module string) bool { return nodeBuiltin(module) }
 
 // assetExtension reports a specifier whose extension (before any query) is
 // not one the compiler loads as a module.
@@ -533,6 +642,10 @@ func (r *ModuleResolver) Export(file, name string) ExportBinding {
 		return b
 	}
 	b := r.export(file, name, map[string]bool{})
+	for output := range r.buildFiles[file] {
+		// What a package's entry exports is reached through its build too.
+		r.entered(b, r.builds[output])
+	}
 	r.exports[key] = b
 	return b
 }
@@ -545,10 +658,11 @@ func (r *ModuleResolver) imported(file, module, name string, seen map[string]boo
 	if v.File == "" {
 		return ExportBinding{}
 	}
-	if name == "*" {
-		return ExportBinding{File: v.File, Namespace: true}
+	b := ExportBinding{File: v.File, Namespace: true}
+	if name != "*" {
+		b = r.export(v.File, name, seen)
 	}
-	return r.export(v.File, name, seen)
+	return r.entered(b.throughBuild(v.Build), v.Build)
 }
 
 func (r *ModuleResolver) local(file, name string, seen map[string]bool) ExportBinding {
@@ -684,6 +798,7 @@ func (r *ModuleResolver) ImportBinding(file, module, exported, member string) Ex
 		} else {
 			b = r.Export(v.File, exported)
 		}
+		b = r.entered(b.throughBuild(v.Build), v.Build)
 	}
 	if member != "" {
 		b = r.Member(b, member)
@@ -693,11 +808,33 @@ func (r *ModuleResolver) ImportBinding(file, module, exported, member string) Ex
 
 // Member resolves namespace chains with complete-result memoization.
 func (r *ModuleResolver) Member(b ExportBinding, name string) ExportBinding {
+	if b.CommonJS {
+		out := r.cjsExport(b.File, name, map[string]bool{})
+		if out.Identity != "" || out.CommonJS {
+			out = out.restingOn(b)
+		}
+		return out
+	}
 	if b.External {
 		return r.member(b, name, nil)
 	}
 	if b.Namespace {
-		return r.Export(b.File, name)
+		out := r.Export(b.File, name)
+		if out.File != "" {
+			out = out.restingOn(b)
+		}
+		return out
 	}
 	return ExportBinding{}
+}
+
+// OutsidePackage reports that a specifier names a package outside the
+// repository, and its name: a declared dependency of a manifest at or
+// above the file that is no Node module and no package of the repository.
+func (r *ModuleResolver) OutsidePackage(file, spec string) (string, bool) {
+	name := packageName(spec)
+	if nodeBuiltin(spec) || !r.unreadDeclaredPackage(file, spec) {
+		return name, false
+	}
+	return name, true
 }

@@ -1,6 +1,6 @@
 # Claim contract: gin, chi and net/http route shape
 
-ADR 0081 (**Accepted**), section "Shape model". Rows `SH-G1`..`SH-G38` and
+ADR 0081 (**Accepted**), section "Shape model". Rows `SH-G1`..`SH-G39` and
 the default row `D`. They say which Go code forms the route shape of a gin
 v1, chi v5 or net/http route reads, and what each one may claim in the
 shared model of the [route shape claim contract](route-shape.md) (rows
@@ -89,8 +89,9 @@ Precision rules that hold for every row:
 | SH-G34 | names passed in | `name:literal`, `name:constant`, `name:argument` | A read's name is a string literal, a package-level string constant, or a parameter its caller passed one of these to (H20). Any other name claims nothing (noted). |
 | SH-G35 | gin's request and writer | `gin:Request`, `gin:Writer` | `c.Request` is a request value and `c.Writer` a writer value: the net/http rows read them, and calls passing them are followed. |
 | SH-G36 | generated servers | `oapi:generated` | A route of an oapi-codegen generated server (H21): every section `not_read` with reason "generated from spec"; the committed spec is the shape source. |
-| SH-G37 | section states | `state:partial`, `security:not_read` | Every section the handler was read for is `partial` with a reason (middleware is not read; what was not followed); a section with nothing read says so. Security stays `not_read` unless a row of the route security claim contract reads a source (SH-S19..SH-S22). |
+| SH-G37 | section states | `state:partial`, `security:not_read` | Every section the handler was read for is `partial` with a reason (which middleware is not read; what was not followed); a section with nothing read says so. It is never `none_found`: the payload keeps calls, not other uses of a request value (`r.URL.RawQuery`, `r.Header["X"]`, a value stored), so nothing shows that the handler reads none. Security stays `not_read` unless a row of the route security claim contract reads a source (SH-S19..SH-S22). |
 | SH-G38 | chain records | `follow:one-per-route` | One follow per route carries all request values; each chain is stored once, under the first section its last function contributed to, else `responses`. |
+| SH-G39 | middleware that is one repository function | `middleware:function`, `middleware:method-value`, `middleware:literal` | A gin or chi middleware proven to run before the handler (the route's own middleware arguments and `group_middleware`, SH-S18) that is a repository function or a method value taking the request (`auth.RequireKey`), or the one function literal written in its `Use` call, is read by the rows above like a handler. Query, header, cookie and form names it reads and the statuses it answers become items of kind `read_in_middleware` (SM-30), the first chain step naming the middleware at its registration; a response's body is not stated. Every such response carries a `condition`: the payload does not keep the test of the method or path around a call. A function that returns the middleware (`func(next http.Handler) http.Handler`, a factory) is not read: the payload does not keep which literal a function returns. Middleware of `group_middleware_unknown` gives nothing. |
 | D | anything no row covers | | Not claimed: the section stays `partial` with its reason. |
 
 ## Hazards

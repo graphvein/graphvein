@@ -1,0 +1,11 @@
+package main
+
+import "net/http"
+
+func docs(w http.ResponseWriter, r *http.Request) {}
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/", docs)
+	http.ListenAndServe(":8081", mux)
+}

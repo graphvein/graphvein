@@ -407,10 +407,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "distance": 3,
             "kind": "client_call",
             "node": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
@@ -482,8 +482,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "evidence": [
                   {
                     "file": "src/api.ts",
@@ -510,10 +510,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "distance": 4,
             "kind": "function",
             "node": "function:src/api.ts#listUsers",
@@ -585,8 +585,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "evidence": [
                   {
                     "file": "src/api.ts",
@@ -636,10 +636,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "distance": 5,
             "kind": "function",
             "node": "function:src/page.ts#UsersPage",
@@ -711,8 +711,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "evidence": [
                   {
                     "file": "src/api.ts",
@@ -1002,10 +1002,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "distance": 2,
             "kind": "client_call",
             "node": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
@@ -1038,8 +1038,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "evidence": [
                   {
                     "file": "src/api.ts",
@@ -1066,10 +1066,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "distance": 3,
             "kind": "function",
             "node": "function:src/api.ts#listUsers",
@@ -1102,8 +1102,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "evidence": [
                   {
                     "file": "src/api.ts",
@@ -1153,10 +1153,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "distance": 4,
             "kind": "function",
             "node": "function:src/page.ts#UsersPage",
@@ -1189,8 +1189,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "evidence": [
                   {
                     "file": "src/api.ts",
@@ -1473,10 +1473,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "distance": 2,
             "kind": "client_call",
             "node": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
@@ -1510,8 +1510,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "evidence": [
                   {
                     "file": "src/api.ts",
@@ -1541,10 +1541,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "distance": 3,
             "kind": "function",
             "node": "function:src/api.ts#listUsers",
@@ -1578,8 +1578,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "evidence": [
                   {
                     "file": "src/api.ts",
@@ -1632,10 +1632,10 @@
           },
           {
             "assumptions": [
-              "matched across project repositories; base URL not proven"
+              "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
-            "confidence": 0.9,
+            "confidence": 0.8,
             "distance": 4,
             "kind": "function",
             "node": "function:src/page.ts#UsersPage",
@@ -1669,8 +1669,8 @@
                 "via": null
               },
               {
-                "assumption": "matched across project repositories; base URL not proven",
-                "confidence": 0.9,
+                "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+                "confidence": 0.8,
                 "evidence": [
                   {
                     "file": "src/api.ts",
@@ -2158,7 +2158,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -2410,7 +2410,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],

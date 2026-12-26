@@ -1,0 +1,31 @@
+# Nothing says what the other Service runs.
+none shop/server.js:3
+diagnostic where the calls to it run, user is another service or has other ports.
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://user:8080/users");
+});
+-- k8s.yaml --
+apiVersion: v1
+kind: Service
+metadata: {name: user, namespace: a}
+spec: {selector: {app: user}, ports: [{port: 8080}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: user, namespace: b}
+spec: {selector: {app: user}, ports: [{port: 8080}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: user, namespace: b}
+spec:
+  template:
+    metadata: {labels: {app: user}}
+    spec: {containers: [{name: user, image: ex/user}]}
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "kubernetes:b/user", addresses: ["user:8080"]}

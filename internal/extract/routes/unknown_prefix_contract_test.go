@@ -16,6 +16,7 @@ const (
 	upDefaultTable = "\n## Default\n"
 	upDocsTable    = "\n### Unknown-prefix paths claim contract (route side)\n"
 	upFixture      = "../../../testdata/fixtures/unknown-prefix-go"
+	upBaseFixture  = "../../../testdata/fixtures/base-path-setting"
 )
 
 // upImplemented are the T033 implementation steps whose route-side rows are
@@ -135,8 +136,8 @@ func TestUnknownPrefixContract(t *testing.T) {
 }
 
 // TestUnknownPrefixContractTags is the tag half: linking the
-// unknown-prefix-go fixture and the go-routes fixture (its generated
-// servers, UP-3) reaches every row and listed form of the implemented
+// unknown-prefix-go and base-path-setting fixtures and the go-routes fixture
+// (its generated servers, UP-3) reaches every row and listed form of the implemented
 // steps and every D form; every tag names a row, a listed form or a D
 // form.
 func TestUnknownPrefixContractTags(t *testing.T) {
@@ -145,20 +146,22 @@ func TestUnknownPrefixContractTags(t *testing.T) {
 		sources["gr/"+f] = s
 	}
 	up := map[string]string{}
-	err := filepath.WalkDir(upFixture, func(p string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
-		}
-		data, err := os.ReadFile(p)
+	for prefix, dir := range map[string]string{"up/": upFixture, "base/": upBaseFixture} {
+		err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+			if err != nil || d.IsDir() || filepath.Ext(p) != ".go" && filepath.Base(p) != "go.mod" && dir == upBaseFixture {
+				return err
+			}
+			data, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			rel, _ := filepath.Rel(dir, p)
+			up[prefix+filepath.ToSlash(rel)] = string(data)
+			return nil
+		})
 		if err != nil {
-			return err
+			t.Fatal(err)
 		}
-		rel, _ := filepath.Rel(upFixture, p)
-		up["up/"+filepath.ToSlash(rel)] = string(data)
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
 	}
 	for f, s := range up {
 		sources[f] = s

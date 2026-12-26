@@ -1128,6 +1128,54 @@
               }
             ],
             "wording": "reads this table"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:models/app/queries.py#largest_team",
+            "provenance": "fact",
+            "relation": "I8",
+            "seed": "column:models/app/models.py#Hero.age",
+            "steps": [
+              {
+                "access": {
+                  "assumes": [],
+                  "column_use": "not_extracted",
+                  "operations": [
+                    "select"
+                  ],
+                  "role": "executes",
+                  "rows": [
+                    "CT-P1"
+                  ],
+                  "tool": "sqlmodel",
+                  "verification": "oracle",
+                  "verification_wording": "verified by an oracle"
+                },
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "models/app/queries.py",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 17,
+                      "start_column": 24,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "reads_table",
+                "provenance": "fact",
+                "relation": "I8",
+                "removed": false,
+                "source": "function:models/app/queries.py#largest_team",
+                "target": "table:models/app/models.py#Hero",
+                "via": null
+              }
+            ],
+            "wording": "reads this table"
           }
         ],
         "seeds": [
@@ -1137,19 +1185,10 @@
           {
             "found": [
               "function:models/app/queries.py#hero_by_id",
-              "function:models/app/queries.py#heroes"
+              "function:models/app/queries.py#heroes",
+              "function:models/app/queries.py#largest_team"
             ],
-            "may_also_be_used_by": [
-              {
-                "line": 17,
-                "owner": "function:models/app/queries.py#largest_team",
-                "partial": true,
-                "provenance": "inferred",
-                "reason": "site_partial: a function entity names a model the row does not claim (implicit FROM)",
-                "row": "CT-P1",
-                "tool": "sqlmodel"
-              }
-            ],
+            "may_also_be_used_by": [],
             "may_also_wording": "may also be used by",
             "table": "table:models/app/models.py#Hero",
             "wording": "uses found"
@@ -1166,7 +1205,7 @@
             }
           ],
           "untraversed": {
-            "contains": 3
+            "contains": 4
           }
         }
       },
@@ -2335,7 +2374,7 @@
       "hints": [],
       "id": "column:models/app/models.py#Hero.age",
       "identity": "column:models/app/models.py#Hero.age",
-      "impact_count": 2,
+      "impact_count": 3,
       "kind": "column",
       "labels": [],
       "name": "Hero.age",
@@ -4164,7 +4203,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -4474,7 +4513,7 @@
         "hidden_tests": 0,
         "items": 0,
         "kinds": {},
-        "moves": 0,
+        "moves": 1,
         "other_changes": 0
       }
     ],
@@ -4482,7 +4521,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [

@@ -17,16 +17,25 @@ const goEchoMuxFixture = "../../../testdata/fixtures/go-routes-echomux"
 // goEchoMuxSources reads the go-routes-echomux fixture (task T098).
 func goEchoMuxSources(t *testing.T) map[string]string {
 	t.Helper()
+	return goSourcesOf(t, goEchoMuxFixture)
+}
+
+// goModulesFixture holds the constants of other modules (row GR-P3).
+const goModulesFixture = "../../../testdata/fixtures/go-routes-modules"
+
+// goSourcesOf reads a fixture's Go files, go.mod and go.work files.
+func goSourcesOf(t *testing.T, dir string) map[string]string {
+	t.Helper()
 	out := map[string]string{}
-	err := filepath.WalkDir(goEchoMuxFixture, func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".go") && !strings.HasSuffix(p, "go.mod") {
+	err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(p, ".go") && !strings.HasSuffix(p, "go.mod") && !strings.HasSuffix(p, "go.work") {
 			return err
 		}
 		data, err := os.ReadFile(p)
 		if err != nil {
 			return err
 		}
-		rel, _ := filepath.Rel(goEchoMuxFixture, p)
+		rel, _ := filepath.Rel(dir, p)
 		out[filepath.ToSlash(rel)] = string(data)
 		return nil
 	})
@@ -39,7 +48,26 @@ func goEchoMuxSources(t *testing.T) map[string]string {
 // TestGoEchoMuxGolden links the echo v4 and gorilla/mux fixture (rows GE-*
 // and GM-*) and checks its routes, paths, handler edges and diagnostics.
 func TestGoEchoMuxGolden(t *testing.T) {
-	nodes, edges, diags := goLink(t, goEchoMuxSources(t), nil)
+	golden.Check(t, "../../../testdata/fixtures/go-routes-echomux.golden.json", goFixtureLines(t, goEchoMuxSources(t)))
+}
+
+// TestGoModulesGolden links the go-routes-modules fixture (row GR-P3).
+func TestGoModulesGolden(t *testing.T) {
+	golden.Check(t, "../../../testdata/fixtures/go-routes-modules.golden.json", goFixtureLines(t, goSourcesOf(t, goModulesFixture)))
+}
+
+const goMuxExactFixture = "../../../testdata/fixtures/go-routes-mux-exact"
+
+// TestGoMuxExactGolden links the go-routes-mux-exact fixture (row GM-C2
+// without StrictSlash).
+func TestGoMuxExactGolden(t *testing.T) {
+	golden.Check(t, goMuxExactFixture+".golden.json", goFixtureLines(t, goSourcesOf(t, goMuxExactFixture)))
+}
+
+// goFixtureLines are goRouteLines with every route's path entries.
+func goFixtureLines(t *testing.T, sources map[string]string) []string {
+	t.Helper()
+	nodes, edges, diags := goLink(t, sources, nil)
 	lines := goRouteLines(nodes, edges, diags)
 	for _, n := range nodes {
 		var paths []string
@@ -52,6 +80,9 @@ func TestGoEchoMuxGolden(t *testing.T) {
 				if p.Conditional {
 					s += " conditional"
 				}
+				if hasName(p.Assumptions, goModuleCopyAssumption) >= 0 {
+					s += " " + goModuleCopyAssumption
+				}
 				paths = append(paths, s)
 			}
 		}
@@ -62,7 +93,7 @@ func TestGoEchoMuxGolden(t *testing.T) {
 		}
 		lines = append(lines, fmt.Sprintf("paths %s %v", n.Identity, paths))
 	}
-	golden.Check(t, "../../../testdata/fixtures/go-routes-echomux.golden.json", lines)
+	return lines
 }
 
 // TestGoMuxCovers checks GM-C2's cover decisions.
@@ -86,8 +117,27 @@ func TestGoMuxCovers(t *testing.T) {
 		{"/x/", "/x", goCoverYes},
 		{"/a/{x}", "/{y}/b", goCoverNo},
 	} {
-		if got := goMuxCovers(c.a, c.b); got != c.want {
+		if got := goMuxCovers(c.a, c.b, true); got != c.want {
 			t.Errorf("goMuxCovers(%q, %q) = %d, want %d", c.a, c.b, got, c.want)
+		}
+	}
+	// Without StrictSlash a trailing slash is another path.
+	for _, c := range []struct {
+		a, b string
+		want goCover
+	}{
+		{"/x/", "/x", goCoverNo},
+		{"/x", "/x/", goCoverNo},
+		{"/x/", "/x/", goCoverYes},
+		{"/{name}", "/x/", goCoverNo},
+		{"/{id:[0-9]+}", "/12/", goCoverNo},
+		{"/x/{*}", "/x", goCoverNo},
+		{"/x{*}", "/x-docs/{id}", goCoverYes},
+		{"/{v}/{*}", "/x/y", goCoverMaybe},
+		{"/a/{v}/{*}", "/b/y", goCoverNo},
+	} {
+		if got := goMuxCovers(c.a, c.b, false); got != c.want {
+			t.Errorf("goMuxCovers(%q, %q) without StrictSlash = %d, want %d", c.a, c.b, got, c.want)
 		}
 	}
 }
@@ -108,6 +158,8 @@ func TestGoEchoMuxClaimsExport(t *testing.T) {
 		Route     string `json:"route"`
 	}
 	nodes, _, _ := goLink(t, goEchoMuxSources(t), nil)
+	exact, _, _ := goLink(t, goSourcesOf(t, goMuxExactFixture), nil)
+	nodes = append(nodes, exact...)
 	claims := []claim{}
 	for _, n := range nodes {
 		ps, _ := n.Attributes["paths"].([]goPathEntry)

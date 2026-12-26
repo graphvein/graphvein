@@ -269,7 +269,20 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on FastAPI may pass exception_handlers (app/sub.py:7) can rewrite a raised HTTPException; keyword unpacking on FastAPI may pass exception_handlers (app/sub.py:7) can replace the 422 response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may pass exception_handlers (app/sub.py:7) can rewrite a raised HTTPException"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may pass exception_handlers (app/sub.py:7) can replace the 422 response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -414,7 +427,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -480,17 +498,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -507,17 +540,40 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on FastAPI may set default_response_class (app/sub.py:7): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may set default_response_class (app/sub.py:7): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependencies may come from keyword unpacking; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependencies may come from keyword unpacking"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -633,7 +689,16 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; include_router default_response_class CreatedJSON (app/main.py:20): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Include_router default_response_class CreatedJSON (app/main.py:20): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -846,17 +911,32 @@
             ],
             "sections": {
               "body": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -873,17 +953,48 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on FastAPI may pass exception_handlers (app/sub.py:7) can rewrite a raised HTTPException; keyword unpacking on FastAPI may set default_response_class (app/sub.py:7): the default success status is not read; keyword unpacking on FastAPI may pass exception_handlers (app/sub.py:7) can replace the 422 response",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may pass exception_handlers (app/sub.py:7) can rewrite a raised HTTPException"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may set default_response_class (app/sub.py:7): the default success status is not read"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may pass exception_handlers (app/sub.py:7) can replace the 422 response"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependencies may come from keyword unpacking; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependencies may come from keyword unpacking"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }
@@ -945,17 +1056,32 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "cookie": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "header": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
@@ -972,17 +1098,40 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "a dependencies= list is not read: dependencies may come from keyword unpacking",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A dependencies= list is not read: dependencies may come from keyword unpacking"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read; keyword unpacking on FastAPI may set default_response_class (app/sub.py:7): the default success status is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Keyword unpacking on FastAPI may set default_response_class (app/sub.py:7): the default success status is not read"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "a security dependency is not read: dependencies may come from keyword unpacking; middleware is not read",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A security dependency is not read: dependencies may come from keyword unpacking"
+                  },
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other security requirements"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               }

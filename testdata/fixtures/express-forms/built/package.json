@@ -1,0 +1,5 @@
+{
+  "name": "express-forms-built",
+  "private": true,
+  "workspaces": ["packages/*", "server"]
+}

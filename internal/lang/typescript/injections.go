@@ -223,13 +223,21 @@ func CaptureInjections(root *parse.Node, f Facts) InjectionSyntax {
 			calls[c.Expression.Offset] = c
 		}
 	}
-	owner := func(n *parse.Node, kind string) string {
-		for _, v := range f.Nodes {
-			if v.Kind == kind && v.Span != nil && v.Span.EndLine == int(n.EndRow)+1 && v.Span.EndColumn == int(n.EndColumn) {
-				return v.Identity
-			}
+	type ending struct {
+		kind         string
+		line, column int
+	}
+	owners := map[ending]string{}
+	for _, v := range f.Nodes {
+		if v.Span == nil {
+			continue
 		}
-		return ""
+		if key := (ending{v.Kind, v.Span.EndLine, v.Span.EndColumn}); owners[key] == "" {
+			owners[key] = v.Identity
+		}
+	}
+	owner := func(n *parse.Node, kind string) string {
+		return owners[ending{kind, int(n.EndRow) + 1, int(n.EndColumn)}]
 	}
 	type scopeRange struct {
 		start, end uint32

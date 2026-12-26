@@ -32,13 +32,14 @@ export function registration(r: RouteFacts): ShapeProvenance {
 function stored(shape: RouteShape, key: SectionKey): SectionStatus {
   const s = shape[key];
   if (s.state === "provably_none") return { kind: "provably_none", evidence: s.evidence };
-  if (s.state === "partial") return { kind: "partial", reason: s.reason };
+  if (s.state === "none_found") return { kind: "none_found", reason: s.reason ?? "" };
+  if (s.state === "partial") return { kind: "partial", reason: s.reason, gaps: s.gaps };
   if (s.state === "complete") return { kind: "complete", evidence: s.evidence };
-  return { kind: "not_read" };
+  return { kind: "not_read", ...(s.gaps.length > 0 ? { gaps: s.gaps } : {}) };
 }
 
 function base(name: string, type: string, provenance: ShapeProvenance): ItemView {
-  return { name, type, schema: null, presence: null, access: null, provenance, inDocument: true, row: null, why: null, notes: [] };
+  return { name, type, schema: null, presence: null, access: null, provenance, inDocument: true, row: null, why: null, contentType: null, notes: [] };
 }
 
 function schemaRef(schema: ShapeParam["schema"]): ItemView["schema"] {
@@ -61,7 +62,7 @@ export function shapeItems(shape: RouteShape, key: SectionKey): ItemView[] {
         .map((r) => ({
           ...base(r.status, r.schema === null ? "body not read" : r.schema.type === "null" ? "no body (proven empty)" : shapeTypeText(r.schema), r.provenance),
           schema: schemaRef(r.schema),
-          notes: r.content_type !== null ? [r.content_type] : [],
+          contentType: r.content_type,
         }))
         .sort((a, b) => a.name.localeCompare(b.name));
     case "security":

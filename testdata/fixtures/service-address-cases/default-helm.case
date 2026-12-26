@@ -1,0 +1,19 @@
+# A chart sets the variable; its values are not read.
+none shop/server.js:3 helm_not_evaluable
+-- chart/Chart.yaml --
+apiVersion: v2
+name: shop
+version: 1.0.0
+-- chart/templates/shop.yaml --
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: shop}
+spec:
+  template:
+    spec:
+      containers:
+        - name: shop
+          image: {{ .Values.image }}
+          env:
+            - name: U
+              value: {{ .Values.userUrl }}

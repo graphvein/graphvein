@@ -38,7 +38,7 @@ describe("parseRouteShape", () => {
   it("reads absence and another model version as no shape", () => {
     expect(parseRouteShape(undefined, "shape")).toBeNull();
     expect(parseRouteShape(null, "shape")).toBeNull();
-    expect(parseRouteShape({ ...shape(), version: 2 }, "shape")).toBeNull();
+    expect(parseRouteShape({ ...shape(), version: 3 }, "shape")).toBeNull();
   });
 
   it.each<[string, (s: Obj) => void]>([

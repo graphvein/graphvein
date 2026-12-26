@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.example.remote</groupId>
+    <artifactId>corporate-parent</artifactId>
+    <version>7</version>
+  </parent>
+  <artifactId>unread</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>${remote.group}</groupId>
+      <artifactId>lib</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <artifactId>nameless</artifactId>
+    </dependency>
+  </dependencies>
+</project>

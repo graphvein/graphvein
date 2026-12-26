@@ -1294,8 +1294,13 @@ func sortedAppend(list []string, v string) []string {
 	return out
 }
 
-// D: unclassified nodes are listed with their raw payloads only.
+// D: unclassified nodes are listed with their raw payloads only; one that
+// only moved in its file counts as a move (G2), as for every listed kind.
 func (c *classifier) unclassifiedNode(r *nodeRec) {
+	if b, h := r.side[base], r.side[head]; b != nil && h != nil && !r.bad && projectNode(b) == projectNode(h) {
+		c.group(GroupUnclassified).Moves++
+		return
+	}
 	kind := identityKind(r.rc.Key)
 	name := r.rc.Key
 	if n := r.any(); n != nil {

@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    // Declarations only: the bundler writes the JavaScript.
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist/types"
+  },
+  "include": ["src"]
+}

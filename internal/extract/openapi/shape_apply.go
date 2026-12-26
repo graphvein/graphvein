@@ -75,7 +75,7 @@ func (p *pass) applyShapes() {
 // code fact the spec contradicts gets a "spec differs" note (SH-O18).
 func (p *pass) applyShape(n contract.Node, frag *specShape, edge contract.Edge) error {
 	var s *routeshape.Shape
-	if value, ok := n.Attributes[routeshape.AttributeKey]; ok {
+	if value, ok := routeshape.Stored(n.Attributes); ok {
 		var err error
 		if s, err = routeshape.FromAttribute(value); err != nil {
 			return fmt.Errorf("reading the route's shape: %w", err)
@@ -133,7 +133,7 @@ func (p *pass) applyShape(n contract.Node, frag *specShape, edge contract.Edge) 
 	if err != nil {
 		return err
 	}
-	n.Attributes[routeshape.AttributeKey] = value
+	routeshape.Store(n.Attributes, value)
 	return nil
 }
 
@@ -158,6 +158,15 @@ func mergeState(sec *routeshape.Section, has bool, notes []string, extra string)
 		rowOf("state:provably_none_kept")
 		sec.Reason = joinNotes(sec.Reason, notesText(notes))
 		return false
+	}
+	if sec.State == routeshape.NoneFound {
+		// The handler uses nothing here and the spec documents something:
+		// partial, with the code's own sentence first (CodeState).
+		if !has {
+			return false
+		}
+		sec.State = routeshape.Partial
+		sec.Reason += " Every item is mapped from the committed spec"
 	}
 	rowOf("state:code_kept")
 	sec.Reason = joinNotes(sec.Reason, notesText(notes), extra)

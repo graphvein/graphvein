@@ -1,0 +1,7 @@
+server:
+  servlet:
+    context-path: "https://svc:{{P:spring-context-path}}@h.example.net/dev?token={{P:spring-context-query}}"
+spring:
+  datasource:
+    url: jdbc:mysql://svc:{{P:spring-yaml-url}}@db/app
+    password: "{{P:spring-yaml-password}}"

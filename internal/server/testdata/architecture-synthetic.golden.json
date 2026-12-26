@@ -554,6 +554,15 @@
       },
       "cells": {
         "auth": {
+          "middleware": {
+            "calls": 1,
+            "documented": [],
+            "earlier": 0,
+            "items": [],
+            "none": 0,
+            "unknown": 1,
+            "unread": 0
+          },
           "rows": [
             "AAD"
           ],
@@ -617,6 +626,62 @@
             "middleware checks.required (as written), declares express-jwt (expressjwt); middleware logger, mounted at /; middleware passport.authenticate('jwt'), mounted at /m, declares passport (jwt) (as written); mounted middleware ? (1 unread form); earlier route handlers ? (1 route layer may run first)": 1,
             "no route middleware (as written); documented: mixed (documented: apiKey; documented: none)": 1,
             "route_layer ValidateRequestHeaderLayer::bearer(\"token\"), declares tower-http (ValidateRequestHeaderLayer::bearer); layer axum::middleware::from_fn(check), middleware function check; layer ServiceBuilder::new().layer(TraceLayer::new_for_http()).laye… (as written); layers ? (1 unread form)": 1
+          },
+          "middleware": {
+            "calls": 5,
+            "documented": [
+              "apiKey",
+              "apiKey key in query",
+              "http bearer",
+              "none"
+            ],
+            "earlier": 1,
+            "items": [
+              {
+                "calls": 1,
+                "login": true,
+                "name": "ValidateRequestHeaderLayer::bearer(\"token\")"
+              },
+              {
+                "calls": 1,
+                "login": true,
+                "name": "checks.required"
+              },
+              {
+                "at": "/m",
+                "calls": 1,
+                "login": true,
+                "name": "passport.authenticate('jwt')"
+              },
+              {
+                "calls": 1,
+                "login": true,
+                "name": "OAuth2PasswordBearer"
+              },
+              {
+                "calls": 1,
+                "login": true,
+                "name": "APIKeyHeader"
+              },
+              {
+                "calls": 1,
+                "login": false,
+                "name": "axum::middleware::from_fn(check)"
+              },
+              {
+                "calls": 1,
+                "login": false,
+                "name": "ServiceBuilder::new().layer(TraceLayer::new_for_http()).layer(CompressionLayer::new()).layer(CorsLayer::permissive())"
+              },
+              {
+                "calls": 1,
+                "login": false,
+                "name": "logger"
+              }
+            ],
+            "none": 0,
+            "unknown": 1,
+            "unread": 3
           },
           "rows": [
             "AA1",

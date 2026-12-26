@@ -332,7 +332,7 @@ func printChanges(w io.Writer, r changes.Report) {
 				if s.Assumption == "" {
 					continue
 				}
-				fmt.Fprintf(w, "    via %s %s %s -> %s %s: %s\n", s.Kind, s.SourceRepository, s.Source, s.TargetRepository, s.Target, s.Assumption)
+				fmt.Fprintf(w, "    via %s %s %s -> %s %s: %s\n", s.Kind, s.SourceRepository, s.Source, s.TargetRepository, s.Target, plainText(s.Assumption))
 				if len(s.StaleReasons) > 0 {
 					fmt.Fprintf(w, "    stale: %s\n", strings.Join(s.StaleReasons, "; "))
 				}

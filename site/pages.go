@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -22,35 +23,75 @@ type pageData struct {
 	SiteURL     string
 	OGImage     string
 	Footer      string
+	Chart       bool // the page draws a chart of the comparison
 	Home        *homeView
 	Doc         *docView
 	Feature     *featurePageView
+	Map         *mapView                 // /features/
 	Text        map[string]template.HTML // named blocks of the small pages
 }
 
 type homeView struct {
-	Lead, Sublead, Eyebrow, Intro string
-	StatusShort                   string
-	DecidesShort, VerifiedShort   []shortView
-	Hero                          *mediaView
-	HeroVideo                     *heroVideo // served paths, or nil
-	CardsTitle                    string
-	Cards                         []cardView
-	Reads                         reads
-	Map                           *mapView
-	Install                       installView
-	Terminal                      terminalView
-	StatusIntro, StatusTable      template.HTML
-	Decides                       []decision
-	Verified                      []verifiedView
-	GalleryTitle                  string
-	Gallery                       []*mediaView
-	Coming                        []string
+	Lead, Sublead, Meta, Intro string
+	Trace                      *trace
+	Clip                       []clipVariant // the hero clip, or none
+	ClipNote                   string
+	Proof                      *proofView
+	Map                        *mapView
+	Found                      *foundView
+	Compare                    *chartView // nil while the comparison has no results
+	Stack                      *stackView
+	Sure                       *sureView
+	Start                      startView
+	Reads                      reads
+	Install                    installView
+	StatusIntro, StatusTable   template.HTML
+	Decides                    []decision
+	Verified                   []verifiedView
+}
+
+// clipVariant is one variant of the hero clip as an attribute of the video
+// element: Name is light, dark, lightnarrow or darknarrow
+// (html/template allows no hyphen in a name it inserts).
+type clipVariant struct{ Name, WebM, MP4 string }
+
+type evidenceView struct{ Href, Link, Name string }
+
+type proofView struct {
+	Title, Text, Of string
+	Sides           []proofSideView
+	Source          evidenceView
+}
+
+type proofSideView struct{ Label, Number string }
+
+type foundView struct {
+	Title, Text, Checked string
+	Bars                 []foundBarView // nil for the short block
+	Source               evidenceView
+}
+
+// foundBarView is one bar. Class is its width (p0 to p100, barCSS).
+type foundBarView struct{ Name, What, Number, Class string }
+
+type stackView struct {
+	Title string
+	Items []stackItem
+	More  shortView
+}
+
+type sureView struct {
+	Title string
+	Items []sureItem
+	Links []shortView
+}
+
+type startView struct {
+	Title, Text, Fine string
+	More              shortView
 }
 
 type shortView struct{ Text, Href string }
-
-type cardView struct{ Big, Baseline, Label, Text, Href, Link string }
 
 type verifiedView struct {
 	Title, Body, Href, LinkText string
@@ -175,8 +216,7 @@ func (s *site) readmeHTML(md string) (template.HTML, error) {
 }
 
 // media returns the view of a screenshot. With cropped, a screenshot
-// with a crop box shows its crop (the feature rows); the hero and the
-// gallery show the whole screenshot.
+// with a crop box shows its crop (the feature rows).
 func (s *site) media(name string, cropped bool) (*mediaView, error) {
 	f, ok := s.mediaEntry(name)
 	if !ok {
@@ -265,6 +305,25 @@ func (s *site) pageHref(src string) string {
 	return ""
 }
 
+// barClass is the width class of a registry number that is a whole
+// percentage; a number that is still open has an empty bar.
+func (c *content) barClass(id string) (string, error) {
+	for _, n := range c.Numbers {
+		if n.ID != id {
+			continue
+		}
+		if n.Pending != "" {
+			return "p0", nil
+		}
+		p, err := strconv.Atoi(strings.TrimSuffix(n.Show, "%"))
+		if err != nil || !strings.HasSuffix(n.Show, "%") || p < 0 || p > 100 {
+			return "", fmt.Errorf("%q is not a whole percentage", n.Show)
+		}
+		return "p" + strconv.Itoa(p), nil
+	}
+	return "", fmt.Errorf("unknown number id %s", id)
+}
+
 func (s *site) renderHome() error {
 	h := s.c.Home
 	x := func(v string) string {
@@ -274,46 +333,86 @@ func (s *site) renderHome() error {
 		}
 		return out
 	}
-	v := &homeView{
-		Lead: x(h.Lead), Sublead: x(h.Sublead), Eyebrow: x(h.Eyebrow), StatusShort: x(h.StatusShort),
-		CardsTitle:   x(h.CardsTitle),
-		GalleryTitle: x(h.Gallery),
+	v := &homeView{Lead: x(h.Lead), Sublead: x(h.Sublead), Meta: x(h.Meta), Trace: h.Trace, ClipNote: s.staleNote(s.c.Media.Hero)}
+	for _, c := range s.c.Media.HeroVideo {
+		name := c.Theme
+		if c.Narrow {
+			name += "narrow"
+		}
+		v.Clip = append(v.Clip, clipVariant{Name: name, WebM: "/media/" + c.WebM, MP4: "/media/" + c.MP4})
 	}
-	var err error
-	if v.Hero, err = s.media(s.c.Media.Hero, false); err != nil {
-		return err
+	source := func(e evidence) evidenceView {
+		out := evidenceView{Href: s.pageHref(e.Source), Link: x(e.Link), Name: x(e.Name)}
+		if out.Href == "" {
+			s.fail("home.json: a result cites %s, which is not published", e.Source)
+		} else if e.Anchor != "" {
+			out.Href += "#" + e.Anchor
+		}
+		return out
 	}
-	if hv := s.c.Media.HeroVideo; hv != nil {
-		v.HeroVideo = &heroVideo{WebM: "/media/" + hv.WebM, MP4: "/media/" + hv.MP4}
+	link := func(it shortItem) shortView {
+		out := shortView{Text: x(it.Text), Href: s.pageHref(it.Page)}
+		if out.Href == "" {
+			s.fail("home.json: %q cites %s, which is not published", it.Text, it.Page)
+		}
+		return out
 	}
-	for _, c := range h.Cards {
-		big := "{" + c.Number + "}"
-		if c.NumberTo != "" {
-			sep := c.RangeSep
-			if sep == "" {
-				sep = "–"
+	if p := h.Proof; p != nil {
+		v.Proof = &proofView{Title: x(p.Title), Text: x(p.Text), Of: x(p.Of), Source: source(p.evidence)}
+		for _, side := range p.Sides {
+			v.Proof.Sides = append(v.Proof.Sides, proofSideView{Label: x(side.Label), Number: x("{" + side.Number + "}")})
+		}
+	}
+	if f := h.Found; f != nil {
+		v.Found = &foundView{Title: x(f.Title), Text: x(f.Text), Source: source(f.evidence)}
+		if b := f.Bars; h.Show.Bars && b != nil {
+			v.Found.Title, v.Found.Text, v.Found.Checked = x(b.Title), x(b.Text), x(b.Checked)
+			for _, p := range b.Projects {
+				class, err := s.c.barClass(p.Number)
+				if err != nil {
+					s.fail("home.json: bar %s: %v", p.Name, err)
+				}
+				v.Found.Bars = append(v.Found.Bars, foundBarView{Name: x(p.Name), What: x(p.What), Number: x("{" + p.Number + "}"), Class: class})
 			}
-			big += sep + "{" + c.NumberTo + "}"
 		}
-		cv := cardView{Big: x(big), Baseline: x(c.Baseline), Label: x(c.Label), Text: x(c.Text), Link: c.Link, Href: s.pageHref(c.Source)}
-		if cv.Href == "" {
-			s.fail("home.json: card %s cites %s, which is not published", c.Number, c.Source)
-		} else if c.Anchor != "" {
-			cv.Href += "#" + c.Anchor
-		}
-		v.Cards = append(v.Cards, cv)
 	}
-	v.Reads = reads{Title: x(h.Reads.Title), Note: x(h.Reads.Note), Link: x(h.Reads.Link), Columns: expandAll(x, h.Reads.Columns)}
+	if st := h.Stack; st != nil {
+		v.Stack = &stackView{Title: x(st.Title), More: link(st.More)}
+		for _, it := range st.Items {
+			v.Stack.Items = append(v.Stack.Items, stackItem{Name: x(it.Name), Reads: x(it.Reads)})
+		}
+	}
+	if su := h.Sure; su != nil {
+		v.Sure = &sureView{Title: x(su.Title)}
+		for _, it := range su.Items {
+			v.Sure.Items = append(v.Sure.Items, sureItem{Kind: it.Kind, Label: x(it.Label), Text: x(it.Text)})
+		}
+		for _, it := range su.Links {
+			v.Sure.Links = append(v.Sure.Links, link(it))
+		}
+	}
+	v.Start = startView{Title: x(h.Start.Title), Text: x(h.Start.Text), Fine: x(h.Start.Fine), More: link(h.Start.More)}
+	var err error
+	v.Reads = reads{Title: x(h.Reads.Title), Note: x(h.Reads.Note), Columns: expandAll(x, h.Reads.Columns)}
 	for _, l := range h.Reads.Languages {
 		if l.Span == "" && len(l.Cells) != len(h.Reads.Columns) {
 			s.fail("home.json: reads row %q has %d cells for %d columns", l.Name, len(l.Cells), len(h.Reads.Columns))
 		}
 		v.Reads.Languages = append(v.Reads.Languages, language{Name: x(l.Name), Note: x(l.Note), Cells: expandAll(x, l.Cells), Span: x(l.Span)})
 	}
-	v.Reads.Page = s.pageHref(h.Reads.Page)
-	v.Map = s.featureMap(x)
+	if v.Map, err = s.featureMap(x); err != nil {
+		return err
+	}
 	if err := s.renderFeatures(v.Map); err != nil {
 		return err
+	}
+	if v.Compare, err = s.renderComparison(); err != nil {
+		return err
+	}
+	if !h.Show.Chart {
+		v.Compare = nil
+	} else if v.Compare != nil && h.Show.Tokens {
+		v.Compare.ShowTokens = true
 	}
 	in := h.Install
 	v.Install = installView{Note: x(in.Note), NoSource: x(in.NoSource), Clone: in.Clone, Build: in.Build, Run: in.Run,
@@ -327,11 +426,6 @@ func (s *site) renderHome() error {
 			v.Install.Then = x(in.ThenRelease)
 		}
 	}
-	term, err := s.transcript(s.c.Media.Terminal)
-	if err != nil {
-		return err
-	}
-	v.Terminal = *term
 	blocks, err := s.readmeBlocks()
 	if err != nil {
 		return err
@@ -358,37 +452,15 @@ func (s *site) renderHome() error {
 		}
 		v.Verified = append(v.Verified, vv)
 	}
-	short := func(items []shortItem) []shortView {
-		var out []shortView
-		for _, it := range items {
-			sv := shortView{Text: x(it.Text), Href: s.pageHref(it.Page)}
-			if sv.Href == "" {
-				s.fail("home.json: %q cites %s, which is not published", it.Text, it.Page)
-			}
-			out = append(out, sv)
-		}
-		return out
-	}
-	v.DecidesShort, v.VerifiedShort = short(h.DecidesShort), short(h.VerifiedShort)
-	for _, g := range s.c.Media.Gallery {
-		m, err := s.media(g, false)
-		if err != nil {
-			return err
-		}
-		v.Gallery = append(v.Gallery, m)
-	}
-	for _, c := range h.Coming {
-		v.Coming = append(v.Coming, x(c))
-	}
 	d := s.base("Graphvein", v.Lead, "/", "home")
-	d.Home = v
+	d.Home, d.Chart = v, v.Compare != nil
 	if err := s.put("/", "home", d); err != nil {
 		return err
 	}
 	// The longer copy behind the home page's short lists.
 	pages := []struct{ url, title, desc, intro, tmpl string }{
 		{"/status/", "Status", "What works in Graphvein today, and its measured evidence.", "", "status"},
-		{"/how-graphvein-decides/", "How Graphvein decides", "Facts, match rules with fixed ranks, unknowns and precision labels.", x(h.DecidesIntro), "decides"},
+		{"/how-graphvein-decides/", "How Graphvein decides", "Facts, inferred links and their numbers, unknowns and precision labels.", x(h.DecidesIntro), "decides"},
 		{"/how-it-is-verified/", "How it is verified", "Claim contracts, decision records, golden fixtures, CI and the published benchmark.", x(h.VerifiedIntro), "verified"},
 	}
 	for _, pg := range pages {
@@ -430,9 +502,13 @@ func (s *site) docNav(u string) string {
 }
 
 func (s *site) renderDoc(pg *page) error {
+	body, err := s.bars(pg.Doc.HTML)
+	if err != nil {
+		return fmt.Errorf("%s: %w", pg.Source, err)
+	}
 	dv := &docView{
 		Title:    pg.Title,
-		Body:     template.HTML(pg.Doc.HTML),
+		Body:     template.HTML(body),
 		Headings: pg.Doc.Headings,
 		Sidebar:  s.sidebar(s.section(pg.URL)),
 		Crumb:    s.crumb(pg.URL),
@@ -510,6 +586,9 @@ func (s *site) renderIndexes() error {
 		if strings.HasPrefix(src, "docs/evidence/") {
 			ev.Entries = append(ev.Entries, indexEntry{Title: s.pages[src].Title, Href: s.pages[src].URL})
 		}
+	}
+	if s.c.Comparison != nil {
+		ev.Entries = append(ev.Entries, indexEntry{Title: "How we measured: a comparison with similar tools", Href: "/how-we-measured/"})
 	}
 	sort.SliceStable(ev.Entries, func(i, j int) bool { return ev.Entries[i].Href < ev.Entries[j].Href })
 	return s.renderIndex("/docs/evidence/", "Evidence", "Measurements of what Graphvein gets right and what it misses, with their method, data and limitations.", []indexGroup{ev})

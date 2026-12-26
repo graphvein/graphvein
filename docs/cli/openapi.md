@@ -1,8 +1,8 @@
 # graphvein openapi
 
 ```text
-graphvein openapi [path] [--format json|yaml] [--out file] [--repository ID]
-graphvein openapi --project DIR [--repository MEMBER] [--format json|yaml] [--out file]
+graphvein openapi [path] [--service NAME] [--format json|yaml] [--out file | --out-dir DIR] [--repository ID]
+graphvein openapi --project DIR [--repository MEMBER] [--service NAME] [--format json|yaml] [--out file | --out-dir DIR]
 ```
 
 Writes an OpenAPI 3.1 document of the HTTP routes Graphvein stored for a
@@ -25,11 +25,44 @@ store state.
 | `--format json` | JSON, two-space indent, LF, final newline (the default) |
 | `--format yaml` | YAML: the same document with the keys in the same order |
 | `--out file` | write the document to `file` (atomically) instead of standard output |
+| `--service NAME` | write the document of one service ([below](#one-document-per-service)): its name, or `folder:DIR` for the routes of a folder whose service is not known |
+| `--out-dir DIR` | write one document per service into `DIR` (created when absent; other files there are left alone), named after the service, and list the files on standard error. A repository whose routes are not split by service gets its one document, `<repository>.json` or `.yaml` |
 | `--repository ID` | the repository ID, as for `graphvein index` |
 | `--project DIR` | a project manifest or its directory: write the document of one member (`--repository MEMBER`, optional when the project has one member), read from the project store, with that member's `graphvein.yaml` (none for a member without a checkout) |
 
-Exit codes: 0 written, 1 not indexed or a read or write error, 2 usage
-or a `graphvein.yaml` that does not load.
+Exit codes: 0 written, 1 not indexed or a read or write error, 2 usage,
+a service no route belongs to, or a `graphvein.yaml` that does not load.
+
+## One document per service
+
+Where the routes belong to two or more known services
+([which service a route belongs to](../contract/claims/route-services.md):
+the folder a Compose service is built from, or the name you gave a folder
+in [`services`](../config.md#services)), each service has its own document,
+and so has each application folder whose service is not known. Several
+services may each have a `GET /health`; one OpenAPI document cannot hold a
+path twice, and nothing in the code says under which prefix a client sees
+them, so the documents are never merged and no prefix is made up.
+
+```text
+$ graphvein openapi --out-dir api --format yaml
+wrote api/cart.yaml
+wrote api/user.yaml
+wrote api/legacy.folder.yaml
+```
+
+A file named `.folder` holds the routes of a folder whose service is not
+known. Two equal routes inside one folder stay a conflict there, listed
+with their files and lines. The names keep letters, digits, `-`, `_` and
+`.`, and are numbered when two would be equal without regard to case. The
+Explorer's download with all services shown is a `.zip` of the same files.
+
+Without `--service` and `--out-dir` the command writes the document of the
+whole repository, as before; when equal routes of several services are
+conflicts in it, a note on standard error names those services, and apart
+from them the folders whose service is not known. An empty value
+(`--service ""`) is refused with exit code 2: an unset variable of a script
+never writes the whole repository's document.
 
 ## What the document holds
 
@@ -37,7 +70,8 @@ Every field comes from a row of the
 [claim contract](../contract/claims/openapi-generation.md); a field no
 row names is not written. In short:
 
-- **One document per repository** (per member in project mode). Each
+- **One document per repository** (per member in project mode), and
+  [one per service](#one-document-per-service) on request. Each
   operation names its route, file, line, framework and extraction rule in
   `x-graphvein`, so a reader can tell the servers of a monorepo apart;
   `servers` lists only the configured try-it environments
@@ -67,7 +101,13 @@ row names is not written. In short:
   read in code, intended and returned types and mapped items stay in
   `x-graphvein.shape.not_standard`. Each operation lists what was not
   read in `x-graphvein.not_read`. `security: []` and `operationId` are
-  never written.
+  never written. Names and statuses of a middleware that runs before the
+  handler stay in `not_standard` too, with the kind `read_in_middleware`
+  and the middleware's name first in their chain.
+- **None used.** A section the handler uses nothing of has the state
+  `none_found` in `x-graphvein.shape.sections`, with the sentence that says
+  how far the code was read. It is not a claim that the operation takes
+  nothing.
 - **First-match frameworks.** In Express and FastAPI the first matching
   registration answers; an operation lists in
   `x-graphvein.may_be_shadowed` the routes whose path matches all its

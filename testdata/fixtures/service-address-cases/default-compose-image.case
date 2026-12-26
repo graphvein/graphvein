@@ -1,0 +1,9 @@
+# A Compose service without a build folder may run the caller.
+none shop/server.js:3 caller_not_in_one_service
+-- compose.yml --
+services:
+  shop:
+    image: ex/shop
+    environment: {U: "http://billing:9090"}
+  billing:
+    image: ex/billing

@@ -1,0 +1,46 @@
+# Go's http.ListenAndServe; a test's server and a default something sets are
+# none.
+link shop/server.js:3 stock port `3100` on `localhost` is served by service `stock`
+link shop/server.js:4 svc/user localhost:3200 is the address of user
+diagnostic localhost:3100 already belongs to stock/ (stock/main.go:
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+  await fetch("http://localhost:3200/users");
+});
+-- stock/go.mod --
+module stock
+
+go 1.22
+-- stock/main.go --
+package main
+
+import (
+	"log"
+	"net/http"
+)
+
+func users(w http.ResponseWriter, r *http.Request) {}
+
+func main() {
+	http.HandleFunc("GET /users", users)
+	log.Fatal(http.ListenAndServe(":3100", nil))
+}
+-- cart/server.test.js --
+const express = require("express"); const app = express();
+app.listen(3200);
+-- cart/package.json --
+{}
+-- tax/server.js --
+const express = require("express"); const app = express();
+app.listen(process.env.PORT || 3200);
+-- tax/package.json --
+{}
+-- tax/.env --
+PORT=3300
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "user", addresses: ["localhost:3200", "localhost:3100"]}

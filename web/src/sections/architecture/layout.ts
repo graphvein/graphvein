@@ -12,7 +12,14 @@
 
 import type { ElkNode } from "elkjs/lib/elk-api";
 
+import type { Component } from "@/api/architecture";
+
 import { BAND_ID, MORE_ID, type MapEdge, type MapModel, type MapNode } from "@/sections/architecture/model";
+import { formatCount } from "@/lib/count";
+import { label } from "@/lib/labels";
+import { inferredOnly, kindRow, mainKind } from "@/sections/architecture/kindText";
+import { databaseTitle, declaredLine } from "@/sections/architecture/model";
+import { blockLayout, cardName, DEFAULT_TEXT, extRowHeight, largeCard, mainFact, type MapText } from "@/sections/architecture/large";
 import { LIST_ROWS } from "@/sections/architecture/rows";
 
 export const CARD_W = 288;
@@ -57,9 +64,48 @@ export function cardHeight(n: Extract<MapNode, { type: "component" }>): number {
   );
 }
 
+/** componentKind is a component's kind in words. */
+function componentKind(c: Component): string {
+  const inferred = inferredOnly(c);
+  const kind = inferred ? (c.inferred_kinds[0]?.kind ?? mainKind(c)) : mainKind(c);
+  return `${label("plain", "archKind", { kind, framework: kind === "server" ? (c.frameworks[0] ?? null) : null, row: kindRow(kind) }).text}${inferred ? ", inferred" : ""}`;
+}
+
+/** largeTexts are the texts of a card on a large map: its name, then the
+ * lines under it. null: the node has the size it has on any map. */
+export function largeTexts(n: MapNode): { name: string; small: string[] } | null {
+  switch (n.type) {
+    case "component": {
+      if (n.expanded) return null;
+      const dir = n.component.directory === "." ? "./" : `${n.component.directory}/`;
+      return { name: cardName(n.component.name), small: [...(n.twin === true ? [dir] : []), componentKind(n.component), mainFact(n.component)] };
+    }
+    case "database":
+      return { name: databaseTitle(n.database).replace(/ schema$/, ""), small: ["Database", `${formatCount(n.database.tables)} ${n.database.tables === 1 ? "table" : "tables"}`] };
+    case "repository":
+      return { name: n.member.repository, small: ["Other repository"] };
+    default:
+      return null;
+  }
+}
+
+/** largeSize is a card's size on a large map: room for its large texts and
+ * for its full content once the reader zooms in. */
+function largeSize(n: MapNode, text: MapText): { width: number; height: number } | null {
+  const t = largeTexts(n);
+  if (t === null) return null;
+  const c = largeCard(t.name, t.small, text);
+  const full = n.type === "component" ? cardHeight(n) : CARD_H;
+  return { width: Math.max(c.width, n.type === "component" ? NARROW_W : n.type === "repository" ? CARD_W : 210), height: Math.max(c.height, full) };
+}
+
 /** nodeSize is a card's size; expandedRows is the expanded card's row
  * count (null while loading). */
-export function nodeSize(n: MapNode, expandedRows: number | null): { width: number; height: number } {
+export function nodeSize(n: MapNode, expandedRows: number | null, text: MapText | null = null): { width: number; height: number } {
+  if (text !== null) {
+    const large = largeSize(n, text);
+    if (large !== null) return large;
+  }
   switch (n.type) {
     case "component": {
       const fan = n.fan !== null ? FAN_H : 0;
@@ -70,6 +116,11 @@ export function nodeSize(n: MapNode, expandedRows: number | null): { width: numb
     case "repository":
     case "external":
       return { width: CARD_W, height: CARD_H };
+    case "extblock":
+      return blockLayout(n, text ?? DEFAULT_TEXT);
+    case "loose":
+      // Placed by placeLoose around its cards.
+      return { width: 0, height: 0 };
     case "library":
     case "more":
     case "band":
@@ -91,11 +142,21 @@ export function chainChipWidth(text: string): number {
 }
 
 /** chipWidth estimates a line chip's width: family tags, count, glyph. */
-export function chipWidth(e: MapEdge, familyText: (f: string) => string): number {
+export function chipWidth(e: MapEdge, familyText: (f: string) => string, text: MapText | null = null): number {
+  if (text !== null) return Math.max(chipWidth(e, familyText), Math.ceil(chipText(e, familyText).length * text.small * 0.56 + 18));
   const tags = e.families.reduce((w, f) => w + familyText(f).length * 7 + 14, 0);
   const count = String(e.count).length * 7.5 + (e.both ? 16 : 0);
-  return Math.ceil(10 + tags + count + 8 + 56 + 10);
+  return Math.ceil(10 + tags + count + 8 + 56 + 10 + (declaredLine(e) === "none" ? 0 : 20));
 }
+
+/** chipText is a line chip's text on a large map at rest: the protocols
+ * and the count. */
+export function chipText(e: MapEdge, familyText: (f: string) => string): string {
+  return `${e.families.map(familyText).join(" + ")} ${e.both ? "⇄ " : ""}${formatCount(e.count)}`;
+}
+
+/** chipHeight is a line chip's height. */
+export const chipHeight = (text: MapText | null) => (text === null ? CHIP_H : text.small + 8);
 
 /** GUTTER is the gap between unlinked cards (ELK's component spacing). */
 export const GUTTER = 24;
@@ -183,17 +244,94 @@ export function inBand(n: MapNode): boolean {
   return n.type === "band" || n.type === "library" || n.type === "more";
 }
 
+/** looseCards are the cards a large map places in groups (not ELK). */
+function looseCards(m: MapModel): Set<string> {
+  return new Set(m.nodes.flatMap((n) => (n.type === "loose" ? n.members : [])));
+}
+
+const LOOSE_GAP = 28;
+const LOOSE_ITEM_GAP = 16;
+
+/** placeLoose places a large map's groups of unlinked cards beside the
+ * linked ones or below them, whichever lets the map read larger in view.
+ * Each group is its heading and its cards in rows. */
+export function placeLoose(m: MapModel, lane: ReadonlyMap<string, Box>, text: MapText, view: { width: number; height: number }): Map<string, Box> {
+  const groups = m.nodes.flatMap((n) => (n.type === "loose" ? [n] : []));
+  const sizes = new Map(m.nodes.map((n) => [n.id, nodeSize(n, null, text)]));
+  const placed = [...lane.values()];
+  const x0 = placed.length > 0 ? Math.min(...placed.map((b) => b.x)) : 0;
+  const y0 = placed.length > 0 ? Math.min(...placed.map((b) => b.y)) : 0;
+  const x1 = placed.length > 0 ? Math.max(...placed.map((b) => b.x + b.width)) : 0;
+  const y1 = placed.length > 0 ? Math.max(...placed.map((b) => b.y + b.height)) : 0;
+  const head = text.small + 14;
+  // pack places the groups in rows no wider than max from (left, top).
+  const pack = (left: number, top: number, max: number) => {
+    const boxes = new Map<string, Box>();
+    let gx = left;
+    let gy = top;
+    let rowH = 0;
+    let right = left;
+    for (const g of groups) {
+      const items = g.members.flatMap((id) => (sizes.has(id) ? [{ id, ...(sizes.get(id) as { width: number; height: number }) }] : []));
+      const titleW = g.title.length * text.small * 0.55;
+      const natural = Math.max(titleW, items.reduce((a, i) => a + i.width + LOOSE_ITEM_GAP, -LOOSE_ITEM_GAP));
+      if (gx > left && gx + natural > left + max) {
+        gx = left;
+        gy += rowH + LOOSE_GAP;
+        rowH = 0;
+      }
+      let x = gx;
+      let y = gy + head;
+      let line = 0;
+      let w = titleW;
+      for (const i of items) {
+        if (x > gx && x + i.width > left + max) {
+          x = gx;
+          y += line + LOOSE_ITEM_GAP;
+          line = 0;
+        }
+        boxes.set(i.id, { x, y, width: i.width, height: i.height });
+        x += i.width + LOOSE_ITEM_GAP;
+        w = Math.max(w, x - LOOSE_ITEM_GAP - gx);
+        line = Math.max(line, i.height);
+      }
+      boxes.set(g.id, { x: gx, y: gy, width: w, height: y + line - gy });
+      rowH = Math.max(rowH, y + line - gy);
+      right = Math.max(right, gx + w);
+      gx += w + 2 * LOOSE_GAP;
+    }
+    return { boxes, right, bottom: gy + rowH };
+  };
+  const zoom = (w: number, h: number) => Math.min(view.width / w, view.height / h);
+  const below = pack(x0, y1 + 2 * LOOSE_GAP, Math.max(x1 - x0, 900));
+  let best = below;
+  let z = zoom(Math.max(x1, below.right) - x0, below.bottom - y0);
+  if (placed.length > 0) {
+    for (const max of [1, 480]) {
+      const beside = pack(x1 + 2 * LOOSE_GAP, y0, max);
+      const s = zoom(beside.right - x0, Math.max(y1, beside.bottom) - y0);
+      if (s > z * 1.02) {
+        best = beside;
+        z = s;
+      }
+    }
+  }
+  return best.boxes;
+}
+
 /** elkGraph is the ELK input for a model. A chain drawn in place gives ELK
  * the opened cards at their inner size (innerLayouts) and one edge per
  * pair of opened cards a chain line joins, so ELK orders them by the
  * chain; the member lines are routed afterwards (chainRoutes). */
-export function elkGraph(m: MapModel, expandedRows: number | null, familyText: (f: string) => string): ElkNode {
+export function elkGraph(m: MapModel, expandedRows: number | null, familyText: (f: string) => string, large: { text: MapText; options: Record<string, string> } | null = null): ElkNode {
+  const text = large?.text ?? null;
+  const loose = looseCards(m);
   const inner = innerLayouts(m);
   const top: ElkNode[] = [];
   for (const n of m.nodes) {
-    if (parentOf(n) !== null || inBand(n)) continue;
+    if (parentOf(n) !== null || inBand(n) || n.type === "loose" || loose.has(n.id) || (n.type === "external" && n.block !== undefined)) continue;
     const i = inner.get(n.id);
-    top.push({ id: n.id, ...(n.type === "container" && i !== undefined ? { width: i.width, height: i.height } : nodeSize(n, expandedRows)) });
+    top.push({ id: n.id, ...(n.type === "container" && i !== undefined ? { width: i.width, height: i.height } : nodeSize(n, expandedRows, text)) });
   }
   const parent = new Map(m.nodes.map((n) => [n.id, parentOf(n) ?? n.id]));
   const edges: NonNullable<ElkNode["edges"]> = [];
@@ -213,12 +351,12 @@ export function elkGraph(m: MapModel, expandedRows: number | null, familyText: (
       edges.push({ id: e.id, sources: [e.source], targets: [e.target] });
       continue;
     }
-    edges.push({ id: e.id, sources: [e.source], targets: [e.target], labels: [{ id: `${e.id}:chip`, text: e.id, width: chipWidth(e, familyText), height: CHIP_H }] });
+    edges.push({ id: e.id, sources: [e.source], targets: [e.target], labels: [{ id: `${e.id}:chip`, text: e.id, width: chipWidth(e, familyText, text), height: chipHeight(text) }] });
   }
   // With a band below, unlinked cards pack into a wide lane (the band
   // takes the height); ELK packs components to this width:height ratio.
   const options = m.nodes.some((n) => n.type === "band") ? { ...ROOT_OPTIONS, "elk.aspectRatio": BAND_ASPECT } : ROOT_OPTIONS;
-  return { id: "root", layoutOptions: options, children: top, edges };
+  return { id: "root", layoutOptions: { ...options, ...(large?.options ?? {}) }, children: top, edges };
 }
 
 type Point = { x: number; y: number };
@@ -277,8 +415,12 @@ export interface Placed {
   height: number;
   /** Each band row's top, relative to the band (null: no band). */
   bandRows: number[] | null;
+  /** A large map's text size, null on a smaller map. */
+  text: MapText | null;
 }
 
+/** BAND_TEXT is the text size the band's grid is made for. */
+export const BAND_TEXT = 12;
 /** The band's grid (T062 A, in map units): chips, their gaps, the row
  * label column, the gap between the card lane and the band where the
  * lines turn, and the footer. Chips with a directory line are wider. */
@@ -686,6 +828,32 @@ export function onLine(points: readonly { x: number; y: number }[], label: Box):
   return best;
 }
 
+/** alongLine is the place on a route nearest to a chip's own where it
+ * covers nothing, or null. */
+export function alongLine(points: readonly Point[], chip: Box, taken: readonly Box[]): Box | null {
+  const cx = chip.x + chip.width / 2;
+  const cy = chip.y + chip.height / 2;
+  let best: Box | null = null;
+  let dist = Infinity;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (a === undefined || b === undefined) continue;
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
+    for (let s = 0; s <= steps; s++) {
+      const x = a.x + ((b.x - a.x) * s) / steps;
+      const y = a.y + ((b.y - a.y) * s) / steps;
+      const d = Math.hypot(x - cx, y - cy);
+      const at = { x: x - chip.width / 2, y: y - chip.height / 2, width: chip.width, height: chip.height };
+      if (d < dist && !taken.some((t) => overlaps(at, t, 4))) {
+        dist = d;
+        best = at;
+      }
+    }
+  }
+  return best;
+}
+
 /** overlaps says whether two boxes come closer than gap. */
 export function overlaps(a: Box, b: Box, gap = 0): boolean {
   return a.x < b.x + b.width + gap && b.x < a.x + a.width + gap && a.y < b.y + b.height + gap && b.y < a.y + a.height + gap;
@@ -697,10 +865,24 @@ function finite(v: number | undefined): v is number {
 
 /** readLayout reads ELK's answer; a card without a position or a line
  * without a route is an error (the map never draws a partial graph). */
-export function readLayout(m: MapModel, out: ElkNode, chainText: (e: MapEdge) => string = () => ""): Placed {
+export function readLayout(m: MapModel, out: ElkNode, chainText: (e: MapEdge) => string = () => "", large: { text: MapText; view: { width: number; height: number } } | null = null): Placed {
+  const text = large?.text ?? null;
   const boxes = new Map<string, Box>();
   for (const c of out.children ?? []) {
     if (finite(c.x) && finite(c.y) && finite(c.width) && finite(c.height)) boxes.set(c.id, { x: c.x, y: c.y, width: c.width, height: c.height });
+  }
+  if (large !== null) {
+    const chips = (out.edges ?? []).flatMap((e, i): [string, Box][] => [
+      ...(e.labels ?? []).flatMap((l, k): [string, Box][] => (finite(l.x) && finite(l.y) && finite(l.width) && finite(l.height) ? [[`l${String(i)}:${String(k)}`, { x: l.x, y: l.y, width: l.width, height: l.height }]] : [])),
+      ...(e.sections ?? []).flatMap((s) => [s.startPoint, ...(s.bendPoints ?? []), s.endPoint]).map((p, k): [string, Box] => [`p${String(i)}:${String(k)}`, { x: p.x, y: p.y, width: 0, height: 0 }]),
+    ]);
+    for (const [id, b] of placeLoose(m, new Map([...boxes, ...chips]), large.text, large.view)) boxes.set(id, b);
+    for (const n of m.nodes) {
+      const b = n.type === "extblock" ? boxes.get(n.id) : undefined;
+      if (n.type !== "extblock" || b === undefined) continue;
+      const rows = blockLayout(n, large.text);
+      for (const [id, p] of rows.at) boxes.set(id, { x: b.x + p.x, y: b.y + p.y, width: rows.row, height: extRowHeight(large.text) });
+    }
   }
   // A chain's members and folds sit at their inner place in their card.
   const inner = innerLayouts(m);
@@ -750,35 +932,45 @@ export function readLayout(m: MapModel, out: ElkNode, chainText: (e: MapEdge) =>
     if (r.chip === null || id.startsWith("ch:")) continue;
     const centred = onLine(r.points, r.chip);
     const clash = [...solid, ...placedChips].some((b) => overlaps(centred, b, 4));
-    const chip = clash ? r.chip : centred;
+    const beside = r.chip;
+    // On a large map a chip whose place beside the line is taken too slides
+    // along its line to the nearest free place.
+    const slid = clash && text !== null && [...solid, ...placedChips].some((b) => overlaps(beside, b)) ? alongLine(r.points, beside, [...solid, ...placedChips]) : null;
+    const chip = clash ? (slid ?? beside) : centred;
     placedChips.push(chip);
     routes.set(id, { points: r.points, chip });
   }
-  // The band below the cards, and its lines.
-  const laneBoxes = new Map([...boxes].filter(([id]) => !id.startsWith("m:") && !id.startsWith("fold:")));
+  // The band below the cards, and its lines. A large map draws the band
+  // larger: it is placed at its own scale and the result scaled up.
+  const k = text === null ? 1 : text.small / BAND_TEXT;
+  const scaled = (b: Box, f: number): Box => (f === 1 ? b : { x: b.x * f, y: b.y * f, width: b.width * f, height: b.height * f });
+  const drawn = (n: MapNode | undefined) => n !== undefined && n.type !== "member" && n.type !== "fold" && !(n.type === "external" && n.block !== undefined);
+  const byId = new Map(m.nodes.map((n) => [n.id, n]));
+  const laneBoxes = new Map([...boxes].filter(([id]) => drawn(byId.get(id))).map(([id, b]) => [id, scaled(b, 1 / k)]));
   // With card lines the band leaves one bus track level per need and the
   // lines are routed on it (busRoutes, T072); the levels depend on the
   // chips' x only, so a first placement counts them and the second leaves
   // the room. Without card lines the band is placed as T067 placed it.
   const fans = m.edges.some((e) => e.band === "card");
   let band = placeBand(m, laneBoxes, fans ? { gap: BUS_MIN_GAP, innerGap: LIB_GAP } : null);
-  const lane = [...laneBoxes.values()];
+  // A group's outline is no obstacle: its lines leave from its cards.
+  const lane = [...laneBoxes].filter(([id]) => byId.get(id)?.type !== "loose").map(([, b]) => b);
   if (band !== null && fans) {
-    const need = busRoutes(m, new Map([...boxes, ...band.boxes]), lane, band.boxes.get(BAND_ID)?.y ?? 0, band.gapX, band.cardLines);
+    const need = busRoutes(m, new Map([...laneBoxes, ...band.boxes]), lane, band.boxes.get(BAND_ID)?.y ?? 0, band.gapX, band.cardLines);
     band = placeBand(m, laneBoxes, { gap: Math.max(busGap(need.levels, BUS_PITCH), BUS_MIN_GAP), innerGap: need.inner === 0 ? LIB_GAP : 2 * INNER_BUS_PAD + (need.inner - 1) * BUS_PITCH });
   }
   if (band !== null) {
-    for (const [id, b] of band.boxes) boxes.set(id, b);
-    const bandTop = band.boxes.get(BAND_ID)?.y ?? 0;
-    const bus = busRoutes(m, boxes, lane, bandTop, band.gapX, band.cardLines).routes;
+    const all = new Map([...laneBoxes, ...band.boxes]);
+    const bus = busRoutes(m, all, lane, band.boxes.get(BAND_ID)?.y ?? 0, band.gapX, band.cardLines).routes;
     for (const e of m.edges) {
       if (e.band === undefined) continue;
-      const a = boxes.get(e.source);
-      const b = boxes.get(e.target);
+      const a = all.get(e.source);
+      const b = all.get(e.target);
       if (a === undefined || b === undefined) continue;
       const points = e.band === "card" ? bus.get(e.id) : betweenRoute(a, b);
-      if (points !== undefined) routes.set(e.id, { points, chip: null });
+      if (points !== undefined) routes.set(e.id, { points: k === 1 ? points : points.map((p) => ({ x: p.x * k, y: p.y * k })), chip: null });
     }
+    for (const [id, b] of band.boxes) boxes.set(id, scaled(b, k));
   }
   for (const n of m.nodes) if (!boxes.has(n.id)) throw new Error(`layout incomplete: no position for ${n.id}`);
   for (const e of m.edges) if (!routes.has(e.id)) throw new Error(`layout incomplete: no route for ${e.id}`);
@@ -788,5 +980,5 @@ export function readLayout(m: MapModel, out: ElkNode, chainText: (e: MapEdge) =>
     width = Math.max(width, b.x + b.width);
     height = Math.max(height, b.y + b.height);
   }
-  return { boxes, routes, width, height, bandRows: band?.rows ?? null };
+  return { boxes, routes, width, height, bandRows: band?.rows ?? null, text };
 }

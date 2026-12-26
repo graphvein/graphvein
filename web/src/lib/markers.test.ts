@@ -84,6 +84,7 @@ describe("marker table (T117 A')", () => {
     expect(users.map(([f]) => f).sort()).toEqual(
       [
         "/src/components/markers/Markers.tsx",
+        "/src/sections/api/CallerRow.tsx",
         "/src/sections/api/EndpointList.tsx",
         "/src/sections/api/EntryView.tsx",
         "/src/sections/api/ProjectCallers.tsx",

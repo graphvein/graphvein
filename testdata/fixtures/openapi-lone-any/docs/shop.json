@@ -1,0 +1,8 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Shop", "version": "1" },
+  "paths": {
+    "/metrics": { "get": { "responses": { "200": { "description": "ok" } } } },
+    "/orders": { "get": { "responses": { "200": { "description": "ok" } } } }
+  }
+}

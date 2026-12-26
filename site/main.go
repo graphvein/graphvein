@@ -7,7 +7,11 @@
 //
 // Usage, from site/:
 //
-//	go run . [-root ..] [-out dist] [-site-url https://...]
+//	go run . [-root ..] [-out dist] [-site-url https://...] [-preview]
+//
+// -preview builds a draft: places marked [[pending: ...]] and screenshots
+// of an older extractor version are reported and shown instead of failing
+// the build. Never publish its output.
 package main
 
 import (
@@ -21,15 +25,16 @@ func main() {
 	root := flag.String("root", "..", "repository root")
 	out := flag.String("out", "dist", "output folder (replaced)")
 	siteURL := flag.String("site-url", "", "the site's address, when site.json has none (for the social preview image)")
+	preview := flag.Bool("preview", false, "build a draft: show open places instead of failing on them; not for publication")
 	flag.Parse()
-	if err := run(*root, *out, *siteURL); err != nil {
+	if err := run(*root, *out, *siteURL, *preview); err != nil {
 		slog.Error("site build failed", "err", err)
 		os.Exit(1)
 	}
 }
 
-func run(root, out, siteURL string) error {
-	s, err := build(options{Root: root, Site: ".", Theme: "theme", SiteURL: siteURL})
+func run(root, out, siteURL string, preview bool) error {
+	s, err := build(options{Root: root, Site: ".", Theme: "theme", SiteURL: siteURL, Preview: preview})
 	if err != nil {
 		return err
 	}

@@ -120,7 +120,7 @@ describe("Schema home", () => {
     expect(within(strip).getByTestId("count-pairs").textContent).toBe(String(g.foreign_keys.length));
     expect(within(strip).getByTestId("count-migrations").textContent).toBe(String(g.migrations.length));
     expect(within(strip).getByTestId("table-list").textContent).toContain("Table list may be incomplete");
-    expect(strip.textContent).toContain("Some statements are not modeled");
+    expect(strip.textContent).toContain("Graphvein doesn't support some statements");
     expect(screen.getAllByTestId("recordless-set")).toHaveLength(1);
     expect(screen.getAllByTestId("unreadable-manifest")).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Schema, 2 unreadable" })).toBeTruthy();
@@ -349,7 +349,7 @@ describe("Review fixes R1: absences only where the API proves them", () => {
     const second = show(`#/schema?sel=${enc(serialId)}`, fakeSchemaClient({ summary: summaryGolden("fixture"), sets: setsGolden("fixture"), tables: { [serialId]: inSource } }));
     expect((await screen.findByTestId("outgoing-none")).textContent).toBe("counters references no table ◑");
     // Review fixes R2: an incoming absence is never stated with ◑.
-    expect(screen.getByTestId("incoming-none").textContent).toBe("none known (opaque statements run after this table is created)");
+    expect(screen.getByTestId("incoming-none").textContent).toBe("none known (some later statements couldn't be read)");
     second.unmount();
     const unresolved = { ...tableGolden("schema-table-serial"), unresolved_references: [{ column: "column:x", reference: { table: "app.target", status: "unresolved", reason: "no such table" } }] };
     show(`#/schema?sel=${enc(serialId)}`, fakeSchemaClient({ summary: summaryGolden("fixture"), sets: setsGolden("fixture"), tables: { [serialId]: unresolved } }));
@@ -380,7 +380,7 @@ describe("Review fixes R1: absences only where the API proves them", () => {
   });
 
   it("A2: an analysed migration with opaque statements does not say 'No table'", () => {
-    expect(effectsText("creates", 0, "extracted", { statements: 2, opaque: 1, unsupported: 0, errors: 0 })?.text).toBe("No modeled CREATE TABLE; 1 opaque, unsupported or failed statement may create tables.");
+    expect(effectsText("creates", 0, "extracted", { statements: 2, opaque: 1, unsupported: 0, errors: 0 })?.text).toBe("Graphvein read no CREATE TABLE here. 1 statement it couldn't read may create tables.");
     expect(effectsText("creates", 0, "extracted", { statements: 2, opaque: 0, unsupported: 0, errors: 0 })?.text).toBe("No table.");
     expect(effectsText("creates", 0, "unknown", {})?.unknown).toBe(true);
     expect(effectsText("creates", 2, "extracted", {})).toBeNull();
@@ -551,8 +551,8 @@ describe("Review fixes R3: a group not extracted is never counted as 0", () => {
   });
 
   it("footer lists known tools only and counts the groups whose tool is unknown", () => {
-    expect(footerText(["sqlx"], 1)).toBe("Order by tool: sqlx, unknown tool for 1 group.");
-    expect(footerText([], 2)).toBe("Order by tool: unknown tool for 2 groups.");
+    expect(footerText(["sqlx"], 1)).toBe("Migrations are in the order in which sqlx runs them. The tool of 1 group isn't known.");
+    expect(footerText([], 2)).toBe("The tool of 2 groups isn't known.");
   });
 
   it("source guards: no '1 migrations', 'no order'/'no version' in History, 'did not read 0 paths', diagnostics not listed", () => {

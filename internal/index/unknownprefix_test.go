@@ -13,8 +13,8 @@ import (
 // docs/contract/claims/unknown-prefix-paths.md): pathless Go routes below a
 // configured chi, gin or net/http prefix or an unproven hop store the
 // paths proven below the hop in unresolved_prefix_paths; routes with a
-// path, routes below no hop, a StripPrefix holding template syntax and a
-// StripPrefix at a serving position store none.
+// path, routes below no hop and a StripPrefix holding template syntax store
+// none.
 func TestUnknownPrefixGoGolden(t *testing.T) {
 	root := t.TempDir()
 	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/unknown-prefix-go")); err != nil {

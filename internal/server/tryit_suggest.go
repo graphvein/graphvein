@@ -19,6 +19,7 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/projectsuggest"
+	"github.com/graphvein/graphvein/internal/routeservice"
 )
 
 // This file holds base URL suggestions (rows TI-31..TI-41): labelled
@@ -39,6 +40,7 @@ const (
 type suggestionsDoc struct {
 	APIVersion  int             `json:"api_version"`
 	Repository  string          `json:"repository"`
+	Service     string          `json:"service,omitempty"`
 	Notice      string          `json:"notice"`
 	Suggestions []suggestionDoc `json:"suggestions"`
 }
@@ -61,20 +63,61 @@ var suggestionKinds = []string{"compose_published_port", "traefik_router", "open
 	"listen_call", "uvicorn_run", "go_listen", "package_json_script", "procfile", "dockerfile_expose", "framework_default"}
 
 func (t *tryItState) suggestionsEndpoint(w http.ResponseWriter, r *http.Request) error {
-	s, err := t.scope(r.URL.Query().Get("repository"))
+	s, err := t.scope(r.Context(), r.URL.Query().Get("repository"))
 	if err != nil {
 		return err
 	}
-	list, err := suggest(r.Context(), s)
+	// With service= only what was read from that service's own files (or
+	// from its Compose service) is suggested, so another service's port is
+	// never offered for it.
+	service, named, err := serviceParam(r.URL.Query())
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, suggestionsDoc{Repository: s.opt.Repository, Notice: suggestionNotice, Suggestions: list})
+	var only *serviceFilter
+	if named {
+		services := s.services
+		o, ok := services.owner(service)
+		if !ok {
+			return services.unknownService(service)
+		}
+		only = &serviceFilter{m: services.m, owner: o}
+	}
+	list, err := suggest(r.Context(), s, only)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, http.StatusOK, suggestionsDoc{Repository: s.opt.Repository, Service: service, Notice: suggestionNotice, Suggestions: list})
 	return nil
 }
 
-// suggest collects every suggestion for the scope's repository.
-func suggest(ctx context.Context, s tryScope) ([]suggestionDoc, error) {
+// serviceFilter keeps the suggestions read for one service.
+type serviceFilter struct {
+	m     *routeservice.Map
+	owner routeservice.Owner
+}
+
+// file reports that a file belongs to the service; every file does
+// without a filter.
+func (f *serviceFilter) file(file string) bool {
+	return f == nil || f.m.Of(file).Key == f.owner.Key
+}
+
+// compose reports that a deploy_service node is the service: its name, and
+// its build folder at or above the service's (two Compose files may name
+// different services alike).
+func (f *serviceFilter) compose(n contract.Node) bool {
+	if f == nil {
+		return true
+	}
+	name, _ := n.Attributes["service"].(string)
+	context, _ := n.Attributes["build_context"].(string)
+	return f.owner.Known && name == f.owner.Name && (context == f.owner.Folder || context == "." || strings.HasPrefix(f.owner.Folder, context+"/"))
+}
+
+// suggest collects every suggestion for the scope's repository, or for one
+// service of it.
+func suggest(ctx context.Context, s tryScope, only *serviceFilter) ([]suggestionDoc, error) {
 	rd := &reader{ctx: ctx, s: s.opt.Store, repo: s.opt.Repository}
 	out := []suggestionDoc{}
 	add := func(kind, row, url, file string, line int, reason string) {
@@ -92,13 +135,18 @@ func suggest(ctx context.Context, s tryScope) ([]suggestionDoc, error) {
 		return nil, err
 	}
 	for _, n := range services {
-		composeSuggestions(n, add)
+		if only.compose(n) {
+			composeSuggestions(n, add)
+		}
 	}
 	dockerfiles, err := rd.nodes("dockerfile")
 	if err != nil {
 		return nil, err
 	}
 	for _, n := range dockerfiles {
+		if !only.file(n.File) {
+			continue
+		}
 		for _, st := range objects(n.Attributes["stages"]) {
 			line := intAttr(st["line"])
 			for _, word := range stringsOf(st["expose"]) {
@@ -115,6 +163,9 @@ func suggest(ctx context.Context, s tryScope) ([]suggestionDoc, error) {
 		return nil, err
 	}
 	for _, n := range specs {
+		if !only.file(n.File) {
+			continue
+		}
 		for _, srv := range objects(n.Attributes["servers"]) {
 			u, _ := srv["url"].(string)
 			if b, ok := suggestedBase(u); ok {
@@ -122,7 +173,7 @@ func suggest(ctx context.Context, s tryScope) ([]suggestionDoc, error) {
 			}
 		}
 	}
-	if s.project != nil {
+	if s.project != nil && only == nil {
 		if err := frontendSuggestions(ctx, s, add); err != nil {
 			return nil, err
 		}
@@ -132,6 +183,13 @@ func suggest(ctx context.Context, s tryScope) ([]suggestionDoc, error) {
 		if err != nil {
 			return nil, err
 		}
+		if only != nil {
+			for f := range hashes {
+				if !only.file(f) {
+					delete(hashes, f)
+				}
+			}
+		}
 		scanFiles(s.opt.Root, hashes, add)
 	}
 	routes, err := rd.nodes("route")
@@ -140,7 +198,7 @@ func suggest(ctx context.Context, s tryScope) ([]suggestionDoc, error) {
 	}
 	frameworks := map[string]bool{}
 	for _, n := range routes {
-		if f, ok := n.Attributes["framework"].(string); ok && n.Attributes["scope"] != "test" {
+		if f, ok := n.Attributes["framework"].(string); ok && n.Attributes["scope"] != "test" && only.file(n.File) {
 			frameworks[f] = true
 		}
 	}
@@ -164,6 +222,7 @@ var frameworkDefaults = []struct {
 	{"express", 3000, "Express apps conventionally listen on 3000 (Express itself has no default)"},
 	{"nextjs", 3000, "next dev and next start listen on 3000"},
 	{"gin", 8080, "gin's Run() without an address listens on :8080"},
+	{"spring", 8080, "Spring Boot listens on 8080 unless server.port is set"},
 }
 
 func orderSuggestions(list []suggestionDoc) []suggestionDoc {

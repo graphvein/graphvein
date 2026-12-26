@@ -42,5 +42,6 @@ var NextShapeRows = []NextShapeRow{
 	{"SH-N28", "server action results"},
 	{"SH-N29", "a server action that is not a proven function"},
 	{"SH-N30", "a next.config headers rule that sets no content header"},
+	{"SH-N31", "a query or body nothing reads"},
 	{"D", "anything no row covers"},
 }

@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "module": "esnext", "moduleResolution": "bundler", "paths": { "*": ["./local/*"] } },
+  "include": ["**/*.ts"]
+}

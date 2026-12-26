@@ -25,12 +25,17 @@ func renderQuery(e facts.PythonModelExpr) string {
 		if e.Object != nil {
 			prefix = renderQuery(*e.Object) + "."
 		}
-		return prefix + e.Name + "(" + strings.Join(parts, ", ") + ")"
+		name := e.Name
+		if name == "" && e.Object != nil {
+			// A method of a call's result (the Alembic payload).
+			name = strings.TrimPrefix(e.Text, ".")
+		}
+		return prefix + name + "(" + strings.Join(parts, ", ") + ")"
 	case "name":
 		return e.Name
 	case "literal":
 		return fmt.Sprintf("%s:%q", e.LitKind, e.Literal)
-	case "list", "tuple":
+	case "list", "tuple", "operator", "fstring", "format":
 		var parts []string
 		for _, a := range e.Args {
 			parts = append(parts, renderQuery(a))
@@ -103,10 +108,10 @@ func TestQuerySites(t *testing.T) {
 	got, m := querySites(t, "app/main.py", querySource)
 	want := []string{
 		`5 constant:app/main.py#Q select(User)`,
-		`8 function:app/main.py#list_users select(User, col(Team.id)).join(Team, ?).where(?)`,
+		`8 function:app/main.py#list_users select(User, col(Team.id)).join(Team, ?).where(operator[User.id, int:""])`,
 		`10 function:app/main.py#list_users session.get(User, int:"1")`,
 		`13 function:app/main.py#list_users other.get(limit)`,
-		`15 function:app/main.py#list_users sa.update(User).values(name=?)`,
+		`15 function:app/main.py#list_users sa.update(User).values(name=str:"")`,
 		`16 function:app/main.py#list_users session.add(User(name=?))`,
 		`17 function:app/main.py#list_users session.add_all(list[User(), team])`,
 		`18 function:app/main.py#list_users session.refresh(team)`,
@@ -114,9 +119,9 @@ func TestQuerySites(t *testing.T) {
 		`20 function:app/main.py#list_users sa.text(?)`,
 		`22 function:app/main.py#list_users session.add(team)`,
 		`27 function:app/main.py#list_users.inner session.delete(team)`,
-		`33 function:app/main.py#upsert pg_insert(Team).values(id=?).on_conflict_do_nothing()`,
+		`33 function:app/main.py#upsert pg_insert(Team).values(id=int:"").on_conflict_do_nothing()`,
 		`36 class:app/main.py#Repo select(Team)`,
-		`37 class:app/main.py#Repo sa.insert(Team).from_select(list[str:"id"], select(User.id))`,
+		`37 class:app/main.py#Repo sa.insert(Team).from_select(list[str:""], select(User.id))`,
 		`37 class:app/main.py#Repo select(User.id)`,
 	}
 	if !reflect.DeepEqual(got, want) {

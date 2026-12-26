@@ -1,0 +1,16 @@
+# One container that works in one application of the mount.
+none shop/server.js:3
+diagnostic the calls to it run in a container
+-- compose.yml --
+services:
+  shop: {image: "node:22", volumes: [".:/w"], working_dir: /w/shop}
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "user", addresses: ["localhost:3100"]}

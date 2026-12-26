@@ -34,8 +34,9 @@ graphvein mcp --project MANIFEST [--structured-only]
 | tool | question | arguments |
 |---|---|---|
 | `status` | Is the index current, what can be trusted? Also whether `graphvein.yaml`'s index settings changed since the last run (`settings`, MC-33) | `limit`, `cursor` (the changed files) |
-| `find` | Where is X defined? | `term`; `kind`, `file`, `limit`, `cursor` |
-| `endpoints` | Which routes exist? | `transport` (`http`; `cli`, `mcp`), `tier` (`fact`, `inferred`, `all`; cli and mcp), `method`, `path_prefix` (any served path), `scope` (`production`), `detail` (`compact`, `full`), `limit`, `cursor` |
+| `find` | Where is X defined? | `term`; `kind`, `file` (or a folder ending in `/`), `limit`, `cursor` |
+| `search_text` | Which lines hold this text? | `text`; `regexp`, `case_sensitive`, `path` (a file, a folder or a pattern such as `web/**/*.ts`), `scope` (`production`, `test`, `documentation`, `generated`, `all`), `context` (0, at most 5), `limit` (30), `cursor` |
+| `endpoints` | Which routes exist? | `transport` (`http`; `cli`, `mcp`), `tier` (`fact`, `inferred`, `all`; cli and mcp), `method`, `path_prefix` (any served path), `scope` (`production`), `uncalled` (`any` or a verdict; http only), `service` (a key of the summary's `services`, or `folder:*` for the rows whose service is not known), `detail` (`compact`, `full`), `limit`, `cursor` |
 | `endpoint` | What does this route do, who calls it? | `target` (identity, `METHOD /path` as served, or a name), `scope`, `detail` (`compact`, `full`), `limit`, `cursor` (the callers) |
 | `source` | Show me the lines | `target`, `context` (8, at most 50) |
 | `callers` | Who calls this? | `target`, `depth` (1; a route 2; at most 10), `scope` (`production`, `all`), `limit`, `cursor`, `unknowns_limit`, `unknowns_cursor` |
@@ -44,8 +45,8 @@ graphvein mcp --project MANIFEST [--structured-only]
 | `table` | A table's schema, and which code reads or writes it | `target` (a table), `include` (`both`, `schema`, `users`), `detail` (`compact`, `full`), `scope` (the users), `limit` (20), `cursor` (the users), `unknowns_limit`, `unknowns_cursor` (the sites that may also use it) |
 | `changes` | What did my change do to the facts? | `base` (`previous`; `run:ID`, `pin:NAME`, a stored `ref:` snapshot), `group`, `change`, `scope`, `detail`, `limit`, `cursor` |
 | `change_impact` | What does this changed item reach? | `id` or `group`, `base`, `depth` (3, at most 10), `limit`, `cursor`, `unknowns_limit`, `unknowns_cursor` |
-| `unresolved` | What could Graphvein not link? | `transport` (`http`), `status` (every status but `linked`), `scope`, `limit`, `cursor` |
-| `overview` | What is this repository made of? | `scope`, `limit`, `cursor` (the components), `unknowns_limit`, `unknowns_cursor` |
+| `unresolved` | What could Graphvein not link? | `transport` (`http`), `status` (every status but `linked`), `file` (a file or a folder), `scope`, `detail` (`compact`, `full`), `limit`, `cursor` |
+| `overview` | What is this repository made of? | `scope`, `detail` (`compact`, `full`), `limit`, `cursor` (the components), `unknowns_limit`, `unknowns_cursor` |
 | `unknowns` | Which questions could the user answer so Graphvein reads more? (read-only; answers are confirmed in the web UI) | `kind`, `limit`, `cursor` |
 | `link_changes` | Which project links changed? (project mode) | `base` (`previous`, `pass:N`), `limit`, `cursor` |
 
@@ -69,16 +70,52 @@ unknown; an answer never calls an index fresh next to a changed file.
 A target is an identity, a name, or a qualified-name suffix that starts
 at a name boundary (`save` for `User.save`), as for `graphvein callers`;
 `request.match` says which. A suffix inside a name (`Items` for
-`listItems`) is never chosen: it is offered as a candidate of the
-refusal. "METHOD /path" names the routes served at that path, under any
+`listItems`) is never chosen: it is offered as a near name. "METHOD /path" names the routes served at that path, under any
 of the paths a route is mounted at in the tool's scope (a test-only
 mount is not a production path), before any other node (an OpenAPI
 operation of the same name is a candidate only). `table` looks up tables
 only; `chain` also takes a component directory, and `component:DIR` when
-a node has the same name. Several matches are always refused as
-ambiguous with every candidate.
+a node has the same name.
 
-Answers are compact by default. `endpoints` lists each route's method,
+A target may also be a place in the code: a file (`web/app.ts`,
+`file:web/app.ts`), a line of it (`web/app.ts:120`, the function or route
+around it) or a name in it (`web/app.ts:save`). `chain` takes a component by
+the last part of its folder too (`orders` for `services/orders`).
+
+When a name fits two to five nodes, `callers`, `source` and `table` answer
+for each, apart and under its identity. The other tools, and more than five
+nodes, are refused as ambiguous with every candidate.
+
+When a target names nothing, the answer has no results and says so in the
+unknown `no_match`. Its summary lists the nearest names in the index
+(`nearest_names`) and, apart from them, up to five lines that hold the text
+(`text_matches`).
+
+`search_text` reads the indexed files as they are on disk
+([ADR 0127](../adr/0127-text-search-over-the-source.md)). Each match has its
+file, line and text, and in `in` the stored function, route or class around
+it, whose identity the other tools take:
+
+```
+{"file": "server/middleware/auth.ts",
+ "in": {"id": "function:server/middleware/auth.ts#checkUser", "lines": "9-41"},
+ "matches": [{"line": 13, "text": "if (req.header('X-API-Key') === settings.main.apiKey) {"}]}
+```
+
+A match is a text match, not a fact about the code. The search looks at
+production files; `omitted` counts the matching lines in test, documentation
+and generated files. Credentials that Graphvein recognises are shown as `*`
+and are never found. Without a match the answer says `"x" is not in the 925
+indexed files searched`. It says so when a file changed since the index,
+could not be read or was not reached within 10 seconds, and when a line is
+longer than 4,096 bytes, of which only the start is searched. In project mode
+every member is searched. `graphvein search` is the same search in the
+[terminal](queries.md#text-search).
+
+Answers are compact by default. `overview` and `unresolved` answer with at
+most about 15,000 characters: a short line per component, link, call and
+endpoint, and as many as fit on a page. In `unresolved`, `at` is the file and
+line of a call, which every tool takes as a target. `endpoints` lists each route's method,
 path, declaration file and line, caller count and flags without the
 per-route shape summary; `endpoint` writes the request and response shape
 as section states and item names with their types ("array<Item>",
@@ -89,6 +126,16 @@ whose source no code-to-table row covers says its users are not
 extracted, never zero); `changes` names the changed fields.
 `detail: "full"` returns the views' own detail; nothing is left out
 silently.
+
+A route without a linked caller carries a verdict, never a bare "0
+callers" (rows MC-49 to MC-51 of the contract, ADR 0114):
+`possible_callers` (calls that may reach it, each with the reason it is not
+followed), `clients_not_read` (client code Graphvein does not read),
+`address_not_known`, `not_checked` (the index is older than this check) or
+`no_caller` (none among the client calls Graphvein reads). No verdict says
+that nothing calls the route.
+`endpoints` gives the verdict per row and filters by it (`uncalled`);
+`endpoint`, `callers` and `impact` give the evidence.
 
 CLI commands and MCP tools come in two tiers (ADR 0103 Revision 4): a
 fact holds by the audited forms of the code alone, an inferred record
@@ -199,7 +246,8 @@ the environment the client starts the server with (most clients take an
 The server's `initialize` result carries short instructions for the
 agent: which questions the tools answer (routes and their handlers,
 callers, what a change reaches, tables and the code that uses them,
-unresolved calls), that every answer carries freshness, labels, unknowns
+unresolved calls), to start with names and links and to use `search_text` for
+texts and to check that a list is complete, that every answer carries freshness, labels, unknowns
 and caps, and that for such questions the agent should look for and use
 the Graphvein tools before reading files. They end with the layers of an
 answer, one line each with its selector (row MC-43 of

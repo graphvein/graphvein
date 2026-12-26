@@ -1,0 +1,26 @@
+# `!` brings one back, and a bind mount another.
+none shop/server.js:3 env_value_not_found
+none pay/server.js:3 env_value_not_found
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- compose.yml --
+services:
+  shop: {build: ./shop}
+  pay: {build: ./pay, volumes: ["./pay:/app"]}
+-- shop/.env.production --
+USER_URL=http://billing:9090
+-- shop/.dockerignore --
+.env*
+!.env.production
+-- pay/.env --
+USER_URL=http://billing:9090
+-- pay/.dockerignore --
+.env

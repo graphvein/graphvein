@@ -26,14 +26,21 @@ export function notReadFrameworks(n: FrameworksNotRead | null | undefined, areas
   return n.frameworks.filter((f) => areas.includes(f.area));
 }
 
-/** notReadText is the line: "Hono found in 2 manifests, not read". */
+/** notReadText is the line: "Hono found in 2 manifests, not read", or
+ * "Servlets found in 3 files, not read" for what the code itself shows. */
 export function notReadText(f: NotReadFramework): string {
+  if (f.evidence === "code") return `${f.framework} found in ${String(f.file_count ?? 0)} ${f.file_count === 1 ? "file" : "files"}, not read`;
   return `${f.framework} found in ${String(f.manifest_count)} ${f.manifest_count === 1 ? "manifest" : "manifests"}, not read`;
 }
 
 /** notReadTitle is the tooltip: the manifests by name, what is not shown,
  * and that a declaration is not use. */
 export function notReadTitle(f: NotReadFramework): string {
+  if (f.evidence === "code") {
+    const shown = (f.files ?? []).slice(0, 5);
+    const more = (f.file_count ?? 0) - shown.length;
+    return `Found in ${shown.join(", ")}${more > 0 ? ` and ${String(more)} more` : ""}. Graphvein doesn't read ${f.framework === "Servlets" ? "servlets, so their routes" : `${f.framework}, so their addresses`} aren't shown.`;
+  }
   const what = AREA_WORDS[f.area] ?? "facts";
   return `Declared (${f.packages.join(", ")}) in ${f.manifests.join(", ")}. Graphvein does not read ${f.framework}, so its ${what} are not shown. A declared package may be unused.`;
 }

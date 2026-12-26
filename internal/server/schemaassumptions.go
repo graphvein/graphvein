@@ -86,6 +86,11 @@ func buildCatalogue() {
 	for _, a := range schema.Assumptions() {
 		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceMigrations, Title: migrationText(a.Title), Text: text(a.ID, a.Text), FoldedInto: folded(a.FoldedInto)})
 	}
+	// The Alembic contract (ADR 0111): its sets are migration sets, its ids
+	// (AL-) distinct from the SQL contract's.
+	for _, a := range schema.AlembicAssumptions() {
+		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceMigrations, Title: a.Title, Text: a.Text})
+	}
 	// Model contracts, one per registered ORM front end (T018g0): their
 	// assumption ids are distinct across tools (later tools use a prefix),
 	// so they share the "models" source; their rows are keyed per tool
@@ -111,6 +116,11 @@ func buildCatalogue() {
 	for _, r := range schema.Contract() {
 		form := migrationText(r.Branch)
 		catalogue.Rows[sourceMigrations][r.ID] = schemaCatalogueRow{Source: sourceMigrations, Branch: &form, Summary: migrationText(r.Summary), Assumptions: r.Assumptions}
+		rowAssumptions[r.ID] = r.Assumptions
+	}
+	for _, r := range schema.AlembicContract() {
+		form := r.Branch
+		catalogue.Rows[sourceMigrations][r.ID] = schemaCatalogueRow{Source: sourceMigrations, Branch: &form, Summary: r.Summary, Assumptions: r.Assumptions}
 		rowAssumptions[r.ID] = r.Assumptions
 	}
 	for _, c := range tools {

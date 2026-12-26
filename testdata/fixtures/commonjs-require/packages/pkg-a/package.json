@@ -1,0 +1,8 @@
+{
+  "name": "pkg-a",
+  "exports": {
+    ".": { "import": "./esm.mjs", "require": "./cjs.js" },
+    "./sub/*": "./lib/*.js",
+    "./internal/*": null
+  }
+}

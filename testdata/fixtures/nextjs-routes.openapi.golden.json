@@ -64,10 +64,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -105,17 +103,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -132,17 +140,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -150,7 +168,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/head"
         }
@@ -204,10 +222,8 @@
           "handler_expression": null,
           "line": 3,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -242,17 +258,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -269,17 +295,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -287,7 +323,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/items"
         }
@@ -307,10 +343,8 @@
           "handler_expression": null,
           "line": 7,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -347,17 +381,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -374,17 +418,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -392,7 +446,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/items"
         }
@@ -452,10 +506,8 @@
           "handler_expression": null,
           "line": 11,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -492,17 +544,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -519,17 +581,27 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -537,7 +609,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/items/{id}"
         }
@@ -577,10 +649,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -618,17 +688,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -645,17 +725,27 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -663,7 +753,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/items/{id}"
         }
@@ -703,10 +793,8 @@
           "handler_expression": null,
           "line": 10,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -754,17 +842,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -781,17 +879,27 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -799,7 +907,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/items/{id}"
         }
@@ -839,10 +947,8 @@
           "handler_expression": null,
           "line": 9,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -890,17 +996,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -917,17 +1033,27 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -935,7 +1061,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/items/{id}"
         }
@@ -989,10 +1115,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -1030,17 +1154,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1057,17 +1191,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -1075,7 +1219,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/mixed"
         }
@@ -1108,10 +1252,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -1148,17 +1290,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1175,17 +1327,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -1193,7 +1355,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/slot"
         }
@@ -1213,10 +1375,8 @@
           "handler_expression": null,
           "line": 5,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -1253,17 +1413,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1280,17 +1450,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -1298,7 +1478,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/slot"
         }
@@ -1338,10 +1518,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -1389,17 +1567,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1416,17 +1604,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -1434,7 +1632,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/star"
         }
@@ -1467,10 +1665,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -1508,17 +1704,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1535,17 +1741,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -1553,7 +1769,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/api/stats"
         }
@@ -1607,10 +1823,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -1645,17 +1859,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1672,17 +1896,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -1690,7 +1924,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/blog/api/posts"
         }
@@ -1723,10 +1957,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -1761,17 +1993,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1788,17 +2030,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -1806,7 +2058,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/blog/api/tags"
         }
@@ -1847,10 +2099,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -1898,17 +2148,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1925,17 +2185,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -1943,7 +2213,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/docs/api/search"
         }
@@ -1984,10 +2254,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -2025,17 +2293,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -2052,17 +2330,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -2070,7 +2358,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/proxy/api/dest"
         }
@@ -2123,10 +2411,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -2143,17 +2429,35 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the rewrite rule /api/items/:id of proxy/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The rewrite rule /api/items/:id of proxy/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "the rewrite rule /api/items/:id of proxy/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The rewrite rule /api/items/:id of proxy/next.config.js may apply to the route: it may answer or rewrite the request before the handler"
+                  },
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -2170,17 +2474,27 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "the rewrite rule /api/items/:id of proxy/next.config.js may apply to the route: it may answer or rewrite the request before the handler",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "no response is claimed: the rewrite rule /api/items/:id of proxy/next.config.js has no has or missing condition and matches every request to the route: Next.js answers before the handler",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "No response is claimed: the rewrite rule /api/items/:id of proxy/next.config.js has no has or missing condition and matches every request to the route: Next.js answers before the handler"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -2188,7 +2502,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/proxy/api/items/{id}"
         }
@@ -2221,10 +2535,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -2262,17 +2574,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -2289,17 +2611,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -2307,7 +2639,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/proxy/api/real"
         }
@@ -2340,10 +2672,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -2381,17 +2711,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -2408,17 +2748,27 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -2426,7 +2776,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/proxy/api/static"
         }
@@ -2479,10 +2829,8 @@
           "handler_expression": null,
           "line": 1,
           "not_read": [
-            "query",
             "header",
             "cookie",
-            "requestBody",
             "operationId",
             "summary",
             "tags",
@@ -2520,17 +2868,27 @@
             ],
             "sections": {
               "body": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
               "header": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "None used in the handler; a function it calls may read them with next/headers"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -2547,17 +2905,27 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "nothing read in the handler or the functions it passes the value to",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "statuses read from returned responses; thrown errors, middleware and unread calls may add others",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 0,
                 "state": "partial"
               },
               "security": {
-                "reason": "security is not read for Next.js route handlers and server actions",
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Security is not read for Next.js route handlers and server actions"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               }
@@ -2565,7 +2933,7 @@
             "stops": {
               "ended": 5
             },
-            "version": 1
+            "version": 2
           },
           "template": "/proxy/api/things/{id}"
         }

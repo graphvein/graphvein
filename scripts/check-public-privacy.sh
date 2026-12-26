@@ -69,7 +69,7 @@ fi
 
 is_exempt() {
   # is_exempt CHECK PATH
-  printf '%s\n' "$exempt_entries" | grep -qxF -- "$1 $2"
+  printf '%s\n' "$exempt_entries" | grep -xF -- "$1 $2" >/dev/null
 }
 
 grep_tree() {

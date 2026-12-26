@@ -19,6 +19,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/scan"
+	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -250,6 +251,12 @@ func readConfined(root, file string) fileRead {
 		return classifyReadError(err)
 	}
 	defer r.Close()
+	return readBelow(r, file)
+}
+
+// readBelow is readConfined for a root that is open already: the text
+// search reads every file of a repository through one.
+func readBelow(r *os.Root, file string) fileRead {
 	parts := strings.Split(file, "/")
 	var last fs.FileInfo
 	for i := range parts {
@@ -372,6 +379,9 @@ func sourceOf(n contract.Node, hashes map[string]string, files *confinedReader, 
 			out.CutLines = append(out.CutLines, line)
 		}
 	}
+	// The credentials of the file are shown as "*", column for column (ADR
+	// 0122).
+	out.Lines = secretclass.HideLines(n.File, t.shown(last, out.Lines), first, last)
 	if trusted {
 		sl, sc := t.position(span.StartLine, span.StartColumn, last)
 		el, ec := t.position(span.EndLine, span.EndColumn, last)
@@ -483,6 +493,15 @@ func (t sourceText) display(line int) (string, bool) {
 		i--
 	}
 	return s[:i], true
+}
+
+// shown is the file up to line last with the displayed lines in the place of
+// their own: what stands above them says whether they are part of a key, and
+// the lines after them where it ends.
+func (t sourceText) shown(last int, displayed []string) []string {
+	lines := append([]string(nil), t.lines[:min(len(t.lines), last+200)]...)
+	copy(lines[last-len(displayed):last], displayed)
+	return lines
 }
 
 // position converts a valid byte position into a highlight position on the

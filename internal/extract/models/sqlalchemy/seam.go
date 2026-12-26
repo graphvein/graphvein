@@ -20,7 +20,7 @@ type ColumnReader struct {
 // major is the pinned SQLAlchemy major ("2.0", "2.1", or "" when not
 // pinned: the cells that differ by major stay unknown).
 func NewColumnReader(in Input, major string) *ColumnReader {
-	l := &linker{in: in, steps: &models.Steps{}, classes: map[classKey]*classRec{}, info: map[classKey]*cinfo{},
+	l := &linker{in: in, strict: true, steps: &models.Steps{}, classes: map[classKey]*classRec{}, info: map[classKey]*cinfo{},
 		groups: map[string]*group{}, notDB: map[string]bool{}, read: map[string]bool{}, built: map[classKey]*decision{}, coreBindings: map[string]*table{}}
 	return &ColumnReader{l: l, g: &group{key: "reader", major: major}}
 }
@@ -40,7 +40,7 @@ func (r *ColumnReader) Column(file string, scope int, call facts.PythonModelExpr
 	c.nameRow = "SC-1"
 	prev := l.scanning
 	l.scanning = r.g
-	l.readColumnCall(c, r.g, file, scope, &call, nil, false)
+	l.readColumnCall(c, r.g, at{file, scope}, &call, nil, at{}, false)
 	l.scanning = prev
 	switch {
 	case c.unknown:

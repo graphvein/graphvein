@@ -52,6 +52,22 @@ func bundleMarker(file string, source []byte) *BundleMarker {
 	return nil
 }
 
+// BuiltBundle reports committed bundler output (a file a row of
+// BundleMarkers names): its requests are its sources' requests again.
+func BuiltBundle(file string, source []byte) bool { return bundleMarker(file, source) != nil }
+
+// BundlePath reports a path a row of BundleMarkers names; whether the file
+// is minified too, only its source tells.
+func BundlePath(file string) bool {
+	for i := range BundleMarkers {
+		m := &BundleMarkers[i]
+		if m.Path.MatchString(file) && (m.Hash == nil || m.Hash.MatchString(file)) {
+			return true
+		}
+	}
+	return false
+}
+
 // minified decides for the whole file: it is minified when its dense
 // long lines hold at least half of its bytes. A dense long line has at
 // least MinifiedLine bytes and at least one ';' or '}' per 100 bytes, as

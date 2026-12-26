@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/secretmask"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -78,6 +79,14 @@ func checkModelFixture(t *testing.T, modelFixture string) {
 			}
 			raw, err := s.FactCache(ctx, "fixture", f.Path, f.ContentHash, fmt.Sprintf("%s/max=%d", index.Version, 2<<20))
 			if err != nil {
+				t.Fatal(err)
+			}
+			// The store holds the file's suspect literals as positions.
+			source, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(f.Path)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if raw, err = secretmask.Restore(raw, bytes.ReplaceAll(source, []byte("\r\n"), []byte("\n"))); err != nil {
 				t.Fatal(err)
 			}
 			var cached typescript.CachedFacts

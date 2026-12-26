@@ -144,10 +144,16 @@ func envEntry(name, label, url string, extra ...string) string {
 	return s
 }
 
-// do sends one request with the headers a page of this server sends.
+// do sends one request with the headers a page of this server sends. A
+// tryRequest without the destination shown gets the one a page read just
+// now would show (now).
 func (f *tryFixture) do(method, path string, body any, mutate ...func(*http.Request)) *httptest.ResponseRecorder {
 	f.t.Helper()
 	var r io.Reader
+	if req, ok := body.(tryRequest); ok && req.Shown == nil {
+		req.Shown = f.shownNow(req, mutate...)
+		body = req
+	}
 	switch b := body.(type) {
 	case nil:
 	case string:
@@ -176,6 +182,24 @@ func (f *tryFixture) do(method, path string, body any, mutate ...func(*http.Requ
 	return rec
 }
 
+// shownNow is the destination a request has now, as the refusal of an empty
+// one names it; the empty one itself when the request is refused before.
+func (f *tryFixture) shownNow(req tryRequest, mutate ...func(*http.Request)) *destinationDoc {
+	f.t.Helper()
+	req.Shown, req.Confirmation, req.Remember = &destinationDoc{}, "", false
+	var out struct {
+		Error struct {
+			Code    string
+			Details destinationDoc
+		}
+	}
+	rec := f.do(http.MethodPost, tryItPreparePath, req, mutate...)
+	if json.Unmarshal(rec.Body.Bytes(), &out) != nil || out.Error.Code != "destination_changed" {
+		return req.Shown
+	}
+	return &out.Error.Details
+}
+
 func (f *tryFixture) list(repository string) environmentsResponse {
 	f.t.Helper()
 	path := tryItEnvironmentsPath
@@ -190,9 +214,32 @@ func (f *tryFixture) list(repository string) environmentsResponse {
 
 func (f *tryFixture) selectEnv(id string, ack bool) selectResponse {
 	f.t.Helper()
+	req := selectRequest{Environment: id, AcknowledgeProduction: ack}
+	if ack {
+		req.Listed = f.listed("", id)
+	}
 	var out selectResponse
-	decodeStrict(f.t, f.do(http.MethodPost, tryItSelectPath, selectRequest{Environment: id, AcknowledgeProduction: ack}), http.StatusOK, &out)
+	decodeStrict(f.t, f.do(http.MethodPost, tryItSelectPath, req), http.StatusOK, &out)
 	return out
+}
+
+// listed are the addresses a production warning opened now would show.
+func (f *tryFixture) listed(repository, id string) []listedAddress {
+	f.t.Helper()
+	for _, e := range f.list(repository).Environments {
+		if e.ID != id {
+			continue
+		}
+		if len(e.Addresses) == 0 {
+			return []listedAddress{{BaseURL: e.BaseURL}}
+		}
+		var out []listedAddress
+		for _, a := range e.Addresses {
+			out = append(out, listedAddress{a.ID, a.BaseURL})
+		}
+		return out
+	}
+	return nil
 }
 
 func (f *tryFixture) prepare(req tryRequest) prepareResponse {
@@ -1014,7 +1061,7 @@ func TestTryItProject(t *testing.T) {
 		t.Fatalf("frontend has no environment: %+v", fe.Environments)
 	}
 	wantError(t, f.do(http.MethodPost, tryItSelectPath, selectRequest{Repository: "frontend", Environment: "project:shared"}), http.StatusBadRequest, "unknown_environment")
-	sel := selectRequest{Repository: "backend", Environment: "project:shared", AcknowledgeProduction: true}
+	sel := selectRequest{Repository: "backend", Environment: "project:shared", AcknowledgeProduction: true, Listed: f.listed("backend", "project:shared")}
 	var sr selectResponse
 	decodeStrict(t, f.do(http.MethodPost, tryItSelectPath, sel), http.StatusOK, &sr)
 	req := tryRequest{Repository: "backend", Environment: "project:shared", Route: usersRoute, Path: "/t022b7/users", Method: "GET"}

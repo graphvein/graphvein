@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import type { PresentedNode } from "@/api/endpoints";
 import type { FlowResponse } from "@/api/flow";
-import { buildGraph, flowPeek, isDrawnSubset, truncatedText, visibleEntries, type GraphOptions } from "@/sections/api/flow/graph";
+import { buildGraph, flowPeek, isDrawnSubset, truncatedText, visibleEntries, wrapperOf, type GraphOptions } from "@/sections/api/flow/graph";
 import { cardSize, chips } from "@/sections/api/flow/measure";
 import { FILTER_TIERS } from "@/sections/api/flow/tiers";
 import { flowGolden, FLOW_GOLDENS, type FlowGoldenName } from "@/test/flowFixtures";
@@ -146,9 +147,16 @@ describe("graph building (D4)", () => {
     expect(other?.badges.map((b) => b.text)).toContain("other target");
     // A call with one stored edge has no "1 of".
     expect(g.edges.filter((e) => e.label?.startsWith("Exact path match") === true && !e.label.includes(" of "))).toHaveLength(4);
-    // A linked edge of a call whose status is not linked shows the status.
+    // A call with a link for one of its addresses says how many.
     const partly = g.nodes.find((n) => n.id.includes("#partlyDynamic."));
-    expect(partly?.badges.map((b) => b.text)).toContain("dynamic");
+    expect(partly?.badges.map((b) => b.text)).toContain("1 of 2 linked");
+  });
+
+  it("names a component as an element", () => {
+    const call = { kind: "client_call", attributes: { wrapper: "function:web/src/fields.tsx#Slider" } } as unknown as PresentedNode;
+    expect(wrapperOf(call)).toBe("via Slider()");
+    call.attributes.element = true;
+    expect(wrapperOf(call)).toBe("via <Slider>");
   });
 
   it("puts the wrapper in a pill on the call card", () => {
@@ -321,10 +329,20 @@ describe("label style (T025b)", () => {
     const fact = technical.edges.find((e) => e.tier === "fact");
     expect(fact?.label).toBe("fact 1.0");
     expect(fact?.labelTitle).toBe("Fact");
-    expect(plain.edges.find((e) => e.tier === "fact")?.labelTitle).toBe("fact 1.0. The number is a fixed rank per match rule, not a probability.");
+    expect(plain.edges.find((e) => e.tier === "fact")?.labelTitle).toBe("fact 1.0. Higher numbers mean stronger evidence for a link. The number isn't a probability.");
     for (const [p, t] of plain.edges.map((e, i) => [e, technical.edges[i]] as const)) {
       if (p.tier === "fact" || p.tier === "exact" || p.tier === "suffix") expect(t?.label).not.toBe(p.label);
       else expect(t?.label).toBe(p.label);
     }
+  });
+
+  it("marks the lines of links that rest on an address you gave (ADR 0121)", () => {
+    const f = flowGolden("flow-graph");
+    const at = f.edges.findIndex((e) => e.kind === "calls_route");
+    const edge = f.edges[at];
+    if (edge === undefined) throw new Error("fixture changed");
+    expect(buildGraph(f, ALL).edges.some((e) => e.declared === true)).toBe(false);
+    edge.assumptions = [{ id: "user_declared_service_address", text: "user:8080 is the address of user, as you declared in graphvein.yaml" }];
+    expect(buildGraph(f, ALL).edges.filter((e) => e.declared === true).map((e) => e.origin)).toEqual([{ type: "edge", index: at }]);
   });
 });

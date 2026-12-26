@@ -184,5 +184,17 @@
     "path": "testdata/fixtures/entry-shared/main.go",
     "reason": "used in tests",
     "comment": "Used in tests: fixture input, indexed and never executed; handleSearch writes search(q) back so that a route reaches the shared function (README.md; goldens TestEntryReachedGolden and the internal/server chain tests pin main.go's lines and columns)"
+  },
+  {
+    "rule": "js/request-forgery",
+    "path": "testdata/fixtures/answer-scope/docs/server/index.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: fixture input, indexed and never executed; the server under docs/ calls another service with a route parameter, the outgoing call the answer-scope tests expect (ADR 0109)."
+  },
+  {
+    "rule": "go/path-injection",
+    "path": "internal/portable/portable.go",
+    "reason": "false positive",
+    "comment": "False positive: the path is only stat'ed, to find its nearest existing parent and compare the two paths' devices; nothing is opened, read or written here. It is a folder the local user chose, or a path from Graphvein's own settings (ADR 0093)."
   }
 ]

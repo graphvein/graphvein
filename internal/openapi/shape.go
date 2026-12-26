@@ -22,6 +22,9 @@ type ShapeExt struct {
 	// and mapped items, and fact items a row refuses.
 	NotStandard []ShapeItem        `json:"not_standard"`
 	Models      []routeshape.Model `json:"models"`
+	// Assumptions are what the items that name them rest on, each once
+	// (SM-33).
+	Assumptions []routeshape.Assumption `json:"assumptions,omitempty"`
 	// DepthCap are the chains that stopped at the depth limit (OG-89):
 	// more may be read with a higher index.shape_depth.
 	DepthCap []routeshape.ChainRecord `json:"depth_cap"`
@@ -32,8 +35,11 @@ type ShapeExt struct {
 // SectionExt is one section's state as stored (OG-71) and how many of its
 // items are written as standard fields.
 type SectionExt struct {
-	State    string                 `json:"state"`
-	Reason   string                 `json:"reason,omitempty"`
+	State  string `json:"state"`
+	Reason string `json:"reason,omitempty"`
+	// Gaps say why the section may be incomplete, one entry per cause
+	// (SM-32).
+	Gaps     []routeshape.Gap       `json:"gaps,omitempty"`
 	Evidence *routeshape.Provenance `json:"evidence,omitempty"`
 	Standard int                    `json:"standard"`
 }
@@ -66,6 +72,8 @@ func whyKind(k routeshape.Kind) (string, string) {
 	switch k {
 	case routeshape.ReadInHandler:
 		return "OG-76", "a name read in code: its type and whether it must be sent are not read"
+	case routeshape.ReadInMiddleware:
+		return "OG-76", "read or sent by a middleware before the handler: its type and whether it must be sent are not read"
 	case routeshape.Intended:
 		return "OG-77", "an intended type: a static type nothing checks at runtime"
 	case routeshape.Returned:
@@ -88,7 +96,7 @@ func (g *generator) applyShape(op *Operation) {
 	if s == nil {
 		return
 	}
-	ext := &ShapeExt{Version: s.Version, DepthLimit: s.Follow.DepthLimit, Sections: map[string]SectionExt{}, NotStandard: []ShapeItem{},
+	ext := &ShapeExt{Version: s.Version, DepthLimit: s.Follow.DepthLimit, Sections: map[string]SectionExt{}, NotStandard: []ShapeItem{}, Assumptions: s.Assumptions,
 		Models: s.Models, DepthCap: []routeshape.ChainRecord{}, Stops: map[string]int{}}
 	op.X.Shape = ext
 	sections := []struct {
@@ -103,7 +111,8 @@ func (g *generator) applyShape(op *Operation) {
 		// A section whose items all come from a committed spec is not
 		// read in the code (SH-O19): the document states the code's view,
 		// and the mapped items stay in not_standard (OG-77).
-		ext.Sections[sec.name] = SectionExt{State: string(sec.sec.CodeState()), Reason: sec.sec.Reason, Evidence: sec.sec.Evidence}
+		served := sec.sec.Served(sec.name, s.Follow.DepthLimit)
+		ext.Sections[sec.name] = SectionExt{State: string(sec.sec.CodeState()), Reason: served.Reason, Gaps: served.Gaps, Evidence: sec.sec.Evidence}
 	}
 	keep := func(section, row, why string, item any) {
 		ext.NotStandard = append(ext.NotStandard, ShapeItem{Section: section, Row: row, Why: why, Item: item})

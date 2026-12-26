@@ -1,5 +1,5 @@
 // Renders the social preview image (1200 x 630) from the current lead and
-// the hero screenshot, and records the lead it drew in content/media.json
+// the first frame of the hero clip, and records the lead it drew in content/media.json
 // (the site build fails when the lead changes and this image does not).
 //
 // Run from site/ with Node and Playwright (Chromium) installed:
@@ -26,15 +26,15 @@ const page = `<!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}html,body{width:1200px;height:630px;overflow:hidden}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 background:linear-gradient(135deg,#17123a,#2b1d5e 55%,#4a2a8a);color:#fff;display:flex}
-.l{flex:0 0 610px;padding:60px 0 60px 64px;display:flex;flex-direction:column;justify-content:space-between}
+.l{flex:0 0 520px;padding:60px 0 60px 56px;display:flex;flex-direction:column;justify-content:space-between}
 .b{display:flex;align-items:center;gap:16px;font-weight:700;font-size:38px}
 .q{font-size:44px;line-height:1.14;font-weight:750;letter-spacing:-.02em}
 .m{color:#d0cbf0;font-size:23px}
-.r{flex:1;position:relative;overflow:hidden}
-.r img{position:absolute;left:36px;top:70px;width:1000px;border-radius:12px 0 0 12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.r{flex:1;display:flex;align-items:center;justify-content:center}
+.r img{width:610px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 </style></head><body>
 <div class="l"><div class="b"><img src="${dataURL(logo, 'image/svg+xml')}" width="60" height="60" alt=""><span>Graphvein</span></div>
-<p class="q">${esc(home.lead)}</p><p class="m">Local · no LLM · every link says how it was found</p></div>
+<p class="q">${esc(home.lead)}</p><p class="m">Runs locally. No LLM needed.</p></div>
 <div class="r"><img src="${dataURL(hero, 'image/png')}" alt=""></div>
 </body></html>`;
 

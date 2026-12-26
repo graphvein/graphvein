@@ -1,0 +1,41 @@
+# A caller that runs in a container of its own does not reach the program
+# that listens on the machine (row SI-15).
+link shop/server.js:3 stock port `3100` on `localhost` is served by service `stock`
+none pod/server.js:3 localhost_in_container
+none vol/server.js:3 localhost_in_container
+-- graphvein.yaml --
+version: 1
+-- stock/server.js --
+const express = require("express"); const app = express();
+app.get("/users", (req, res) => res.json([]));
+app.listen(3100);
+-- stock/package.json --
+{}
+-- compose.yml --
+services:
+  vol: {image: "node:22", volumes: ["./vol:/app"]}
+-- k8s.yaml --
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pod}
+spec:
+  template:
+    metadata: {labels: {app: pod}}
+    spec: {containers: [{name: pod, image: ex/pod}]}
+-- build.sh --
+docker build -t ex/pod ./pod
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+-- pod/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+-- vol/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});

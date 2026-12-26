@@ -3,6 +3,7 @@ package clients
 import (
 	"encoding/json"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
+	"maps"
 	"net/url"
 	"slices"
 	"sort"
@@ -22,6 +23,9 @@ type routePath struct {
 	// RO-V1, RO-V2: routes.PathAssumptionText); a link through the entry
 	// carries them (linkedPathAssumptions).
 	Assumptions []string `json:"assumptions"`
+	// VariablePatterns and Wildcards are a Spring path's (row SM-P3).
+	VariablePatterns map[string]string `json:"variable_patterns"`
+	Wildcards        []string          `json:"wildcards"`
 }
 
 // slashFrameworks are the frameworks whose routers serve a path with and
@@ -44,19 +48,45 @@ var strictSlashFrameworks = map[string]bool{"net/http": true, "chi": true, "gin"
 
 // otherSlashForm reports a path entry of a strict-slash router that the
 // call names in the other slash form, so the router does not serve it.
-func otherSlashForm(framework string, p routePath, callSlash bool) bool {
-	if !strictSlashFrameworks[framework] || p.TrailingSlash == callSlash {
+//
+// A Spring path with a trailing slash never answers without it; one
+// without answers with it below Spring 6 only (row SM-L2). While the
+// version is not read, slashUnknown says so: the link then rests on SM-V2.
+func otherSlashForm(r route, p routePath, callSlash bool) bool {
+	spring := r.framework == routes.SpringFramework
+	if !strictSlashFrameworks[r.framework] && !spring || p.TrailingSlash == callSlash {
 		return false
 	}
-	route := segments(p.Template)
-	if len(route) == 0 || strings.HasPrefix(route[len(route)-1], "{*") {
+	if spring && !p.TrailingSlash && (r.slashMatch == nil || *r.slashMatch) {
 		return false
 	}
-	return true
+	return hasSlashForms(p.Template)
+}
+
+// hasSlashForms reports a template that differs with and without a
+// trailing slash: not the root, and no final catch-all.
+func hasSlashForms(template string) bool {
+	route := segments(template)
+	return len(route) > 0 && !strings.HasPrefix(route[len(route)-1], "{*")
+}
+
+// slashUnknown reports a call that reaches a Spring path only when the
+// application's Spring version, which is not read, ignores a trailing
+// slash.
+func slashUnknown(r route, p routePath, callSlash bool) bool {
+	return r.framework == routes.SpringFramework && r.slashMatch == nil && callSlash && !p.TrailingSlash && hasSlashForms(p.Template)
 }
 
 type route struct {
 	identity, method, framework string
+	// slashMatch is a Spring route's trailing_slash_match attribute; nil
+	// when the version is not read.
+	slashMatch *bool
+	// conditions is set for a Spring route that asks for request parameters,
+	// headers or a version (row SM-X3).
+	conditions bool
+	// application names the application a Spring route belongs to.
+	application string
 	// host is a net/http host pattern's host (T023 review): the route
 	// answers only requests for that host.
 	host       string
@@ -136,6 +166,15 @@ func newMatcher(nodes []contract.Node, proofs ...map[string]string) matcher {
 		r.method, _ = n.Attributes["method"].(string)
 		r.framework, _ = n.Attributes["framework"].(string)
 		r.host, _ = n.Attributes["host"].(string)
+		if v, ok := n.Attributes[routes.SpringSlashAttribute].(bool); ok {
+			r.slashMatch = &v
+		}
+		if r.framework == routes.SpringFramework {
+			r.application, _ = n.Attributes[routes.SpringApplicationAttribute].(string)
+			for _, k := range []string{"params", "headers", "version"} {
+				r.conditions = r.conditions || len(stringValues(n.Attributes[k])) > 0
+			}
+		}
 		data, _ := json.Marshal(n.Attributes["paths"])
 		_ = json.Unmarshal(data, &r.paths)
 		if v, ok := n.Attributes[routes.UnknownPrefixAttribute]; ok {
@@ -162,9 +201,9 @@ func newMatcher(nodes []contract.Node, proofs ...map[string]string) matcher {
 
 // headServesGet are the route frameworks whose GET routes also answer
 // HEAD: Express, Axum, Go's net/http ServeMux (T023 decision 8; chi and
-// gin answer 405 and 404, FastAPI needs an explicit HEAD) and Next.js App
-// Router route handlers (T024a, row NX-L1).
-var headServesGet = map[string]bool{"express": true, "axum": true, "net/http": true, "nextjs": true}
+// gin answer 405 and 404, FastAPI needs an explicit HEAD), Next.js App
+// Router route handlers (T024a, row NX-L1) and Spring MVC (row SM-L1).
+var headServesGet = map[string]bool{"express": true, "axum": true, "net/http": true, "nextjs": true, routes.SpringFramework: true}
 
 func segments(s string) []string { return strings.FieldsFunc(s, func(c rune) bool { return c == '/' }) }
 func param(s string) bool        { return strings.HasPrefix(s, "{") && strings.HasSuffix(s, "}") }
@@ -223,6 +262,14 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 	// refused records that row LF-1 removed a candidate; without it or
 	// LF-2 the alternative took the default branch LF-U.
 	refused, overlapped := false, false
+	// withoutBase are the routes the address matches when its base, which
+	// is not dropped, is left out.
+	withoutBase := map[string]bool{}
+	defer func() {
+		if len(withoutBase) > 0 && attrs["status"] != "linked" {
+			attrs[routesWithoutBase] = slices.Sorted(maps.Keys(withoutBase))[:min(len(withoutBase), 10)]
+		}
+	}()
 	defer func() {
 		if !refused && !overlapped {
 			linkTag("LF-U")
@@ -236,6 +283,7 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 	// routes are candidates. A file outside every application (a shared
 	// package) may run in any of them (T024 review).
 	origin, origins := m.nextOrigin(file)
+	spring := m.springChoices(method, original, attrs["trailing_slash"] == true, attrs["scope"] == "test")
 	for _, r := range m {
 		call := original
 		if r.framework == nextOriginFramework {
@@ -304,8 +352,14 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 			if p.Resolution == "unresolved" && attrs["base"] != "unresolved" {
 				continue
 			}
-			if otherSlashForm(r.framework, p, attrs["trailing_slash"] == true) {
+			if otherSlashForm(r, p, attrs["trailing_slash"] == true) {
 				continue
+			}
+			if slashUnknown(r, p, attrs["trailing_slash"] == true) {
+				p.Assumptions = append(append([]string(nil), p.Assumptions...), routes.AssumeSpringSlash)
+			}
+			if r.conditions {
+				p.Assumptions = append(append([]string(nil), p.Assumptions...), routes.AssumeSpringCondition)
 			}
 			variants := [][]string{segments(p.Template)}
 			if p.Optional && len(variants[0]) > 0 && param(variants[0][len(variants[0])-1]) {
@@ -323,7 +377,43 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 				if match && attrs["base"] == "unresolved" && len(route) > 0 && param(route[0]) && !param(call[0]) {
 					score, match = 0, false
 				}
+				if nextFramework(r.framework) && origin != "" && (attrs[otherServer] == true || attrs[openBase] != nil && len(route) > 0 && strings.HasPrefix(route[len(route)-1], "{*")) {
+					// Row AB-6: the base names another server than the
+					// application itself, or only its catch-all matches.
+					baseTag("AB-6")
+					continue
+				}
+				if match && attrs["base"] == "unresolved" && attrs[closedBase] == true {
+					// Row AB-3: the base has a path, or may have one.
+					if score > 0 && (attrs["scope"] == "test" || p.Scope != "test") {
+						withoutBase[r.identity] = true
+					}
+					score, match = 0, false
+				}
+				if attrs["base"] == "unresolved" && otherCatchAll(attrs, r.identity, route) {
+					// Row AB-4: another application's catch-all.
+					baseTag("AB-4")
+					continue
+				}
 				tier := "exact"
+				openValue := false
+				if match && len(p.VariablePatterns) > 0 {
+					refused, open := springValues(p.VariablePatterns, route, call)
+					if refused {
+						// Row SM-L3: the value the call writes cannot match.
+						continue
+					}
+					openValue = open
+				}
+				if match && r.framework == routes.SpringFramework {
+					if spring.outranked[springKey(r.identity, p)] {
+						// Row SM-L4: Spring calls a more specific pattern.
+						continue
+					}
+					if top, ok := spring.shared[springKey(r.identity, p)]; ok {
+						score = top
+					}
+				}
 				if !match && suffix && literal {
 					for at := 1; at < len(route); at++ {
 						// A remainder must match at least one literal call
@@ -340,6 +430,11 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 							continue
 						}
 						if v, yes := pathScore(call, route[at:]); yes && v > 0 && (!match || v > score) {
+							refused, open := springValues(p.VariablePatterns, route[at:], call)
+							if refused {
+								continue
+							}
+							openValue = open
 							score = v
 							match = true
 							tier = "suffix"
@@ -350,6 +445,11 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 					if tier == "exact" && overlapsLiteral(call, route) {
 						overlaps = append(overlaps, overlap{r.identity, p.Scope})
 					}
+					continue
+				}
+				// A catch-all of test code (a stub server that answers
+				// every request) says nothing about a production call.
+				if p.Scope == "test" && attrs["scope"] != "test" && len(route) > 0 && strings.HasPrefix(route[len(route)-1], "{*") {
 					continue
 				}
 				// With an unresolved base, a literal-free route matches only
@@ -370,6 +470,13 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 					refused = true
 					continue
 				}
+				// Row LF-4 in the project link pass: no declaration names
+				// this provider as a server of the call.
+				if score == 0 && attrs["undeclared_server"] == true {
+					linkTag("LF-4")
+					refused = true
+					continue
+				}
 				if score > bestLiterals || score == bestLiterals && methodScore > bestMethod {
 					bestLiterals = score
 					bestMethod = methodScore
@@ -377,7 +484,11 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 					tiedPaths = nil
 				}
 				if score == bestLiterals && methodScore == bestMethod {
-					tiedPaths = append(tiedPaths, tiedPath{r.identity, r.framework, p.Template, p.TrailingSlash, p.Scope, tier, p.Assumptions})
+					assumes := p.Assumptions
+					if openValue {
+						assumes = append(append([]string(nil), assumes...), routes.AssumeSpringRegex)
+					}
+					tiedPaths = append(tiedPaths, tiedPath{r.identity, r.framework, p.Template, p.TrailingSlash, p.Scope, tier, assumes})
 					if ties[r.identity] != "exact" {
 						ties[r.identity] = tier
 					}
@@ -558,6 +669,14 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 	tier := ties[ids[0]]
 	pathAssumes := linkedPathAssumptions(ids[0], tier, tiedPaths, attrs["scope"] == "test")
 	attrs["status"] = "linked"
+	if tier == "suffix" {
+		for _, p := range tiedPaths {
+			if p.identity == ids[0] && p.tier == tier {
+				attrs[matchedTemplate] = p.template
+				break
+			}
+		}
+	}
 	nextBase := false
 	for _, r := range m {
 		if r.identity == ids[0] && nextFramework(r.framework) {
@@ -595,6 +714,10 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 	}
 	if tier == "suffix" {
 		confidence = 0.6
+	}
+	if tier == "exact" {
+		own := origin != "" && slices.ContainsFunc(m, func(r route) bool { return r.identity == ids[0] && nextFramework(r.framework) })
+		confidence = openBaseLink(attrs, confidence, own)
 	}
 	// A path entry resting on a draft path assumption (GR-V7): the "not
 	// yet checked on real code" band until the developer approves it.

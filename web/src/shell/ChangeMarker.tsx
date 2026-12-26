@@ -18,7 +18,7 @@ const TONE: Record<MarkerTone, string> = {
   added: "border-transparent bg-linked-soft text-linked",
   removed: "border-transparent bg-unmatched-soft text-unmatched",
   edited: "border-unmatched-bar bg-unmatched-soft text-unmatched",
-  knowledge: "border-dashed border-dynamic-bar bg-transparent text-dynamic",
+  knowledge: "border-dashed border-dynamic-bar bg-card text-dynamic",
 };
 
 /** itemHash is the Changes deep link of one item, its group selected; a

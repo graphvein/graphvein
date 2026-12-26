@@ -1,16 +1,15 @@
-# Hero clip
+# Tour clip
 
-Scripts that record the short clip at the top of the README and the
-website: a scripted walk through `graphvein serve` on a real repository,
+Scripts that record the tour on the website's features page: a scripted walk through `graphvein serve` on a real repository,
 with a small caption per step. They are not part of the build or the tests;
-run them by hand when the UI changes enough that the clip no longer shows
-it.
+`site/tools/pictures.cjs --only tour` runs them with the other pictures. The
+short clip of the first screen is made by `site/tools/clip.cjs`.
 
 | File | What |
 |---|---|
 | `record.cjs` | opens the app in Chromium (Playwright, 1440 x 900, light theme), runs a scenario and captures every screen change as a PNG frame with its time |
 | `scenes.cjs` | the scenarios, one per repository: which views, which clicks, which captions |
-| `encode.sh` | turns one recording, or several joined in order, into `clip.webm`, `clip.mp4`, `clip.webp` (README), `poster.png` and `poster.webp`, and one key frame per scene (`keys/`) |
+| `encode.sh` | turns one recording, or several joined in order, into `clip.webm`, `clip.mp4`, `clip.webp`, `poster.png` and `poster.webp`, and one key frame per scene (`keys/`) |
 
 ## Repositories
 
@@ -41,8 +40,8 @@ node scripts/hero/record.cjs langflow http://127.0.0.1:7420 /tmp/hero/out/langfl
 bash scripts/hero/encode.sh /tmp/hero/out/langflow
 ```
 
-The published clip is langflow followed by Open WebUI: record both, then
-join them (the first recording's first frame becomes the poster):
+The published tour is the langflow scenario. To join several recordings, name
+them in order (the first recording's first frame becomes the poster):
 
 ```bash
 bash scripts/hero/encode.sh /tmp/hero/out/final /tmp/hero/out/langflow /tmp/hero/out/open-webui
@@ -53,13 +52,12 @@ its own config folder (`XDG_CONFIG_HOME` on Linux) when you record more
 than one, so the sidebar's workspace list shows only the one in the clip.
 
 The clip's pace does not depend on the machine: the time spent waiting for
-the server or the page is cut from the clip (all but its last 0.3 s), while
+the server or the page is cut from the clip, loading states included, while
 pointer moves, typing and the deliberate pauses keep their length. Set
 `HERO_DEBUG=1` to print how long each step took.
 
 `encode.sh` takes `WIDTH` (default 900), `WEBP_FPS` (20) and
-`WEBP_QUALITY` (90) for the README WebP; the joined 49 s clip comes to
-about 1.4 MB at the defaults (keep it under 3 MB: lower `WEBP_FPS` first).
+`WEBP_QUALITY` (90) for the animated WebP.
 
 ## Captions
 

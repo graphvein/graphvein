@@ -1,0 +1,11 @@
+{
+  "name": "@ws/scripted",
+  "version": "1.0.0",
+  "main": "dist/index.cjs",
+  "scripts": {
+    "build": "tsdown && node patch-dist.mjs"
+  },
+  "devDependencies": {
+    "tsdown": "^0.22.2"
+  }
+}

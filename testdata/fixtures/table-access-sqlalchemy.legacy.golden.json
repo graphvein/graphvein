@@ -1,0 +1,1683 @@
+[
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "Shop.by_name",
+    "partial": false,
+    "reads": [
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "product"
+    ],
+    "fact": true,
+    "function": "Shop.with_products",
+    "partial": true,
+    "reads": [
+      "shop:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "aliased_users",
+    "partial": false,
+    "reads": [
+      "users:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "animals",
+    "partial": false,
+    "reads": [
+      "animal:count"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "conditions",
+    "partial": true,
+    "reads": [
+      "users:select"
+    ],
+    "reasons": [
+      "site_partial: Graphvein couldn't read `extra`, which is passed to filter() and may use other tables"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "core_filter",
+    "partial": true,
+    "reads": [
+      "users:select"
+    ],
+    "reasons": [
+      "site_partial: items is a table or subquery that Graphvein couldn't read"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "delete_any",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": [
+      "box:delete"
+    ]
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "distinct_owners",
+    "partial": false,
+    "reads": [
+      "items:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "drop_users",
+    "partial": false,
+    "reads": [],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": [
+      "users:delete"
+    ]
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "factory_users",
+    "partial": false,
+    "reads": [
+      "users:count"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "flask_products",
+    "partial": false,
+    "reads": [
+      "product:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "from_items",
+    "partial": false,
+    "reads": [
+      "items:select",
+      "users:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "get_report",
+    "partial": true,
+    "reads": [
+      "report:get"
+    ],
+    "reasons": [
+      "site_partial: loading the class also runs an SQL expression that Graphvein couldn't read"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "held_columns",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved: later code replaces what this query reads"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "held_count_only",
+    "partial": false,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "held_delete",
+    "partial": false,
+    "reads": [],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": [
+      "product:delete"
+    ]
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "held_other_name",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "held_read",
+    "partial": false,
+    "reads": [
+      "product:count"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "held_run",
+    "partial": false,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "held_total",
+    "partial": false,
+    "reads": [
+      "box:select",
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "held_twice",
+    "partial": false,
+    "reads": [],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": [
+      "product:delete"
+    ]
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "held_update_other",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": [
+      "box:update"
+    ]
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "held_where",
+    "partial": false,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "held_where_other",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "items"
+    ],
+    "fact": true,
+    "function": "implicit_items",
+    "partial": true,
+    "reads": [
+      "users:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "items_only",
+    "partial": false,
+    "reads": [
+      "items:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "label_ids",
+    "partial": false,
+    "reads": [
+      "label:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "product"
+    ],
+    "fact": true,
+    "function": "labels",
+    "partial": true,
+    "reads": [
+      "label:select"
+    ],
+    "reasons": [
+      "site_partial: loading the class also reads the tables of its eager relationships or subclasses"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "employee"
+    ],
+    "fact": true,
+    "function": "managers_all",
+    "partial": true,
+    "reads": [
+      "manager:select"
+    ],
+    "reasons": [
+      "site_partial: a joined-inheritance class: the ORM also reads or writes its parent's table"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "module_users",
+    "partial": false,
+    "reads": [
+      "users:get"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": false,
+    "function": "named_users",
+    "partial": false,
+    "reads": [
+      "users:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "offer_count",
+    "partial": true,
+    "reads": [
+      "offer:count"
+    ],
+    "reasons": [
+      "site_partial: Offer has its own query class, which may add tables"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "offers",
+    "partial": true,
+    "reads": [
+      "offer:select"
+    ],
+    "reasons": [
+      "site_partial: Offer has its own query class, which may add tables"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "outer_items",
+    "partial": false,
+    "reads": [
+      "items:select",
+      "users:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "pens",
+    "partial": false,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "builds"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "products_joined",
+    "partial": false,
+    "reads": [
+      "product:select",
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "products_of",
+    "partial": false,
+    "reads": [
+      "product:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "query_column_name",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_expression",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_filter_by_unread",
+    "partial": true,
+    "reads": [
+      "report:select"
+    ],
+    "reasons": [
+      "site_partial: filter_by(total=...) names no column Graphvein could read and may use other tables",
+      "site_partial: loading the class also runs an SQL expression that Graphvein couldn't read"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_from_entities",
+    "partial": false,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_from_join_entities",
+    "partial": false,
+    "reads": [
+      "marker:select",
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_hammer",
+    "partial": false,
+    "reads": [
+      "tool:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_hammer_delete",
+    "partial": false,
+    "reads": [],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": [
+      "tool:delete"
+    ]
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_held_entities",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved: later code replaces what this query reads"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_held_inner",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: Graphvein couldn't read an argument of filter(), which may use other tables"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "query_held_join",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_held_looped",
+    "partial": false,
+    "reads": [
+      "marker:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_held_options",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: the loader option joinedload() may load other tables"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_held_or_other",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "statement_not_traced: q is also set to another query before delete()"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_held_passed",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: the query is passed to with_pens(), which may add tables"
+    ],
+    "role": [
+      "builds"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_held_replaced",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved: later code replaces what this query reads"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_held_twice",
+    "partial": false,
+    "reads": [
+      "box:count+select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_hybrid",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_label",
+    "partial": false,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "query_no_pens",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_not_owner",
+    "partial": false,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_owner",
+    "partial": false,
+    "reads": [
+      "box:select",
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "box"
+    ],
+    "fact": true,
+    "function": "query_owner_label",
+    "partial": true,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_property",
+    "partial": false,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_report_count",
+    "partial": true,
+    "reads": [
+      "report:count"
+    ],
+    "reasons": [
+      "site_partial: loading the class also runs an SQL expression that Graphvein couldn't read"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "query_stamp",
+    "partial": false,
+    "reads": [
+      "stamp:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "vehicle"
+    ],
+    "fact": true,
+    "function": "query_truck",
+    "partial": true,
+    "reads": [
+      "truck:select"
+    ],
+    "reasons": [
+      "site_partial: a joined-inheritance class: the ORM also reads or writes its parent's table"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": false,
+    "function": "query_twice",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved: Twice.query is set in a way Graphvein couldn't read"
+    ],
+    "role": [
+      "builds"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "query_vehicle_count",
+    "partial": true,
+    "reads": [
+      "vehicle:count"
+    ],
+    "reasons": [
+      "site_partial: every query on the class also joins the tables of its subclasses"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "raw_statement",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved"
+    ],
+    "role": [
+      "builds"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "rename_users",
+    "partial": false,
+    "reads": [],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": [
+      "users:update"
+    ]
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "scoped_users",
+    "partial": false,
+    "reads": [
+      "users:count"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "searched_delete",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved"
+    ],
+    "role": [
+      "builds"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_add_columns",
+    "partial": false,
+    "reads": [
+      "box:select",
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_correlated",
+    "partial": true,
+    "reads": [
+      "box:select",
+      "pen:select"
+    ],
+    "reasons": [
+      "entity_unresolved",
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "builds",
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "select_exists",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_expression",
+    "partial": true,
+    "reads": [
+      "report:select"
+    ],
+    "reasons": [
+      "site_partial: loading the class also runs an SQL expression that Graphvein couldn't read"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_expression_id",
+    "partial": false,
+    "reads": [
+      "report:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_filter_by_owner",
+    "partial": false,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_filter_by_unread",
+    "partial": true,
+    "reads": [
+      "report:select"
+    ],
+    "reasons": [
+      "site_partial: filter_by(total=...) names no column Graphvein could read and may use other tables",
+      "site_partial: loading the class also runs an SQL expression that Graphvein couldn't read"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_flask_runs",
+    "partial": false,
+    "reads": [
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_hammer",
+    "partial": false,
+    "reads": [
+      "tool:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_join_on_relationship",
+    "partial": false,
+    "reads": [
+      "box:select",
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_join_relationship",
+    "partial": false,
+    "reads": [
+      "box:select",
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_join_secondary",
+    "partial": false,
+    "reads": [
+      "marker:select",
+      "pen:select",
+      "pen_marker:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_joined_columns",
+    "partial": false,
+    "reads": [
+      "box:select",
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_joinedload",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: the loader option joinedload() may load other tables"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_labels",
+    "partial": false,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_literal_order",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: Graphvein does not read literal_column(), which may add tables"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_load_only",
+    "partial": false,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_many_to_one",
+    "partial": false,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "select_other_columns",
+    "partial": false,
+    "reads": [
+      "pen:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_relationship",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_selectinload",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: the loader option selectinload() may load other tables"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_shadowed",
+    "partial": true,
+    "reads": [],
+    "reasons": [
+      "entity_unresolved"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_vehicle_id",
+    "partial": true,
+    "reads": [
+      "vehicle:select"
+    ],
+    "reasons": [
+      "site_partial: every query on the class also joins the tables of its subclasses"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "select_where_alias",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: p is an SQL expression that Graphvein couldn't read"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "select_where_any",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [
+      "pen"
+    ],
+    "fact": true,
+    "function": "select_where_other",
+    "partial": true,
+    "reads": [
+      "box:select"
+    ],
+    "reasons": [
+      "site_partial: a condition or later code uses another table of this repository"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "shop_get",
+    "partial": false,
+    "reads": [
+      "shop:get"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "shop_one",
+    "partial": false,
+    "reads": [
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "shop_or_404",
+    "partial": false,
+    "reads": [
+      "shop:get",
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "shop_page",
+    "partial": false,
+    "reads": [
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": null,
+    "fact": true,
+    "function": "shops_loaded",
+    "partial": true,
+    "reads": [
+      "shop:select"
+    ],
+    "reasons": [
+      "site_partial: the loader option joinedload() may load other tables"
+    ],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "shops_looped",
+    "partial": false,
+    "reads": [
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "builds"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "shops_partial",
+    "partial": false,
+    "reads": [
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "shops_union",
+    "partial": false,
+    "reads": [
+      "product:select",
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "builds",
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "shops_unread",
+    "partial": false,
+    "reads": [
+      "shop:select"
+    ],
+    "reasons": [],
+    "role": [
+      "builds"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "subquery_items",
+    "partial": false,
+    "reads": [
+      "items:select",
+      "users:select"
+    ],
+    "reasons": [],
+    "role": [
+      "builds",
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": false,
+    "function": "text_tool",
+    "partial": false,
+    "reads": [
+      "tool:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "tools",
+    "partial": false,
+    "reads": [
+      "tool:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "update_plain",
+    "partial": false,
+    "reads": [],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": [
+      "pen:update"
+    ]
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "user_and_item",
+    "partial": false,
+    "reads": [
+      "items:select",
+      "users:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "user_names",
+    "partial": false,
+    "reads": [
+      "users:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  },
+  {
+    "candidates": [],
+    "fact": true,
+    "function": "users_all",
+    "partial": false,
+    "reads": [
+      "users:select"
+    ],
+    "reasons": [],
+    "role": [
+      "executes"
+    ],
+    "writes": []
+  }
+]

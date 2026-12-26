@@ -194,6 +194,13 @@ claimed only where the class and its proven chain show the setting absent.
   read column has exactly one claim with a verification, and each table's
   `verification_counts` equals its columns' claims counted) runs in every
   front end's tests.
+- **(ADR 0110 Revision 4)** A column record that rests on an assumption
+  beyond its group's (`models.Column.Inferred`; the SQLAlchemy front end's
+  SA-V7) carries `tier: "inferred"`, `assumes`, `assumption_texts` (the
+  assumption with this record's values), `evidence` and `adjudicated`, and its `contains` and `foreign_key` edges have
+  `provenance: "inferred"` with the band's confidence. A proven column with
+  a foreign key to such a column states it in `inferred_facts`
+  (`{"foreign_keys": {assumes, assumption_texts, evidence, adjudicated}}`).
 - **(ADR 0065, T018g0b)** Kit fields for other front ends, never written
   by SQLModel: a group whose dialect is chosen at run time writes table
   `dialects` (sorted, and no `dialect`); a column may state `type`,

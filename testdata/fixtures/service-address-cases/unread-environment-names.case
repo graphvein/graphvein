@@ -1,0 +1,19 @@
+# By the service's name and by its container's.
+none shop/server.js:3 env_value_not_found
+none pay/server.js:3 env_value_not_found
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- pay/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- pay/package.json --
+{}
+-- compose.yml --
+services:
+  shop: {image: ex/a, env_file: a.env}
+  b: {image: ex/b, container_name: pay, env_file: b.env}

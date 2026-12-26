@@ -1,0 +1,64 @@
+{{/* The comparison with other tools (comparison.go), drawn twice from one
+     data file: "compare-home" is the home page's chart, one lying bar per tool;
+     "compare-evidence" is the chart of /how-we-measured/, one mark per
+     question. Both are finished without compare.js, which adds the controls,
+     and every number is also in the table and in each bar's label. The
+     numbers come from content/comparison.json, not from the registry, so
+     the regions are marked for the number check. */}}
+{{define "compare-home"}}{{nocheck}}<section class="s" aria-labelledby="h-cmp"><div class="wrap res-grid">
+  <div class="res-copy">
+    <h2 id="h-cmp">{{.Title}}</h2>
+    <p class="lead2">{{.Sub}}</p>
+  </div>
+  <div class="hb">
+    <ul class="hb-key" aria-hidden="true">{{range .KeysRight}}<li><i class="{{.Class}}"></i>{{.Label}}</li>{{end}}</ul>
+    <dl>
+    {{- range .Tools}}
+      <div><dt><span>{{.Name}} <small>{{.Version}}</small></span>{{if $.ShowTokens}} <small class="tok">{{.Tokens}}</small>{{end}}</dt><dd><span class="vh">{{.Aria}}</span><span class="hb-bar" aria-hidden="true">{{range .Segments}}{{if .N}}<span class="{{.Class}} n{{.N}}">{{.N}}</span>{{end}}{{end}}</span></dd></div>
+    {{- end}}
+    </dl>
+    <p class="hb-foot">Run on {{.RunDate}}. <a href="/how-we-measured/">How we measured the tools</a></p>
+    <details class="cmp-table"><summary>Results by kind of question</summary>{{template "compare-rows" .}}</details>
+  </div>
+</div></section>{{endcheck}}{{end}}
+
+{{define "compare-names"}}<ul class="cmp-names" aria-hidden="true">{{range .Tools}}<li><b class="nm">{{.Name}}</b><small>{{.Version}}</small></li>{{end}}</ul>{{end}}
+
+{{define "compare-table"}}<details class="cmp-table"><summary>Show the numbers as a table</summary>{{template "compare-rows" .}}</details>{{end}}
+
+{{define "compare-rows"}}<div class="tscroll"><table>
+      <thead><tr><th scope="col">Questions</th>{{range .RowTools}}<th scope="col">{{.}}</th>{{end}}</tr></thead>
+      <tbody>
+      {{- range .Rows}}
+        <tr><th scope="row">{{.Label}} ({{.Count}})</th>{{range .Cells}}<td>{{.}}</td>{{end}}</tr>
+      {{- end}}
+      </tbody></table></div>{{end}}
+
+{{define "compare-evidence"}}<div class="cmp c3" data-kinds="{{.KindNames}}" data-q="{{.Texts}}">
+  <div class="top" hidden><fieldset class="arr"><legend class="vh">Arrange the marks</legend><label><input type="radio" name="cmp-arr" value="res" checked>By result</label><label><input type="radio" name="cmp-arr" value="kind">By kind of question</label></fieldset></div>
+  <div class="tots wr" aria-hidden="true">{{range .Tools}}<p class="tot"><b>{{.Wrong}}</b> wrong</p>{{end}}</div>
+  <div class="stage">
+    <div class="gut">
+      <ul class="key">{{range .Keys}}<li><i class="{{.Class}}"></i><span>{{.Label}}</span></li>{{end}}</ul>
+      <div class="rows" role="group" aria-label="Kind of question">{{range .Kinds}}<button type="button" value="{{.Index}}" aria-pressed="false">{{.Label}}</button>{{end}}</div>
+    </div>
+    <div class="plot">
+    {{- range .Tools}}
+      <div class="col" role="img" data-tool="{{.Name}}" data-o="{{.Outcomes}}" aria-label="{{.Aria}}">{{range .Marks}}<span class="m {{.Class}} r{{.Row}} k{{.Col}}" data-i="{{.Index}}"></span>{{end}}</div>
+    {{- end}}
+    </div>
+  </div>
+  <div class="tots ri" aria-hidden="true">{{range .Tools}}<p class="tot"><b>{{.Right}}</b> right</p>{{end}}</div>
+  {{template "compare-names" .}}
+  <p class="say"><span class="hint" hidden>Each mark is one question. Point at a mark to read it, or focus the chart and use the arrow keys.</span></p>
+  <ul class="key2" aria-hidden="true">{{range .Keys}}<li><i class="{{.Class}}"></i><span>{{.Label}}</span></li>{{end}}</ul>
+  {{template "compare-table" .}}
+  <p class="vh cmp-live" role="status"></p>
+</div>{{end}}
+
+{{define "measured"}}{{template "top" .}}
+<main id="main" class="plainpage measured">
+<h1>{{index .Text "title"}}</h1>
+{{index .Text "body"}}
+</main>
+{{template "bottom" .}}{{end}}

@@ -69,6 +69,9 @@ export interface UnreadCall extends UnreadLocated {
 export interface UnreadPathCall extends UnreadCall {
   reason: string;
   path: string;
+  /** The route the extra slash keeps the call from reaching, null when
+   * that is not established (an older server sends none). */
+  missed_route: { id: string; label: string; framework: string } | null;
 }
 
 export interface UnreadRoute extends UnreadLocated {
@@ -167,6 +170,9 @@ export interface UnreadPage {
     records_dropped: UnreadList<UnreadFile>;
     /** TypeScript structure outside the claim contract (row CR-43). */
     structure_outside_contract: UnreadList<UnreadFile>;
+    /** Files that register commands or tools no record holds (row CR-47);
+     * empty from an older server. */
+    registrations_not_read: UnreadList<UnreadFile>;
     scanner_gaps: UnreadList<ScanGap>;
     without_facts: UnreadPart & {
       by_extension: { extension: string; count: number }[];
@@ -271,7 +277,14 @@ function call(o: JSONObject, p: string): UnreadCall {
 }
 
 function pathCall(o: JSONObject, p: string): UnreadPathCall {
-  return { ...call(o, p), reason: str(o, "reason", p), path: str(o, "path", p) };
+  const m = o.missed_route;
+  const missed = m === undefined || m === null ? null : object(m, `${p}.missed_route`);
+  return {
+    ...call(o, p),
+    reason: str(o, "reason", p),
+    path: str(o, "path", p),
+    missed_route: missed === null ? null : { id: str(missed, "id", `${p}.missed_route`), label: str(missed, "label", `${p}.missed_route`), framework: str(missed, "framework", `${p}.missed_route`) },
+  };
 }
 
 /** diagnosticItem reads a stored route diagnostic item (rows CR-9,
@@ -360,6 +373,10 @@ export function parsePage(value: unknown, p = "unread"): UnreadPage {
       syntax_errors: list(fi.syntax_errors, `${p}.files.syntax_errors`, unreadFile),
       records_dropped: list(fi.records_dropped, `${p}.files.records_dropped`, unreadFile),
       structure_outside_contract: list(fi.structure_outside_contract, `${p}.files.structure_outside_contract`, unreadFile),
+      registrations_not_read:
+        fi.registrations_not_read === undefined
+          ? { total: 0, truncated: false, items: [] }
+          : list(fi.registrations_not_read, `${p}.files.registrations_not_read`, unreadFile),
       scanner_gaps: list(fi.scanner_gaps, `${p}.files.scanner_gaps`, (o, q) => ({ path: str(o, "path", q), code: str(o, "code", q), message: str(o, "message", q) })),
       without_facts: {
         ...part(wf, `${p}.files.without_facts`),
@@ -428,6 +445,8 @@ export interface UnreadParams {
    * project totals. Absent on a single repository. */
   member?: string;
   editor?: string;
+  /** Only the items in one service's files (ADR 0116). */
+  service?: string;
 }
 
 export function unreadPath(p: UnreadParams): string {
@@ -436,6 +455,7 @@ export function unreadPath(p: UnreadParams): string {
   q.set("limit", String(UNREAD_LIMIT));
   if (p.editor !== undefined) q.set("editor", p.editor);
   if (p.member !== undefined && p.member !== "all") q.set("repository", p.member);
+  if (p.service !== undefined) q.set("service", p.service);
   return `/api/v0/unread?${q.toString()}`;
 }
 

@@ -29,7 +29,10 @@ specificity/method/slash-twin selection. A mixed tier drops test-only entries;
 one remaining target links at existing confidence, several stay ambiguous.
 An entirely test-only tier gives test_only, sorted candidates capped at ten,
 full candidate_count when at least two (zero for one), and no calls_route edge.
-It never falls through to a weaker production match.
+It never falls through to a weaker production match. A
+final catch-all of test code (`/api/{*}` of a stub server that answers every
+request) says nothing about a production call and is no candidate for it: the
+call is matched as if that route were absent.
 
 Precision correction (T057, 2026-11-27): test_only claims that only test routes
 can serve the call, so it holds only when every production route the call could

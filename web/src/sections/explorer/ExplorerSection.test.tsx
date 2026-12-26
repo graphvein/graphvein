@@ -121,14 +121,16 @@ describe("ExplorerSection (T029)", () => {
     render(<ExplorerSection status={ok()} client={fakeClient()} />);
     const row = await expand("GET /users");
     const detail = within(row).getByTestId("operation-detail");
-    for (const key of ["query", "header", "cookie", "body", "responses", "security"]) {
-      const s = within(detail).getByTestId(`section-${key}`);
-      expect(s.getAttribute("data-state"), key).toBe("not_read");
-      expect(s.textContent, key).toContain("Not read by Graphvein");
-      expect(s.textContent, key).not.toMatch(/None/);
-      expect(within(s).queryAllByTestId("section-item"), key).toEqual([]);
-    }
-    expect(within(detail).getByTestId("section-path").textContent).toContain("The path has no parameters.");
+    // A handler written in the registration has no name, and is there.
+    expect(detail.textContent).toContain("Handlerinline functionFact · 1.0src/a.js:8");
+    expect(detail.textContent).not.toContain("not stored");
+    // One line says it for all of them, never "none".
+    const lines = within(detail).getAllByTestId("empty-line");
+    expect(lines.map((l) => [l.getAttribute("data-sections"), l.textContent])).toEqual([
+      ["path", "Path: the path has no parameters."],
+      ["query header cookie body responses security", "Query, headers, cookies, request body, responses, security: not read by Graphvein."],
+    ]);
+    expect(within(detail).queryAllByTestId("section-item")).toEqual([]);
     // Try it out is offered (part B); it opens the try-it panel.
     expect(within(detail).getByTestId("try-it-slot")).toHaveProperty("disabled", false);
     expect(within(detail).getByTestId("callers-link").getAttribute("href")).toBe(`#/api?sel=${encodeURIComponent("route:src/a.js#GET%20%2Fusers")}&tab=callers`);
@@ -145,13 +147,12 @@ describe("ExplorerSection (T029)", () => {
     expect(chips.length).toBeGreaterThan(0);
     expect(chips[0]?.textContent).toContain("Fact");
     expect(chips[0]?.getAttribute("title")).toContain("SH-T1");
-    const none = [...detail.querySelectorAll('[data-state="provably_none"]')];
-    for (const s of none) expect(within(s as HTMLElement).getByTestId("section-none").textContent).toContain("None, proven");
-    // Items kept in x-graphvein are marked as such.
-    const kept = detail.querySelectorAll('[data-in-document="false"]');
-    for (const k of kept) expect(within(k as HTMLElement).getByTestId("row-tag")).toBeTruthy();
-    // The body's presence was not read: said on its heading, never "optional".
-    expect(within(within(detail).getByTestId("section-body")).getByTestId("body-presence").textContent).toBe("Request bodyrequired? not read");
+    // What the document leaves out is said once, never on each item.
+    expect(detail.querySelectorAll('[data-in-document="false"]').length).toBeGreaterThan(0);
+    expect(within(detail).getByTestId("left-out").textContent).toMatch(/^Left out of the OpenAPI file: /);
+    expect(detail.textContent).not.toMatch(/OG-\d|SH-\w+\d/);
+    // The body's presence was not read: said below it, never "optional".
+    expect(within(detail).getByTestId("section-body").textContent).toContain("Whether the body is required: not known.");
   });
 
   it("shows the header a security scheme reads in the Headers section", async () => {

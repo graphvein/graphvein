@@ -26,7 +26,10 @@ func shapeLinkKey(file string, line int) string {
 // security dependency reads), the first step of each stored FastAPI
 // security dependency's chain (where it is declared), and every
 // provenance of the stored shape (items, section evidence, security
-// schemes and models). Chain steps are not chips and are left out.
+// schemes and models), with the registration of the middleware an item
+// comes from, the other places that send a response, the places of the
+// sections' gaps and the middleware registered before the handler. Other
+// chain steps are not chips and are left out.
 func shapeChipPositions(route contract.Node, shape *routeshape.Shape) []shapePosition {
 	seen := map[string]shapePosition{}
 	add := func(file string, line int) {
@@ -50,9 +53,33 @@ func shapeChipPositions(route contract.Node, shape *routeshape.Shape) []shapePos
 			add(file, int(line))
 		}
 	}
+	step := func(list []routeshape.Step) {
+		for _, st := range list {
+			add(st.File, st.Line)
+		}
+	}
+	if before := routeshape.BeforeHandler(route); before != nil {
+		step(before.Runs)
+		for _, m := range before.MayRun {
+			add(m.File, m.Line)
+		}
+	}
 	if shape != nil {
+		for _, a := range shape.Assumptions {
+			step(a.Middleware)
+			step(a.Places)
+		}
+		for _, sec := range []routeshape.Section{shape.Path.Section, shape.Query.Section, shape.Header.Section, shape.Cookie.Section, shape.Body.Section, shape.Responses.Section, shape.Security.Section} {
+			for _, g := range sec.Gaps {
+				step(g.Places)
+			}
+		}
 		for _, p := range shapeProvenances(shape) {
+			step(p.Also)
 			add(p.File, p.Line)
+			if p.Kind == routeshape.ReadInMiddleware && len(p.Chain) > 0 {
+				add(p.Chain[0].File, p.Chain[0].Line)
+			}
 		}
 	}
 	keys := make([]string, 0, len(seen))

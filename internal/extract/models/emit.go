@@ -182,7 +182,16 @@ func emitTable(t *Table, ids map[string]bool, in LinkInput) ([]contract.Node, []
 				}
 				list = append(list, entry)
 				if fk.Status == "resolved" {
-					edges = append(edges, contract.Edge{Type: "edge", Kind: "foreign_key", Source: id, Target: fk.Target, Provenance: "fact", Confidence: 1, Evidence: []contract.Evidence{{File: fk.File, Span: contract.Span{StartLine: fk.Line, EndLine: fk.Line}}}})
+					if x := fk.target; x != nil && x.Inferred != nil && c.Inferred == nil {
+						// The key itself is proven, its target's name is
+						// not.
+						f := map[string]any{"assumes": append([]string(nil), x.Inferred.Assumes...), "evidence": x.Inferred.Evidence, "adjudicated": x.Inferred.Adjudicated}
+						if len(x.Inferred.Texts) > 0 {
+							f["assumption_texts"] = append([]string(nil), x.Inferred.Texts...)
+						}
+						a["inferred_facts"] = map[string]any{"foreign_keys": f}
+					}
+					edges = append(edges, inferEdge(contract.Edge{Type: "edge", Kind: "foreign_key", Source: id, Target: fk.Target, Provenance: "fact", Confidence: 1, Evidence: []contract.Evidence{{File: fk.File, Span: contract.Span{StartLine: fk.Line, EndLine: fk.Line}}}}, c, fk.target))
 				}
 			}
 			a["foreign_keys"] = list
@@ -192,12 +201,18 @@ func emitTable(t *Table, ids map[string]bool, in LinkInput) ([]contract.Node, []
 			counts[cl.Verification]++
 		}
 		a["claims"] = columnClaims
+		if c.Inferred != nil {
+			a["tier"], a["assumes"], a["evidence"], a["adjudicated"] = "inferred", append([]string(nil), c.Inferred.Assumes...), c.Inferred.Evidence, c.Inferred.Adjudicated
+			if len(c.Inferred.Texts) > 0 {
+				a["assumption_texts"] = append([]string(nil), c.Inferred.Texts...)
+			}
+		}
 		if t.Test {
 			a["scope"] = "test"
 		}
 		csrc := Lines(in.Sources[c.File], c.Line, c.Line)
 		nodes = append(nodes, contract.Node{Type: "node", Identity: id, Kind: "column", Level: 4, Name: c.Name, QualifiedName: t.Model + "." + identityName(c), File: t.File, Span: &cspan, ContentHash: contract.ContentHash(csrc), Attributes: a})
-		edges = append(edges, contract.Edge{Type: "edge", Kind: "contains", Source: t.Identity, Target: id, Provenance: "fact", Confidence: 1, Evidence: []contract.Evidence{{File: t.File, Span: cspan}}})
+		edges = append(edges, inferEdge(contract.Edge{Type: "edge", Kind: "contains", Source: t.Identity, Target: id, Provenance: "fact", Confidence: 1, Evidence: []contract.Evidence{{File: t.File, Span: cspan}}}, c))
 	}
 	return nodes, edges
 }

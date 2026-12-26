@@ -34,7 +34,9 @@ func (r *resolver) applyWrapper(file string, call facts.ClientCall, w wrapper, i
 			}
 		}
 	}
-	return w.apply(args, identity)
+	q := w.apply(args, identity)
+	q.options = r.givenOptions(file, call.Scope, w, args)
+	return q
 }
 
 // fetchMethod reads a fetch call's method from its init argument. direct
@@ -289,6 +291,22 @@ func (ev *evaluation) fetchSpreadEntry(c evaluationContext, source expr, key str
 	if source.Kind == "object" {
 		return ev.fetchObjectEntry(c, source, key)
 	}
+	if parts := source.Parts(); source.Kind == "binary_expression" && source.Operator() == "&&" && len(parts) == 2 && parts[1].Kind == "object" {
+		// Row SK-7: `...(A && {…})` adds the entries of the object or
+		// nothing; without the key among them it changes nothing here.
+		if next := ev.fetchObjectEntry(c, parts[1], key); !next.present {
+			classTag("SK-7")
+			return next
+		}
+		empty := true
+		for _, v := range ev.expression(c, parts[0]) {
+			empty = empty && v.known() && !v.truth()
+		}
+		if empty && !ev.exhausted {
+			classTag("SK-7")
+			return fetchMethodValue{}
+		}
+	}
 	values := ev.expression(c, source)
 	var result fetchMethodValue
 	for i, v := range values {
@@ -491,6 +509,9 @@ func spreadReferences(e expr, name string) bool {
 }
 
 func (r *resolver) freezeEnvironmentBase(file string, scope int, e expr) expr {
+	if base, ok := r.classBase(file, e); ok {
+		return base
+	}
 	if r.baseShaped(file, scope, e) {
 		return expr{Kind: "environment_base", Text: e.Text}
 	}

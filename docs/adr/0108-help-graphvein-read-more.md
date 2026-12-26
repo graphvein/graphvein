@@ -1,6 +1,6 @@
 # ADR 0108 - Help Graphvein read more: questions, presets and declarations
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21; released in v0.4.1)
 
 ## Context
 
@@ -140,7 +140,7 @@ leaves the server; a kept URL value is shown masked.
 
 ## Revision 1 (T123): presets that place, declared but not placed, one question per base
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 Context. Reproduced on a small public microservice demo: every
 Kubernetes Service was offered as "our service" with the same gain

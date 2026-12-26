@@ -170,11 +170,14 @@ type goChain struct {
 	// a "/" route of the mounted tree answers prefix as well as prefix/
 	// (row GR-C1).
 	bare bool
+	// unmatched reports a mux chain below which an empty path is never
+	// matched, or not provably, whatever raw ends with (GM-R3).
+	unmatched bool
 }
 
 func (c goChain) key() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%q|%v|%s|%s|%q|%q", c.raw, c.conditional, c.resolution, c.scope, c.strip, c.assume)
+	fmt.Fprintf(&b, "%q|%v|%v|%s|%s|%q|%q", c.raw, c.unmatched, c.conditional, c.resolution, c.scope, c.strip, c.assume)
 	for _, h := range c.hops {
 		fmt.Fprintf(&b, "|%q %q", h.outer, h.prefix)
 	}
@@ -587,16 +590,34 @@ func (l *goLinker) graphEdges() []goEdge {
 		if o.prefix != nil {
 			site := id[:strings.Index(id, "<")]
 			span := l.callSpan(o.at, o.expr)
-			text, literal, ok := l.constant(o.at, o.prefix)
+			text, literal, copied, ok := l.objectPrefix(o)
+			if ok && copied {
+				o.assume = goUnion(o.assume, []string{goModuleCopyAssumption})
+			}
 			switch {
+			case !ok && o.kind == goBaseKind:
+				e.blocked = "route_prefix_unresolved"
+				site, span = id, o.span
+				e.hop = l.basedHop(o.at, id[:strings.LastIndex(id, "<")], o.expr, *o.based, true, span, upFormPattern, []string{o.parent})
+				prefixDiag(o.file, goValueText(o.prefix), span, id[:strings.LastIndex(id, "<")])
+				e.unknownPrefix = true
+				if o.framework == goNetHTTP {
+					e.kind, e.unknownOuter, e.at = "mux", true, o.at
+				}
 			case !ok:
 				e.blocked = "route_prefix_unresolved"
 				prefixDiag(o.file, goArgText(*o.prefix), span, site)
-				e.hop = l.hopAt(o.at, site, o.expr, span, "route_prefix_unresolved")
-				e.hop.form = upFormRoute
-				if o.framework == goGin || o.framework == goEcho {
-					e.hop.form = upFormGroup
+				hop := o.expr
+				if o.framework == goGorilla && hop.Callee != nil && hop.Callee.Object != nil {
+					// Name the call that holds the prefix, PathPrefix(p), not
+					// the Subrouter() around it.
+					hop = hop.Callee.Object
 				}
+				form := upFormRoute
+				if o.framework == goGin || o.framework == goEcho {
+					form = upFormGroup
+				}
+				e.hop = l.baseHop(o.at, site, hop, o.prefix, span, form, o.parent)
 				e.unknownPrefix = true
 			case o.framework == goChi:
 				e.kind, e.prefix = "chi", text
@@ -686,6 +707,14 @@ func (l *goLinker) graphEdges() []goEdge {
 			e.outerTail, e.tailKnown = l.outerTail(c.at, c.outer, c.prefix)
 		}
 		if e.blocked == "route_prefix_unresolved" || e.blocked == "route_mount_unresolved" {
+			if e.unknownPrefix && !syntax && e.blocked == "route_prefix_unresolved" {
+				on := c.parents
+				h := l.baseHop(c.at, c.site, &c.call.Call, c.prefix, c.call.Span, "", on...)
+				if goMuxComposition(c.kind) && h.tail != "" && stripRefusal(h.tail) != "" {
+					// StripPrefix takes it off as it is written (GR-C6).
+					syntax = true
+				}
+			}
 			e.hop = l.hopAt(c.at, c.site, &c.call.Call, c.call.Span, e.blocked)
 			switch {
 			case e.blocked == "route_mount_unresolved":
@@ -833,6 +862,10 @@ func (l *goLinker) safeRoot(g *goGraph, root string) {
 		start.raw = "/"
 	}
 	l.tag("GR-C4")
+	if l.testOnly(g, root) {
+		l.tag("GR-C6")
+		start.scope = testscope.Test
+	}
 	starts := []goChain{start}
 	if served := g.starts[root]; len(served) > 0 {
 		starts = nil
@@ -891,7 +924,7 @@ func (l *goLinker) walkChains(g *goGraph, chains map[string][]goChain, root stri
 // step composes chain c through the resolved edge e (GR-C1, GR-C2, GR-C3,
 // GR-C7); false when the edge composes no path from c.
 func (l *goLinker) step(g *goGraph, c goChain, e goEdge) (goChain, bool) {
-	next := goChain{raw: c.raw, hops: c.hops, conditional: c.conditional || e.conditional, resolution: weaker(c.resolution, e.resolution), scope: chainScope(c.scope, l.scope(e.file)), strip: c.strip, assume: c.assume, root: c.root, gate: c.gate, methods: goUnion(c.methods, e.methods), owner: c.owner, mounts: c.mounts, bare: c.bare, infer: c.infer}
+	next := goChain{raw: c.raw, hops: c.hops, conditional: c.conditional || e.conditional, resolution: weaker(c.resolution, e.resolution), scope: chainScope(c.scope, l.scope(e.file)), strip: c.strip, assume: c.assume, root: c.root, gate: c.gate, methods: goUnion(c.methods, e.methods), owner: c.owner, mounts: c.mounts, bare: c.bare, infer: c.infer, unmatched: c.unmatched}
 	if o := l.objects[e.child]; o != nil && len(o.assume) > 0 {
 		next.infer = goUnion(c.infer, o.assume)
 	}
@@ -913,8 +946,9 @@ func (l *goLinker) step(g *goGraph, c goChain, e goEdge) (goChain, bool) {
 		l.tag("GE-C1")
 	case "gmux":
 		// GM-C1: mux addRegexpMatcher, TrimRight(parent, "/") + tpl.
-		next.raw = strings.TrimRight(c.raw, "/") + e.prefix
+		next.raw = goMuxJoin(c.raw, e.prefix)
 		next.bare = false
+		next.unmatched = goMuxUnmatched(c, e.prefix)
 		l.tag("GM-C1")
 	case "mux":
 		next.hops = append(append([]goHop(nil), c.hops...), goHop{outer: e.outer, prefix: e.prefix, gate: l.gate(g, c.owner), at: e.at})
@@ -1179,10 +1213,12 @@ func (l *goLinker) innerPath(reg goRegistration, c goChain, bare bool) (string, 
 	case goEcho:
 		return c.raw + reg.pattern, true
 	case goGorilla:
-		p := reg.pattern
-		if c.raw != "" {
-			p = strings.TrimRight(c.raw, "/") + p
+		if reg.pattern == "" && !reg.prefixRoute && goMuxUnmatched(c, "") {
+			// GM-R3: mux matches no request.
+			l.refusedWhy[reg.identity] = "an empty path below a prefix that ends with '/' or is not read, or on a root router: mux matches no request, or not provably"
+			return "", false
 		}
+		p := goMuxJoin(c.raw, reg.pattern)
 		if reg.prefixRoute {
 			// GM-R2: the prefix route serves its subtree.
 			p += "{*}"

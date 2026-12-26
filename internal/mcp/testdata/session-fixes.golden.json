@@ -11,13 +11,6 @@
         "assumptions": [],
         "bounds": [],
         "envelope": 1,
-        "error": {
-          "candidates": [
-            "function:server/app.ts#listItems"
-          ],
-          "code": "not_found",
-          "message": "no stored node is named \"tItems\" (an identity, a name or a qualified-name suffix at a name boundary, or 'METHOD /path' as served (any served path, scope all)); the candidates end with it inside a name or are not a stored node the tool reads: call again with one identity"
-        },
         "freshness": {
           "changed_count": 0,
           "changed_files": [],
@@ -26,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -50,11 +43,73 @@
           "unknowns_limit": 20
         },
         "results": [],
-        "summary": null,
+        "summary": {
+          "nearest_names": [
+            "function:server/app.ts#listItems",
+            "function:app/src/commands.rs#t016d_items",
+            "route:server/app.ts#GET%20%2Ft016d-items",
+            "route:server/app.ts#POST%20%2Ft016d-items",
+            "api_operation:api/openapi.json#GET%20%2Ft016d-items"
+          ],
+          "text_matches": {
+            "files": 2,
+            "files_searched": 26,
+            "label": "text match, not a fact",
+            "matching_lines": 3,
+            "results": [
+              {
+                "file": "api/openapi.json",
+                "in": {
+                  "id": "api_operation:api/openapi.json#GET%20%2Ft016d-items",
+                  "lines": "6-11"
+                },
+                "matches": [
+                  {
+                    "line": 7,
+                    "text": "\"operationId\": \"listItems\","
+                  }
+                ]
+              },
+              {
+                "file": "server/app.ts",
+                "in": {
+                  "id": "function:server/app.ts#listItems",
+                  "lines": "5-5"
+                },
+                "matches": [
+                  {
+                    "line": 5,
+                    "text": "export function listItems() {}"
+                  }
+                ]
+              },
+              {
+                "file": "server/app.ts",
+                "in": {
+                  "id": "route:server/app.ts#GET%20%2Ft016d-items",
+                  "lines": "13-13"
+                },
+                "matches": [
+                  {
+                    "line": 13,
+                    "text": "app.get('/t016d-items', listItems);"
+                  }
+                ]
+              }
+            ],
+            "text": "tItems"
+          }
+        },
         "tool": "callers",
-        "unknowns": []
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "nothing in the index is named \"tItems\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
       },
-      "is_error": true
+      "is_error": false
     },
     {
       "call": {
@@ -67,13 +122,6 @@
         "assumptions": [],
         "bounds": [],
         "envelope": 1,
-        "error": {
-          "candidates": [
-            "function:server/app.ts#listItems"
-          ],
-          "code": "not_found",
-          "message": "no stored node is named \"Items\" (an identity, a name or a qualified-name suffix at a name boundary, or 'METHOD /path' as served (any served path, scope all)); the candidates end with it inside a name or are not a stored node the tool reads: call again with one identity"
-        },
         "freshness": {
           "changed_count": 0,
           "changed_files": [],
@@ -82,20 +130,29 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
         },
-        "omitted": [],
+        "omitted": [
+          {
+            "field": "summary.text_matches past the first 5",
+            "how": "call search_text with this text"
+          },
+          {
+            "field": "summary.text_matches.other_lines",
+            "how": "lines in test, documentation and generated files: call search_text with scope all"
+          }
+        ],
         "page": null,
         "repository": "api",
         "request": {
@@ -108,11 +165,81 @@
           "unknowns_limit": 20
         },
         "results": [],
-        "summary": null,
+        "summary": {
+          "nearest_names": [
+            "function:server/app.ts#listItems",
+            "function:app/src/commands.rs#t016d_items",
+            "route:server/app.ts#GET%20%2Ft016d-items",
+            "route:server/app.ts#POST%20%2Ft016d-items",
+            "api_operation:api/openapi.json#GET%20%2Ft016d-items"
+          ],
+          "text_matches": {
+            "files": 8,
+            "files_searched": 26,
+            "label": "text match, not a fact",
+            "matching_lines": 21,
+            "other_lines": 5,
+            "results": [
+              {
+                "file": "api/openapi.json",
+                "in": {
+                  "id": "file:api/openapi.json#api%2Fopenapi.json"
+                },
+                "matches": [
+                  {
+                    "line": 5,
+                    "text": "\"/t016d-items\": {"
+                  }
+                ]
+              },
+              {
+                "file": "api/openapi.json",
+                "in": {
+                  "id": "api_operation:api/openapi.json#GET%20%2Ft016d-items",
+                  "lines": "6-11"
+                },
+                "matches": [
+                  {
+                    "line": 7,
+                    "text": "\"operationId\": \"listItems\","
+                  },
+                  {
+                    "line": 8,
+                    "text": "\"summary\": \"List items\","
+                  },
+                  {
+                    "line": 9,
+                    "text": "\"tags\": [\"items\"],"
+                  }
+                ]
+              },
+              {
+                "file": "app/src/commands.rs",
+                "in": {
+                  "id": "function:app/src/commands.rs#t016d_items",
+                  "lines": "7-9"
+                },
+                "matches": [
+                  {
+                    "line": 7,
+                    "text": "pub fn t016d_items() -\u003e Vec\u003cString\u003e {"
+                  }
+                ]
+              }
+            ],
+            "text": "Items"
+          }
+        },
         "tool": "impact",
-        "unknowns": []
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "nothing in the index is named \"Items\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
       },
-      "is_error": true
+      "is_error": false
     },
     {
       "call": {
@@ -125,13 +252,6 @@
         "assumptions": [],
         "bounds": [],
         "envelope": 1,
-        "error": {
-          "candidates": [
-            "function:server/app.ts#listItems"
-          ],
-          "code": "not_found",
-          "message": "no stored node is named \"tItems\" (an identity, a name or a qualified-name suffix at a name boundary, or 'METHOD /path' as served (any served path, scope all)); the candidates end with it inside a name or are not a stored node the tool reads: call again with one identity"
-        },
         "freshness": {
           "changed_count": 0,
           "changed_files": [],
@@ -140,15 +260,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -161,11 +281,73 @@
           "target": "tItems"
         },
         "results": [],
-        "summary": null,
+        "summary": {
+          "nearest_names": [
+            "function:server/app.ts#listItems",
+            "function:app/src/commands.rs#t016d_items",
+            "route:server/app.ts#GET%20%2Ft016d-items",
+            "route:server/app.ts#POST%20%2Ft016d-items",
+            "api_operation:api/openapi.json#GET%20%2Ft016d-items"
+          ],
+          "text_matches": {
+            "files": 2,
+            "files_searched": 26,
+            "label": "text match, not a fact",
+            "matching_lines": 3,
+            "results": [
+              {
+                "file": "api/openapi.json",
+                "in": {
+                  "id": "api_operation:api/openapi.json#GET%20%2Ft016d-items",
+                  "lines": "6-11"
+                },
+                "matches": [
+                  {
+                    "line": 7,
+                    "text": "\"operationId\": \"listItems\","
+                  }
+                ]
+              },
+              {
+                "file": "server/app.ts",
+                "in": {
+                  "id": "function:server/app.ts#listItems",
+                  "lines": "5-5"
+                },
+                "matches": [
+                  {
+                    "line": 5,
+                    "text": "export function listItems() {}"
+                  }
+                ]
+              },
+              {
+                "file": "server/app.ts",
+                "in": {
+                  "id": "route:server/app.ts#GET%20%2Ft016d-items",
+                  "lines": "13-13"
+                },
+                "matches": [
+                  {
+                    "line": 13,
+                    "text": "app.get('/t016d-items', listItems);"
+                  }
+                ]
+              }
+            ],
+            "text": "tItems"
+          }
+        },
         "tool": "source",
-        "unknowns": []
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "nothing in the index is named \"tItems\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
       },
-      "is_error": true
+      "is_error": false
     },
     {
       "call": {
@@ -186,15 +368,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "file_state:unchanged": "the file still has the indexed content",
@@ -303,15 +485,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -355,15 +537,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -440,15 +622,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "claim:called by": "a stored call path leads from this node to the target",
@@ -594,15 +776,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "file_state:unchanged": "the file still has the indexed content",
@@ -709,15 +891,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -810,13 +992,6 @@
         "assumptions": [],
         "bounds": [],
         "envelope": 1,
-        "error": {
-          "candidates": [
-            "function:server/app.ts#listItems"
-          ],
-          "code": "not_found",
-          "message": "no stored table is named \"listItems\" (an identity, a name or a qualified-name suffix at a name boundary); the candidates end with it inside a name or are not a stored table the tool reads: call again with one identity"
-        },
         "freshness": {
           "changed_count": 0,
           "changed_files": [],
@@ -825,15 +1000,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -852,11 +1027,69 @@
           "unknowns_limit": 20
         },
         "results": [],
-        "summary": null,
+        "summary": {
+          "nearest_names": [
+            "function:server/app.ts#listItems"
+          ],
+          "text_matches": {
+            "files": 2,
+            "files_searched": 26,
+            "label": "text match, not a fact",
+            "matching_lines": 3,
+            "results": [
+              {
+                "file": "api/openapi.json",
+                "in": {
+                  "id": "api_operation:api/openapi.json#GET%20%2Ft016d-items",
+                  "lines": "6-11"
+                },
+                "matches": [
+                  {
+                    "line": 7,
+                    "text": "\"operationId\": \"listItems\","
+                  }
+                ]
+              },
+              {
+                "file": "server/app.ts",
+                "in": {
+                  "id": "function:server/app.ts#listItems",
+                  "lines": "5-5"
+                },
+                "matches": [
+                  {
+                    "line": 5,
+                    "text": "export function listItems() {}"
+                  }
+                ]
+              },
+              {
+                "file": "server/app.ts",
+                "in": {
+                  "id": "route:server/app.ts#GET%20%2Ft016d-items",
+                  "lines": "13-13"
+                },
+                "matches": [
+                  {
+                    "line": 13,
+                    "text": "app.get('/t016d-items', listItems);"
+                  }
+                ]
+              }
+            ],
+            "text": "listItems"
+          }
+        },
         "tool": "table",
-        "unknowns": []
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "no table in the index is named \"listItems\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
       },
-      "is_error": true
+      "is_error": false
     }
   ],
   "gorm": [
@@ -910,11 +1143,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -1148,15 +1381,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -1201,15 +1434,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -1283,11 +1516,11 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "state": "fresh"
           },
@@ -1295,7 +1528,8 @@
             "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
             "flag:test_paths": "some composed paths are in test scope",
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-            "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+            "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+            "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
           },
           "omitted": [
             {
@@ -1350,7 +1584,10 @@
               "id": "route:app/main.py#GET%20%2Fhealth",
               "line": 10,
               "method": "GET",
-              "path": "/health"
+              "path": "/health",
+              "uncalled": {
+                "verdict": "no_caller"
+              }
             },
             {
               "caller_count": 0,
@@ -1379,7 +1616,10 @@
                   "path": "/v2/items",
                   "scope": "production"
                 }
-              ]
+              ],
+              "uncalled": {
+                "verdict": "no_caller"
+              }
             },
             {
               "caller_count": 0,
@@ -1408,7 +1648,10 @@
                   "path": "/v2/items/{item_id}",
                   "scope": "production"
                 }
-              ]
+              ],
+              "uncalled": {
+                "verdict": "no_caller"
+              }
             }
           ],
           "summary": {
@@ -1439,10 +1682,28 @@
               "row": "D"
             },
             "roots": [],
-            "transport": "http"
+            "transport": "http",
+            "uncalled": {
+              "helper_count": 0,
+              "unknown_address_count": 0,
+              "unread_clients": [],
+              "verdicts": [
+                {
+                  "count": 3,
+                  "text": "No caller found among the client calls Graphvein reads.",
+                  "verdict": "no_caller"
+                }
+              ]
+            }
           },
           "tool": "endpoints",
-          "unknowns": []
+          "unknowns": [
+            {
+              "kind": "callers_not_followed",
+              "row": "MC-49",
+              "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (3): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+            }
+          ]
         },
         "is_error": false
       },
@@ -1465,21 +1726,22 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
             "flag:test_paths": "some composed paths are in test scope",
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
-            "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
+            "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+            "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
           },
           "omitted": [
             {
@@ -1538,7 +1800,10 @@
                   "path": "/v2/items",
                   "scope": "production"
                 }
-              ]
+              ],
+              "uncalled": {
+                "verdict": "no_caller"
+              }
             },
             {
               "caller_count": 0,
@@ -1567,7 +1832,10 @@
                   "path": "/v2/items/{item_id}",
                   "scope": "production"
                 }
-              ]
+              ],
+              "uncalled": {
+                "verdict": "no_caller"
+              }
             }
           ],
           "summary": {
@@ -1598,10 +1866,28 @@
               "row": "D"
             },
             "roots": [],
-            "transport": "http"
+            "transport": "http",
+            "uncalled": {
+              "helper_count": 0,
+              "unknown_address_count": 0,
+              "unread_clients": [],
+              "verdicts": [
+                {
+                  "count": 3,
+                  "text": "No caller found among the client calls Graphvein reads.",
+                  "verdict": "no_caller"
+                }
+              ]
+            }
           },
           "tool": "endpoints",
-          "unknowns": []
+          "unknowns": [
+            {
+              "kind": "callers_not_followed",
+              "row": "MC-49",
+              "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (3): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+            }
+          ]
         },
         "is_error": false
       },
@@ -1624,15 +1910,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -1683,10 +1969,27 @@
               "row": "D"
             },
             "roots": [],
-            "transport": "http"
+            "transport": "http",
+            "uncalled": {
+              "helper_count": 0,
+              "unknown_address_count": 0,
+              "unread_clients": [],
+              "verdicts": [
+                {
+                  "count": 3,
+                  "text": "No caller found among the client calls Graphvein reads.",
+                  "verdict": "no_caller"
+                }
+              ]
+            }
           },
           "tool": "endpoints",
           "unknowns": [
+            {
+              "kind": "callers_not_followed",
+              "row": "MC-49",
+              "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (3): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+            },
             {
               "kind": "no_row_matches_filter",
               "row": "MC-11",
@@ -1715,15 +2018,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -1774,10 +2077,27 @@
               "row": "D"
             },
             "roots": [],
-            "transport": "http"
+            "transport": "http",
+            "uncalled": {
+              "helper_count": 0,
+              "unknown_address_count": 0,
+              "unread_clients": [],
+              "verdicts": [
+                {
+                  "count": 3,
+                  "text": "No caller found among the client calls Graphvein reads.",
+                  "verdict": "no_caller"
+                }
+              ]
+            }
           },
           "tool": "endpoints",
           "unknowns": [
+            {
+              "kind": "callers_not_followed",
+              "row": "MC-49",
+              "text": "routes without a linked caller, by the row's uncalled verdict: no_caller (3): No caller found among the client calls Graphvein reads. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+            },
             {
               "kind": "no_row_matches_filter",
               "row": "MC-11",
@@ -1807,15 +2127,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -1888,10 +2208,6 @@
           "assumptions": [],
           "bounds": [],
           "envelope": 1,
-          "error": {
-            "code": "not_found",
-            "message": "no endpoint matches \"GET /testing/items\" (an identity, a name or a qualified-name suffix at a name boundary, or 'METHOD /path' as served (any served path, scope production))"
-          },
           "freshness": {
             "changed_count": 0,
             "changed_files": [],
@@ -1900,15 +2216,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -1924,11 +2240,29 @@
             "target": "GET /testing/items"
           },
           "results": [],
-          "summary": null,
+          "summary": {
+            "nearest_names": [
+              "route:app/items.py#GET%20%2Fitems"
+            ],
+            "text_matches": {
+              "files": 0,
+              "files_searched": 6,
+              "label": "text match, not a fact",
+              "matching_lines": 0,
+              "results": [],
+              "text": "/testing/items"
+            }
+          },
           "tool": "endpoint",
-          "unknowns": []
+          "unknowns": [
+            {
+              "kind": "no_match",
+              "row": "MC-54",
+              "text": "no endpoint in the index is named \"GET /testing/items\" in scope production. It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+            }
+          ]
         },
-        "is_error": true
+        "is_error": false
       },
       {
         "call": {
@@ -1950,15 +2284,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "file_state:unchanged": "the file still has the indexed content",
@@ -1969,7 +2303,8 @@
             "provenance:fact": "a stored fact: every edge of the path was read from the code",
             "shape:not_read": "this part of the request or response was not read: no claim either way",
             "shape:partial": "the items listed are facts; others may exist",
-            "shape:provably_none": "the code proves this part has no item"
+            "shape:provably_none": "the code proves this part has no item",
+            "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
           },
           "omitted": [
             {
@@ -1997,7 +2332,7 @@
               "how": "the record type (always node)"
             },
             {
-              "field": "shape items' provenance (rule, file, line, call chain)",
+              "field": "shape items' provenance (rule, call chain, other places that send the same response)",
               "how": "call endpoint with detail full"
             },
             {
@@ -2126,13 +2461,14 @@
                 "responses": {
                   "items": [
                     {
+                      "at": "app/items.py:6",
                       "content_type": "application/json",
                       "kind": "fact",
                       "status": "200",
                       "type": "unknown (no response model is declared)"
                     }
                   ],
-                  "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/items.py:8)",
+                  "reason": "A returned value is not read; Errors thrown by called functions and error handlers may add responses",
                   "state": "partial"
                 },
                 "security": {
@@ -2147,7 +2483,17 @@
                 "entries": [],
                 "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
               },
-              "transport": "http"
+              "transport": "http",
+              "uncalled": {
+                "helper_count": 0,
+                "possible_caller_count": 0,
+                "possible_callers": [],
+                "text": "No caller found among the client calls Graphvein reads.",
+                "unknown_address_calls": [],
+                "unknown_address_count": 0,
+                "unread_clients": [],
+                "verdict": "no_caller"
+              }
             }
           ],
           "summary": null,
@@ -2156,7 +2502,7 @@
             {
               "kind": "shape_partial",
               "row": "MC-12",
-              "text": "responses: statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/items.py:8)"
+              "text": "responses: A returned value is not read; Errors thrown by called functions and error handlers may add responses"
             },
             {
               "kind": "shares_code_lower_bound",
@@ -2166,7 +2512,7 @@
             {
               "kind": "no_stored_caller",
               "row": "MC-12",
-              "text": "no stored caller in this scope: not proof that nothing calls it (dynamic, unmatched and ambiguous calls are listed by the near misses or not linked)"
+              "text": "No caller found among the client calls Graphvein reads."
             }
           ]
         },
@@ -2191,15 +2537,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "file_state:unchanged": "the file still has the indexed content",
@@ -2210,7 +2556,8 @@
             "provenance:fact": "a stored fact: every edge of the path was read from the code",
             "shape:not_read": "this part of the request or response was not read: no claim either way",
             "shape:partial": "the items listed are facts; others may exist",
-            "shape:provably_none": "the code proves this part has no item"
+            "shape:provably_none": "the code proves this part has no item",
+            "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
           },
           "omitted": [
             {
@@ -2238,7 +2585,7 @@
               "how": "the record type (always node)"
             },
             {
-              "field": "shape items' provenance (rule, file, line, call chain)",
+              "field": "shape items' provenance (rule, call chain, other places that send the same response)",
               "how": "call endpoint with detail full"
             },
             {
@@ -2367,13 +2714,14 @@
                 "responses": {
                   "items": [
                     {
+                      "at": "app/items.py:6",
                       "content_type": "application/json",
                       "kind": "fact",
                       "status": "200",
                       "type": "unknown (no response model is declared)"
                     }
                   ],
-                  "reason": "statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/items.py:8)",
+                  "reason": "A returned value is not read; Errors thrown by called functions and error handlers may add responses",
                   "state": "partial"
                 },
                 "security": {
@@ -2388,7 +2736,17 @@
                 "entries": [],
                 "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
               },
-              "transport": "http"
+              "transport": "http",
+              "uncalled": {
+                "helper_count": 0,
+                "possible_caller_count": 0,
+                "possible_callers": [],
+                "text": "No caller found among the client calls Graphvein reads.",
+                "unknown_address_calls": [],
+                "unknown_address_count": 0,
+                "unread_clients": [],
+                "verdict": "no_caller"
+              }
             }
           ],
           "summary": null,
@@ -2397,7 +2755,7 @@
             {
               "kind": "shape_partial",
               "row": "MC-12",
-              "text": "responses: statuses from exception handlers, middleware and calls not followed are not read; a returned value is not read (app/items.py:8)"
+              "text": "responses: A returned value is not read; Errors thrown by called functions and error handlers may add responses"
             },
             {
               "kind": "shares_code_lower_bound",
@@ -2407,7 +2765,7 @@
             {
               "kind": "no_stored_caller",
               "row": "MC-12",
-              "text": "no stored caller in this scope: not proof that nothing calls it (dynamic, unmatched and ambiguous calls are listed by the near misses or not linked)"
+              "text": "No caller found among the client calls Graphvein reads."
             }
           ]
         },
@@ -2424,10 +2782,6 @@
           "assumptions": [],
           "bounds": [],
           "envelope": 1,
-          "error": {
-            "code": "not_found",
-            "message": "no endpoint matches \"GET /v3/items\" (an identity, a name or a qualified-name suffix at a name boundary, or 'METHOD /path' as served (any served path, scope production))"
-          },
           "freshness": {
             "changed_count": 0,
             "changed_files": [],
@@ -2436,15 +2790,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
@@ -2460,11 +2814,30 @@
             "target": "GET /v3/items"
           },
           "results": [],
-          "summary": null,
+          "summary": {
+            "nearest_names": [
+              "route:app/items.py#GET%20%2Fitems",
+              "route:app/items.py#GET%20%2Fitems%2F%7Bitem_id%7D"
+            ],
+            "text_matches": {
+              "files": 0,
+              "files_searched": 6,
+              "label": "text match, not a fact",
+              "matching_lines": 0,
+              "results": [],
+              "text": "/v3/items"
+            }
+          },
           "tool": "endpoint",
-          "unknowns": []
+          "unknowns": [
+            {
+              "kind": "no_match",
+              "row": "MC-54",
+              "text": "no endpoint in the index is named \"GET /v3/items\" in scope production. It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+            }
+          ]
         },
-        "is_error": true
+        "is_error": false
       },
       {
         "call": {
@@ -2485,19 +2858,20 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "file_state:unchanged": "the file still has the indexed content",
-            "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+            "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+            "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
           },
           "omitted": [
             {
@@ -2545,6 +2919,27 @@
           "unknowns": [
             {
               "data": {
+                "count": 1,
+                "routes": [
+                  {
+                    "helper_count": 0,
+                    "possible_caller_count": 0,
+                    "possible_callers": [],
+                    "route": "route:app/items.py#GET%20%2Fitems",
+                    "text": "No caller found among the client calls Graphvein reads.",
+                    "unknown_address_calls": [],
+                    "unknown_address_count": 0,
+                    "unread_clients": [],
+                    "verdict": "no_caller"
+                  }
+                ]
+              },
+              "kind": "routes_without_linked_caller",
+              "row": "MC-50",
+              "text": "1 of the routes reached (the target included) without a linked production caller (whatever scope the answer lists), each with what that means and the calls that may reach it"
+            },
+            {
+              "data": {
                 "unfiltered": [
                   "bounds",
                   "possibly_missing_callers",
@@ -2559,7 +2954,7 @@
             {
               "kind": "no_result",
               "row": "MC-14",
-              "text": "no stored caller within the depth: not proof that nothing calls it (see bounds, ends and near misses)"
+              "text": "No caller found among the client calls Graphvein reads."
             }
           ]
         },
@@ -2585,15 +2980,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "file_state:unchanged": "the file still has the indexed content",
@@ -2702,15 +3097,15 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-70",
+              "extractor_current": "extractors-71",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-70"
+              "indexer_version": "extractors-71"
             },
             "reused": true,
             "state": "fresh",
-            "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+            "text": "checked less than 1h0m0s earlier, for another call"
           },
           "labels": {
             "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -2811,7 +3206,7 @@
           "listChanged": true
         }
       },
-      "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, the callers of a route or function, what a change or a node reaches, tables and the code that reads or writes them, and unresolved calls. Every answer carries the index freshness, its labels, unknowns, assumptions and the caps that bound it (an empty result with a bound cap means unknown beyond the cap, not none). Absence of a result is never proof of absence. For such questions about this repository, search for and use Graphvein's tools before reading files. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
+      "instructions": "Graphvein answers questions about this codebase from a stored index: routes and their handlers, callers, what a change reaches, tables and the code that uses them, unresolved calls. Search for and use its tools before reading files. Start with names and links; a target is a name, an identity, 'METHOD /path', a file or file:line. Use search_text for settings, topics, SQL and messages, and to check that a list is complete: its matches are text, not facts. Every answer states its freshness, unknowns, assumptions and caps. An empty result never proves absence. Answers come in layers, each with its own selector; a fact answer names in omitted what another layer holds.\n- Facts: the default; a step that is not a fact says \"may\" and names what it rests on.\n- Inferred CLI commands and MCP tools, and inferred details of fact ones: endpoints with tier=inferred or tier=all; each names its assumptions and evidence band. Verify one with source.",
       "protocolVersion": "2025-06-18",
       "serverInfo": {
         "name": "graphvein",
@@ -3161,7 +3556,7 @@
           "openWorldHint": false,
           "readOnlyHint": true
         },
-        "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'. CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
+        "description": "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead': the row's uncalled verdict says whether calls that could not be followed may reach it (filter: uncalled). CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted.",
         "inputSchema": {
           "additionalProperties": false,
           "properties": {
@@ -3193,12 +3588,20 @@
               "description": "production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all",
               "type": "string"
             },
+            "service": {
+              "description": "keep the rows of one service of a repository of several (the summary's services lists the keys); folder:* keeps the rows whose service is not known",
+              "type": "string"
+            },
             "tier": {
               "description": "cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)",
               "type": "string"
             },
             "transport": {
               "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+              "type": "string"
+            },
+            "uncalled": {
+              "description": "http only: keep the routes without a linked caller: any, or one verdict: possible_callers (calls that could not be followed may reach it), clients_not_read, address_not_known, not_checked, no_caller (none among the client calls Graphvein reads; no verdict proves that nothing calls the route)",
               "type": "string"
             }
           },
@@ -3240,7 +3643,7 @@
               "type": "string"
             },
             "file": {
-              "description": "exact repository-relative file",
+              "description": "only nodes in this repository-relative file; a folder ending in / keeps everything below it",
               "type": "string"
             },
             "kind": {
@@ -3415,8 +3818,12 @@
               "description": "next_cursor of a previous page",
               "type": "string"
             },
+            "detail": {
+              "description": "compact (default: a short line per component and link) or full (every field of the architecture, schema and precision views)",
+              "type": "string"
+            },
             "limit": {
-              "description": "components per page (default 50, at most 500)",
+              "description": "components per page (default: as many as fit a short answer, at most 50; at most 500)",
               "type": "integer"
             },
             "repository": {
@@ -3457,6 +3864,79 @@
           "type": "object"
         },
         "title": "Repository overview"
+      },
+      {
+        "annotations": {
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true
+        },
+        "description": "Which lines hold this text? For what has no stored name (settings, topics, SQL, messages, comments) and to check that a list from another tool is complete. A text or regular expression in the indexed files, each match with file, line and the stored function or route around it, whose id the other tools take. A text match is not a fact about the code. Credentials are shown as * and never found.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "case_sensitive": {
+              "description": "tell upper and lower case apart (default: no)",
+              "type": "boolean"
+            },
+            "context": {
+              "description": "lines shown before and after each match (default 0, at most 5)",
+              "type": "integer"
+            },
+            "cursor": {
+              "description": "next_cursor of a previous page",
+              "type": "string"
+            },
+            "limit": {
+              "description": "matching lines per page (default 30, at most 500)",
+              "type": "integer"
+            },
+            "path": {
+              "description": "search only this file or folder, or the files a pattern matches: *.sql, web/**/*.ts",
+              "type": "string"
+            },
+            "regexp": {
+              "description": "read text as a regular expression (Go syntax, one line at a time; no look-around)",
+              "type": "boolean"
+            },
+            "repository": {
+              "description": "project mode: search only this member (default: every member)",
+              "type": "string"
+            },
+            "scope": {
+              "description": "production (default), test, documentation, generated (lock files, minified and generated code) or all; what a scope leaves out is counted",
+              "type": "string"
+            },
+            "text": {
+              "description": "the text to find on one line, for example a setting, a topic, an error message or a piece of SQL; an expression with regexp",
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "type": "object"
+        },
+        "name": "search_text",
+        "outputSchema": {
+          "required": [
+            "tool",
+            "envelope",
+            "freshness",
+            "request",
+            "summary",
+            "results",
+            "unknowns",
+            "assumptions",
+            "bounds",
+            "page",
+            "labels",
+            "omitted"
+          ],
+          "type": "object"
+        },
+        "title": "Search the text of the files"
       },
       {
         "annotations": {
@@ -3690,12 +4170,16 @@
               "description": "next_cursor of a previous page",
               "type": "string"
             },
+            "detail": {
+              "description": "compact (default: a short line per call and endpoint) or full (every stored fact)",
+              "type": "string"
+            },
             "file": {
               "description": "keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it",
               "type": "string"
             },
             "limit": {
-              "description": "entries per page (default 50, at most 500)",
+              "description": "entries per page (default: as many as fit a short answer, at most 50; at most 500)",
               "type": "integer"
             },
             "repository": {
@@ -3753,12 +4237,12 @@
           {
             "id": "TA-V1",
             "row": "MC-23",
-            "text": "SQL runs against the schema source: The SQL text a modelled carrier runs, runs against the database the resolved schema source describes. sqlx query! checks this at compile time; for the other carriers it is an assumption, so their SQL edges are inferred."
+            "text": "SQL runs against the schema source: This SQL runs against the database that the project's schema describes."
           },
           {
             "id": "TA-V3a",
             "row": "MC-23",
-            "text": "Prisma receiver: A Prisma client receiver is what its name says."
+            "text": "Prisma receiver: This object is a Prisma client, judging by the calls made on it."
           }
         ],
         "bounds": [],
@@ -3771,11 +4255,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "state": "fresh"
         },
@@ -4183,12 +4667,12 @@
           {
             "id": "TA-V1",
             "row": "MC-23",
-            "text": "SQL runs against the schema source: The SQL text a modelled carrier runs, runs against the database the resolved schema source describes. sqlx query! checks this at compile time; for the other carriers it is an assumption, so their SQL edges are inferred."
+            "text": "SQL runs against the schema source: This SQL runs against the database that the project's schema describes."
           },
           {
             "id": "TA-V3a",
             "row": "MC-23",
-            "text": "Prisma receiver: A Prisma client receiver is what its name says."
+            "text": "Prisma receiver: This object is a Prisma client, judging by the calls made on it."
           }
         ],
         "bounds": [],
@@ -4201,15 +4685,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -4394,12 +4878,12 @@
           {
             "id": "TA-V1",
             "row": "MC-23",
-            "text": "SQL runs against the schema source: The SQL text a modelled carrier runs, runs against the database the resolved schema source describes. sqlx query! checks this at compile time; for the other carriers it is an assumption, so their SQL edges are inferred."
+            "text": "SQL runs against the schema source: This SQL runs against the database that the project's schema describes."
           },
           {
             "id": "TA-V3a",
             "row": "MC-23",
-            "text": "Prisma receiver: A Prisma client receiver is what its name says."
+            "text": "Prisma receiver: This object is a Prisma client, judging by the calls made on it."
           }
         ],
         "bounds": [],
@@ -4412,15 +4896,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
@@ -4827,15 +5311,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "completeness:complete": "every column and constraint of the table is read",
@@ -5118,15 +5602,15 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-70",
+            "extractor_current": "extractors-71",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-70"
+            "indexer_version": "extractors-71"
           },
           "reused": true,
           "state": "fresh",
-          "text": "reused from a check started less than 1h0m0s before this call with the same latest run (one check per call batch); checked_at is that check's time"
+          "text": "checked less than 1h0m0s earlier, for another call"
         },
         "labels": {
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"

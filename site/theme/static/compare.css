@@ -1,0 +1,112 @@
+/* The charts of the comparison with other tools: on the home page one lying
+   bar per tool, on /how-we-measured/ one mark per question (.c3). Counts
+   and places reach the page as classes (n0.., r0.., k0..) and rules the
+   build appends to this file (comparison.go), because the content security
+   policy allows no style attribute. */
+.cmp { --ok: #5242d6; --pt: #a094f0; --dk: #dcd9e6; --dk-l: #8b879c; --no: #c2500a; --ease: cubic-bezier(.25, .7, .2, 1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cmp { --ok: #8f80ff; --pt: #6052ba; --dk: #35314d; --dk-l: #8a86a0; --no: #e5772a; } }
+:root[data-theme="dark"] .cmp { --ok: #8f80ff; --pt: #6052ba; --dk: #35314d; --dk-l: #8a86a0; --no: #e5772a; }
+.cmp [hidden] { display: none !important; }
+.cmp h2 { margin: 0 0 14px; text-wrap: balance; }
+.cmp fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.cmp input[type="radio"] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.cmp-table { margin: 8px 0 0; font-size: 14px; }
+.cmp-table summary { display: inline-block; cursor: pointer; color: var(--link); }
+.cmp-table summary::before { content: "+ "; }
+.cmp-table[open] summary::before { content: "− "; }
+.cmp-table th { text-transform: none; letter-spacing: 0; color: var(--fg); }
+.cmp-table tbody th { white-space: nowrap; }
+.cmp-names { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 12px 0 0; padding: 0; list-style: none; }
+.cmp-names li { margin: 0; padding-right: 8px; min-width: 0; }
+.cmp-names b { display: block; font-size: 15px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.cmp-names small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+/* The home page: one lying bar per tool, its parts named by a key. */
+.hb { --ok: #5242d6; --pt: #a094f0; --dk: #dcd9e6; --dk-l: #6f6b82; --no: #c2500a; --on: #fff; --on-l: #15131f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hb { --ok: #8f80ff; --pt: #6052ba; --dk: #35314d; --dk-l: #a5a1ba; --no: #e5772a; --on: #0f0e17; --on-l: #fff; } }
+:root[data-theme="dark"] .hb { --ok: #8f80ff; --pt: #6052ba; --dk: #35314d; --dk-l: #a5a1ba; --no: #e5772a; --on: #0f0e17; --on-l: #fff; }
+.hb dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.hb dt { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; font-size: 15px; font-weight: 650; margin-bottom: 4px; }
+.hb dt small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.hb dd { margin: 0; }
+.hb-bar { display: flex; gap: 2px; height: 34px; border-radius: 5px; overflow: hidden; }
+.hb-bar span { flex: var(--n) 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.hb .ok { background: var(--ok); color: var(--on); }
+.hb .pt { background: var(--pt); color: var(--on-l); }
+.hb .dk { background: var(--dk); color: var(--on-l); }
+.hb .na { background: repeating-linear-gradient(45deg, var(--dk-l) 0 2px, var(--bg) 2px 8px); color: var(--fg); }
+.hb .no { background: var(--no); color: var(--on); }
+.hb-key { display: flex; flex-wrap: wrap; gap: 4px 18px; list-style: none; padding: 0; margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+.hb-key li { margin: 0; }
+.hb-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.hb-foot { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+
+/* C3: one mark per question, five to a row, seven rows. */
+.c3 { --mw: 18px; --mh: 34px; --g: 4px; --gut: 128px; --gap: 28px; --cw: calc(5 * var(--mw) + 4 * var(--g)); --ph: calc(7 * var(--mh) + 6 * var(--g)); max-width: 640px; margin: 24px 0 32px; }
+.c3 .top { display: flex; justify-content: flex-end; margin: 0 0 20px; }
+.c3 fieldset.arr { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--surface); }
+.arr label { padding: 4px 14px; border-radius: 6px; font-size: 14px; line-height: 1.5; color: var(--muted); cursor: pointer; }
+.arr label:has(:checked) { background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+.arr label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; }
+.c3 .stage { display: grid; grid-template-columns: var(--gut) minmax(0, 1fr); column-gap: var(--gap); }
+.c3 .plot, .c3 .tots, .c3 .cmp-names { display: grid; grid-auto-flow: column; grid-auto-columns: var(--cw); justify-content: space-between; }
+.c3 .plot { border-radius: 6px; }
+.c3 .plot:focus-visible { outline: 3px solid var(--focus); outline-offset: 8px; }
+.c3 .tots, .c3 .cmp-names { margin-left: calc(var(--gut) + var(--gap)); }
+.c3 .wr { margin-bottom: 8px; }
+.c3 .ri { margin-top: 12px; }
+.c3 .cmp-names { margin-top: 6px; }
+.c3 .cmp-names li { padding: 0; }
+.c3 .cmp-names b { font-size: 14.5px; }
+.c3 .tot { margin: 0; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.c3 .col { position: relative; height: var(--ph); }
+.m { position: absolute; left: 0; bottom: 0; width: var(--mw); height: var(--mh); border-radius: 3px; transform: translate(calc(var(--k) * (var(--mw) + var(--g))), calc(var(--r) * -1 * (var(--mh) + var(--g)))); transition: transform .7s var(--ease), opacity .3s; }
+.m::after { content: ""; position: absolute; inset: calc(var(--g) / -2); }
+.m.ok, .key .ok, .key2 .ok { background: var(--ok); }
+.m.pt, .key .pt, .key2 .pt { background: linear-gradient(to top, var(--ok) 50%, transparent 50%); box-shadow: inset 0 0 0 1.5px var(--ok); }
+.m.dk, .key .dk, .key2 .dk { box-shadow: inset 0 0 0 1.5px var(--dk-l); }
+.m.na, .key .na, .key2 .na { border: 1.5px dotted var(--dk-l); }
+.m.no, .key .no, .key2 .no { background: linear-gradient(to top, var(--no) calc(50% - 1.5px), transparent calc(50% - 1.5px), transparent calc(50% + 1.5px), var(--no) calc(50% + 1.5px)); }
+.m.off { opacity: .16; }
+.m.hot { outline: 2px solid var(--fg); outline-offset: 1.5px; z-index: 2; opacity: 1; }
+.gut { position: relative; height: var(--ph); font-size: 14px; }
+.key { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; bottom: 0; display: grid; gap: 9px; transition: opacity .3s; }
+.key li { display: flex; align-items: center; gap: 9px; margin: 0; line-height: 1.3; }
+.key span, .key2 span { display: inline-block; }
+.key span::first-letter, .key2 span::first-letter { text-transform: uppercase; }
+.key i { flex: none; width: 10px; height: 20px; border-radius: 2px; }
+.rows { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(7, var(--mh)); gap: var(--g); opacity: 0; visibility: hidden; transition: opacity .3s; }
+.rows button { font: 500 14px/1.2 var(--font); text-align: left; color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; border-radius: 4px; }
+.rows button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rows button[aria-pressed="true"] { font-weight: 700; }
+.rows.has button[aria-pressed="false"] { color: var(--muted); }
+.rows button:focus-visible { outline: 3px solid var(--focus); }
+.bykind .rows { opacity: 1; visibility: visible; }
+.bykind .key { opacity: 0; visibility: hidden; }
+.key2 { display: none; flex-wrap: wrap; gap: 4px 18px; list-style: none; margin: 6px 0 0; padding: 0; font-size: 14px; }
+.key2 li { display: flex; align-items: center; gap: 7px; margin: 0; }
+.key2 i { width: 8px; height: 16px; border-radius: 2px; }
+.bykind .key2 { display: flex; }
+.say { display: flex; gap: 0 8px; flex-wrap: wrap; min-height: 72px; align-content: flex-start; margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.say:has([hidden]) { display: none; }
+.say b { color: var(--fg); font-weight: 650; }
+
+/* Entrance: once, when the chart scrolls into view. compare.js sets the
+   classes, so a page without it, or a reader who asked for reduced motion,
+   gets the finished chart. */
+@media (prefers-reduced-motion: no-preference) {
+  .wait.c3 .m { opacity: 0; transform: translate(calc(var(--k) * (var(--mw) + var(--g))), calc(var(--r) * -1 * (var(--mh) + var(--g)) - 14px)); }
+  .go.c3 .m { transition: opacity .3s calc(var(--r) * 90ms), transform .4s calc(var(--r) * 90ms) var(--ease); }
+}
+@media (prefers-reduced-motion: reduce) { .m, .key, .rows { transition: none; } }
+@media (forced-colors: active) { .hb-bar span, .hb-key i, .m, .key i, .key2 i { border: 1px solid CanvasText; forced-color-adjust: none; } }
+
+@media (max-width: 760px) {
+  .cmp-names b { font-size: 12.5px; }
+  .c3 { --mw: 12px; --g: 3px; --gut: 92px; --gap: 8px; }
+  .c3 .top { justify-content: flex-start; }
+  .arr label { padding: 8px 16px; }
+  .gut, .rows button, .c3 .tot { font-size: 13px; }
+  .key li { gap: 7px; }
+  .c3 .cmp-names b { font-size: 12px; }
+}

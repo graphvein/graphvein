@@ -1,6 +1,6 @@
 // Types, hand-written guards and requests of the architecture endpoints
 // (docs/cli/serve.md "Architecture endpoints", ADR 0079, T026):
-//   GET /api/v0/architecture?scope=
+//   GET /api/v0/architecture?scope=&editor=
 //   GET /api/v0/architecture/component?id=&editor=
 // Components, links and annotation cells are computed by the server from
 // stored facts; the UI draws exactly what it receives. Kinds, families,
@@ -16,12 +16,14 @@ import {
   object,
   parseIndex,
   parseNode,
+  parsePlaceLinks,
   str,
   strOrNull,
   version,
   type EntryAssumption,
   type IndexRun,
   type JSONObject,
+  type PlaceLinks,
   type PresentedNode,
   type Signal,
 } from "@/api/endpoints";
@@ -39,6 +41,34 @@ export interface Cell {
   rows: string[];
   /** Per value counts when the members differ (state mixed). */
   counts: Record<string, number> | null;
+  /** The auth cell of an HTTP link as a list; null for every other cell
+   * and from an older server. */
+  middleware: Middleware | null;
+}
+
+/** MiddlewareItem is one middleware, layer or security scheme: where it is
+ * mounted ("" at / and for the route's own), whether the code declares it
+ * as a login, how many of the link's calls it runs before, and how often
+ * one route lists it. */
+export interface MiddlewareItem {
+  name: string;
+  at: string;
+  login: boolean;
+  calls: number;
+  times: number;
+}
+
+/** Middleware is what runs before the routes a link's calls reach. none
+ * and unknown count calls; unread counts places in the code, earlier the
+ * route layers that may run first. */
+export interface Middleware {
+  items: MiddlewareItem[];
+  calls: number;
+  none: number;
+  unknown: number;
+  unread: number;
+  earlier: number;
+  documented: string[];
 }
 
 export interface Manifest {
@@ -142,6 +172,11 @@ export interface Component {
 export interface LinkAssumption {
   id: string;
   text: string;
+  /** The sentence for a list that shows the places beside it. */
+  short?: string;
+  /** All the places (file:line) the assumption rests on, when the text
+   * names only the first of them. */
+  places?: string[];
 }
 
 /** parseLinkAssumptions reads an optional list of link assumptions. */
@@ -150,7 +185,11 @@ export function parseLinkAssumptions(value: unknown, path: string): LinkAssumpti
   return array(value, path).map((a, i) => {
     const ap = `${path}[${String(i)}]`;
     const ao = object(a, ap);
-    return { id: str(ao, "id", ap), text: str(ao, "text", ap) };
+    const out: LinkAssumption = { id: str(ao, "id", ap), text: str(ao, "text", ap) };
+    const places = strList(ao.places, `${ap}.places`);
+    if (ao.short !== undefined) out.short = str(ao, "short", ap);
+    if (places.length > 0) out.places = places;
+    return out;
   });
 }
 
@@ -350,6 +389,11 @@ export interface NotReadFramework {
   packages: string[];
   manifests: string[];
   manifest_count: number;
+  /** "code" for what the files themselves show (servlets, JSP pages): files
+   * are the first of them, file_count their number. */
+  evidence?: string;
+  files?: string[];
+  file_count?: number;
 }
 
 /** FrameworksNotRead is frameworks_not_read: known is false (with a reason)
@@ -363,6 +407,9 @@ export interface FrameworksNotRead {
 
 /** ArchitectureResponse is GET /api/v0/architecture. */
 export interface ArchitectureResponse {
+  /** The editor links of the places its links' assumptions name; absent or
+   * null when it has none. */
+  places?: PlaceLinks;
   repository: string;
   index: IndexRun | null;
   scope: string;
@@ -450,7 +497,26 @@ function countMap(value: unknown, path: string): Record<string, number> {
 /** UNKNOWN_CELL stands in for a cell the server did not send: unknown,
  * never a value. */
 export function unknownCell(what: string): Cell {
-  return { value: `${what} ?`, state: "unknown", source: "unknown: not sent by this server", rows: [], counts: null };
+  return { value: `${what} ?`, state: "unknown", source: "unknown: not sent by this server", rows: [], counts: null, middleware: null };
+}
+
+function parseMiddleware(value: unknown, path: string): Middleware | null {
+  if (value === undefined || value === null) return null;
+  const obj = object(value, path);
+  const n = (key: string) => optNum(obj, key, path) ?? 0;
+  return {
+    items: array(obj.items, `${path}.items`).map((v, i) => {
+      const p = `${path}.items[${String(i)}]`;
+      const o = object(v, p);
+      return { name: str(o, "name", p), at: optStr(o, "at", p) ?? "", login: o.login === true, calls: optNum(o, "calls", p) ?? 0, times: optNum(o, "times", p) ?? 1 };
+    }),
+    calls: n("calls"),
+    none: n("none"),
+    unknown: n("unknown"),
+    unread: n("unread"),
+    earlier: n("earlier"),
+    documented: strList(obj.documented, `${path}.documented`),
+  };
 }
 
 function parseCell(value: unknown, path: string, what: string): Cell {
@@ -462,6 +528,7 @@ function parseCell(value: unknown, path: string, what: string): Cell {
     source: str(obj, "source", path),
     rows: strList(obj.rows, `${path}.rows`),
     counts: obj.counts === undefined || obj.counts === null ? null : countMap(obj.counts, `${path}.counts`),
+    middleware: parseMiddleware(obj.middleware, `${path}.middleware`),
   };
 }
 
@@ -638,6 +705,7 @@ export function parseArchitecture(value: unknown): ArchitectureResponse {
   return {
     repository: str(obj, "repository", p),
     index: parseIndex(obj.index, `${p}.index`),
+    places: parsePlaceLinks(obj, p),
     scope: optStr(obj, "scope", p) ?? "production",
     manifests: optStr(obj, "manifests", p) ?? "read",
     notice: optStr(obj, "notice", p),
@@ -766,6 +834,7 @@ export function parseNotRead(value: unknown, path: string): FrameworksNotRead {
       packages: strList(fo.packages, `${fp}.packages`),
       manifests: strList(fo.manifests, `${fp}.manifests`),
       manifest_count: numAt(fo, "manifest_count", fp),
+      ...(fo.evidence === "code" ? { evidence: "code", files: strList(fo.files, `${fp}.files`), file_count: numAt(fo, "file_count", fp) } : {}),
     };
   });
   return { known: o.known, reason: optStr(o, "reason", path), frameworks: o.known ? frameworks : [] };
@@ -894,6 +963,9 @@ export interface ChainSide {
 
 /** ChainResponse is GET /api/v0/architecture/chain. */
 export interface ChainResponse {
+  /** The editor links of the places its links' assumptions name; absent or
+   * null when it has none. */
+  places?: PlaceLinks;
   repository: string;
   index: IndexRun | null;
   start: { id: string; kind: string; level: string; row: string | null };
@@ -1007,6 +1079,7 @@ export function parseChain(value: unknown): ChainResponse {
     repository: str(obj, "repository", p),
     index: parseIndex(obj.index, `${p}.index`),
     start: { id: str(start, "id", `${p}.start`), kind: str(start, "kind", `${p}.start`), level: optStr(start, "level", `${p}.start`) ?? "node", row: optStr(start, "row", `${p}.start`) },
+    places: parsePlaceLinks(obj, p),
     direction: optStr(obj, "direction", p) ?? "both",
     scope: optStr(obj, "scope", p) ?? "production",
     depth: optNum(obj, "depth", p),
@@ -1024,29 +1097,31 @@ export function parseChain(value: unknown): ChainResponse {
   };
 }
 
+const editorQuery = (editor: string | undefined) => (editor !== undefined ? `&editor=${encodeURIComponent(editor)}` : "");
+
 /** chainPath is the chain request; depth 1 to 10 (T042), omitted: the
- * server's default 6. */
-export function chainPath(id: string, direction: ChainDirection, scope: ArchScope, depth?: number): string {
-  return `/api/v0/architecture/chain?id=${encodeURIComponent(id)}&direction=${direction}&scope=${scope}${depth !== undefined ? `&depth=${String(depth)}` : ""}`;
+ * server's default 6. editor chooses the editor of the places' links. */
+export function chainPath(id: string, direction: ChainDirection, scope: ArchScope, depth?: number, editor?: string): string {
+  return `/api/v0/architecture/chain?id=${encodeURIComponent(id)}&direction=${direction}&scope=${scope}${depth !== undefined ? `&depth=${String(depth)}` : ""}${editorQuery(editor)}`;
 }
 
-export function architecturePath(scope: ArchScope): string {
-  return `/api/v0/architecture?scope=${scope}`;
+export function architecturePath(scope: ArchScope, editor?: string): string {
+  return `/api/v0/architecture?scope=${scope}${editorQuery(editor)}`;
 }
 
 export function componentPath(id: string, editor?: string): string {
-  return `/api/v0/architecture/component?id=${encodeURIComponent(id)}${editor !== undefined ? `&editor=${encodeURIComponent(editor)}` : ""}`;
+  return `/api/v0/architecture/component?id=${encodeURIComponent(id)}${editorQuery(editor)}`;
 }
 
 /** ArchitectureClient is the section's requests; tests pass their own. */
 export interface ArchitectureClient {
-  overview(scope: ArchScope, options: Signal): Promise<ArchitectureResponse>;
+  overview(scope: ArchScope, options: Signal & { editor?: string }): Promise<ArchitectureResponse>;
   component(p: { id: string; editor?: string }, options: Signal): Promise<ComponentResponse>;
-  chain(p: { id: string; direction: ChainDirection; scope: ArchScope; depth: number }, options: Signal): Promise<ChainResponse>;
+  chain(p: { id: string; direction: ChainDirection; scope: ArchScope; depth: number; editor?: string }, options: Signal): Promise<ChainResponse>;
 }
 
 export const httpArchitectureClient: ArchitectureClient = {
-  overview: (scope, options) => getJSON(architecturePath(scope), parseArchitecture, options),
+  overview: (scope, { editor, ...options }) => getJSON(architecturePath(scope, editor), parseArchitecture, options),
   component: (p, options) => getJSON(componentPath(p.id, p.editor), parseComponentDetail, options),
-  chain: (p, options) => getJSON(chainPath(p.id, p.direction, p.scope, p.depth), parseChain, options),
+  chain: (p, options) => getJSON(chainPath(p.id, p.direction, p.scope, p.depth, p.editor), parseChain, options),
 };

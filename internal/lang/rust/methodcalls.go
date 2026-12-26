@@ -791,6 +791,10 @@ func (m *methodFn) recv(v *parse.Node, use contract.Span) *facts.RustRecv {
 				// A local name (a closure) shadows the function.
 				return nil
 			}
+			if first, _, path := strings.Cut(name, "::"); path && m.generics[first] {
+				// The associated function of a type parameter (RM-E2).
+				return nil
+			}
 			if strings.HasPrefix(name, "Self::") {
 				if m.ctx.implType == "" {
 					return nil

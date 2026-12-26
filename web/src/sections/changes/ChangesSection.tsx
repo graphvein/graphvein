@@ -22,9 +22,11 @@ import { ItemList } from "@/sections/changes/ItemList";
 import { changesHash, parseChangesParams, type ChangesParams } from "@/sections/changes/params";
 import { refusalOf, type Refusal } from "@/sections/changes/refusal";
 import { RefCard, SUMMARY_MIN, SummaryBar } from "@/sections/changes/SummaryBar";
+import { ChangesServiceSelect, useChangesView } from "@/sections/changes/view";
 import { usePaged } from "@/sections/changes/usePaged";
 import { baseLabel, groupEntries, groupLabel, plural, PRINCIPLE } from "@/sections/changes/words";
 import { OUTLINE_BUTTON } from "@/sections/schema/parts";
+import { isUnknownService, ServiceGone, serviceLabel, useServicesVersion } from "@/shell/service";
 import { DEFAULT_BASE, useCheckedAnswer, useCompare, type CompareState } from "@/shell/compare";
 
 /** defaultGroup is the group the section opens with: the first group with
@@ -67,7 +69,7 @@ function RefusalCard({ r, c }: { r: Refusal; c: CompareState }) {
           </button>
         ))}
       </div>
-      <p className="m-0 text-xs text-muted-foreground">The compare chip in the top bar shows the refused base; markers are hidden in every view until a comparison answers.</p>
+      <p className="m-0 text-xs text-muted-foreground">No page marks changes until there is a comparison to show.</p>
     </Card>
   );
 }
@@ -96,14 +98,16 @@ function NothingChanged({ data, label }: { data: ChangesSummary; label: string }
 
 function Panes({ params, summary, setParams }: { params: ChangesParams; summary: ChangesSummary; setParams: (p: Partial<ChangesParams>) => void }) {
   const c = useCompare();
+  const view = useChangesView();
   const s = summary.summary;
   const entries = groupEntries(s.groups, s.not_extracted);
   const groupId = params.group ?? defaultGroup(summary) ?? "";
   const group: GroupCount | null = s.groups.find((g) => g.group === groupId) ?? null;
   const notExtracted = s.not_extracted.includes(groupId);
-  const listKey = notExtracted || groupId === "" || c.comparison === null ? null : `items#${c.comparison}#${groupId}#${params.change ?? ""}#${params.q}#${String(params.tests)}`;
+  const servicesVersion = useServicesVersion();
+  const listKey = notExtracted || groupId === "" || c.comparison === null ? null : `items#${c.comparison}#${groupId}#${params.change ?? ""}#${params.q}#${String(params.tests)}#${view.service ?? ""}#${String(servicesVersion)}`;
   const raw = usePaged(listKey, (cursor, signal) =>
-    c.client.items({ base: c.choice.base, group: groupId, change: params.change, q: params.q === "" ? null : params.q, tests: params.tests, cursor }, { signal }),
+    c.client.items({ base: c.choice.base, group: groupId, change: params.change, q: params.q === "" ? null : params.q, tests: params.tests, cursor, service: view.service }, { signal }),
   );
   // An answer from another index run than the summary shows as loading
   // while the summary reloads (R5-2).
@@ -187,7 +191,7 @@ function Panes({ params, summary, setParams }: { params: ChangesParams; summary:
             {back}
             {selId === null
               ? notExtracted
-                ? "Nothing to show: this group is not extracted."
+                ? "Nothing to show: this group isn't compared."
                 : paged.first.state.kind === "loading"
                   ? "Loading…"
                   : "No item to show."
@@ -213,7 +217,9 @@ export function ChangesSection({ status }: { status: StatusView }) {
   };
   const runs = c.bases.state.kind === "ok" ? c.bases.state.data.runs : [];
   const label = baseLabel(c.choice.base, runs);
-  const s = c.summary.state;
+  const view = useChangesView();
+  // The whole comparison fails or loads first; then the chosen service's.
+  const s = c.summary.state.kind === "ok" ? view.state : c.summary.state;
 
   let summaryBox: ReactNode = null;
   let body: ReactNode;
@@ -227,7 +233,7 @@ export function ChangesSection({ status }: { status: StatusView }) {
     body = (
       <Card testId="changes-not-indexed">
         <h2 className="m-0 text-base font-semibold">Nothing indexed yet</h2>
-        <p className="m-0">Index the repository first; the change journal starts with the second index run.</p>
+        <p className="m-0">Index the repository first. Changes appear after the second index run.</p>
       </Card>
     );
   } else if (!c.choice.on) {
@@ -246,11 +252,26 @@ export function ChangesSection({ status }: { status: StatusView }) {
         </button>
       </Card>
     );
+  } else if (s.kind === "failed" && view.service !== null && isUnknownService(s.error)) {
+    body = (
+      <ServiceGone
+        service={view.service}
+        onAll={() => {
+          view.setService(null);
+        }}
+      />
+    );
   } else if (s.kind === "failed") {
     body = <RefusalCard r={refusalOf(s.error, { base: c.choice.base, baseText: label, runs: c.bases.state.kind === "ok" ? runs : null, retention: c.bases.state.kind === "ok" ? c.bases.state.data.retention : null })} c={c} />;
   } else if (s.kind === "ok") {
     summaryBox = <SummaryBar data={s.data} runs={runs} onRecheck={(base) => { const spec = base.slice(4).split(".."); c.startRef(spec[0] ?? "", spec[1] ?? null); }} />;
-    body = s.data.summary.total === 0 ? <NothingChanged data={s.data} label={label} /> : <Panes params={params} summary={s.data} setParams={setParams} />;
+    body = s.data.summary.total === 0 && view.service !== null ? (
+      <Card testId="changes-none-of-service">
+        <h2 className="m-0 text-base font-semibold">No change in {serviceLabel(view.service, s.data.services ?? [])}</h2>
+        <p className="m-0 max-w-[62ch]">{plural(view.total, "change")} since {label} in the other services and folders.</p>
+        <ChangesServiceSelect />
+      </Card>
+    ) : s.data.summary.total === 0 ? <NothingChanged data={s.data} label={label} /> : <Panes params={params} summary={s.data} setParams={setParams} />;
   } else {
     summaryBox = (
       <div aria-busy="true" className="grid gap-1.5">
@@ -273,7 +294,7 @@ export function ChangesSection({ status }: { status: StatusView }) {
       )}
       {body}
       <p className="m-0 flex-none text-[11.5px] text-muted-foreground max-[599px]:hidden">
-        <b>Principle:</b> {PRINCIPLE}
+        {PRINCIPLE}
       </p>
     </section>
   );

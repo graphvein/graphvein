@@ -324,3 +324,85 @@ although only the entry point passes read them.
   them all once.
 - The blanked languages are an audit of today's rows, checked by the
   emits of the corpora, not by a test that a row cannot read them.
+
+## Revision 2 (2026-12-23): validating a record costs less
+
+**Status of this revision:** Proposed
+
+### Context
+
+Every record is validated against contract v1 up to five times in one run:
+in its file's facts, after linking, when it is written, when ingestion reads
+it, and when the store saves it. One validation decoded the record's JSON
+four times. On Mattermost's server (211,000 nodes and edges) validation was
+half of a re-index's CPU time.
+
+### Decision
+
+- The checks and their messages do not change. One decoding now serves the
+  duplicate-key check, the record type and the schema, and a record that is
+  still a Go value is not decoded into one again (`contract.Encode`, which
+  also returns the wire form its caller needs next).
+- The facts of the files, and the linked nodes and edges, are validated on
+  up to GOMAXPROCS goroutines; the results are applied in file and record
+  order.
+- Linked nodes and edges that the last link pass found valid are written
+  without a third check (`Writer.WriteValidated`). Everything else is
+  validated when it is written, and ingestion still validates every record it
+  reads and the store every record it saves.
+- Ingesting the built-in indexer's finished snapshot reads and validates the
+  next records on a second goroutine while a batch is written
+  (`ingest.Options.ReadAhead`). External indexers' streams are read as
+  before.
+
+## Revision 3 (2026-12-24): the Python entry point payload in its own row
+
+**Status of this revision:** Proposed
+
+### Context
+
+The Python entry point pass reads the payload of every Python file once and
+then again for each program that imports the file, keeping 64 MiB of them
+between programs (ADR 0094 Revision 2). Each reading decoded the file's whole
+cache row, of which the payload is about a third. On polar (2,844 Python
+files) that is 13,306 readings of 2.6 GB, a tenth of a first index's processor
+time and a fifth of a re-index's after one changed Python file, before the
+garbage it makes. An unchanged re-index does not run the pass.
+
+### Options considered
+
+1. **Keep more payloads between programs.** Fewer readings, more memory at
+   the point where a run holds the most.
+2. **A row of its own for the payload** (chosen). A reading costs the payload
+   alone, and the same 64 MiB keep more of the files, since they count the
+   payload's bytes and no longer the whole row's.
+3. **The same for TypeScript, Go and Rust.** Their payloads are read once per
+   run, in parallel. Not needed.
+
+### Decision
+
+- The payload of file `f` is a fact cache row at `store.EntryCachePath(f)`,
+  `/entry/<f>`, with the content hash and version of the file's row. No
+  scanned path starts with `/`. The file's row says only that there is one
+  (`"Entry": true`). No schema change.
+- Both rows are written in one transaction (`store.SaveFactCacheRows`),
+  staged and promoted together, and masked by the same step from the same
+  source (ADR 0122).
+- A file dropped while linking keeps both rows staged; a lookup serves
+  neither.
+- Ingestion drops a payload row when no row of its file has the same hash and
+  version: the file is gone, or its newer facts have no payload.
+- A file's row that still holds its payload inside is a cache miss: the file
+  is parsed again. Released versions wrote such rows under another extractor
+  version, which is a miss already.
+- A missing payload row, or one that does not decode, fails the run, as a
+  changed row did before.
+
+### Consequences
+
+- No output changes. Against the build before it, two rounds: a first index
+  takes 18% less processor time on polar, 10% on langflow and 3% on redash, a
+  re-index after one changed Python file 30%, 17% and 5% less, with the same
+  peak memory.
+- The fact cache has one more row per Python file with a payload, at the same
+  total size.

@@ -36,9 +36,9 @@ const actions = new Map();
 for (const line of fs.readFileSync(snapshotFile, 'utf8').split('\n')) {
   if (!line.trim()) continue;
   const o = JSON.parse(line);
-  if (o.type !== 'node' || !o.attributes || !o.attributes.shape) continue;
-  if (o.kind === 'route' && o.attributes.framework === 'nextjs' && o.file.startsWith('web/')) routes.set(o.qualified_name, o.attributes.shape);
-  if (o.kind === 'server_action') actions.set(o.attributes.action, o.attributes.shape);
+  if (o.type !== 'node' || !o.attributes || !(o.attributes.shape_full || o.attributes.shape)) continue;
+  if (o.kind === 'route' && o.attributes.framework === 'nextjs' && o.file.startsWith('web/')) routes.set(o.qualified_name, o.attributes.shape_full || o.attributes.shape);
+  if (o.kind === 'server_action') actions.set(o.attributes.action, o.attributes.shape_full || o.attributes.shape);
 }
 
 // --- HTTP --------------------------------------------------------------------

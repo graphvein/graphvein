@@ -110,7 +110,15 @@
       "framework": "nextjs",
       "handler": "function:next/app/actions.ts#t016dSave",
       "shape": {
+        "version": 2
+      },
+      "shape_full": {
         "body": {
+          "gaps": [
+            {
+              "cause": "unread_code"
+            }
+          ],
           "items": [
             {
               "content_type": null,
@@ -138,12 +146,11 @@
               }
             }
           ],
-          "reason": "fields read in code or declared by a validator or a type; others may exist",
           "state": "partial"
         },
         "cookie": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
+          "reason": "Graphvein found nothing here in the handler or the functions it calls",
           "state": "not_read"
         },
         "follow": {
@@ -201,7 +208,7 @@
         },
         "header": {
           "items": [],
-          "reason": "nothing read in the handler or the functions it passes the value to",
+          "reason": "Graphvein found nothing here in the handler or the functions it calls",
           "state": "not_read"
         },
         "models": [],
@@ -216,8 +223,20 @@
           "state": "not_read"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "next/app/actions.ts",
+                  "function": "t016dSave",
+                  "line": 6
+                }
+              ],
+              "text": "A returned call is not read"
+            }
+          ],
           "items": [],
-          "reason": "a returned call is not read (next/app/actions.ts:6)",
           "state": "not_read"
         },
         "security": {
@@ -226,7 +245,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       },
       "transport": "server_action"
     },
@@ -299,7 +318,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "near_misses": [],

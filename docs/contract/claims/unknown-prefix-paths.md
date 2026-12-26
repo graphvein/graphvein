@@ -58,6 +58,11 @@ such a route is aligned with UP-19 (row NX-L1: `match: suffix`,
 `route_prefix: unresolved`, confidence 0.6, `assumes` NX-V1, UP-V1,
 UP-V2); which route a call links to does not change.
 
+Rows UP-12, UP-23 and UP-24 and the `X + T` form of UP-1 (T150) read a value
+the code puts in front of a known path; the fixture
+`testdata/fixtures/base-path-setting` reaches them
+(`TestBasePathSetting`, `TestUnknownPrefixContractTags`).
+
 A route whose prefix the code does not fix (a configured base such as
 dozzle's `r.Route(base, ...)`, a prefix that is not a constant, a router
 reached through a hop no row proves) has no path entry today: its `paths`
@@ -85,13 +90,13 @@ the framework's rows), `prefix: "unresolved"`, `prefix_reason`
 (the known prefix above the hop, only when the hop's `value_covers` is
 `hop`), and, as in `paths`, `trailing_slash`, `conditional`, `resolution`,
 `optional`, `scope`, `assumptions`, `served_through` (Go: GR-V5) and
-`may_answer_first` (an earlier mount or router named by assumption RO-V1
-or RO-V2 of the route extraction).
+`may_answer_first` (a mount or router named by assumption RO-V1 to RO-V4
+of the route extraction).
 
 | id | modelled form | facts claimed | refusal (to D) / diagnostic |
 |---|---|---|---|
-| UP-1 | Go: a chi `Route(p, f)` or `Mount(p, x)`, or a gin `Group(p)`, whose prefix `p` is not a constant (GR-P1 refusal on a prefix, hop reason `route_prefix_unresolved`), with the routers below it proven | one entry per path stored below the hop (`unresolved_mounts[].paths`), `above` when `value_covers` is `hop` | a prefix chi rejects or a regexp prefix (`invalid_pattern`, `regexp_param`): no hop, no entry |
-| UP-2 | Go: a net/http composition (GR-C3) whose `StripPrefix` prefix or outer pattern is not a constant | as UP-1; for an outer pattern `X + T` (`T` a constant other than `/`) whose `StripPrefix` prefix is `X` spelled the same (an identifier or a selector of identifiers), only the paths below the hop starting with `T` (GR-C3's tail check below the unread `X`) | a prefix holding `{`, `}`, `*` or `:`: no entry; a path below the hop that does not start with `T`: no entry; a `StripPrefix` at a serving position (GR-C6: no hop is stored there): no entry |
+| UP-1 | Go: a chi `Route(p, f)` or `Mount(p, x)`, a gin `Group(p)`, or (T126) a gorilla/mux `PathPrefix(p).Subrouter()`, whose prefix `p` is not a constant (GR-P1 refusal on a prefix, hop reason `route_prefix_unresolved`), with the routers below it proven; T150: `p` read as `X + T` as in UP-12 | one entry per path stored below the hop (`unresolved_mounts[].paths`), `above` when `value_covers` is `hop`; `prefix_setting` the text of `X` when `value_covers` is `hop`; with a known `T` the entry starts with `T`, the hop is `X` alone and the entry assumes GR-V11; its hop stores the older hop, whose value held `T` too, in `replaces` and `T` in `known_part` | a prefix chi rejects or a regexp prefix (`invalid_pattern`, `regexp_param`): no hop, no entry |
+| UP-2 | Go: a net/http composition (GR-C3) whose `StripPrefix` prefix or outer pattern is not a constant | as UP-1; for an outer pattern `X + T` (`T` a constant other than `/`) whose `StripPrefix` prefix is `X` spelled the same (an identifier or a selector of identifiers), only the paths below the hop starting with `T` (GR-C3's tail check below the unread `X`) | a prefix holding `{`, `}`, `*` or `:`: no entry; a path below the hop that does not start with `T`: no entry; a `StripPrefix` at a serving position whose prefix holds two unread values (GR-C6: no hop is stored there): no entry |
 | UP-3 | Go: an oapi-codegen generated server (GR-G1) whose instances give no one constant BaseURL | one entry per registration: the template's path, `hop: null`, `prefix_reason: route_prefix_unresolved` | no visible instance (`route_unmounted`): no entry |
 | UP-4 | Go: a router reached only through a hop no row proves (a router argument, a wrapped or escaped router; hop reason `route_mount_unresolved`, `value_covers` `nothing` or `root`) | as UP-1, `prefix_reason: route_mount_unresolved` (decision U2; precision-safe default: no entry) | - |
 | UP-5 | Express: `use(p, router)` with `p` not a constant | as UP-1 | a prefix piece no row reads (`route_pattern_unmodelled`): no entry |
@@ -100,6 +105,9 @@ or RO-V2 of the route extraction).
 | UP-8 | the entry list | entries deduplicated by (`above`, `template`, `trailing_slash`) across hops (at most 16 hops, as stored), merged as `paths` entries are (conditional, scope, resolution), sorted by `above` then `template` | - |
 | UP-9 | a route with at least one usable `paths` entry, applied per scope | a route with a production-scope `paths` entry: no `unresolved_prefix_paths` (a known path is never weakened by an unknown one); a route whose `paths` are all test scope: its production entries only (all test scope: a test harness mount never removes a production entry) | - |
 | UP-10 | refused route forms | none: a route below no hop (`route_unmounted`), a Next.js `basePath` read as not literal (row NX-R4 keeps its `resolution: unresolved` entries in `paths`; shown and linked as UP-29 and UP-19 state, decision U6), a dynamic registration pattern (no route node), the path `""` below a hop (stored, never matched: it has no literal segment) | - |
+| UP-11 | Spring MVC: a controller whose class-level path is not a constant, is inherited from a supertype, or whose application moves controller paths in a way that is not read (`addPathPrefix`, a context path that is not a literal; rows SM-R8 and SM-P5) | one entry per method-level path, `hop: null`, `prefix_reason: route_prefix_unresolved` | a method-level path that is not read (`route_dynamic_pattern`): no route and no entry; the path `""` right at the prefix: no entry |
+| UP-12 | Go (T150): a registration of GR-R1 to GR-R4, GE-R1, GE-R2, GM-R1 or GM-R2 whose pattern is one unread value `X` followed by a known path `T` (pattern `X + T`: `cfg.BaseURL + "/cart"`, `path.Join(cfg.BaseURL, "cart")`, a local bound once to one of these; a method in front for net/http and chi's `Handle`; `X` a name, a member or a call, with `strings.TrimSuffix(X, "/")` and `strings.TrimRight(X, "/")` read as `X`) | a route node named with `…` in front of `T`, `pattern` the expression as written, and one entry `T` with `prefix_setting` the text of `X`; one hop, named `X`, for all registrations of the function on the router that write the same `X`; assumption GR-V11; no hop when `X` is not one value (a name or member written more than once, bound by a loop, or a parameter its callers fill differently or with a constant), and then no `prefix_setting` either; no hop when its name is a secret (row SC-1's words) or a `/` is written in front of it (one segment, not a base path) | two unread values, `X` behind a known path other than `/`, `T` without a leading `/`, `X` alone, a `.`, `..` or empty segment inside `T`: `route_dynamic_pattern`, no route node |
+| UP-23 | Go (T150): a router served behind an unread value: `http.StripPrefix(X, r)` at a serving position (GR-C6), or `stripPrefix(X, r)`, a function of the module whose statements only strip that prefix (payload row RW-strip of docs/lang/go-routes.md), at a serving position or where the router leaves the function | one entry per path of the router, behind `T` when the prefix is `X + T`, with `prefix_setting` and GR-V11; constants stripped below `X` are part of `T`, constants stripped above it are `above`; the wrappers between the prefix and the router stay `served_through` (GR-V5) and the methods they answer themselves give no entry | a prefix that is a constant (GR-C6, or UP-4 for a function outside a serving position), a function with any other statement (UP-4), a prefix read as two values, two values stripped one below the other, a `T` GR-C6 refuses as a prefix (a `/` at its end, `{`, `}`, `*`, `:`): no entry |
 
 ## Client matcher
 
@@ -115,6 +123,7 @@ or RO-V2 of the route extraction).
 | UP-20 | refused alternatives | none: a literal origin (the route's origin is not known), unless row UP-21 admits it in the project link pass; `origin_resolution: unresolved` (rows BC-2, BC-3: exact only; never proven, a declaration included), a Next.js route (never a candidate here) | - |
 | UP-21 | project link pass: an alternative with a literal origin matched against the routes of another member, where a `consumes` entry of the call's consumer that covers it names that origin in `origins` (rows PL-R5, PL-L4 of the project link contract) and so names the provider | candidate as UP-14 reads a call known from its start (the declared origin stands for the provider's server; the prefix stays unknown); UP-16, UP-17 and UP-18 apply; a link is row UP-26 (PL-L7) | an origin no covering entry names (UP-20, PL-R5); the routes of the call's own member (as LF-1: no waiver) |
 | UP-22 | an alternative whose every candidate in the existing tiers is tied only through paths ending in a final catch-all (an SPA or root fallback: `r.Get("/*", spa)`, `mux.Handle("/", ...)`, `app.get("*", ...)`), and an `unresolved_prefix_paths` entry matches it as rows UP-14, UP-15 and UP-18 read a call, with at least one literal segment (UP-17's competitor; UP-16's minimum is not needed for an ambiguity), on a production route (for a test call, any route) | `ambiguous`, as row LF-2 makes a catch-all ambiguous beside a more specific route: the candidates are the catch-alls and those routes, `candidate_count` as today; never linked to either (a router tries the route below the unknown prefix before the fallback) | only test-scope entries match a production call, or no entry matches with a literal segment: the catch-all link stands |
+| UP-24 | T150: UP-14, UP-15 and UP-22 for an entry behind a value (GR-V11: rows UP-1 with a known `T`, UP-12 and UP-23) | the same candidates; the link has confidence 0.3 until such links are judged; for a call with base `unresolved` it assumes UP-V4 in place of UP-V2, which names both values, and the path entry records `route_prefix_setting` | the value is not one value (neither `prefix_setting` nor a hop); the call's base is a system outside (the code, or a committed file for its variable, gives it a host with a dot that is not the caller's own machine); the calls of the package below the same base expression reach routes behind two values, or one of them outside tests, with a literal segment, names an address no route of the repository has: no candidate; an entry that ends in a catch-all: no candidate of its own (it still makes another one ambiguous, UP-17); the layout does not say that the page belongs to the route's program: no candidate. It says so when that program is the only one with production routes, when its package directory holds the calling file, when its build holds a Go file of the calling file's package (the one that embeds the built pages), or when the package's other calls link to a route only that program serves (as row LF-4) |
 
 ## Project link pass
 
@@ -152,6 +161,11 @@ or RO-V2 of the route extraction).
 | UP-V1 | The route is served below a prefix the code does not fix (configuration or an unproven hop); the call is taken to reach it because its path ends with the route's proven path below that prefix. |
 | UP-V2 | The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration). |
 | UP-V3 | A consumes entry of the project manifest names the provider (and, for a literal origin, that origin): the call is taken to reach that provider's server, below a prefix its code does not fix. |
+| UP-V4 | The value in front of this call's address and the value the server puts in front of the route are the same path. |
+
+UP-V4 (T150) is shown with both values filled in:
+"`VITE_BASE_PATH` in front of this call and `cfg.BaseURL` in the server are
+the same path".
 
 ## Default
 

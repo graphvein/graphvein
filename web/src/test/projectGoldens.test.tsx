@@ -41,7 +41,7 @@ describe("project goldens in the UI (T022 B9)", () => {
     const row = screen.getAllByTestId("project-caller")[0] as HTMLElement;
     expect(screen.getAllByTestId("project-caller")).toHaveLength(2);
     expect(within(row).getByTestId("repo-badge").textContent).toBe("frontend");
-    expect(within(row).getByTestId("project-assumption").textContent).toBe(`Assumption: ${ASSUME}`);
+    expect(row.querySelector('[data-marker="assumption"]')?.getAttribute("aria-label")).toBe("Assumes that the base URL leads to the matched repository, which the code doesn't show, and VITE_API holds no path.");
     expect(screen.getByRole("heading", { name: /Documented in other repositories/ })).toBeTruthy();
   });
 

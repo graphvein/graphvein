@@ -7,6 +7,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/routeservice"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -36,6 +37,16 @@ type Input struct {
 	// Servers are the configured try-it environments (row OG-5, built by
 	// Servers); a base URL inferred from code is never one.
 	Servers []Server
+	// Part, when set, restricts the document to the routes of one owner of
+	// Services: a service, or an application folder whose service is not
+	// known (rows OG-53, OG-54). Everything else is read the same way.
+	Part     *routeservice.Owner
+	Services *routeservice.Map
+}
+
+// owns reports that a route registered in file is part of the document.
+func (in Input) owns(file string) bool {
+	return in.Part == nil || in.Services.Of(file).Key == in.Part.Key
 }
 
 // Servers lists the try-it environments configured for repository (row
@@ -43,7 +54,9 @@ type Input struct {
 // (graphvein-project.yaml, in file order), then the repository's own
 // (graphvein.yaml), the order the try-it endpoints list them. Only the
 // base URL, name and label are written; an environment's auth header is
-// never in the document.
+// never in the document. An environment with an address per service
+// (base_urls) has none for the whole repository, so the repository's
+// document does not list it.
 func Servers(project []config.ProjectEnvironment, own []config.Environment, repository string) []Server {
 	var out []Server
 	for _, pe := range project {
@@ -53,11 +66,41 @@ func Servers(project []config.ProjectEnvironment, own []config.Environment, repo
 		}
 	}
 	for _, e := range own {
+		if e.BaseURL.Text == "" {
+			continue
+		}
 		out = append(out, Server{URL: e.BaseURL.Text, Description: "configured try-it environment " + e.Name + " (" + e.Label + ")",
 			X: ServerExt{Environment: e.Name, Label: e.Label, File: config.File, Line: e.Line}})
 	}
 	return out
 }
+
+// ServiceServers lists the environments with an address for one service:
+// its own address where the environment has one per service, else the one
+// address the environment gives the whole repository, said to be shared.
+func ServiceServers(project []config.ProjectEnvironment, own []config.Environment, repository, service string) []Server {
+	out := Servers(project, nil, repository)
+	for i := range out {
+		out[i].Description += sharedServer
+	}
+	for _, e := range own {
+		s := Server{URL: e.BaseURL.Text, Description: "configured try-it environment " + e.Name + " (" + e.Label + ")",
+			X: ServerExt{Environment: e.Name, Label: e.Label, File: config.File, Line: e.Line}}
+		if len(e.BaseURLs) > 0 {
+			b, ok := e.ForService(service)
+			if !ok {
+				continue
+			}
+			s.URL = b.BaseURL.Text
+		} else {
+			s.Description += sharedServer
+		}
+		out = append(out, s)
+	}
+	return out
+}
+
+const sharedServer = "; one address for all services of the repository"
 
 // UnknownDiagnosticCodes are the diagnostics that may name why a route has
 // no path (docs/extract/routes.md "Composition and diagnostics").
@@ -107,4 +150,16 @@ func LatestRun(runs []store.Run) *store.Run {
 		}
 	}
 	return best
+}
+
+// ProductionFiles are the files of the production routes among nodes, one
+// entry per route: the routes the document describes.
+func ProductionFiles(routes []contract.Node) []string {
+	var out []string
+	for _, n := range routes {
+		if s, _ := n.Attributes["scope"].(string); s != "test" {
+			out = append(out, n.File)
+		}
+	}
+	return out
 }

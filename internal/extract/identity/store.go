@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/extract/outbound"
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // Withheld markers of a stored value beside the classifier's SEC rules.
@@ -12,7 +13,8 @@ const (
 	// host, host:port or plain http/https URL, so it is not read.
 	withheldShape = "not_a_host"
 	// withheldUnnamed: a single-label host that names no service of the
-	// repository; only whether it names one matters, so it is not stored.
+	// repository, nor, under a key that names an address, one of its
+	// folders; it may be anything, so it is not stored.
 	withheldUnnamed = "names_no_service"
 	// withheldSubstitution: a Dockerfile ENV value that uses variable
 	// substitution, which the reader does not evaluate.
@@ -31,11 +33,11 @@ func storedValue(name string, v val, known map[string]bool) (map[string]any, any
 	if withheld {
 		return map[string]any{"kind": outbound.ShapeOther}, rule
 	}
-	return shapeValue(shown, known)
+	return shapeValue(name, shown, known)
 }
 
 // shapeValue is storedValue after the classifier kept the value.
-func shapeValue(text string, known map[string]bool) (map[string]any, any) {
+func shapeValue(name, text string, known map[string]bool) (map[string]any, any) {
 	s := outbound.ValueShape(text)
 	switch s.Kind {
 	case outbound.ShapeEmpty:
@@ -43,7 +45,7 @@ func shapeValue(text string, known map[string]bool) (map[string]any, any) {
 	case outbound.ShapeOther:
 		return map[string]any{"kind": outbound.ShapeOther}, withheldShape
 	}
-	if !strings.Contains(s.Host, ".") && !strings.HasPrefix(s.Host, "[") && !known[s.Host] && !outbound.LoopbackHost(s.Host) {
+	if !strings.Contains(s.Host, ".") && !strings.HasPrefix(s.Host, "[") && !knownHost(known, name, s.Host) && !outbound.LoopbackHost(s.Host) {
 		return map[string]any{"kind": s.Kind}, withheldUnnamed
 	}
 	out := map[string]any{"kind": s.Kind, "host": s.Host}
@@ -57,6 +59,17 @@ func shapeValue(text string, known map[string]bool) (map[string]any, any) {
 		out["path"] = s.Path
 	}
 	return out, nil
+}
+
+// folderKey marks the folder names among the known names (a host never
+// holds a colon).
+const folderKey = "folder:"
+
+// knownHost reports a single-label host that is kept: a service's name, or
+// the name of an application folder of the repository when the key names an
+// address (USER_HOST=user beside user/).
+func knownHost(known map[string]bool, key, host string) bool {
+	return known[host] || known[folderKey+strings.ToLower(host)] && secretclass.AddressKey(key)
 }
 
 func anyStrings(list []string) []any {

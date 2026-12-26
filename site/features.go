@@ -7,11 +7,12 @@ import (
 	"strings"
 )
 
-// featuresCopy is site/content/features.json: the home page's map of
-// what Graphvein answers, grouped by what the reader is doing, and one
-// page per feature. Every sentence may carry {id} number placeholders,
+// featuresCopy is site/content/features.json: the map of what Graphvein
+// answers, grouped by what the reader is doing (short on the home page,
+// whole on /features/), and one page per feature. Every sentence may carry {id} number placeholders,
 // checked like the home page's.
 type featuresCopy struct {
+	AskTitle string         `json:"ask_title"` // on the home page
 	MapTitle string         `json:"map_title"`
 	MapIntro string         `json:"map_intro"`
 	Groups   []featureGroup `json:"groups"`
@@ -19,12 +20,18 @@ type featuresCopy struct {
 }
 
 // featureGroup is one header of the map and the pages under it, by URL.
+// Shot is the close-up above the group on the home page (a light
+// screenshot with a crop box and a dark twin).
 type featureGroup struct {
 	Title string   `json:"title"`
 	Pages []string `json:"pages"`
+	Shot  string   `json:"shot"`
+	// More are further questions on the home page, each answered by one
+	// section of a page: its URL and the section's id.
+	More []shortItem `json:"more"`
 }
 
-// featurePage is one feature: its card on the home page (icon, a short
+// featurePage is one feature: its card on /features/ (icon, a short
 // label, the reader's question, at most one detail line) and its page.
 type featurePage struct {
 	URL      string           `json:"url"`
@@ -51,11 +58,22 @@ type featureFact struct {
 // paragraphs or points, and the screenshots (media.json names) or the
 // transcript (a terminal entry) that show it.
 type featureSection struct {
+	ID         string   `json:"id"` // anchor, for a link to the section
 	Heading    string   `json:"heading"`
 	Paras      []string `json:"paras"`
 	Points     []string `json:"points"`
 	Shots      []string `json:"shots"`
 	Transcript string   `json:"transcript"`
+}
+
+// hasSection says whether the page has a section with this anchor.
+func (p featurePage) hasSection(id string) bool {
+	for _, s := range p.Sections {
+		if id != "" && s.ID == id {
+			return true
+		}
+	}
+	return false
 }
 
 // featureIcons are the card icons the templates draw (template "icon").
@@ -64,13 +82,21 @@ var featureIcons = map[string]bool{"api": true, "architecture": true, "schema": 
 // Views.
 
 type mapView struct {
-	Title, Intro string
-	Groups       []mapGroupView
+	Ask, Title, Intro string
+	Groups            []mapGroupView
+	Tour              *tourView
 }
 
 type mapGroupView struct {
 	Title string
 	Cards []mapCardView
+	More  []shortView // on the home page only
+	Shot  *mediaView
+}
+
+type tourView struct {
+	Title, Caption, WebM, MP4, Alt, Note string
+	Poster                               *mediaView
 }
 
 type mapCardView struct {
@@ -89,6 +115,7 @@ type featurePageView struct {
 }
 
 type featureSectionView struct {
+	ID         string
 	Heading    string
 	Paras      []string
 	Points     []string
@@ -105,11 +132,11 @@ func expandAll(x func(string) string, v []string) []string {
 	return out
 }
 
-// featureMap builds the home page's map and checks the features file:
+// featureMap builds the map and checks the features file:
 // every page is in exactly one group, under /features/, with a known
 // icon, a label of one to four words, a question, at least two
 // screenshots or transcripts and a "What it does not do" list.
-func (s *site) featureMap(x func(string) string) *mapView {
+func (s *site) featureMap(x func(string) string) (*mapView, error) {
 	f := s.c.Features
 	pages := map[string]featurePage{}
 	for _, p := range f.Pages {
@@ -143,10 +170,17 @@ func (s *site) featureMap(x func(string) string) *mapView {
 			s.fail("features.json %s: a feature page says what it does not do", p.URL)
 		}
 	}
-	m := &mapView{Title: x(f.MapTitle), Intro: x(f.MapIntro)}
+	m := &mapView{Ask: x(f.AskTitle), Title: x(f.MapTitle), Intro: x(f.MapIntro)}
 	grouped := map[string]bool{}
 	for _, g := range f.Groups {
 		gv := mapGroupView{Title: x(g.Title)}
+		if g.Shot != "" {
+			shot, err := s.media(g.Shot, true)
+			if err != nil {
+				return nil, fmt.Errorf("features.json: group %q: %w", g.Title, err)
+			}
+			gv.Shot = shot
+		}
 		for _, u := range g.Pages {
 			p, ok := pages[u]
 			if !ok {
@@ -159,6 +193,13 @@ func (s *site) featureMap(x func(string) string) *mapView {
 			grouped[u] = true
 			gv.Cards = append(gv.Cards, mapCardView{Href: u, Icon: p.Icon, Label: x(p.Label), Question: x(p.Question), Detail: x(p.Detail), New: p.New})
 		}
+		for _, q := range g.More {
+			u, id, _ := strings.Cut(q.Page, "#")
+			if !pages[u].hasSection(id) {
+				s.fail("features.json: group %q asks %q of %s, which is no section of a feature page", g.Title, q.Text, q.Page)
+			}
+			gv.More = append(gv.More, shortView{Text: x(q.Text), Href: q.Page})
+		}
 		m.Groups = append(m.Groups, gv)
 	}
 	for u := range pages {
@@ -166,10 +207,18 @@ func (s *site) featureMap(x func(string) string) *mapView {
 			s.fail("features.json: page %s is in no group", u)
 		}
 	}
-	return m
+	if t := s.c.Media.Tour; t != nil {
+		poster, err := s.media(t.Poster, false)
+		if err != nil {
+			return nil, err
+		}
+		e, _ := s.mediaEntry(t.WebM)
+		m.Tour = &tourView{Title: x(t.Title), Caption: x(t.Caption), WebM: "/media/" + t.WebM, MP4: "/media/" + t.MP4, Alt: e.Alt, Note: s.staleNote(t.WebM), Poster: poster}
+	}
+	return m, nil
 }
 
-// renderFeatures writes one page per feature.
+// renderFeatures writes /features/ and one page per feature.
 func (s *site) renderFeatures(m *mapView) error {
 	x := func(v string) string {
 		out, err := s.c.expand(v)
@@ -177,6 +226,11 @@ func (s *site) renderFeatures(m *mapView) error {
 			s.fail("features.json: %v", err)
 		}
 		return out
+	}
+	d := s.base("Features · Graphvein", m.Intro, "/features/", "features")
+	d.Map = m
+	if err := s.put("/features/", "features", d); err != nil {
+		return err
 	}
 	groupOf := map[string]string{}
 	for i, g := range s.c.Features.Groups {
@@ -191,7 +245,7 @@ func (s *site) renderFeatures(m *mapView) error {
 			v.Facts = append(v.Facts, featureFact{Term: x(f.Term), Text: x(f.Text)})
 		}
 		for _, sec := range p.Sections {
-			sv := featureSectionView{Heading: x(sec.Heading), Paras: expandAll(x, sec.Paras), Points: expandAll(x, sec.Points)}
+			sv := featureSectionView{ID: sec.ID, Heading: x(sec.Heading), Paras: expandAll(x, sec.Paras), Points: expandAll(x, sec.Points)}
 			for _, name := range sec.Shots {
 				mv, err := s.media(name, true)
 				if err != nil {
@@ -244,9 +298,12 @@ func (s *site) transcript(name string) (*terminalView, error) {
 // featureStrings lists every sentence of features.json, for the check
 // that numbers appear only as placeholders.
 func featureStrings(f featuresCopy) []string {
-	v := []string{f.MapTitle, f.MapIntro}
+	v := []string{f.AskTitle, f.MapTitle, f.MapIntro}
 	for _, g := range f.Groups {
 		v = append(v, g.Title)
+		for _, q := range g.More {
+			v = append(v, q.Text)
+		}
 	}
 	for _, p := range f.Pages {
 		v = append(v, p.Label, p.Question, p.Detail, p.Title, p.Lead)

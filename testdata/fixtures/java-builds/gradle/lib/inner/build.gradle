@@ -1,0 +1,6 @@
+dependencies {
+    api libs.slf4j
+    if (project.hasProperty('extra')) {
+        implementation 'org.example:conditional:1'
+    }
+}

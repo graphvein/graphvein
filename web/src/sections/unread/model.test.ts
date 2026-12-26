@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parseUnread, unreadPath, type FileWithoutFacts, type UnreadPage } from "@/api/unread";
-import { cards, codeFilesNotRead, DOCUMENT_SCOPE_PRODUCTION, DOCUMENT_SCOPE_TESTS, fileGroups, filesNotReadText, NO_ROUTES, NO_ROUTES_IN_FILES_READ, NO_ROUTES_IN_FILES_READ_WITHOUT_ERRORS, pageText, parseUnreadParams, PATHS_COMPLETE, PATHS_COMPLETE_IN_FILES_READ, PATTERN_ONLY, pathsSentence, REGISTRATIONS_NOT_STORED_TITLE, syntaxErrorsText, projectText, ROUTES_WITHHELD_TITLE, routePathsComplete, unplacedText, unreadHash } from "@/sections/unread/model";
+import { cards, codeFilesNotRead, DOCUMENT_SCOPE_PRODUCTION, DOCUMENT_SCOPE_TESTS, fileGroups, filesNotReadText, NO_ROUTES, NO_ROUTES_IN_FILES_READ, NO_ROUTES_IN_FILES_READ_WITHOUT_ERRORS, pageText, parseUnreadParams, PATHS_COMPLETE, PATHS_COMPLETE_IN_FILES_READ, PATTERN_ONLY, pathSentText, pathsSentence, REGISTRATIONS_NOT_STORED_TITLE, syntaxErrorsText, projectText, ROUTES_WITHHELD_TITLE, routePathsComplete, unplacedText, unreadHash } from "@/sections/unread/model";
 
 const COUNTS = {
   unplaced_routes: 85,
@@ -30,6 +30,7 @@ const COUNTS = {
   registrations_not_stored: 0,
   files_records_dropped: 0,
   files_structure_outside_contract: 0,
+  files_registrations_not_read: 0,
 };
 
 function list<T>(items: T[]) {
@@ -73,7 +74,7 @@ function page(): UnreadPage {
       forms: 7,
       form_files_not_counted: 0,
     },
-    client_calls: { dynamic: list([{ id: "c", name: "GET url", status: "dynamic", owner: "load", file: "a.ts", line: 1, ide: null }]), wrapper: list([]), path_as_sent: list([{ id: "d", name: "GET base+'//users'", status: "unplaced", owner: null, file: "b.go", line: 7, ide: null, reason: "path_double_slash", path: "//users" }]) },
+    client_calls: { dynamic: list([{ id: "c", name: "GET url", status: "dynamic", owner: "load", file: "a.ts", line: 1, ide: null }]), wrapper: list([]), path_as_sent: list([{ id: "d", name: "GET base+'//users'", status: "unplaced", owner: null, file: "b.go", line: 7, ide: null, reason: "path_double_slash", path: "//users", missed_route: null }]) },
     shapes: { routes: 85, without_shape: list([]), shape_invalid: list([]), sections: { security: 81 }, sections_not_read: list([route]) },
     depth_caps: { routes: list([]) },
     files: {
@@ -82,6 +83,7 @@ function page(): UnreadPage {
       syntax_errors: list([]),
       records_dropped: list([]),
       structure_outside_contract: list([]),
+      registrations_not_read: list([]),
       scanner_gaps: list([]),
       without_facts: {
         available: true,
@@ -195,6 +197,25 @@ describe("couldn't-read model", () => {
     const calls = c.find((x) => x.id === "calls");
     expect(calls?.value).toBe(6);
     expect(calls?.lines).toContain("2 calls send a path with // or a dot segment as written (the server decides the route; not linked)");
+  });
+
+  // Row CR-45: the route the extra slash keeps the call from reaching.
+  it("names the route a call with // misses, and only when it is known", () => {
+    const missed = { id: "route:r", label: "POST /charge", framework: "Express" };
+    expect(pathSentText({ path: "//charge", reason: "path_double_slash", missed_route: missed })).toBe("sends //charge, which does not reach POST /charge: Express treats // as part of the path. This changes only if a proxy or middleware removes the extra slash.");
+    expect(pathSentText({ path: "/api//x", reason: "path_double_slash", missed_route: null })).toBe("sends /api//x (the path holds //)");
+  });
+
+  it("reads missed_route from the wire, and null from an older server", () => {
+    const missed = { id: "route:r", label: "POST /charge", framework: "Express" };
+    const p = page();
+    const call = p.client_calls.path_as_sent.items[0];
+    if (call === undefined) throw new Error("no call");
+    const older = { ...call, missed_route: undefined };
+    const wire = { ...p, route_paths: { ...p.route_paths, unplaced: list([]) }, client_calls: { dynamic: list([]), wrapper: list([]), path_as_sent: list([{ ...call, missed_route: missed }, older]) } };
+    const parsed = parseUnread({ api_version: 0, ...(JSON.parse(JSON.stringify(wire)) as Record<string, unknown>) });
+    if (parsed.kind !== "page") throw new Error("not a page");
+    expect(parsed.page.client_calls.path_as_sent.items.map((c) => c.missed_route)).toEqual([missed, null]);
   });
 
   // JX-R2 A1 (owncast): a route registration whose path is withheld is

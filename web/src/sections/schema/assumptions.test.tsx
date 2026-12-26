@@ -15,7 +15,7 @@ import { AppShell } from "@/shell/AppShell";
 import { fakeClient } from "@/test/apiFixtures";
 import { goldenStatus } from "@/test/fixtures";
 import { assumptionsGolden, craftedSummary, fakeSchemaClient, raw, setsGolden, SETS_GOLDENS, SUMMARY_GOLDENS, summaryGolden, TABLE_GOLDENS, tableGolden } from "@/test/schemaFixtures";
-import { catalogueView, rowChip } from "@/sections/schema/catalogue";
+import { inferredOf, catalogueView, rowChip } from "@/sections/schema/catalogue";
 import { noneTitle } from "@/sections/schema/EmptyStates";
 import { schemaEntryTag } from "@/sections/schema/entry";
 import { scopeTables, sourceCards } from "@/sections/schema/state";
@@ -131,6 +131,17 @@ describe("rests_on and row chips", () => {
     expect(rowChip([claim("M4"), claim("M1")], "migrations", ["E1", "E4", "E5", "E6", "E8"], cat)).toEqual({ kind: "ids", ids: ["E2"], unknownRows: [] });
     expect(rowChip([claim("M1")], "migrations", ["E1", "E4", "E5", "E6", "E8"], cat)).toEqual({ kind: "ids", ids: [], unknownRows: [] });
     expect(rowChip([claim("Z9")], "migrations", ["E1"], cat)).toEqual({ kind: "ids", ids: [], unknownRows: ["Z9"] });
+  });
+
+  it("a row chip adds what the record or one of its facts rests on in the inferred tier", () => {
+    const attrs = { tier: "inferred", assumes: ["AL-A3"], evidence: "checked", adjudicated: 93, inferred_facts: { unique_keys: { assumes: ["AL-A1", "AL-A3"], evidence: "unchecked", adjudicated: 2 } } };
+    const inferred = inferredOf(attrs);
+    expect(inferred).toEqual([
+      { fact: null, assumes: ["AL-A3"], texts: [], evidence: "checked on 93 claims" },
+      { fact: "unique_keys", assumes: ["AL-A1", "AL-A3"], texts: [], evidence: "checked on 2 claims" },
+    ]);
+    expect(rowChip([], "migrations", ["AL-A3", "AL-V3"], cat, inferred.flatMap((i) => i.assumes))).toEqual({ kind: "ids", ids: ["AL-A1"], unknownRows: [] });
+    expect(inferredOf({ name: "t", inferred_facts: null })).toEqual([]);
   });
 
   it("pre-bump and catalogue states never compute a chip", () => {
@@ -267,6 +278,21 @@ describe("why popovers", () => {
     expect(window.location.hash).toContain(`a=${enc("row:models/sqlmodel:X1")}`);
   });
 
+  it("a model column whose name is assumed says so, with the assumption's file and line", async () => {
+    const BOUND = "table:app/mutations.py#Keyed";
+    const text = "the call at app/base.py:12, which Graphvein could not fully read, does not give the column another name";
+    const golden = tableGolden("schema-table-model-partial");
+    const [first, ...rest] = golden.columns;
+    if (first === undefined) throw new Error("the golden has no column");
+    const attributes = { ...first.node.attributes, tier: "inferred", assumes: ["SA-V7"], assumption_texts: [text], evidence: "unchecked", adjudicated: 0 };
+    const table = { ...golden, columns: [{ ...first, node: { ...first.node, attributes } }, ...rest] };
+    show(`#/schema?set=${enc("@models/sqlmodel/.")}&sel=${enc(BOUND)}`, fakeSchemaClient({ summary: summaryGolden("models"), sets: setsGolden("models"), tables: { [BOUND]: table } }));
+    const chips = await screen.findAllByTestId("row-chip");
+    expect(chips.map((c) => c.getAttribute("data-id"))).toEqual(["SA-V7"]);
+    fireEvent.click(chips[0] as HTMLElement);
+    expect((await screen.findByTestId("row-chip-inferred")).textContent).toContain(`assuming that ${text}`);
+  });
+
   it("the catalogue failing keeps the ids: 'assumption text unavailable' and the row id", async () => {
     show(`#/schema?sel=${enc(TASKS)}`, fakeSchemaClient({ summary: summaryGolden("fixture"), sets: setsGolden("fixture"), pending: true, assumptions: () => Promise.reject(new Error("boom")) }));
     const line = await screen.findByTestId("table-rests-on");
@@ -350,6 +376,17 @@ describe("source cards and unread tools", () => {
     fireEvent.click(within(empty).getByTestId("source-why"));
     const pop = await screen.findByTestId("why-popover");
     expect(within(pop).getAllByTestId("empty-reason-text")).toHaveLength(reasons.length);
+  });
+
+  it("the 'No model table claimed' card says which models are read and which are not", async () => {
+    show("#/schema", modelsClient({ sets: { ...migOnly, model_list_reasons: [] } }));
+    const cards = await screen.findAllByTestId("source-card");
+    const empty = cards.find((c) => c.getAttribute("data-kind") === "empty") as HTMLElement;
+    fireEvent.click(within(empty).getByTestId("source-why"));
+    const text = (await screen.findByTestId("why-popover")).textContent;
+    expect(text).toContain("In Python it reads SQLModel classes with table=True and SQLAlchemy models and tables");
+    expect(text).toContain("Django models are not read");
+    expect(text).not.toContain("SQLAlchemy Core tables");
   });
 
   it("the 'No model table claimed' card says nothing more without reasons", async () => {

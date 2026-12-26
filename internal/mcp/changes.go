@@ -436,6 +436,8 @@ func changeImpactTool(ctx context.Context, s *Server, in changeImpactArgs, e *En
 			for _, pd := range listOf(val) {
 				e.unknown("MC-18", "possible_dependent", "may depend on a reached route without a project link (ambiguous or incomplete link outcome): never a path", pd)
 			}
+		case "ide", "place_links":
+			e.omit(k)
 		case "caps":
 			for _, c := range listOf(val) {
 				e.Bounds = append(e.Bounds, impactCap(e, str(c), depth))

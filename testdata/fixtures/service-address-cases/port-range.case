@@ -1,0 +1,16 @@
+# A published range has the port.
+none shop/server.js:3
+diagnostic localhost:3100 already belongs to grafana (compose.yml:2).
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch("http://localhost:3100/users");
+});
+-- compose.yml --
+services:
+  grafana: {image: ex/grafana, ports: ["3000-3200:3000-3200"]}
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "user", addresses: ["localhost:3100"]}

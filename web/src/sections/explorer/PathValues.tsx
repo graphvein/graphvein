@@ -10,7 +10,7 @@ import { Check, PencilLine, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ApiError } from "@/api/client";
-import type { ExplorerClient, MountHop, OpenApiDocument, PathValueEdit, PathValues, Unresolved } from "@/api/openapi";
+import type { Conflict, ExplorerClient, MountHop, OpenApiDocument, PathValueEdit, PathValues, Unresolved } from "@/api/openapi";
 import { MarkerLegend, MarkerSlots } from "@/components/markers/Markers";
 import { Button } from "@/components/ui/button";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -465,6 +465,24 @@ function WildcardLegend({ reasons }: { reasons: readonly string[] }) {
   return <MarkerLegend items={[{ kind: "wildcard", count: countWords(n, reasons.length, n === reasons.length) }]} />;
 }
 
+/** ConflictList lists routes no single operation can stand for: each
+ * with its file and line where the document gives them. */
+export function ConflictList({ conflicts }: { conflicts: readonly Conflict[] }) {
+  return (
+    <ul className="rounded-md border text-[12.5px]">
+      {conflicts.map((c, i) => (
+        <li key={i} className="grid gap-0.5 border-t px-3 py-1.5 first:border-t-0">
+          <span>
+            <b className="font-semibold">{c.reason.replace(/_/g, " ")}</b>
+            {c.method !== null && <span className="font-mono"> {c.method}</span>} <span className="font-mono">{c.keys.join(", ")}</span>
+          </span>
+          <span className="font-mono text-[11.5px] text-muted-foreground [overflow-wrap:anywhere]">{c.places !== undefined ? c.places.map((p) => `${p.file}:${String(p.line)}`).join(" · ") : c.routes.join(" · ")}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function NotInDocument({
   doc,
   client,
@@ -484,7 +502,9 @@ export function NotInDocument({
   const [openRoute, setOpenRoute] = useState<string | null>(null);
   const needValues = doc.unresolved.length > 0;
   const values = useApiRequest(needValues ? JSON.stringify(["path-values", reloadKey]) : null, (signal) => client.pathValues({ signal }));
-  const v = values.state.kind === "ok" ? values.state.data : null;
+  const all = values.state.kind === "ok" ? values.state.data : null;
+  // A service's document: only the hops above its own routes.
+  const v = all === null || (doc.service ?? null) === null ? all : { ...all, mounts: all.mounts.filter((m) => doc.unresolved.some((u) => u.keys.includes(m.key))) };
   const empty = doc.unresolved.length === 0 && doc.unrepresentable.length === 0 && doc.conflicts.length === 0 && doc.anyMethod.length === 0 && doc.userValues.length === 0;
   if (empty) return focusPrefix !== null ? <LinkedPrefixAbsent onDismiss={onPrefixDone} /> : null;
   return (
@@ -535,17 +555,7 @@ export function NotInDocument({
         <div className="grid gap-1.5" data-testid="conflicts">
           <div className={HEAD}>Conflicts ({doc.conflicts.length})</div>
           <p className="text-[12.5px] text-muted-foreground">No single operation can stand for these routes, so none is picked.</p>
-          <ul className="rounded-md border text-[12.5px]">
-            {doc.conflicts.map((c, i) => (
-              <li key={i} className="grid gap-0.5 border-t px-3 py-1.5 first:border-t-0">
-                <span>
-                  <b className="font-semibold">{c.reason.replace(/_/g, " ")}</b>
-                  {c.method !== null && <span className="font-mono"> {c.method}</span>} <span className="font-mono">{c.keys.join(", ")}</span>
-                </span>
-                <span className="font-mono text-[11.5px] text-muted-foreground [overflow-wrap:anywhere]">{c.routes.join(" · ")}</span>
-              </li>
-            ))}
-          </ul>
+          <ConflictList conflicts={doc.conflicts} />
         </div>
       )}
       {doc.unrepresentable.length > 0 && (

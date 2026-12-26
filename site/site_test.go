@@ -163,7 +163,7 @@ func TestChecksFail(t *testing.T) {
 			replaceIn(t, filepath.Join(site, "content/numbers.json"), `"show": "9 of 9"`, `"show": "9 of 8"`)
 		}},
 		{"number written outside the registry", "a number outside a {placeholder}", func(_, site string) {
-			replaceIn(t, filepath.Join(site, "content/home.json"), `"label": "links correct"`, `"label": "links correct on 2 corpora"`)
+			replaceIn(t, filepath.Join(site, "content/home.json"), `"label": "without"`, `"label": "without 2 things"`)
 		}},
 		{"page number outside the registry", "shows numbers that are not in the registry: 7", func(repo, _ string) {
 			replaceIn(t, filepath.Join(repo, "README.md"), "**Pre-release.**", "**Pre-release, 7 routes.**")
@@ -178,7 +178,7 @@ func TestChecksFail(t *testing.T) {
 			replaceIn(t, filepath.Join(site, "content/home.json"), `"lead": "Which calls hit this route?"`, `"lead": "Which calls reach this route?"`)
 		}},
 		{"README lead differs", "README.md lead block differs", func(repo, _ string) {
-			replaceIn(t, filepath.Join(repo, "README.md"), "The fixture links calls to routes.", "The fixture links calls.")
+			replaceIn(t, filepath.Join(repo, "README.md"), "**Which calls hit this route?**", "The fixture links calls.")
 		}},
 		{"private path in a page", "contains [\"docs/private\"", func(repo, _ string) {
 			replaceIn(t, filepath.Join(repo, "docs/known-gaps.md"), "Calls are Best effort", "See docs/private for more. Calls are Best effort")
@@ -204,8 +204,8 @@ func TestChecksFail(t *testing.T) {
 		{"demo edit without saying so", "needs a caption that says it is a demo edit", func(_, site string) {
 			replaceIn(t, filepath.Join(site, "content/media.json"), `"caption": "Stand-in screenshot 1.",`, `"caption": "Stand-in screenshot 1.", "demo_edit": true,`)
 		}},
-		{"hero clip naming no video entry", `hero_video: "clip.webm" is not a video entry`, func(_, site string) {
-			replaceIn(t, filepath.Join(site, "content/media.json"), `"hero": "hero.png",`, `"hero": "hero.png", "hero_video": {"webm": "clip.webm", "mp4": "clip.mp4"},`)
+		{"tour naming no video entry", `tour: "clip.webm" is not a video entry`, func(_, site string) {
+			replaceIn(t, filepath.Join(site, "content/media.json"), `"hero": "hero.png",`, `"hero": "hero.png", "tour": {"webm": "clip.webm", "mp4": "clip.mp4", "poster": "hero.png"},`)
 		}},
 		{"video without a manifest entry", "media/clip.webm: a video needs an entry of kind video", func(_, site string) {
 			writeFile(t, filepath.Join(site, "media/clip.webm"), "not really a video")
@@ -276,60 +276,108 @@ func TestWorkWordsInCode(t *testing.T) {
 	}
 }
 
-// rangeCard edits the fixture's card into a range of two registry numbers
-// with an anchor on its evidence page.
-func rangeCard(t *testing.T, site, to, anchor string) {
-	t.Helper()
-	replaceIn(t, filepath.Join(site, "content/numbers.json"), `  {
-    "id": "rank",`, `  {
-    "id": "nine",
-    "show": "9",
-    "file": "docs/evidence/link-precision.md",
-    "quote": "| all | 9 | 9 |"
-  },
-  {
-    "id": "rank",`)
-	replaceIn(t, filepath.Join(site, "content/home.json"), `"number": "links",`,
-		`"number": "rank", "number_to": "`+to+`", "source_anchor": "`+anchor+`",`)
+// TestStyleSheetsClose checks that every block of the style sheets is
+// closed: the build appends rules to them, which an open block would limit to
+// its own condition.
+func TestStyleSheetsClose(t *testing.T) {
+	for _, name := range []string{"style.css", "compare.css"} {
+		css, err := os.ReadFile(filepath.Join("theme/static", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n, m := strings.Count(string(css), "{"), strings.Count(string(css), "}"); n != m {
+			t.Errorf("%s: %d opening and %d closing braces", name, n, m)
+		}
+	}
 }
 
-// TestRangeCard checks that a card can show a range whose two ends are
-// registry numbers, each checked against its own quote, and link to a
-// heading of its evidence page; an unknown end or a missing heading fails.
-func TestRangeCard(t *testing.T) {
-	s := mustBuild(t, fixture(t, func(_, site string) { rangeCard(t, site, "nine", "headline") }))
-	if len(s.problems) > 0 {
-		t.Fatalf("checks failed:\n%s", strings.Join(s.problems, "\n"))
+// TestBars checks that a docs page's table of shares becomes bars with the
+// table's own numbers, and that a wrong share or another form is refused.
+func TestBars(t *testing.T) {
+	s := mustBuild(t, fixture(t, nil))
+	page := string(s.out["docs/evidence/link-precision/index.html"])
+	for _, want := range []string{`<li><b>demo &amp; <code>more</code></b>`, `<span class="fb"><small>before</small> <span class="fbar" aria-hidden="true"><i class="p13"></i></span> <strong>13%</strong> <small>1 of 8</small></span>`, `<span class="fb now"><small>now</small> <span class="fbar" aria-hidden="true"><i class="p75"></i>`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("evidence page lacks %s", want)
+		}
 	}
+	if !strings.Contains(string(s.out["assets/style.css"]), ".fbar .p75{width:75%}") {
+		t.Error("style.css has no width for the bar")
+	}
+	for _, bad := range []string{"3 of 4 (74%)", "3 of 0 (75%)", "75%"} {
+		_, err := build(fixture(t, func(repo, _ string) {
+			replaceIn(t, filepath.Join(repo, "docs/evidence/link-precision.md"), "3 of 4 (75%)", bad)
+		}))
+		if err == nil || !strings.Contains(err.Error(), "site:bars") {
+			t.Errorf("%s: want an error about site:bars, got %v", bad, err)
+		}
+	}
+}
+
+// TestHomeResults checks the results of the home page: each number comes
+// from the registry, and a number that is still open marks the page and
+// fails a build for release.
+func TestHomeResults(t *testing.T) {
+	s := mustBuild(t, fixture(t, nil))
 	home := string(s.out["index.html"])
-	for _, want := range []string{`<p class="big">1.0–9</p>`, `href="/docs/evidence/link-precision/#headline"`} {
+	for _, want := range []string{`<strong>9 of 9</strong> <span>without</span> <small>points</small>`, `Calls linked: 9%.`, `href="/docs/evidence/link-precision/#headline"`, `aria-label="How we measured the points"`} {
 		if !strings.Contains(home, want) {
 			t.Errorf("home page lacks %s", want)
 		}
 	}
-	s = mustBuild(t, fixture(t, func(_, site string) {
-		rangeCard(t, site, "nine", "headline")
-		replaceIn(t, filepath.Join(site, "content/home.json"), `"number_to": "nine",`, `"number_to": "nine", "range_sep": " → ",`)
-	}))
-	if home := string(s.out["index.html"]); !strings.Contains(home, `<p class="big">1.0 → 9</p>`) {
-		t.Error("home page lacks the arrow range 1.0 → 9")
+	open := func(_, site string) {
+		replaceIn(t, filepath.Join(site, "content/numbers.json"), `"show": "9%",`, `"show": "", "pending": "the share",`)
+		replaceIn(t, filepath.Join(site, "content/numbers.json"), `"quote": "| share | 9% |"`, `"quote": ""`)
 	}
+	expectProblem(t, "index.html: open place: the share", open)
+	opt := fixture(t, open)
+	opt.Preview = true
+	if s := mustBuild(t, opt); len(s.problems) > 0 || !strings.Contains(string(s.out["index.html"]), `<mark class="pending">To be added: the share</mark>`) {
+		t.Errorf("the preview does not mark the open number: %v", s.problems)
+	}
+	expectProblem(t, "a pending number has no value", func(_, site string) {
+		replaceIn(t, filepath.Join(site, "content/numbers.json"), `"show": "9%",`, `"show": "9%", "pending": "the share",`)
+	})
+	expectProblem(t, "unknown number id nope", func(_, site string) {
+		replaceIn(t, filepath.Join(site, "content/home.json"), `"number": "links"`, `"number": "nope"`)
+	})
+	expectProblem(t, `has no id "nowhere"`, func(_, site string) {
+		replaceIn(t, filepath.Join(site, "content/home.json"), `"source_anchor": "headline"`, `"source_anchor": "nowhere"`)
+	})
 	expectProblem(t, "a number outside a {placeholder}", func(_, site string) {
-		rangeCard(t, site, "nine", "headline")
-		replaceIn(t, filepath.Join(site, "content/home.json"), `"number_to": "nine",`, `"number_to": "nine", "range_sep": " to 7 to ",`)
+		replaceIn(t, filepath.Join(site, "content/home.json"), `"of": "points"`, `"of": "of 7"`)
 	})
-	expectProblem(t, "unknown number id nope", func(_, site string) { rangeCard(t, site, "nope", "headline") })
-	expectProblem(t, `has no id "nowhere"`, func(_, site string) { rangeCard(t, site, "nine", "nowhere") })
-	expectProblem(t, "9 is shown but not in the quote", func(_, site string) {
-		rangeCard(t, site, "nine", "headline")
-		replaceIn(t, filepath.Join(site, "content/numbers.json"), `"quote": "| all | 9 | 9 |"
-  },
-  {
-    "id": "rank",`, `"quote": "Headline"
-  },
-  {
-    "id": "rank",`)
-	})
+}
+
+// TestHeroClip checks that the first screen's picture is text, that the
+// clip's four variants reach the video element without a source (site.js
+// adds the one that fits), and that a set with one missing is refused.
+func TestHeroClip(t *testing.T) {
+	clips := func(n int) func(_, site string) {
+		return func(_, site string) {
+			var list, files []string
+			for i, v := range []string{"light", "dark", "light-narrow", "dark-narrow"}[:n] {
+				list = append(list, fmt.Sprintf(`{"theme": %q, "narrow": %v, "webm": "%s.webm", "mp4": "%s.mp4"}`, strings.TrimSuffix(v, "-narrow"), i > 1, v, v))
+				for _, ext := range []string{"webm", "mp4"} {
+					files = append(files, fmt.Sprintf(`{"file": "%s.%s", "kind": "video", "main_commit": "0", "extractor_version": "extractors-7", "corpus": "demo", "corpus_pin": "abc", "shown": "x", "alt": "x"}`, v, ext))
+					writeFile(t, filepath.Join(site, "media", v+"."+ext), "stand-in")
+				}
+			}
+			replaceIn(t, filepath.Join(site, "content/media.json"), `"hero": "hero.png",`, `"hero": "hero.png", "hero_video": [`+strings.Join(list, ", ")+`],`)
+			replaceIn(t, filepath.Join(site, "content/media.json"), `"files": [`, `"files": [`+strings.Join(files, ", ")+`,`)
+		}
+	}
+	s := mustBuild(t, fixture(t, clips(4)))
+	if len(s.problems) > 0 {
+		t.Fatalf("checks failed:\n%s", strings.Join(s.problems, "\n"))
+	}
+	home := string(s.out["index.html"])
+	for _, want := range []string{`<b>One route</b>, drawn`, `<span class="mark">Inferred</span>`, ` hidden data-light-webm="/media/light.webm" data-light-mp4="/media/light.mp4"`, `data-darknarrow-mp4="/media/dark-narrow.mp4"></video><button type="button" class="clip-btn" hidden>`} {
+		if !strings.Contains(home, want) {
+			t.Errorf("home page lacks %s", want)
+		}
+	}
+	expectProblem(t, "hero_video: 3 variants", clips(3))
 }
 
 // TestThemeVariants checks that a screenshot with a dark twin is written in
@@ -349,20 +397,15 @@ func TestThemeVariants(t *testing.T) {
 			t.Errorf("feature page lacks %s", want)
 		}
 	}
+	// A close-up of the home page has the page's own theme.
 	for _, want := range []string{
-		`<picture class="shot-dark"><source type="image/webp" srcset="/media/hero-dark-8w.webp 8w"`,
-		`<img src="/media/hero-dark.png" width="8" height="5" alt="A purple rectangle standing in for a screenshot." fetchpriority="high">`,
-		`<picture class="shot-light"><source type="image/webp" srcset="/media/hero-8w.webp 8w"`,
+		`<span class="on-light"><picture><source type="image/webp" srcset="/media/hero-crop-4w.webp 4w"`,
+		`<span class="on-dark"><picture><source type="image/webp" srcset="/media/hero-dark-crop-4w.webp 4w"`,
 		`data-theme-choice="system"`, `<script src="/assets/site.js"></script>`,
 	} {
 		if !strings.Contains(home, want) {
 			t.Errorf("home page lacks %s", want)
 		}
-	}
-	// The hero loads at once: no lazy loading in the hero figure.
-	hero := home[strings.Index(home, `<section class="hero">`):strings.Index(home, `<section class="band numbers"`)]
-	if strings.Contains(hero, `loading="lazy"`) {
-		t.Error("the hero screenshot is loaded lazily")
 	}
 	if strings.Contains(home, "<script>") {
 		t.Error("a page has an inline script")
@@ -441,24 +484,13 @@ func TestPublicSwitch(t *testing.T) {
 			t.Errorf("home page with the switch on lacks %s", want)
 		}
 	}
-	// Once the release exists, the home page leads with downloading it
-	// (or go install) and keeps building from source as the alternative.
-	for _, want := range []string{`id="cta-primary" href="/download/">Download</a>`, `href="https://github.com/example/fixture/releases/latest">the latest release</a>`, `href="/download/#check-the-download">check it</a>`, "go install github.com/example/fixture/cmd/graphvein@latest", "<p>Or build from source.</p>", "git clone https://github.com/example/fixture", "Then, with tool on your PATH:"} {
-		if !strings.Contains(home, want) {
-			t.Errorf("home page with the switch on lacks %s", want)
-		}
+	// Once the release exists the main button leads to it; before, to
+	// building from source.
+	if want := `id="cta-primary" href="/download/">Download</a>`; !strings.Contains(home, want) {
+		t.Errorf("home page with the switch on lacks %s", want)
 	}
-	if strings.Index(home, "releases/latest") > strings.Index(home, "Or build from source.") {
-		t.Error("home page with the switch on does not lead with the release")
-	}
-	offHome := string(off.out["index.html"])
-	for _, want := range []string{`id="cta-primary" href="/download/">Build from source</a>`, "<p>Then:</p>"} {
-		if !strings.Contains(offHome, want) {
-			t.Errorf("home page with the switch off lacks %s", want)
-		}
-	}
-	if strings.Contains(offHome, "go install") || strings.Contains(offHome, "Or build from source") {
-		t.Error("home page with the switch off shows the release path")
+	if want := `id="cta-primary" href="/download/">Build from source</a>`; !strings.Contains(string(off.out["index.html"]), want) {
+		t.Errorf("home page with the switch off lacks %s", want)
 	}
 	doc := string(on.out["docs/guide/1-start-here/index.html"])
 	for _, want := range []string{"issues/new?template=docs-problem.yml&amp;page=docs%2Fguide%2F1-start-here.md", "https://github.com/example/fixture/blob/main/cmd/tool/main.go"} {
@@ -490,9 +522,10 @@ func TestPublicSwitch(t *testing.T) {
 // manifest, privacy, links, and the README sharing the home page's lead
 // and status copy. A screenshot older than the extractor version is
 // reported but does not fail here (the deploy build refuses it), so an
-// extractor change does not need new screenshots in the same change.
+// extractor change does not need new screenshots in the same change; so is
+// an open place of a draft (Preview).
 func TestRealSite(t *testing.T) {
-	s, err := build(options{Root: "..", Site: ".", Theme: "theme", AllowStaleMedia: true})
+	s, err := build(options{Root: "..", Site: ".", Theme: "theme", AllowStaleMedia: true, Preview: true})
 	if err != nil {
 		t.Fatalf("build: %v", err)
 	}
@@ -592,10 +625,10 @@ func TestStaleMediaList(t *testing.T) {
 		if len(s.problems) > 0 {
 			t.Fatalf("listed stale media failed the build:\n%s", strings.Join(s.problems, "\n"))
 		}
-		home := string(s.out["index.html"])
+		home, feature := string(s.out["index.html"]), string(s.out["features/callers/index.html"])
 		want := "Screenshot from v0.1. In v0.2 it links 9 of 9 calls."
-		if strings.Count(home, `class="shot-note hero-note">`+want) != 1 || !strings.Contains(home, `<span class="shot-note">`+want) {
-			t.Errorf("home page does not show the note %q under the hero and the transcript", want)
+		if strings.Count(home, `class="shot-note hero-note">`+want) != 1 || strings.Count(feature, `<span class="shot-note">`+want) != 2 {
+			t.Errorf("the note %q is not under the clip, the screenshot and the transcript", want)
 		}
 	})
 	t.Run("no note, no markup", func(t *testing.T) {
@@ -606,7 +639,7 @@ func TestStaleMediaList(t *testing.T) {
 		if len(s.problems) > 0 {
 			t.Fatalf("problems:\n%s", strings.Join(s.problems, "\n"))
 		}
-		if home := string(s.out["index.html"]); strings.Contains(home, "shot-note") || strings.Contains(home, "hero-media") {
+		if home := string(s.out["index.html"]); strings.Contains(home, "shot-note") {
 			t.Error("a note is rendered without a note in the list")
 		}
 	})

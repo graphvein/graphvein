@@ -19,9 +19,11 @@ type Assumption struct {
 // 2026-12-14; SI-V11 and SI-V12 are proposed, derived from the approved
 // texts; SI-V20, a gateway configuration rendered from a template, is
 // approved on 2026-12-14, as SI-V1's <subject>: "this call", or "gateway
-// <g>'s request" when SI-V1 places a gateway hop's upstream). The claim
-// document copies
-// it, and TestOutboundContract keeps both equal, so a rewording is one
+// <g>'s request" when SI-V1 places a gateway hop's upstream; SI-V21, the
+// server of a browser page, approved on 2026-12-22; SI-V22, a gateway's
+// login check, approved on 2026-12-23; the user_declared_* texts are
+// proposed). The claim document
+// copies it, and TestOutboundContract keeps both equal, so a rewording is one
 // edit here and its copy. SI-V4's <value> is filled with the resolved
 // service or host only, never the raw value.
 var Assumptions = []Assumption{
@@ -45,6 +47,10 @@ var Assumptions = []Assumption{
 	{"SI-V18", VersionFirst, "port <p> on <host> is served by service <s>, which listens on it per <source>, and no other program on that machine uses it"},
 	{"SI-V19", VersionFirst, "the branch at <file:line> that picks <target> runs on some executions"},
 	{"SI-V20", VersionFirst, "the template <template> is rendered with <values> before gateway <g> starts"},
+	{"SI-V21", VersionFirst, "the browser loads <page> from gateway <g>, which serves it from <folder>, and no script outside this repository changes the page's requests"},
+	{"SI-V22", VersionFirst, "the request passes the login check that <config file:line> sets for gateway <g>"},
+	{AssumeDeclaredAddress, VersionFirst, "<address> is the address of <s>, as you declared in graphvein.yaml"},
+	{AssumeDeclaredFolder, VersionFirst, "the code in <folder>/ runs as the service <s>, as you declared in graphvein.yaml"},
 }
 
 var placeholder = regexp.MustCompile(`<[^<>]+>`)
@@ -79,9 +85,10 @@ func AssumptionText(id string, values map[string]string) (string, bool) {
 		}
 		return placeholder.ReplaceAllStringFunc(a.Text, func(m string) string {
 			name := m[1 : len(m)-1]
-			if name == "subject" {
+			if name == "subject" || strings.HasPrefix(id, "user_declared_") {
 				// SI-V1's <subject> is a phrase of the text ("this call",
-				// "gateway `g`'s request"), not a quoted value.
+				// "gateway `g`'s request"), not a quoted value; what the
+				// user declared reads as a plain sentence.
 				return values[name]
 			}
 			return "`" + strings.ReplaceAll(values[name], "`", "'") + "`"

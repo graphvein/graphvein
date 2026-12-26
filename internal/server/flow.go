@@ -9,6 +9,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -106,6 +107,10 @@ type flowResponse struct {
 	// they are project records, not stored edges of this repository, so
 	// they are not among Nodes and Edges (T022 B9).
 	Project *projectEndpointDoc `json:"project,omitempty"`
+	// PlaceLinks maps each "file:line" an assumption of a drawn call rests on
+	// to its editor link, as shape_links of /api/v0/api/endpoint does;
+	// absent when there is none.
+	PlaceLinks map[string]*query.IDELink `json:"place_links,omitempty"`
 }
 
 // flowCounts are the figures of /api/v0/api/endpoint for the same request:
@@ -279,6 +284,11 @@ func computeFlow(h *apiHandler, q url.Values) (readFunc, error) {
 		out.SkippedEdges = len(b.skipped)
 		out.Nodes = b.presentNodes(p)
 		out.Edges = b.presentEdges(p)
+		for _, e := range out.Edges {
+			if re, ok := e.(flowRouteEdge); ok {
+				out.PlaceLinks = assumptionLinks(p, out.PlaceLinks, re.Assumptions)
+			}
+		}
 		if h.opt.project != nil && t.Name == httpTransport.Name {
 			if out.Project, err = h.opt.project.projectEndpoint(ctx, h.opt.Repository, endpoint, p, editor); err != nil {
 				return nil, err

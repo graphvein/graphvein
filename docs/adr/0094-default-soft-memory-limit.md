@@ -318,7 +318,8 @@ re-encoding, streamed save and emission, with output byte-identical.
   imported names it keeps), then again for each program that runs the
   file; after each program the payloads of the most recently run files
   are kept up to 64 MiB of encoded rows (a repository's programs often
-  import the same modules) and the others released, so the Python
+  import the same modules; since ADR 0006 Revision 3 a payload has a row of
+  its own) and the others released, so the Python
   payloads are never all held at once. A missing or undecodable staged entry, or a store
   error, fails the run.
 - **Promotion.** At cache save, every parsed file that was validated and
@@ -416,3 +417,86 @@ file. fastapi's first index peaks with the parsers' WebAssembly memories
   as MEM-C, across the linkers that take the source map.
 - Staged reads on Postgres are not batched.
 - Only Linux RSS was measured.
+
+## Revision 3 (2026-12-23): route syntax released before the entry point passes
+
+**Status of this revision:** Proposed
+
+### Context
+
+After Revision 2 a first index peaks in the link passes, with every file's
+facts in memory. On TypeScript servers two thirds of them are route syntax
+(`facts.RouteFacts`: every call and binding as an expression tree), and the
+highest point is the TypeScript entry point pass, which reads the entry point
+payloads of the files in its view back on top of all of it. Heap profiles of
+the server packages of LibreChat (2,637 parsed files) showed:
+
+- 1,046 MB of decoded facts, of which 217 MB were expression tables kept
+  whole because some expression pointed into them, and 56 MB the unused ends
+  of slices the JSON decoder had grown by doubling;
+- about 310 MB of entry point payloads on top, while no entry point pass
+  reads any route syntax.
+
+### Options considered
+
+1. **An accessor over all per-file facts** (T116 MEM-C): bounds the link
+   phase, and changes every linker. Not this step.
+2. **Release what no later pass reads, and read it back in the rare case it
+   is needed again** (chosen).
+3. **Smaller expressions**: object literals as sorted lists instead of maps
+   (`RouteExprExtra.Properties`, about 145 MB of the 870 MB left in the
+   sample) changes about 120 places that read or write them. A candidate for
+   later, not done here.
+4. **Compacting the entry point payloads** (exact slices, shared strings)
+   saved 4% of the peak for one more pass over every payload. Dropped.
+
+### Decision
+
+- A decoded expression table is garbage once the facts are resolved: only
+  the entries that are another expression's object are allocated to stay,
+  the kinds and names of a file are kept once, and slices that hold
+  expressions are cut to their length.
+- The entry point passes run after every other linker; their records take
+  the same place in the lists as before. Before them, the route syntax of
+  every file whose facts the fact cache holds (replayed, or staged by this
+  run) is released. No later step reads it.
+- The link passes run again only when linking drops a file. The released
+  syntax is then read back from the rows it came from, under the index lock.
+  A file without a row (an inline template parsed later) keeps its syntax.
+
+### Consequences
+
+- One run each on a shared 4-CPU Linux container, base against branch, with
+  the other changes of the same work (ADR 0115, ADR 0006 Revision 2) in the
+  branch; snapshots identical after the header:
+
+| Corpus | Run | Base peak RSS MB | Branch peak RSS MB | Change |
+|---|---|---:|---:|---:|
+| LibreChat (9,341 parsed files) | first index | 7,604 | 4,914 | -35% |
+| LibreChat | re-index | 6,357 | 5,549 | -13% |
+| langflow | first index | 1,922 | 1,625 | -15% |
+| langflow | re-index | 1,983 | 1,858 | -6% |
+| mattermost (9,206 parsed files) | first index | 3,860 | 2,615 | -32% |
+| mattermost | re-index | 3,363 | 2,989 | -11% |
+| owncast | first index | 2,767 | 1,870 | -32% |
+| owncast | re-index | 2,182 | 2,047 | -6% |
+
+- After the merge with other work of the same release (a client reader that
+  follows more objects, new schema front ends), one interleaved pair each,
+  snapshots identical: LibreChat first index 7,931 to 5,879 MB (-26%),
+  re-index 8,192 to 7,233 MB (-12%); langflow 2,081 to 1,921 MB (-8%) and
+  2,665 to 2,509 MB (-6%). The other work raised both sides.
+- The client reader then read each file's text again per object it followed.
+  With each file masked, searched and parsed once per link, and the trees
+  held in a packed form until linking ends, LibreChat's first index peaked at
+  5,299 MB against 6,253 (one pair) and its re-index at 6,093 and 6,117 MB
+  against 6,894 and 7,300 (two pairs), snapshots identical.
+- A re-index now peaks above a first index: it runs at the higher collection
+  target (Revision 1) and has no entry point payloads to make room for.
+
+### Known gaps
+
+- The facts of all files are still held while the other linkers run, so peak
+  memory stays proportional to the repository (T116 MEM-C).
+- Only the TypeScript and JavaScript route syntax is released. Python's
+  scopes and calls are read by the last linkers.

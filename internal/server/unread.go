@@ -15,6 +15,8 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/outboundlink"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/index"
@@ -135,6 +137,7 @@ var unreadRows = []unreadRow{
 	{"CR-44", "route paths withheld", "TestUnreadGapDiagnostics"},
 	{"CR-45", "calls with a path sent as written", "TestUnreadPathAsSent"},
 	{"CR-46", "registrations not read", "TestUnreadGapDiagnostics"},
+	{"CR-47", "commands and tools not read", "TestUnreadGapDiagnostics"},
 	{"D", "default", "TestUnreadSynthetic"},
 }
 
@@ -164,12 +167,14 @@ type fileGaps struct {
 	// dropped and structure are rows CR-40 and CR-43.
 	dropped   []contract.Diagnostic
 	structure []contract.Diagnostic
+	// registrations is row CR-47.
+	registrations []contract.Diagnostic
 }
 
 func readFileGaps(rd *reader, hashes map[string]string) (fileGaps, error) {
 	codes := append(sortedKeys(fileNotReadCodes), codeSyntaxError)
 	codes = append(codes, scannerGapCodes()...)
-	codes = append(codes, codeRecordDropped, codeTSStructure)
+	codes = append(codes, codeRecordDropped, codeTSStructure, entrypoint.CodeRegistrationsUnread, entrypoint.CodeToolsUnread)
 	diagnostics, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, codes, nil)
 	if err != nil {
 		return fileGaps{}, fmt.Errorf("reading file diagnostics: %w", err)
@@ -187,6 +192,8 @@ func readFileGaps(rd *reader, hashes map[string]string) (fileGaps, error) {
 			out.dropped = append(out.dropped, d)
 		case d.Code == codeTSStructure:
 			out.structure = append(out.structure, d)
+		case d.Code == entrypoint.CodeRegistrationsUnread || d.Code == entrypoint.CodeToolsUnread:
+			out.registrations = append(out.registrations, d)
 		default:
 			out.scanner = append(out.scanner, d)
 		}
@@ -266,6 +273,7 @@ type unreadResponse struct {
 	APIVersion int       `json:"api_version"`
 	Repository string    `json:"repository"`
 	Scope      string    `json:"scope"`
+	Service    string    `json:"service,omitempty"`
 	Limit      int       `json:"limit"`
 	IDE        ideStatus `json:"ide"`
 	Index      *lastRun  `json:"index"`
@@ -283,6 +291,8 @@ type unreadResponse struct {
 	DepthCaps   unreadDepthCaps   `json:"depth_caps"`
 	Files       unreadFiles       `json:"files"`
 	CodeCalls   unreadCodeCalls   `json:"code_calls"`
+	// registrationFiles is the number of files Files.Registrations names.
+	registrationFiles int
 }
 
 // unreadRoutePaths is rows CR-6..CR-10.
@@ -366,6 +376,17 @@ type unreadPathCall struct {
 	unreadCall
 	Reason string `json:"reason"`
 	Path   string `json:"path"`
+	// Missed is the route the call would reach without the extra slash
+	// and does not reach with it; null when this is not established.
+	Missed *missedRoute `json:"missed_route"`
+}
+
+// missedRoute is a route a `//` at the start of the path keeps a call from
+// reaching, with the framework's name as shown.
+type missedRoute struct {
+	ID        string `json:"id"`
+	Label     string `json:"label"`
+	Framework string `json:"framework"`
 }
 
 type unreadCall struct {
@@ -419,6 +440,9 @@ type unreadFiles struct {
 	// ts_structure_unread diagnostic (row CR-43), declarations or imports outside the structural claim contract.
 	RecordsDropped   unreadList[unreadFile] `json:"records_dropped"`
 	StructureOutside unreadList[unreadFile] `json:"structure_outside_contract"`
+	// Registrations is the files that register commands or tools no
+	// stored record holds (row CR-47).
+	Registrations unreadList[unreadFile] `json:"registrations_not_read"`
 }
 
 // unreadNotRead is the files not read (row CR-19) with their category
@@ -506,6 +530,8 @@ type unreadRequest struct {
 	scope  string
 	limit  int
 	editor *editorChoice
+	// service keeps the items in one service's files (ADR 0116).
+	service string
 }
 
 func parseUnread(q url.Values) (unreadRequest, error) {
@@ -525,6 +551,9 @@ func parseUnread(q url.Values) (unreadRequest, error) {
 			return out, badRequest("limit must be an integer from 1 to %d, not %q", unreadMaxLimit, limit)
 		}
 		out.limit = n
+	}
+	if out.service, _, err = serviceParam(q); err != nil {
+		return out, err
 	}
 	out.editor, err = editorParam(q)
 	return out, err
@@ -549,7 +578,7 @@ func unreadRepository(ctx context.Context, opt Options, req unreadRequest) (unre
 // reason.
 func emptyUnread(repository string, req unreadRequest, reason string) unreadResponse {
 	return unreadResponse{
-		Repository: repository, Scope: req.scope, Limit: req.limit, Config: configRepository,
+		Repository: repository, Scope: req.scope, Service: req.service, Limit: req.limit, Config: configRepository,
 		Counts: map[string]*int{},
 		RoutePaths: unreadRoutePaths{Document: missingPart(reason), Unplaced: listOf[unplacedRoute](nil, req.limit), Mounts: listOf[unreadMount](nil, req.limit),
 			Dynamic: listOf[dynamicPattern](nil, req.limit), RouterForms: listOf[routerFormsFile](nil, req.limit),
@@ -560,7 +589,7 @@ func emptyUnread(repository string, req unreadRequest, reason string) unreadResp
 		DepthCaps: unreadDepthCaps{Routes: listOf[unreadRoute](nil, req.limit)},
 		Files: unreadFiles{NotRead: unreadNotRead{unreadList: listOf[unreadFile](nil, req.limit), ByCategory: []categoryCount{}}, SyntaxErrors: listOf[unreadFile](nil, req.limit), ScannerGaps: listOf[unreadScanGap](nil, req.limit),
 			WithoutFacts:   unreadWithoutFacts{unreadPart: missingPart(reason), ByExtension: []extensionCount{}, ByCategory: []categoryCount{}, Files: listOf[unreadWithoutFact](nil, req.limit)},
-			RecordsDropped: listOf[unreadFile](nil, req.limit), StructureOutside: listOf[unreadFile](nil, req.limit)},
+			RecordsDropped: listOf[unreadFile](nil, req.limit), StructureOutside: listOf[unreadFile](nil, req.limit), Registrations: listOf[unreadFile](nil, req.limit)},
 		CodeCalls: unreadCodeCalls{unreadPart: missingPart(reason), Languages: countedLanguages(), Files: listOf[unresolvedFile](nil, req.limit)},
 	}
 }
@@ -582,6 +611,13 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	hashes, err := rd.fileHashes()
 	if err != nil {
 		return out, err
+	}
+	inService, err := fileFilter(ctx, h.opt, req.service)
+	if err != nil {
+		return out, err
+	}
+	if inService == nil {
+		inService = func(string) bool { return true }
 	}
 	p := h.newPresenter(hashes, req.editor)
 	out.IDE = p.ide
@@ -619,6 +655,9 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 		// A run-level diagnostic (no file) belongs to every scope.
 		if file == "" {
 			return true
+		}
+		if !inService(file) {
+			return false
 		}
 		t := testOf(file)
 		if t == nil {
@@ -665,6 +704,9 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 		}
 		var unplaced []unplacedRoute
 		for _, u := range doc.X.Unresolved {
+			if !inService(u.File) {
+				continue
+			}
 			item := unplacedRoute{Unresolved: u, IDE: at(u.File, contract.Span{StartLine: u.Line, EndLine: u.Line})}
 			// The document holds production routes (CR-6), so the
 			// unknown-prefix path is the production one.
@@ -676,6 +718,9 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 		out.RoutePaths.Unplaced = listOf(unplaced, req.limit)
 		var mounts []unreadMount
 		for _, m := range doc.Mounts {
+			if !inService(m.File) {
+				continue
+			}
 			mounts = append(mounts, unreadMount{Mount: m, IDE: at(m.File, contract.Span{StartLine: m.Line, EndLine: m.Line})})
 		}
 		out.RoutePaths.Mounts = listOf(mounts, req.limit)
@@ -750,6 +795,9 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	}
 	var gapCalls, pathCalls []contract.Node
 	for _, c := range calls {
+		if !inService(c.File) {
+			continue
+		}
 		if s := statusOf(c); inScope(c, req.scope) && (s == statusDynamicCall || s == statusWrapperCall) {
 			gapCalls = append(gapCalls, c)
 		}
@@ -762,10 +810,18 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	if err != nil {
 		return out, err
 	}
+	var endpoints *outboundlink.Linker
+	if len(pathCalls) > 0 {
+		routes, err := rd.nodes("route")
+		if err != nil {
+			return out, err
+		}
+		endpoints = outboundlink.New(routes)
+	}
 	var pathItems []unreadPathCall
 	for _, c := range pathCalls {
 		reason, path, _ := pathAsSent(c)
-		pathItems = append(pathItems, unreadPathCall{unreadCall: unreadCall{ID: c.Identity, Name: c.Name, Status: statusOf(c), Owner: pathOwners[c.Identity], File: c.File, Line: lineOf(c), IDE: ideOf(c)}, Reason: reason, Path: path})
+		pathItems = append(pathItems, unreadPathCall{unreadCall: unreadCall{ID: c.Identity, Name: c.Name, Status: statusOf(c), Owner: pathOwners[c.Identity], File: c.File, Line: lineOf(c), IDE: ideOf(c)}, Reason: reason, Path: path, Missed: missedBySlash(endpoints, c)})
 	}
 	out.ClientCalls.PathAsSent = listOf(pathItems, req.limit)
 	sort.Slice(gapCalls, func(i, j int) bool { return lessBySite(gapCalls[i], gapCalls[j]) })
@@ -791,7 +847,7 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	}
 	var scoped []contract.Node
 	for _, n := range routes {
-		if inScope(n, req.scope) {
+		if inScope(n, req.scope) && inService(n.File) {
 			scoped = append(scoped, n)
 		}
 	}
@@ -857,7 +913,7 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 		}
 		return unreadFile{File: d.File, Category: fileCategory(d.File), Stored: stored, Code: d.Code, Message: d.Message, Test: testOf(d.File)}
 	}
-	var notRead, syntax, dropped, structure []unreadFile
+	var notRead, syntax, dropped, structure, unreadRegs []unreadFile
 	for _, d := range gaps.dropped {
 		if fileInScope(d.File) {
 			dropped = append(dropped, fileItem(d))
@@ -868,7 +924,12 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 			structure = append(structure, fileItem(d))
 		}
 	}
-	for _, list := range [][]unreadFile{dropped, structure} {
+	for _, d := range registrationNotices(gaps.registrations) {
+		if fileInScope(d.File) {
+			unreadRegs = append(unreadRegs, fileItem(d))
+		}
+	}
+	for _, list := range [][]unreadFile{dropped, structure, unreadRegs} {
 		sort.SliceStable(list, func(i, j int) bool { return list[i].File < list[j].File })
 	}
 	for _, d := range gaps.notRead {
@@ -885,6 +946,9 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	sort.SliceStable(syntax, func(i, j int) bool { return syntax[i].File < syntax[j].File })
 	var scanner []unreadScanGap
 	for _, d := range gaps.scanner {
+		if !inService(d.File) {
+			continue
+		}
 		scanner = append(scanner, unreadScanGap{Path: d.File, Code: d.Code, Message: d.Message})
 	}
 	out.Files.ScannerGaps = listOf(scanner, req.limit)
@@ -995,6 +1059,12 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	out.Files.NotRead = unreadNotRead{unreadList: listOf(notRead, req.limit), ByCategory: countCategories(notReadPaths)}
 	out.Files.SyntaxErrors = listOf(syntax, req.limit)
 	out.Files.RecordsDropped, out.Files.StructureOutside = listOf(dropped, req.limit), listOf(structure, req.limit)
+	out.Files.Registrations = listOf(unreadRegs, req.limit)
+	for i, f := range unreadRegs {
+		if i == 0 || unreadRegs[i-1].File != f.File {
+			out.registrationFiles++
+		}
+	}
 	// Links of the file items shown.
 	for _, it := range out.Files.WithoutFacts.Files.Items {
 		linked = append(linked, fileNodeIDs[it.File])
@@ -1012,7 +1082,7 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	for i := range out.Files.NotRead.Items {
 		out.Files.NotRead.Items[i].IDE = link(out.Files.NotRead.Items[i].File)
 	}
-	for _, items := range [][]unreadFile{out.Files.SyntaxErrors.Items, out.Files.RecordsDropped.Items, out.Files.StructureOutside.Items} {
+	for _, items := range [][]unreadFile{out.Files.SyntaxErrors.Items, out.Files.RecordsDropped.Items, out.Files.StructureOutside.Items, out.Files.Registrations.Items} {
 		for i := range items {
 			items[i].IDE = link(items[i].File)
 		}
@@ -1169,6 +1239,7 @@ const (
 	countRegistrationsNotStored = "registrations_not_stored"
 	countRecordsDropped         = "files_records_dropped"
 	countStructureOutside       = "files_structure_outside_contract"
+	countRegistrationsNotRead   = "files_registrations_not_read"
 )
 
 // countsOf names every count of a page; null where the part is not
@@ -1213,6 +1284,7 @@ func countsOf(r unreadResponse) map[string]*int {
 	set(countScannerGaps, indexed, r.Files.ScannerGaps.Total)
 	set(countRecordsDropped, indexed, r.Files.RecordsDropped.Total)
 	set(countStructureOutside, indexed, r.Files.StructureOutside.Total)
+	set(countRegistrationsNotRead, indexed, r.registrationFiles)
 	set(countWithoutFacts, r.Files.WithoutFacts.Available, r.Files.WithoutFacts.Files.Total)
 	calls := r.CodeCalls.Available
 	set(countExternalCalls, calls, deref(r.CodeCalls.External))
@@ -1276,6 +1348,9 @@ func (h unreadProjectHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 	}
 	req, err := parseUnread(q)
 	var body any
+	if err == nil && req.service != "" {
+		err = badRequest("services are per member: name the member in repository")
+	}
 	if err == nil {
 		out := unreadProjectResponse{Project: h.ps.project.Name, Scope: req.scope, Limit: req.limit, Members: []unreadResponse{}}
 		for _, name := range h.ps.names {
@@ -1293,6 +1368,64 @@ func (h unreadProjectHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 	answer(w, r, h.ps.opt, body, err)
 }
 
+// missedBySlash is the route a call's `//` keeps it from reaching (row
+// CR-45), nil when that is not established. It is claimed only for a call
+// with one path that starts with `//`, whose base names one service of the
+// repository, when the same call with single slashes links to exactly one
+// route of that service, and that route has one path with a literal first
+// segment and a framework of outbound.KeepsLeadingSlashes.
+func missedBySlash(l *outboundlink.Linker, c contract.Node) *missedRoute {
+	paths := anyList(c.Attributes["paths"])
+	method, _ := c.Attributes["method"].(string)
+	if len(paths) != 1 || method == "" {
+		return nil
+	}
+	p, _ := paths[0].(map[string]any)
+	template := sentPath(p)
+	service, ok := p["service_identity"].(map[string]any)
+	if !ok {
+		service, _ = c.Attributes["service_identity"].(map[string]any)
+	}
+	endpoint, _ := service["endpoint"].(string)
+	single := outbound.SingleSlashes(template)
+	if !strings.HasPrefix(template, "//") || endpoint == "" || service["gateway"] != nil || outbound.PathReason(single) != "" {
+		return nil
+	}
+	r := l.Link(outbound.Identity{Placed: true, Endpoint: endpoint, Confidence: 1}, method, single, false, false)
+	if r.Status != "linked" || len(r.Candidates) != 1 {
+		return nil
+	}
+	for _, route := range l.Routes() {
+		if route.Identity != r.Candidates[0] {
+			continue
+		}
+		framework, _ := route.Attributes["framework"].(string)
+		name, known := outbound.KeepsLeadingSlashes[framework]
+		own := anyList(route.Attributes["paths"])
+		if !known || len(own) != 1 {
+			return nil
+		}
+		entry, _ := own[0].(map[string]any)
+		path, _ := entry["template"].(string)
+		first, _, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")
+		if first == "" || strings.Contains(first, "{") {
+			return nil
+		}
+		return &missedRoute{ID: route.Identity, Label: method + " " + path, Framework: name}
+	}
+	return nil
+}
+
+// sentPath is the path a call's alternative sends: what its endpoint
+// receives when a configured base adds to the path written.
+func sentPath(entry map[string]any) string {
+	if p, _ := entry["endpoint_path"].(string); p != "" {
+		return p
+	}
+	p, _ := entry["template"].(string)
+	return p
+}
+
 // pathAsSent reports a call (any language, browser or server side) whose
 // path, or one of its alternatives', is unplaced because the client sends
 // it with `//` or a dot segment (row CR-45): the reason and the path.
@@ -1302,8 +1435,7 @@ func pathAsSent(c contract.Node) (string, string, bool) {
 		if r != outbound.ReasonPathDoubleSlash && r != outbound.ReasonPathDotSegment {
 			return "", "", false
 		}
-		t, _ := m["template"].(string)
-		return r, t, true
+		return r, sentPath(m), true
 	}
 	for _, e := range anyList(c.Attributes["paths"]) {
 		if m, ok := e.(map[string]any); ok {
@@ -1315,7 +1447,7 @@ func pathAsSent(c contract.Node) (string, string, bool) {
 	if r, _, ok := match(c.Attributes); ok {
 		for _, e := range anyList(c.Attributes["paths"]) {
 			if m, ok := e.(map[string]any); ok {
-				if t, _ := m["template"].(string); t != "" {
+				if t := sentPath(m); t != "" {
 					return r, t, true
 				}
 			}

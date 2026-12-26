@@ -284,9 +284,18 @@ func siteArgs(args []*parse.Node) ([]facts.PythonModelExpr, []facts.PythonModelK
 	return pos, kws
 }
 
+// queryAttributes are the class attributes whose assignment the payload
+// keeps for row CT-P6.
+var queryAttributes = setOf("query", "query_class")
+
 // assign records attribute assignments on __table__, .c. or .columns. chains.
-func (m *modelCapture) assign(n *parse.Node, scope int) {
+func (m *modelCapture) assign(n *parse.Node, scope int, conditional bool) {
 	left := n.Fields["left"]
+	if left != nil && left.Kind == "attribute" && queryAttributes[facts.Text(left.Fields["attribute"])] && n.Fields["right"] != nil {
+		if receiver := dottedModel(left.Fields["object"]); receiver != "" {
+			m.models.QueryAttributes = append(m.models.QueryAttributes, facts.PythonModelQueryAttribute{Line: int(n.Row) + 1, Attribute: facts.Text(left.Fields["attribute"]), Receiver: receiver, Conditional: conditional || scope != 0, Value: reduceModel(n.Fields["right"], 1, modelValueDepth)})
+		}
+	}
 	if right := unwrapModel(n.Fields["right"]); left != nil && left.Kind == "identifier" && right != nil && right.Kind == "call" {
 		if callee := right.Fields["function"]; callee != nil && (lastSegment(dottedModel(callee)) == "Table" || callee.Kind == "attribute" && facts.Text(callee.Fields["attribute"]) == "Table") {
 			m.tableBindings[right.Start] = left.Text
@@ -863,7 +872,8 @@ func assignment(a *parse.Node, line int, other func() (facts.PythonModelMember, 
 			callee = lastSegment(dottedModel(r.Fields["function"]))
 		}
 		if callee == "Relationship" {
-			value = &facts.PythonModelExpr{Kind: "call", Name: dottedModel(r.Fields["function"])}
+			v := reduceModel(right, 1, modelValueDepth)
+			value = &v
 			m.Value = value
 			tagModel("M5", m)
 			return m, true
@@ -1111,6 +1121,12 @@ func callArgs(n *parse.Node) []*parse.Node {
 // values only for the keywords the contract reads (names otherwise), and a
 // Relationship call keeps its callee only.
 func reduceModel(n *parse.Node, depth, limit int) facts.PythonModelExpr {
+	return reduceModelWith(n, depth, limit, false)
+}
+
+// reduceModelWith is reduceModel; fstr keeps f-strings as kind fstring
+// (the Alembic payload, version 5) instead of other.
+func reduceModelWith(n *parse.Node, depth, limit int, fstr bool) facts.PythonModelExpr {
 	n = unwrapModel(n)
 	if n == nil || depth > limit {
 		return facts.PythonModelExpr{Kind: "other"}
@@ -1119,6 +1135,11 @@ func reduceModel(n *parse.Node, depth, limit int) facts.PythonModelExpr {
 	case "string", "concatenated_string":
 		if s, ok := literal(n); ok {
 			return facts.PythonModelExpr{Kind: "literal", LitKind: "str", Literal: s}
+		}
+		if fstr {
+			if e, ok := reduceFString(n, depth, limit); ok {
+				return e
+			}
 		}
 		if i := strings.IndexAny(n.Text, "\"'"); i > 0 && strings.ContainsAny(n.Text[:i], "bB") {
 			return facts.PythonModelExpr{Kind: "literal", LitKind: "bytes"}
@@ -1148,12 +1169,17 @@ func reduceModel(n *parse.Node, depth, limit int) facts.PythonModelExpr {
 			return facts.PythonModelExpr{Kind: "name", Name: name}
 		}
 	case "call":
-		return reduceCall(n, depth, limit)
+		return reduceCall(n, depth, limit, fstr)
 	case "subscript":
+		if fstr && dottedModel(n.Fields["value"]) == "" {
+			// A subscript of a call's result or another expression: its
+			// operands (the Alembic payload, version 5).
+			return reduceOperator(n, depth, limit)
+		}
 		e := facts.PythonModelExpr{Kind: "subscript", Name: dottedModel(n.Fields["value"])}
 		for _, c := range n.Children[1:] {
 			if c.Kind != "comment" {
-				e.Args = append(e.Args, reduceModel(c, depth+1, limit))
+				e.Args = append(e.Args, reduceModelWith(c, depth+1, limit, fstr))
 			}
 		}
 		return e
@@ -1166,7 +1192,7 @@ func reduceModel(n *parse.Node, depth, limit int) facts.PythonModelExpr {
 			if c.Kind == "type_parameter" {
 				for _, p := range c.Children {
 					if p.Kind != "comment" {
-						e.Args = append(e.Args, reduceModel(p, depth+1, limit))
+						e.Args = append(e.Args, reduceModelWith(p, depth+1, limit, fstr))
 					}
 				}
 			}
@@ -1188,7 +1214,7 @@ func reduceModel(n *parse.Node, depth, limit int) facts.PythonModelExpr {
 				}
 				return
 			}
-			e.Args = append(e.Args, reduceModel(c, depth+1, limit))
+			e.Args = append(e.Args, reduceModelWith(c, depth+1, limit, fstr))
 		}
 		flatten(n)
 		return e
@@ -1200,7 +1226,7 @@ func reduceModel(n *parse.Node, depth, limit int) facts.PythonModelExpr {
 		e := facts.PythonModelExpr{Kind: kind}
 		for _, c := range n.Children {
 			if c.Kind != "comment" {
-				e.Args = append(e.Args, reduceModel(c, depth+1, limit))
+				e.Args = append(e.Args, reduceModelWith(c, depth+1, limit, fstr))
 			}
 		}
 		return e
@@ -1210,8 +1236,8 @@ func reduceModel(n *parse.Node, depth, limit int) facts.PythonModelExpr {
 			switch c.Kind {
 			case "comment":
 			case "pair":
-				e.Keys = append(e.Keys, reduceModel(c.Fields["key"], depth+1, limit))
-				e.Args = append(e.Args, reduceModel(c.Fields["value"], depth+1, limit))
+				e.Keys = append(e.Keys, reduceModelWith(c.Fields["key"], depth+1, limit, fstr))
+				e.Args = append(e.Args, reduceModelWith(c.Fields["value"], depth+1, limit, fstr))
 			default:
 				e.Keys = append(e.Keys, facts.PythonModelExpr{Kind: "other"})
 				e.Args = append(e.Args, facts.PythonModelExpr{Kind: "other"})
@@ -1220,6 +1246,9 @@ func reduceModel(n *parse.Node, depth, limit int) facts.PythonModelExpr {
 		return e
 	case "lambda":
 		return facts.PythonModelExpr{Kind: "lambda"}
+	}
+	if fstr {
+		return reduceOperator(n, depth, limit)
 	}
 	return facts.PythonModelExpr{Kind: "other"}
 }
@@ -1235,11 +1264,30 @@ func unionOperator(n *parse.Node) bool {
 	return strings.TrimSpace(n.Text[left.End-n.Start:right.Start-n.Start]) == "|"
 }
 
-func reduceCall(n *parse.Node, depth, limit int) facts.PythonModelExpr {
+func reduceCall(n *parse.Node, depth, limit int, fstr bool) facts.PythonModelExpr {
 	name := dottedModel(n.Fields["function"])
 	e := facts.PythonModelExpr{Kind: "call", Name: name}
+	if f := unwrapModel(n.Fields["function"]); fstr && name == "" && f != nil && f.Kind == "attribute" {
+		// A method of a call's result (op.get_bind().scalar(...)): the
+		// Alembic payload (version 5) keeps the receiver in Object and the
+		// method in Text (".scalar"); Name stays empty.
+		if obj := unwrapModel(f.Fields["object"]); obj != nil && obj.Kind == "call" && f.Fields["attribute"] != nil {
+			o := reduceModelWith(obj, depth+1, limit, true)
+			e.Object, e.Text = &o, "."+f.Fields["attribute"].Text
+		}
+	}
 	last := lastSegment(name)
 	if name != "" && last == "Relationship" {
+		// (payload version 4) The keywords that say how the target is
+		// loaded; the others by name.
+		for _, a := range callArgs(n) {
+			key := facts.Text(a.Fields["name"])
+			value := facts.PythonModelExpr{Kind: "other"}
+			if a.Kind == "keyword_argument" && key == "sa_relationship_kwargs" {
+				value = reduceModelWith(a.Fields["value"], depth+1, limit, fstr)
+			}
+			e.Keywords = append(e.Keywords, facts.PythonModelKeyword{Name: key, Value: value})
+		}
 		return e
 	}
 	for _, a := range callArgs(n) {
@@ -1248,7 +1296,7 @@ func reduceCall(n *parse.Node, depth, limit int) facts.PythonModelExpr {
 			key := facts.Text(a.Fields["name"])
 			value := facts.PythonModelExpr{Kind: "other"}
 			if name == "" || keepKeyword(last, key) {
-				value = reduceModel(a.Fields["value"], depth+1, limit)
+				value = reduceModelWith(a.Fields["value"], depth+1, limit, fstr)
 			}
 			if key == "sa_type" && last == "Field" && a.Fields["value"] != nil {
 				value.Text = facts.CompactPython(a.Fields["value"].Text)
@@ -1259,7 +1307,7 @@ func reduceCall(n *parse.Node, depth, limit int) facts.PythonModelExpr {
 		case "list_splat":
 			e.Args = append(e.Args, facts.PythonModelExpr{Kind: "other"})
 		default:
-			e.Args = append(e.Args, reduceModel(a, depth+1, limit))
+			e.Args = append(e.Args, reduceModelWith(a, depth+1, limit, fstr))
 		}
 	}
 	if last == "Column" || last == "mapped_column" {

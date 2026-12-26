@@ -8,6 +8,7 @@ import {
   CircleDashed,
   CircleHelp,
   CircleX,
+  ExternalLink,
   FlaskConical,
   Globe,
   Layers,
@@ -103,6 +104,8 @@ export const CATEGORY_ICON: Record<Category | "never", LucideIcon> = {
   unproven: CircleHelp,
   plugin: Puzzle,
   global: Globe,
+  external: ExternalLink,
+  unplaced: CircleHelp,
   other: CircleDashed,
   never: Ban,
 };

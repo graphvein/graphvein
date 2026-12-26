@@ -25,8 +25,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-70",
-          "indexed": "extractors-70",
+          "current": "extractors-71",
+          "indexed": "extractors-71",
           "matches": true
         },
         "freshness": {
@@ -49,7 +49,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-70"
+            "version": "extractors-71"
           }
         },
         "links": {
@@ -69,8 +69,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-70",
-          "indexed": "extractors-70",
+          "current": "extractors-71",
+          "indexed": "extractors-71",
           "matches": true
         },
         "freshness": {
@@ -93,7 +93,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-70"
+            "version": "extractors-71"
           }
         },
         "links": {
@@ -139,15 +139,18 @@
         ],
         "pattern": "/t022b7/users",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [
@@ -216,8 +219,8 @@
           },
           "header": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -234,10 +237,15 @@
           },
           "query": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "error_handling"
+              }
+            ],
             "items": [
               {
                 "content_type": "application/json",
@@ -253,7 +261,6 @@
                 "status": "200"
               }
             ],
-            "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
             "state": "partial"
           },
           "security": {
@@ -261,7 +268,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:089e84383ba9a9de228136f14faeba403c402d6b42483c2899d43d0a324f55e1",
@@ -350,7 +357,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "model_tables": [],
@@ -368,8 +375,11 @@
     "project": {
       "callers": [
         {
-          "assumption": "matched across project repositories; base URL not proven",
-          "confidence": 0.9,
+          "assumes": [
+            "AB-V1"
+          ],
+          "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+          "confidence": 0.8,
           "evidence": [
             {
               "file": "src/api.ts",
@@ -398,6 +408,7 @@
               "method": "GET",
               "paths": [
                 {
+                  "base_setting": "VITE_API",
                   "candidate_count": 0,
                   "candidates": [],
                   "conditional": false,
@@ -558,13 +569,13 @@
     "shape": {
       "body": {
         "items": [],
-        "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-        "state": "not_read"
+        "reason": "None used in the handler or the middleware before it.",
+        "state": "none_found"
       },
       "cookie": {
         "items": [],
-        "reason": "nothing read in the handler or the functions it passes the value to",
-        "state": "not_read"
+        "reason": "None used in the handler or the middleware before it.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [
@@ -633,8 +644,8 @@
       },
       "header": {
         "items": [],
-        "reason": "nothing read in the handler or the functions it passes the value to",
-        "state": "not_read"
+        "reason": "None used in the handler or the middleware before it.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -651,10 +662,16 @@
       },
       "query": {
         "items": [],
-        "reason": "nothing read in the handler or the functions it passes the value to",
-        "state": "not_read"
+        "reason": "None used in the handler or the middleware before it.",
+        "state": "none_found"
       },
       "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
         "items": [
           {
             "content_type": "application/json",
@@ -670,7 +687,6 @@
             "status": "200"
           }
         ],
-        "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
         "state": "partial"
       },
       "security": {
@@ -678,7 +694,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "shape_links": {
       "src/server.ts:13": {
@@ -709,7 +725,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "repository": "backend",
@@ -754,15 +770,15 @@
               "sections": {
                 "body": {
                   "items": 0,
-                  "state": "not_read"
+                  "state": "none_found"
                 },
                 "cookie": {
                   "items": 0,
-                  "state": "not_read"
+                  "state": "none_found"
                 },
                 "header": {
                   "items": 0,
-                  "state": "not_read"
+                  "state": "none_found"
                 },
                 "path": {
                   "items": 0,
@@ -770,7 +786,7 @@
                 },
                 "query": {
                   "items": 0,
-                  "state": "not_read"
+                  "state": "none_found"
                 },
                 "responses": {
                   "items": 1,
@@ -809,11 +825,11 @@
                 },
                 "cookie": {
                   "items": 0,
-                  "state": "not_read"
+                  "state": "none_found"
                 },
                 "header": {
                   "items": 0,
-                  "state": "not_read"
+                  "state": "none_found"
                 },
                 "path": {
                   "items": 0,
@@ -821,7 +837,7 @@
                 },
                 "query": {
                   "items": 0,
-                  "state": "not_read"
+                  "state": "none_found"
                 },
                 "responses": {
                   "items": 1,
@@ -863,7 +879,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "repository": "frontend",
@@ -947,15 +963,18 @@
         ],
         "pattern": "/t022b7/users",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [
@@ -1024,8 +1043,8 @@
           },
           "header": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -1042,10 +1061,15 @@
           },
           "query": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "error_handling"
+              }
+            ],
             "items": [
               {
                 "content_type": "application/json",
@@ -1061,7 +1085,6 @@
                 "status": "200"
               }
             ],
-            "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
             "state": "partial"
           },
           "security": {
@@ -1069,7 +1092,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:089e84383ba9a9de228136f14faeba403c402d6b42483c2899d43d0a324f55e1",
@@ -1158,7 +1181,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "model_tables": [],
@@ -1176,8 +1199,11 @@
     "project": {
       "callers": [
         {
-          "assumption": "matched across project repositories; base URL not proven",
-          "confidence": 0.9,
+          "assumes": [
+            "AB-V1"
+          ],
+          "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+          "confidence": 0.8,
           "evidence": [
             {
               "file": "src/api.ts",
@@ -1206,6 +1232,7 @@
               "method": "GET",
               "paths": [
                 {
+                  "base_setting": "VITE_API",
                   "candidate_count": 0,
                   "candidates": [],
                   "conditional": false,
@@ -1360,13 +1387,13 @@
     "shape": {
       "body": {
         "items": [],
-        "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-        "state": "not_read"
+        "reason": "None used in the handler or the middleware before it.",
+        "state": "none_found"
       },
       "cookie": {
         "items": [],
-        "reason": "nothing read in the handler or the functions it passes the value to",
-        "state": "not_read"
+        "reason": "None used in the handler or the middleware before it.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [
@@ -1435,8 +1462,8 @@
       },
       "header": {
         "items": [],
-        "reason": "nothing read in the handler or the functions it passes the value to",
-        "state": "not_read"
+        "reason": "None used in the handler or the middleware before it.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -1453,10 +1480,16 @@
       },
       "query": {
         "items": [],
-        "reason": "nothing read in the handler or the functions it passes the value to",
-        "state": "not_read"
+        "reason": "None used in the handler or the middleware before it.",
+        "state": "none_found"
       },
       "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
         "items": [
           {
             "content_type": "application/json",
@@ -1472,7 +1505,6 @@
             "status": "200"
           }
         ],
-        "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
         "state": "partial"
       },
       "security": {
@@ -1480,7 +1512,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "shape_links": {
       "src/server.ts:13": {
@@ -1547,9 +1579,9 @@
     "results": [
       {
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
-        "confidence": 0.9,
+        "confidence": 0.8,
         "distance": 1,
         "node": {
           "attributes": {
@@ -1559,6 +1591,7 @@
             "method": "GET",
             "paths": [
               {
+                "base_setting": "VITE_API",
                 "candidate_count": 0,
                 "candidates": [],
                 "conditional": false,
@@ -1597,8 +1630,8 @@
         },
         "path": [
           {
-            "assumption": "matched across project repositories; base URL not proven",
-            "confidence": 0.9,
+            "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+            "confidence": 0.8,
             "evidence": [
               {
                 "file": "src/api.ts",
@@ -1624,9 +1657,9 @@
       },
       {
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
-        "confidence": 0.9,
+        "confidence": 0.8,
         "distance": 2,
         "node": {
           "attributes": {
@@ -1656,8 +1689,8 @@
         },
         "path": [
           {
-            "assumption": "matched across project repositories; base URL not proven",
-            "confidence": 0.9,
+            "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+            "confidence": 0.8,
             "evidence": [
               {
                 "file": "src/api.ts",
@@ -1719,15 +1752,18 @@
         ],
         "pattern": "/t022b7/users",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [
@@ -1796,8 +1832,8 @@
           },
           "header": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -1814,10 +1850,15 @@
           },
           "query": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "error_handling"
+              }
+            ],
             "items": [
               {
                 "content_type": "application/json",
@@ -1833,7 +1874,6 @@
                 "status": "200"
               }
             ],
-            "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
             "state": "partial"
           },
           "security": {
@@ -1841,7 +1881,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:089e84383ba9a9de228136f14faeba403c402d6b42483c2899d43d0a324f55e1",
@@ -1925,15 +1965,18 @@
             ],
             "pattern": "/t022b7/users",
             "shape": {
+              "version": 2
+            },
+            "shape_full": {
               "body": {
                 "items": [],
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "cookie": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "follow": {
                 "chains": [
@@ -2002,8 +2045,8 @@
               },
               "header": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "models": [],
               "path": {
@@ -2020,10 +2063,15 @@
               },
               "query": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling"
+                  }
+                ],
                 "items": [
                   {
                     "content_type": "application/json",
@@ -2039,7 +2087,6 @@
                     "status": "200"
                   }
                 ],
-                "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
                 "state": "partial"
               },
               "security": {
@@ -2047,7 +2094,7 @@
                 "state": "not_read"
               },
               "security_schemes": [],
-              "version": 1
+              "version": 2
             }
           },
           "content_hash": "sha256:089e84383ba9a9de228136f14faeba403c402d6b42483c2899d43d0a324f55e1",
@@ -2098,9 +2145,9 @@
       },
       {
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
-        "confidence": 0.9,
+        "confidence": 0.8,
         "distance": 2,
         "node": {
           "attributes": {
@@ -2110,6 +2157,7 @@
             "method": "GET",
             "paths": [
               {
+                "base_setting": "VITE_API",
                 "candidate_count": 0,
                 "candidates": [],
                 "conditional": false,
@@ -2169,8 +2217,8 @@
             "type": "edge"
           },
           {
-            "assumption": "matched across project repositories; base URL not proven",
-            "confidence": 0.9,
+            "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+            "confidence": 0.8,
             "evidence": [
               {
                 "file": "src/api.ts",
@@ -2196,9 +2244,9 @@
       },
       {
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
-        "confidence": 0.9,
+        "confidence": 0.8,
         "distance": 3,
         "node": {
           "attributes": {
@@ -2249,8 +2297,8 @@
             "type": "edge"
           },
           {
-            "assumption": "matched across project repositories; base URL not proven",
-            "confidence": 0.9,
+            "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+            "confidence": 0.8,
             "evidence": [
               {
                 "file": "src/api.ts",
@@ -2297,9 +2345,9 @@
       },
       {
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
-        "confidence": 0.9,
+        "confidence": 0.8,
         "distance": 4,
         "node": {
           "attributes": {
@@ -2350,8 +2398,8 @@
             "type": "edge"
           },
           {
-            "assumption": "matched across project repositories; base URL not proven",
-            "confidence": 0.9,
+            "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+            "confidence": 0.8,
             "evidence": [
               {
                 "file": "src/api.ts",
@@ -2581,15 +2629,18 @@
         ],
         "pattern": "/t022b7/users",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [
@@ -2658,8 +2709,8 @@
           },
           "header": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -2676,10 +2727,15 @@
           },
           "query": {
             "items": [],
-            "reason": "nothing read in the handler or the functions it passes the value to",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "error_handling"
+              }
+            ],
             "items": [
               {
                 "content_type": "application/json",
@@ -2695,7 +2751,6 @@
                 "status": "200"
               }
             ],
-            "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
             "state": "partial"
           },
           "security": {
@@ -2703,7 +2758,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:089e84383ba9a9de228136f14faeba403c402d6b42483c2899d43d0a324f55e1",
@@ -2792,7 +2847,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "may_also_use": [],
@@ -2815,15 +2870,18 @@
             ],
             "pattern": "/t022b7/users",
             "shape": {
+              "version": 2
+            },
+            "shape_full": {
               "body": {
                 "items": [],
-                "reason": "no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "cookie": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "follow": {
                 "chains": [
@@ -2892,8 +2950,8 @@
               },
               "header": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "models": [],
               "path": {
@@ -2910,10 +2968,15 @@
               },
               "query": {
                 "items": [],
-                "reason": "nothing read in the handler or the functions it passes the value to",
-                "state": "not_read"
+                "reason": "None used in the handler or the middleware before it.",
+                "state": "none_found"
               },
               "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling"
+                  }
+                ],
                 "items": [
                   {
                     "content_type": "application/json",
@@ -2929,7 +2992,6 @@
                     "status": "200"
                   }
                 ],
-                "reason": "statuses read from code; errors thrown by called functions, error middleware and unread calls may add others",
                 "state": "partial"
               },
               "security": {
@@ -2937,7 +2999,7 @@
                 "state": "not_read"
               },
               "security_schemes": [],
-              "version": 1
+              "version": 2
             }
           },
           "content_hash": "sha256:089e84383ba9a9de228136f14faeba403c402d6b42483c2899d43d0a324f55e1",
@@ -3099,8 +3161,11 @@
     "project": {
       "callers": [
         {
-          "assumption": "matched across project repositories; base URL not proven",
-          "confidence": 0.9,
+          "assumes": [
+            "AB-V1"
+          ],
+          "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+          "confidence": 0.8,
           "evidence": [
             {
               "file": "src/api.ts",
@@ -3129,6 +3194,7 @@
               "method": "GET",
               "paths": [
                 {
+                  "base_setting": "VITE_API",
                   "candidate_count": 0,
                   "candidates": [],
                   "conditional": false,
@@ -3302,6 +3368,7 @@
             "method": "GET",
             "paths": [
               {
+                "base_setting": "VITE_API",
                 "candidate_count": 0,
                 "candidates": [],
                 "conditional": false,
@@ -3353,8 +3420,11 @@
           },
           "links": [
             {
-              "assumption": "matched across project repositories; base URL not proven",
-              "confidence": 0.9,
+              "assumes": [
+                "AB-V1"
+              ],
+              "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+              "confidence": 0.8,
               "evidence": [
                 {
                   "file": "src/api.ts",
@@ -3424,6 +3494,7 @@
             "method": "POST",
             "paths": [
               {
+                "base_setting": "VITE_API",
                 "candidate_count": 0,
                 "candidates": [],
                 "conditional": false,
@@ -3475,8 +3546,11 @@
           },
           "links": [
             {
-              "assumption": "matched across project repositories; base URL not proven",
-              "confidence": 0.9,
+              "assumes": [
+                "AB-V1"
+              ],
+              "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+              "confidence": 0.8,
               "evidence": [
                 {
                   "file": "src/api.ts",
@@ -3550,7 +3624,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "repository": "frontend",
@@ -3579,6 +3653,7 @@
             "method": "GET",
             "paths": [
               {
+                "base_setting": "VITE_API",
                 "candidate_count": 0,
                 "candidates": [],
                 "conditional": false,
@@ -3630,8 +3705,11 @@
           },
           "links": [
             {
-              "assumption": "matched across project repositories; base URL not proven",
-              "confidence": 0.9,
+              "assumes": [
+                "AB-V1"
+              ],
+              "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+              "confidence": 0.8,
               "evidence": [
                 {
                   "file": "src/api.ts",
@@ -3701,6 +3779,7 @@
             "method": "POST",
             "paths": [
               {
+                "base_setting": "VITE_API",
                 "candidate_count": 0,
                 "candidates": [],
                 "conditional": false,
@@ -3752,8 +3831,11 @@
           },
           "links": [
             {
-              "assumption": "matched across project repositories; base URL not proven",
-              "confidence": 0.9,
+              "assumes": [
+                "AB-V1"
+              ],
+              "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+              "confidence": 0.8,
               "evidence": [
                 {
                   "file": "src/api.ts",
@@ -3827,7 +3909,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "repository": "frontend",
@@ -3870,7 +3952,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-70"
+        "version": "extractors-71"
       }
     },
     "members": [
@@ -4043,10 +4125,10 @@
       },
       {
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
         "claim": "may depend on",
-        "confidence": 0.9,
+        "confidence": 0.8,
         "distance": 2,
         "kind": "client_call",
         "node": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
@@ -4079,8 +4161,8 @@
             "via": null
           },
           {
-            "assumption": "matched across project repositories; base URL not proven",
-            "confidence": 0.9,
+            "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+            "confidence": 0.8,
             "evidence": [
               {
                 "file": "src/api.ts",
@@ -4107,10 +4189,10 @@
       },
       {
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
         "claim": "may depend on",
-        "confidence": 0.9,
+        "confidence": 0.8,
         "distance": 3,
         "kind": "function",
         "node": "function:src/api.ts#listUsers",
@@ -4143,8 +4225,8 @@
             "via": null
           },
           {
-            "assumption": "matched across project repositories; base URL not proven",
-            "confidence": 0.9,
+            "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+            "confidence": 0.8,
             "evidence": [
               {
                 "file": "src/api.ts",
@@ -4194,10 +4276,10 @@
       },
       {
         "assumptions": [
-          "matched across project repositories; base URL not proven"
+          "matched across project repositories; base URL not proven; VITE_API holds no path"
         ],
         "claim": "may depend on",
-        "confidence": 0.9,
+        "confidence": 0.8,
         "distance": 4,
         "kind": "function",
         "node": "function:src/page.ts#UsersPage",
@@ -4230,8 +4312,8 @@
             "via": null
           },
           {
-            "assumption": "matched across project repositories; base URL not proven",
-            "confidence": 0.9,
+            "assumption": "matched across project repositories; base URL not proven; VITE_API holds no path",
+            "confidence": 0.8,
             "evidence": [
               {
                 "file": "src/api.ts",
@@ -4400,8 +4482,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-70",
-          "indexed": "extractors-70",
+          "current": "extractors-71",
+          "indexed": "extractors-71",
           "matches": true
         },
         "freshness": {
@@ -4424,7 +4506,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-70"
+            "version": "extractors-71"
           }
         },
         "links": {
@@ -4446,8 +4528,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-70",
-          "indexed": "extractors-70",
+          "current": "extractors-71",
+          "indexed": "extractors-71",
           "matches": true
         },
         "freshness": {
@@ -4470,7 +4552,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-70"
+            "version": "extractors-71"
           }
         },
         "links": {

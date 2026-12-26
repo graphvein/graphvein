@@ -312,7 +312,7 @@ func (p *pass) acrossMembers(m *Member, n contract.Node, a callAttributes, sa se
 	}
 	placement := d.model.Resolve(q)
 	if placement.Row == outbound.RowGatewayNotRead {
-		placement = d.model.Hop(placement, identity.JoinPath(placement.BasePath, *path.Template))
+		placement = d.model.Hop(placement, outbound.JoinPath(placement.BasePath, *path.Template, path.BaseJoin))
 	}
 	if placement.Status != identity.StatusPlaced {
 		return false
@@ -335,7 +335,7 @@ func (p *pass) acrossMembers(m *Member, n contract.Node, a callAttributes, sa se
 		return false
 	}
 	id := identity.FromPlacement(placement)
-	full := outboundlink.EndpointPath(id, *path.Template)
+	full := outboundlink.EndpointPath(id, *path.Template, path.BaseJoin)
 	r := d.linker(target, p.whole[target].routes).Link(id, *a.Method, full, path.TrailingSlash, a.Scope == "test")
 	switch r.Status {
 	case "linked":

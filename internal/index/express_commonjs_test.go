@@ -8,6 +8,7 @@ import (
 	"sort"
 	"testing"
 
+	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/golden"
 )
 
@@ -70,6 +71,45 @@ func TestExpressCommonJSUnscannedGolden(t *testing.T) {
 		t.Errorf("route_mount_unresolved %q, want %q", mounts, want)
 	}
 	golden.Check(t, "../../testdata/fixtures/express-commonjs-unscanned.golden.json", goRoutesSnapshot(t, snapshot))
+}
+
+// TestExpressCommonJSAliasGolden indexes the express-commonjs-alias fixture
+// (rows CJ-U5 and CJ-E5): a router required through a module-alias
+// specifier composes as through a relative one, and a module that writes
+// `module.exports = router` and then a member onto it gives the router,
+// unless the member may replace a property Express reads.
+func TestExpressCommonJSAliasGolden(t *testing.T) {
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/express-commonjs-alias")); err != nil {
+		t.Fatal(err)
+	}
+	s, opt := open(t), options(t)
+	emit(t, root, s, opt)
+	snapshot, err := s.Dump(context.Background(), "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden.Check(t, "../../testdata/fixtures/express-commonjs-alias.golden.json", goRoutesSnapshot(t, snapshot))
+	// Row CJ-U5: a path composed through the alias rests on row MA-3's
+	// assumption; one composed through relative requires does not.
+	assumed := map[string]bool{"route:web/routes/a1.js#GET%20%2Fx": true, "route:web/routes/a2.js#POST%20%2Fupload": true, "route:web/routes/m1.js#GET%20%2Fy": false}
+	for _, n := range snapshot.Nodes {
+		want, ok := assumed[n.Identity]
+		if !ok {
+			continue
+		}
+		delete(assumed, n.Identity)
+		list := routes.PathAssumptions(n.Attributes)
+		if want != (len(list) == 1 && reflect.DeepEqual(list[0].Assumptions, []string{"MA-3"}) && reflect.DeepEqual(list[0].AliasRegistrations, []string{"web/app.js"})) || !want && len(list) != 0 {
+			t.Errorf("%s: assumptions %+v", n.Identity, list)
+		}
+	}
+	if len(assumed) != 0 {
+		t.Errorf("routes missing: %v", assumed)
+	}
+	if text := routes.PathAssumptionText["MA-3"]; text != "the module-alias registration of the file that registers it runs before this module is loaded" || routes.CapPendingPathConfidence(0.9, []string{"MA-3"}) != 0.3 {
+		t.Errorf("MA-3: %q", text)
+	}
 }
 
 // TestExpressFactoriesGolden indexes the express-factories fixture (T127,

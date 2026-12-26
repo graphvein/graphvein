@@ -211,6 +211,146 @@
     },
     {
       "attributes": {
+        "dependencies": [
+          "com.fasterxml.jackson.core:jackson-databind",
+          "junit:junit",
+          "org.springframework.boot:spring-boot-starter-web"
+        ],
+        "directory": "jvm-gradle/ledger",
+        "ecosystem": "gradle",
+        "java_build": {
+          "declarations_not_read": 0,
+          "declared": [
+            {
+              "name": "org.springframework.boot:spring-boot-starter-web",
+              "scope": "implementation",
+              "version": null,
+              "version_from": "not_read"
+            },
+            {
+              "name": "com.fasterxml.jackson.core:jackson-databind",
+              "scope": "implementation",
+              "version": "2.17.0",
+              "version_from": "catalog"
+            },
+            {
+              "name": "junit:junit",
+              "scope": "testImplementation",
+              "version": "4.13.2",
+              "version_from": "literal"
+            }
+          ],
+          "parent": null,
+          "spring_boot_from": "plugin org.springframework.boot 2.7.18",
+          "spring_boot_major": 2,
+          "spring_framework_from": "plugin org.springframework.boot 2.7.18",
+          "spring_framework_major": 5
+        },
+        "name": "ledger"
+      },
+      "content_hash": "sha256:2239b3d399c81ff143570aca9356452be812efdf6a3730cb00ddd2176397e9e8",
+      "file": "jvm-gradle/ledger/build.gradle",
+      "identity": "package:jvm-gradle/ledger/build.gradle#ledger",
+      "kind": "package",
+      "level": 2,
+      "name": "ledger",
+      "qualified_name": "ledger",
+      "span": {
+        "end_column": 0,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "com.google.guava:guava"
+        ],
+        "directory": "jvm-gradle/tools/report",
+        "ecosystem": "gradle",
+        "java_build": {
+          "declarations_not_read": 0,
+          "declared": [
+            {
+              "name": "com.google.guava:guava",
+              "scope": "implementation",
+              "version": null,
+              "version_from": "not_read",
+              "version_written": "$guavaVersion"
+            }
+          ],
+          "parent": null,
+          "spring_boot_major": null,
+          "spring_framework_major": null
+        },
+        "name": "report"
+      },
+      "content_hash": "sha256:d9e48f7659ce349d61a7a520575599060b28bc829eda0ad01d0a28433d159798",
+      "file": "jvm-gradle/tools/report/build.gradle.kts",
+      "identity": "package:jvm-gradle/tools/report/build.gradle.kts#report",
+      "kind": "package",
+      "level": 2,
+      "name": "report",
+      "qualified_name": "report",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "com.google.guava:guava",
+          "org.springframework.boot:spring-boot-starter-web"
+        ],
+        "directory": "jvm/orders",
+        "ecosystem": "maven",
+        "java_build": {
+          "declarations_not_read": 0,
+          "declared": [
+            {
+              "name": "org.springframework.boot:spring-boot-starter-web",
+              "scope": "",
+              "version": null,
+              "version_from": "not_read"
+            },
+            {
+              "name": "com.google.guava:guava",
+              "scope": "",
+              "version": "33.0.0-jre",
+              "version_from": "property"
+            }
+          ],
+          "parent": "com.example.shop:shop-parent:1.0.0",
+          "spring_boot_from": "org.springframework.boot:spring-boot-starter-parent:3.2.1",
+          "spring_boot_major": 3,
+          "spring_framework_from": "org.springframework.boot:spring-boot-starter-parent:3.2.1",
+          "spring_framework_major": 6
+        },
+        "name": "com.example.shop:orders"
+      },
+      "content_hash": "sha256:0f9f2c16f0e2b246c325cfef25f819268ff9a5650472d4e8400a26a4ee116400",
+      "file": "jvm/orders/pom.xml",
+      "identity": "package:jvm/orders/pom.xml#com.example.shop%3Aorders",
+      "kind": "package",
+      "level": 2,
+      "name": "com.example.shop:orders",
+      "qualified_name": "com.example.shop:orders",
+      "span": {
+        "end_column": 0,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "directory": "legacy",
         "ecosystem": "python",
         "name": "t026-legacy"

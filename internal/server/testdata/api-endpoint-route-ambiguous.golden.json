@@ -23,15 +23,18 @@
       ],
       "pattern": "/t016d-tie",
       "shape": {
+        "version": 2
+      },
+      "shape_full": {
         "body": {
           "items": [],
-          "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "cookie": {
           "items": [],
-          "reason": "the handler reads no request property",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "follow": {
           "chains": [],
@@ -39,8 +42,8 @@
         },
         "header": {
           "items": [],
-          "reason": "the handler reads no request property",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "models": [],
         "path": {
@@ -57,12 +60,23 @@
         },
         "query": {
           "items": [],
-          "reason": "the handler reads no request property",
-          "state": "not_read"
+          "reason": "None used in the handler or the middleware before it.",
+          "state": "none_found"
         },
         "responses": {
+          "gaps": [
+            {
+              "cause": "response_use",
+              "places": [
+                {
+                  "file": "server/app.ts",
+                  "function": "tieA",
+                  "line": 9
+                }
+              ]
+            }
+          ],
           "items": [],
-          "reason": "the handler does not use a response parameter in a read form",
           "state": "not_read"
         },
         "security": {
@@ -70,7 +84,7 @@
           "state": "not_read"
         },
         "security_schemes": [],
-        "version": 1
+        "version": 2
       }
     },
     "content_hash": "sha256:559e045f0d08d9553717827bf473f2be7dd76665d1ae7f030145cdf6a67f9187",
@@ -142,7 +156,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "model_tables": [],
@@ -228,13 +242,13 @@
   "shape": {
     "body": {
       "items": [],
-      "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-      "state": "not_read"
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
     },
     "cookie": {
       "items": [],
-      "reason": "the handler reads no request property",
-      "state": "not_read"
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
     },
     "follow": {
       "chains": [],
@@ -242,8 +256,8 @@
     },
     "header": {
       "items": [],
-      "reason": "the handler reads no request property",
-      "state": "not_read"
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
     },
     "models": [],
     "path": {
@@ -260,12 +274,24 @@
     },
     "query": {
       "items": [],
-      "reason": "the handler reads no request property",
-      "state": "not_read"
+      "reason": "None used in the handler or the middleware before it.",
+      "state": "none_found"
     },
     "responses": {
+      "gaps": [
+        {
+          "cause": "response_use",
+          "places": [
+            {
+              "file": "server/app.ts",
+              "function": "tieA",
+              "line": 9
+            }
+          ],
+          "text": "The code uses the response in a way Graphvein couldn't follow"
+        }
+      ],
       "items": [],
-      "reason": "the handler does not use a response parameter in a read form",
       "state": "not_read"
     },
     "security": {
@@ -273,7 +299,7 @@
       "state": "not_read"
     },
     "security_schemes": [],
-    "version": 1
+    "version": 2
   },
   "shape_links": {
     "server/app.ts:17": {
@@ -281,6 +307,12 @@
       "exact": true,
       "line": 17,
       "link": "vscode://file/{ROOT}/server/app.ts:17:1"
+    },
+    "server/app.ts:9": {
+      "column": 1,
+      "exact": true,
+      "line": 9,
+      "link": "vscode://file/{ROOT}/server/app.ts:9:1"
     }
   },
   "shares_code": {
@@ -289,5 +321,43 @@
     "entries": [],
     "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
   },
-  "transport": "http"
+  "transport": "http",
+  "uncalled": {
+    "helper_count": 0,
+    "possible_caller_count": 1,
+    "possible_callers": [
+      {
+        "client": "fetch",
+        "file": "web/src/http.ts",
+        "id": "client_call:web/src/http.ts#ambiguous.GET%20%27%2Ft016d-tie%27",
+        "line": 43,
+        "method": "GET",
+        "path": "/t016d-tie",
+        "reason": "ambiguous",
+        "text": "matches several routes, this one among them"
+      }
+    ],
+    "text": "No linked caller found. 1 call could not be followed and may reach it.",
+    "unknown_address_calls": [
+      {
+        "client": "fetch",
+        "file": "web/src/http.ts",
+        "id": "client_call:web/src/http.ts#urlUnevaluated.DYNAMIC%20urls%5B0%5D",
+        "line": 32,
+        "method": null,
+        "path": null
+      },
+      {
+        "client": "fetch",
+        "file": "web/src/http.ts",
+        "id": "client_call:web/src/http.ts#partlyDynamic.GET%20flag%3F%27%2Ft016d-items%27%3A%60%24%7Burl%7D%60",
+        "line": 55,
+        "method": "GET",
+        "path": null
+      }
+    ],
+    "unknown_address_count": 2,
+    "unread_clients": [],
+    "verdict": "possible_callers"
+  }
 }

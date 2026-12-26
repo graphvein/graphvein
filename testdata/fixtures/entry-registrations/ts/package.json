@@ -1,0 +1,8 @@
+{
+  "name": "shop-cli",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": { "shop": "bin/shop.js" },
+  "dependencies": { "commander": "12.0.0", "yargs": "17.7.2", "@modelcontextprotocol/sdk": "1.20.0" }
+}

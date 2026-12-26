@@ -1,10 +1,10 @@
 # Claim contract: Next.js App Router route handler and server action shape
 
-ADR 0081 (**Accepted**), section "Shape model". Rows `SH-N1`..`SH-N29` and
+ADR 0081 (**Accepted**), section "Shape model". Rows `SH-N1`..`SH-N31` and
 the default row `D` say which code forms the Next.js App Router route
 handler and server action shape extractor reads and what it may claim from
 each. Every claim is stored with the model of the [route shape claim
-contract](route-shape.md) (rows SM-1..SM-29), which it never changes. The
+contract](route-shape.md) (rows SM-1..SM-35), which it never changes. The
 Go table `routes.NextShapeRows`
 (`internal/extract/routes/shape_next_contract.go`) lists the same rows in
 the same order with the same titles, and `TestNextShapeContract` keeps the
@@ -126,6 +126,7 @@ The Pages Router API is read by the [Express rows](route-shape-express.md).
 | SH-N28 | server action results | a returned object literal; a returned call of a proven function with a declared return type; the action's declared return type (`Promise<T>` read as `T`) | a response with status `default` and no content type (the result is not an HTTP response of its own): kind `read_in_handler` with the literal's fields, or `returned` | other returned values, `redirect()` and `notFound()` in an action: a note |
 | SH-N29 | a server action that is not a proven function | an action whose `handler` is not a function with read syntax (a `const` bound to a call) | every section `not_read` with the reason | |
 | SH-N30 | a next.config headers rule that sets no content header | a `headers` rule whose `headers` list (an array literal, a top-level `const` grown only with `push()`, spreads and `concat()` of them) has only object literals whose `key` is a string literal, or a top-level `const` bound to one, that is an HTTP token, none equal ignoring case to a content header: `Content-Type` (Next.js 15.5.4 and 16.2.10 send the rule's value instead of the handler's, 14.1.0 both), `Content-Length` (the body is cut to that length), `Content-Encoding` or `Transfer-Encoding` (they change how the body is read) | nothing: the rule is not one that may apply (SH-N24); it only adds response headers, so the route's statuses, content types and bodies and the request the handler reads stay as the other rows claim them | a list or a `key` not read, a key with a `:` parameter (Next.js substitutes source parameters into keys), a member that may replace the list after it (a spread or computed key), a key equal to a content header in any case: the rule may apply (SH-N24) |
+| SH-N31 | a query or body nothing reads | no use of the query or the body in the handler and every function it passes the request to, all followed to their end | state `none_found` (SM-31): "None used in the handler. Code that runs before it may still read some." | headers and cookies: a function the handler calls may read them with `next/headers` without receiving the request, so they stay `not_read`; server actions; the request used as a value (`{ req: request }`), an unproven call, `request.url` read as a whole |
 | D | anything no row covers | other `NextResponse` methods (`next`, `rewrite`), `Response.error()`, Joi and other validators, `forbidden()` and `unauthorized()` (experimental), route segment config other than a static route config (`dynamic` `'auto'` or `'force-dynamic'`, `revalidate`, `runtime`, `dynamicParams`: the handler sees the request as sent), streamed responses | not stored: the section stays `not_read` or `partial` with a reason | |
 
 ## Hazards

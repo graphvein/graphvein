@@ -1,0 +1,458 @@
+{"servers": ["express 4.21.1"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["express 4.21.1"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["express 4.21.1"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["express 4.21.1"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "/api//charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["express 4.21.1"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "/charge/", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["express 4.21.1"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1"], "path": "/static//a.txt", "get": "200 H:static", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["express 4.21.1, strict routing"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/api//charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/charge/", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["express 4.21.1, strict routing"], "path": "/static//a.txt", "get": "200 H:static", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["express 5.1.0"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["express 5.1.0"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["express 5.1.0"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/api//charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/charge/", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["express 5.1.0"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0"], "path": "/static//a.txt", "get": "200 H:static", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["express 5.1.0, strict routing"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/api//charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/charge/", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["express 5.1.0, strict routing"], "path": "/static//a.txt", "get": "200 H:static", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/api//charge", "get": "404", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/users/7//", "get": "307 -> /users/7", "post": "307 -> /users/7"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/charge//", "get": "307 -> /charge", "post": "307 -> /charge"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/charge/", "get": "307 -> /charge", "post": "307 -> /charge"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["fastapi 0.89.0", "fastapi 0.165.0"], "path": "/static//a.txt", "get": "200 H:static", "post": "405"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "//charge", "get": "307 -> /charge", "post": "307 -> /charge"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "//api/charge", "get": "307 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/api//charge", "get": "307 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/users//7", "get": "307 -> /users/7", "post": "307 -> /users/7"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/users/7//", "get": "307 -> /users/7/", "post": "307 -> /users/7/"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/charge//", "get": "307 -> /charge/", "post": "307 -> /charge/"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/charge/", "get": "404", "post": "404"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/./charge", "get": "307 -> /charge", "post": "307 -> /charge"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/api/./charge", "get": "307 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/api/../charge", "get": "307 -> /charge", "post": "307 -> /charge"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["net/http, go 1.27.5", "chi 5.2.4, behind a net/http ServeMux", "chi 5.0.0, behind a net/http ServeMux", "gorilla/mux 1.8.1, SkipClean, behind a net/http ServeMux", "gorilla/mux 1.7.3, SkipClean, behind a net/http ServeMux"], "path": "/static//a.txt", "get": "307 -> /static/a.txt", "post": "307 -> /static/a.txt"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/api//charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/charge/", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4", "chi 5.0.0", "echo 4.0.0", "gorilla/mux 1.8.1, SkipClean", "gorilla/mux 1.7.3, SkipClean", "axum 0.6.20", "axum 0.7.9", "axum 0.8.8", "spring boot 3.5.7 (framework 6.2), path_pattern_parser"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "//charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "//api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/api//charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/users//7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/users/7//", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/charge//", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/charge/", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/./charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/api/./charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/api/../charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, CleanPath", "chi 5.0.0, CleanPath"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/api//charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/charge/", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["chi 5.2.4, StripSlashes", "chi 5.0.0, StripSlashes", "spring boot 2.7.18 (framework 5.3), path_pattern_parser"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/api//charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/charge/", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0", "gin 1.9.1"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "//charge", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "//api/charge", "get": "301 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/api//charge", "get": "301 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/users//7", "get": "301 -> /users/7", "post": "307 -> /users/7"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/users/7//", "get": "301 -> /users/7", "post": "307 -> /users/7"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/charge//", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/charge/", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/./charge", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/api/./charge", "get": "301 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/api/../charge", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/%2e/charge", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/api/%2e%2e/charge", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, RedirectFixedPath", "gin 1.9.1, RedirectFixedPath"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "//charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "//api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/api//charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/users//7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/users/7//", "get": "301 -> /users/7/", "post": "307 -> /users/7/"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/charge//", "get": "301 -> /charge/", "post": "307 -> /charge/"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/charge/", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/./charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/api/./charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/api/../charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/%2e/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/api/%2e%2e/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gin 1.12.0, RemoveExtraSlash", "gin 1.9.1, RemoveExtraSlash"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["echo 4.12.0"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["echo 4.12.0"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["echo 4.12.0"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/api//charge", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/users//7", "get": "200 H:user:/7", "post": "200 H:user:/7"}
+{"servers": ["echo 4.12.0"], "path": "/users/7//", "get": "200 H:user:7//", "post": "200 H:user:7//"}
+{"servers": ["echo 4.12.0"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/charge/", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["echo 4.12.0"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "//charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "//api/charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/api//charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/users//7", "get": "301 -> /users/7", "post": "301 -> /users/7"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/users/7//", "get": "301 -> /users/7/", "post": "301 -> /users/7/"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/charge//", "get": "301 -> /charge/", "post": "301 -> /charge/"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/charge/", "get": "404", "post": "404"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/./charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/api/./charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/api/../charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/%2e/charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/api/%2e%2e/charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1", "gorilla/mux 1.7.3"], "path": "/static//a.txt", "get": "301 -> /static/a.txt", "post": "301 -> /static/a.txt"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "//charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "//api/charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/api//charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/users//7", "get": "301 -> /users/7", "post": "301 -> /users/7"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/users/7//", "get": "301 -> /users/7/", "post": "301 -> /users/7/"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/charge//", "get": "301 -> /charge/", "post": "301 -> /charge/"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/charge/", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/./charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/api/./charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/api/../charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/%2e/charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/api/%2e%2e/charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["gorilla/mux 1.8.1, StrictSlash", "gorilla/mux 1.7.3, StrictSlash"], "path": "/static//a.txt", "get": "301 -> /static/a.txt", "post": "301 -> /static/a.txt"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "//charge", "get": "307 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "//api/charge", "get": "307 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/api//charge", "get": "307 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/users//7", "get": "307 -> /users/7", "post": "307 -> /users/7"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/users/7//", "get": "307 -> /users/7/", "post": "307 -> /users/7/"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/charge//", "get": "307 -> /charge/", "post": "307 -> /charge/"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/charge/", "get": "301 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/./charge", "get": "307 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/api/./charge", "get": "307 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/api/../charge", "get": "307 -> /charge", "post": "307 -> /charge"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["gin 1.12.0, behind a net/http ServeMux", "gin 1.9.1, behind a net/http ServeMux"], "path": "/static//a.txt", "get": "307 -> /static/a.txt", "post": "307 -> /static/a.txt"}
+{"servers": ["axum 0.3.4"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["axum 0.3.4"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["axum 0.3.4"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["axum 0.3.4"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/api//charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/charge/", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["axum 0.3.4"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.3.4"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["axum 0.5.17"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["axum 0.5.17"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["axum 0.5.17"], "path": "//charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "//api/charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/api//charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/users//7", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/charge/", "get": "308 -> /charge", "post": "308 -> /charge"}
+{"servers": ["axum 0.5.17"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["axum 0.5.17"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "//charge", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "//api/charge", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/api//charge", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/users//7", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/users/7//", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/charge//", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/charge/", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/./charge", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/api/./charge", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/api/../charge", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/%2e/charge", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/api/%2e%2e/charge", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), path_pattern_parser, spring security", "spring boot 2.7.18 (framework 5.3), ant_path_matcher, spring security"], "path": "/static//a.txt", "get": "500", "post": "500"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "//charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "//api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/api//charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/users//7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/users/7//", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/charge//", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/charge/", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 2.7.18 (framework 5.3), ant_path_matcher"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "//charge", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "//api/charge", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/api//charge", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/users//7", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/users/7//", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/charge//", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/charge/", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/./charge", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/api/./charge", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/api/../charge", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/%2e/charge", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/api/%2e%2e/charge", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), path_pattern_parser, spring security", "spring boot 3.5.7 (framework 6.2), ant_path_matcher, spring security"], "path": "/static//a.txt", "get": "400", "post": "400"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "//charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "//api/charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/api//charge", "get": "200 H:api", "post": "200 H:api"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/users//7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/users/7//", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/charge//", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/charge/", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/./charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/api/../charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/api/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["spring boot 3.5.7 (framework 6.2), ant_path_matcher"], "path": "/static//a.txt", "get": "404", "post": "404"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/charge", "get": "200 H:charge", "post": "200 H:charge"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/billing/charge", "get": "200 H:billing-charge", "post": "200 H:billing-charge"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/users/7", "get": "200 H:user:7", "post": "200 H:user:7"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "//api/charge", "get": "308 -> /api/charge", "post": "308 -> /api/charge"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api//charge", "get": "308 -> /api/charge", "post": "308 -> /api/charge"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/billing//charge", "get": "308 -> /api/billing/charge", "post": "308 -> /api/billing/charge"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/users//7", "get": "308 -> /api/users/7", "post": "308 -> /api/users/7"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/users/7//", "get": "308 -> /api/users/7/", "post": "308 -> /api/users/7/"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/charge//", "get": "308 -> /api/charge/", "post": "308 -> /api/charge/"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/charge/", "get": "308 -> /api/charge", "post": "308 -> /api/charge"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/./api/charge", "get": "404", "post": "404"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/./charge", "get": "404", "post": "404"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/x/../charge", "get": "404", "post": "404"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/%2e/charge", "get": "404", "post": "404"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/x/%2e%2e/charge", "get": "404", "post": "404"}
+{"servers": ["next 14.1.0", "next 15.5.4"], "path": "/api/p//charge", "get": "308 -> /api/p/charge", "post": "308 -> /api/p/charge"}
+{"servers": ["express 4.21.1"], "setup": "plain", "path": "//charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "plain", "path": "///charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "use", "path": "//charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "use", "path": "///charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "useroot", "path": "//charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "useroot", "path": "///charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "nested", "path": "//charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "nested", "path": "///charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "sub", "path": "//charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "sub", "path": "///charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "routefn", "path": "//charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "routefn", "path": "///charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "param", "path": "//charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "param", "path": "//a/charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "opt", "path": "//charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "opt", "path": "///charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "star", "path": "//charge", "post": "200"}
+{"servers": ["express 4.21.1"], "setup": "star", "path": "///charge", "post": "200"}
+{"servers": ["express 4.21.1"], "setup": "mw", "path": "//charge", "post": "200"}
+{"servers": ["express 4.21.1"], "setup": "mw", "path": "///charge", "post": "200"}
+{"servers": ["express 4.21.1"], "setup": "mount", "path": "//api/charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "mount", "path": "/api//charge", "post": "200"}
+{"servers": ["express 4.21.1"], "setup": "mountdeep", "path": "//api/v1/charge", "post": "404"}
+{"servers": ["express 4.21.1"], "setup": "mountdeep", "path": "/api//v1/charge", "post": "200"}
+{"servers": ["express 4.21.1"], "setup": "mountdeep", "path": "/api/v1//charge", "post": "200"}
+{"servers": ["express 5.1.0"], "setup": "plain", "path": "//charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "plain", "path": "///charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "use", "path": "//charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "use", "path": "///charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "useroot", "path": "//charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "useroot", "path": "///charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "nested", "path": "//charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "nested", "path": "///charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "sub", "path": "//charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "sub", "path": "///charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "routefn", "path": "//charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "routefn", "path": "///charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "param", "path": "//charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "param", "path": "//a/charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "opt", "path": "//charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "opt", "path": "///charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "star", "path": "//charge", "post": "200"}
+{"servers": ["express 5.1.0"], "setup": "star", "path": "///charge", "post": "200"}
+{"servers": ["express 5.1.0"], "setup": "mw", "path": "//charge", "post": "200"}
+{"servers": ["express 5.1.0"], "setup": "mw", "path": "///charge", "post": "200"}
+{"servers": ["express 5.1.0"], "setup": "mount", "path": "//api/charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "mount", "path": "/api//charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "mountdeep", "path": "//api/v1/charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "mountdeep", "path": "/api//v1/charge", "post": "404"}
+{"servers": ["express 5.1.0"], "setup": "mountdeep", "path": "/api/v1//charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "plain", "path": "//charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "prefix", "path": "//api/charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "prefix", "path": "/api//charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "incl", "path": "//api/charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "incl", "path": "/api//charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "mount", "path": "//api/charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "mount", "path": "/api//charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "mountroot", "path": "//charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "mountempty", "path": "//charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "path", "path": "//charge", "post": "200"}
+{"servers": ["fastapi 0.89.0"], "setup": "param", "path": "//a/charge", "post": "404"}
+{"servers": ["fastapi 0.89.0"], "setup": "param", "path": "//charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "plain", "path": "//charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "prefix", "path": "//api/charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "prefix", "path": "/api//charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "incl", "path": "//api/charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "incl", "path": "/api//charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "mount", "path": "//api/charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "mount", "path": "/api//charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "mountroot", "path": "//charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "mountempty", "path": "//charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "path", "path": "//charge", "post": "200"}
+{"servers": ["fastapi 0.165.0"], "setup": "param", "path": "//a/charge", "post": "404"}
+{"servers": ["fastapi 0.165.0"], "setup": "param", "path": "//charge", "post": "404"}
+{"servers": ["net/http, go 1.21.13"], "path": "//charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["net/http, go 1.21.13"], "path": "/api//charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["net/http, go 1.21.13"], "path": "/charge//", "get": "301 -> /charge/", "post": "301 -> /charge/"}
+{"servers": ["net/http, go 1.21.13"], "path": "/api/./charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["net/http, go 1.24.11"], "path": "//charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["net/http, go 1.24.11"], "path": "/api//charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["net/http, go 1.24.11"], "path": "/charge//", "get": "301 -> /charge/", "post": "301 -> /charge/"}
+{"servers": ["net/http, go 1.24.11"], "path": "/api/./charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["net/http, go 1.25.5"], "path": "//charge", "get": "301 -> /charge", "post": "301 -> /charge"}
+{"servers": ["net/http, go 1.25.5"], "path": "/api//charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["net/http, go 1.25.5"], "path": "/charge//", "get": "301 -> /charge/", "post": "301 -> /charge/"}
+{"servers": ["net/http, go 1.25.5"], "path": "/api/./charge", "get": "301 -> /api/charge", "post": "301 -> /api/charge"}
+{"servers": ["net/http, go 1.26.0"], "path": "//charge", "get": "307 -> /charge", "post": "307 -> /charge"}
+{"servers": ["net/http, go 1.26.0"], "path": "/api//charge", "get": "307 -> /api/charge", "post": "307 -> /api/charge"}
+{"servers": ["net/http, go 1.26.0"], "path": "/charge//", "get": "307 -> /charge/", "post": "307 -> /charge/"}
+{"servers": ["net/http, go 1.26.0"], "path": "/api/./charge", "get": "307 -> /api/charge", "post": "307 -> /api/charge"}

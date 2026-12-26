@@ -278,17 +278,18 @@ type chainStart struct {
 }
 
 type chainResponse struct {
-	APIVersion int        `json:"api_version"`
-	Repository string     `json:"repository"`
-	Index      *lastRun   `json:"index"`
-	Start      chainStart `json:"start"`
-	Direction  string     `json:"direction"`
-	Scope      string     `json:"scope"`
-	Depth      int        `json:"depth"`
-	Caps       chainCaps  `json:"caps"`
-	Up         *chainSide `json:"up"`
-	Down       *chainSide `json:"down"`
-	Map        chainMap   `json:"map"`
+	APIVersion        int        `json:"api_version"`
+	Repository        string     `json:"repository"`
+	Index             *lastRun   `json:"index"`
+	Start             chainStart `json:"start"`
+	Direction         string     `json:"direction"`
+	Scope             string     `json:"scope"`
+	Depth             int        `json:"depth"`
+	Caps              chainCaps  `json:"caps"`
+	Up                *chainSide `json:"up"`
+	Down              *chainSide `json:"down"`
+	Map               chainMap   `json:"map"`
+	*assumptionPlaces            // of the steps
 }
 
 func computeArchitectureChain(h *apiHandler, q url.Values) (readFunc, error) {
@@ -320,12 +321,22 @@ func computeArchitectureChain(h *apiHandler, q url.Values) (readFunc, error) {
 	if err != nil {
 		return nil, err
 	}
+	editor, err := editorParam(q)
+	if err != nil {
+		return nil, err
+	}
 	return func(ctx context.Context, rd *reader, runs []store.Run) (any, error) {
 		cfg, err := h.opt.loadConfig()
 		if err != nil {
 			return nil, badRequest("reading graphvein.yaml: %v", err)
 		}
-		m, err := buildComponents(rd, cfg)
+		_, _, _, notNode := contract.ParseIdentity(id)
+		var m *archModel
+		if notNode != nil {
+			m, err = buildComponents(rd, cfg)
+		} else {
+			m, _, err = assignComponents(rd, cfg)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -341,7 +352,7 @@ func computeArchitectureChain(h *apiHandler, q url.Values) (readFunc, error) {
 			return nil, err
 		}
 		var sides map[string]*chainSide
-		if _, _, _, perr := contract.ParseIdentity(id); perr != nil {
+		if notNode != nil {
 			c, ok := m.components[id]
 			if !ok || c.Counts.Files == 0 {
 				return nil, &apiError{404, "not_found", "no node or component " + id}
@@ -386,6 +397,15 @@ func computeArchitectureChain(h *apiHandler, q url.Values) (readFunc, error) {
 		}
 		out.Up, out.Down = sides[chainDirUp], sides[chainDirDown]
 		applyMapBudget(&out)
+		var assumed [][]clients.LinkAssumption
+		for _, side := range sides {
+			for _, e := range side.Edges {
+				assumed = append(assumed, e.Assumptions)
+			}
+		}
+		if out.assumptionPlaces, err = h.assumptionPlaces(rd, editor, assumed); err != nil {
+			return nil, err
+		}
 		return out, nil
 	}, nil
 }

@@ -32,7 +32,7 @@ export function RowSecurity({ attrs, completeness }: { attrs: Record<string, unk
         <span className={enabled.unknown ? "text-muted-foreground italic" : "font-semibold"}>{enabled.text}</span>
         <span className="text-muted-foreground"> · </span>
         <span className={forced.unknown ? "text-muted-foreground italic" : ""}>{forced.text}</span>
-        {(enabled.unknown || forced.unknown) && <span className="text-muted-foreground"> (a statement the pass does not read may have set it)</span>}
+        {(enabled.unknown || forced.unknown) && <span className="text-muted-foreground"> (a statement Graphvein couldn't read may have set it)</span>}
       </p>
       {Array.isArray(policies) ? (
         policies.length === 0 ? (

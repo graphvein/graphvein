@@ -14,6 +14,9 @@ type piece struct {
 	// this literal text was inlined from, as "file:line:KEY"; empty for
 	// any other piece.
 	nextEnv string
+	// home is where an unread piece handed to a function was written (rows
+	// HP-1 to HP-5); nil for a piece of the text around it.
+	home *evaluationContext
 }
 
 func (r *resolver) pieces(file string, scope int, e expr) []piece {
@@ -46,6 +49,23 @@ type urlResult struct {
 	path, origin, base, expression string
 	valid                          bool
 	slash                          bool
+	// starts are the written starts of segments that are not fully read
+	// (`/insights${query}`): the path holds such a segment as a parameter.
+	starts []segmentStart
+	// source is the base expression, open its spelling when it is one
+	// setting the source holds no value of (base_values.go).
+	source *baseSource
+	open   string
+	// document marks the page's <base> (row BU-1).
+	document bool
+}
+
+// segmentStart is the text a partly read path segment starts with. FromEnd
+// counts segments from the path's last one (0), so a base joined before the
+// path leaves it in place.
+type segmentStart struct {
+	FromEnd int    `json:"from_end"`
+	Start   string `json:"start"`
 }
 
 func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
@@ -63,14 +83,44 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 		u.valid = false
 		return u
 	}
+	class := false
 	if !parts[0].literal {
+		var base expr
+		if base, class = r.classBase(file, parts[0].expression); class {
+			parts[0].expression = base
+		}
 		// A runtime base comes from a proven helper (row UP-39,
 		// runtime_base.go); its expression is the base's spelling.
-		if len(parts) > 1 && parts[1].literal && strings.HasPrefix(parts[1].text, "/") && (parts[0].expression.Kind == runtimeBaseKind || r.baseShaped(file, scope, parts[0].expression)) {
+		if len(parts) > 1 && parts[1].literal && strings.HasPrefix(parts[1].text, "/") && (parts[0].expression.Kind == runtimeBaseKind || parts[0].expression.Kind == documentBaseKind || class || r.baseShaped(file, scope, parts[0].expression)) {
 			u.base = "unresolved"
 			u.expression = compact(parts[0].expression.Text)
+			if class {
+				classTag("KC-5")
+				base := parts[0].expression
+				u.source = &baseSource{file: base.Name, value: *base.Object}
+			} else if parts[0].expression.Kind != documentBaseKind {
+				if parts[0].expression.Kind == runtimeBaseKind {
+					u.open = settingName(parts[0].expression)
+				} else {
+					u.source = &baseSource{file: file, scope: scope, value: parts[0].expression}
+				}
+			} else {
+				u.document = true
+			}
 			parts = parts[1:]
 		} else {
+			if parts[0].expression.Kind == documentBaseKind {
+				documentBaseTag("BU-R1")
+			}
+			u.valid = false
+			return u
+		}
+	}
+	for _, p := range parts {
+		if !p.literal && p.expression.Kind == documentBaseKind {
+			// Row BU-R1: a document base anywhere but first, or not
+			// followed by a path, places no path.
+			documentBaseTag("BU-R1")
 			u.valid = false
 			return u
 		}
@@ -108,14 +158,23 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 	if u.origin == "" && u.base == "none" && !strings.HasPrefix(parts[0].text, "/") {
 		u.base = "unresolved"
 		u.expression = "page-relative"
+		// `./api` names what `api` names below the page (URL Standard).
+		for strings.HasPrefix(parts[0].text, "./") {
+			parts[0].text = parts[0].text[2:]
+		}
 	}
 	var segments []string
 	segment := ""
 	dynamic := false
 	name := ""
+	start := "" // the literal text before the segment's first unread piece
 	flush := func() {
 		if segment != "" || dynamic {
 			if dynamic {
+				if start != "" && !strings.ContainsAny(start, "{}") {
+					// FromEnd holds the index until the length is known.
+					u.starts = append(u.starts, segmentStart{FromEnd: len(segments), Start: start})
+				}
 				segments = append(segments, "{"+name+"}")
 			} else {
 				segments = append(segments, segment)
@@ -124,6 +183,7 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 		segment = ""
 		dynamic = false
 		name = ""
+		start = ""
 	}
 	stop := false
 	// slashes counts the slashes since the last segment character: a
@@ -153,6 +213,9 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 		} else {
 			u.slash = false
 			slashes = 0
+			if !dynamic {
+				start = segment
+			}
 			dynamic = true
 			if name == "" {
 				name = dynamicName(p.expression)
@@ -167,13 +230,20 @@ func (r *resolver) template(file string, scope int, pieces []piece) urlResult {
 		// A run of slashes at the end: the path ends in `//`.
 		segments = append(segments, "")
 	}
+	for i := range u.starts {
+		u.starts[i].FromEnd = len(segments) - 1 - u.starts[i].FromEnd
+	}
 	u.path = "/" + strings.Join(segments, "/")
+	written := u.path
 	if u.expression != "page-relative" {
 		// Every TypeScript client parses the URL by the URL Standard
 		// before it sends it: dot segments are removed (row OB-A10; the
 		// TS-O cases TF-05, TA-10, TG-07, TU-02, TN-04). A dot segment
 		// after a parameter stays, and the linker does not match it.
 		u.path, _ = outbound.RemoveDots(u.path)
+	}
+	if u.path != written {
+		u.starts = nil
 	}
 	u.slash = u.slash && u.path != "/"
 	return u
@@ -198,6 +268,24 @@ func (r *resolver) defaultsBase(key string) (string, string, string, bool) {
 	return result, kind, "", true
 }
 
+// defaultsSource is the base of the writes of an object's defaults.
+func (r *resolver) defaultsSource(key string) *baseSource {
+	list := r.defaults[key]
+	if len(list) == 1 {
+		return list[0].source
+	}
+	out := &baseSource{value: expr{Kind: "dynamic", Text: "defaults.baseURL"}}
+	for _, a := range list {
+		if a.source != nil {
+			out.union = append(out.union, *a.source)
+		}
+	}
+	if len(out.union) == 0 {
+		return nil
+	}
+	return out
+}
+
 func (r *resolver) attributes(file string, scope int, q request, method string, static bool, basePaths map[string]string) map[string]any {
 	attrs := map[string]any{"library": q.library, "method": nil, "origin": nil, "path_template": nil, "base": "none", "status": "dynamic", "match": nil, "candidates": []string{}, "candidate_count": 0}
 	if static {
@@ -210,7 +298,18 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 		// getUrl treats even an absolute URL spelling as a request path.
 		pieces[0].text = "/" + pieces[0].text
 	}
+	var rewritten addressBase
+	if q.library == "axios" && !q.pageOrigin {
+		// Rows IW-1 to IW-4: what the object's interceptors do.
+		var ok bool
+		if pieces, rewritten, ok = r.intercepted(file, scope, q.object, pieces); !ok {
+			q.unreadAddress = true
+		}
+	}
 	u := r.template(file, scope, pieces)
+	if q.unreadAddress {
+		u = urlResult{base: "unresolved"}
+	}
 	if q.library == "angular" && q.angular.kind != "" && !q.pageOrigin {
 		if q.angular.opaque {
 			// An opaque rewrite can replace resource segments as well as the base.
@@ -218,6 +317,7 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 		} else if q.angular.kind == "unresolved" {
 			u.base = "unresolved"
 			u.expression = "angular interceptor"
+			u.source = q.angular.source
 		} else if u.origin != "" {
 			u = urlResult{base: "unresolved"}
 		} else if u.valid {
@@ -227,7 +327,9 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 		}
 	}
 	slash := u.slash
+	read := u
 	baseText, baseKind, baseExpression := "", "none", ""
+	var source *baseSource
 	if q.library == "hey-api" && !q.pageOrigin {
 		base := r.heyClients[q.object.key].base
 		if b, ok := property(q.config, "baseURL"); ok {
@@ -238,7 +340,7 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 				if u.origin != "" {
 					u = urlResult{base: "unresolved"}
 				} else {
-					u.base, u.expression = "unresolved", base.expression
+					u.base, u.expression, u.source = "unresolved", base.expression, base.source
 				}
 			} else if base.kind != "none" {
 				// The bundled client prepends '/' to relative URL text and
@@ -253,9 +355,15 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 			}
 		}
 	}
+	if q.library == "axios" && r.axiosCallRefused(q.object) {
+		// An interceptor or defaults write rewrites the URL or method of
+		// the object's requests (row AX-G1).
+		u = urlResult{base: "unresolved"}
+	}
 	if q.library == "axios" && !q.pageOrigin {
-		if b, ok := property(q.config, "baseURL"); ok {
+		if b, ok := property(q.config, "baseURL"); ok && !q.config.Spread() {
 			baseText, ok = r.literal(file, scope, b, nil)
+			source = &baseSource{file: file, scope: scope, value: b}
 			baseExpression = compact(b.Text)
 			baseKind = "unresolved"
 			if ok {
@@ -264,10 +372,27 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 					baseKind = "constant"
 				}
 			}
-		} else if q.object.base != nil {
+		} else if option, named, known := lastOption(q.options); !known {
+			classTag("KC-7")
+			baseExpression, baseKind = "baseURL", "unresolved"
+			source = &baseSource{file: file, value: expr{Kind: "dynamic", Text: "baseURL"}}
+		} else if option != nil {
+			classTag("KC-7")
+			source = option
+			baseText, ok = r.literal(source.file, source.scope, source.value, nil)
+			baseExpression, baseKind = settingName(source.value), "unresolved"
+			if ok {
+				baseKind = "literal"
+				if named || source.value.Kind != "literal" {
+					baseKind = "constant"
+				}
+			}
+		} else if _, written := r.defaults[objectKey(q.object)]; q.object.base != nil && !written {
+			// A module-level write replaces the base create() gave (row KC-6).
 			b := *q.object.base
 			var ok bool
 			baseText, ok = r.literal(q.object.file, q.object.scope, b, nil)
+			source = &baseSource{file: q.object.file, scope: q.object.scope, value: b}
 			baseExpression = compact(b.Text)
 			baseKind = "unresolved"
 			if ok {
@@ -280,14 +405,20 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 			key := objectKey(q.object)
 			text, kind, expression, present := r.defaultsBase(key)
 			if !present && q.object.kind == "axios" {
-				text, kind, expression, present = r.defaultsBase("axios:default")
+				key = defaultOrigin
+				text, kind, expression, present = r.defaultsBase(key)
 			}
 			if present {
 				baseText = text
 				baseKind = kind
 				baseExpression = expression
+				source = r.defaultsSource(key)
 			}
 		}
+		if rewritten.replaces(baseText, baseKind) {
+			source = rewritten.source
+		}
+		baseText, baseKind, baseExpression = rewritten.over(baseText, baseKind, baseExpression)
 	}
 	join := ""
 	if (q.library == libraryGot || q.library == libraryKy) && !q.pageOrigin {
@@ -317,13 +448,26 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 	if u.origin != "" {
 		baseKind = "none"
 	}
+	if q.library == "axios" && u.valid && u.base == "unresolved" && u.expression != "page-relative" && (baseKind == "unresolved" || baseText != "") {
+		// The URL starts with an unresolved base of its own (a document
+		// base, an environment base) under an instance, config or defaults
+		// baseURL: axios ignores the baseURL when that value is absolute
+		// and prefixes it otherwise, so the path is not read (row AX-G3;
+		// for a document base the BU-R1 outcome).
+		woTag("AX-G3")
+		u = urlResult{base: "unresolved"}
+	}
 	if u.valid && baseKind != "none" && baseText != "" {
 		joined := strings.TrimRight(baseText, "/") + "/" + strings.TrimLeft(u.path, "/")
 		u = r.template(file, scope, []piece{{literal: true, text: joined}})
-		u.base = baseKind
+		if strings.TrimRight(baseText, "/") != "." {
+			// A base of "." leaves the path relative to the page.
+			u.base = baseKind
+		}
 	} else if u.valid && baseKind == "unresolved" {
 		u.base = "unresolved"
-		u.expression = baseExpression
+		u.expression, u.source, u.open = baseExpression, source, ""
+		join = joinAxios
 	}
 	if !u.valid && (baseText != "" || baseKind == "unresolved") {
 		u.base = baseKind
@@ -352,9 +496,31 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 			u.expression = ""
 		}
 	}
+	if u.valid && u.origin == "" && u.expression == "page-relative" && u.base != "configured" && (q.library == "fetch" || q.library == "axios" || q.library == "angular") {
+		if r.worker(file) {
+			// It resolves against the address of its own script.
+			pageTag("PB-U")
+			u = urlResult{base: "unresolved"}
+		}
+	}
+	if u.valid && u.origin == "" && u.expression == "page-relative" && u.base != "configured" && (q.library == "fetch" || q.library == "axios" || q.library == "angular") {
+		// Rows PB-1 and PB-U: relative to the page's base address.
+		if resolved, from, ok := r.pageAddress(file, u.path); ok {
+			u.path, u.base, u.expression = resolved, "literal", ""
+			attrs["page_base"] = from
+		}
+	}
 	attrs["base"] = u.base
 	if u.base == "unresolved" {
 		attrs["base_expression"] = u.expression
+		if u.document {
+			attrs[documentBased] = true
+		}
+		if u.source != nil {
+			attrs[baseSourceKey] = u.source
+		} else if u.open != "" && u.expression != "page-relative" {
+			attrs[openBase] = u.open
+		}
 		if join != "" && u.valid {
 			attrs["base_join"] = join
 		}
@@ -364,6 +530,9 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 	}
 	if u.valid {
 		attrs["path_template"] = u.path
+		if len(read.starts) > 0 && strings.HasSuffix(u.path, strings.TrimPrefix(read.path, "/")) {
+			attrs["segment_starts"] = read.starts
+		}
 		if slash && u.path != "/" {
 			attrs["trailing_slash"] = true
 		}

@@ -107,13 +107,16 @@ type constraintDef struct {
 
 // referenceDef is a REFERENCES clause or a table-level FOREIGN KEY.
 type referenceDef struct {
-	name     *string
-	local    []string
-	table    qname
-	columns  []string // nil: the referenced table's primary key
-	onDelete *string
-	onUpdate *string
-	span     byteSpan
+	name *string
+	// writtenName is the name an Alembic operation writes when the
+	// database's (name) is unknown.
+	writtenName string
+	local       []string
+	table       qname
+	columns     []string // nil: the referenced table's primary key
+	onDelete    *string
+	onUpdate    *string
+	span        byteSpan
 	// matchNotSimple is set by MATCH FULL or MATCH PARTIAL: a NULL in one
 	// column then does not exempt a row from the check (B2).
 	matchNotSimple bool

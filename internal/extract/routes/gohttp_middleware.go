@@ -184,7 +184,7 @@ func (l *goLinker) routeMiddleware(g *goGraph, reg *goRegistration) ([]map[strin
 	var paths []goMWPath
 	budget := maxGoMWChains
 	over := false
-	for _, obj := range reg.objects {
+	for _, obj := range l.realObjects(reg.objects) {
 		ps, ok := l.mwPaths(g, obj, "", pt, true, map[string]bool{}, &budget)
 		if !ok {
 			over = true

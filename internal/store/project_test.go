@@ -487,9 +487,18 @@ func TestProjectMigrationFromVersion4(t *testing.T) {
 		after := tableRows(t, db, dialect)
 		// Migration 6 adds index_runs.settings: NULL (unknown) on every
 		// run from before it.
-		for i, row := range before["index_runs"] {
-			before["index_runs"][i] = row + "|<nil>"
+		// Migration 7 adds credentials_masked: 1 on Postgres, where older
+		// programs are kept out by it, and NULL on SQLite.
+		masked := "|<nil>"
+		if dialect == "postgres" {
+			masked = "|1"
 		}
+		for i, row := range before["index_runs"] {
+			before["index_runs"][i] = row + "|<nil>" + masked
+		}
+		// Migration 7 empties the fact cache: an earlier version cached the
+		// credentials of the source (ADR 0122).
+		before["fact_cache"] = []string{}
 		for table, rows := range before {
 			if !reflect.DeepEqual(after[table], rows) {
 				t.Errorf("migration changed %s: %d rows -> %d", table, len(rows), len(after[table]))

@@ -44,7 +44,10 @@ class LinkPrecisionTest(unittest.TestCase):
 
     def test_tiers(self):
         self.assertEqual(lp["tier_of"](0.9, "exact", None), "exact-0.9")
+        self.assertEqual(lp["tier_of"](0.8, "exact", None), "exact-setting-0.8")
         self.assertEqual(lp["tier_of"](0.7, "exact", "https://h"), "exact-origin-0.7")
+        self.assertEqual(lp["tier_of"](0.6, "exact", None), "exact-assumed-0.6")
+        self.assertEqual(lp["tier_of"](0.3, "exact", None), "exact-assumed-0.3")
         self.assertEqual(lp["tier_of"](0.6, "suffix", None), "suffix-0.6")
 
     def test_export(self):

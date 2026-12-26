@@ -577,7 +577,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 		}
 		handlerID, _ := attrs["handler"].(string)
 		if shape, built, err := shaper.shapeOf(reg, handlerID, entries, attrs); err == nil {
-			attrs[routeshape.AttributeKey] = shape
+			routeshape.Store(attrs, shape)
 			// Model-type uses (row MT-7).
 			routeshape.SetModelUses(attrs, built)
 		} else {

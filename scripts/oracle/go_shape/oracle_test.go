@@ -40,6 +40,7 @@ import (
 	"testing"
 
 	"example.com/gvshape/chiapp"
+	"example.com/gvshape/gate"
 	"example.com/gvshape/ginapp"
 	"example.com/gvshape/mux"
 	"example.com/gvshape/review"
@@ -72,8 +73,9 @@ type typeExport struct {
 }
 
 type provenance struct {
-	Kind string `json:"kind"`
-	Rule string `json:"rule"`
+	Kind      string `json:"kind"`
+	Rule      string `json:"rule"`
+	Condition string `json:"condition"`
 }
 
 type param struct {
@@ -100,6 +102,8 @@ type response struct {
 type shape struct {
 	Path      struct{ Items []param }   `json:"path"`
 	Query     struct{ Items []param }   `json:"query"`
+	Header    struct{ Items []param }   `json:"header"`
+	Cookie    struct{ Items []param }   `json:"cookie"`
 	Body      struct{ Items []content } `json:"body"`
 	Responses struct {
 		Items  []response
@@ -801,4 +805,105 @@ func keys(m map[string]response) []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// TestGoShapeMiddleware checks row SH-G39 on the package gate, served by
+// real gin and chi: the statuses observed on a route's requests must be
+// the claimed ones (a 204 of Preflight is claimed under a condition no GET
+// meets), and a middleware's name is claimed exactly when sending it
+// changes the answer of an otherwise equal request.
+func TestGoShapeMiddleware(t *testing.T) {
+	gin.SetMode(gin.ReleaseMode)
+	var routes []routeExport
+	readJSON(t, "shapes.json", &routes)
+	type request struct{ header, query, cookie [2]string }
+	key := request{header: [2]string{"X-Api-Key", "key-1"}}
+	cases := map[string][]request{
+		"/before":          {{}, key},
+		"/open":            {{}, key},
+		"/debug/me":        {{}, {cookie: [2]string{"sid", "1"}}},
+		"/private/me":      {{}, key, {query: [2]string{"key", "key-1"}}},
+		"/private/session": {{}, key, {query: [2]string{"key", "key-1"}}, {header: key.header, cookie: [2]string{"sid", "1"}}},
+		"/inline/me":       {{}, {header: [2]string{"X-Trace", "refuse"}}},
+		"/chi":             {{header: [2]string{"Authorization", "x"}}},
+	}
+	ginSrv, chiSrv := httptest.NewServer(gate.NewGin()), httptest.NewServer(gate.NewChi())
+	defer ginSrv.Close()
+	defer chiSrv.Close()
+	n, checked := counts{}, 0
+	for _, r := range routes {
+		if len(r.Templates) != 1 || cases[r.Templates[0]] == nil || !strings.Contains(r.Identity, "gate/gate.go") {
+			continue
+		}
+		path := r.Templates[0]
+		checked++
+		srv := ginSrv
+		if path == "/chi" {
+			srv = chiSrv
+		}
+		observed, last, effective := map[string]bool{}, "", map[string]bool{}
+		for _, c := range cases[path] {
+			req, err := http.NewRequest("GET", srv.URL+path, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var names []string
+			if c.header[0] != "" {
+				req.Header.Set(c.header[0], c.header[1])
+				names = append(names, "header "+c.header[0])
+			}
+			if c.query[0] != "" {
+				req.URL.RawQuery = url.Values{c.query[0]: {c.query[1]}}.Encode()
+				names = append(names, "query "+c.query[0])
+			}
+			if c.cookie[0] != "" {
+				req.AddCookie(&http.Cookie{Name: c.cookie[0], Value: c.cookie[1]})
+				names = append(names, "cookie "+c.cookie[0])
+			}
+			res, err := http.DefaultClient.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			res.Body.Close()
+			status := fmt.Sprint(res.StatusCode)
+			observed[status] = true
+			if last != "" && status != last {
+				effective[names[len(names)-1]] = true
+			}
+			if last == "" {
+				last = status
+			}
+			n["requests"]++
+		}
+		claimed := map[string]bool{}
+		for _, x := range r.Shape.Responses.Items {
+			n["statuses"]++
+			if x.Status == "204" && x.Provenance.Condition != "" {
+				if observed["204"] {
+					t.Errorf("%s: 204 observed on GET", path)
+				}
+				continue
+			}
+			claimed[x.Status] = true
+		}
+		if !reflect.DeepEqual(claimed, observed) {
+			t.Errorf("%s: statuses claimed %v, observed %v", path, claimed, observed)
+		}
+		names := map[string]bool{}
+		for section, items := range map[string][]param{"query": r.Shape.Query.Items, "header": r.Shape.Header.Items, "cookie": r.Shape.Cookie.Items} {
+			for _, p := range items {
+				if p.Provenance.Kind == "read_in_middleware" {
+					n["names"]++
+					names[section+" "+p.Name] = true
+				}
+			}
+		}
+		if !reflect.DeepEqual(names, effective) {
+			t.Errorf("%s: names claimed %v, effective %v", path, names, effective)
+		}
+	}
+	if checked != len(cases) {
+		t.Errorf("%d routes checked, want %d", checked, len(cases))
+	}
+	t.Logf("middleware comparisons:\n%s", n)
 }

@@ -16,7 +16,7 @@
 // calls the handler makes. The unit is in each chip's accessible name and
 // tooltip ("N lines") and in the strip's note; the numbers are unchanged.
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, UserPen } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 
 import type { ScopeLabel, Transport } from "@/api/endpoints";
@@ -26,6 +26,7 @@ import { familyName, scopeChip } from "@/components/precision/words";
 import { column, FamilyChip } from "@/sections/api/precision";
 import { TIER_STYLE } from "@/sections/api/flow/FlowEdge";
 import { FILTER_TIERS, type FilterTier, type Tier } from "@/sections/api/flow/tiers";
+import { DeclaredSample } from "@/components/DeclaredLink";
 import { useLabelStyle } from "@/hooks/useLabels";
 import type { LabelStyle } from "@/lib/labelChoice";
 import { label, RANK_NOTE, type WordedTier } from "@/lib/labels";
@@ -94,6 +95,8 @@ export interface LegendProps {
    * chain), which the cards' file labels never cover. */
   codeCallsPrecision?: ScopeLabel | null;
   counts: Map<Tier, number>;
+  /** Drawn lines that rest on an address the user gave. */
+  declared?: number;
   tiers: ReadonlySet<FilterTier>;
   onToggle: (tier: FilterTier) => void;
   onGap: (category: "dynamic" | "unmatched") => void;
@@ -145,7 +148,7 @@ function hasChip(...labels: (ScopeLabel | null)[]): boolean {
 
 /** Legend renders the strip below the canvas and, behind its Legend
  * button, the full legend. */
-export function Legend({ counts, tiers, onToggle, onGap, transport = "http", precision = null, callersPrecision = null, codeCallsPrecision = null, defaultOpen = false }: LegendProps) {
+export function Legend({ counts, tiers, onToggle, onGap, transport = "http", precision = null, callersPrecision = null, codeCallsPrecision = null, defaultOpen = false, declared = 0 }: LegendProps) {
   const style = useLabelStyle();
   const textOf = (t: Tier) => legendText(style, t);
   const [open, setOpen] = useState(defaultOpen);
@@ -213,9 +216,7 @@ export function Legend({ counts, tiers, onToggle, onGap, transport = "http", pre
           </div>
           <div className="text-muted-foreground">
             Counts are lines, not callers. Dimmed lines are filtered, not removed.{" "}
-            <span data-testid="flow-legend-rank" title={RANK_NOTE}>
-              A number is a fixed rank per match rule, not a probability.
-            </span>
+            <span data-testid="flow-legend-rank">{RANK_NOTE}</span>
           </div>
           {/* An external run's labels show no chip (O6 a): then no heading
               either, as the summary strip does. */}
@@ -237,6 +238,14 @@ export function Legend({ counts, tiers, onToggle, onGap, transport = "http", pre
             <TierChip key={t} t={t} n={counts.get(t) ?? 0} on={tiers.has(t)} onToggle={onToggle} testId={`chip-${t}`} />
           ))}
         </span>
+        {declared > 0 && (
+          <span className="mx-1 inline-flex h-7 items-center gap-1.5 whitespace-nowrap" title="These calls are linked by an address you gave in graphvein.yaml." data-testid="flow-legend-declared">
+            <DeclaredSample color="--edge" />
+            <UserPen aria-hidden="true" className="size-3.5 text-dynamic" />
+            Declared by you
+            <span className="rounded-[4px] bg-muted px-1 font-mono">{declared}</span>
+          </span>
+        )}
         <span className="ml-1 whitespace-nowrap text-muted-foreground" title={hidden.title} data-testid="flow-legend-hidden">
           {hidden.text}
         </span>

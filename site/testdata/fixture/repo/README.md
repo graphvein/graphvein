@@ -2,8 +2,6 @@
 
 <!-- site:lead -->
 **Which calls hit this route?**
-
-The fixture links calls to routes.
 <!-- /site:lead -->
 
 ## Status

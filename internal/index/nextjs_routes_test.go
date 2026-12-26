@@ -97,6 +97,11 @@ func TestNextRoutesFixture(t *testing.T) {
 		if strings.HasPrefix(e.Target, "route:docs/") {
 			want = 0.6
 		}
+		for _, n := range snapshot.Nodes {
+			if n.Identity == e.Source {
+				want = openBaseConfidence(n.Attributes, want)
+			}
+		}
 		if e.Confidence != want {
 			t.Errorf("%s -> %s: confidence %v, want %v", e.Source, e.Target, e.Confidence, want)
 		}

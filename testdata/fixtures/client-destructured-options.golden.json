@@ -649,6 +649,62 @@
         {
           "file": "callers.ts",
           "span": {
+            "end_column": 58,
+            "end_line": 12,
+            "start_column": 36,
+            "start_line": 12
+          }
+        },
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 39,
+            "start_column": 9,
+            "start_line": 39
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#unauthed.GET%20ITEMS",
+      "target": "route:backend.ts#GET%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 13,
+            "start_column": 40,
+            "start_line": 13
+          }
+        },
+        {
+          "file": "api.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 39,
+            "start_column": 9,
+            "start_line": 39
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:callers.ts#unauthedPost.POST%20ITEMS",
+      "target": "route:backend.ts#POST%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
             "end_column": 72,
             "end_line": 11,
             "start_column": 33,
@@ -679,6 +735,230 @@
       "provenance": "inferred",
       "source": "client_call:callers.ts#update.PUT%20ITEMS",
       "target": "route:backend.ts#PUT%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 66,
+            "end_line": 78,
+            "start_column": 35,
+            "start_line": 78
+          }
+        },
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 9,
+            "start_column": 9,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:refused.ts#viaBare.POST%20ITEMS",
+      "target": "route:backend.ts#POST%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 83,
+            "end_line": 84,
+            "start_column": 43,
+            "start_line": 84
+          }
+        },
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 51,
+            "start_column": 9,
+            "start_line": 51
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:refused.ts#viaClosureWrite.PATCH%20ITEMS",
+      "target": "route:backend.ts#PATCH%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 85,
+            "end_line": 81,
+            "start_column": 40,
+            "start_line": 81
+          }
+        },
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 30,
+            "start_column": 9,
+            "start_line": 30
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:refused.ts#viaElseWrite.POST%20ITEMS",
+      "target": "route:backend.ts#POST%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 71,
+            "end_line": 83,
+            "start_column": 38,
+            "start_line": 83
+          }
+        },
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 44,
+            "start_column": 9,
+            "start_line": 44
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:refused.ts#viaEscaped.PUT%20ITEMS",
+      "target": "route:backend.ts#PUT%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 77,
+            "end_line": 85,
+            "start_column": 40,
+            "start_line": 85
+          }
+        },
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 56,
+            "start_column": 19,
+            "start_line": 56
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:refused.ts#viaLateWrite.PATCH%20ITEMS",
+      "target": "route:backend.ts#PATCH%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 82,
+            "start_column": 40,
+            "start_line": 82
+          }
+        },
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 38,
+            "start_column": 9,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:refused.ts#viaLoopWrite.PUT%20ITEMS",
+      "target": "route:backend.ts#PUT%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 72,
+            "end_line": 79,
+            "start_column": 38,
+            "start_line": 79
+          }
+        },
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 14,
+            "start_column": 9,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:refused.ts#viaRenamed.POST%20ITEMS",
+      "target": "route:backend.ts#POST%20%2Ft125-do-items",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 102,
+            "end_line": 86,
+            "start_column": 63,
+            "start_line": 86
+          }
+        },
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 66,
+            "start_column": 9,
+            "start_line": 66
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": "client_call:refused.ts#viaUnknownKey.DELETE%20ITEMS",
+      "target": "route:backend.ts#DELETE%20%2Ft125-do-items",
       "type": "edge"
     },
     {
@@ -1789,6 +2069,44 @@
         {
           "file": "callers.ts",
           "span": {
+            "end_column": 58,
+            "end_line": 12,
+            "start_column": 36,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#unauthed",
+      "target": "client_call:callers.ts#unauthed.GET%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
+            "end_column": 98,
+            "end_line": 13,
+            "start_column": 40,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:callers.ts#unauthedPost",
+      "target": "client_call:callers.ts#unauthedPost.POST%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callers.ts",
+          "span": {
             "end_column": 72,
             "end_line": 11,
             "start_column": 33,
@@ -2055,6 +2373,158 @@
         {
           "file": "refused.ts",
           "span": {
+            "end_column": 66,
+            "end_line": 78,
+            "start_column": 35,
+            "start_line": 78
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaBare",
+      "target": "client_call:refused.ts#viaBare.POST%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 83,
+            "end_line": 84,
+            "start_column": 43,
+            "start_line": 84
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaClosureWrite",
+      "target": "client_call:refused.ts#viaClosureWrite.PATCH%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 85,
+            "end_line": 81,
+            "start_column": 40,
+            "start_line": 81
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaElseWrite",
+      "target": "client_call:refused.ts#viaElseWrite.POST%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 71,
+            "end_line": 83,
+            "start_column": 38,
+            "start_line": 83
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaEscaped",
+      "target": "client_call:refused.ts#viaEscaped.PUT%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 77,
+            "end_line": 85,
+            "start_column": 40,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaLateWrite",
+      "target": "client_call:refused.ts#viaLateWrite.PATCH%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 82,
+            "start_column": 40,
+            "start_line": 82
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaLoopWrite",
+      "target": "client_call:refused.ts#viaLoopWrite.PUT%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 60,
+            "end_line": 80,
+            "start_column": 42,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaMethodWrite",
+      "target": "client_call:refused.ts#viaMethodWrite.DYNAMIC%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 72,
+            "end_line": 79,
+            "start_column": 38,
+            "start_line": 79
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaRenamed",
+      "target": "client_call:refused.ts#viaRenamed.POST%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
             "end_column": 80,
             "end_line": 87,
             "start_column": 41,
@@ -2066,6 +2536,25 @@
       "provenance": "fact",
       "source": "function:refused.ts#viaTwoHolders",
       "target": "client_call:refused.ts#viaTwoHolders.DYNAMIC%20ITEMS",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "refused.ts",
+          "span": {
+            "end_column": 102,
+            "end_line": 86,
+            "start_column": 63,
+            "start_line": 86
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:refused.ts#viaUnknownKey",
+      "target": "client_call:refused.ts#viaUnknownKey.DELETE%20ITEMS",
       "type": "edge"
     },
     {
@@ -2314,7 +2803,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": "function:api.ts#fetchData"
       },
@@ -2722,6 +3211,82 @@
             "conditional": false,
             "match": "exact",
             "origin": null,
+            "resolution": "evaluated",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#getUnauthedData"
+      },
+      "content_hash": "sha256:c7301efdc0777a275be130dad5d1dcc8e414467d794a7180dcf9bc841b6c7f4e",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#unauthed.GET%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET ITEMS",
+      "qualified_name": "unauthed.GET ITEMS",
+      "span": {
+        "end_column": 58,
+        "end_line": 12,
+        "start_column": 36,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:api.ts#getUnauthedData"
+      },
+      "content_hash": "sha256:6ff636753f077e83a0cb11e632bd79b2377b48b5081ada30be1acedd5756f5ca",
+      "file": "callers.ts",
+      "identity": "client_call:callers.ts#unauthedPost.POST%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST ITEMS",
+      "qualified_name": "unauthedPost.POST ITEMS",
+      "span": {
+        "end_column": 98,
+        "end_line": 13,
+        "start_column": 40,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#GET%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
             "resolution": "constant",
             "status": "linked",
             "template": "/t125-do-items"
@@ -2839,7 +3404,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -2876,7 +3441,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -2913,7 +3478,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -2950,7 +3515,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -2987,7 +3552,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -3024,7 +3589,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -3061,7 +3626,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -3098,7 +3663,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -3172,7 +3737,7 @@
             "template": null
           }
         ],
-        "status": "dynamic",
+        "status": "wrapper",
         "url_expression": "url",
         "wrapper": null
       },
@@ -3188,6 +3753,309 @@
         "end_line": 66,
         "start_column": 9,
         "start_line": 66
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#bare"
+      },
+      "content_hash": "sha256:7cb1cc225cf436b48fb98fd3787fa35f0660c694cd8e258144714bf5686af497",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaBare.POST%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST ITEMS",
+      "qualified_name": "viaBare.POST ITEMS",
+      "span": {
+        "end_column": 66,
+        "end_line": 78,
+        "start_column": 35,
+        "start_line": 78
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "PATCH",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#PATCH%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#closureWrite"
+      },
+      "content_hash": "sha256:0b5d68505ceb091f40cc171bc475c2c5e8ff7140cf6cff3228e28b6ca47031eb",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaClosureWrite.PATCH%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "PATCH ITEMS",
+      "qualified_name": "viaClosureWrite.PATCH ITEMS",
+      "span": {
+        "end_column": 83,
+        "end_line": 84,
+        "start_column": 43,
+        "start_line": 84
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#elseWrite"
+      },
+      "content_hash": "sha256:202d3262ac280fde8d20e1e88c0da788df6922dfa08c89a2a1a3a32ecf06d7f3",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaElseWrite.POST%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST ITEMS",
+      "qualified_name": "viaElseWrite.POST ITEMS",
+      "span": {
+        "end_column": 85,
+        "end_line": 81,
+        "start_column": 40,
+        "start_line": 81
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "PUT",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#PUT%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#escaped"
+      },
+      "content_hash": "sha256:cd9d9a40efb69861ac777e54ed4e29ea525ff2f8ebf27014817cbe3c297abc5f",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaEscaped.PUT%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "PUT ITEMS",
+      "qualified_name": "viaEscaped.PUT ITEMS",
+      "span": {
+        "end_column": 71,
+        "end_line": 83,
+        "start_column": 38,
+        "start_line": 83
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "PATCH",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#PATCH%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#lateWrite"
+      },
+      "content_hash": "sha256:6d76f9a1a4a03f2251e6fcafbbb998825517a6c9de98c63e6d2dbb547120ab66",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaLateWrite.PATCH%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "PATCH ITEMS",
+      "qualified_name": "viaLateWrite.PATCH ITEMS",
+      "span": {
+        "end_column": 77,
+        "end_line": 85,
+        "start_column": 40,
+        "start_line": 85
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "PUT",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#PUT%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#loopWrite"
+      },
+      "content_hash": "sha256:d8a800639264d32e97f73ab7cc4ffa112ff13cc48986a4f13243a4df6b00f1b5",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaLoopWrite.PUT%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "PUT ITEMS",
+      "qualified_name": "viaLoopWrite.PUT ITEMS",
+      "span": {
+        "end_column": 75,
+        "end_line": 82,
+        "start_column": 40,
+        "start_line": 82
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": null,
+        "method_expression": "",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "constant",
+            "status": "dynamic",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#methodWrite"
+      },
+      "content_hash": "sha256:952ed53b15c48ce739fb1305cb3d24c43c7aaae5ed725158a8dca9501bdc272f",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaMethodWrite.DYNAMIC%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DYNAMIC ITEMS",
+      "qualified_name": "viaMethodWrite.DYNAMIC ITEMS",
+      "span": {
+        "end_column": 60,
+        "end_line": 80,
+        "start_column": 42,
+        "start_line": 80
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#POST%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#renamed"
+      },
+      "content_hash": "sha256:f76c57da5a5e03c7036f12d778002e1e05fca9f17451a54f4660852293c78dc4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaRenamed.POST%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST ITEMS",
+      "qualified_name": "viaRenamed.POST ITEMS",
+      "span": {
+        "end_column": 72,
+        "end_line": 79,
+        "start_column": 38,
+        "start_line": 79
       },
       "type": "node"
     },
@@ -3225,6 +4093,44 @@
         "end_line": 87,
         "start_column": 41,
         "start_line": 87
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "library": "fetch",
+        "method": "DELETE",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [
+              "route:backend.ts#DELETE%20%2Ft125-do-items"
+            ],
+            "conditional": false,
+            "match": "exact",
+            "origin": null,
+            "resolution": "constant",
+            "status": "linked",
+            "template": "/t125-do-items"
+          }
+        ],
+        "status": "linked",
+        "url_expression": "ITEMS",
+        "wrapper": "function:refused.ts#unknownKey"
+      },
+      "content_hash": "sha256:76b0fd1e09c5b640d2e38ec1e4dbd7c33526764a0e60feeab516fbfd8bd87ed4",
+      "file": "refused.ts",
+      "identity": "client_call:refused.ts#viaUnknownKey.DELETE%20ITEMS",
+      "kind": "client_call",
+      "level": 4,
+      "name": "DELETE ITEMS",
+      "qualified_name": "viaUnknownKey.DELETE ITEMS",
+      "span": {
+        "end_column": 102,
+        "end_line": 86,
+        "start_column": 63,
+        "start_line": 86
       },
       "type": "node"
     },
@@ -4174,15 +5080,18 @@
         ],
         "pattern": "/t125-do-items",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4190,8 +5099,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4208,12 +5117,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4221,7 +5141,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:d247f9ef4089375531630788038c95abd99ee2f89bef393a35e4977daf2384a2",
@@ -4255,15 +5175,18 @@
         ],
         "pattern": "/t125-do-items",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4271,8 +5194,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4289,12 +5212,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4302,7 +5236,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:33421e0a93d361d1d84031153e8f1923b2e108e4d339bc46884ee7a1c4c61e41",
@@ -4336,15 +5270,18 @@
         ],
         "pattern": "/t125-do-items",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4352,8 +5289,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4370,12 +5307,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4383,7 +5331,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:45faad6d366ef038f483eb4e700726b0c8aa672b78697d40c71c339f94752f90",
@@ -4417,15 +5365,18 @@
         ],
         "pattern": "/t125-do-items",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4433,8 +5384,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4451,12 +5402,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4464,7 +5426,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:76aba10a84486dd81aa1ff78f582307cbb27804403146fc11f4a89ad4d5c9517",
@@ -4498,15 +5460,18 @@
         ],
         "pattern": "/t125-do-items",
         "shape": {
+          "version": 2
+        },
+        "shape_full": {
           "body": {
             "items": [],
-            "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "cookie": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "follow": {
             "chains": [],
@@ -4514,8 +5479,8 @@
           },
           "header": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "models": [],
           "path": {
@@ -4532,12 +5497,23 @@
           },
           "query": {
             "items": [],
-            "reason": "the handler reads no request property",
-            "state": "not_read"
+            "reason": "None used in the handler or the middleware before it.",
+            "state": "none_found"
           },
           "responses": {
+            "gaps": [
+              {
+                "cause": "response_use",
+                "places": [
+                  {
+                    "file": "backend.ts",
+                    "function": "handler",
+                    "line": 3
+                  }
+                ]
+              }
+            ],
             "items": [],
-            "reason": "the handler does not use a response parameter in a read form",
             "state": "not_read"
           },
           "security": {
@@ -4545,7 +5521,7 @@
             "state": "not_read"
           },
           "security_schemes": [],
-          "version": 1
+          "version": 2
         }
       },
       "content_hash": "sha256:474b3f3a63af4cac39ef8c8990ca2885913246ec96136e8b65a7db12e0f11688",

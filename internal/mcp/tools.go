@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"path"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -14,6 +15,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/server"
@@ -28,8 +30,10 @@ var tools = []tool{
 		description: "Is the index current, and what can be trusted? Freshness (changed files since the last index, paged), the last run, extractor match and precision refusal; in project mode every member and the link pass."},
 	{name: "find", title: "Find stored nodes", project: true, register: toolFor(findTool),
 		description: "Where is X defined? Stored nodes whose identity, exact name or qualified-name suffix matches term, with file and line. No match means no stored node matches, never that it does not exist."},
+	{name: "search_text", title: "Search the text of the files", project: true, register: toolFor(searchTextTool),
+		description: "Which lines hold this text? For what has no stored name (settings, topics, SQL, messages, comments) and to check that a list from another tool is complete. A text or regular expression in the indexed files, each match with file, line and the stored function or route around it, whose id the other tools take. A text match is not a fact about the code. Credentials are shown as * and never found."},
 	{name: "endpoints", title: "List endpoints", project: true, register: toolFor(endpointsTool),
-		description: "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead'. CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted."},
+		description: "Which routes (or IPC commands, server actions) exist? Rows of the API view with caller counts and flags, filtered by method and path prefix, paged; caller_count 0 is 'no stored caller', never 'dead': the row's uncalled verdict says whether calls that could not be followed may reach it (filter: uncalled). CLI commands and MCP tools come in tiers: fact (default) holds by the code alone, inferred only under named assumptions, each naming what to verify (assumption texts, evidence band); a fact answer counts what it leaves out in omitted."},
 	{name: "endpoint", title: "Endpoint detail", project: true, register: toolFor(endpointTool),
 		description: "What does this route do? Handler, request and response shape by section state, callers with their stored edges and match, and near misses (candidates, never callers). target: identity, 'METHOD /path' as served, or a name. A CLI command or MCP tool states its tier first: fact, or inferred with the assumptions to verify; a fact one's inferred details come apart with theirs."},
 	{name: "source", title: "Source lines", project: true, register: toolFor(sourceTool),
@@ -67,7 +71,7 @@ type statusArgs struct {
 type findArgs struct {
 	Term       string `json:"term" jsonschema:"identity, exact name or qualified-name suffix (case-sensitive)"`
 	Kind       string `json:"kind,omitempty" jsonschema:"node kind, for example function, method, route, table"`
-	File       string `json:"file,omitempty" jsonschema:"exact repository-relative file"`
+	File       string `json:"file,omitempty" jsonschema:"only nodes in this repository-relative file; a folder ending in / keeps everything below it"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member to search (required there)"`
 	Limit      int    `json:"limit,omitempty" jsonschema:"results per page (default 50, at most 500)"`
 	Cursor     string `json:"cursor,omitempty" jsonschema:"next_cursor of a previous page"`
@@ -79,6 +83,8 @@ type endpointsArgs struct {
 	Method     string `json:"method,omitempty" jsonschema:"HTTP method filter, for example GET"`
 	PathPrefix string `json:"path_prefix,omitempty" jsonschema:"keep rows whose path (or pattern) starts with this"`
 	Scope      string `json:"scope,omitempty" jsonschema:"production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all"`
+	Uncalled   string `json:"uncalled,omitempty" jsonschema:"http only: keep the routes without a linked caller: any, or one verdict: possible_callers (calls that could not be followed may reach it), clients_not_read, address_not_known, not_checked, no_caller (none among the client calls Graphvein reads; no verdict proves that nothing calls the route)"`
+	Service    string `json:"service,omitempty" jsonschema:"keep the rows of one service of a repository of several (the summary's services lists the keys); folder:* keeps the rows whose service is not known"`
 	Detail     string `json:"detail,omitempty" jsonschema:"compact (default: no per-route shape summary) or full"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
 	Limit      int    `json:"limit,omitempty" jsonschema:"rows per page (default 50, at most 500)"`
@@ -256,9 +262,37 @@ func findTool(ctx context.Context, s *Server, in findArgs, e *Envelope) error {
 	if s.opt.Project != nil {
 		e.Request["repository"] = repo
 	}
-	out, err := query.Execute(ctx, s.opt.Store, query.Options{Command: "query", Term: in.Term, Root: root, Repository: repo, Kind: in.Kind, File: in.File, Fresh: s.queryFreshFor(e)})
+	look := func(term, file string) (query.Response, error) {
+		return query.Execute(ctx, s.opt.Store, query.Options{Command: "query", Term: term, Root: root, Repository: repo, Kind: in.Kind, File: file, Fresh: s.queryFreshFor(e)})
+	}
+	in.File = cleanPath(root, in.File)
+	folder := strings.HasSuffix(in.File, "/")
+	file := in.File
+	if folder {
+		file = ""
+	}
+	out, err := look(in.Term, file)
 	if err != nil {
 		return err
+	}
+	if folder {
+		out.Nodes = slices.DeleteFunc(out.Nodes, func(n query.Node) bool { return !strings.HasPrefix(n.File, in.File) })
+	}
+	if len(out.Nodes) == 0 && in.File == "" {
+		// Row MC-56: a place in the code instead of a name.
+		places, match, err := s.pathTarget(ctx, []string{repo}, in.Term, func(_ string, n contract.Node) bool { return in.Kind == "" || n.Kind == in.Kind })
+		if err != nil {
+			return err
+		}
+		for _, p := range places {
+			tagRow("MC-56")
+			e.Request["match"] = match
+			one, err := look(p.id, "")
+			if err != nil {
+				return err
+			}
+			out.Nodes = append(out.Nodes, one.Nodes...)
+		}
 	}
 	var nodes []any
 	states := s.fileStater(ctx)
@@ -276,7 +310,17 @@ func findTool(ctx context.Context, s *Server, in findArgs, e *Envelope) error {
 	}
 	e.Results = page(e, nodes, offset, n)
 	if len(nodes) == 0 {
-		e.unknown("MC-10", "no_match", "no stored node matches; this is not proof it does not exist (ignored files, files with gaps and languages not read have no nodes)", nil)
+		what := "nothing in the index is named " + strconv.Quote(in.Term)
+		if in.Kind != "" {
+			what = "no " + in.Kind + " in the index is named " + strconv.Quote(in.Term)
+		}
+		if in.File != "" {
+			what += " in " + in.File
+		}
+		miss := &lookupMiss{repo: repo, target: in.Term, lookup: targetLookup{kind: in.Kind}}
+		if _, err := s.answerMiss(ctx, e, what, miss); err != nil {
+			return err
+		}
 	}
 	if in.File != "" {
 		// MC-48 (T124): a search in a file says which declared frameworks
@@ -347,6 +391,16 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 	if tier != "fact" && tier != "inferred" && tier != "all" {
 		return badRequest("tier must be fact, inferred or all, not %q", tier)
 	}
+	if in.Uncalled != "" {
+		tagRow("MC-51")
+		if transport != "http" {
+			return badRequest("uncalled applies to the http transport only")
+		}
+		if !contains(uncalledValues(), in.Uncalled) {
+			return badRequest("uncalled must be one of %s, not %q", strings.Join(uncalledValues(), ", "), in.Uncalled)
+		}
+		e.Request["uncalled"] = in.Uncalled
+	}
 	tagRow("MC-2")
 	e.Request["transport"], e.Request["method"], e.Request["path_prefix"], e.Request["scope"], e.Request["detail"], e.Request["limit"], e.Request["cursor"] = transport, in.Method, in.PathPrefix, scope, detail, n, in.Cursor
 	q := url.Values{"transport": {transport}, "scope": {scope}}
@@ -399,6 +453,9 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 			e.unknown(entryRow(transport), "not_extracted", str(val), nil)
 		case "languages_not_read", "languages_read":
 			summary[k] = val
+		case "uncalled":
+			summary[k] = val
+			uncalledSummary(e, val)
 		case "documentation_left_out":
 			// Row DS-M2 (MC-46): documentation examples are their own
 			// scope; production counts leave them out and say so.
@@ -410,6 +467,12 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 			// ones and is not "none" for the others.
 			summary[k] = val
 			e.unknown(entryRow(transport), "languages_not_read", str(val), nil)
+		case "registrations_not_read":
+			// API row EF-129: commands or tools found in the code whose
+			// records are not read, so an empty list is not "none".
+			summary[k] = val
+			m, _ := val.(map[string]any)
+			e.unknown(entryRow(transport), "registrations_not_read", str(m["text"]), nil)
 		case "calls_modelled":
 			// True for the call transports (implied, left out); false for
 			// CLI commands and MCP tools (MC-34, MC-35).
@@ -428,13 +491,32 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 		m, _ := a.(map[string]any)
 		texts[str(m["id"])] = str(m["text"])
 	}
+	services, err := serviceSummary(e, v["services"], in.Service)
+	if err != nil {
+		return err
+	}
+	if services != nil {
+		summary["services"] = services
+	}
 	var byMethod []map[string]any
+	ofService := 0
 	for _, r := range rows {
 		row, _ := r.(map[string]any)
+		if in.Service != "" && !selectsService(in.Service, str(row["service"])) {
+			continue
+		}
+		ofService++
 		if in.Method != "" && !strings.EqualFold(str(row["method"]), in.Method) {
 			continue
 		}
+		if v := uncalledVerdict(row); in.Uncalled != "" && (v == "" || in.Uncalled != "any" && v != in.Uncalled) {
+			continue
+		}
 		byMethod = append(byMethod, row)
+	}
+	if in.Service != "" {
+		// The summary's other counts stay the repository's.
+		summary["service_endpoint_count"] = ofService
 	}
 	// Every path a route is served at counts (R8): a router mounted at
 	// two prefixes is listed under either; the row shows one path and
@@ -495,6 +577,9 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 		}
 		if cc, ok := row["caller_count"].(json.Number); ok && cc.String() == "0" {
 			e.label("claim", "no stored caller")
+			if v := uncalledVerdict(row); v != "" {
+				e.label("uncalled", v)
+			}
 		}
 		if detail == detailCompact {
 			row = compactRow(e, row)
@@ -502,7 +587,7 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 		kept = append(kept, row)
 	}
 	e.Results = page(e, kept, offset, n)
-	if len(kept) == 0 && (in.Method != "" || in.PathPrefix != "") {
+	if len(kept) == 0 && (in.Method != "" || in.PathPrefix != "" || in.Uncalled != "" || in.Service != "") {
 		e.unknown("MC-11", "no_row_matches_filter", "no endpoint row of this transport and scope matches the filter (every served path compared): not proof that no such endpoint exists", nil)
 	}
 	// MC-48 (T124): the declared frameworks this transport's list does
@@ -747,6 +832,7 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 		return err
 	}
 	out := map[string]any{}
+	noCaller := "no stored caller in this scope: not proof that nothing calls it (dynamic, unmatched and ambiguous calls are listed by the near misses or not linked)"
 	var callers, nearMisses []any
 	for _, k := range sortedKeys(v) {
 		val := v[k]
@@ -791,7 +877,7 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 						out["path_assumptions"] = list
 						for _, p := range list {
 							for _, id := range p.Assumptions {
-								e.addAssumption(Assumption{ID: id, Text: routes.PathAssumptionText[id], Row: "MC-12"})
+								e.addAssumption(Assumption{ID: id, Text: p.Text(id), Row: "MC-12"})
 							}
 						}
 					}
@@ -805,6 +891,11 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 			}
 		case "project":
 			out[k] = projectEndpoint(e, val)
+		case "uncalled":
+			out[k] = val
+			if text := uncalledResult(e, val); text != "" {
+				noCaller = text
+			}
 		case "openapi":
 			out[k] = val
 			if detail == detailCompact {
@@ -873,12 +964,28 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 		case "handler":
 			h := handlerOf(e, val)
 			out[k] = h
+		case "service":
+			// MC-52: the owner as the view states it, with its evidence.
+			tagRow("MC-52")
+			out[k] = val
+			labelService(e, val)
+		case "nameable_service":
+			// The web UI's offer to name the folder's service while the
+			// routes are not split (RS-17): no fact about the route.
+		case "before_handler":
+			out[k] = val
+			if detail == detailCompact {
+				out[k] = compactBefore(e, val)
+			}
 		case "shape":
 			out[k] = val
 			labelShape(e, val)
+			shapeAssumptions(e, val)
 			if detail == detailCompact {
 				out[k] = compactShape(e, val)
 			}
+		case "caller_assumptions":
+			// In the envelope's assumptions (callEntry).
 		case "callers":
 			for _, c := range listOf(val) {
 				callers = append(callers, callEntry(e, c, "calls this route", id))
@@ -928,7 +1035,7 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 	if v["calls_modelled"] == false {
 		e.unknown("MC-37", "callers_not_modelled", "invoked from outside the repository (shell, script, MCP client): callers are not modelled, so the empty callers list says nothing about who calls it", nil)
 	} else if len(callers) == 0 && projectCallers == 0 {
-		e.unknown("MC-12", "no_stored_caller", "no stored caller in this scope: not proof that nothing calls it (dynamic, unmatched and ambiguous calls are listed by the near misses or not linked)", nil)
+		e.unknown("MC-12", "no_stored_caller", noCaller, nil)
 	}
 	e.Results = []any{out}
 	return nil
@@ -1209,6 +1316,7 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 	var ends []any
 	known := map[string]bool{"api_version": true, "project": true, "command": true, "members": true, "link_pass": true, "freshness": true, "target": true, "nodes": true, "error": true, "candidates": true, "total": true}
 	var results []any
+	uncalledText := ""
 	// The files of the shown results, by repository, for MC-16's count of
 	// unresolved call sites in them when production scope hid results.
 	shownFiles := map[string]map[string]bool{}
@@ -1254,6 +1362,18 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 				ends = append(ends, end)
 			}
 		case k == "possibly_missing_callers", k == "unknown_calls_in_result_files", k == "possibly_missing_call_sites", k == "blind_spot_data":
+		case k == "uncalled_routes":
+			// MC-50: a route the walk stops at is not proof that
+			// nothing calls it.
+			if m, ok := val.(map[string]any); ok {
+				for _, u := range listOf(m["routes"]) {
+					um, _ := u.(map[string]any)
+					if text := uncalledResult(e, u); command == "callers" || str(um["route"]) == str(target["identity"]) {
+						uncalledText = text
+					}
+				}
+				e.unknown("MC-50", "routes_without_linked_caller", str(m["count"])+" of the routes reached (the target included) without a linked production caller (whatever scope the answer lists), each with what that means and the calls that may reach it", val)
+			}
 		case k == "possible_callers":
 			for _, pc := range listOf(val) {
 				if m, ok := pc.(map[string]any); ok {
@@ -1293,6 +1413,12 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 		text := "no stored caller within the depth: not proof that nothing calls it (see bounds, ends and near misses)"
 		if command == "impact" {
 			text = "no stored dependent within the depth: not proof that nothing depends on it (see bounds, ends and blind spots)"
+		}
+		if uncalledText != "" {
+			text = uncalledText
+			if command == "impact" {
+				text = "no stored dependent within the depth. " + uncalledText
+			}
 		}
 		if hiddenResults > 0 {
 			text = "outside test code, " + text + "; test-code results are counted in test_scope_hidden"
@@ -1592,8 +1718,16 @@ func assumptionKey(id string) string {
 		// A call in a versioned documentation copy (T096 D, row VD-L1).
 		return "versioned_docs_assumptions"
 	}
+	if id == outbound.AssumeDeclaredAddress || id == outbound.AssumeDeclaredFolder {
+		// What graphvein.yaml says about the service (services.folders).
+		return "service_assumptions"
+	}
 	if clients.PathAssumption(id) {
 		return "route_path_assumptions"
+	}
+	if clients.ServiceAssumption(id) {
+		// A server-side call placed by a service identity row.
+		return "service_assumptions"
 	}
 	return "prefix_assumptions"
 }
@@ -1738,6 +1872,9 @@ func callEntry(e *Envelope, c any, claim, route string) map[string]any {
 		val := m[k]
 		switch k {
 		case "node":
+		case "assumes":
+			// The envelope states each assumption once, by the same ids
+			// as prefixAssumed.
 		case "owner", "reasons", "relation", "candidate_count", "candidate_count_exact", "project":
 			out[k] = val
 		case "edges":
@@ -1815,7 +1952,7 @@ func labelShape(e *Envelope, val any) {
 			if st, ok := sec["state"].(string); ok {
 				e.label("shape", st)
 				if st == "partial" {
-					e.unknown("MC-12", "shape_"+st, k+": "+orDefault(str(sec["reason"]), legend["shape"][st]), nil)
+					e.unknown("MC-12", "shape_"+st, k+": "+orDefault(whyIncomplete(sec), legend["shape"][st]), nil)
 				}
 			}
 		}

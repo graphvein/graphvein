@@ -223,10 +223,18 @@ func (l *linker) alternative(call string, s scope, site facts.RustOutSite, a alt
 		if u.Trailing {
 			entry["trailing_slash"] = true
 		}
+		if u.Join != outbound.JoinText {
+			entry["base_join"] = u.Join
+		}
 		if u.Origin != "" {
 			entry["origin"] = u.Origin
 		}
-		id := l.resolver.Resolve(l.base(s, site, u))
+		base := l.base(s, site, u)
+		base.Answered = l.declared.Answers(rsBaseKey(u), wholeBase(u))
+		id := l.resolver.Resolve(base)
+		id.KeepAddressPath(func(basePath string) string {
+			return outbound.JoinPath(basePath, *u.Template, u.Join)
+		})
 		if a.branch != nil && id.Row != outbound.RowNotPlaced && id.Row != outbound.RowGatewayNotRead {
 			id = outboundlink.WithBranch(id, s.file, a.branch.line)
 		}
@@ -253,10 +261,10 @@ func (l *linker) alternative(call string, s scope, site facts.RustOutSite, a alt
 		switch {
 		case dvApplies:
 			l.rows[outbound.RowDeclaredValue]++
-			id = dv
+			id = dv.WithAddress(id)
 			switch {
 			case id.Placed:
-				full := outboundlink.JoinBase(id.BasePath, *u.Template)
+				full := outboundlink.EndpointPath(id, *u.Template, u.Join)
 				link := l.endpoints.Link(id, method, full, u.Trailing, test)
 				status = link.Status
 				entry["candidates"], entry["candidate_count"] = link.Candidates, link.Count
@@ -298,10 +306,7 @@ func (l *linker) alternative(call string, s scope, site facts.RustOutSite, a alt
 			}
 			l.edges = append(l.edges, edge)
 		case id.Placed:
-			full := *u.Template
-			if !a.ev.replace {
-				full = outboundlink.JoinBase(id.BasePath, full)
-			}
+			full := outboundlink.EndpointPath(id, *u.Template, u.Join)
 			link := l.endpoints.Link(id, method, full, u.Trailing, test)
 			status = link.Status
 			if link.Reason != "" {
@@ -323,7 +328,7 @@ func (l *linker) alternative(call string, s scope, site facts.RustOutSite, a alt
 			// Row SI-D: declared by you an external service.
 			key := rsBaseKey(u)
 			l.rows[outbound.RowDeclaredExternal]++
-			id = outboundlink.DeclaredExternal(key)
+			id = outboundlink.DeclaredExternal(key).WithAddress(id)
 			status = outbound.CallStatusExternal
 			setAttr("external_host", outboundlink.ExternalName(key))
 			setAttr("declared_base", key)
@@ -338,7 +343,7 @@ func (l *linker) alternative(call string, s scope, site facts.RustOutSite, a alt
 			key := rsBaseKey(u)
 			did, value, _ := outboundlink.DeclaredService(l.resolver, l.declared, key)
 			l.rows[outbound.RowDeclaredService]++
-			id = did
+			id = did.WithAddress(id)
 			setAttr("declared_base", key)
 			setAttr("declared_service", value)
 			status = outbound.CallStatusUnplaced
@@ -376,6 +381,15 @@ func (l *linker) alternative(call string, s scope, site facts.RustOutSite, a alt
 	return entry, status
 }
 
+// wholeBase is the base expression a clients.env_bases value may stand for
+// (row SI-D4), "" for a base of another form.
+func wholeBase(u urlInfo) string {
+	if u.Form == outbound.URLTemplateEnvBase {
+		return u.Expression
+	}
+	return ""
+}
+
 // callStatus is the status of a call with several alternatives: linked
 // when one links, else ambiguous, external, unplaced, then dynamic.
 func callStatus(statuses []string) string {
@@ -393,7 +407,7 @@ func callStatus(statuses []string) string {
 func (l *linker) base(s scope, site facts.RustOutSite, u urlInfo) outbound.Base {
 	b := outbound.Base{Language: "rust", File: s.file, Line: site.Span.StartLine, Form: u.Form, Expression: u.Expression}
 	if u.Template != nil {
-		b.Path = *u.Template
+		b.Path, b.Join = *u.Template, u.Join
 	}
 	switch u.Form {
 	case outbound.URLLiteralAbsolute, outbound.URLTemplateLiteralOrigin:

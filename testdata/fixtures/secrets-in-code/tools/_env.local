@@ -1,0 +1,6 @@
+LOCAL_API=http://svc:{{P:local-url}}@orders:8000/v1?token={{P:local-query}}
+LOCAL_HOOK=https://hooks.example.net/in/{{R:local-path}}
+LOCAL_SHORT=http://orders:8000/{{S:local-short}}
+LOCAL_HOST={{P:local-host}}
+LOCAL_WORD={{P:local-word}}
+DB_PASSWORD={{P:local-password}}

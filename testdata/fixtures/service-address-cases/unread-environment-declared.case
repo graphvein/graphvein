@@ -1,0 +1,17 @@
+# The user named the folder as the service.
+none shop/server.js:3
+diagnostic where the calls to it run, user is another service or has other ports.
+-- shop/server.js --
+const express = require("express"); const app = express();
+app.get("/list", async (req, res) => {
+  await fetch((process.env.USER_URL || "http://user:8080") + "/users");
+});
+-- compose.yml --
+services:
+  storefront: {image: ex/x, env_file: x.env}
+-- graphvein.yaml --
+version: 1
+services:
+  folders:
+    - {folder: svc/user, service: "user", addresses: ["user:8080"]}
+    - {folder: shop, service: "compose:storefront", addresses: ["storefront:80"]}

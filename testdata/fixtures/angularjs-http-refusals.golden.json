@@ -1,0 +1,1860 @@
+{
+  "$http changed": [
+    {
+      "Call": "DELETE url",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "a change of $http, h.get at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "a gateway in front": [
+    {
+      "Call": "DELETE url",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "the application of web/static/index.html does not require module shop.unused",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "gateway edge of compose.yml may stand before web",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "base in a script": [
+    {
+      "Call": "DELETE url",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "a base element that web/static/js/base.js may write",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "base of another origin": [
+    {
+      "Call": "DELETE url",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "the base URL https://other.example.com/ of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "base written": [
+    {
+      "Call": "DELETE url",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "a script of web/static/index.html writes a base URL that is not read",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "built pages": [
+    {
+      "Call": "DELETE url",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "the files service web of compose.yml serves are not read (the image's entrypoint /root/start.sh (web/Dockerfile) is not read: RUN npm run build (web/Dockerfile))",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "computed name": [
+    {
+      "Call": "DELETE url",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": ".factory(n at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "decorator": [
+    {
+      "Call": "DELETE url",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": ".decorator('$http' at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "held module": [
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "the application of web/static/index.html does not require module shop.unused",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@3",
+      "Note": "the module is held by store, which web/static/js/services.js does not declare",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "inline module": [
+    {
+      "Call": "DELETE url",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "an inline script of web/static/index.html creates module shop",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "interceptor": [
+    {
+      "Call": "DELETE url",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "interceptors at web/static/js/app.js:33",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "module twice": [
+    {
+      "Call": "DELETE url",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "module shop is created 2 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "no application": [
+    {
+      "Call": "DELETE url",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "web/static/index.html names no module in ng-app",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "no gateway": [
+    {
+      "Call": "DELETE url",
+      "Note": "no nginx service of a Compose file serves web/static/js/app.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "no nginx service of a Compose file serves web/static/js/app.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "no nginx service of a Compose file serves web/static/js/app.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "no nginx service of a Compose file serves web/static/js/app.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "no nginx service of a Compose file serves web/static/js/services.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "no nginx service of a Compose file serves web/static/js/services.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "no nginx service of a Compose file serves web/static/js/app.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "no nginx service of a Compose file serves web/static/js/app.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "no nginx service of a Compose file serves web/static/js/services.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "no nginx service of a Compose file serves web/static/js/app.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "no nginx service of a Compose file serves web/static/js/services.js as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "object registration": [
+    {
+      "Call": "DELETE url",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "$http: at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "port not published": [
+    {
+      "Call": "DELETE url",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "the application of web/static/index.html does not require module shop.unused",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "service web of compose.yml publishes no port",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "provide": [
+    {
+      "Call": "DELETE url",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "$provide at web/static/js/services.js:24",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "script not loaded": [
+    {
+      "Call": "DELETE url",
+      "Note": "no page of service web loads web/static/js/app.js",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "no page of service web loads web/static/js/app.js",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "no page of service web loads web/static/js/app.js",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "no page of service web loads web/static/js/app.js",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "no page of service web loads web/static/js/app.js",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "no page of service web loads web/static/js/app.js",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "no page of service web loads web/static/js/app.js",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "server directive": [
+    {
+      "Call": "DELETE url",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "web/static/index.html holds the server-side directive # if expr=\"$x\"",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "service worker": [
+    {
+      "Call": "DELETE url",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "serviceWorker at web/static/index.html:17",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "strict injection": [
+    {
+      "Call": "DELETE url",
+      "Note": "web/static/index.html sets ng-strict-di and the function names its services implicitly",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "web/static/index.html sets ng-strict-di and the function names its services implicitly",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "web/static/index.html sets ng-strict-di and the function names its services implicitly",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "web/static/index.html sets ng-strict-di and the function names its services implicitly",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "web/static/index.html sets ng-strict-di and the function names its services implicitly",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "web/static/index.html sets ng-strict-di and the function names its services implicitly",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "web/static/index.html sets ng-strict-di and the function names its services implicitly",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "transport": [
+    {
+      "Call": "DELETE url",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "XMLHttpRequest = at web/static/js/patch.js:1",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "two servers": [
+    {
+      "Call": "DELETE url",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "the application of web/static/index.html does not require module shop.unused",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "services admin of compose.yml and web of compose.yml serve the page",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "unknown include": [
+    {
+      "Call": "DELETE url",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "the include banner.html of web/static/index.html is not a file of the repository",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "unknown module": [
+    {
+      "Call": "DELETE url",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "module vendor.http is created 0 times by the scripts of web/static/index.html",
+      "Reason": "page_requests_changed",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ],
+  "unknown script": [
+    {
+      "Call": "DELETE url",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/old/orders'",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders//orders'",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/old/../orders'",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders'@2",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/api/orders/orders/'+$routeParams.id",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "GET '/js/app.js'",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "POST '/api/orders/orders'",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "PUT '/api/orders/nothing'",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    },
+    {
+      "Call": "Users.GET `/api/users/${id}?full=1`",
+      "Note": "the script /js/bundle.js of web/static/index.html is not a file of the repository web serves as committed",
+      "Reason": "page_server_not_read",
+      "Route": "",
+      "Status": "unplaced"
+    }
+  ]
+}

@@ -1,15 +1,18 @@
 package index
 
 import (
-	"encoding/json"
 	"fmt"
 	"log/slog"
+	"runtime"
+	"sync"
+	"sync/atomic"
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/scan"
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 func recordLabel(record any) string {
@@ -41,10 +44,7 @@ func boundedText(s string) string {
 }
 
 func validateRecord(record any) error {
-	if err := contract.Validate(record); err != nil {
-		return err
-	}
-	data, err := json.Marshal(record)
+	data, err := contract.Encode(record)
 	if err != nil {
 		return err
 	}
@@ -68,7 +68,7 @@ func checkedDiagnostic(d contract.Diagnostic) contract.Diagnostic {
 	if contract.ValidPath(d.File, false) {
 		file = d.File
 	}
-	slog.Warn("replacing invalid diagnostic", "code", boundedText(d.Code), "file", boundedText(d.File), "error", err)
+	slog.Warn("replacing invalid diagnostic", "code", boundedText(d.Code), "file", boundedText(d.File), "error", secretclass.MaskURLText(boundedText(err.Error())))
 	return contract.Diagnostic{Type: "diagnostic", File: file, Severity: "error", Code: "extract_invalid_record",
 		Message: fmt.Sprintf("%s file=%q: %s", recordLabel(d), boundedText(d.File), boundedText(err.Error()))}
 }
@@ -111,4 +111,33 @@ func validateLocal(file scan.File, extracted facts.Facts) (any, error) {
 		}
 	}
 	return nil, nil
+}
+
+// inParallel calls do for 0..n-1 on up to GOMAXPROCS goroutines and returns
+// when every call has; a goroutine takes run calls at a time. do must only
+// write what belongs to its index.
+func inParallel(n, run int, do func(int)) {
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range min(runtime.GOMAXPROCS(0), (n+run-1)/run) {
+		wg.Go(func() {
+			for {
+				start := int(next.Add(int64(run))) - run
+				if start >= n {
+					return
+				}
+				for i := start; i < min(start+run, n); i++ {
+					do(i)
+				}
+			}
+		})
+	}
+	wg.Wait()
+}
+
+// inSequence calls do for 0..n-1 in order, in place of inParallel.
+func inSequence(n, _ int, do func(int)) {
+	for i := range n {
+		do(i)
+	}
 }

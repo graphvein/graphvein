@@ -29,3 +29,28 @@ func TestLinkAssumptionsDeclaredOutbound(t *testing.T) {
 		t.Errorf("declared external %+v", external)
 	}
 }
+
+// TestLinkAssumptionsServiceIdentity: a server-side call a service identity
+// row placed names that row's assumptions with their filled texts, those of
+// the entry that links the route before the call's own.
+func TestLinkAssumptionsServiceIdentity(t *testing.T) {
+	route := "route:svc/app.py#GET%20%2Forders"
+	identity := func(text string) map[string]any {
+		return map[string]any{"row": "SI-2", "assumes": []any{"SI-V1", outbound.AssumeDeclaredService}, "assumption_texts": []any{text, "declared"}}
+	}
+	entry := map[string]any{"status": "linked", "candidates": []any{route}, "service_identity": identity("the entry's")}
+	attrs := map[string]any{"service_identity": identity("the call's"), "paths": []any{entry}}
+	want := func(name string, got []LinkAssumption, text string) {
+		t.Helper()
+		if len(got) != 1 || got[0].ID != "SI-V1" || got[0].Text != text {
+			t.Errorf("%s: %+v", name, got)
+		}
+	}
+	want("entry", LinkAssumptions(attrs, route), "the entry's")
+	delete(entry, "service_identity")
+	want("call", LinkAssumptions(attrs, route), "the call's")
+	want("no route", LinkAssumptions(attrs, ""), "the call's")
+	if got := LinkAssumptions(map[string]any{"service_identity": map[string]any{"row": "SI-1"}}, route); len(got) != 0 {
+		t.Errorf("a proven identity states no assumption: %+v", got)
+	}
+}

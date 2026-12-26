@@ -12,6 +12,35 @@ import "strings"
 // and sent as written by the others (Go net/http, Python urllib, ureq,
 // hyper).
 
+// JoinText is how a client builds the URL when a path entry has no
+// base_join attribute (row OB-A11): the code or the library puts the base
+// and the path side by side, so a base ending in `/` and a path starting
+// with `/` send `//`.
+const JoinText = ""
+
+// BaseJoins lists the base_join values, in row order. The first group
+// puts one slash between the two, whatever each brings; with
+// replacesPath, a path starting with `/` replaces the base's own path.
+var BaseJoins = []string{JoinGot, JoinKyPrefix, JoinRequest, JoinAxios, JoinHTTPX, JoinNetURL, JoinHTTPUtil, JoinKyBaseURL, JoinPyURL, JoinURL}
+
+var replacesPath = map[string]bool{JoinKyBaseURL: true, JoinPyURL: true, JoinURL: true}
+
+// JoinPath is the path a client sends for a base whose own path is
+// basePath and a call path starting with `/` (row OB-A11).
+// It is "" for a call whose path is not read.
+func JoinPath(basePath, path, join string) string {
+	if path == "" {
+		return ""
+	}
+	if join == JoinText {
+		return basePath + path
+	}
+	if replacesPath[join] {
+		return path
+	}
+	return strings.TrimSuffix(basePath, "/") + path
+}
+
 // Path forms of row OB-A10.
 const (
 	PathDotsResolved = "dots_resolved"
@@ -52,6 +81,22 @@ func PathReason(template string) string {
 		}
 	}
 	return ""
+}
+
+// KeepsLeadingSlashes are the route node frameworks, with the name shown,
+// that treat a `//` at the start of the path as part of it: no route whose
+// first segment is a literal answers such a path, in every audited version
+// and router setup (testdata/server-slashes.jsonl, ADR 0123). A framework
+// is left out when a version or a setting the index does not read answers
+// or redirects it.
+var KeepsLeadingSlashes = map[string]string{"express": "Express", "fastapi": "FastAPI"}
+
+// SingleSlashes is a path template with every run of slashes made one.
+func SingleSlashes(template string) string {
+	for strings.Contains(template, "//") {
+		template = strings.ReplaceAll(template, "//", "/")
+	}
+	return template
 }
 
 func dotSegment(s string) bool {

@@ -9,7 +9,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -17,7 +18,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -63,7 +65,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#DELETE /items/{id}": {
       "body": {
@@ -80,6 +82,7 @@
       },
       "cookie": {
         "items": [],
+        "reason": "the handler reads headers, the Cookie header may be one of them",
         "state": "not_read"
       },
       "follow": {
@@ -128,7 +131,7 @@
             "schema": null
           }
         ],
-        "reason": "middleware (layers) is not read",
+        "reason": "headers formatted as a whole at src/extract.rs:15",
         "state": "partial"
       },
       "models": [],
@@ -266,6 +269,7 @@
       },
       "cookie": {
         "items": [],
+        "reason": "the handler reads headers, the Cookie header may be one of them",
         "state": "not_read"
       },
       "follow": {
@@ -544,7 +548,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -552,7 +557,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -638,7 +644,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /health": {
       "body": {
@@ -655,7 +661,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -663,7 +670,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -733,7 +741,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /items": {
       "body": {
@@ -750,7 +758,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -758,7 +767,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -960,7 +970,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /items/{id}": {
       "body": {
@@ -977,7 +987,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -985,7 +996,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -1102,7 +1114,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /loop": {
       "body": {
@@ -1119,6 +1131,7 @@
       },
       "cookie": {
         "items": [],
+        "reason": "the handler reads headers, the Cookie header may be one of them",
         "state": "not_read"
       },
       "follow": {
@@ -1279,7 +1292,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -1287,7 +1301,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -1373,7 +1388,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/arms": {
       "body": {
@@ -1390,7 +1405,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -1398,7 +1414,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -1485,7 +1502,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/cfg-named": {
       "body": {
@@ -1502,7 +1519,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -1510,7 +1528,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -1564,7 +1583,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/closure-shadow": {
       "body": {
@@ -1581,7 +1600,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -1589,7 +1609,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -1626,7 +1647,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/deep-query": {
       "body": {
@@ -1745,7 +1766,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -1753,7 +1775,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -1826,7 +1849,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/if": {
       "body": {
@@ -1843,7 +1866,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -1851,7 +1875,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -1924,7 +1949,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/lower": {
       "body": {
@@ -1941,7 +1966,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -1949,7 +1975,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -2019,7 +2046,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/metric": {
       "body": {
@@ -2036,7 +2063,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -2044,7 +2072,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -2108,7 +2137,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/only-err": {
       "body": {
@@ -2125,7 +2154,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -2133,7 +2163,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -2184,7 +2215,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/problem": {
       "body": {
@@ -2201,7 +2232,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -2209,7 +2241,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -2272,7 +2305,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/problem-dyn": {
       "body": {
@@ -2289,7 +2322,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -2297,7 +2331,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -2368,7 +2403,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/q-forms": {
       "body": {
@@ -2385,7 +2420,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -2393,7 +2429,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -2517,7 +2554,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/traced": {
       "body": {
@@ -2534,7 +2571,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -2542,7 +2580,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -2605,7 +2644,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/two-json": {
       "body": {
@@ -2622,7 +2661,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -2630,7 +2670,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -2692,7 +2733,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /r/via-extract": {
       "body": {
@@ -2893,7 +2934,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -2901,7 +2943,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -2954,7 +2997,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /render": {
       "body": {
@@ -2971,7 +3014,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [
@@ -2998,7 +3042,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -3055,7 +3100,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#GET /search": {
       "body": {
@@ -3072,6 +3117,7 @@
       },
       "cookie": {
         "items": [],
+        "reason": "the handler reads headers, the Cookie header may be one of them",
         "state": "not_read"
       },
       "follow": {
@@ -3244,7 +3290,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [
@@ -3350,7 +3397,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#HEAD /r/form-head": {
       "body": {
@@ -3399,7 +3446,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -3407,7 +3455,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -3460,7 +3509,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /echo": {
       "body": {
@@ -3492,7 +3541,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -3500,7 +3550,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -3553,7 +3604,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /events": {
       "body": {
@@ -3589,7 +3640,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -3597,7 +3649,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -3665,7 +3718,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /form": {
       "body": {
@@ -3714,7 +3767,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -3722,7 +3776,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -3759,7 +3814,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /items": {
       "body": {
@@ -3886,7 +3941,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [
@@ -4058,7 +4114,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /maybe": {
       "body": {
@@ -4189,7 +4245,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -4197,7 +4254,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -4250,7 +4308,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /r/camel": {
       "body": {
@@ -4299,7 +4357,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -4307,7 +4366,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -4377,7 +4437,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /r/serde-as": {
       "body": {
@@ -4410,7 +4470,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -4418,7 +4479,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -4472,7 +4534,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /r/shadow": {
       "body": {
@@ -4504,7 +4566,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -4512,7 +4575,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -4578,7 +4642,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /r/shadow-helper": {
       "body": {
@@ -4620,7 +4684,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [
@@ -4647,7 +4712,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -4707,7 +4773,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#POST /raw": {
       "body": {
@@ -4884,7 +4950,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -4892,7 +4959,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -4967,7 +5035,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     },
     "route:src/lib.rs#PUT /items/{id}/tags/{tag}": {
       "body": {
@@ -4984,7 +5052,8 @@
       },
       "cookie": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "follow": {
         "chains": [],
@@ -4992,7 +5061,8 @@
       },
       "header": {
         "items": [],
-        "state": "not_read"
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
       },
       "models": [],
       "path": {
@@ -5095,7 +5165,7 @@
         "state": "not_read"
       },
       "security_schemes": [],
-      "version": 1
+      "version": 2
     }
   }
 }

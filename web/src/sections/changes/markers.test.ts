@@ -35,7 +35,7 @@ describe("markerWord", () => {
   });
 
   it("a field that became unknown is a knowledge marker, never 'changed'", () => {
-    expect(markerWord(item({ fields: [{ name: "type", change: "unknown_now", before: "int", after: null }] }))).toEqual({ tone: "knowledge", text: "type unknown now" });
+    expect(markerWord(item({ fields: [{ name: "type", change: "unknown_now", before: "int", after: null }] }))).toEqual({ tone: "knowledge", text: "type can't be read any more" });
   });
 
   it("proven changes", () => {
@@ -52,6 +52,8 @@ describe("markerWord", () => {
     // R5-6: every changed field and every label, never cut to "+N".
     expect(markerWord(item({ fields }))).toEqual({ tone: "changed", text: "paths changed, status changed, nullable changed" });
     expect(markerWord(item({ labels: ["handler_changed"], fields: fields.slice(0, 1) }))).toEqual({ tone: "changed", text: "handler changed, paths changed" });
+    // The label says what the raw field handler_edges holds.
+    expect(markerWord(item({ labels: ["handler_changed"], fields: [{ name: "handler_edges", change: "changed", before: 1, after: 2 }] }))).toEqual({ tone: "changed", text: "handler changed" });
     expect(markerWord(item({ labels: ["handler_changed", "table_access_changed"] }))).toEqual({ tone: "changed", text: "handler changed, table access changed" });
   });
 

@@ -75,4 +75,19 @@ func IngressRewrite() (*http.Response, error) {
 	return http.Get("http://legacy.acme-fixture.net/old/x")
 }
 
+// BehindLogin: SI-G1 with SI-V22, a location under auth_basic.
+func BehindLogin() (*http.Response, error) {
+	return http.Get(os.Getenv("EDGE_URL") + "/private/items/5")
+}
+
+// BehindCheck: SI-G1 with SI-V22, a location under auth_request.
+func BehindCheck() (*http.Response, error) {
+	return http.Get(os.Getenv("EDGE_URL") + "/checked/items/6")
+}
+
+// CheckChooses: SI-G4, the check's answer names the upstream.
+func CheckChooses() (*http.Response, error) {
+	return http.Get(os.Getenv("EDGE_URL") + "/moved/items/7")
+}
+
 func main() {}

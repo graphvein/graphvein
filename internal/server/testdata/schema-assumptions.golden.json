@@ -59,6 +59,69 @@
     },
     {
       "folded_into": null,
+      "id": "AL-A1",
+      "source": "migrations",
+      "text": "the database holds the schema the earlier revisions of this set leave when this revision runs, so a guard that checks it takes the branch that schema implies (inferred; checked on 2 claims)",
+      "title": "Schema guards"
+    },
+    {
+      "folded_into": null,
+      "id": "AL-A2",
+      "source": "migrations",
+      "text": "the statements in the try block at the file:line shown with the set ran without error (inferred; not yet checked on real code)",
+      "title": "Try blocks"
+    },
+    {
+      "folded_into": null,
+      "id": "AL-A3",
+      "source": "migrations",
+      "text": "the application functions that the conditions at the file:line shown with the set call run no SQL and change no session setting (inferred; checked on 93 claims)",
+      "title": "Application conditions"
+    },
+    {
+      "folded_into": null,
+      "id": "AL-V1",
+      "source": "migrations",
+      "text": "the Alembic version the project locks is 1.18.x, 1.19.x or 1.20.x",
+      "title": "Pins"
+    },
+    {
+      "folded_into": null,
+      "id": "AL-V2",
+      "source": "migrations",
+      "text": "the database is at the set's heads after running every revision in Alembic's order from an empty database, and nothing outside the revisions (such as an extension's functions or event triggers) changes the schema",
+      "title": "Upgrade path"
+    },
+    {
+      "folded_into": null,
+      "id": "AL-V3",
+      "source": "migrations",
+      "text": "the dialect is unknown (the URL is set at run time); only dialect-independent facts are claimed",
+      "title": "Dialect"
+    },
+    {
+      "folded_into": null,
+      "id": "AL-V4",
+      "source": "migrations",
+      "text": "env.py is read only for the literal options of context.configure and does not change what the upgrade() bodies do",
+      "title": "Environment script"
+    },
+    {
+      "folded_into": null,
+      "id": "AL-V5",
+      "source": "migrations",
+      "text": "Alembic runs from the directory that holds the alembic.ini, so the relative script_location it writes names the folder shown",
+      "title": "Working directory"
+    },
+    {
+      "folded_into": null,
+      "id": "AL-V6",
+      "source": "migrations",
+      "text": "migrations run online, not as an offline SQL script",
+      "title": "Online"
+    },
+    {
+      "folded_into": null,
       "id": "DI-V1",
       "source": "models",
       "text": "The diesel version in the workspace's Cargo.lock is the one the code is built with (pins: {\"diesel\": \"\u003cv\u003e\"}); a missing or ambiguous pin gives pins: null with DI-V1 still listed.",
@@ -339,6 +402,13 @@
     },
     {
       "folded_into": null,
+      "id": "SA-V7",
+      "source": "models",
+      "text": "the call at \u003cfile:line\u003e, which Graphvein could not fully read, does not give the column another name",
+      "title": "Column named after its attribute"
+    },
+    {
+      "folded_into": null,
       "id": "V1",
       "source": "models",
       "text": "SQLModel 0.0.39, SQLAlchemy 2.0.51, Pydantic 2.13.4 (pydantic-core 2.46.4).",
@@ -460,42 +530,42 @@
       "folded_into": null,
       "id": "TA-V1",
       "source": "table_access",
-      "text": "The SQL text a modelled carrier runs, runs against the database the resolved schema source describes. sqlx query! checks this at compile time; for the other carriers it is an assumption, so their SQL edges are inferred.",
+      "text": "This SQL runs against the database that the project's schema describes.",
       "title": "SQL runs against the schema source"
     },
     {
       "folded_into": null,
       "id": "TA-V2",
       "source": "table_access",
-      "text": "An ORM model class, delegate or table const names the table its schema source emits; runtime table renames are not followed.",
+      "text": "The model uses the table name that the code or the library's naming rule gives it, and the app doesn't change that name while it runs.",
       "title": "Model names its table"
     },
     {
       "folded_into": null,
       "id": "TA-V3a",
       "source": "table_access",
-      "text": "A Prisma client receiver is what its name says.",
+      "text": "This object is a Prisma client, judging by the calls made on it.",
       "title": "Prisma receiver"
     },
     {
       "folded_into": null,
       "id": "TA-V3b",
       "source": "table_access",
-      "text": "A Drizzle database or transaction receiver is what its name says.",
+      "text": "This object is a Drizzle database or transaction, judging by the calls made on it.",
       "title": "Drizzle receiver"
     },
     {
       "folded_into": null,
       "id": "TA-V3c",
       "source": "table_access",
-      "text": "A SQLAlchemy session or connection receiver is what its name says.",
+      "text": "This object is a SQLAlchemy session or connection, as its name suggests.",
       "title": "SQLAlchemy receiver"
     },
     {
       "folded_into": null,
       "id": "TA-V4",
       "source": "table_access",
-      "text": "Postgres semantics for SQL text: search_path public, identifiers folded to lower case unless quoted.",
+      "text": "Names in this SQL follow PostgreSQL's defaults: the schema public, and lower case unless quoted.",
       "title": "Postgres SQL semantics"
     },
     {
@@ -506,18 +576,243 @@
       "title": "Supabase client talks to the migrated database"
     }
   ],
-  "extractor": "extractors-70",
+  "extractor": "extractors-71",
   "index": {
     "contract_version": 1,
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-70"
+      "version": "extractors-71"
     }
   },
   "repository": "fixture",
   "rows": {
     "migrations": {
+      "AG": {
+        "assumptions": [],
+        "branch": "the revision payload of a file with an alembic import",
+        "source": "migrations",
+        "summary": "revision bindings, upgrade() and the module's functions, as syntax",
+        "tool": null
+      },
+      "AL-C1": {
+        "assumptions": [
+          "AL-A1"
+        ],
+        "branch": "an if on the tables an inspector lists",
+        "source": "migrations",
+        "summary": "the branch the earlier revisions imply",
+        "tool": null
+      },
+      "AL-C2": {
+        "assumptions": [
+          "AL-A1"
+        ],
+        "branch": "an if on a helper that wraps an inspector read",
+        "source": "migrations",
+        "summary": "the branch the earlier revisions imply",
+        "tool": null
+      },
+      "AL-C3": {
+        "assumptions": [
+          "AL-A2",
+          "AL-V2"
+        ],
+        "branch": "try statements",
+        "source": "migrations",
+        "summary": "the body, run to its end",
+        "tool": null
+      },
+      "AL-C4": {
+        "assumptions": [
+          "AL-A1"
+        ],
+        "branch": "an if on the columns, keys or indexes an inspector lists",
+        "source": "migrations",
+        "summary": "the branch the earlier revisions imply",
+        "tool": null
+      },
+      "AL-C5": {
+        "assumptions": [],
+        "branch": "a for loop over a literal sequence",
+        "source": "migrations",
+        "summary": "its body, once per element",
+        "tool": null
+      },
+      "AL-C6": {
+        "assumptions": [],
+        "branch": "a call of a function of the revision module",
+        "source": "migrations",
+        "summary": "its body, with the arguments bound",
+        "tool": null
+      },
+      "AL-C7": {
+        "assumptions": [
+          "AL-A3"
+        ],
+        "branch": "a statement that is not read",
+        "source": "migrations",
+        "summary": "the tables its forms may change are partial",
+        "tool": null
+      },
+      "AL-D": {
+        "assumptions": [],
+        "branch": "any other form",
+        "source": "migrations",
+        "summary": "nothing: the set is partial from there",
+        "tool": null
+      },
+      "AL-K1": {
+        "assumptions": [
+          "AL-V1",
+          "AL-V5"
+        ],
+        "branch": "a script directory an alembic.ini names, and its revision files",
+        "source": "migrations",
+        "summary": "the revisions and their order; a table two parallel revisions touch is partial",
+        "tool": null
+      },
+      "AL-K2": {
+        "assumptions": [
+          "AL-V2",
+          "AL-V4"
+        ],
+        "branch": "the module-level def upgrade()",
+        "source": "migrations",
+        "summary": "its operations, in statement order",
+        "tool": null
+      },
+      "AL-K3": {
+        "assumptions": [
+          "AL-V4"
+        ],
+        "branch": "version_table= in env.py",
+        "source": "migrations",
+        "summary": "the bookkeeping table is no table of the set",
+        "tool": null
+      },
+      "AL-K4": {
+        "assumptions": [],
+        "branch": "a module constant bound once to a literal",
+        "source": "migrations",
+        "summary": "the name is read as that literal",
+        "tool": null
+      },
+      "AL-K5": {
+        "assumptions": [],
+        "branch": "a base schema made outside the revisions",
+        "source": "migrations",
+        "summary": "none: the set is partial",
+        "tool": null
+      },
+      "AL-O1": {
+        "assumptions": [
+          "AL-V3"
+        ],
+        "branch": "op.create_table",
+        "source": "migrations",
+        "summary": "the table with its columns, keys and foreign keys",
+        "tool": null
+      },
+      "AL-O10": {
+        "assumptions": [],
+        "branch": "op.batch_alter_table",
+        "source": "migrations",
+        "summary": "its operations, where SQLite's table copy and an ALTER agree",
+        "tool": null
+      },
+      "AL-O11": {
+        "assumptions": [
+          "AL-V3"
+        ],
+        "branch": "literal SQL without effect on the listed records",
+        "source": "migrations",
+        "summary": "no record changes",
+        "tool": null
+      },
+      "AL-O2": {
+        "assumptions": [],
+        "branch": "op.drop_table, op.rename_table",
+        "source": "migrations",
+        "summary": "the drop or the rename",
+        "tool": null
+      },
+      "AL-O3": {
+        "assumptions": [],
+        "branch": "op.add_column, op.drop_column",
+        "source": "migrations",
+        "summary": "the column added or dropped with its keys and indexes",
+        "tool": null
+      },
+      "AL-O4": {
+        "assumptions": [],
+        "branch": "op.alter_column",
+        "source": "migrations",
+        "summary": "the written nullability, type and name",
+        "tool": null
+      },
+      "AL-O5": {
+        "assumptions": [],
+        "branch": "op.create_index, op.drop_index",
+        "source": "migrations",
+        "summary": "the index, with its name where no naming convention may rewrite it",
+        "tool": null
+      },
+      "AL-O6": {
+        "assumptions": [],
+        "branch": "op.create_unique_constraint, create_foreign_key, create_check_constraint, create_primary_key",
+        "source": "migrations",
+        "summary": "the key",
+        "tool": null
+      },
+      "AL-O7": {
+        "assumptions": [
+          "AL-V3"
+        ],
+        "branch": "op.drop_constraint",
+        "source": "migrations",
+        "summary": "the drop of a key the set holds",
+        "tool": null
+      },
+      "AL-O8": {
+        "assumptions": [
+          "AL-V3"
+        ],
+        "branch": "op.execute of literal SQL",
+        "source": "migrations",
+        "summary": "data statements change no schema; other SQL makes what it may change partial",
+        "tool": null
+      },
+      "AL-O9": {
+        "assumptions": [],
+        "branch": "op.bulk_insert, op.get_context and other reads",
+        "source": "migrations",
+        "summary": "no schema fact",
+        "tool": null
+      },
+      "AL-P1": {
+        "assumptions": [
+          "AL-V2"
+        ],
+        "branch": "an operation that provably fails",
+        "source": "migrations",
+        "summary": "the set is partial from there",
+        "tool": null
+      },
+      "AL-U1": {
+        "assumptions": [],
+        "branch": "op.invoke and other plug-in calls",
+        "source": "migrations",
+        "summary": "none: the set is partial",
+        "tool": null
+      },
+      "AL-U2": {
+        "assumptions": [],
+        "branch": "alembic_utils entity operations",
+        "source": "migrations",
+        "summary": "no table, column, key or index changes",
+        "tool": null
+      },
       "D": {
         "assumptions": [],
         "branch": "every other form",
@@ -3115,6 +3410,20 @@
         "summary": "the explicit type, rendered by T1",
         "tool": "sqlalchemy"
       },
+      "SA-C2b": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the type as_mutable is given, rendered by T1",
+        "tool": "sqlalchemy"
+      },
       "SA-C3": {
         "assumptions": [
           "SA-V1",
@@ -3283,6 +3592,20 @@
         "summary": "a column from Mapped[...] with or without mapped_column(...)",
         "tool": "sqlalchemy"
       },
+      "SA-M10": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the column by name, every fact the unread part may set unknown; a name only assumed is an inferred record (SA-V7)",
+        "tool": "sqlalchemy"
+      },
       "SA-M2": {
         "assumptions": [
           "SA-V1",
@@ -3393,6 +3716,34 @@
         "branch": null,
         "source": "models",
         "summary": "a column from a functools.partial alias of Column or mapped_column",
+        "tool": "sqlalchemy"
+      },
+      "SA-M8": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the aliased annotation, with the mapped_column of Annotated[...] merged under the class's own call",
+        "tool": "sqlalchemy"
+      },
+      "SA-M9": {
+        "assumptions": [
+          "SA-V1",
+          "SA-V2",
+          "SA-V3",
+          "SA-V4",
+          "SA-V5",
+          "SA-V6"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "a column from the Column or mapped_column call a one-return module function returns",
         "tool": "sqlalchemy"
       },
       "SA-N1": {

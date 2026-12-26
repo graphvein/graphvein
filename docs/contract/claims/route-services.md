@@ -1,0 +1,38 @@
+# Claim contract: the service of a route
+
+ADR 0116 (Proposed). Rows `RS-1`..`RS-20` say which service a stored file,
+and so the route registered in it, belongs to. `internal/routeservice`
+implements them in one function that the API list, the Explorer, the
+generated OpenAPI documents, "try it", Couldn't read, Changes and the MCP
+tools share; `TestContractTable` keeps the package's `Rows` and this table
+1:1.
+
+The evidence is the build folder of a Compose service, as the identity
+layer stores it on `compose_identity` nodes
+([service identity](../../extract/service-identity.md)), and what you
+declare in [`graphvein.yaml`](../../config.md#services). A folder's name, a Kubernetes
+manifest and a package manifest never name a service.
+
+| Row | Topic | Rule | Otherwise |
+|---|---|---|---|
+| RS-1 | build context | a Compose service that alone builds from its context (`folder_rule: context`) owns the files in that folder | - |
+| RS-2 | Dockerfile folder | services that share a build context are told apart by the folder of their Dockerfile (`folder_rule: dockerfile`); this rests on assumption `SI-V7`, which the API, the tooltip and the MCP answer name | - |
+| RS-3 | deepest folder | a file belongs to the deepest service folder that holds it | - |
+| RS-4 | several names for one folder | the folder names no service: two service names have it as their folder, a service without a folder of its own builds from it too, a service with `extends` names the folder's service (it inherits that build), or the name is not one Compose accepts. An outer service does not take the files instead | service not known, RS-7 |
+| RS-5 | repository root | a service that builds from the repository root owns no file: every file is in its build context, which does not say that it runs them | service not known, RS-7 |
+| RS-6 | one name for several folders | each folder is its own service, with the key `name@folder` and the label `name (folder/)`; the bare name then selects none of them | - |
+| RS-7 | application folder by manifest | a file without a known service is grouped by the nearest folder at or above it that holds a stored package manifest (`Cargo.toml`, `deno.json`, `deno.jsonc`, `go.mod`, `package.json`, `pyproject.toml`, `setup.cfg`, `setup.py`), key `folder:<dir>`, always labelled as a folder | RS-8 |
+| RS-8 | application folder without a manifest | the top folder of the file, or `.` for a file at the repository root | - |
+| RS-9 | when services are shown | names, the column, the filter and the documents per service appear only when at least two known services own listed routes | nothing changes |
+| RS-10 | selecting | `service=<key>` selects one owner; `service=folder:*` selects every file whose service is not known. Every such route is listed on its own, equal paths included | a key no listed route has is refused, naming the keys |
+| RS-11 | declared by you | a `services.folders` entry of `graphvein.yaml` names the service of a folder (`compose:<service>`, `kubernetes:<namespace>/<name>` or a free name); one service may have several folders. It is read at request time, shown as "declared by you", and creates or changes no link without `addresses` (RS-18). The deepest folder wins between declared and Compose folders | - |
+| RS-12 | declaration that agrees with Compose or decides between its names | the declared name is a name Compose gives the same folder: the folder belongs to that service, also where Compose gives it several names | - |
+| RS-13 | declaration that contradicts Compose | the declared name is none of the names Compose gives the same folder: both are stated (`declared`, `conflict`) and neither is picked; an outer service does not take the files | service not known, key `folder:<that folder>`, until one side is changed |
+| RS-14 | declared name another service has | the services stay apart, as in RS-6: every one of them, the Compose service too, gets the key `name@folder` and the label `name (folder/)`. The preview says so before saving | - |
+| RS-15 | declaration of a folder that is not in the index | names nothing; the preview refuses it | - |
+| RS-16 | identity of a service | what an owner is and which code that covers. A known service: the reference, `@`, its folders, and after `!` the folders below them that a service or an undecided claim takes out of it (`compose:cart@cart!cart/sub`). A folder whose service is not known: `folder:<dir>@` and the folders that directly hold its production routes (`folder:legacy@legacy,legacy/admin`). Lists are sorted; `%`, `,`, `@`, `!` and `#` in a folder are percent-encoded; a list of more than 160 characters is its length and a digest (`#100-folders-<digest>`). Another service that takes the name, a renamed service, a folder gained or lost, and an application or nested service that joins or leaves the folders all make another identity; addresses, auth and grants belong to it (try-it rows TI-52, TI-55) | an owner listed without its production routes states no identity (`id` absent) |
+| RS-17 | where a service can be named | beside a folder whose service is not known in the Explorer and in a route's details; while RS-9 does not hold, only in a route's details (`nameable_service`), and only when the production routes lie in two or more application folders or services | one application folder: nothing is shown |
+| RS-18 | addresses of a service | `addresses` of a `services.folders` entry lists the hosts and ports at which other code reaches the service. The next index run links calls to them, by host and port only (row SI-D5 of [outbound HTTP calls](outbound-http.md), which also lists the addresses it refuses). An address is `host:port`; from typed text only the host and the port are kept, `http://` gives port 80 and `https://` 443, `127.0.0.1` and `[::1]` are written `localhost`, and the answer names what was left out without repeating it. An address gives one service: a second entry with it, or with another name of the same port of this machine, is refused, naming the first. A public host that is only the value of a variable is accepted with a note. An edit of an entry changes its service and its addresses only and keeps the comments | a file whose `addresses` hold anything but `host:port` does not load; the message names the line, never the text |
+| RS-19 | addresses offered | the addresses of the production calls that go to no known service, each with its calls, first those whose calls match a route of the folder; an address RS-18 refuses for the folder is not offered, and calls it does not reach from where they run are not counted. A picked Compose service offers `<service>:<port>` for each container port its file states, a Kubernetes Service `<name>:<port>` for each port of its manifest (and its longer names that calls use). Only these stated addresses are ticked in advance | a service whose file states no port: the addresses its calls use, not ticked |
+| RS-20 | what an address changes | the preview lists the calls that get a link, the calls to the address that no route of the service matches and the links that are removed, computed by the linker the index run uses; a call that reaches one route by several alternatives counts once. For an address on `localhost` it lists the calls left out, and why: code in a container, or code whose own service listens on the port. Calls whose variable has an answer in "Help Graphvein read more" keep it, and the preview says so. After saving, the service states the links the next index run adds and removes | - |
+| D | everything else | no service: Kubernetes-only deployments, process managers and workspace manifests are not read for this | service not known, RS-7 |

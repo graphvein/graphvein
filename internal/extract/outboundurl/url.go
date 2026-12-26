@@ -20,6 +20,9 @@ type Info struct {
 	// Trailing marks a path ending in a slash.
 	Template *string
 	Trailing bool
+	// Join is how the client joins Template to an environment or other
+	// base (row OB-A11), set by the pass; "" is text side by side.
+	Join string
 	// Base is "none" for a literal origin, "unresolved" otherwise;
 	// Expression is base_expression.
 	Base, Expression string
@@ -40,9 +43,9 @@ type Info struct {
 // Classify reads evaluated segments as the OB-A rows do.
 func Classify(segs []Segment, envText func(Segment) string) Info {
 	segs = Merge(segs)
-	// The secret parts of literal URL text (a userinfo, a token or
-	// high-entropy path piece) are masked before anything is read or
-	// stored: the masked text is all the pass keeps.
+	// Literal URL text loses its user information and secret query values
+	// before anything is read: neither decides a link. A path piece that is
+	// a token does, and is masked in the records (package secretmask).
 	for i := range segs {
 		if segs[i].Kind == SegLiteral {
 			segs[i].Text = outbound.MaskURLText(segs[i].Text)

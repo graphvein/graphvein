@@ -11,6 +11,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 
+import { CodeText } from "@/components/CodeText";
 import { KindChip, MarkerIcon, MarkerLegend, MarkerSlots } from "@/components/markers/Markers";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { fetchQuestions, httpQuestionsClient, type AnswerRequest, type KindId, type Preview, type Question, type QuestionsAnswer, type QuestionsClient, type QuestionsFetcher, type Suggested } from "@/api/questions";
@@ -70,26 +71,6 @@ const KIND_WORD = Object.fromEntries(Object.entries(KIND_MARKER).map(([k, m]) =>
 function KindIcon({ kind, className }: { kind: KindId; className?: string }) {
   const d = MARKERS[KIND_MARKER[kind]];
   return <d.Icon aria-hidden="true" className={cn("size-3.5 flex-none", className)} />;
-}
-
-/** Code renders a text whose `quoted` parts are code (question texts name
- * functions, hops and variables that way). */
-export function Code({ text }: { text: string }) {
-  const parts = text.split("`");
-  if (parts.length % 2 === 0) return <>{text}</>;
-  return (
-    <>
-      {parts.map((part, i) =>
-        i % 2 === 1 ? (
-          <code key={i} className="rounded bg-muted px-1 font-mono text-[0.92em]">
-            {part}
-          </code>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
 }
 
 /** unusedWords is why a declaration is not used: a "declared but not
@@ -339,7 +320,7 @@ function StepBox({ q, mode, client, onDone, onClose }: { q: Question; mode: Mode
                   <span>Other</span>
                   {q.answer.hint !== "" && (
                     <span className="text-[12px] text-muted-foreground" data-testid="help-other-hint">
-                      <Code text={q.answer.hint} />
+                      <CodeText text={q.answer.hint} />
                     </span>
                   )}
                   <input
@@ -472,7 +453,7 @@ function QuestionRow({ q, columns, active, onAnswer, client, onDone, onClose }: 
           <KindChip kind={KIND_MARKER[q.kind]} />
         </span>
         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-          <Code text={q.question} />
+          <CodeText text={q.question} />
         </span>
         <MarkerSlots columns={columns} hits={declaredHits(q)} active={active !== null} className="mt-[1px]" />
         {q.declared === null && (

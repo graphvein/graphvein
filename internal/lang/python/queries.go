@@ -20,6 +20,9 @@ const (
 	// queryDepth bounds the reduced arguments of a chain link: enough for
 	// select(func.count(col(M.id))) and add_all([M(...), N(...)]).
 	queryDepth = 4
+	// statementDepth is the same for a chain whose predicates are read
+	// (statements and legacy queries).
+	statementDepth = 8
 )
 
 var (
@@ -31,6 +34,9 @@ var (
 	// call whose first positional argument is not a literal. get and get_one
 	// also need a dotted name there (the model class).
 	queryMethods = setOf("get", "get_one", "add", "add_all", "delete", "merge", "refresh")
+	// legacyMethods are the session methods that start a legacy query
+	// (CT-P6): session.query(M, ...).
+	legacyMethods = setOf("query")
 	// gateMethods are the methods of gate GQ: every session method.
 	gateMethods = queryMethods
 )
@@ -43,6 +49,16 @@ type queryCandidate struct {
 	// receivers are the first segments of the session-method receivers,
 	// for gate GQ's annotation test in finish.
 	receivers []string
+	node      *parse.Node
+}
+
+// litKinds are the literal kinds of the payload by node kind.
+var litKinds = map[string]string{"string": "str", "concatenated_string": "str", "integer": "int", "float": "float", "true": "bool", "false": "bool", "none": "none"}
+
+// identifierAt is a name read somewhere in a function or module.
+type identifierAt struct {
+	node  *parse.Node
+	scope int
 }
 
 // annotated is one annotated parameter of a function scope.
@@ -59,12 +75,14 @@ type queryCapture struct {
 	// segment (insert as pg_insert: pg_insert -> insert).
 	imported   map[string]string
 	links      map[*parse.Node]bool // calls that are a link of an outer chain
+	inner      map[*parse.Node]bool // attributes that are part of a longer one, or an assignment target
 	candidates []queryCandidate
 	params     []annotated
+	names      []identifierAt
 }
 
 func newQueryCapture(imports []facts.Import) *queryCapture {
-	q := &queryCapture{imported: map[string]string{}, links: map[*parse.Node]bool{}}
+	q := &queryCapture{imported: map[string]string{}, links: map[*parse.Node]bool{}, inner: map[*parse.Node]bool{}}
 	for _, imp := range imports {
 		for local, name := range imp.Bindings {
 			if !strings.Contains(local, ".") {
@@ -121,7 +139,9 @@ func (q *queryCapture) call(n *parse.Node, scope int, owner string) {
 	for _, l := range links[1:] {
 		q.links[l] = true
 	}
-	keep, gq := false, false
+	legacy := q.legacyChain(links)
+	statement := legacy || q.statementLink(links[len(links)-1])
+	keep, gq := legacy, legacy && modelQueryName(dottedModel(links[len(links)-1].Fields["function"]))
 	var receivers []string
 	for _, l := range links {
 		k, g, r := q.link(l)
@@ -133,10 +153,90 @@ func (q *queryCapture) call(n *parse.Node, scope int, owner string) {
 	if !keep {
 		return
 	}
-	expr := reduceQuery(n, 1)
+	expr := reduceQueryWith(n, 1, statement)
 	names := map[string]bool{}
 	queryNames(expr, names)
-	q.candidates = append(q.candidates, queryCandidate{query: facts.PythonModelQuery{Span: facts.Span(n), Scope: scope, Owner: owner, Expression: expr}, names: names, gq: gq, receivers: receivers})
+	q.candidates = append(q.candidates, queryCandidate{query: facts.PythonModelQuery{Span: facts.Span(n), Scope: scope, Owner: owner, Expression: expr}, names: names, gq: gq, receivers: receivers, node: n})
+}
+
+// statementLink reports a chain's first link that is spelled as a
+// statement constructor other than text (select, insert, update, delete).
+func (q *queryCapture) statementLink(n *parse.Node) bool {
+	dotted := dottedModel(n.Fields["function"])
+	name := lastSegment(dotted)
+	if !strings.Contains(dotted, ".") && q.imported[dotted] != "" {
+		name = q.imported[dotted]
+	}
+	return name != "text" && queryFunctions[name]
+}
+
+// identifier records a name the walk reaches, for the uses of held queries.
+func (q *queryCapture) identifier(n *parse.Node, scope int) {
+	q.names = append(q.names, identifierAt{n, scope})
+}
+
+// legacyChain reports a chain on a legacy query (CT-P6): its first link is
+// <session>.query(...) or a method of a class's query attribute
+// (User.query.filter(...)). Later links of another query are no concern:
+// only the first link starts one.
+func (q *queryCapture) legacyChain(links []*parse.Node) bool {
+	for _, l := range links {
+		if legacyLink(l) {
+			return true
+		}
+	}
+	return false
+}
+
+// literalKinds are the argument kinds that name no class.
+var literalKinds = setOf("string", "concatenated_string", "integer", "float", "true", "false", "none")
+
+func legacyLink(n *parse.Node) bool {
+	callee := unwrapModel(n.Fields["function"])
+	if callee == nil || callee.Kind != "attribute" {
+		return false
+	}
+	if legacyMethods[facts.Text(callee.Fields["attribute"])] {
+		args := callArgs(n)
+		return len(args) > 0 && !literalKinds[args[0].Kind]
+	}
+	return modelQueryName(dottedModel(callee))
+}
+
+// modelQueryName is the spelling test of a class's query attribute inside
+// a dotted name: <Class>.query or <Class>.query.<method>, the class
+// spelled with a capital first letter, or cls.
+func modelQueryName(dotted string) bool {
+	parts := strings.Split(dotted, ".")
+	n := len(parts)
+	return n > 1 && parts[n-1] == "query" && classSpelled(parts[n-2]) ||
+		n > 2 && parts[n-2] == "query" && classSpelled(parts[n-3])
+}
+
+func classSpelled(s string) bool {
+	return s == "cls" || s != "" && s[0] >= 'A' && s[0] <= 'Z'
+}
+
+// attribute captures a class's query attribute used without a call on it
+// (users = User.query, for u in User.query). The walk reaches an outer
+// attribute before its object, so a longer chain claims the inner ones.
+func (q *queryCapture) attribute(n *parse.Node, scope int, owner string) {
+	if object := unwrapModel(n.Fields["object"]); object != nil {
+		q.inner[object] = true
+	}
+	name := dottedModel(n)
+	if q.inner[n] || !strings.HasSuffix(name, ".query") || !modelQueryName(name) {
+		return
+	}
+	first := strings.SplitN(name, ".", 2)[0]
+	q.candidates = append(q.candidates, queryCandidate{query: facts.PythonModelQuery{Span: facts.Span(n), Scope: scope, Owner: owner, Expression: facts.PythonModelExpr{Kind: "name", Name: name}}, names: map[string]bool{first: true}, gq: true, node: n})
+}
+
+// target marks an assignment target, which reads no query.
+func (q *queryCapture) target(n *parse.Node) {
+	if n != nil {
+		q.inner[unwrapModel(n)] = true
+	}
 }
 
 // link applies the capture filter of one chain link and gate GQ's
@@ -160,7 +260,7 @@ func (q *queryCapture) link(n *parse.Node) (keep, gq bool, receiver string) {
 	} else if queryFunctions[name] && dotted != "" && (!strings.Contains(dotted, ".") || q.imported[strings.SplitN(dotted, ".", 2)[0]] != "") {
 		keep = true
 	}
-	if !queryMethods[name] || callee.Kind != "attribute" {
+	if !queryMethods[name] && !legacyMethods[name] || callee.Kind != "attribute" {
 		return keep, false, ""
 	}
 	var first *parse.Node
@@ -184,7 +284,7 @@ func (q *queryCapture) link(n *parse.Node) (keep, gq bool, receiver string) {
 	if object == "" {
 		return true, false, ""
 	}
-	return true, gateMethods[name] && sessionNamed(lastSegment(object)), strings.SplitN(object, ".", 2)[0]
+	return true, (gateMethods[name] || legacyMethods[name]) && sessionNamed(lastSegment(object)), strings.SplitN(object, ".", 2)[0]
 }
 
 // sessionNamed is gate GQ's spelling test.
@@ -192,15 +292,49 @@ func sessionNamed(s string) bool {
 	return strings.Contains(strings.ToLower(s), "session")
 }
 
-// reduceQuery reduces a chain link and its arguments. Links of one chain
+// reduceQueryWith reduces a chain link and its arguments. Links of one chain
 // share a depth; arguments go one level deeper, up to queryDepth. Keyword
-// values are not read by any row and keep their names only.
-func reduceQuery(n *parse.Node, depth int) facts.PythonModelExpr {
+// values are not read and keep their names only.
+//
+// With names (a chain that is a statement or a legacy query, version 4)
+// operators, comparisons and keyword values are read too, up to
+// statementDepth, and an unread part keeps the dotted names it holds: the
+// tables a condition adds to the statement come from them.
+func reduceQueryWith(n *parse.Node, depth int, names bool) facts.PythonModelExpr {
 	n = unwrapModel(n)
-	if n == nil || depth > queryDepth {
-		return facts.PythonModelExpr{Kind: "other"}
+	unread := func(n *parse.Node) facts.PythonModelExpr {
+		e := facts.PythonModelExpr{Kind: "other"}
+		if names {
+			e.Args = heldNames(n)
+		}
+		return e
+	}
+	limit := queryDepth
+	if names {
+		limit = statementDepth
+	}
+	if n == nil || depth > limit {
+		return unread(n)
 	}
 	switch n.Kind {
+	case "comparison_operator", "binary_operator", "boolean_operator", "not_operator", "unary_operator":
+		if !names {
+			return unread(n)
+		}
+		e := facts.PythonModelExpr{Kind: "operator"}
+		var parts []*parse.Node
+		for _, c := range n.Children {
+			if c.Kind != "comment" {
+				parts = append(parts, c)
+				e.Args = append(e.Args, reduceQueryWith(c, depth+1, names))
+			}
+		}
+		if n.Kind == "comparison_operator" && len(parts) == 2 && parts[1].Start >= parts[0].End && int(parts[1].Start-n.Start) <= len(n.Text) {
+			if op := strings.TrimSpace(n.Text[parts[0].End-n.Start : parts[1].Start-n.Start]); op == "==" || op == "!=" {
+				e.Kind, e.Name = "compare", op
+			}
+		}
+		return e
 	case "call":
 		e := facts.PythonModelExpr{Kind: "call"}
 		callee := unwrapModel(n.Fields["function"])
@@ -208,19 +342,23 @@ func reduceQuery(n *parse.Node, depth int) facts.PythonModelExpr {
 			e.Name = dotted
 		} else if callee != nil && callee.Kind == "attribute" {
 			e.Name = facts.Text(callee.Fields["attribute"])
-			object := reduceQuery(callee.Fields["object"], depth)
+			object := reduceQueryWith(callee.Fields["object"], depth, names)
 			e.Object = &object
 		}
 		for _, a := range callArgs(n) {
 			switch a.Kind {
 			case "keyword_argument":
-				e.Keywords = append(e.Keywords, facts.PythonModelKeyword{Name: facts.Text(a.Fields["name"]), Value: facts.PythonModelExpr{Kind: "other"}})
+				value := unread(a.Fields["value"])
+				if names {
+					value = reduceQueryWith(a.Fields["value"], depth+1, names)
+				}
+				e.Keywords = append(e.Keywords, facts.PythonModelKeyword{Name: facts.Text(a.Fields["name"]), Value: value})
 			case "dictionary_splat":
-				e.Keywords = append(e.Keywords, facts.PythonModelKeyword{Value: facts.PythonModelExpr{Kind: "other"}})
+				e.Keywords = append(e.Keywords, facts.PythonModelKeyword{Value: unread(a)})
 			case "list_splat":
-				e.Args = append(e.Args, facts.PythonModelExpr{Kind: "other"})
+				e.Args = append(e.Args, unread(a))
 			default:
-				e.Args = append(e.Args, reduceQuery(a, depth+1))
+				e.Args = append(e.Args, reduceQueryWith(a, depth+1, names))
 			}
 		}
 		return e
@@ -236,16 +374,59 @@ func reduceQuery(n *parse.Node, depth int) facts.PythonModelExpr {
 		e := facts.PythonModelExpr{Kind: kind}
 		for _, c := range n.Children {
 			if c.Kind != "comment" {
-				e.Args = append(e.Args, reduceQuery(c, depth+1))
+				e.Args = append(e.Args, reduceQueryWith(c, depth+1, names))
 			}
 		}
 		return e
 	case "string", "concatenated_string", "integer", "float", "true", "false", "none":
+		if names {
+			// The text of a compared or written value is not kept.
+			return facts.PythonModelExpr{Kind: "literal", LitKind: litKinds[n.Kind]}
+		}
 		// Literals as the model payload decodes them; an f-string with an
 		// interpolation, %-formatting or a .format call is kind other.
 		return reduceModel(n, depth, depth)
 	}
-	return facts.PythonModelExpr{Kind: "other"}
+	return unread(n)
+}
+
+// heldNames lists the distinct dotted names an expression holds, in source
+// order, as kind name. A nested statement (select(...), session.query(...),
+// User.query...) is a site of its own and is left out; a nested function's
+// names are kept (a lambda predicate names the model it filters).
+func heldNames(n *parse.Node) []facts.PythonModelExpr {
+	var out []facts.PythonModelExpr
+	seen := map[string]bool{}
+	var walk func(*parse.Node)
+	walk = func(n *parse.Node) {
+		if n == nil {
+			return
+		}
+		switch n.Kind {
+		case "identifier", "attribute":
+			if name := dottedModel(n); name != "" {
+				if !seen[name] {
+					seen[name] = true
+					out = append(out, facts.PythonModelExpr{Kind: "name", Name: name})
+				}
+				return
+			}
+		case "keyword_argument":
+			walk(n.Fields["value"])
+			return
+		case "call":
+			for _, l := range chainLinks(n) {
+				if legacyLink(l) || queryFunctions[lastSegment(dottedModel(l.Fields["function"]))] {
+					return
+				}
+			}
+		}
+		for _, c := range n.Children {
+			walk(c)
+		}
+	}
+	walk(n)
+	return out
 }
 
 // queryNames collects the first segment of every dotted name and callee in
@@ -264,7 +445,7 @@ func queryNames(e facts.PythonModelExpr, names map[string]bool) {
 
 // finish returns the chains and annotations of a file in gate G1 or GQ, or
 // nil and false for any other file.
-func (q *queryCapture) finish(g1 bool, scopes []facts.PythonScope) ([]facts.PythonModelQuery, []facts.PythonModelAnnotations, bool) {
+func (q *queryCapture) finish(root *parse.Node, g1 bool, scopes []facts.PythonScope) ([]facts.PythonModelQuery, []facts.PythonModelAnnotations, []facts.PythonModelUse, bool) {
 	// Gate GQ: a session method whose receiver is session-named, or is a
 	// parameter of an enclosing function annotated with a session-named type
 	// (db: DbSession, db: AsyncSession).
@@ -287,8 +468,15 @@ func (q *queryCapture) finish(g1 bool, scopes []facts.PythonScope) ([]facts.Pyth
 		}
 	}
 	if !g1 && !gq {
-		return nil, nil, false
+		return nil, nil, nil, false
 	}
+	parents := parentsOf(root)
+	for i := range q.candidates {
+		c := &q.candidates[i]
+		c.query.PythonModelContext = contextOf(c.node, parents)
+		c.query.Shadowed = lambdaParameters(c.node, parents)
+	}
+	uses := q.uses(parents, scopes)
 	var queries []facts.PythonModelQuery
 	wanted := map[int]map[string]bool{} // function scope -> parameter names named by a chain in it or below
 	for _, c := range q.candidates {
@@ -320,5 +508,5 @@ func (q *queryCapture) finish(g1 bool, scopes []facts.PythonScope) ([]facts.Pyth
 		annotations = append(annotations, facts.PythonModelAnnotations{Scope: scope, Parameters: params})
 	}
 	sort.Slice(annotations, func(i, j int) bool { return annotations[i].Scope < annotations[j].Scope })
-	return queries, annotations, true
+	return queries, annotations, uses, true
 }

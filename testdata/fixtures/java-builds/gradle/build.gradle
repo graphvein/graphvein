@@ -1,0 +1,14 @@
+plugins {
+    id 'java'
+    alias(libs.plugins.spring.boot) apply false
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        testImplementation 'junit:junit:4.13.2'
+    }
+}

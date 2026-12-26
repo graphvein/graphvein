@@ -67,6 +67,7 @@ var bindingOutcomes = map[string]func(typescript.BindingDecision) bool{
 	"TSX-24": unresolvable,
 	"TSX-25": unresolvable,
 	"TSX-26": unresolvable,
+	"TSX-27": resolvable,
 }
 
 // TestCallBindingContract keeps the call binding model 1:1: the row ids of

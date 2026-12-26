@@ -202,7 +202,7 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     await waitFor(() => {
       expect(document.querySelector("[data-arch-band]")).toBeNull();
     }, SLOW);
-    expect(screen.getByTestId("hidden-note").textContent).toContain("libraries 4");
+    expect(screen.getByTestId("hidden-note").textContent).toContain("libraries 7");
   });
 
   it("selects a line: strip, each cell's source and the evidence", async () => {
@@ -290,7 +290,11 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     // 12 entries: the 7 compose services and the unmapped ingress fold into
     // one collapsed group; db and cache, whose images AE2 ties to database
     // cards, are noted, not listed (AG-C2 fix (a)).
-    const list = within(tab).getByTestId("not-proven");
+    // Closed at rest: the heading says how many there are.
+    const section = within(tab).getByTestId("not-proven-section");
+    expect(section.textContent).toBe("Not proven · 13");
+    fireEvent.click(within(section).getByRole("button"));
+    const list = within(section).getByTestId("not-proven");
     expect(list.children.length).toBe(7);
     const group = within(list).getByTestId("deploy-group");
     expect(group.textContent).toContain("Deploy services not tied to a component (7)");

@@ -1,0 +1,3491 @@
+{
+  "one": [
+    {
+      "call": {
+        "arguments": {
+          "text": "orders.created"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "state": "fresh"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [
+          {
+            "field": "matches in documentation files",
+            "how": "2 lines in 2 files: call search_text with scope documentation"
+          },
+          {
+            "field": "matches in generated files",
+            "how": "1 line in 1 file: call search_text with scope generated"
+          },
+          {
+            "field": "matches in test files",
+            "how": "2 lines in 1 file: call search_text with scope test"
+          }
+        ],
+        "page": {
+          "list": "results[].matches",
+          "more": 0,
+          "returned": 3,
+          "total": 3
+        },
+        "repository": "text",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "",
+          "limit": 30,
+          "path": "",
+          "regexp": false,
+          "scope": "production",
+          "text": "orders.created"
+        },
+        "results": [
+          {
+            "file": "services/mailer/worker.py",
+            "in": {
+              "id": "constant:services/mailer/worker.py#SUBSCRIBE",
+              "lines": "3-3"
+            },
+            "matches": [
+              {
+                "line": 3,
+                "text": "SUBSCRIBE = \"orders.created\""
+              }
+            ]
+          },
+          {
+            "file": "services/orders/src/app.ts",
+            "in": {
+              "id": "file:services/orders/src/app.ts#services%2Forders%2Fsrc%2Fapp.ts"
+            },
+            "matches": [
+              {
+                "line": 7,
+                "text": "const TOPIC = process.env.ORDERS_TOPIC ?? 'orders.created';"
+              }
+            ]
+          },
+          {
+            "file": "services/orders/src/app.ts",
+            "in": {
+              "id": "route:services/orders/src/app.ts#POST%20%2Forders",
+              "lines": "9-13"
+            },
+            "matches": [
+              {
+                "line": 11,
+                "text": "publish('orders.created', req.body);"
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "files": 2,
+          "files_searched": 10,
+          "label": "text match, not a fact",
+          "matching_lines": 3,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "case_sensitive": true,
+          "text": "ORDERS.CREATED"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": {
+          "list": "results[].matches",
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "text",
+        "request": {
+          "case_sensitive": true,
+          "context": 0,
+          "cursor": "",
+          "limit": 30,
+          "path": "",
+          "regexp": false,
+          "scope": "production",
+          "text": "ORDERS.CREATED"
+        },
+        "results": [],
+        "summary": {
+          "files": 0,
+          "files_searched": 10,
+          "label": "text match, not a fact",
+          "matching_lines": 0,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": [
+          {
+            "kind": "no_text_match",
+            "row": "MC-53",
+            "text": "\"ORDERS.CREATED\" is not in the 10 indexed files searched"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "context": 1,
+          "limit": 3,
+          "scope": "all",
+          "text": "orders.created"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": {
+          "list": "results[].matches",
+          "more": 5,
+          "next_cursor": "3",
+          "returned": 3,
+          "text": "5 more not shown; call again with cursor \"3\"",
+          "total": 8
+        },
+        "repository": "text",
+        "request": {
+          "case_sensitive": false,
+          "context": 1,
+          "cursor": "",
+          "limit": 3,
+          "path": "",
+          "regexp": false,
+          "scope": "all",
+          "text": "orders.created"
+        },
+        "results": [
+          {
+            "category": "documentation",
+            "file": "README.md",
+            "in": {
+              "id": "file:README.md#README.md"
+            },
+            "matches": [
+              {
+                "after": [
+                  "generated file; `save` names two functions and `run` six; `settle` is called"
+                ],
+                "before": [
+                  "A small synthetic repository for the text search (ADR 0127): the topic"
+                ],
+                "line": 4,
+                "text": "`orders.created` stands in a route, a function, a test, a document and a"
+              }
+            ]
+          },
+          {
+            "category": "documentation",
+            "file": "docs/topics.md",
+            "in": {
+              "id": "file:docs/topics.md#docs%2Ftopics.md"
+            },
+            "matches": [
+              {
+                "before": [
+                  ""
+                ],
+                "line": 3,
+                "text": "The orders service publishes `orders.created`."
+              }
+            ]
+          },
+          {
+            "category": "production",
+            "file": "services/mailer/worker.py",
+            "in": {
+              "id": "constant:services/mailer/worker.py#SUBSCRIBE",
+              "lines": "3-3"
+            },
+            "matches": [
+              {
+                "after": [
+                  ""
+                ],
+                "before": [
+                  ""
+                ],
+                "line": 3,
+                "text": "SUBSCRIBE = \"orders.created\""
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "files": 6,
+          "files_searched": 10,
+          "label": "text match, not a fact",
+          "matching_lines": 8,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "cursor": "3",
+          "limit": 3,
+          "scope": "all",
+          "text": "orders.created"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": {
+          "list": "results[].matches",
+          "more": 2,
+          "next_cursor": "6",
+          "returned": 3,
+          "text": "2 more not shown; call again with cursor \"6\"",
+          "total": 8
+        },
+        "repository": "text",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "3",
+          "limit": 3,
+          "path": "",
+          "regexp": false,
+          "scope": "all",
+          "text": "orders.created"
+        },
+        "results": [
+          {
+            "category": "production",
+            "file": "services/orders/src/app.ts",
+            "in": {
+              "id": "file:services/orders/src/app.ts#services%2Forders%2Fsrc%2Fapp.ts"
+            },
+            "matches": [
+              {
+                "line": 7,
+                "text": "const TOPIC = process.env.ORDERS_TOPIC ?? 'orders.created';"
+              }
+            ]
+          },
+          {
+            "category": "production",
+            "file": "services/orders/src/app.ts",
+            "in": {
+              "id": "route:services/orders/src/app.ts#POST%20%2Forders",
+              "lines": "9-13"
+            },
+            "matches": [
+              {
+                "line": 11,
+                "text": "publish('orders.created', req.body);"
+              }
+            ]
+          },
+          {
+            "category": "generated",
+            "file": "services/orders/src/client.gen.ts",
+            "in": {
+              "id": "variable:services/orders/src/client.gen.ts#topics",
+              "lines": "2-2"
+            },
+            "matches": [
+              {
+                "line": 2,
+                "text": "export const topics = ['orders.created'];"
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "files": 6,
+          "files_searched": 10,
+          "label": "text match, not a fact",
+          "matching_lines": 8,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "path": "services/**/*.ts",
+          "regexp": true,
+          "text": "(insert into|update) orders\\b"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": {
+          "list": "results[].matches",
+          "more": 0,
+          "returned": 2,
+          "total": 2
+        },
+        "repository": "text",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "",
+          "limit": 30,
+          "path": "services/**/*.ts",
+          "regexp": true,
+          "scope": "production",
+          "text": "(insert into|update) orders\\b"
+        },
+        "results": [
+          {
+            "file": "services/orders/src/store.ts",
+            "in": {
+              "id": "function:services/orders/src/store.ts#save",
+              "lines": "1-3"
+            },
+            "matches": [
+              {
+                "line": 2,
+                "text": "return query('INSERT INTO orders (id) VALUES ($1)', order.id);"
+              }
+            ]
+          },
+          {
+            "file": "services/orders/src/store.ts",
+            "in": {
+              "id": "function:services/orders/src/store.ts#settle",
+              "lines": "5-7"
+            },
+            "matches": [
+              {
+                "line": 6,
+                "text": "return query(\"UPDATE orders SET state = 'settled' WHERE id = $1\", order.id);"
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "files": 1,
+          "files_searched": 4,
+          "label": "text match, not a fact",
+          "matching_lines": 2,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "path": "docs",
+          "scope": "documentation",
+          "text": "topics"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": {
+          "list": "results[].matches",
+          "more": 0,
+          "returned": 1,
+          "total": 1
+        },
+        "repository": "text",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "",
+          "limit": 30,
+          "path": "docs",
+          "regexp": false,
+          "scope": "documentation",
+          "text": "topics"
+        },
+        "results": [
+          {
+            "file": "docs/topics.md",
+            "in": {
+              "id": "file:docs/topics.md#docs%2Ftopics.md"
+            },
+            "matches": [
+              {
+                "line": 1,
+                "text": "# Topics"
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "files": 1,
+          "files_searched": 1,
+          "label": "text match, not a fact",
+          "matching_lines": 1,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "text": "orders.deleted"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": {
+          "list": "results[].matches",
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "text",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "",
+          "limit": 30,
+          "path": "",
+          "regexp": false,
+          "scope": "production",
+          "text": "orders.deleted"
+        },
+        "results": [],
+        "summary": {
+          "files": 0,
+          "files_searched": 10,
+          "label": "text match, not a fact",
+          "matching_lines": 0,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": [
+          {
+            "kind": "no_text_match",
+            "row": "MC-53",
+            "text": "\"orders.deleted\" is not in the 10 indexed files searched"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "path": "nowhere/",
+          "text": "orders"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": {
+          "list": "results[].matches",
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "text",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "",
+          "limit": 30,
+          "path": "nowhere/",
+          "regexp": false,
+          "scope": "production",
+          "text": "orders"
+        },
+        "results": [],
+        "summary": {
+          "files": 0,
+          "files_searched": 0,
+          "label": "text match, not a fact",
+          "matching_lines": 0,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": [
+          {
+            "kind": "no_file_at_path",
+            "row": "MC-53",
+            "text": "no indexed file is at or below \"nowhere/\", so nothing was searched"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "regexp": true,
+          "text": "(orders"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "error": {
+          "code": "bad_request",
+          "message": "\"(orders\" is not a regular expression Go can read (missing closing ): (orders); look-around and back-references are not supported"
+        },
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "",
+          "limit": 30,
+          "path": "",
+          "regexp": true,
+          "scope": "production",
+          "text": "(orders"
+        },
+        "results": [],
+        "summary": null,
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": true
+    },
+    {
+      "call": {
+        "arguments": {
+          "regexp": true,
+          "text": "x*"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "error": {
+          "code": "bad_request",
+          "message": "\"x*\" matches an empty line, so it would match everything"
+        },
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "",
+          "limit": 30,
+          "path": "",
+          "regexp": true,
+          "scope": "production",
+          "text": "x*"
+        },
+        "results": [],
+        "summary": null,
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": true
+    },
+    {
+      "call": {
+        "arguments": {
+          "scope": "tests",
+          "text": "orders"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "error": {
+          "code": "bad_request",
+          "message": "scope must be production, test, documentation, generated or all, not \"tests\""
+        },
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {},
+        "results": [],
+        "summary": null,
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": true
+    },
+    {
+      "call": {
+        "arguments": {
+          "term": "saveOrder"
+        },
+        "name": "find"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "file": "",
+          "kind": "",
+          "limit": 50,
+          "term": "saveOrder"
+        },
+        "results": [],
+        "summary": {
+          "nearest_names": [
+            "function:services/orders/src/app.ts#showOrder"
+          ],
+          "text_matches": {
+            "files": 0,
+            "files_searched": 10,
+            "label": "text match, not a fact",
+            "matching_lines": 0,
+            "results": [],
+            "text": "saveOrder"
+          }
+        },
+        "tool": "find",
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "nothing in the index is named \"saveOrder\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "term": "ORDERS_TOPIC"
+        },
+        "name": "find"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "file": "",
+          "kind": "",
+          "limit": 50,
+          "term": "ORDERS_TOPIC"
+        },
+        "results": [],
+        "summary": {
+          "nearest_names": [
+            "route:services/orders/src/app.ts#POST%20%2Forders"
+          ],
+          "text_matches": {
+            "files": 1,
+            "files_searched": 10,
+            "label": "text match, not a fact",
+            "matching_lines": 2,
+            "results": [
+              {
+                "file": "services/orders/src/app.ts",
+                "in": {
+                  "id": "file:services/orders/src/app.ts#services%2Forders%2Fsrc%2Fapp.ts"
+                },
+                "matches": [
+                  {
+                    "line": 6,
+                    "text": "// Topics are configured with ORDERS_TOPIC."
+                  },
+                  {
+                    "line": 7,
+                    "text": "const TOPIC = process.env.ORDERS_TOPIC ?? 'orders.created';"
+                  }
+                ]
+              }
+            ],
+            "text": "ORDERS_TOPIC"
+          }
+        },
+        "tool": "find",
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "nothing in the index is named \"ORDERS_TOPIC\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "file": "services/orders/",
+          "term": "save"
+        },
+        "name": "find"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 1,
+          "total": 1
+        },
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "file": "services/orders/",
+          "kind": "",
+          "limit": 50,
+          "term": "save"
+        },
+        "results": [
+          {
+            "end_line": 3,
+            "file": "services/orders/src/store.ts",
+            "file_state": "unchanged",
+            "id": "function:services/orders/src/store.ts#save",
+            "kind": "function",
+            "line": 1,
+            "name": "save",
+            "qualified_name": "save"
+          }
+        ],
+        "summary": null,
+        "tool": "find",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "publsh"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "scope": "production",
+          "target": "publsh",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [],
+        "summary": {
+          "nearest_names": [
+            "function:services/orders/src/app.ts#publish"
+          ],
+          "text_matches": {
+            "files": 0,
+            "files_searched": 10,
+            "label": "text match, not a fact",
+            "matching_lines": 0,
+            "results": [],
+            "text": "publsh"
+          }
+        },
+        "tool": "callers",
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "nothing in the index is named \"publsh\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "GET /order/{id}"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "scope": "production",
+          "target": "GET /order/{id}",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [],
+        "summary": {
+          "nearest_names": [
+            "route:services/orders/src/app.ts#GET%20%2Forders%2F%3Aid"
+          ],
+          "text_matches": {
+            "files": 0,
+            "files_searched": 10,
+            "label": "text match, not a fact",
+            "matching_lines": 0,
+            "results": [],
+            "text": "/order/"
+          }
+        },
+        "tool": "callers",
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "nothing in the index is named \"GET /order/{id}\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "function:services/orders/src/app.ts#gone"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "scope": "production",
+          "target": "function:services/orders/src/app.ts#gone",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [],
+        "summary": {
+          "nearest_names": [],
+          "text_matches": {
+            "files": 0,
+            "files_searched": 10,
+            "label": "text match, not a fact",
+            "matching_lines": 0,
+            "results": [],
+            "text": "gone"
+          }
+        },
+        "tool": "callers",
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "nothing in the index has the identity function:services/orders/src/app.ts#gone. It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "order"
+        },
+        "name": "table"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [
+          {
+            "field": "summary.text_matches past the first 5",
+            "how": "call search_text with this text"
+          },
+          {
+            "field": "summary.text_matches.other_lines",
+            "how": "lines in test, documentation and generated files: call search_text with scope all"
+          }
+        ],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "detail": "compact",
+          "include": "both",
+          "limit": 20,
+          "scope": "production",
+          "target": "order",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [],
+        "summary": {
+          "nearest_names": [],
+          "text_matches": {
+            "files": 5,
+            "files_searched": 10,
+            "label": "text match, not a fact",
+            "matching_lines": 14,
+            "other_lines": 5,
+            "results": [
+              {
+                "file": "db/migrations/0001_orders.sql",
+                "in": {
+                  "id": "file:db/migrations/0001_orders.sql#db%2Fmigrations%2F0001_orders.sql"
+                },
+                "matches": [
+                  {
+                    "line": 1,
+                    "text": "CREATE TABLE orders ("
+                  }
+                ]
+              },
+              {
+                "file": "services/mailer/worker.py",
+                "in": {
+                  "id": "file:services/mailer/worker.py#services%2Fmailer%2Fworker.py"
+                },
+                "matches": [
+                  {
+                    "line": 1,
+                    "text": "\"\"\"Sends a mail for every order.\"\"\""
+                  }
+                ]
+              },
+              {
+                "file": "services/mailer/worker.py",
+                "in": {
+                  "id": "constant:services/mailer/worker.py#SUBSCRIBE",
+                  "lines": "3-3"
+                },
+                "matches": [
+                  {
+                    "line": 3,
+                    "text": "SUBSCRIBE = \"orders.created\""
+                  }
+                ]
+              },
+              {
+                "file": "services/orders/package.json",
+                "in": {
+                  "id": "file:services/orders/package.json#services%2Forders%2Fpackage.json"
+                },
+                "matches": [
+                  {
+                    "line": 2,
+                    "text": "\"name\": \"orders-service\","
+                  }
+                ]
+              },
+              {
+                "file": "services/orders/src/app.ts",
+                "in": {
+                  "id": "file:services/orders/src/app.ts#services%2Forders%2Fsrc%2Fapp.ts"
+                },
+                "matches": [
+                  {
+                    "line": 6,
+                    "text": "// Topics are configured with ORDERS_TOPIC."
+                  }
+                ]
+              }
+            ],
+            "text": "order"
+          }
+        },
+        "tool": "table",
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "no table in the index is named \"order\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "save"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "claim:called by": "a stored call path leads from this node to the target",
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "provenance:fact": "a stored fact: every edge of the path was read from the code"
+        },
+        "omitted": [
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          },
+          {
+            "field": "via.evidence",
+            "how": "evidence spans past the first location: the source tool shows the lines"
+          },
+          {
+            "field": "via.type",
+            "how": "the record type (always edge)"
+          }
+        ],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "match": "several",
+          "scope": "production",
+          "target": "save",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [
+          {
+            "page": {
+              "more": 0,
+              "returned": 0,
+              "total": 0
+            },
+            "results": [],
+            "target": "function:services/orders/src/store.ts#save",
+            "unknowns": [
+              {
+                "data": {
+                  "nodes": [
+                    "function:services/orders/src/store.ts#save"
+                  ],
+                  "total": 1
+                },
+                "kind": "not_modelled_end",
+                "row": "MC-17",
+                "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+              },
+              {
+                "kind": "no_result",
+                "row": "MC-14",
+                "text": "no stored caller within the depth: not proof that nothing calls it (see bounds, ends and near misses)"
+              }
+            ]
+          },
+          {
+            "page": {
+              "more": 0,
+              "returned": 1,
+              "total": 1
+            },
+            "results": [
+              {
+                "claim": "called by",
+                "distance": 1,
+                "end_line": 11,
+                "file": "services/mailer/worker.py",
+                "file_state": "unchanged",
+                "id": "method:services/mailer/worker.py#Outbox.run",
+                "kind": "method",
+                "line": 10,
+                "name": "run",
+                "provenance": "fact",
+                "qualified_name": "Outbox.run",
+                "via": [
+                  {
+                    "confidence": 1,
+                    "edge": "calls",
+                    "file": "services/mailer/worker.py",
+                    "line": 11,
+                    "provenance": "fact",
+                    "source": "method:services/mailer/worker.py#Outbox.run",
+                    "target": "method:services/mailer/worker.py#Outbox.save"
+                  }
+                ]
+              }
+            ],
+            "target": "method:services/mailer/worker.py#Outbox.save",
+            "unknowns": [
+              {
+                "data": {
+                  "nodes": [
+                    "method:services/mailer/worker.py#Outbox.run"
+                  ],
+                  "total": 1
+                },
+                "kind": "not_modelled_end",
+                "row": "MC-17",
+                "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+              }
+            ]
+          }
+        ],
+        "summary": null,
+        "tool": "callers",
+        "unknowns": [
+          {
+            "kind": "several_matches",
+            "row": "MC-55",
+            "text": "2 nodes have this name: each is answered apart, under its own identity"
+          },
+          {
+            "data": {
+              "unfiltered": [
+                "bounds",
+                "possibly_missing_callers",
+                "near_miss",
+                "possible_caller"
+              ]
+            },
+            "kind": "test_scope_unfiltered",
+            "row": "MC-31",
+            "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "run"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "error": {
+          "candidates": [
+            "method:services/mailer/worker.py#Bounce.run",
+            "method:services/mailer/worker.py#Cleanup.run",
+            "method:services/mailer/worker.py#Digest.run",
+            "method:services/mailer/worker.py#Outbox.run",
+            "method:services/mailer/worker.py#Report.run",
+            "method:services/mailer/worker.py#Retry.run"
+          ],
+          "code": "ambiguous",
+          "message": "6 stored nodes match \"run\"; call again with one identity"
+        },
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "scope": "production",
+          "target": "run",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [],
+        "summary": null,
+        "tool": "callers",
+        "unknowns": []
+      },
+      "is_error": true
+    },
+    {
+      "call": {
+        "arguments": {
+          "context": 0,
+          "target": "save"
+        },
+        "name": "source"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "precision:precise": "no fact outside the claim contract of its scope; not a claim of completeness",
+          "source:exact": "the lines are the indexed ones: the highlight is the stored span"
+        },
+        "omitted": [
+          {
+            "field": "ide",
+            "how": "editor links: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          }
+        ],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "context": 0,
+          "match": "several",
+          "target": "save"
+        },
+        "results": [
+          {
+            "results": [
+              {
+                "code_calls_precision": {
+                  "label": "best_effort",
+                  "reason": "default_branch",
+                  "row": "D"
+                },
+                "node": {
+                  "end_line": 3,
+                  "file": "services/orders/src/store.ts",
+                  "file_state": "unchanged",
+                  "id": "function:services/orders/src/store.ts#save",
+                  "kind": "function",
+                  "line": 1,
+                  "name": "save",
+                  "qualified_name": "save"
+                },
+                "source": {
+                  "cut_lines": [],
+                  "file": {
+                    "language": "typescript",
+                    "line_count": 11,
+                    "path": "services/orders/src/store.ts",
+                    "precision": "precise",
+                    "precision_reason": null,
+                    "precision_row": "PL-L3",
+                    "reported_precision": null,
+                    "size": 323
+                  },
+                  "first_line": 1,
+                  "highlight": {
+                    "end_column": 1,
+                    "end_line": 3,
+                    "start_column": 0,
+                    "start_line": 1
+                  },
+                  "lines": [
+                    "export function save(order: { id: string }) {",
+                    "  return query('INSERT INTO orders (id) VALUES ($1)', order.id);",
+                    "}"
+                  ],
+                  "reason": null,
+                  "state": "exact",
+                  "truncated": false
+                }
+              }
+            ],
+            "target": "function:services/orders/src/store.ts#save",
+            "unknowns": []
+          },
+          {
+            "results": [
+              {
+                "code_calls_precision": {
+                  "label": "best_effort",
+                  "reason": "default_branch",
+                  "row": "D"
+                },
+                "node": {
+                  "end_line": 8,
+                  "file": "services/mailer/worker.py",
+                  "file_state": "unchanged",
+                  "id": "method:services/mailer/worker.py#Outbox.save",
+                  "kind": "method",
+                  "line": 7,
+                  "name": "save",
+                  "qualified_name": "Outbox.save"
+                },
+                "source": {
+                  "cut_lines": [],
+                  "file": {
+                    "language": "python",
+                    "line_count": 41,
+                    "path": "services/mailer/worker.py",
+                    "precision": "precise",
+                    "precision_reason": null,
+                    "precision_row": "PL-L2",
+                    "reported_precision": null,
+                    "size": 539
+                  },
+                  "first_line": 7,
+                  "highlight": {
+                    "end_column": 19,
+                    "end_line": 8,
+                    "start_column": 4,
+                    "start_line": 7
+                  },
+                  "lines": [
+                    "    def save(self, mail):",
+                    "        return mail"
+                  ],
+                  "reason": null,
+                  "state": "exact",
+                  "truncated": false
+                }
+              }
+            ],
+            "target": "method:services/mailer/worker.py#Outbox.save",
+            "unknowns": []
+          }
+        ],
+        "summary": null,
+        "tool": "source",
+        "unknowns": [
+          {
+            "kind": "several_matches",
+            "row": "MC-55",
+            "text": "2 nodes have this name: each is answered apart, under its own identity"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "context": 0,
+          "target": "services/orders/src/app.ts:18"
+        },
+        "name": "source"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "precision:precise": "no fact outside the claim contract of its scope; not a claim of completeness",
+          "source:exact": "the lines are the indexed ones: the highlight is the stored span"
+        },
+        "omitted": [
+          {
+            "field": "ide",
+            "how": "editor links: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          }
+        ],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "context": 0,
+          "match": "file_line",
+          "resolved": "function:services/orders/src/app.ts#showOrder",
+          "target": "services/orders/src/app.ts:18"
+        },
+        "results": [
+          {
+            "code_calls_precision": {
+              "label": "best_effort",
+              "reason": "default_branch",
+              "row": "D"
+            },
+            "node": {
+              "end_line": 19,
+              "file": "services/orders/src/app.ts",
+              "file_state": "unchanged",
+              "id": "function:services/orders/src/app.ts#showOrder",
+              "kind": "function",
+              "line": 17,
+              "name": "showOrder",
+              "qualified_name": "showOrder"
+            },
+            "source": {
+              "cut_lines": [],
+              "file": {
+                "language": "typescript",
+                "line_count": 23,
+                "path": "services/orders/src/app.ts",
+                "precision": "precise",
+                "precision_reason": null,
+                "precision_row": "PL-L3",
+                "reported_precision": null,
+                "size": 583
+              },
+              "first_line": 17,
+              "highlight": {
+                "end_column": 1,
+                "end_line": 19,
+                "start_column": 0,
+                "start_line": 17
+              },
+              "lines": [
+                "export function showOrder(req: express.Request, res: express.Response) {",
+                "  res.json({ id: req.params.id, topic: TOPIC });",
+                "}"
+              ],
+              "reason": null,
+              "state": "exact",
+              "truncated": false
+            }
+          }
+        ],
+        "summary": null,
+        "tool": "source",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "context": 0,
+          "target": "file:services/orders/src/store.ts"
+        },
+        "name": "source"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "precision:precise": "no fact outside the claim contract of its scope; not a claim of completeness",
+          "source:exact": "the lines are the indexed ones: the highlight is the stored span"
+        },
+        "omitted": [
+          {
+            "field": "ide",
+            "how": "editor links: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          }
+        ],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "context": 0,
+          "match": "file",
+          "resolved": "file:services/orders/src/store.ts#services%2Forders%2Fsrc%2Fstore.ts",
+          "target": "file:services/orders/src/store.ts"
+        },
+        "results": [
+          {
+            "code_calls_precision": null,
+            "node": {
+              "end_line": 12,
+              "file": "services/orders/src/store.ts",
+              "file_state": "unchanged",
+              "id": "file:services/orders/src/store.ts#services%2Forders%2Fsrc%2Fstore.ts",
+              "kind": "file",
+              "line": 1,
+              "name": "store.ts",
+              "qualified_name": "services/orders/src/store.ts"
+            },
+            "source": {
+              "cut_lines": [],
+              "file": {
+                "language": "typescript",
+                "line_count": 11,
+                "path": "services/orders/src/store.ts",
+                "precision": "precise",
+                "precision_reason": null,
+                "precision_row": "PL-L3",
+                "reported_precision": null,
+                "size": 323
+              },
+              "first_line": 1,
+              "highlight": {
+                "end_column": 1,
+                "end_line": 11,
+                "start_column": 0,
+                "start_line": 1
+              },
+              "lines": [
+                "export function save(order: { id: string }) {",
+                "  return query('INSERT INTO orders (id) VALUES ($1)', order.id);",
+                "}",
+                "",
+                "export function settle(order: { id: string }) {",
+                "  return query(\"UPDATE orders SET state = 'settled' WHERE id = $1\", order.id);",
+                "}",
+                "",
+                "function query(sql: string, ...values: string[]) {",
+                "  return { sql, values };",
+                "}"
+              ],
+              "reason": null,
+              "state": "exact",
+              "truncated": false
+            }
+          }
+        ],
+        "summary": null,
+        "tool": "source",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "src/store.ts:save"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "match": "name_in_file",
+          "resolved": "function:services/orders/src/store.ts#save",
+          "scope": "production",
+          "target": "src/store.ts:save",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [],
+        "summary": null,
+        "tool": "callers",
+        "unknowns": [
+          {
+            "data": {
+              "nodes": [
+                "function:services/orders/src/store.ts#save"
+              ],
+              "total": 1
+            },
+            "kind": "not_modelled_end",
+            "row": "MC-17",
+            "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+          },
+          {
+            "data": {
+              "unfiltered": [
+                "bounds",
+                "possibly_missing_callers",
+                "near_miss",
+                "possible_caller"
+              ]
+            },
+            "kind": "test_scope_unfiltered",
+            "row": "MC-31",
+            "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          },
+          {
+            "kind": "no_result",
+            "row": "MC-14",
+            "text": "no stored caller within the depth: not proof that nothing calls it (see bounds, ends and near misses)"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "services/mailer/worker.py"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "match": "name",
+          "resolved": "file:services/mailer/worker.py#services%2Fmailer%2Fworker.py",
+          "scope": "production",
+          "target": "services/mailer/worker.py",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [],
+        "summary": null,
+        "tool": "callers",
+        "unknowns": [
+          {
+            "kind": "target_is_file",
+            "row": "MC-56",
+            "text": "a file is not called: callers follows calls to functions and routes. Call impact with this file to see what imports it, or name a function in it"
+          },
+          {
+            "data": {
+              "unfiltered": [
+                "bounds",
+                "possibly_missing_callers",
+                "near_miss",
+                "possible_caller"
+              ]
+            },
+            "kind": "test_scope_unfiltered",
+            "row": "MC-31",
+            "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          },
+          {
+            "kind": "no_result",
+            "row": "MC-14",
+            "text": "no stored caller within the depth: not proof that nothing calls it (see bounds, ends and near misses)"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "services/mailer/worker.py::Outbox::save"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "claim:called by": "a stored call path leads from this node to the target",
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "provenance:fact": "a stored fact: every edge of the path was read from the code"
+        },
+        "omitted": [
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          },
+          {
+            "field": "via.evidence",
+            "how": "evidence spans past the first location: the source tool shows the lines"
+          },
+          {
+            "field": "via.type",
+            "how": "the record type (always edge)"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 1,
+          "total": 1
+        },
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "match": "name_in_file",
+          "resolved": "method:services/mailer/worker.py#Outbox.save",
+          "scope": "production",
+          "target": "services/mailer/worker.py::Outbox::save",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [
+          {
+            "claim": "called by",
+            "distance": 1,
+            "end_line": 11,
+            "file": "services/mailer/worker.py",
+            "file_state": "unchanged",
+            "id": "method:services/mailer/worker.py#Outbox.run",
+            "kind": "method",
+            "line": 10,
+            "name": "run",
+            "provenance": "fact",
+            "qualified_name": "Outbox.run",
+            "via": [
+              {
+                "confidence": 1,
+                "edge": "calls",
+                "file": "services/mailer/worker.py",
+                "line": 11,
+                "provenance": "fact",
+                "source": "method:services/mailer/worker.py#Outbox.run",
+                "target": "method:services/mailer/worker.py#Outbox.save"
+              }
+            ]
+          }
+        ],
+        "summary": null,
+        "tool": "callers",
+        "unknowns": [
+          {
+            "data": {
+              "nodes": [
+                "method:services/mailer/worker.py#Outbox.run"
+              ],
+              "total": 1
+            },
+            "kind": "not_modelled_end",
+            "row": "MC-17",
+            "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+          },
+          {
+            "data": {
+              "unfiltered": [
+                "bounds",
+                "possibly_missing_callers",
+                "near_miss",
+                "possible_caller"
+              ]
+            },
+            "kind": "test_scope_unfiltered",
+            "row": "MC-31",
+            "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "services/mailer"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [],
+        "page": null,
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "scope": "production",
+          "target": "services/mailer",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [],
+        "summary": {
+          "nearest_names": []
+        },
+        "tool": "callers",
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "services/mailer is a folder with 2 files in the index: name a function or a file in it"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "depth": 1,
+          "target": "orders"
+        },
+        "name": "chain"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at"
+        },
+        "omitted": [
+          {
+            "field": "map",
+            "how": "the UI's folding hint (members drawn per step); every member is listed"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 0,
+          "total": 0
+        },
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "direction": "both",
+          "limit": 50,
+          "match": "qualified_suffix",
+          "resolved": "route:services/orders/src/app.ts#POST%20%2Forders",
+          "scope": "production",
+          "target": "orders"
+        },
+        "results": [],
+        "summary": {
+          "caps": {
+            "depth": 10,
+            "fan_out": 200,
+            "members": 2000
+          },
+          "down": {
+            "caps": [],
+            "hidden_test": 0,
+            "members": 0
+          },
+          "start": {
+            "id": "route:services/orders/src/app.ts#POST%20%2Forders",
+            "kind": "route",
+            "level": "node"
+          },
+          "up": {
+            "caps": [],
+            "hidden_test": 0,
+            "members": 0
+          }
+        },
+        "tool": "chain",
+        "unknowns": [
+          {
+            "data": {
+              "contains": 1
+            },
+            "kind": "not_followed",
+            "row": "MC-21",
+            "text": "up: stored edges of these kinds lead on from members but no chain row follows them (counts by kind)"
+          },
+          {
+            "kind": "no_member",
+            "row": "MC-21",
+            "text": "no member beyond the start within the depth: not proof that nothing calls or is called by it (see bounds and ends)"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "file": "services"
+        },
+        "name": "unresolved"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": 0,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": {
+            "commit": null,
+            "contract_version": 1,
+            "extractor_current": "extractors-71",
+            "extractor_matches": true,
+            "finished_at": "\u003cfinished_at\u003e",
+            "indexer": "graphvein",
+            "indexer_version": "extractors-71"
+          },
+          "reused": true,
+          "state": "fresh",
+          "text": "checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
+          "flag:handler_inline": "the handler is an inline function",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
+          "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
+        },
+        "omitted": [
+          {
+            "field": "other facts of an endpoint (identity, other served paths, the calls that may reach it)",
+            "how": "call endpoint with it, or call this tool with detail full"
+          }
+        ],
+        "page": {
+          "more": 0,
+          "returned": 2,
+          "total": 2
+        },
+        "repository": "text",
+        "request": {
+          "cursor": "",
+          "detail": "compact",
+          "file": "services",
+          "limit": 2,
+          "scope": "production",
+          "status": "",
+          "transport": "http"
+        },
+        "results": [
+          {
+            "at": "services/orders/src/app.ts:9",
+            "claim": "no stored caller",
+            "endpoint": "POST /orders",
+            "entry": "endpoint_no_stored_caller",
+            "flags": [
+              "handler_inline"
+            ],
+            "uncalled": "no_caller"
+          },
+          {
+            "at": "services/orders/src/app.ts:15",
+            "claim": "no stored caller",
+            "endpoint": "GET /orders/{id}",
+            "entry": "endpoint_no_stored_caller",
+            "uncalled": "no_caller"
+          }
+        ],
+        "summary": {
+          "callers_precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "calls": {
+            "by_status": {},
+            "edges_from_unlinked": 0,
+            "linked_without_edge": 0,
+            "total": 0,
+            "unknown_scope": 0
+          },
+          "endpoint_count": 2,
+          "never_called": 2,
+          "precision": {
+            "label": "best_effort",
+            "reason": "default_branch",
+            "row": "D"
+          },
+          "transport": "http"
+        },
+        "tool": "unresolved",
+        "unknowns": [
+          {
+            "kind": "summary_unfiltered",
+            "row": "MC-47",
+            "text": "the file filter keeps the listed calls and endpoints only: the summary counts are the whole transport's in this scope"
+          },
+          {
+            "kind": "recognised_calls_only",
+            "row": "MC-26",
+            "text": "only calls the extractors recognise are listed or counted: a request made another way (an unknown client library, a computed method) is in no list"
+          },
+          {
+            "kind": "no_stored_caller_not_proof",
+            "row": "MC-27",
+            "text": "an endpoint with no stored caller may still be called: by unlinked calls above, from outside the repository, or in a way no extractor reads"
+          }
+        ]
+      },
+      "is_error": false
+    }
+  ],
+  "project": [
+    {
+      "call": {
+        "arguments": {
+          "text": "t022b7"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": null,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": null,
+          "link_pass": {
+            "links": 2,
+            "pass": 3,
+            "stale_links": 0,
+            "stale_reasons": [],
+            "state": "fresh"
+          },
+          "members": [
+            {
+              "changed_count": 0,
+              "changed_files": [],
+              "changed_more": 0,
+              "checkout": true,
+              "index": {
+                "commit": null,
+                "contract_version": 1,
+                "extractor_current": "extractors-71",
+                "extractor_matches": true,
+                "finished_at": "\u003cfinished_at\u003e",
+                "indexer": "graphvein",
+                "indexer_version": "extractors-71"
+              },
+              "repository": "text-frontend",
+              "state": "fresh"
+            },
+            {
+              "changed_count": 0,
+              "changed_files": [],
+              "changed_more": 0,
+              "checkout": true,
+              "index": {
+                "commit": null,
+                "contract_version": 1,
+                "extractor_current": "extractors-71",
+                "extractor_matches": true,
+                "finished_at": "\u003cfinished_at\u003e",
+                "indexer": "graphvein",
+                "indexer_version": "extractors-71"
+              },
+              "repository": "text-backend",
+              "state": "fresh"
+            }
+          ],
+          "state": "fresh",
+          "text": "project freshness is the weakest member's; see members and link_pass"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations"
+        },
+        "omitted": [],
+        "page": {
+          "list": "results[].matches",
+          "more": 0,
+          "returned": 6,
+          "total": 6
+        },
+        "project": "users",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "",
+          "limit": 30,
+          "path": "",
+          "regexp": false,
+          "scope": "production",
+          "text": "t022b7"
+        },
+        "results": [
+          {
+            "file": "openapi.yaml.fixture",
+            "in": {
+              "id": "file:openapi.yaml.fixture#openapi.yaml.fixture"
+            },
+            "matches": [
+              {
+                "line": 6,
+                "text": "/t022b7/users:"
+              }
+            ],
+            "repository": "text-frontend"
+          },
+          {
+            "file": "src/api.ts",
+            "in": {
+              "id": "file:src/api.ts#src%2Fapi.ts"
+            },
+            "matches": [
+              {
+                "line": 1,
+                "text": "// The frontend's client calls. Every URL uses /t022b7 so the repository's"
+              }
+            ],
+            "repository": "text-frontend"
+          },
+          {
+            "file": "src/api.ts",
+            "in": {
+              "id": "function:src/api.ts#listUsers",
+              "lines": "3-5"
+            },
+            "matches": [
+              {
+                "line": 4,
+                "text": "return fetch(`${import.meta.env.VITE_API}/t022b7/users`);"
+              }
+            ],
+            "repository": "text-frontend"
+          },
+          {
+            "file": "src/api.ts",
+            "in": {
+              "id": "function:src/api.ts#createUser",
+              "lines": "6-8"
+            },
+            "matches": [
+              {
+                "line": 7,
+                "text": "return fetch(`${import.meta.env.VITE_API}/t022b7/users`, { method: 'POST' });"
+              }
+            ],
+            "repository": "text-frontend"
+          },
+          {
+            "file": "src/server.ts",
+            "in": {
+              "id": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+              "lines": "13-13"
+            },
+            "matches": [
+              {
+                "line": 13,
+                "text": "app.get('/t022b7/users', listUsers);"
+              }
+            ],
+            "repository": "text-backend"
+          },
+          {
+            "file": "src/server.ts",
+            "in": {
+              "id": "route:src/server.ts#POST%20%2Ft022b7%2Fusers",
+              "lines": "14-14"
+            },
+            "matches": [
+              {
+                "line": 14,
+                "text": "app.post('/t022b7/users', createUser);"
+              }
+            ],
+            "repository": "text-backend"
+          }
+        ],
+        "summary": {
+          "files": 3,
+          "files_searched": 10,
+          "label": "text match, not a fact",
+          "matching_lines": 6,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "limit": 1,
+          "repository": "text-backend",
+          "text": "t022b7"
+        },
+        "name": "search_text"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": null,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": null,
+          "link_pass": {
+            "links": 2,
+            "pass": 3,
+            "stale_links": 0,
+            "stale_reasons": [],
+            "state": "fresh"
+          },
+          "members": [
+            {
+              "changed_count": 0,
+              "changed_files": [],
+              "changed_more": 0,
+              "checkout": true,
+              "index": {
+                "commit": null,
+                "contract_version": 1,
+                "extractor_current": "extractors-71",
+                "extractor_matches": true,
+                "finished_at": "\u003cfinished_at\u003e",
+                "indexer": "graphvein",
+                "indexer_version": "extractors-71"
+              },
+              "repository": "text-frontend",
+              "state": "fresh"
+            },
+            {
+              "changed_count": 0,
+              "changed_files": [],
+              "changed_more": 0,
+              "checkout": true,
+              "index": {
+                "commit": null,
+                "contract_version": 1,
+                "extractor_current": "extractors-71",
+                "extractor_matches": true,
+                "finished_at": "\u003cfinished_at\u003e",
+                "indexer": "graphvein",
+                "indexer_version": "extractors-71"
+              },
+              "repository": "text-backend",
+              "state": "fresh"
+            }
+          ],
+          "reused": true,
+          "state": "fresh",
+          "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations"
+        },
+        "omitted": [],
+        "page": {
+          "list": "results[].matches",
+          "more": 1,
+          "next_cursor": "1",
+          "returned": 1,
+          "text": "1 more not shown; call again with cursor \"1\"",
+          "total": 2
+        },
+        "project": "users",
+        "request": {
+          "case_sensitive": false,
+          "context": 0,
+          "cursor": "",
+          "limit": 1,
+          "path": "",
+          "regexp": false,
+          "repository": "text-backend",
+          "scope": "production",
+          "text": "t022b7"
+        },
+        "results": [
+          {
+            "file": "src/server.ts",
+            "in": {
+              "id": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+              "lines": "13-13"
+            },
+            "matches": [
+              {
+                "line": 13,
+                "text": "app.get('/t022b7/users', listUsers);"
+              }
+            ],
+            "repository": "text-backend"
+          }
+        ],
+        "summary": {
+          "files": 1,
+          "files_searched": 6,
+          "label": "text match, not a fact",
+          "matching_lines": 2,
+          "not_searched": "files the index leaves out: ignored files, folders such as node_modules, binary files, and files added since the last index. Credentials in the code are shown as * and are never found."
+        },
+        "tool": "search_text",
+        "unknowns": []
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "listUser"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": null,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": null,
+          "link_pass": {
+            "links": 2,
+            "pass": 3,
+            "stale_links": 0,
+            "stale_reasons": [],
+            "state": "fresh"
+          },
+          "members": [
+            {
+              "changed_count": 0,
+              "changed_files": [],
+              "changed_more": 0,
+              "checkout": true,
+              "index": {
+                "commit": null,
+                "contract_version": 1,
+                "extractor_current": "extractors-71",
+                "extractor_matches": true,
+                "finished_at": "\u003cfinished_at\u003e",
+                "indexer": "graphvein",
+                "indexer_version": "extractors-71"
+              },
+              "repository": "text-frontend",
+              "state": "fresh"
+            },
+            {
+              "changed_count": 0,
+              "changed_files": [],
+              "changed_more": 0,
+              "checkout": true,
+              "index": {
+                "commit": null,
+                "contract_version": 1,
+                "extractor_current": "extractors-71",
+                "extractor_matches": true,
+                "finished_at": "\u003cfinished_at\u003e",
+                "indexer": "graphvein",
+                "indexer_version": "extractors-71"
+              },
+              "repository": "text-backend",
+              "state": "fresh"
+            }
+          ],
+          "reused": true,
+          "state": "fresh",
+          "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations"
+        },
+        "omitted": [
+          {
+            "field": "summary.text_matches past the first 5",
+            "how": "call search_text with this text"
+          }
+        ],
+        "page": null,
+        "project": "users",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "scope": "production",
+          "target": "listUser",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [],
+        "summary": {
+          "nearest_names": [
+            {
+              "identity": "function:src/api.ts#listUsers",
+              "repository": "text-frontend"
+            },
+            {
+              "identity": "function:src/server.ts#listUsers",
+              "repository": "text-backend"
+            }
+          ],
+          "text_matches": {
+            "files": 4,
+            "files_searched": 10,
+            "label": "text match, not a fact",
+            "matching_lines": 6,
+            "results": [
+              {
+                "file": "openapi.yaml.fixture",
+                "in": {
+                  "id": "file:openapi.yaml.fixture#openapi.yaml.fixture"
+                },
+                "matches": [
+                  {
+                    "line": 8,
+                    "text": "operationId: listUsers"
+                  }
+                ],
+                "repository": "text-frontend"
+              },
+              {
+                "file": "src/api.ts",
+                "in": {
+                  "id": "function:src/api.ts#listUsers",
+                  "lines": "3-5"
+                },
+                "matches": [
+                  {
+                    "line": 3,
+                    "text": "export function listUsers() {"
+                  }
+                ],
+                "repository": "text-frontend"
+              },
+              {
+                "file": "src/page.ts",
+                "in": {
+                  "id": "file:src/page.ts#src%2Fpage.ts"
+                },
+                "matches": [
+                  {
+                    "line": 1,
+                    "text": "import { createUser, listUsers } from './api';"
+                  }
+                ],
+                "repository": "text-frontend"
+              },
+              {
+                "file": "src/page.ts",
+                "in": {
+                  "id": "function:src/page.ts#UsersPage",
+                  "lines": "4-6"
+                },
+                "matches": [
+                  {
+                    "line": 5,
+                    "text": "return listUsers();"
+                  }
+                ],
+                "repository": "text-frontend"
+              },
+              {
+                "file": "src/server.ts",
+                "in": {
+                  "id": "function:src/server.ts#listUsers",
+                  "lines": "5-7"
+                },
+                "matches": [
+                  {
+                    "line": 5,
+                    "text": "async function listUsers(req: unknown, res: { json(v: unknown): void }) {"
+                  }
+                ],
+                "repository": "text-backend"
+              }
+            ],
+            "text": "listUser"
+          }
+        },
+        "tool": "callers",
+        "unknowns": [
+          {
+            "kind": "no_match",
+            "row": "MC-54",
+            "text": "nothing in the index is named \"listUser\". It may still exist: the summary lists the nearest names in the index and the lines that hold the text. Neither answers the question"
+          }
+        ]
+      },
+      "is_error": false
+    },
+    {
+      "call": {
+        "arguments": {
+          "target": "listUsers"
+        },
+        "name": "callers"
+      },
+      "envelope": {
+        "assumptions": [],
+        "bounds": [],
+        "envelope": 1,
+        "freshness": {
+          "changed_count": null,
+          "changed_files": [],
+          "changed_more": 0,
+          "checked_at": "2026-11-23T09:00:00Z",
+          "index": null,
+          "link_pass": {
+            "links": 2,
+            "pass": 3,
+            "stale_links": 0,
+            "stale_reasons": [],
+            "state": "fresh"
+          },
+          "members": [
+            {
+              "changed_count": 0,
+              "changed_files": [],
+              "changed_more": 0,
+              "checkout": true,
+              "index": {
+                "commit": null,
+                "contract_version": 1,
+                "extractor_current": "extractors-71",
+                "extractor_matches": true,
+                "finished_at": "\u003cfinished_at\u003e",
+                "indexer": "graphvein",
+                "indexer_version": "extractors-71"
+              },
+              "repository": "text-frontend",
+              "state": "fresh"
+            },
+            {
+              "changed_count": 0,
+              "changed_files": [],
+              "changed_more": 0,
+              "checkout": true,
+              "index": {
+                "commit": null,
+                "contract_version": 1,
+                "extractor_current": "extractors-71",
+                "extractor_matches": true,
+                "finished_at": "\u003cfinished_at\u003e",
+                "indexer": "graphvein",
+                "indexer_version": "extractors-71"
+              },
+              "repository": "text-backend",
+              "state": "fresh"
+            }
+          ],
+          "reused": true,
+          "state": "fresh",
+          "text": "project freshness is the weakest member's; see members and link_pass; checked less than 1h0m0s earlier, for another call"
+        },
+        "labels": {
+          "claim:called by": "a stored call path leads from this node to the target",
+          "file_state:unchanged": "the file still has the indexed content",
+          "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "link_pass:fresh": "the stored link pass matches the members' current indexes and declarations",
+          "provenance:fact": "a stored fact: every edge of the path was read from the code"
+        },
+        "omitted": [
+          {
+            "field": "node.attributes",
+            "how": "the node's raw stored attributes: find, callers, impact and source do not serve them; endpoint (detail full), table (detail full), chain and unresolved serve the facts they claim from them"
+          },
+          {
+            "field": "node.content_hash",
+            "how": "the stored content hash: file_state says whether the file still has it"
+          },
+          {
+            "field": "node.ide",
+            "how": "editor link: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "node.level",
+            "how": "the presentation level of the node kind"
+          },
+          {
+            "field": "node.type",
+            "how": "the record type (always node)"
+          },
+          {
+            "field": "via.evidence",
+            "how": "evidence spans past the first location: the source tool shows the lines"
+          },
+          {
+            "field": "via.type",
+            "how": "the record type (always edge)"
+          }
+        ],
+        "page": null,
+        "project": "users",
+        "request": {
+          "cursor": "",
+          "depth": 1,
+          "limit": 50,
+          "match": "several",
+          "scope": "production",
+          "target": "listUsers",
+          "unknowns_cursor": "",
+          "unknowns_limit": 20
+        },
+        "results": [
+          {
+            "page": {
+              "more": 0,
+              "returned": 1,
+              "total": 1
+            },
+            "repository": "text-frontend",
+            "results": [
+              {
+                "claim": "called by",
+                "distance": 1,
+                "end_line": 6,
+                "file": "src/page.ts",
+                "file_state": "unchanged",
+                "id": "function:src/page.ts#UsersPage",
+                "kind": "function",
+                "line": 4,
+                "name": "UsersPage",
+                "provenance": "fact",
+                "qualified_name": "UsersPage",
+                "repository": "text-frontend",
+                "via": [
+                  {
+                    "confidence": 1,
+                    "edge": "calls",
+                    "file": "src/page.ts",
+                    "line": 5,
+                    "provenance": "fact",
+                    "source": "function:src/page.ts#UsersPage",
+                    "source_repository": "text-frontend",
+                    "target": "function:src/api.ts#listUsers",
+                    "target_repository": "text-frontend"
+                  }
+                ]
+              }
+            ],
+            "target": "function:src/api.ts#listUsers",
+            "unknowns": [
+              {
+                "data": {
+                  "nodes": [
+                    {
+                      "node": "function:src/page.ts#UsersPage",
+                      "repository": "text-frontend"
+                    }
+                  ],
+                  "total": 1
+                },
+                "kind": "not_modelled_end",
+                "row": "MC-17",
+                "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+              }
+            ]
+          },
+          {
+            "page": {
+              "more": 0,
+              "returned": 0,
+              "total": 0
+            },
+            "repository": "text-backend",
+            "results": [],
+            "target": "function:src/server.ts#listUsers",
+            "unknowns": [
+              {
+                "data": {
+                  "nodes": [
+                    {
+                      "node": "function:src/server.ts#listUsers",
+                      "repository": "text-backend"
+                    }
+                  ],
+                  "total": 1
+                },
+                "kind": "not_modelled_end",
+                "row": "MC-17",
+                "text": "? not modelled: no stored caller; dependency injection, framework callbacks, JSX renders, passed callbacks and dynamic calls are not followed by callers"
+              },
+              {
+                "kind": "no_result",
+                "row": "MC-14",
+                "text": "no stored caller within the depth: not proof that nothing calls it (see bounds, ends and near misses)"
+              }
+            ]
+          }
+        ],
+        "summary": null,
+        "tool": "callers",
+        "unknowns": [
+          {
+            "kind": "several_matches",
+            "row": "MC-55",
+            "text": "2 nodes have this name: each is answered apart, under its own identity"
+          },
+          {
+            "data": {
+              "unfiltered": [
+                "bounds",
+                "possibly_missing_callers",
+                "near_miss",
+                "possible_caller"
+              ]
+            },
+            "kind": "test_scope_unfiltered",
+            "row": "MC-31",
+            "text": "production scope leaves out the results and '? not modelled' ends in test code and documentation examples only: the walk itself still follows them, so the bounds, the possibly missing callers (blind spots), the near misses and the possible callers of other members count it too; their items in test code say test_code: true, and a result reached through test code says via_test_code: true"
+          }
+        ]
+      },
+      "is_error": false
+    }
+  ]
+}

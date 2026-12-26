@@ -859,6 +859,25 @@
       {
         "file": "src/patch/required.cjs",
         "span": {
+          "end_column": 14,
+          "end_line": 18,
+          "start_column": 4,
+          "start_line": 18
+        }
+      }
+    ],
+    "kind": "calls",
+    "provenance": "fact",
+    "source": "method:src/patch/required.cjs#Runner.run",
+    "target": "function:src/patch/lib.cjs#stop",
+    "type": "edge"
+  },
+  {
+    "confidence": 1,
+    "evidence": [
+      {
+        "file": "src/patch/required.cjs",
+        "span": {
           "end_column": 15,
           "end_line": 17,
           "start_column": 4,

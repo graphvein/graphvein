@@ -469,7 +469,7 @@
       "kind": "contains",
       "provenance": "fact",
       "source": "function:services/calls.go#Withheld",
-      "target": "client_call:services/calls.go#Withheld.GET%20%22https%3A%2F%2F%7Bredacted%7D%40api.example.net%2Fprivate%22",
+      "target": "client_call:services/calls.go#Withheld.GET%20%22https%3A%2F%2Fapi.example.net%2Fprivate%22",
       "type": "edge"
     },
     {
@@ -768,6 +768,7 @@
           }
         ],
         "service_identity": {
+          "address": "backend:8080",
           "reason": "host_not_a_service",
           "row": "SI-6"
         },
@@ -800,6 +801,7 @@
         "method": "POST",
         "paths": [
           {
+            "base_join": "net/url",
             "candidate_count": 0,
             "candidates": [],
             "conditional": false,
@@ -881,6 +883,7 @@
         "method": "DELETE",
         "paths": [
           {
+            "base_join": "net/url",
             "candidate_count": 0,
             "candidates": [],
             "conditional": false,
@@ -925,6 +928,7 @@
         "method": "GET",
         "paths": [
           {
+            "base_join": "net/url",
             "candidate_count": 0,
             "candidates": [],
             "conditional": false,
@@ -969,6 +973,7 @@
         "method": "POST",
         "paths": [
           {
+            "base_join": "net/url",
             "candidate_count": 0,
             "candidates": [],
             "conditional": false,
@@ -1252,6 +1257,7 @@
           }
         ],
         "service_identity": {
+          "address": "inventory:9000",
           "reason": "host_not_a_service",
           "row": "SI-6"
         },
@@ -1366,7 +1372,7 @@
       "attributes": {
         "base": "unresolved",
         "base_env": "ADMIN_URL",
-        "base_env_default": "http://{redacted}@admin:9000",
+        "base_env_default": "http://admin:9000",
         "base_expression": "os.Getenv(\"ADMIN_URL\")",
         "language": "go",
         "library": "net/http",
@@ -1384,6 +1390,7 @@
           }
         ],
         "service_identity": {
+          "address": "admin:9000",
           "reason": "env_value_not_found",
           "row": "SI-6"
         },
@@ -1503,16 +1510,22 @@
             "match": null,
             "origin": "http://localhost:8080",
             "resolution": "literal",
-            "status": "unplaced",
+            "status": "unmatched",
             "template": "/health"
           }
         ],
         "service_identity": {
-          "reason": "local_port_not_unique",
-          "row": "SI-6"
+          "assumes": [
+            "SI-V18"
+          ],
+          "assumption_texts": [
+            "port `8080` on `localhost` is served by service `.`, which listens on it per `main.go`, and no other program on that machine uses it"
+          ],
+          "endpoint": ".",
+          "identity": "local_listener",
+          "row": "SI-15"
         },
-        "status": "unplaced",
-        "unplaced_reason": "local_port_not_unique",
+        "status": "unmatched",
         "url_expression": "\"http://localhost:8080/health\"",
         "wrapper": null
       },
@@ -1760,6 +1773,7 @@
           }
         ],
         "service_identity": {
+          "address": "orders:8080",
           "reason": "env_value_not_found",
           "row": "SI-6"
         },
@@ -2098,6 +2112,7 @@
           }
         ],
         "service_identity": {
+          "address": "shipping:7000",
           "reason": "env_value_not_found",
           "row": "SI-6"
         },
@@ -2189,16 +2204,16 @@
         },
         "status": "unplaced",
         "unplaced_reason": "placeholder_host",
-        "url_expression": "\"https://{redacted}@api.example.net/private\"",
+        "url_expression": "\"https://api.example.net/private\"",
         "wrapper": null
       },
       "content_hash": "sha256:fa909a85763ac34b7a46d03ad28f5b6df00fe2afb5f9d79d95ae6a2345f2b044",
       "file": "services/calls.go",
-      "identity": "client_call:services/calls.go#Withheld.GET%20%22https%3A%2F%2F%7Bredacted%7D%40api.example.net%2Fprivate%22",
+      "identity": "client_call:services/calls.go#Withheld.GET%20%22https%3A%2F%2Fapi.example.net%2Fprivate%22",
       "kind": "client_call",
       "level": 4,
-      "name": "GET \"https://{redacted}@api.example.net/private\"",
-      "qualified_name": "Withheld.GET \"https://{redacted}@api.example.net/private\"",
+      "name": "GET \"https://api.example.net/private\"",
+      "qualified_name": "Withheld.GET \"https://api.example.net/private\"",
       "span": {
         "end_column": 72,
         "end_line": 100,

@@ -1,0 +1,17 @@
+const express = require('express');
+const app = express();
+const answer = (req, res) => res.json({ path: req.path });
+app.get('/api/items', answer);
+app.post('/api/items', answer);
+app.put('/api/items', answer);
+app.get('/api/items/:id', answer);
+app.delete('/api/items/:id', answer);
+app.get('/api/orders', answer);
+app.post('/api/orders', answer);
+app.post('/api/admin/config/name', answer);
+app.get('/api/admin/config/name', answer);
+app.post('/api/admin/config/title', answer);
+app.post('/api/admin/config/nsfw', answer);
+app.get('/v2/items', answer);
+app.get('/items', answer);
+app.listen(3000);

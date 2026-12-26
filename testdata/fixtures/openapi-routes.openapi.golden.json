@@ -28,10 +28,6 @@
           "handler_expression": null,
           "line": 20,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -48,19 +44,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -75,12 +71,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -90,7 +98,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/a/multi"
         }
@@ -129,10 +137,6 @@
           "handler_expression": null,
           "line": 6,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -149,19 +153,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -176,12 +180,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -191,7 +207,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/absolute"
         }
@@ -251,10 +267,6 @@
           "handler_expression": null,
           "line": 21,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -271,19 +283,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -298,12 +310,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "two",
+                        "line": 4
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -313,7 +337,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/b/multi"
         }
@@ -356,10 +380,6 @@
           "handler_expression": null,
           "line": 16,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -376,19 +396,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -403,12 +423,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -418,7 +450,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/duplicate"
         }
@@ -458,10 +490,6 @@
           "handler_expression": null,
           "line": 15,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -478,19 +506,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -505,12 +533,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -520,7 +560,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/get-only"
         }
@@ -559,10 +599,6 @@
           "handler_expression": null,
           "line": 13,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -579,19 +615,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -606,12 +642,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -621,7 +669,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/head"
         }
@@ -654,10 +702,6 @@
           "handler_expression": null,
           "line": 10,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -674,19 +718,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -701,12 +745,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -716,7 +772,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/literal/fixed"
         }
@@ -755,10 +811,6 @@
           "handler_expression": null,
           "line": 8,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -775,19 +827,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -802,12 +854,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -817,7 +881,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/overridden"
         }
@@ -876,10 +940,6 @@
           "handler_expression": null,
           "line": 9,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -896,19 +956,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -923,12 +983,24 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -938,7 +1010,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/param/{id}"
         }
@@ -977,10 +1049,6 @@
           "handler_expression": null,
           "line": 5,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -997,19 +1065,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -1024,12 +1092,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1039,7 +1119,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/relative"
         }
@@ -1078,10 +1158,6 @@
           "handler_expression": null,
           "line": 7,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -1098,19 +1174,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -1125,12 +1201,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1140,7 +1228,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/repaired"
         }
@@ -1281,7 +1369,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -1434,7 +1527,12 @@
                 "state": "provably_none"
               },
               "responses": {
-                "reason": "statuses from exception handlers, middleware and calls not followed are not read",
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
                 "standard": 1,
                 "state": "partial"
               },
@@ -1493,10 +1591,6 @@
             }
           ],
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -1513,19 +1607,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -1540,12 +1634,24 @@
                 "state": "provably_none"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler or the middleware before it.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "one",
+                        "line": 3
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1555,7 +1661,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/specific/fixed"
         }
@@ -1612,6 +1718,18 @@
               }
             ]
           },
+          "before_handler": {
+            "may_run": [
+              {
+                "cause": "earlier_handler",
+                "file": "routes.ts",
+                "function": "one",
+                "line": 11,
+                "text": "This route handler is registered earlier and may answer first"
+              }
+            ],
+            "runs": []
+          },
           "conditional": false,
           "confidence": 1,
           "documented_by": [
@@ -1627,10 +1745,6 @@
           "handler_expression": null,
           "line": 12,
           "not_read": [
-            "query",
-            "header",
-            "cookie",
-            "requestBody",
             "responses",
             "operationId",
             "summary",
@@ -1647,19 +1761,19 @@
             "not_standard": [],
             "sections": {
               "body": {
-                "reason": "the handler reads no request property; no body parser is proven mounted before this route: req.body may be unparsed; the content type is not read",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "cookie": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "header": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "path": {
                 "evidence": {
@@ -1674,12 +1788,24 @@
                 "state": "complete"
               },
               "query": {
-                "reason": "the handler reads no request property",
+                "reason": "None used in the handler. Code that runs before it may still read some.",
                 "standard": 0,
-                "state": "not_read"
+                "state": "none_found"
               },
               "responses": {
-                "reason": "the handler does not use a response parameter in a read form",
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "routes.ts",
+                        "function": "two",
+                        "line": 4
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  }
+                ],
                 "standard": 0,
                 "state": "not_read"
               },
@@ -1689,7 +1815,7 @@
               }
             },
             "stops": {},
-            "version": 1
+            "version": 2
           },
           "template": "/t013b/specific/{id}"
         }

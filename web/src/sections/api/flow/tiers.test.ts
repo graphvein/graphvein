@@ -45,7 +45,7 @@ describe("edge tiers (D3)", () => {
     expect(tierLabel(e("calls_route", "inferred", 0.7, "exact"), undefined, "technical")).toBe("exact 0.7");
     expect(tierLabel(e("calls_route", "inferred", 0.6, "suffix"), undefined, "technical")).toBe("suffix 0.6");
     expect(tierText(e("calls_route", "inferred", 0.6, "suffix"), undefined, "technical")?.title).toBe("Path suffix match");
-    expect(tierText(e("calls_route", "inferred", 0.6, "suffix"))?.title).toBe("suffix 0.6. The number is a fixed rank per match rule, not a probability.");
+    expect(tierText(e("calls_route", "inferred", 0.6, "suffix"))?.title).toBe("suffix 0.6. Higher numbers mean stronger evidence for a link. The number isn't a probability.");
     // Tiers T025 did not reword read the same in both styles.
     expect(tierLabel(e("calls", "fact", 1), undefined, "technical")).toBeNull();
     expect(tierLabel(e("contains", "fact", 1), undefined, "technical")).toBe("defined in");

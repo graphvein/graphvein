@@ -181,7 +181,7 @@ folder; `List(registered...)` lists stores.
 
 ## Revision 1: portable mode
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-21)
 
 The developer chose a portable copy beside the per-user folders (variant
 A of the T129 task record (internal), 2026-12-20): a copy on a USB drive,

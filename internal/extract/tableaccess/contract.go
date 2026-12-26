@@ -64,13 +64,14 @@ type Row struct {
 	Verification string
 }
 
-// Contract is the claim contract in the docs' order: 16 rows plus D.
+// Contract is the claim contract in the docs' order: 17 rows plus D.
 var Contract = []Row{
 	{ID: "CT-P1", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2"}, Forms: PythonSelectForms, Branch: "claimPythonSelect", Unit: "H-B4", Verification: VerificationOracle},
 	{ID: "CT-P2", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2"}, Forms: PythonWriteForms, Branch: "claimPythonWrite", Unit: "H-B4", Verification: VerificationOracle},
 	{ID: "CT-P3", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2", "TA-V3c"}, Forms: PythonGetForms, Branch: "claimPythonGet", Unit: "H-B4", Verification: VerificationMapped},
 	{ID: "CT-P4", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2", "TA-V3c"}, Forms: PythonObjectForms, Branch: "claimPythonObject", Unit: "H-B4", Verification: VerificationMapped},
 	{ID: "CT-P5", Side: SideClaim, Tool: "sql", Assumptions: []string{"TA-V1", "TA-V4"}, Branch: "claimPythonText", Unit: "H-B4", Verification: VerificationOracle},
+	{ID: "CT-P6", Side: SideClaim, Tool: "sqlalchemy", Assumptions: []string{"TA-V2", "TA-V3c"}, Forms: PythonQueryForms, Branch: "claimPythonQuery", Unit: "T101", Verification: VerificationOracle},
 	{ID: "CT-R1", Side: SideClaim, Tool: "prisma", Assumptions: []string{"TA-V2", "TA-V3a"}, Forms: PrismaDelegateForms, Branch: "claimPrismaDelegate", Unit: "H-B5", Verification: VerificationMapped},
 	{ID: "CT-R2", Side: SideClaim, Tool: "prisma", Assumptions: []string{"TA-V2", "TA-V3a"}, Forms: PrismaRelationForms, Branch: "claimPrismaRelations", Unit: "H-B5", Verification: VerificationMapped},
 	{ID: "CT-R3", Side: SideClaim, Tool: "sql", Assumptions: []string{"TA-V1", "TA-V3a", "TA-V4"}, Forms: PrismaRawForms, Branch: "claimPrismaRaw", Unit: "H-B5", Verification: VerificationOracle},
@@ -89,7 +90,8 @@ var Contract = []Row{
 var Assumptions = []string{"TA-V1", "TA-V2", "TA-V3a", "TA-V3b", "TA-V3c", "TA-V4"}
 
 // PythonSelectForms are the CT-P1 entity and chain forms.
-var PythonSelectForms = []string{"model class", "M.c", "col(M.c)", "aliased(M)", ".select_from", ".join", ".outerjoin", ".join_from"}
+var PythonSelectForms = []string{"model class", "M.c", "col(M.c)", "aliased(M)", "func(M.c)", ".label", ".select_from", ".join", ".outerjoin", ".join_from", "M.rel",
+	".with_only_columns", ".add_columns", ".options"}
 
 // PythonWriteForms are the CT-P2 statements and the upsert chain link.
 var PythonWriteForms = []string{"insert", "update", "delete", "on_conflict_do_update"}
@@ -99,6 +101,12 @@ var PythonGetForms = []string{"get", "get_one"}
 
 // PythonObjectForms are the CT-P4 methods and object proofs.
 var PythonObjectForms = []string{"add", "delete", "merge", "refresh", "add_all", "M(...)", "M.model_validate", "M.from_orm"}
+
+// PythonQueryForms are the CT-P6 starts, entities, chain methods and runs.
+var PythonQueryForms = []string{"<r>.query", "M.query", "model class", "M.c", "aliased(M)", "func(M.c)", ".label",
+	".join", ".outerjoin", "M.rel", ".select_from", ".with_entities", ".options",
+	".all", ".first", ".one", ".one_or_none", ".scalar", ".count", ".get", ".get_or_404", ".first_or_404", ".one_or_404", ".paginate",
+	".update", ".delete"}
 
 // PrismaDelegateForms are the CT-R1 operations and the dynamic delegate
 // refusal.

@@ -29,6 +29,14 @@ const (
 	// (UP-2).
 	upFormStrip = "`StripPrefix` prefix"
 	upFormOuter = "outer pattern"
+	// upFormPattern: a registration whose pattern is an unread value and a
+	// known path (UP-12).
+	upFormPattern = "pattern `X + T`"
+	// upFormServed, upFormOwnStrip: a router served below an unread prefix
+	// that net/http's StripPrefix or a function of the module takes off
+	// (UP-23).
+	upFormServed   = "`http.StripPrefix(X, r)`"
+	upFormOwnStrip = "`stripPrefix(X, r)`"
 	// upFormWrapped, upFormEscaped, upFormBinding: a router reached through
 	// a hop no row proves: behind a wrapper call or closure, escaped, or a
 	// composition whose handler binding may hold a value no rule proves
@@ -42,8 +50,12 @@ const (
 var upFormRows = map[string]string{
 	upFormRoute: "UP-1", upFormMount: "UP-1", upFormGroup: "UP-1",
 	upFormStrip: "UP-2", upFormOuter: "UP-2",
+	upFormPattern: "UP-12", upFormServed: "UP-23", upFormOwnStrip: "UP-23",
 	upFormWrapped: "UP-4", upFormEscaped: "UP-4", upFormBinding: "UP-4",
 }
+
+// upServedForm reports the hop forms of row UP-23.
+func upServedForm(form string) bool { return form == upFormServed || form == upFormOwnStrip }
 
 // upTag tags a branch of the unknown-prefix contract (TestUnknownPrefixContract).
 func (l *goLinker) upTag(row string) {
@@ -93,7 +105,7 @@ func (l *goLinker) unknownPrefixPaths(reg goRegistration, paths []goPathEntry, m
 	}
 	var list []unknownPrefixEntry
 	for _, m := range mounts {
-		h := l.hopByKey(m.Key)
+		h := m.from
 		if h == nil {
 			continue
 		}
@@ -122,8 +134,15 @@ func (l *goLinker) unknownPrefixPaths(reg goRegistration, paths []goPathEntry, m
 				// no literal segment, so the matcher never takes it.
 				l.upTag("UP-10/the path `\"\"` below a hop")
 			}
-			key := m.Key
-			list = append(list, unknownPrefixEntry{Template: p.Template, Prefix: unknownPrefixValue, PrefixReason: m.Reason, Hop: &key, Above: p.Above, TrailingSlash: p.TrailingSlash, Conditional: p.Conditional, Resolution: p.Resolution, Optional: p.Optional, Scope: p.Scope, Assumptions: p.Assumptions, ServedThrough: p.ServedThrough, MayAnswerFirst: p.MayAnswerFirst})
+			key := &m.Key
+			if m.hidden {
+				key = nil
+			}
+			setting := ""
+			if h.wholeValue() {
+				setting = h.setting
+			}
+			list = append(list, unknownPrefixEntry{Template: p.Template, Prefix: unknownPrefixValue, PrefixReason: m.Reason, Setting: setting, Hop: key, Above: p.Above, TrailingSlash: p.TrailingSlash, Conditional: p.Conditional, Resolution: p.Resolution, Optional: p.Optional, Scope: p.Scope, Assumptions: p.Assumptions, ServedThrough: p.ServedThrough, MayAnswerFirst: p.MayAnswerFirst})
 		}
 	}
 	if len(list) == 0 {
@@ -141,16 +160,6 @@ func (l *goLinker) unknownPrefixPaths(reg goRegistration, paths []goPathEntry, m
 	}
 	l.upTag("UP-8")
 	return mergeUnknownPrefixEntries(list)
-}
-
-// hopByKey finds a recorded hop by its key.
-func (l *goLinker) hopByKey(key string) *mountHop {
-	for _, h := range l.hops {
-		if h.key == key {
-			return h
-		}
-	}
-	return nil
 }
 
 // oapiUnknownPrefix is row UP-3: a registration of a generated server whose

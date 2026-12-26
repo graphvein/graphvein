@@ -1,0 +1,1153 @@
+{
+  "cart": {
+    "info": {
+      "description": "Routes registered in this repository's source, as Graphvein extracted them from its index. Graphvein ran no code and read no running server. A parameter, request body, response or security requirement that is absent was not read, which is not the same as none: each operation lists what was not read in x-graphvein.not_read. Routes Graphvein could not place on a path, forms OpenAPI cannot express and conflicting registrations are listed in the root x-graphvein, never guessed.",
+      "title": "fixture cart routes extracted by Graphvein",
+      "version": "unversioned"
+    },
+    "openapi": "3.1.1",
+    "paths": {
+      "/cart/{id}": {
+        "delete": {
+          "parameters": [
+            {
+              "in": "path",
+              "name": "id",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "cart/server.js",
+                  "kind": "fact",
+                  "line": 11,
+                  "rule": "SH-E1"
+                }
+              }
+            }
+          ],
+          "x-graphvein": {
+            "assumptions": [],
+            "auth": {
+              "middleware": []
+            },
+            "conditional": false,
+            "confidence": 1,
+            "documented_by": [],
+            "file": "cart/server.js",
+            "framework": "express",
+            "handler": null,
+            "handler_expression": null,
+            "handler_inline": {
+              "file": "cart/server.js",
+              "line": 11
+            },
+            "line": 11,
+            "not_read": [
+              "operationId",
+              "summary",
+              "tags",
+              "security"
+            ],
+            "resolution": "literal",
+            "route": "route:cart/server.js#DELETE%20%2Fcart%2F%3Aid",
+            "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+            "shape": {
+              "depth_cap": [],
+              "depth_limit": 6,
+              "models": [],
+              "not_standard": [
+                {
+                  "item": {
+                    "content_type": "application/json",
+                    "provenance": {
+                      "chain": [],
+                      "confidence": 1,
+                      "file": "cart/server.js",
+                      "kind": "read_in_handler",
+                      "line": 12,
+                      "rule": "SH-E25"
+                    },
+                    "schema": {
+                      "additional": "unknown",
+                      "fields": [
+                        {
+                          "name": "ok",
+                          "presence": "unknown",
+                          "schema": {
+                            "reason": "value not read",
+                            "type": "unknown"
+                          }
+                        }
+                      ],
+                      "type": "object"
+                    },
+                    "status": "200"
+                  },
+                  "row": "OG-76",
+                  "section": "responses",
+                  "why": "a name read in code: its type and whether it must be sent are not read"
+                }
+              ],
+              "sections": {
+                "body": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "cookie": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "header": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "path": {
+                  "evidence": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "cart/server.js",
+                    "kind": "fact",
+                    "line": 11,
+                    "rule": "SH-E1"
+                  },
+                  "standard": 1,
+                  "state": "complete"
+                },
+                "query": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "responses": {
+                  "gaps": [
+                    {
+                      "cause": "error_handling",
+                      "text": "Errors thrown by called functions and error handlers may add responses"
+                    }
+                  ],
+                  "standard": 0,
+                  "state": "partial"
+                },
+                "security": {
+                  "standard": 0,
+                  "state": "not_read"
+                }
+              },
+              "stops": {
+                "ended": 5
+              },
+              "version": 2
+            },
+            "template": "/cart/{id}"
+          }
+        },
+        "get": {
+          "parameters": [
+            {
+              "in": "path",
+              "name": "id",
+              "required": true,
+              "schema": {
+                "type": "string"
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "cart/server.js",
+                  "kind": "fact",
+                  "line": 8,
+                  "rule": "SH-E1"
+                }
+              }
+            }
+          ],
+          "x-graphvein": {
+            "assumptions": [],
+            "auth": {
+              "middleware": []
+            },
+            "conditional": false,
+            "confidence": 1,
+            "documented_by": [],
+            "file": "cart/server.js",
+            "framework": "express",
+            "handler": null,
+            "handler_expression": null,
+            "handler_inline": {
+              "file": "cart/server.js",
+              "line": 8
+            },
+            "line": 8,
+            "not_read": [
+              "operationId",
+              "summary",
+              "tags",
+              "security"
+            ],
+            "resolution": "literal",
+            "route": "route:cart/server.js#GET%20%2Fcart%2F%3Aid",
+            "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+            "shape": {
+              "depth_cap": [],
+              "depth_limit": 6,
+              "models": [],
+              "not_standard": [
+                {
+                  "item": {
+                    "content_type": "application/json",
+                    "provenance": {
+                      "chain": [],
+                      "confidence": 1,
+                      "file": "cart/server.js",
+                      "kind": "read_in_handler",
+                      "line": 9,
+                      "rule": "SH-E25"
+                    },
+                    "schema": {
+                      "additional": "unknown",
+                      "fields": [
+                        {
+                          "name": "ok",
+                          "presence": "unknown",
+                          "schema": {
+                            "reason": "value not read",
+                            "type": "unknown"
+                          }
+                        }
+                      ],
+                      "type": "object"
+                    },
+                    "status": "200"
+                  },
+                  "row": "OG-76",
+                  "section": "responses",
+                  "why": "a name read in code: its type and whether it must be sent are not read"
+                }
+              ],
+              "sections": {
+                "body": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "cookie": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "header": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "path": {
+                  "evidence": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "cart/server.js",
+                    "kind": "fact",
+                    "line": 8,
+                    "rule": "SH-E1"
+                  },
+                  "standard": 1,
+                  "state": "complete"
+                },
+                "query": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "responses": {
+                  "gaps": [
+                    {
+                      "cause": "error_handling",
+                      "text": "Errors thrown by called functions and error handlers may add responses"
+                    }
+                  ],
+                  "standard": 0,
+                  "state": "partial"
+                },
+                "security": {
+                  "standard": 0,
+                  "state": "not_read"
+                }
+              },
+              "stops": {
+                "ended": 5
+              },
+              "version": 2
+            },
+            "template": "/cart/{id}"
+          }
+        },
+        "x-graphvein": {
+          "entries": [
+            {
+              "assumptions": [],
+              "conditional": false,
+              "method": "DELETE",
+              "resolution": "literal",
+              "route": "route:cart/server.js#DELETE%20%2Fcart%2F%3Aid"
+            },
+            {
+              "assumptions": [],
+              "conditional": false,
+              "method": "GET",
+              "resolution": "literal",
+              "route": "route:cart/server.js#GET%20%2Fcart%2F%3Aid"
+            }
+          ]
+        }
+      },
+      "/health": {
+        "get": {
+          "x-graphvein": {
+            "assumptions": [],
+            "auth": {
+              "middleware": []
+            },
+            "conditional": false,
+            "confidence": 1,
+            "documented_by": [],
+            "file": "cart/server.js",
+            "framework": "express",
+            "handler": null,
+            "handler_expression": null,
+            "handler_inline": {
+              "file": "cart/server.js",
+              "line": 5
+            },
+            "line": 5,
+            "not_read": [
+              "operationId",
+              "summary",
+              "tags",
+              "security"
+            ],
+            "resolution": "literal",
+            "route": "route:cart/server.js#GET%20%2Fhealth",
+            "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+            "shape": {
+              "depth_cap": [],
+              "depth_limit": 6,
+              "models": [],
+              "not_standard": [
+                {
+                  "item": {
+                    "content_type": "application/json",
+                    "provenance": {
+                      "chain": [],
+                      "confidence": 1,
+                      "file": "cart/server.js",
+                      "kind": "read_in_handler",
+                      "line": 6,
+                      "rule": "SH-E25"
+                    },
+                    "schema": {
+                      "additional": "unknown",
+                      "fields": [
+                        {
+                          "name": "ok",
+                          "presence": "unknown",
+                          "schema": {
+                            "reason": "value not read",
+                            "type": "unknown"
+                          }
+                        }
+                      ],
+                      "type": "object"
+                    },
+                    "status": "200"
+                  },
+                  "row": "OG-76",
+                  "section": "responses",
+                  "why": "a name read in code: its type and whether it must be sent are not read"
+                }
+              ],
+              "sections": {
+                "body": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "cookie": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "header": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "path": {
+                  "evidence": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "cart/server.js",
+                    "kind": "fact",
+                    "line": 5,
+                    "rule": "SH-E2"
+                  },
+                  "standard": 0,
+                  "state": "provably_none"
+                },
+                "query": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "responses": {
+                  "gaps": [
+                    {
+                      "cause": "error_handling",
+                      "text": "Errors thrown by called functions and error handlers may add responses"
+                    }
+                  ],
+                  "standard": 0,
+                  "state": "partial"
+                },
+                "security": {
+                  "standard": 0,
+                  "state": "not_read"
+                }
+              },
+              "stops": {
+                "ended": 5
+              },
+              "version": 2
+            },
+            "template": "/health"
+          }
+        },
+        "x-graphvein": {
+          "entries": [
+            {
+              "assumptions": [],
+              "conditional": false,
+              "method": "GET",
+              "resolution": "literal",
+              "route": "route:cart/server.js#GET%20%2Fhealth"
+            }
+          ]
+        }
+      }
+    },
+    "x-graphvein": {
+      "conflicts": [],
+      "contract_version": 1,
+      "counts": {
+        "any_method": 0,
+        "conditional": 0,
+        "conflicts": 0,
+        "may_be_shadowed": 0,
+        "operations": 3,
+        "path_keys": 2,
+        "production_routes": 3,
+        "routes": 3,
+        "set_by_you": 0,
+        "settings_default": 0,
+        "unrepresentable": 0,
+        "unresolved": 0,
+        "with_shape": 3
+      },
+      "excluded_test": {
+        "path_entries": 0,
+        "routes": 0
+      },
+      "generator": "graphvein",
+      "group": "service",
+      "imported_specs": [],
+      "index": null,
+      "repository": "fixture",
+      "scope": "production",
+      "service": {
+        "file": "compose.yaml",
+        "folder": "cart",
+        "id": "compose:cart@cart",
+        "key": "cart",
+        "known": true,
+        "label": "cart",
+        "line": 2,
+        "name": "cart",
+        "rule": "context",
+        "service": "compose:cart"
+      },
+      "shape_errors": 0,
+      "unrepresentable": [],
+      "unresolved": [],
+      "user_values": []
+    }
+  },
+  "folder:legacy": {
+    "info": {
+      "description": "Routes registered in this repository's source, as Graphvein extracted them from its index. Graphvein ran no code and read no running server. A parameter, request body, response or security requirement that is absent was not read, which is not the same as none: each operation lists what was not read in x-graphvein.not_read. Routes Graphvein could not place on a path, forms OpenAPI cannot express and conflicting registrations are listed in the root x-graphvein, never guessed.",
+      "title": "fixture routes in legacy/ (service not known) extracted by Graphvein",
+      "version": "unversioned"
+    },
+    "openapi": "3.1.1",
+    "paths": {
+      "/admin": {
+        "get": {
+          "x-graphvein": {
+            "assumptions": [],
+            "auth": {
+              "middleware": []
+            },
+            "conditional": false,
+            "confidence": 1,
+            "documented_by": [],
+            "file": "legacy/admin/server.js",
+            "framework": "express",
+            "handler": null,
+            "handler_expression": null,
+            "handler_inline": {
+              "file": "legacy/admin/server.js",
+              "line": 8
+            },
+            "line": 8,
+            "not_read": [
+              "operationId",
+              "summary",
+              "tags",
+              "security"
+            ],
+            "resolution": "literal",
+            "route": "route:legacy/admin/server.js#GET%20%2Fadmin",
+            "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+            "shape": {
+              "depth_cap": [],
+              "depth_limit": 6,
+              "models": [],
+              "not_standard": [
+                {
+                  "item": {
+                    "content_type": "application/json",
+                    "provenance": {
+                      "chain": [],
+                      "confidence": 1,
+                      "file": "legacy/admin/server.js",
+                      "kind": "read_in_handler",
+                      "line": 9,
+                      "rule": "SH-E25"
+                    },
+                    "schema": {
+                      "additional": "unknown",
+                      "fields": [
+                        {
+                          "name": "ok",
+                          "presence": "unknown",
+                          "schema": {
+                            "reason": "value not read",
+                            "type": "unknown"
+                          }
+                        }
+                      ],
+                      "type": "object"
+                    },
+                    "status": "200"
+                  },
+                  "row": "OG-76",
+                  "section": "responses",
+                  "why": "a name read in code: its type and whether it must be sent are not read"
+                }
+              ],
+              "sections": {
+                "body": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "cookie": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "header": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "path": {
+                  "evidence": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "legacy/admin/server.js",
+                    "kind": "fact",
+                    "line": 8,
+                    "rule": "SH-E2"
+                  },
+                  "standard": 0,
+                  "state": "provably_none"
+                },
+                "query": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "responses": {
+                  "gaps": [
+                    {
+                      "cause": "error_handling",
+                      "text": "Errors thrown by called functions and error handlers may add responses"
+                    }
+                  ],
+                  "standard": 0,
+                  "state": "partial"
+                },
+                "security": {
+                  "standard": 0,
+                  "state": "not_read"
+                }
+              },
+              "stops": {
+                "ended": 5
+              },
+              "version": 2
+            },
+            "template": "/admin"
+          }
+        },
+        "x-graphvein": {
+          "entries": [
+            {
+              "assumptions": [],
+              "conditional": false,
+              "method": "GET",
+              "resolution": "literal",
+              "route": "route:legacy/admin/server.js#GET%20%2Fadmin"
+            }
+          ]
+        }
+      },
+      "/legacy": {
+        "get": {
+          "x-graphvein": {
+            "assumptions": [],
+            "auth": {
+              "middleware": []
+            },
+            "conditional": false,
+            "confidence": 1,
+            "documented_by": [],
+            "file": "legacy/server.js",
+            "framework": "express",
+            "handler": null,
+            "handler_expression": null,
+            "handler_inline": {
+              "file": "legacy/server.js",
+              "line": 8
+            },
+            "line": 8,
+            "not_read": [
+              "operationId",
+              "summary",
+              "tags",
+              "security"
+            ],
+            "resolution": "literal",
+            "route": "route:legacy/server.js#GET%20%2Flegacy",
+            "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+            "shape": {
+              "depth_cap": [],
+              "depth_limit": 6,
+              "models": [],
+              "not_standard": [
+                {
+                  "item": {
+                    "content_type": "application/json",
+                    "provenance": {
+                      "chain": [],
+                      "confidence": 1,
+                      "file": "legacy/server.js",
+                      "kind": "read_in_handler",
+                      "line": 9,
+                      "rule": "SH-E25"
+                    },
+                    "schema": {
+                      "additional": "unknown",
+                      "fields": [
+                        {
+                          "name": "ok",
+                          "presence": "unknown",
+                          "schema": {
+                            "reason": "value not read",
+                            "type": "unknown"
+                          }
+                        }
+                      ],
+                      "type": "object"
+                    },
+                    "status": "200"
+                  },
+                  "row": "OG-76",
+                  "section": "responses",
+                  "why": "a name read in code: its type and whether it must be sent are not read"
+                }
+              ],
+              "sections": {
+                "body": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "cookie": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "header": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "path": {
+                  "evidence": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "legacy/server.js",
+                    "kind": "fact",
+                    "line": 8,
+                    "rule": "SH-E2"
+                  },
+                  "standard": 0,
+                  "state": "provably_none"
+                },
+                "query": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "responses": {
+                  "gaps": [
+                    {
+                      "cause": "error_handling",
+                      "text": "Errors thrown by called functions and error handlers may add responses"
+                    }
+                  ],
+                  "standard": 0,
+                  "state": "partial"
+                },
+                "security": {
+                  "standard": 0,
+                  "state": "not_read"
+                }
+              },
+              "stops": {
+                "ended": 5
+              },
+              "version": 2
+            },
+            "template": "/legacy"
+          }
+        },
+        "x-graphvein": {
+          "entries": [
+            {
+              "assumptions": [],
+              "conditional": false,
+              "method": "GET",
+              "resolution": "literal",
+              "route": "route:legacy/server.js#GET%20%2Flegacy"
+            }
+          ]
+        }
+      }
+    },
+    "x-graphvein": {
+      "conflicts": [
+        {
+          "keys": [
+            "/health"
+          ],
+          "method": "GET",
+          "places": [
+            {
+              "file": "legacy/admin/server.js",
+              "framework": "express",
+              "line": 5,
+              "route": "route:legacy/admin/server.js#GET%20%2Fhealth"
+            },
+            {
+              "file": "legacy/server.js",
+              "framework": "express",
+              "line": 5,
+              "route": "route:legacy/server.js#GET%20%2Fhealth"
+            }
+          ],
+          "reason": "duplicate_operation",
+          "routes": [
+            "route:legacy/admin/server.js#GET%20%2Fhealth",
+            "route:legacy/server.js#GET%20%2Fhealth"
+          ]
+        }
+      ],
+      "contract_version": 1,
+      "counts": {
+        "any_method": 0,
+        "conditional": 0,
+        "conflicts": 1,
+        "may_be_shadowed": 0,
+        "operations": 2,
+        "path_keys": 2,
+        "production_routes": 4,
+        "routes": 4,
+        "set_by_you": 0,
+        "settings_default": 0,
+        "unrepresentable": 0,
+        "unresolved": 0,
+        "with_shape": 2
+      },
+      "excluded_test": {
+        "path_entries": 0,
+        "routes": 0
+      },
+      "generator": "graphvein",
+      "group": "folder",
+      "imported_specs": [],
+      "index": null,
+      "repository": "fixture",
+      "scope": "production",
+      "service": {
+        "folder": "legacy",
+        "id": "folder:legacy@legacy,legacy/admin",
+        "key": "folder:legacy",
+        "known": false,
+        "label": "legacy/"
+      },
+      "shape_errors": 0,
+      "unrepresentable": [],
+      "unresolved": [],
+      "user_values": []
+    }
+  },
+  "user": {
+    "info": {
+      "description": "Routes registered in this repository's source, as Graphvein extracted them from its index. Graphvein ran no code and read no running server. A parameter, request body, response or security requirement that is absent was not read, which is not the same as none: each operation lists what was not read in x-graphvein.not_read. Routes Graphvein could not place on a path, forms OpenAPI cannot express and conflicting registrations are listed in the root x-graphvein, never guessed.",
+      "title": "fixture user routes extracted by Graphvein",
+      "version": "unversioned"
+    },
+    "openapi": "3.1.1",
+    "paths": {
+      "/health": {
+        "get": {
+          "x-graphvein": {
+            "assumptions": [],
+            "auth": {
+              "middleware": []
+            },
+            "conditional": false,
+            "confidence": 1,
+            "documented_by": [],
+            "file": "user/server.js",
+            "framework": "express",
+            "handler": null,
+            "handler_expression": null,
+            "handler_inline": {
+              "file": "user/server.js",
+              "line": 5
+            },
+            "line": 5,
+            "not_read": [
+              "operationId",
+              "summary",
+              "tags",
+              "security"
+            ],
+            "resolution": "literal",
+            "route": "route:user/server.js#GET%20%2Fhealth",
+            "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+            "shape": {
+              "depth_cap": [],
+              "depth_limit": 6,
+              "models": [],
+              "not_standard": [
+                {
+                  "item": {
+                    "content_type": "application/json",
+                    "provenance": {
+                      "chain": [],
+                      "confidence": 1,
+                      "file": "user/server.js",
+                      "kind": "read_in_handler",
+                      "line": 6,
+                      "rule": "SH-E25"
+                    },
+                    "schema": {
+                      "additional": "unknown",
+                      "fields": [
+                        {
+                          "name": "ok",
+                          "presence": "unknown",
+                          "schema": {
+                            "reason": "value not read",
+                            "type": "unknown"
+                          }
+                        }
+                      ],
+                      "type": "object"
+                    },
+                    "status": "200"
+                  },
+                  "row": "OG-76",
+                  "section": "responses",
+                  "why": "a name read in code: its type and whether it must be sent are not read"
+                }
+              ],
+              "sections": {
+                "body": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "cookie": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "header": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "path": {
+                  "evidence": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "user/server.js",
+                    "kind": "fact",
+                    "line": 5,
+                    "rule": "SH-E2"
+                  },
+                  "standard": 0,
+                  "state": "provably_none"
+                },
+                "query": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "responses": {
+                  "gaps": [
+                    {
+                      "cause": "error_handling",
+                      "text": "Errors thrown by called functions and error handlers may add responses"
+                    }
+                  ],
+                  "standard": 0,
+                  "state": "partial"
+                },
+                "security": {
+                  "standard": 0,
+                  "state": "not_read"
+                }
+              },
+              "stops": {
+                "ended": 5
+              },
+              "version": 2
+            },
+            "template": "/health"
+          }
+        },
+        "x-graphvein": {
+          "entries": [
+            {
+              "assumptions": [],
+              "conditional": false,
+              "method": "GET",
+              "resolution": "literal",
+              "route": "route:user/server.js#GET%20%2Fhealth"
+            }
+          ]
+        }
+      },
+      "/login": {
+        "post": {
+          "x-graphvein": {
+            "assumptions": [],
+            "auth": {
+              "middleware": []
+            },
+            "conditional": false,
+            "confidence": 1,
+            "documented_by": [],
+            "file": "user/server.js",
+            "framework": "express",
+            "handler": null,
+            "handler_expression": null,
+            "handler_inline": {
+              "file": "user/server.js",
+              "line": 8
+            },
+            "line": 8,
+            "not_read": [
+              "operationId",
+              "summary",
+              "tags",
+              "security"
+            ],
+            "resolution": "literal",
+            "route": "route:user/server.js#POST%20%2Flogin",
+            "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+            "shape": {
+              "depth_cap": [],
+              "depth_limit": 6,
+              "models": [],
+              "not_standard": [
+                {
+                  "item": {
+                    "content_type": "application/json",
+                    "provenance": {
+                      "chain": [],
+                      "confidence": 1,
+                      "file": "user/server.js",
+                      "kind": "read_in_handler",
+                      "line": 9,
+                      "rule": "SH-E25"
+                    },
+                    "schema": {
+                      "additional": "unknown",
+                      "fields": [
+                        {
+                          "name": "ok",
+                          "presence": "unknown",
+                          "schema": {
+                            "reason": "value not read",
+                            "type": "unknown"
+                          }
+                        }
+                      ],
+                      "type": "object"
+                    },
+                    "status": "200"
+                  },
+                  "row": "OG-76",
+                  "section": "responses",
+                  "why": "a name read in code: its type and whether it must be sent are not read"
+                }
+              ],
+              "sections": {
+                "body": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "cookie": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "header": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "path": {
+                  "evidence": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "user/server.js",
+                    "kind": "fact",
+                    "line": 8,
+                    "rule": "SH-E2"
+                  },
+                  "standard": 0,
+                  "state": "provably_none"
+                },
+                "query": {
+                  "reason": "None used in the handler or the middleware before it.",
+                  "standard": 0,
+                  "state": "none_found"
+                },
+                "responses": {
+                  "gaps": [
+                    {
+                      "cause": "error_handling",
+                      "text": "Errors thrown by called functions and error handlers may add responses"
+                    }
+                  ],
+                  "standard": 0,
+                  "state": "partial"
+                },
+                "security": {
+                  "standard": 0,
+                  "state": "not_read"
+                }
+              },
+              "stops": {
+                "ended": 5
+              },
+              "version": 2
+            },
+            "template": "/login"
+          }
+        },
+        "x-graphvein": {
+          "entries": [
+            {
+              "assumptions": [],
+              "conditional": false,
+              "method": "POST",
+              "resolution": "literal",
+              "route": "route:user/server.js#POST%20%2Flogin"
+            }
+          ]
+        }
+      }
+    },
+    "x-graphvein": {
+      "conflicts": [],
+      "contract_version": 1,
+      "counts": {
+        "any_method": 0,
+        "conditional": 0,
+        "conflicts": 0,
+        "may_be_shadowed": 0,
+        "operations": 2,
+        "path_keys": 2,
+        "production_routes": 2,
+        "routes": 2,
+        "set_by_you": 0,
+        "settings_default": 0,
+        "unrepresentable": 0,
+        "unresolved": 0,
+        "with_shape": 2
+      },
+      "excluded_test": {
+        "path_entries": 0,
+        "routes": 0
+      },
+      "generator": "graphvein",
+      "group": "service",
+      "imported_specs": [],
+      "index": null,
+      "repository": "fixture",
+      "scope": "production",
+      "service": {
+        "file": "compose.yaml",
+        "folder": "user",
+        "id": "compose:user@user",
+        "key": "user",
+        "known": true,
+        "label": "user",
+        "line": 5,
+        "name": "user",
+        "rule": "context",
+        "service": "compose:user"
+      },
+      "shape_errors": 0,
+      "unrepresentable": [],
+      "unresolved": [],
+      "user_values": []
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.example.build</groupId>
+  <artifactId>latin</artifactId>
+  <version>1.0.0</version>
+  <description>A café</description>
+  <dependencies>
+    <dependency>
+      <groupId>com.example.build</groupId>
+      <artifactId>web</artifactId>
+      <version>1.2.0</version>
+    </dependency>
+  </dependencies>
+</project>
