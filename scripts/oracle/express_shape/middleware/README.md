@@ -43,3 +43,9 @@ lock file; the script installs each with `npm ci --ignore-scripts` into the
 scratch directory. The installed trees are MIT, ISC, BSD-2-Clause,
 BSD-3-Clause, MIT-0 and Apache-2.0 (`pause` states MIT in its README only).
 Nothing is installed into the repository.
+
+The table of the claim contract names the version whose source was read. Where
+that version, or a package Express pins, has a known vulnerability of high
+severity, a later one is installed here (body-parser, compression, multer,
+express-rate-limit, zod, and by `overrides` ip-address and, under Express 4,
+path-to-regexp). The oracle agrees with the claims on these versions too.

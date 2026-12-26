@@ -1,9 +1,9 @@
 {
   "private": true,
   "dependencies": {
-    "body-parser": "1.20.3",
+    "body-parser": "1.20.9",
     "cls-rtracer": "2.6.3",
-    "compression": "1.8.1",
+    "compression": "1.8.2",
     "connect-flash": "0.1.1",
     "connect-timeout": "1.9.1",
     "cookie-parser": "1.4.7",
@@ -19,7 +19,7 @@
     "express-oauth2-jwt-bearer": "1.6.1",
     "express-pino-logger": "7.0.0",
     "express-prom-bundle": "8.0.0",
-    "express-rate-limit": "8.2.1",
+    "express-rate-limit": "8.2.2",
     "express-request-id": "3.0.0",
     "express-session": "1.18.2",
     "express-slow-down": "3.0.1",
@@ -29,7 +29,7 @@
     "hpp": "0.2.3",
     "method-override": "3.0.0",
     "morgan": "1.10.1",
-    "multer": "2.0.2",
+    "multer": "2.5.0",
     "nocache": "4.0.0",
     "passport": "0.7.0",
     "pino-http": "11.0.0",
@@ -38,6 +38,11 @@
     "serve-favicon": "2.5.1",
     "serve-static": "1.16.2",
     "winston": "3.17.0",
-    "zod": "4.1.12"
+    "zod": "4.6.7"
+  },
+  "overrides": {
+    "body-parser": "$body-parser",
+    "ip-address": "10.7.5",
+    "path-to-regexp": "0.1.13"
   }
 }
