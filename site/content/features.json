@@ -6,22 +6,33 @@
     {
       "title": "Understand a codebase",
       "pages": [
+        "/features/first-look/",
         "/features/apis-and-callers/",
         "/features/architecture-and-flows/",
         "/features/schema-and-data/",
         "/features/cli-and-mcp/"
       ],
-      "shot": "close-parts-light.png"
+      "shot": "close-parts-light.png",
+      "more": [
+        {
+          "text": "Why is it built this way?",
+          "page": "/features/first-look/#decisions"
+        }
+      ]
     },
     {
-      "title": "Change it safely",
+      "title": "Change and review it",
       "pages": [
         "/features/change-impact/",
+        "/features/security-review/",
         "/features/projects/"
       ],
       "shot": "close-impact-light.png",
       "more": [
-        { "text": "Can I send a test request?", "page": "/features/apis-and-callers/#try-it" }
+        {
+          "text": "Can I send a test request?",
+          "page": "/features/apis-and-callers/#try-it"
+        }
       ]
     },
     {
@@ -32,11 +43,103 @@
       ],
       "shot": "close-caller-light.png",
       "more": [
-        { "text": "Where does this text appear?", "page": "/features/mcp-server/#search" }
+        {
+          "text": "Where does this text appear?",
+          "page": "/features/mcp-server/#search"
+        },
+        {
+          "text": "How do I connect my agent?",
+          "page": "/features/mcp-server/#connect"
+        }
       ]
     }
   ],
   "pages": [
+    {
+      "url": "/features/first-look/",
+      "icon": "overview",
+      "label": "First look",
+      "question": "What is this project made of?",
+      "detail": "Its parts, an overview in words, and past decisions.",
+      "title": "A first look at a project",
+      "lead": "What an unfamiliar project consists of, how its parts connect, and why it was built this way.",
+      "facts": [
+        {
+          "term": "Overview",
+          "text": "The parts, the routes and calls, the tables, and what Graphvein could not read. Each links to the section with the details."
+        },
+        {
+          "term": "In words",
+          "text": "Your own coding agent writes it from the facts Graphvein prints. Graphvein checks that the code named behind every statement exists."
+        },
+        {
+          "term": "Decisions",
+          "text": "The decision records kept in the repository, such as ADRs and RFCs, with status, date and what replaced them."
+        },
+        {
+          "term": "No model inside",
+          "text": "Graphvein calls no model for any of this and sends nothing about your code anywhere."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "The parts, and the gaps beside them",
+          "paras": [
+            "The Overview opens with the parts and interfaces of a repository, and beside them what Graphvein could not read. A count it does not have is left out, never shown as zero."
+          ],
+          "shots": [
+            "overview-owncast-light.png"
+          ]
+        },
+        {
+          "heading": "The whole project on one map",
+          "paras": [
+            "Architecture draws the servers, clients, programs and databases and the links between them. In a large repository it starts with short cards, so that the names can be read; zoom in or select a card for the rest."
+          ],
+          "shots": [
+            "architecture-langflow-light.png"
+          ]
+        },
+        {
+          "id": "in-words",
+          "heading": "An overview in words, written by your agent",
+          "paras": [
+            "Copy the instruction in the Overview into your own coding agent. It gets the main facts from Graphvein and writes what the project does, what its parts are and where to start reading. The number after a statement opens the code it rests on.",
+            "Graphvein checks that this code exists, and that the names and numbers of a statement stand in it. It does not check that a sentence is right. When the code changes, the statement is marked. A repository can switch the page off for everybody who works on it."
+          ],
+          "shots": [
+            "overview-agent-light.png"
+          ]
+        },
+        {
+          "id": "decisions",
+          "heading": "Why it is built this way",
+          "paras": [
+            "Decisions lists the decision records kept as files, with the status as the file writes it. A record that was replaced leads to the one that replaced it. In ris-backend-service these are {ris-records} records: {ris-accepted} accepted, {ris-proposed} proposed and {ris-superseded} superseded.",
+            "A record names the files, routes and services it is about, and the page of a route names the records that mention it. Jump to finds a record by its number or title."
+          ],
+          "shots": [
+            "decisions-ris-light.png"
+          ]
+        }
+      ],
+      "limits": [
+        "The overview in words is your agent's text: Graphvein checks the code it names, not what the sentences say.",
+        "Decision records are read from Markdown and AsciiDoc files. Reasons given in commits, pull requests or issues are not read.",
+        "A record whose file states no status reads “status not read”, unless you declare that the records of its folder count as accepted."
+      ],
+      "related": [
+        {
+          "text": "The sections of the app",
+          "page": "docs/guide/2-sections.md"
+        },
+        {
+          "text": "graphvein task",
+          "page": "docs/cli/task.md"
+        }
+      ],
+      "new": true
+    },
     {
       "url": "/features/apis-and-callers/",
       "icon": "api",
@@ -48,11 +151,11 @@
       "facts": [
         {
           "term": "Routes",
-          "text": "Express, Next.js, FastAPI, Axum, Tauri commands, Go's net/http, chi, gin, echo and gorilla/mux, and annotated Spring MVC controllers."
+          "text": "Express, Next.js, FastAPI, Axum, Tauri commands, Go's net/http, chi, gin, echo and gorilla/mux, and annotated Spring MVC controllers; tRPC and Effect RPC procedures."
         },
         {
           "term": "Client calls",
-          "text": "fetch, axios, Angular HttpClient, AngularJS $http behind nginx, hey-api and Orval generated clients, the Supabase JS client, useSWR; outgoing calls of Go, Python, Rust and Node.js code."
+          "text": "fetch, axios, Angular HttpClient, AngularJS $http behind nginx, hey-api and Orval generated clients, the Supabase JS client, useSWR, tRPC and Effect RPC clients; outgoing calls of Go, Python, Rust and Node.js code."
         },
         {
           "term": "Labels",
@@ -82,6 +185,17 @@
           ]
         },
         {
+          "id": "procedures",
+          "heading": "tRPC and Effect RPC procedures",
+          "paras": [
+            "A procedure is called by its name, not by an address. Graphvein lists each tRPC and Effect RPC procedure with its handler and the calls that reach it, from hooks, clients and server-side callers. In dokploy these are {dokploy-procedures} tRPC procedures and {dokploy-calls} linked calls, in karakeep {karakeep-procedures} and {karakeep-calls}; in {t3code}, {t3code-calls} calls of Effect RPC procedures are linked.",
+            "A call through a typed client is linked by the router its type names. The link is inferred and says so, because a type does not prove which server answers."
+          ],
+          "shots": [
+            "api-dokploy-procedure-light.png"
+          ]
+        },
+        {
           "heading": "Routes of several services",
           "paras": [
             "Where the Compose files of a repository build two or more services that have routes, each route shows its service and the list can be filtered by one. The same choice then applies to the Explorer, to Changes and to What Graphvein couldn't read.",
@@ -103,7 +217,8 @@
         {
           "heading": "Java: annotated Spring MVC controllers",
           "paras": [
-            "Paths are read from the annotations, the constants they use and the committed configuration. Where a profile, an environment variable or a configuration server could change the path prefix, the path is inferred and names that assumption. Mappings that are declared on interfaces, inherited or made by composed annotations are listed as found, not read."
+            "Paths are read from the annotations, the constants they use and the committed configuration. Where a profile, an environment variable or a configuration server could change the path prefix, the path is inferred and names that assumption. Mappings that are declared on interfaces, inherited or made by composed annotations are listed as found, not read.",
+            "Parameters, bodies and responses come from the handler's signature and its types, by the rules of Spring and Jackson. In RuoYi-Vue, {ruoyi-responses} of {ruoyi-routes} routes have a response in the API documentation."
           ],
           "shots": [
             "api-robot-shop-spring-light.png"
@@ -128,7 +243,7 @@
           "heading": "Frontend addresses",
           "paras": [
             "An address is often not written in one place. Graphvein resolves relative addresses against the page's <base href>, takes constants from the configuration of Vite, webpack, esbuild and Angular, follows class fields such as this.apiUrl, and applies what an axios interceptor puts in front of an address. It also follows calls through an API client class to the request, and reads useSWR with its fetcher.",
-            "Many frontends hand the path to a function, a hook or a component, such as save({ path: '/name' }) or <Slider url=\"/api/tv\" />. The call is linked and shown where the path is written.",
+            "Many frontends hand the path to a function, a hook or a component, such as save({ path: '/name' }) or <Slider url=\"/api/tv\" />. The call is linked and shown where the path is written. A helper that Graphvein cannot follow can be described once in graphvein.yaml: which argument holds the path, and the text it puts in front, such as /api. In nginx-proxy-manager, five such entries give {npm-calls} calls a path; without them none has one.",
             "Often the server's address is a setting whose value is not in the repository. The link then names what it assumes, for example “API_URL holds no path, so /items is the whole address”, and has {rank-setting}. Under other assumptions of this kind, such as an application that calls its own route through a setting, it has {rank-unchecked}."
           ]
         },
@@ -301,6 +416,10 @@
           "text": "sqlx, SQLModel, SQLAlchemy, Prisma, Drizzle and the Supabase JS client: which function reads or writes a table."
         },
         {
+          "term": "Supabase",
+          "text": "SQL functions, edge functions and storage buckets, with the code that uses them."
+        },
+        {
           "term": "Assumptions",
           "text": "Listed per table, for example that the committed migrations apply in order, or that the ORM version is the one pinned."
         },
@@ -345,6 +464,17 @@
           ]
         },
         {
+          "id": "supabase",
+          "heading": "Supabase functions and storage",
+          "paras": [
+            "Calls of a Supabase client are linked to the SQL function, the edge function or the storage bucket they reach, so a change to one of them shows the code that uses it. Clients that are handed on as parameters, class fields or hook results are followed to the place that creates them.",
+            "In wacrm, {wacrm-rpc} of {wacrm-rpc-all} calls of SQL functions are linked, and {wacrm-tables} links lead from functions to tables ({wacrm-tables-before} in the release before)."
+          ],
+          "shots": [
+            "schema-wacrm-function-light.png"
+          ]
+        },
+        {
           "heading": "What a table rests on",
           "paras": [
             "The Assumptions tab lists what the schema facts depend on, so a table that looks complete says what would make it wrong."
@@ -359,7 +489,8 @@
         "Extensions, function bodies and triggers are opaque; tables after them are marked partial.",
         "Alembic migrations are read for the releases its audit covered; a repository that requires another release has them listed as not read. Diesel, Prisma, drizzle-kit, Sequelize and TypeORM migrations are found, not read.",
         "MySQL, SQL Server and CockroachDB facts are mapped, not checked against a real database.",
-        "Queries of Diesel, GORM, Sequelize and TypeORM are not linked to tables."
+        "Queries of Diesel, GORM, Sequelize and TypeORM are not linked to tables.",
+        "Of Supabase, authentication and realtime calls are not read, nor are the tables an SQL function uses."
       ],
       "related": [
         {
@@ -509,7 +640,7 @@
         {
           "heading": "Across the stack",
           "paras": [
-            "A change in a backend handler reaches the frontend code that calls its route: the generated client method, and the components that use it."
+            "A change in a backend handler reaches the frontend code that calls its route: the generated client method, and the components that use it. The same holds for a tRPC or Effect RPC procedure, and for a Supabase function or storage bucket."
           ],
           "shots": [
             "changes-fastapi-impact-light.png"
@@ -541,6 +672,124 @@
           "page": "docs/known-gaps.md"
         }
       ]
+    },
+    {
+      "url": "/features/security-review/",
+      "icon": "security",
+      "label": "Security review",
+      "question": "Which routes ask for a login?",
+      "detail": "Login checks, passwords in files, ports and outside systems.",
+      "title": "Security review",
+      "lead": "What the code and the deployment files say about logins, passwords, ports and outside systems, each with its file and line.",
+      "facts": [
+        {
+          "term": "Login checks",
+          "text": "For each route, tRPC procedure and Next.js server action: a check was seen, none was seen, or it is not known and why."
+        },
+        {
+          "term": "Read for",
+          "text": "Express, Next.js, tRPC, FastAPI, Axum, gin, chi, echo, Go's net/http, and Spring MVC with Spring Security."
+        },
+        {
+          "term": "Passwords and tokens",
+          "text": "Name, file and line, never the value. Each is inferred from its name or format."
+        },
+        {
+          "term": "Ports and outside systems",
+          "text": "The ports that Compose files publish, and the hosts outside the project that the code calls."
+        },
+        {
+          "term": "Compared",
+          "text": "{login-seen} results “seen” and {login-none} results “none seen” on public projects, compared with the source: all right."
+        },
+        {
+          "term": "To hand on",
+          "text": "Excel, CSV or JSON, with a first sheet that explains the words."
+        }
+      ],
+      "sections": [
+        {
+          "heading": "What to look at first",
+          "paras": [
+            "Security opens with one entry per cause, always in the same order: for example routes that write to a table without a login check seen, files that hold passwords, and databases published on every address. The counts beside it open the full tables.",
+            "In the full-stack FastAPI template it names {fastapi-open-writes} routes that write to a table without a login check seen, and compose.override.yml, which publishes the database on port {db-port}."
+          ],
+          "shots": [
+            "security-fastapi-first-light.png"
+          ]
+        },
+        {
+          "id": "login",
+          "heading": "Which routes check a login",
+          "paras": [
+            "Graphvein follows a request without a login through the middleware, the dependencies and the functions they call. A check is named with its file and line; where several stand before a route, each says which routes it covers and what it asks for beyond a login. Where code on the way is not read, or decides while the program runs, the route is “not known”, with the line that causes it.",
+            "In seerr, {seerr-login} of {seerr-routes} routes have a check. A check that asks another service names both places. A route without a check of its own says who calls it, and whether those callers have one.",
+            "Where Graphvein can't read a check, you can mark the function yourself. You see the routes that change before anything is written, and they read “declared by you”."
+          ],
+          "shots": [
+            "api-seerr-login-light.png"
+          ]
+        },
+        {
+          "heading": "What middleware answers before the handler",
+          "paras": [
+            "The Explorer lists the statuses a middleware can answer before the handler runs, with the middleware's name. So a refusal is visible although the handler does not mention it."
+          ],
+          "shots": [
+            "explorer-seerr-middleware-light.png"
+          ]
+        },
+        {
+          "heading": "Protocol and authentication of each link",
+          "paras": [
+            "In Architecture, a link between two parts shows its protocol and its authentication as written in the code, and says what is unknown, such as TLS."
+          ],
+          "shots": [
+            "architecture-axum-link-light.png"
+          ]
+        },
+        {
+          "heading": "Passwords, ports and outside systems",
+          "paras": [
+            "Places of passwords, tokens and private keys are listed for code, deployment files and CI. Those in tests, examples and documentation are counted apart, and so are texts that ask to be replaced and keys that are public by design. In a sample of {secret-places} places on public projects, {secret-places-right} held a password, token or key.",
+            "Outside systems have one row for each host, with every place that calls it and whether the connection is encrypted. Calls whose address could not be read are counted."
+          ],
+          "shots": [
+            "security-seerr-outside-light.png"
+          ]
+        },
+        {
+          "id": "export",
+          "heading": "Tables for people without Graphvein",
+          "paras": [
+            "Security, routes, database tables, decision records and links can be saved as an Excel workbook, CSV or JSON, in the app or with graphvein export. The first sheet explains the words, names the commit and says what was not read. A file never holds the value of a password."
+          ],
+          "shots": [
+            "export-fastapi-dialog-light.png"
+          ]
+        }
+      ],
+      "limits": [
+        "It is no scan for vulnerabilities and gives no score. It lists what the code says and tests nothing.",
+        "“None seen” describes the code that was read. A check in a proxy or gateway outside the repository is not part of it.",
+        "gorilla/mux routes, Tauri commands and Effect RPC procedures have no login check result yet.",
+        "It does not find a password without a telling name, one put together from pieces, or one in SQL or XML. The history of the repository is not searched."
+      ],
+      "related": [
+        {
+          "text": "Login checks: what is read",
+          "page": "docs/extract/login-checks.md"
+        },
+        {
+          "text": "graphvein export",
+          "page": "docs/cli/export.md"
+        },
+        {
+          "text": "Known gaps",
+          "page": "docs/known-gaps.md"
+        }
+      ],
+      "new": true
     },
     {
       "url": "/features/projects/",
@@ -632,39 +881,32 @@
       ],
       "sections": [
         {
-          "heading": "What it could not read, counted up front",
+          "heading": "What it could not read, by cause",
           "paras": [
-            "Calls whose target is not known, routes without a full path, route shapes with parts not read and files with no fact stored are counted and listed, each linked to its code."
+            "One row for each cause, those that matter most first: what is missing, what it means for the other views, and whether an answer of yours helps. A row opens the few places that matter, then the whole list, each with its code.",
+            "In hoppscotch, the first row names {hoppscotch-files} files in Vue and Svelte that Graphvein doesn't read: their routes, calls and functions are missing. Folders left out because of their name are named too and can be brought in."
           ],
           "shots": [
-            "unread-langflow-light.png"
+            "unread-hoppscotch-causes-light.png"
           ]
         },
         {
-          "heading": "Help Graphvein read more",
+          "id": "answers",
+          "heading": "Answers that let it read more",
           "paras": [
-            "Some of what Graphvein could not read you can answer in one sentence: which service an address points to, the prefix a router mounted from configuration adds, whether a function forwards its URL to fetch. The questions are ranked by how much an answer would let it read, with answers to pick from where the index found them and the evidence for each. A preview lists every call or route the answer changes before anything is written.",
+            "Some of what Graphvein could not read you can answer in one sentence: which service an address points to, the prefix a router mounted from configuration adds, whether a function forwards its URL to fetch. The questions stand in the cause they help with, with answers to pick from where the index found them and the evidence for each. A preview lists every call or route the answer changes before anything is written.",
             "What an answer changes is labelled “declared by you”, and every answer can be changed or removed later."
           ],
           "shots": [
             "unread-langflow-help-light.png",
             "unread-langflow-help-preview-light.png"
           ]
-        },
-        {
-          "heading": "The gaps beside the summary",
-          "paras": [
-            "The Overview opens with the parts and interfaces of a repository, and beside them what Graphvein could not read. A count it does not have is left out, never shown as zero."
-          ],
-          "shots": [
-            "overview-owncast-light.png"
-          ]
         }
       ],
       "limits": [
         "Precise never means complete: it means the forms read are read exactly.",
         "Calls are Best effort in every language; there is no type checker.",
-        "C# and Dart are read for structure only; Java for structure and annotated Spring MVC routes.",
+        "C# and Dart are read for structure only; Java for structure, annotated Spring MVC routes and their login checks.",
         "An answer is a declaration, not a proof: what it changes stays inferred and says so."
       ],
       "related": [
@@ -693,7 +935,7 @@
       "facts": [
         {
           "term": "Tools",
-          "text": "Routes, callers, call chains, tables, changes and their impact, search by name, source and an overview."
+          "text": "Routes, callers, call chains, tables, changes and their impact, login checks and security, decision records, search by name, source and an overview."
         },
         {
           "term": "Text search",
@@ -726,6 +968,14 @@
       ],
       "sections": [
         {
+          "id": "connect",
+          "heading": "Connect your agent with one command",
+          "paras": [
+            "graphvein connect lists the coding agents it finds on your computer and the command that connects each: Claude Code, Codex, OpenCode, {t3code} and Google Antigravity. It shows the exact change to the agent's settings and makes it only after your yes. A copy of the settings file is kept, and --remove takes the connection out again."
+          ],
+          "transcript": "connect-codex.txt"
+        },
+        {
           "heading": "A route, as an agent asks for it",
           "paras": [
             "The agent names a route as it is served. The answer gives its handler as a fact, its caller as inferred with the rule that matched it, and what it did not read, such as statuses from exception handlers."
@@ -744,7 +994,10 @@
           "heading": "Search the text",
           "paras": [
             "Some answers have no name in the index: a setting, a topic, SQL inside a string or an error message. The search finds the lines and names the function, route or class around each one, so the agent can go on with its callers or its source. It is a text match, not a fact about the code.",
-            "It looks at production code first and counts the matching lines in tests, documentation and generated files. In the terminal the same search is graphvein search."
+            "It looks at production code first and counts the matching lines in tests, documentation and generated files. In the terminal the same search is graphvein search, and in the app it is “Text in files” in Jump to."
+          ],
+          "shots": [
+            "jump-seerr-text-light.png"
           ]
         }
       ],
@@ -757,6 +1010,10 @@
         {
           "text": "graphvein mcp",
           "page": "docs/cli/mcp.md"
+        },
+        {
+          "text": "graphvein connect",
+          "page": "docs/cli/connect.md"
         },
         {
           "text": "Benchmark results",

@@ -67,6 +67,15 @@
       "framework": "express",
       "handler": "function:server/tests/routes.ts#testOnly",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "handler"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [
@@ -213,7 +222,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
   },
   "may_also_use": [],
@@ -225,6 +234,15 @@
           "framework": "express",
           "handler": "function:server/tests/routes.ts#testOnly",
           "handler_inline": false,
+          "login_check": {
+            "reasons": [
+              {
+                "cause": "handler"
+              }
+            ],
+            "state": "not_known",
+            "version": 1
+          },
           "method": "GET",
           "middleware": [],
           "paths": [

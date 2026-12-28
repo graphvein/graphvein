@@ -3,6 +3,9 @@
 **Status:** Proposed
 **Date:** 2026-10-05
 
+[ADR 0133](0133-tasks-and-answers.md) (proposed) revises the commands, the skill
+packages, the cache key and the storage of answers described below.
+
 ## Context
 
 Graphvein's understanding and judgement layers (Tiers 3 and 4) need an LLM. Users fall into two groups:

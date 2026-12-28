@@ -9,8 +9,8 @@ import { ARCH_GOLDENS } from "@/test/architectureFixtures";
 
 describe("ParseFailedNotice", () => {
   it("names the count with the right noun", () => {
-    expect(parseFailedText(1)).toBe("Counts are incomplete: 1 file could not be parsed (parse_failed), so its facts are missing.");
-    expect(parseFailedText(1234)).toBe("Counts are incomplete: 1,234 files could not be parsed (parse_failed), so their facts are missing.");
+    expect(parseFailedText(1)).toBe("Counts are incomplete: 1 file could not be parsed, so what it contains is missing.");
+    expect(parseFailedText(1234)).toBe("Counts are incomplete: 1,234 files could not be parsed, so what they contain is missing.");
   });
 
   it("renders nothing for zero", () => {
@@ -24,7 +24,7 @@ describe("ParseFailedNotice", () => {
     unmount();
     render(<ParseFailedNotice count={2} onPage />);
     expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByTestId("parse-failed-notice").textContent).toContain("They are listed under Files not read.");
+    expect(screen.getByTestId("parse-failed-notice").textContent).toContain("The files are listed below.");
   });
 
   it("reads the architecture answer's parse_failed, 0 when omitted", () => {
@@ -36,15 +36,15 @@ describe("ParseFailedNotice", () => {
 
   it("names the project members with files not parsed (T078)", () => {
     expect(projectParseFailedText([{ repository: "web", count: 0 }])).toBe("");
-    expect(projectParseFailedText([{ repository: "web", count: 1 }, { repository: "api", count: 0 }])).toBe("Counts are incomplete: 1 file of web could not be parsed (parse_failed), so its facts are missing.");
+    expect(projectParseFailedText([{ repository: "web", count: 1 }, { repository: "api", count: 0 }])).toBe("Counts are incomplete: 1 file of web could not be parsed, so what it contains is missing.");
     expect(projectParseFailedText([{ repository: "web", count: 3 }, { repository: "api", count: 1 }, { repository: "cli", count: 1200 }])).toBe(
-      "Counts are incomplete: 3 files of web, 1 file of api and 1,200 files of cli could not be parsed (parse_failed), so their facts are missing.",
+      "Counts are incomplete: 3 files of web, 1 file of api and 1,200 files of cli could not be parsed, so what they contain is missing.",
     );
     const { container, unmount } = render(<ProjectParseFailedNotice members={[{ repository: "web", count: 0 }]} />);
     expect(container.innerHTML).toBe("");
     unmount();
     render(<ProjectParseFailedNotice members={[{ repository: "web", count: 2 }]} />);
     expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByTestId("parse-failed-notice").textContent).toBe("Counts are incomplete: 2 files of web could not be parsed (parse_failed), so their facts are missing. They are listed under Files not read.");
+    expect(screen.getByTestId("parse-failed-notice").textContent).toBe("Counts are incomplete: 2 files of web could not be parsed, so what they contain is missing. The files are listed below.");
   });
 });

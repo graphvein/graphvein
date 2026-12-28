@@ -1,0 +1,318 @@
+{
+  "edges": [
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "src/api/library.ts",
+          "span": {
+            "end_column": 126,
+            "end_line": 10,
+            "start_column": 23,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "inferred",
+      "source": "class:src/api/library.ts#LibraryAPI",
+      "target": "external_system:.#discover.planted-films.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "src/api/library.ts",
+          "span": {
+            "end_column": 10,
+            "end_line": 5,
+            "start_column": 10,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "inferred",
+      "source": "class:src/api/library.ts#LibraryAPI",
+      "target": "external_system:.#library.planted-films.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "src/api/maps.ts",
+          "span": {
+            "end_column": 6,
+            "end_line": 6,
+            "start_column": 6,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "inferred",
+      "source": "class:src/api/maps.ts#MapsAPI",
+      "target": "external_system:.#maps.planted-tiles.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "src/api/weather.ts",
+          "span": {
+            "end_column": 10,
+            "end_line": 7,
+            "start_column": 10,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "inferred",
+      "source": "class:src/api/weather.ts#WeatherAPI",
+      "target": "external_system:.#weather.planted-sky.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/calls.ts",
+          "span": {
+            "end_column": 83,
+            "end_line": 10,
+            "start_column": 9,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:src/calls.ts#sendMail.POST%20%22https%3A%2F%2Fmail.planted-post.com%2Fsend%22",
+      "target": "external_system:.#mail.planted-post.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/calls.ts",
+          "span": {
+            "end_column": 70,
+            "end_line": 5,
+            "start_column": 23,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:src/calls.ts#status.GET%20%22http%3A%2F%2Fstatus.planted-page.com%2Fold%22",
+      "target": "external_system:.#status.planted-page.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/calls.ts",
+          "span": {
+            "end_column": 86,
+            "end_line": 4,
+            "start_column": 22,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:src/calls.ts#status.GET%20%22https%3A%2F%2Fstatus.planted-page.com%2Fapi%3Ftoken%3D%7Bredacted%7D%22",
+      "target": "external_system:.#status.planted-page.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/chat.ts",
+          "span": {
+            "end_column": 73,
+            "end_line": 20,
+            "start_column": 9,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:src/chat.ts#forward.DYNAMIC%20%60https%3A%2F%2Fchat.planted-relay.com%2Fforward%2F%24%7Btoken%7D%60",
+      "target": "external_system:.#chat.planted-relay.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/chat.ts",
+          "span": {
+            "end_column": 80,
+            "end_line": 10,
+            "start_column": 9,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:src/chat.ts#notify.DYNAMIC%20%60https%3A%2F%2Fchat.planted-relay.com%2Fbot%24%7Btoken%7D%2FsendMessage%60",
+      "target": "external_system:.#chat.planted-relay.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/chat.ts",
+          "span": {
+            "end_column": 115,
+            "end_line": 14,
+            "start_column": 9,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:src/chat.ts#translate.DYNAMIC%20%22https%3A%2F%2Fchat.planted-relay.com%2Ftranslate%22",
+      "target": "external_system:.#chat.planted-relay.com",
+      "type": "edge"
+    }
+  ],
+  "records": {
+    "src/api/library.ts": [
+      {
+        "assumes": "base_class",
+        "base": "ExternalAPI",
+        "class": "LibraryAPI",
+        "confidence": 0.3,
+        "followed": true,
+        "line": 5,
+        "node": "class:src/api/library.ts#LibraryAPI",
+        "origin": "https://library.planted-films.com",
+        "provenance": "inferred"
+      },
+      {
+        "assumes": "base_class",
+        "base": "ExternalAPI",
+        "call": true,
+        "class": "LibraryAPI",
+        "confidence": 0.3,
+        "followed": true,
+        "line": 10,
+        "method": "GET",
+        "node": "class:src/api/library.ts#LibraryAPI",
+        "origin": "https://discover.planted-films.com",
+        "path": "/library/all",
+        "provenance": "inferred"
+      },
+      {
+        "assumes": "base_class",
+        "base": "ExternalAPI",
+        "call": true,
+        "class": "LibraryAPI",
+        "confidence": 0.3,
+        "followed": true,
+        "line": 11,
+        "method": "GET",
+        "node": "class:src/api/library.ts#LibraryAPI",
+        "origin": "https://discover.planted-films.com",
+        "path": "/library/{first}",
+        "provenance": "inferred"
+      }
+    ],
+    "src/api/maps.ts": [
+      {
+        "assumes": "base_class",
+        "base": "ExternalAPI",
+        "class": "MapsAPI",
+        "confidence": 0.3,
+        "followed": true,
+        "line": 6,
+        "node": "class:src/api/maps.ts#MapsAPI",
+        "origin": "https://maps.planted-tiles.com",
+        "provenance": "inferred"
+      }
+    ],
+    "src/api/media.ts": [
+      {
+        "assumes": "base_class",
+        "base": "ExternalAPI",
+        "class": "MediaAPI",
+        "confidence": 0.3,
+        "followed": true,
+        "line": 6,
+        "node": "class:src/api/media.ts#MediaAPI",
+        "origin": null,
+        "provenance": "inferred"
+      }
+    ],
+    "src/api/weather.ts": [
+      {
+        "assumes": "base_class",
+        "base": "ExternalAPI",
+        "class": "WeatherAPI",
+        "confidence": 0.3,
+        "followed": true,
+        "line": 7,
+        "node": "class:src/api/weather.ts#WeatherAPI",
+        "origin": "http://weather.planted-sky.com",
+        "provenance": "inferred"
+      }
+    ],
+    "src/refused/classes.ts": [
+      {
+        "base": "ChangedParameter",
+        "class": "A",
+        "followed": false,
+        "line": 6,
+        "node": "class:src/refused/classes.ts#A",
+        "origin": "https://a.planted-refused.com"
+      },
+      {
+        "base": "WrittenAgain",
+        "class": "B",
+        "followed": false,
+        "line": 12,
+        "node": "class:src/refused/classes.ts#B",
+        "origin": "https://b.planted-refused.com"
+      },
+      {
+        "base": "NeverSends",
+        "class": "C",
+        "followed": false,
+        "line": 18,
+        "node": "class:src/refused/classes.ts#C",
+        "origin": "https://c.planted-refused.com"
+      },
+      {
+        "base": "NoClient",
+        "class": "D",
+        "followed": false,
+        "line": 24,
+        "node": "class:src/refused/classes.ts#D",
+        "origin": "https://d.planted-refused.com"
+      },
+      {
+        "base": "RemoteSource",
+        "class": "E",
+        "followed": false,
+        "line": 31,
+        "node": "class:src/refused/classes.ts#E",
+        "origin": "https://e.planted-refused.com"
+      }
+    ]
+  }
+}

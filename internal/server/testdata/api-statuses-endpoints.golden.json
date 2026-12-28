@@ -8,6 +8,29 @@
       "version": "t016d1"
     }
   },
+  "login_checks": {
+    "assumptions": [],
+    "reasons": [
+      {
+        "id": "r-53a62dd2",
+        "reason": {
+          "cause": "framework",
+          "detail": "express",
+          "text": "Graphvein doesn't read the login checks of express routes yet."
+        },
+        "routes": 2
+      },
+      {
+        "id": "r-2c6ad1bf",
+        "reason": {
+          "cause": "framework",
+          "detail": "external",
+          "text": "Graphvein doesn't read the login checks of external routes yet."
+        },
+        "routes": 1
+      }
+    ]
+  },
   "premise": {
     "id": "EP-1",
     "text": "Assumes the committed program is valid for the runtime that starts it: it parses, its modules resolve and load, and its build and launch options are valid."
@@ -53,6 +76,11 @@
           "framework": "express",
           "id": "route:server/routes.ts#GET%20%2Fs",
           "line": 1,
+          "login_check": {
+            "reason_id": "r-53a62dd2",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of express routes yet."
+          },
           "method": "GET",
           "name": "GET /s",
           "path": "/s",
@@ -72,6 +100,11 @@
           "framework": "express",
           "id": "route:server/routes.ts#GET%20%2Ft",
           "line": 2,
+          "login_check": {
+            "reason_id": "r-53a62dd2",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of express routes yet."
+          },
           "method": "GET",
           "name": "GET /t",
           "path": "/t",
@@ -93,6 +126,11 @@
           "framework": "external",
           "id": "route:server/routes.ts#TRACE%20%2Fu",
           "line": 3,
+          "login_check": {
+            "reason_id": "r-2c6ad1bf",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of external routes yet."
+          },
           "method": "TRACE",
           "name": "TRACE /u",
           "path": null,
@@ -152,7 +190,7 @@
         "verdicts": [
           {
             "count": 2,
-            "text": "No linked caller found. This index does not record the client code that is not read; index again to see whether one was missed.",
+            "text": "No linked caller found. This index does not record the client code that is not read. Index again to see whether a caller was missed.",
             "verdict": "not_checked"
           }
         ]
@@ -313,6 +351,33 @@
       },
       "roots": [],
       "transport": "server_action"
+    },
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "external_indexer",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {},
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 0,
+        "unknown_scope": 0
+      },
+      "calls_modelled": true,
+      "endpoint_count": 0,
+      "endpoints": [],
+      "frameworks": [],
+      "never_called": 0,
+      "openapi": null,
+      "precision": {
+        "label": "best_effort",
+        "reason": "external_indexer",
+        "row": "D"
+      },
+      "roots": [],
+      "transport": "rpc"
     },
     {
       "callers_precision": {

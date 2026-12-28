@@ -197,7 +197,7 @@ GM-C2's call order.
 
 ## Revision 4 (T126: owners of field stores, empty paths, unread prefixes)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 Revision 3 counted every store into a field *name* of the module, so a
 field called `Users` or `Channel` was read nowhere in a program with a

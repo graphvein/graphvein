@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
   },
   "repository": "shop",
@@ -42,6 +42,11 @@
           "framework": "express",
           "id": "route:user/server.js#DELETE%20%2Fdevices%2F%3Aid",
           "line": 13,
+          "login_check": {
+            "front": "web/default.conf:3 forwards to it without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "DELETE",
           "name": "DELETE /devices/:id",
           "path": "/devices/{id}",
@@ -97,6 +102,11 @@
           "framework": "express",
           "id": "route:user/server.js#GET%20%2Ffiles%2F%3Afolder%2F%3Aname",
           "line": 12,
+          "login_check": {
+            "front": "web/default.conf:3 forwards to it without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /files/:folder/:name",
           "path": "/files/{folder}/{name}",
@@ -152,6 +162,11 @@
           "framework": "express",
           "id": "route:user/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "front": "web/default.conf:3 forwards to it without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /health",
           "path": "/health",
@@ -206,6 +221,11 @@
           "framework": "express",
           "id": "route:user/server.js#GET%20%2Fhistory%2F%3Aid",
           "line": 7,
+          "login_check": {
+            "front": "web/default.conf:3 forwards to it without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /history/:id",
           "path": "/history/{id}",
@@ -261,6 +281,11 @@
           "framework": "express",
           "id": "route:user/server.js#POST%20%2Flogin",
           "line": 8,
+          "login_check": {
+            "front": "web/default.conf:3 forwards to it without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "POST",
           "name": "POST /login",
           "path": "/login",
@@ -316,6 +341,11 @@
           "framework": "express",
           "id": "route:user/server.js#PATCH%20%2Fprofile",
           "line": 10,
+          "login_check": {
+            "front": "web/default.conf:3 forwards to it without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "PATCH",
           "name": "PATCH /profile",
           "path": "/profile",
@@ -370,6 +400,11 @@
           "framework": "express",
           "id": "route:user/server.js#DELETE%20%2Fsessions%2F%3Aid",
           "line": 11,
+          "login_check": {
+            "front": "web/default.conf:3 forwards to it without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "DELETE",
           "name": "DELETE /sessions/:id",
           "path": "/sessions/{id}",
@@ -424,6 +459,11 @@
           "framework": "express",
           "id": "route:user/server.js#PUT%20%2Fsettings",
           "line": 9,
+          "login_check": {
+            "front": "web/default.conf:3 forwards to it without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "PUT",
           "name": "PUT /settings",
           "path": "/settings",
@@ -478,6 +518,11 @@
           "framework": "express",
           "id": "route:user/server.js#GET%20%2Funiqueid",
           "line": 6,
+          "login_check": {
+            "front": "web/default.conf:3 forwards to it without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /uniqueid",
           "path": "/uniqueid",
@@ -567,7 +612,7 @@
         "verdicts": [
           {
             "count": 5,
-            "text": "No linked caller found. Some calls could not be followed and may reach it.",
+            "text": "No linked caller found. Some calls that Graphvein couldn't follow may reach them.",
             "verdict": "possible_callers"
           },
           {
@@ -577,7 +622,7 @@
           },
           {
             "count": 2,
-            "text": "No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it.",
+            "text": "No caller found among the calls whose path is known. The address of some other calls is not known. Some helper functions that Graphvein couldn't follow may reach them.",
             "verdict": "address_not_known"
           },
           {

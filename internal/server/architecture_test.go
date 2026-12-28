@@ -50,7 +50,7 @@ func componentsFixtureRoot(t *testing.T) string {
 func archSynthStream(t *testing.T) (*streamWriter, int) {
 	w := &streamWriter{t: t, count: map[string]int{}}
 	w.rec(map[string]any{"type": "header", "contract_version": 1, "indexer": map[string]any{"name": "crafted", "version": "t026"}, "repository": "archsynth", "generated_at": "2026-11-18T00:00:00Z"})
-	for _, f := range []string{"app/Cargo.toml", "app/src/main.rs", "ui/package.json", "ui/src/main.ts", "svc/package.json", "svc/Dockerfile", "svc/src/repo.ts", "svc/src/repo.test.ts", "svc/src/server.ts", "svc/openapi.json", "deploy/compose.yml", "deploy/compose.override.yml", "deploy/compose.deploy.yml", "env/compose.yml", "env/compose.override.yml", "env/.env", "db/schema.sql", "db/store.sql", "db/ledger.sql", "db/models.ts",
+	for _, f := range []string{"app/Cargo.toml", "app/src/main.rs", "app/src/router.ts", "ui/package.json", "ui/src/main.ts", "svc/package.json", "svc/Dockerfile", "svc/src/repo.ts", "svc/src/repo.test.ts", "svc/src/server.ts", "svc/openapi.json", "deploy/compose.yml", "deploy/compose.override.yml", "deploy/compose.deploy.yml", "env/compose.yml", "env/compose.override.yml", "env/.env", "db/schema.sql", "db/store.sql", "db/ledger.sql", "db/models.ts",
 		"pay/Dockerfile", "pay/app.py", "queue/run.sh"} {
 		w.rec(map[string]any{"type": "file", "path": f, "language": "unknown", "precision": "best_effort", "size": 0, "content_hash": contract.ContentHash(nil)})
 	}
@@ -221,6 +221,16 @@ func archSynthStream(t *testing.T) (*streamWriter, int) {
 		c := w.node("action_call", file, "run.ACTION saveDraft", map[string]any{"framework": "nextjs", "transport": "server_action", "status": "linked", "action": action, "form": "form_action"})
 		edge("calls_action", c, action, "fact", 1)
 	}
+	// A remote procedure (CK13, CE10, AP6; ADR 0104) in a component without
+	// a route: called from another component, from its own, and by a path no
+	// procedure has (the ghost).
+	procedure := w.node("rpc_procedure", "app/src/router.ts", "router.PROCEDURE draft.save", map[string]any{"framework": "trpc", "transport": "trpc", "path": "draft.save", "paths": []any{"draft.save"}, "procedure_type": "mutation", "status": "rooted"})
+	for _, file := range []string{"svc/src/repo.ts", "app/src/router.ts"} {
+		c := w.node("rpc_call", file, "run.RPC api.draft.save.mutate", map[string]any{"framework": "trpc", "transport": "trpc", "status": "linked", "path": "draft.save", "method": "mutate",
+			"assumes": []any{"trpc_type_router"}, "assumption_texts": []any{"The client is typed with AppRouter from app/src/router.ts. The link assumes that the server it calls serves this router."}})
+		edge("calls_procedure", c, procedure, "fact", 1)
+	}
+	w.node("rpc_call", "svc/src/repo.ts", "run.RPC api.draft.drop.mutate", map[string]any{"framework": "trpc", "transport": "trpc", "status": "unmatched", "path": "draft.drop", "method": "mutate"})
 	for i, security := range [][]any{{"apiKey"}, {}} {
 		op := w.node("api_operation", "svc/openapi.json", []string{"GET /y", "GET /y@2"}[i], map[string]any{"security": security})
 		edge("documents_route", op, expressRoute, "inferred", 0.9)
@@ -330,6 +340,9 @@ func archBodies(t *testing.T, tags map[string]bool, check bool) map[string]map[s
 			}
 			got[tc.name] = plain
 		}
+		// CE11 and the functions and buckets of CE3 (ADR 0130), on the
+		// supabase-calls fixture.
+		supabaseBody(t, s, indexSupabaseFixture(t, w), "architecture-supabase", "/api/v0/architecture", check)
 		mu.Lock()
 		bodies[filepath.Base(t.Name())] = got
 		mu.Unlock()
@@ -457,7 +470,7 @@ func TestComponentLinkContract(t *testing.T) {
 	// CE8 is reached in project mode only (architecture_project_test.go).
 	archProjectBodies(t, tags, false)
 	checkReached(t, linkRows, tags)
-	for _, form := range []string{"CE1/ghost", "CE2/ghost", "CE3/may-also-use", "CE3/builds", "CE5/no-route", "CE8/documents", "CE9/inferred", "CE9/declared", "CED/inside"} {
+	for _, form := range []string{"CE1/ghost", "CE2/ghost", "CE10/ghost", "CE3/may-also-use", "CE3/builds", "CE3/calls", "CE3/buckets", "CE5/no-route", "CE8/documents", "CE9/inferred", "CE9/declared", "CED/inside"} {
 		if !tags[form] {
 			t.Errorf("form %s is not reached", form)
 		}
@@ -474,7 +487,7 @@ func TestAnnotationContract(t *testing.T) {
 	tags := map[string]bool{}
 	archBodies(t, tags, false)
 	checkReached(t, annotationRows, tags)
-	for _, form := range []string{"AA2/mixed", "AA3/unknown-steps", "AAD/http", "AAD/tauri", "AAD/sql", "AAD/in-process", "AAD/server-action", "AT3/server",
+	for _, form := range []string{"AA2/mixed", "AA3/unknown-steps", "AAD/http", "AAD/tauri", "AAD/sql", "AAD/in-process", "AAD/server-action", "AAD/rpc", "AAD/edge-function", "AT3/server",
 		"AT2/pointer", "AT2/not-mapped", "AT2/CD4", "AT2/enable-false", "AT2/exposed-by-default", "AA5/earlier-route", "AE2/untied", "AE2/evidence", "AED/conflict"} {
 		if !tags[form] {
 			t.Errorf("form %s is not reached", form)

@@ -9,6 +9,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/besteffort"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 )
 
@@ -99,7 +100,7 @@ func dartCensusRun(t *testing.T, root string) (map[string]int, map[string]map[st
 	extracted := map[string]facts.Facts{}
 	// Consume calls back one result at a time, so the tracer's file is
 	// never shared between two extractions.
-	err = parse.Consume(context.Background(), jobs, parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}, func(i int, result parse.Result) {
+	err = parse.Consume(context.Background(), jobs, parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}, func(i int, result parse.Result) {
 		if result.Err != nil {
 			t.Errorf("%s: %v", paths[i], result.Err)
 			return

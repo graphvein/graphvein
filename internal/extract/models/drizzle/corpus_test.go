@@ -13,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/models/modeltest"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 )
 
@@ -177,7 +178,7 @@ func corpusInput(t *testing.T, root string) Input {
 			jobs = append(jobs, parse.Job{Language: f.Record.Language, Source: f.Source})
 		}
 	}
-	options := parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}
+	options := parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}
 	err = parse.Consume(context.Background(), jobs, options, func(i int, result parse.Result) {
 		p := files[i].Record.Path
 		if result.Err != nil {

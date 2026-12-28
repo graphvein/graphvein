@@ -9,12 +9,16 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/graphvein/graphvein/internal/access"
+	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/routeservice"
 	"github.com/graphvein/graphvein/internal/store"
@@ -126,6 +130,37 @@ type reader struct {
 	ctx  context.Context
 	s    store.Store
 	repo string
+}
+
+// keepingKinds is the reader for an answer that several parts read the same
+// kinds of nodes for: each kind is read from the store once. No part may
+// change what a node holds.
+func (rd *reader) keepingKinds() *reader {
+	return &reader{ctx: rd.ctx, s: &kindsKept{Store: rd.s, kinds: map[string][]contract.Node{}}, repo: rd.repo}
+}
+
+type kindsKept struct {
+	store.Store
+	mu    sync.Mutex
+	kinds map[string][]contract.Node
+}
+
+func (k *kindsKept) Nodes(ctx context.Context, repository string, q store.Query) ([]contract.Node, error) {
+	if q.Kind == "" || q != (store.Query{Kind: q.Kind}) {
+		return k.Store.Nodes(ctx, repository, q)
+	}
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	key := repository + "\x00" + q.Kind
+	list, ok := k.kinds[key]
+	if !ok {
+		var err error
+		if list, err = k.Store.Nodes(ctx, repository, q); err != nil {
+			return nil, err
+		}
+		k.kinds[key] = list
+	}
+	return slices.Clone(list), nil
 }
 
 func (rd *reader) runs() ([]store.Run, error) {
@@ -470,6 +505,9 @@ type endpointsResponse struct {
 	// and inferred (row EF-38): present once when the answer holds the
 	// CLI or MCP transport read for the repository, absent otherwise.
 	Premise *assumptionDoc `json:"premise,omitempty"`
+	// LoginChecks states once, with the number of routes, each assumption
+	// and reason that the rows' login checks refer to by id.
+	LoginChecks *access.Stated `json:"login_checks,omitempty"`
 }
 
 type transportSummary struct {
@@ -633,6 +671,9 @@ type routeRow struct {
 	// project or among project_possible_caller_count (ADR 0114); absent
 	// otherwise.
 	Uncalled *uncalled.Brief `json:"uncalled,omitempty"`
+	// LoginCheck is the route's login check with the user's declarations
+	// applied (ADR 0131).
+	LoginCheck *access.Brief `json:"login_check,omitempty"`
 }
 
 // routePrefixView is the unknown-prefix path a route row shows (T033 rows
@@ -696,6 +737,32 @@ type actionRow struct {
 	Flags       []string `json:"flags"`
 	// Service is as a route row's.
 	Service string `json:"service,omitempty"`
+	// LoginCheck is as a route row's.
+	LoginCheck *access.Brief `json:"login_check,omitempty"`
+}
+
+// procedureRow is one remote procedure of the endpoint list (ADR 0104).
+type procedureRow struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Path is the path a client calls it by; Paths lists every one when a
+	// server has it at several.
+	Path  *string  `json:"path"`
+	Paths []string `json:"paths"`
+	// ProcedureType is query, mutation or subscription.
+	ProcedureType *string  `json:"procedure_type"`
+	Status        *string  `json:"status"`
+	Handler       *string  `json:"handler"`
+	Framework     *string  `json:"framework"`
+	File          string   `json:"file"`
+	Line          *int     `json:"line"`
+	Scope         any      `json:"scope"`
+	CallerCount   int      `json:"caller_count"`
+	Flags         []string `json:"flags"`
+	// Service is as a route row's.
+	Service string `json:"service,omitempty"`
+	// LoginCheck is as a route row's.
+	LoginCheck *access.Brief `json:"login_check,omitempty"`
 }
 
 type commandRow struct {
@@ -744,6 +811,7 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 		return nil, err
 	}
 	return func(ctx context.Context, rd *reader, runs []store.Run) (any, error) {
+		rd = rd.keepingKinds()
 		languages, err := rd.languages()
 		if err != nil {
 			return nil, err
@@ -852,6 +920,11 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 				}
 				addProjectCounts(&summary, calls, scope, root, roots, status)
 			}
+			checked, err := h.addLoginChecks(ctx, rd, summary.Endpoints, endpoints)
+			if err != nil {
+				return nil, err
+			}
+			out.LoginChecks = checked.With(out.LoginChecks)
 			if rows, ok := summary.Endpoints.([]routeRow); ok {
 				if err := h.addUncalled(rd, runs, &summary, rows, endpoints, scope, root); err != nil {
 					return nil, err
@@ -919,6 +992,19 @@ func summarizeCalls(rd *reader, t transport, endpoints []contract.Node, scope st
 			})
 		}
 		sortActions(rows)
+		out.Endpoints = rows
+		return out, nil
+	}
+	if t.Name == rpcTransport.Name {
+		rows := make([]procedureRow, 0, len(cov.Endpoints))
+		for _, n := range cov.Endpoints {
+			rows = append(rows, procedureRow{
+				ID: n.Identity, Name: n.Name, Path: stringAttr(n, "path"), Paths: stringList(n.Attributes["paths"]), ProcedureType: stringAttr(n, "procedure_type"),
+				Status: stringAttr(n, "status"), Handler: stringAttr(n, "handler"), Framework: stringAttr(n, "framework"), File: n.File, Line: lineOf(n),
+				Scope: n.Attributes["scope"], CallerCount: cov.Callers[n.Identity], Flags: procedureFlags(n),
+			})
+		}
+		sortProcedures(rows)
 		out.Endpoints = rows
 		return out, nil
 	}
@@ -1170,6 +1256,30 @@ func sortActions(rows []actionRow) {
 	})
 }
 
+// procedureFlags are the flags of a remote procedure: unrooted when no
+// client, caller or adapter that serves it was found, handler_inline when
+// its function is written in place.
+func procedureFlags(n contract.Node) []string {
+	flags := []string{}
+	if status, _ := n.Attributes["status"].(string); status == rpc.Unrooted {
+		flags = append(flags, "unrooted")
+	}
+	if boolAttr(n.Attributes, "handler_inline") {
+		flags = append(flags, "handler_inline")
+	}
+	return flags
+}
+
+// sortProcedures orders procedures by path (null last), then identity.
+func sortProcedures(rows []procedureRow) {
+	sort.Slice(rows, func(i, j int) bool {
+		if less, equal := lessNullLast(rows[i].Path, rows[j].Path); !equal {
+			return less
+		}
+		return rows[i].ID < rows[j].ID
+	})
+}
+
 // sortCommands orders commands by name (null last), then identity.
 func sortCommands(rows []commandRow) {
 	sort.Slice(rows, func(i, j int) bool {
@@ -1248,6 +1358,11 @@ type endpointResponse struct {
 	// the handler: what runs, and what may run with why; absent when none
 	// is stored (route-shape.md, row SM-35).
 	BeforeHandler *routeshape.Before `json:"before_handler,omitempty"`
+	// LoginCheck is the route's login check (ADR 0131).
+	LoginCheck *access.Row `json:"login_check,omitempty"`
+	// Outside are the calls to outside systems that the route leads to (ADR
+	// 0142, row SV-12); absent when none was seen.
+	Outside []routeOutside `json:"outside_systems,omitempty"`
 	// ShapeLinks (HTTP routes) maps each "file:line" a shape chip shows
 	// (the route's registration, its security dependencies' declarations
 	// and every provenance of the shape) to its editor link, built like a
@@ -1275,6 +1390,26 @@ type handlerInfo struct {
 	Expression *string        `json:"expression"`
 	Node       *presentedNode `json:"node"`
 	Edge       *edgeRef       `json:"edge"`
+	// Place is where the function of a remote procedure is written that has
+	// no node of its own and stands apart from the procedure (Effect RPC,
+	// ADR 0137); absent for any other handler.
+	Place *handlerPlace `json:"place,omitempty"`
+}
+
+// handlerPlace is a line of a file.
+type handlerPlace struct {
+	File string `json:"file"`
+	Line int    `json:"line"`
+}
+
+// placeOfHandler reads the attributes handler_file and handler_line.
+func placeOfHandler(endpoint contract.Node) *handlerPlace {
+	file, _ := endpoint.Attributes["handler_file"].(string)
+	line, ok := numberOf(endpoint.Attributes["handler_line"])
+	if file == "" || !ok {
+		return nil
+	}
+	return &handlerPlace{File: file, Line: int(line)}
 }
 
 type openAPIDetail struct {
@@ -1325,7 +1460,8 @@ const (
 )
 
 // endpointParams parses the parameters /endpoint and /flow share: id (a
-// route, ipc_command, server_action, cli_command or mcp_tool identity),
+// route, ipc_command, server_action, rpc_procedure, cli_command or mcp_tool
+// identity),
 // scope and root.
 func endpointParams(q url.Values) (id string, t transport, scope string, root *string, err error) {
 	id, present, err := param(q, "id")
@@ -1341,7 +1477,7 @@ func endpointParams(q url.Values) (id string, t transport, scope string, root *s
 	}
 	t, ok := transportFor(kind)
 	if !ok {
-		return "", t, "", nil, badRequest("id %q is a %s, not a route, ipc_command, server_action, cli_command or mcp_tool", id, kind)
+		return "", t, "", nil, badRequest("id %q is a %s, not a route, ipc_command, server_action, rpc_procedure, cli_command or mcp_tool", id, kind)
 	}
 	if scope, err = scopeParam(q); err != nil {
 		return "", t, "", nil, err
@@ -1417,6 +1553,25 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 		if out.SharesCode, err = computeShares(rd, t, endpoint, depth, scope, tier); err != nil {
 			return nil, err
 		}
+		if slices.Contains(access.Kinds, endpoint.Kind) {
+			cfg, cfgErr := h.opt.loadConfig()
+			if cfgErr != nil {
+				cfg = config.Config{}
+			}
+			opt, err := h.opt.accessOptions(ctx, cfg.Access)
+			if err != nil {
+				return nil, err
+			}
+			opt.Tables, opt.Front = true, true
+			check, err := access.One(ctx, rd.s, h.opt.Repository, endpoint, opt)
+			if err != nil {
+				return nil, err
+			}
+			out.LoginCheck = &check
+			if out.Outside, err = outsideOfRoute(ctx, rd, securityInput{present: p, tests: cfg.Tests, docs: cfg.Docs}, endpoint); err != nil {
+				return nil, err
+			}
+		}
 		if t.Name == httpTransport.Name {
 			if out.OpenAPI, err = operationsOf(rd, p, id); err != nil {
 				return nil, err
@@ -1456,6 +1611,9 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 				entry.ShapeDifferences = shapeDifferences(endpoint, c, presenterLinker(p), presenterLinker(p), false)
 				entry.Assumes = assumed.of(c, id)
 			}
+			if t.Name == rpcTransport.Name {
+				entry.Assumes = assumed.add(rpc.Assumptions(c.Attributes))
+			}
 			sorted := edgesFrom[c.Identity]
 			sort.Slice(sorted, func(i, j int) bool { return sorted[i].Kind < sorted[j].Kind })
 			for _, e := range sorted {
@@ -1469,6 +1627,9 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 		}
 		out.CallerAssumptions = assumed.list
 		out.ShapeLinks = assumed.placeLinks(p, out.ShapeLinks)
+		if out.LoginCheck != nil {
+			out.ShapeLinks = placeLinks(p, out.ShapeLinks, out.LoginCheck.Places())
+		}
 		// A near miss may still link elsewhere through another alternative;
 		// its reasons say so only when such an edge is stored.
 		missEdges, err := rd.edges(identities(misses), t.CallEdge, store.Outgoing)
@@ -1706,10 +1867,10 @@ func handlerWithEdge(rd *reader, p *presenter, t transport, endpoint contract.No
 		return handlerInfo{State: handlerUnresolved}, nil, nil, nil
 	}
 	if handler == nil {
-		if t.Name == httpTransport.Name && boolAttr(endpoint.Attributes, "handler_inline") {
-			return handlerInfo{State: handlerInline}, nil, nil, nil
+		if (t.Name == httpTransport.Name || t.Name == rpcTransport.Name) && boolAttr(endpoint.Attributes, "handler_inline") {
+			return handlerInfo{State: handlerInline, Place: placeOfHandler(endpoint)}, nil, nil, nil
 		}
-		info := handlerInfo{State: handlerUnresolved}
+		info := handlerInfo{State: handlerUnresolved, Place: placeOfHandler(endpoint)}
 		if t.Name == httpTransport.Name {
 			info.Expression = stringAttr(endpoint, "handler_expression")
 		}
@@ -1916,24 +2077,34 @@ func newAPIRoutes(opt Options) map[string]http.Handler {
 	return map[string]http.Handler{
 		"/api/v0/api/endpoints": &apiHandler{opt: opt, compute: computeEndpoints},
 		"/api/v0/api/endpoint":  &apiHandler{opt: opt, compute: computeEndpoint},
-		"/api/v0/api/calls":     &apiHandler{opt: opt, compute: computeCalls},
-		"/api/v0/api/flow":      &apiHandler{opt: opt, compute: computeFlow},
-		"/api/v0/source":        newSourceHandler(opt),
-		"/api/v0/ide":           ideHandler{opt: opt},
-		"/api/v0/ui":            uiHandler{opt: opt},
-		"/api/v0/precision":     &apiHandler{opt: opt, compute: computePrecision},
+		// The login check of each route (ADR 0131, access.go).
+		accessPath:          &apiHandler{opt: opt, compute: computeAccess},
+		accessPreviewPath:   accessPreviewHandler{opt: opt},
+		"/api/v0/api/calls": &apiHandler{opt: opt, compute: computeCalls},
+		"/api/v0/api/flow":  &apiHandler{opt: opt, compute: computeFlow},
+		"/api/v0/source":    newSourceHandler(opt),
+		"/api/v0/ide":       ideHandler{opt: opt},
+		"/api/v0/ui":        uiHandler{opt: opt},
+		"/api/v0/precision": &apiHandler{opt: opt, compute: computePrecision},
 		// Schema endpoints (ADR 0048, schema.go).
 		"/api/v0/schema/summary":     &apiHandler{opt: opt, compute: computeSchemaSummary},
 		"/api/v0/schema/sets":        &apiHandler{opt: opt, compute: computeSchemaSets},
 		"/api/v0/schema/table":       &apiHandler{opt: opt, compute: computeSchemaTable},
 		"/api/v0/schema/migration":   &apiHandler{opt: opt, compute: computeSchemaMigration},
 		"/api/v0/schema/assumptions": &apiHandler{opt: opt, compute: computeSchemaAssumptions},
+		"/api/v0/schema/objects":     &apiHandler{opt: opt, compute: computeSchemaObjects},
 		// Architecture endpoints (T026, ADR 0079, architecture.go).
 		"/api/v0/architecture":           &apiHandler{opt: opt, compute: computeArchitecture},
 		"/api/v0/architecture/component": &apiHandler{opt: opt, compute: computeArchitectureComponent},
 		"/api/v0/architecture/chain":     &apiHandler{opt: opt, compute: computeArchitectureChain},
 		// The frameworks found, not read, on their own (T124 row FN-S6).
 		frameworksNotReadPath: &apiHandler{opt: opt, compute: computeFrameworksNotRead},
+		// The security overview (ADR 0142, securityview.go).
+		securityPath: &apiHandler{opt: opt, compute: computeSecurity},
+		// The files a user hands on (ADR 0143, export.go).
+		exportPath: exportHandler{opt: opt},
+		// The folders left out because of their name (ADR 0144).
+		leftOutFoldersPath: &apiHandler{opt: opt, compute: computeLeftOutFolders},
 		// The generated OpenAPI document and the explorer's path values
 		// (T029, openapi.go).
 		openapiPath:        openapiHandler{opt: opt},
@@ -1942,16 +2113,27 @@ func newAPIRoutes(opt Options) map[string]http.Handler {
 		servicesPath:       &apiHandler{opt: opt, compute: computeServices},
 		serviceNamePath:    serviceNameHandler{opt: opt},
 		serviceAddressPath: serviceAddressHandler{opt: opt},
+		// Decision records (ADR 0138, decisions.go).
+		decisionsPath:      &apiHandler{opt: opt, compute: computeDecisions},
+		decisionPath:       &apiHandler{opt: opt, compute: computeDecision},
+		decisionsNamedPath: &apiHandler{opt: opt, compute: computeDecisionsNamed},
+		// The overview page of the user's agent (ADR 0132, pages.go).
+		overviewPagePath: newOverviewPageHandler(opt),
 		// The Settings page's keys and guarded edit (T039, settings.go).
 		configPath: cfg,
 		// Jump-to search and the couldn't-read page (T040, ADR 0089).
 		searchPath: searchHandler{opt: opt},
-		unreadPath: unreadHandler{opt: opt},
+		// The text search of the same palette (ADR 0127).
+		searchTextPath: searchTextHandler{opt: opt},
+		unreadPath:     unreadHandler{opt: opt},
+		// The same gaps by cause, in words (ADR 0145, unread_causes.go).
+		unreadCausesPath: unreadCausesHandler{opt: opt},
 		// Help Graphvein read more (ADR 0108, questions.go): the questions,
 		// an answer's preview, and the guarded edit of .graphveinignore
 		// (the configuration handler's token).
 		questionsPath:        questionsHandler{opt: opt},
 		questionsPreviewPath: questionsPreviewHandler{opt: opt},
+		helpersPath:          helpersHandler{opt: opt, kept: &helperLists{}},
 		ignorePath:           ignoreHandler{cfg: cfg},
 	}
 }

@@ -65,9 +65,9 @@ type pageIndex struct {
 }
 
 var (
-	pageDocument = filePattern{regexp.MustCompile(`(?i)<(?:html|head|body)\b`)}
-	pageBaseTag  = filePattern{regexp.MustCompile(`(?is)<!--.*?-->|<base\b([^>]*)>`)}
-	pageScript   = filePattern{regexp.MustCompile(`(?is)<!--.*?-->|<script\b[^>]*?\bsrc\s*=\s*["']?([^"'\s>]+)`)}
+	pageDocument = filePattern{re: regexp.MustCompile(`(?i)<(?:html|head|body)\b`)}
+	pageBaseTag  = filePattern{re: regexp.MustCompile(`(?is)<!--.*?-->|<base\b([^>]*)>`)}
+	pageScript   = filePattern{re: regexp.MustCompile(`(?is)<!--.*?-->|<script\b[^>]*?\bsrc\s*=\s*["']?([^"'\s>]+)`)}
 	hrefValue    = regexp.MustCompile(`(?is)\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))`)
 	plainBase    = regexp.MustCompile(`^/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]*$`)
 	baseOption   = regexp.MustCompile(`--base-?[hH]ref["',\s=]+([^\s"',\\\]]*)`)

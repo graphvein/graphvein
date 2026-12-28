@@ -8,11 +8,12 @@
 // - dynamic and unmatched calls record no candidates and never appear
 //   here unless the index stored an edge for them.
 
-import { ArrowDown, CodeXml, Keyboard } from "lucide-react";
+import { ArrowDown, Keyboard } from "lucide-react";
 import { Fragment, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 
 import { CATEGORY_LABEL, categoryOf, endpointNoun, rawLabel } from "@/api/categories";
 import type { Caller, CallerAssumption, IdeStatus, NearMiss, PresentedNode, ScopeLabel, Transport } from "@/api/endpoints";
+import { CodeButton } from "@/components/CodeButton";
 import { AssumptionLine } from "@/components/Assumptions";
 import { MarkerLegend } from "@/components/markers/Markers";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -113,39 +114,17 @@ const TD = "border-b px-2 py-[7px] align-top first:pl-0 last:pr-0 last:text-righ
  * rows and peek buttons can name it with aria-controls. */
 export const PEEK_PANEL_ID = "api-code-peek";
 
-/** PeekButton toggles the code peek of one row (T016e2 Q2). label is its
- * accessible name; it names the node, since a screen reader lists every
- * row's button. data-peek-opener lets focus return here on close. */
-export function PeekButton({ pressed, onClick, label, opener }: { pressed: boolean; onClick: () => void; label: string; opener: string }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      aria-label={label}
-      aria-controls={pressed ? PEEK_PANEL_ID : undefined}
-      title={pressed ? "Close the code peek (Enter)" : "Peek source (Enter)"}
-      data-testid="peek-button"
-      data-peek-opener={opener}
-      className={cn(
-        "inline-flex size-6 flex-none items-center justify-center rounded-md [&_svg]:size-3.5",
-        pressed ? "bg-brand text-brand-foreground hover:bg-brand/90" : "text-foreground hover:bg-accent",
-      )}
-      onClick={(e) => {
-        e.stopPropagation();
-        onClick();
-      }}
-    >
-      <CodeXml aria-hidden="true" />
-    </button>
-  );
+/** PeekButton toggles the code peek of one row (T016e2 Q2). of names the
+ * node. data-peek-opener lets focus return here on close. */
+export function PeekButton({ pressed, onClick, of, opener }: { pressed: boolean; onClick: () => void; of: string; opener: string }) {
+  return <CodeButton of={of} open={pressed} aria-pressed={pressed} aria-controls={pressed ? PEEK_PANEL_ID : undefined} onClick={onClick} data-testid="peek-button" data-peek-opener={opener} />;
 }
 
-/** peekLabel is the accessible name of a row's peek button: the caller and
- * where it is, so the buttons of different rows can be told apart. */
-export function peekLabel(name: string, node: PresentedNode): string {
+/** peekName names a row's caller for its code button: the caller and where it is, so the buttons of different rows can be told apart. */
+export function peekName(name: string, node: PresentedNode): string {
   const line = node.span?.start_line ?? null;
   const where = node.file === "" ? "" : ` (${node.file}${line !== null ? `:${String(line)}` : ""})`;
-  return `Peek source of ${name}${where}`;
+  return `${name}${where}`;
 }
 
 /** rowKeys handles the keyboard shortcuts of a peekable row while the
@@ -255,7 +234,7 @@ export function CallersTable({ transport, callers, assumptions, nearMisses, near
     <div className="flex items-center justify-end gap-0.5">
       {onPeek !== undefined && (
         <PeekButton
-          label={peekLabel(name, node)}
+          of={peekName(name, node)}
           opener={id}
           pressed={peek === id}
           onClick={() => {

@@ -14,9 +14,11 @@ import { cn } from "@/lib/utils";
 const FAMILIES: { family: string; row: string; color: string; dash?: string }[] = [
   { family: "http", row: "CE1", color: "--http-bar" },
   { family: "tauri_ipc", row: "CE2", color: "--ipc-bar" },
-  { family: "sql", row: "CE3", color: "--brand" },
+  { family: "sql", row: "CE3", color: "--sql-bar" },
   { family: "in_process", row: "CE4", color: "--edge" },
   { family: "server_action", row: "CE7", color: "--http-bar" },
+  { family: "rpc", row: "CE10", color: "--http-bar" },
+  { family: "edge_function", row: "CE11", color: "--http-bar" },
 ];
 
 const STATES: { state: string; cls: string }[] = [

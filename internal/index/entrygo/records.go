@@ -15,6 +15,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -110,7 +111,7 @@ func RecordsAt(t *testing.T, root string) ([]contract.Node, []contract.Edge, []c
 // test package runs near go test's default time limit).
 
 func options(t *testing.T) index.Options {
-	return index.Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 4, CacheDir: filepath.Join(t.TempDir(), "wazero")}}
+	return index.Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 4, CacheDir: parsetest.CacheDir(t)}}
 }
 
 func open(t *testing.T) store.Store {

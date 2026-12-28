@@ -126,6 +126,28 @@ func (a storeAt) name() string {
 	return filepath.Base(loc.Path)
 }
 
+// pageFile is the file that keeps the overview page of the user's agent
+// beside the store; member names the repository of a project store.
+func (a storeAt) pageFile(member string) (string, error) {
+	r, err := storeResolver()
+	if err != nil {
+		return "", err
+	}
+	loc, err := a.locate()
+	if err != nil {
+		return "", err
+	}
+	return r.PagePath(loc, member)
+}
+
+func (a storeAt) pageLeftAside() string {
+	loc, err := a.locate()
+	if err != nil {
+		return ""
+	}
+	return loc.PageLeftAside()
+}
+
 // locker is the index lock of the store (a Postgres advisory lock keyed
 // by repository, or the SQLite store's lock file), and how to name it.
 func (a storeAt) locker(repository string) (store.IndexLocker, string) {

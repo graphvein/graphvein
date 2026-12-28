@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"reflect"
 	"testing"
 
@@ -17,6 +16,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/template"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -27,7 +27,7 @@ func TestAngularTemplateSyntaxCache(t *testing.T) {
 		if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/angular-templates")); err != nil {
 			t.Fatal(err)
 		}
-		opt := index.Options{Repository: "fixture", GeneratedAt: "2026-10-24T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := index.Options{Repository: "fixture", GeneratedAt: "2026-10-24T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 		var before []byte
 		var projection map[string]any
 		for run := 0; run < 2; run++ {

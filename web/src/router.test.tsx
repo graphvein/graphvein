@@ -80,7 +80,7 @@ describe("router", () => {
       expect(item?.textContent, label).toBe(`${label}, coming soonSoon`);
       expect(item?.querySelector('[aria-hidden="true"][data-slot="badge"]')?.textContent, label).toBe("Soon");
     }
-    expect(within(nav).getAllByRole("link").map((a) => a.textContent.replace(/\d+ unreadable$/, ""))).toEqual(["Graphveinfixture", "Overview", "API", "Explorer", "Architecture", "Schema", "Changes", "Couldn't read", "Settings", "Help?", "Third-party licences"]);
+    expect(within(nav).getAllByRole("link").map((a) => a.textContent.replace(/\d+ unreadable$/, ""))).toEqual(["Graphveinfixture", "Overview", "API", "Explorer", "Architecture", "Schema", "Security", "Decisions", "Changes", "Couldn't read", "Settings", "Help?", "Third-party licences"]);
   });
 
   it("treats #/api with a query as the API section", () => {

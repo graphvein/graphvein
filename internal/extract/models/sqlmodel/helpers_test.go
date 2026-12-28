@@ -2,7 +2,6 @@ package sqlmodel
 
 import (
 	"context"
-	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
@@ -11,6 +10,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/python"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // linkSources parses Python sources, captures their facts and links them, as
@@ -31,7 +31,7 @@ func linkSources(t *testing.T, sources map[string]string) ([]contract.Node, []co
 	for i, file := range paths {
 		jobs[i] = parse.Job{Language: "python", Source: raw[file]}
 	}
-	err := parse.Consume(context.Background(), jobs, parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}, func(i int, r parse.Result) {
+	err := parse.Consume(context.Background(), jobs, parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}, func(i int, r parse.Result) {
 		if r.Err != nil || r.Root == nil {
 			t.Fatalf("%s: %v", paths[i], r.Err)
 		}

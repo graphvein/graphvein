@@ -277,6 +277,10 @@
       "framework": "express",
       "handler": "function:server/app.ts#listUsers",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [
@@ -421,8 +425,33 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
+  },
+  "login_check": {
+    "assumption_ids": [],
+    "checks": [],
+    "file": "server/app.ts",
+    "framework": "express",
+    "handler": "function:server/app.ts#listUsers",
+    "id": "route:server/app.ts#GET%20%2Ft016d-api%2Ft016d-users",
+    "kind": "route",
+    "line": 16,
+    "method": "GET",
+    "off": [],
+    "path": "/t016d-api/t016d-users",
+    "path_known": true,
+    "reads": [],
+    "reason_count": 0,
+    "reason_ids": [],
+    "reasons": [],
+    "state": "none_seen",
+    "steps": [],
+    "tables_read_complete": false,
+    "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+    "tables_written": [],
+    "tables_written_by_check": [],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
   },
   "model_tables": [],
   "near_misses": [],

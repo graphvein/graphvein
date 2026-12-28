@@ -5,584 +5,619 @@
       "folded_into": null,
       "id": "E1",
       "source": "migrations",
-      "text": "roles, extensions, schemas, tables, functions and operators the set never creates in any migration exist with a signature that fits their use, as do server files COPY names.",
-      "title": "Objects outside the set"
+      "text": "Every migration ran on the database without an error, in order, and nothing else changed the tables.",
+      "title": "What the migrations use"
     },
     {
       "folded_into": null,
       "id": "E2",
       "source": "migrations",
-      "text": "no existing row breaks a constraint, NOT NULL or cast that a later ALTER TABLE or CREATE INDEX checks, and the rows of a server file COPY reads are valid.",
+      "text": "Every migration ran on the database without an error, in order, and nothing else changed the tables.",
       "title": "Rows"
     },
     {
       "folded_into": null,
       "id": "E3",
       "source": "migrations",
-      "text": "DO, CALL, function and trigger bodies and extension scripts finish without raising.",
+      "text": "Every migration ran on the database without an error, in order, and nothing else changed the tables.",
       "title": "Code"
     },
     {
       "folded_into": null,
       "id": "E4",
       "source": "migrations",
-      "text": "Postgres's default settings (standard_conforming_strings on, check_function_bodies on) and the history's schema as search_path (\"$user\", public), in a UTF8 database (the built-in collations ucs_basic and pg_c_utf8 of M2.P1 exist only in UTF8 databases, pg_collation.dat collencoding 6).",
+      "text": "The database uses PostgreSQL's default settings, so a name without a schema stands for the schema public.",
       "title": "Session"
     },
     {
       "folded_into": null,
       "id": "E5",
       "source": "migrations",
-      "text": "the database has the schemas initdb creates in every database, public (owned by pg_database_owner) and information_schema, besides pg_catalog and pg_toast; the pass already relies on public for unqualified names and sqlx's bookkeeping table.",
+      "text": "Every migration ran on the database without an error, in order, and nothing else changed the tables.",
       "title": "Built-in schemas"
     },
     {
       "folded_into": null,
       "id": "E6",
       "source": "migrations",
-      "text": "the migrating role is not a superuser.",
-      "title": "Privileges short of superuser"
+      "text": "The database user that runs the migrations is not a superuser.",
+      "title": "Rights of the database user"
     },
     {
       "folded_into": "E8",
       "id": "E7",
       "source": "migrations",
-      "text": "Runtime resources the migrations need are available; now covered by E8 (History applies).",
+      "text": "Every migration ran on the database without an error, in order, and nothing else changed the tables.",
       "title": "Runtime resources"
     },
     {
       "folded_into": null,
       "id": "E8",
       "source": "migrations",
-      "text": "the committed migration history applies cleanly, in order, as it did in the project's own environments.",
+      "text": "Every migration ran on the database without an error, in order, and nothing else changed the tables.",
       "title": "History applies"
     },
     {
       "folded_into": null,
       "id": "AL-A1",
       "source": "migrations",
-      "text": "the database holds the schema the earlier revisions of this set leave when this revision runs, so a guard that checks it takes the branch that schema implies (inferred; checked on 2 claims)",
+      "text": "The conditions in the migrations turn out as the earlier migrations suggest.",
       "title": "Schema guards"
     },
     {
       "folded_into": null,
       "id": "AL-A2",
       "source": "migrations",
-      "text": "the statements in the try block at the file:line shown with the set ran without error (inferred; not yet checked on real code)",
+      "text": "What the migrations run inside a try block worked without an error.",
       "title": "Try blocks"
     },
     {
       "folded_into": null,
       "id": "AL-A3",
       "source": "migrations",
-      "text": "the application functions that the conditions at the file:line shown with the set call run no SQL and change no session setting (inferred; checked on 93 claims)",
+      "text": "The program's own functions that the conditions in the migrations call do not change the database.",
       "title": "Application conditions"
     },
     {
       "folded_into": null,
       "id": "AL-V1",
       "source": "migrations",
-      "text": "the Alembic version the project locks is 1.18.x, 1.19.x or 1.20.x",
-      "title": "Pins"
+      "text": "The program and its database tool have the versions that the project's files name.",
+      "title": "Library versions"
     },
     {
       "folded_into": null,
       "id": "AL-V2",
       "source": "migrations",
-      "text": "the database is at the set's heads after running every revision in Alembic's order from an empty database, and nothing outside the revisions (such as an extension's functions or event triggers) changes the schema",
+      "text": "Every migration ran on the database without an error, in order, and nothing else changed the tables.",
       "title": "Upgrade path"
     },
     {
       "folded_into": null,
       "id": "AL-V3",
       "source": "migrations",
-      "text": "the dialect is unknown (the URL is set at run time); only dialect-independent facts are claimed",
-      "title": "Dialect"
+      "text": "The code does not say which kind of database it uses, so Graphvein lists only what holds for every kind.",
+      "title": "Kind of database"
     },
     {
       "folded_into": null,
       "id": "AL-V4",
       "source": "migrations",
-      "text": "env.py is read only for the literal options of context.configure and does not change what the upgrade() bodies do",
+      "text": "The settings that Graphvein found are the ones the database tool uses.",
       "title": "Environment script"
     },
     {
       "folded_into": null,
       "id": "AL-V5",
       "source": "migrations",
-      "text": "Alembic runs from the directory that holds the alembic.ini, so the relative script_location it writes names the folder shown",
+      "text": "The settings that Graphvein found are the ones the database tool uses.",
       "title": "Working directory"
     },
     {
       "folded_into": null,
       "id": "AL-V6",
       "source": "migrations",
-      "text": "migrations run online, not as an offline SQL script",
+      "text": "Every migration ran on the database without an error, in order, and nothing else changed the tables.",
       "title": "Online"
     },
     {
       "folded_into": null,
       "id": "DI-V1",
       "source": "models",
-      "text": "The diesel version in the workspace's Cargo.lock is the one the code is built with (pins: {\"diesel\": \"\u003cv\u003e\"}); a missing or ambiguous pin gives pins: null with DI-V1 still listed.",
-      "title": "Pins"
+      "text": "The program and its database tool have the versions that the project's files name.",
+      "title": "Library versions"
     },
     {
       "folded_into": null,
       "id": "DI-V2",
       "source": "models",
-      "text": "A generated schema file is print-schema output from the deployed database, with only the configured patch_file applied afterwards, regenerated after the latest migration and not edited by hand outside the patch.",
+      "text": "The generated schema file matches the database after its last migration, and nobody changed the file by hand.",
       "title": "Generated file is current"
     },
     {
       "folded_into": null,
       "id": "DI-V3",
       "source": "models",
-      "text": "No column's type is a domain (print-schema writes a domain's base type unless pg_domains_as_custom_types matches it; pg.rs:136-147).",
+      "text": "No column has a type that was defined in the database itself (a domain).",
       "title": "No domains"
     },
     {
       "folded_into": null,
       "id": "DI-V4",
       "source": "models",
-      "text": "The database is of the dialect the workspace's Diesel backend features name, the backends the known companion crates enable included.",
-      "title": "Dialect"
+      "text": "The database is of the kind that the code names, such as PostgreSQL or SQLite.",
+      "title": "Kind of database"
     },
     {
       "folded_into": null,
       "id": "DI-V5",
       "source": "models",
-      "text": "The schema file was generated with the [print_schema] section that names it as it stands (its schema, filter, import_types, pg_domains_as_custom_types, sqlite_integer_primary_key_is_bigint).",
+      "text": "The settings that Graphvein found are the ones the database tool uses.",
       "title": "Generation settings"
     },
     {
       "folded_into": null,
       "id": "DI-V6",
       "source": "models",
-      "text": "The diesel_cli that generated the file follows the print-schema rules the claim contract cites, verified at diesel_cli 2.3.14 and 2.4.0. diesel_cli is a separate binary, not in Cargo.lock; the diesel library pin does not pin it.",
-      "title": "diesel_cli rules"
+      "text": "The versions in use define tables in the same way as the versions that Graphvein was checked with.",
+      "title": "Versions checked"
     },
     {
       "folded_into": null,
       "id": "DI-V7",
       "source": "models",
-      "text": "A schema.rs that no diesel.toml names is not configured by diesel.toml and may be stale.",
+      "text": "The generated schema file matches the database after its last migration, and nobody changed the file by hand.",
       "title": "Unconfigured schema file"
     },
     {
       "folded_into": null,
       "id": "DI-V8",
       "source": "models",
-      "text": "Rules verified at diesel_cli 2.3.14 and 2.4.0: the diesel pin is newer than these versions, and the diesel_cli that generated the file is assumed to write the forms the claim contract reads as they do.",
-      "title": "Newer diesel pin"
+      "text": "The versions in use define tables in the same way as the versions that Graphvein was checked with.",
+      "title": "Versions checked"
     },
     {
       "folded_into": null,
       "id": "DI-V9",
       "source": "models",
-      "text": "Rules verified at diesel_cli 2.3.14 and 2.4.0; older diesel_cli output checked for the header, the pub mod wrap, Nullable, the type idents, #[sql_name], the key list, base tables only, sql_types structs, SQLite nullability, the MySQL type rule and the patch (diffy 0.3, whose parser and hunk search are 0.4's) at 2.0.1, 2.1.1 and 2.2.0, and for #[max_length] and the joinable! filters at 2.1.1 and 2.2.0 (SQLite's joinable! set also at 2.0.1): the diesel pin is older than 2.3.14 (or not proven), or the file shows no diesel_cli 2.1 or later output (no #[max_length] and no database comment on a generated line), and the diesel_cli that generated the file is assumed to write those forms as the checked releases do.",
-      "title": "Older diesel_cli output"
+      "text": "The versions in use define tables in the same way as the versions that Graphvein was checked with.",
+      "title": "Versions checked"
     },
     {
       "folded_into": null,
       "id": "DR-V1",
       "source": "models",
-      "text": "The drizzle-orm and drizzle-kit versions in the package's lockfile are the ones that created the database.",
-      "title": "Pins"
+      "text": "The program and its database tool have the versions that the project's files name.",
+      "title": "Library versions"
     },
     {
       "folded_into": null,
       "id": "DR-V2",
       "source": "models",
-      "text": "The database was created from this schema by drizzle-kit push, or by generate + migrate of migrations generated from it (the config's out folder is not read), so schema and database agree.",
+      "text": "The database was created from this code or from migrations that match it, and nothing else changed the tables.",
       "title": "Schema deployed"
     },
     {
       "folded_into": null,
       "id": "DR-V3",
       "source": "models",
-      "text": "When a column name is derived from the config's casing, the application's drizzle({ casing }) uses the same value.",
+      "text": "The program writes column names in the same way (casing) as the settings of the database tool say.",
       "title": "Runtime casing"
     },
     {
       "folded_into": null,
       "id": "DR-V4",
       "source": "models",
-      "text": "The database is of the config's literal dialect, and the table builders come from that dialect's module.",
-      "title": "Dialect"
+      "text": "The database is of the kind that the code names, such as PostgreSQL or SQLite.",
+      "title": "Kind of database"
     },
     {
       "folded_into": null,
       "id": "DR-V5",
       "source": "models",
-      "text": "drizzle-kit runs in the package directory (as the package's own scripts run it), so the config's schema paths and the default config file name resolve against that directory.",
+      "text": "The settings that Graphvein found are the ones the database tool uses.",
       "title": "Working directory"
     },
     {
       "folded_into": null,
       "id": "DR-V6",
       "source": "models",
-      "text": "drizzle-kit's MySQL serializer behaves as its source states at the pinned version, and the server is MySQL 8.0.19 or later, whose information_schema.COLUMNS.COLUMN_TYPE reports the forms \"MySQL mapping\" lists (facts with verification: \"mapped\": mysql).",
-      "title": "Mapped MySQL"
+      "text": "Graphvein took the rules for this kind of database from the source code of the tool and did not check them against a real database.",
+      "title": "Rules from the source code"
     },
     {
       "folded_into": null,
       "id": "GO-V1",
       "source": "models",
-      "text": "The gorm.io/gorm, dialector driver and github.com/jinzhu/inflection versions in the module's go.mod are the ones that built the binary that migrated the database (pins: {\"gorm.io/gorm\": \"\u003cv\u003e\", \"gorm.io/driver/\u003cd\u003e\": \"\u003cv\u003e\", ...}), and gorm's DDL code is the same as at the verified pins for every version in the accepted range (O5: verified at 1.25.12 and 1.31.2; a newer v1 version is read under this assumption, shown as \"rules verified at gorm 1.25.12-1.31.2\"); a dialector driver pin outside the verified driver versions (postgres v1.5.11 and v1.6.3, sqlite v1.5.7 and v1.6.0, glebarez sqlite v1.11.0, mysql v1.6.0) is read under it too and shown with the verified versions.",
-      "title": "Pins"
+      "text": "The program and its database tool have the versions that the project's files name.",
+      "title": "Library versions"
     },
     {
       "folded_into": null,
       "id": "GO-V2",
       "source": "models",
-      "text": "The database was created by the migrate calls read, on an empty database, and every call succeeded (the application started), and no other code changed the schema: a read Migrator() DDL call or Exec/Raw with DDL text is marked (the tables it may change keep partial sets, the table list may be incomplete), while SQL the application builds at run time or a separate migration tool runs is outside the records. AutoMigrate on existing tables only adds columns, indexes and constraints; a database created by older versions of the application (gotify has kept one since 2018) can hold more.",
+      "text": "The database was created from this code or from migrations that match it, and nothing else changed the tables.",
       "title": "Schema deployed"
     },
     {
       "folded_into": null,
       "id": "GO-V3",
       "source": "models",
-      "text": "The database is of the group's dialect: the single dialector every read gorm.Open site uses, or one of several chosen at runtime (then the dialect-dependent facts are claimed per dialect).",
-      "title": "Dialect"
+      "text": "The database is of the kind that the code names, such as PostgreSQL or SQLite.",
+      "title": "Kind of database"
     },
     {
       "folded_into": null,
       "id": "GO-V4",
       "source": "models",
-      "text": "No code changes the naming strategy, inflection's rules or the configuration after gorm.Open beyond what is read (a read mutation makes the dependent facts unknown).",
+      "text": "The program does not change these definitions while it runs.",
       "title": "No runtime naming changes"
     },
     {
       "folded_into": null,
       "id": "GO-V5",
       "source": "models",
-      "text": "MySQL facts follow gorm.io/driver/mysql as its source states at the pinned version, for a MySQL server 5.6 or later (SELECT VERSION() switches datetime precision off for 5.0-5.5 and changes options for MariaDB, mysql.go:128-161); never oracle.",
-      "title": "Mapped dialect"
+      "text": "Graphvein took the rules for this kind of database from the source code of the tool and did not check them against a real database.",
+      "title": "Rules from the source code"
     },
     {
       "folded_into": null,
       "id": "GO-V6",
       "source": "models",
-      "text": "No code parses a model's schema (a query, db.Model(...), another goroutine) before the migrate calls that the order rule reads, so GORM's schema cache holds what the migrate calls put there.",
+      "text": "The program does not change these definitions while it runs.",
       "title": "Schema parse order"
     },
     {
       "folded_into": null,
       "id": "GO-V7",
       "source": "models",
-      "text": "The packages compile as read: no build constraint, generated file or vendor copy changes the struct set or the migrate calls.",
+      "text": "The code that defines the tables builds and loads without an error.",
       "title": "Build"
     },
     {
       "folded_into": null,
       "id": "PR-V1",
       "source": "models",
-      "text": "The Prisma version in the package's lockfile is the one that creates the database.",
-      "title": "Pins"
+      "text": "The program and its database tool have the versions that the project's files name.",
+      "title": "Library versions"
     },
     {
       "folded_into": null,
       "id": "PR-V2",
       "source": "models",
-      "text": "The database was created from this schema by Prisma Migrate or db push; hand-edited migration.sql is outside it.",
+      "text": "The database was created from this code or from migrations that match it, and nothing else changed the tables.",
       "title": "Schema deployed"
     },
     {
       "folded_into": null,
       "id": "PR-V3",
       "source": "models",
-      "text": "The datasource URL points to a database of the declared provider.",
-      "title": "Provider"
+      "text": "The database is of the kind that the code names, such as PostgreSQL or SQLite.",
+      "title": "Kind of database"
     },
     {
       "folded_into": null,
       "id": "PR-V4",
       "source": "models",
-      "text": "The schema found is the one the CLI uses (no --schema flag; the CLI runs in the package directory).",
+      "text": "The settings that Graphvein found are the ones the database tool uses.",
       "title": "Schema location"
     },
     {
       "folded_into": null,
       "id": "PR-V5",
       "source": "models",
-      "text": "The datasource URL has no schema parameter (or names public).",
+      "text": "The address of the database names no schema, or the schema public.",
       "title": "Default schema"
     },
     {
       "folded_into": null,
       "id": "PR-V6",
       "source": "models",
-      "text": "Prisma's \u003cprovider\u003e connector behaves as its source states at the locked version (facts with verification: \"mapped\": mysql, sqlserver, cockroachdb).",
-      "title": "Mapped provider"
+      "text": "Graphvein took the rules for this kind of database from the source code of the tool and did not check them against a real database.",
+      "title": "Rules from the source code"
     },
     {
       "folded_into": null,
       "id": "SQ-V1",
       "source": "models",
-      "text": "The sequelize and inflection versions in the package's lockfile are the ones that created the database (pins: {\"sequelize\": \"\u003cv\u003e\", \"inflection\": \"\u003cv\u003e\"}).",
-      "title": "Pins"
+      "text": "The program and its database tool have the versions that the project's files name.",
+      "title": "Library versions"
     },
     {
       "folded_into": null,
       "id": "SQ-V2",
       "source": "models",
-      "text": "The database was created by the models' sync or by migrations that match the models (sequelize-cli or umzug migrations are not read). Gladys never calls sync (umzug migrations only); opencollective-api calls it in a dev setup script only.",
+      "text": "The database was created from this code or from migrations that match it, and nothing else changed the tables.",
       "title": "Schema deployed"
     },
     {
       "folded_into": null,
       "id": "SQ-V3",
       "source": "models",
-      "text": "Module side effects do not change the models beyond what is read, and values the rules do not read (ENUM label lists from imported constants) are valid on the dialect.",
+      "text": "The program does not change these definitions while it runs.",
       "title": "Models load"
     },
     {
       "folded_into": null,
       "id": "SQ-V4",
       "source": "models",
-      "text": "The database is of the instance's literal dialect, or of the dialect the package's single installed Sequelize driver implies (open point O3).",
-      "title": "Dialect"
+      "text": "The database is of the kind that the code names, such as PostgreSQL or SQLite.",
+      "title": "Kind of database"
     },
     {
       "folded_into": null,
       "id": "SQ-V5",
       "source": "models",
-      "text": "The instance has no define options beyond the ones read (open point O1).",
+      "text": "The program does not change these definitions while it runs.",
       "title": "Global define"
     },
     {
       "folded_into": null,
       "id": "SQ-V6",
       "source": "models",
-      "text": "MySQL, MariaDB and MSSQL facts follow Sequelize's query generator as its source states at the pinned version (never oracle).",
-      "title": "Mapped dialects"
+      "text": "Graphvein took the rules for this kind of database from the source code of the tool and did not check them against a real database.",
+      "title": "Rules from the source code"
     },
     {
       "folded_into": null,
       "id": "SA-V1",
       "source": "models",
-      "text": "The SQLAlchemy (and Flask-SQLAlchemy) version the nearest uv.lock, poetry.lock, requirements file or exact pyproject.toml pin names created the tables; 2.0.x and 2.1.x are read with per-major cells, other majors are D, and without a pin the cells that differ by major are unknown.",
-      "title": "Pins"
+      "text": "The program and its database tool have the versions that the project's files name.",
+      "title": "Library versions"
     },
     {
       "folded_into": null,
       "id": "SA-V2",
       "source": "models",
-      "text": "The model modules import as the application imports them; failures the source proves are SA-P1.",
+      "text": "The code that defines the tables builds and loads without an error.",
       "title": "Import succeeds"
     },
     {
       "folded_into": null,
       "id": "SA-V3",
       "source": "models",
-      "text": "Every class mapped from one declarative base registers in that base's metadata; Flask-SQLAlchemy: db.metadata of one SQLAlchemy() instance; __bind_key__ is D.",
+      "text": "The program does not change these definitions while it runs.",
       "title": "One metadata per base"
     },
     {
       "folded_into": null,
       "id": "SA-V4",
       "source": "models",
-      "text": "The database was made by create_all for the reached classes or by migrations that match them; a migration set of the same repository is compared and reported as overlap, never merged.",
+      "text": "The database was created from this code or from migrations that match it, and nothing else changed the tables.",
       "title": "Schema deployed"
     },
     {
       "folded_into": null,
       "id": "SA-V5",
       "source": "models",
-      "text": "type_annotation_map is read only as a literal class attribute of the base; event hooks that resolve types are absent.",
+      "text": "The program does not change these definitions while it runs.",
       "title": "No runtime type map edits"
     },
     {
       "folded_into": null,
       "id": "SA-V6",
       "source": "models",
-      "text": "Facts that differ by dialect are claimed per dialect for sqlite and postgresql only; the dialect is never inferred from the models.",
-      "title": "Dialect"
+      "text": "The models do not say which kind of database they are for. Where SQLite and PostgreSQL differ, Graphvein lists both.",
+      "title": "Kind of database"
     },
     {
       "folded_into": null,
       "id": "SA-V7",
       "source": "models",
-      "text": "the call at \u003cfile:line\u003e, which Graphvein could not fully read, does not give the column another name",
+      "text": "A column has the name of its attribute where Graphvein could not read the whole call that defines it.",
       "title": "Column named after its attribute"
     },
     {
       "folded_into": null,
       "id": "V1",
       "source": "models",
-      "text": "SQLModel 0.0.39, SQLAlchemy 2.0.51, Pydantic 2.13.4 (pydantic-core 2.46.4).",
+      "text": "The versions in use define tables in the same way as the versions that Graphvein was checked with.",
       "title": "Library versions"
     },
     {
       "folded_into": null,
       "id": "V2",
       "source": "models",
-      "text": "3.14 (fastapi requires \u003e=3.14; langflow allows 3.10-3.14).",
+      "text": "The versions in use define tables in the same way as the versions that Graphvein was checked with.",
       "title": "Python"
     },
     {
       "folded_into": "V7",
       "id": "V3",
       "source": "models",
-      "text": "A table claim means: importing the module defines this table in SQLModel.metadata with these facts.",
+      "text": "The code that defines the tables builds and loads without an error.",
       "title": "Import succeeds"
     },
     {
       "folded_into": null,
       "id": "V4",
       "source": "models",
-      "text": "Every SQLModel table class registers in the one default registry (sqlmodel/main.py 799-804) unless a registry= class keyword says otherwise (row C4, D).",
+      "text": "The program does not change these definitions while it runs.",
       "title": "Same metadata"
     },
     {
       "folded_into": null,
       "id": "V6",
       "source": "models",
-      "text": "Mutations of a model table that need no import (X1's set adds and attribute assignments) in a file that does not pass G1 are not captured; the table is assumed unmodified by them.",
-      "title": "Import-free mutations outside G1"
+      "text": "The program does not change these definitions while it runs.",
+      "title": "No change while running"
     },
     {
       "folded_into": null,
       "id": "V7",
       "source": "models",
-      "text": "The model modules import successfully, as they do when the application runs; an import failure the source proves is reported, not assumed away.",
-      "title": "Import succeeds (assumption)"
+      "text": "The code that defines the tables builds and loads without an error.",
+      "title": "Import succeeds"
     },
     {
       "folded_into": null,
       "id": "SB-V6",
       "source": "models",
-      "text": "A generated types file (SB-G1) was generated from the database the client talks to and is current; it is the package's schema source only when the package has no Supabase migration set.",
+      "text": "The file with the generated Supabase types was made from the database that the code uses, and it is up to date.",
       "title": "Generated types are current"
     },
     {
       "folded_into": null,
       "id": "TO-V1",
       "source": "models",
-      "text": "The typeorm version in the package's lockfile (pins: {\"typeorm\": \"\u003cv\u003e\", \"typescript\": \"\u003cv\u003e\"}) created the database and the typescript version compiled the entities.",
-      "title": "Pins"
+      "text": "The program and its database tool have the versions that the project's files name.",
+      "title": "Library versions"
     },
     {
       "folded_into": null,
       "id": "TO-V2",
       "source": "models",
-      "text": "The database was created by synchronize for the reached entities or by migrations that match them (TypeORM migration classes are not read, TO-U1). seerr: production runs its migrations (synchronize: false, migrationsRun in dev Postgres); the 55 SQLite and 20 Postgres migrations give the synchronize catalog except generated constraint names.",
+      "text": "The database was created from this code or from migrations that match it, and nothing else changed the tables.",
       "title": "Schema deployed"
     },
     {
       "folded_into": null,
       "id": "TO-V3",
       "source": "models",
-      "text": "The entities are compiled by tsc (the pinned typescript) with experimentalDecorators and emitDecoratorMetadata as the nearest tsconfig chain states them, and strictNullChecks as that chain states it (strict implies it). Without both decorator flags proven true, every design-type inferred type is unknown; with experimentalDecorators not true, the group is D (TypeORM 0.3 needs legacy decorators).",
+      "text": "The TypeScript settings that Graphvein found are the ones the program is built with.",
       "title": "Decorator metadata"
     },
     {
       "folded_into": null,
       "id": "TO-V4",
       "source": "models",
-      "text": "The database is of the DataSource's literal type; when the options are selected at run time among several literal option objects (seerr: five objects, sqlite and postgres), the dialect is one of that set (open point O1).",
-      "title": "Dialect"
+      "text": "The database is of the kind that the code names, such as PostgreSQL or SQLite.",
+      "title": "Kind of database"
     },
     {
       "folded_into": null,
       "id": "TO-V5",
       "source": "models",
-      "text": "Entity module side effects do not change the metadata beyond what is read (no getMetadataArgsStorage() mutation, no decorator applied conditionally or in a loop), and when an entities glob is read, the process runs with the package directory as working directory (cwd-relative globs) and a compiled output mirrors the source tree (__dirname globs). NestJS (TO-K4): an import declaration loads its module (TypeScript elides an import used only as a type; such a module is still counted), and a module loaded only by a dynamic import() is not seen (it leaves a list incomplete only when no root reaches the forFeature file).",
+      "text": "The program does not change these definitions while it runs.",
       "title": "Modules load"
     },
     {
       "folded_into": null,
       "id": "TO-V6",
       "source": "models",
-      "text": "MySQL, MariaDB and MSSQL facts follow TypeORM 0.3.31's driver source (driver/mysql/MysqlDriver.js, driver/sqlserver/SqlServerDriver.js) as cited (never oracle).",
-      "title": "Mapped dialects"
+      "text": "Graphvein took the rules for this kind of database from the source code of the tool and did not check them against a real database.",
+      "title": "Rules from the source code"
     },
     {
       "folded_into": null,
       "id": "TO-V7",
       "source": "models",
-      "text": "An entity schema on Postgres names a schema that exists: synchronize does not create it.",
+      "text": "The database has the schemas that the code names.",
       "title": "Schemas exist"
     },
     {
       "folded_into": null,
       "id": "TO-V9",
       "source": "models",
-      "text": "The rules were verified at TypeORM 0.3.22, 0.3.31, 1.1.2 and 1.1.3 (oracle) and TypeScript 5.4.5, 5.8.3, 5.9.3 and 6.0.3; a pin of another 0.3.x or 1.x version is read with the per-major rules and this assumption shown (open point O14).",
-      "title": "Verified versions (TA3)"
+      "text": "The versions in use define tables in the same way as the versions that Graphvein was checked with.",
+      "title": "Versions checked"
     },
     {
       "folded_into": null,
       "id": "TO-V10",
       "source": "models",
-      "text": "The typeorm-naming-strategies version in the lockfile is 4.x (verified at 4.1.0, the latest; its peer range names TypeORM 0.2/0.3, and under 1.x it is installed past that range and behaves the same).",
-      "title": "Naming-strategy package (TA3, only with TO-K6)"
+      "text": "The versions in use define tables in the same way as the versions that Graphvein was checked with.",
+      "title": "Versions checked"
     },
     {
       "folded_into": null,
       "id": "TO-V8",
       "source": "models",
-      "text": "A registerAs namespace read through configService.get('\u003ctoken\u003e') is in the ConfigModule load list at run time (nest-admin: load: [...Object.values(config)], src/app.module.ts:39).",
-      "title": "Config namespaces load (TA2, only with TO-K5)"
+      "text": "The program loads the settings that its database configuration reads.",
+      "title": "Settings are loaded"
     },
     {
       "folded_into": null,
       "id": "TA-V1",
       "source": "table_access",
-      "text": "This SQL runs against the database that the project's schema describes.",
+      "text": "The program sends its SQL to the database that these tables describe.",
       "title": "SQL runs against the schema source"
     },
     {
       "folded_into": null,
       "id": "TA-V2",
       "source": "table_access",
-      "text": "The model uses the table name that the code or the library's naming rule gives it, and the app doesn't change that name while it runs.",
+      "text": "A model uses the table name that the code or the library's naming rule gives it, and the program does not change that name.",
       "title": "Model names its table"
     },
     {
       "folded_into": null,
       "id": "TA-V3a",
       "source": "table_access",
-      "text": "This object is a Prisma client, judging by the calls made on it.",
+      "text": "The object that the function calls is a Prisma client, as the calls made on it suggest.",
       "title": "Prisma receiver"
     },
     {
       "folded_into": null,
       "id": "TA-V3b",
       "source": "table_access",
-      "text": "This object is a Drizzle database or transaction, judging by the calls made on it.",
+      "text": "The object that the function calls is a Drizzle database or transaction, as the calls made on it suggest.",
       "title": "Drizzle receiver"
     },
     {
       "folded_into": null,
       "id": "TA-V3c",
       "source": "table_access",
-      "text": "This object is a SQLAlchemy session or connection, as its name suggests.",
+      "text": "The object that the function calls is a SQLAlchemy session or connection, as its name suggests.",
       "title": "SQLAlchemy receiver"
     },
     {
       "folded_into": null,
       "id": "TA-V4",
       "source": "table_access",
-      "text": "Names in this SQL follow PostgreSQL's defaults: the schema public, and lower case unless quoted.",
+      "text": "Names in the program's SQL follow PostgreSQL's defaults: the schema public, and lower case unless quoted.",
       "title": "Postgres SQL semantics"
+    },
+    {
+      "folded_into": null,
+      "id": "TA-V5",
+      "source": "table_access",
+      "text": "The function that the object comes from returns an object of the class that its return annotation names.",
+      "title": "Return annotation"
     },
     {
       "folded_into": null,
       "id": "SB-V1",
       "source": "table_access",
-      "text": "The database the client talks to is the one the repository's Supabase migrations describe (as TA-V1): every SB edge is inferred.",
+      "text": "The Supabase project that the code talks to is the one that this project's migrations describe.",
       "title": "Supabase client talks to the migrated database"
+    },
+    {
+      "folded_into": null,
+      "id": "SB-V7",
+      "source": "table_access",
+      "text": "The Supabase API serves the function's schema, and the caller is allowed to run the function.",
+      "title": "Schema open to the API"
+    },
+    {
+      "folded_into": null,
+      "id": "SB-V8",
+      "source": "table_access",
+      "text": "The edge function that runs under this name in the Supabase project is the one in this repository.",
+      "title": "Edge function deployed from this repository"
+    },
+    {
+      "folded_into": null,
+      "id": "SB-V9",
+      "source": "table_access",
+      "text": "The Supabase project has the storage bucket that the migrations or config.toml declare.",
+      "title": "Storage bucket created as declared"
+    },
+    {
+      "folded_into": null,
+      "id": "SB-V10",
+      "source": "table_access",
+      "text": "Code outside this repository that calls the function, or creates the class, passes a client of the same Supabase project.",
+      "title": "Same client from code outside the repository"
     }
   ],
-  "extractor": "extractors-71",
+  "extractor": "extractors-72",
   "index": {
     "contract_version": 1,
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
   },
   "repository": "fixture",

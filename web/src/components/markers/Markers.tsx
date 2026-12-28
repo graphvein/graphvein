@@ -16,11 +16,12 @@
 //   each kind's tooltip is also reached from the keyboard;
 // - the legend draws its icons in full colour (they are the key).
 
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLabelStyle } from "@/hooks/useLabels";
-import { hitText, legendText, legendTitle, MARKERS, NOT_STATED, type MarkerDef, type MarkerHit, type MarkerKind } from "@/lib/markers";
+import { hitText, legendText, legendTitle, MARKERS, NOT_STATED, type MarkerHit, type MarkerKind } from "@/lib/markers";
 import { cn } from "@/lib/utils";
 
 /** SLOT is one marker slot: 18 px wide, the 14 px icon centred. */
@@ -34,16 +35,17 @@ const HOT = {
     "group-hover/mrow:text-foreground group-focus-visible/mrow:text-foreground group-aria-selected/mrow:text-foreground group-aria-[current=true]/mrow:text-foreground",
   inferred:
     "group-hover/mrow:text-dynamic group-focus-visible/mrow:text-dynamic group-aria-selected/mrow:text-dynamic group-aria-[current=true]/mrow:text-dynamic",
+  absent: "text-login-none",
 } as const;
-const ACTIVE = { neutral: "text-foreground", inferred: "text-dynamic" } as const;
+const ACTIVE = { neutral: "text-foreground", inferred: "text-dynamic", absent: "text-login-none" } as const;
 const FULL = ACTIVE;
 
 /** Tip is the app tooltip around one trigger. */
-function Tip({ content, children }: { content: ReactNode; children: ReactNode }) {
+export function Tip({ content, children, above = false }: { content: ReactNode; children: ReactNode; above?: boolean }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6} collisionPadding={8} className="max-w-[340px] text-left leading-[1.45] whitespace-pre-line">
+      <TooltipContent side={above ? "top" : "bottom"} align={above ? "start" : "center"} sideOffset={6} collisionPadding={8} className={cn("max-w-[340px] text-left leading-[1.45] whitespace-pre-line", above && "max-w-[440px] text-wrap")}>
         {content}
       </TooltipContent>
     </Tooltip>
@@ -53,13 +55,15 @@ function Tip({ content, children }: { content: ReactNode; children: ReactNode })
 /** MarkerIcon is one row marker: the kind's icon with the hit's full text
  * as accessible name and tooltip. focusable: the tooltip also opens from
  * the keyboard, for a row that isn't itself a control (a list option or a
- * button may not hold another focus stop). */
-export function MarkerIcon({ hit, active = false, focusable = false }: { hit: MarkerHit; active?: boolean; focusable?: boolean | undefined }) {
+ * button may not hold another focus stop). above: the tooltip stands over
+ * the icon and starts at it, for a marker at the left edge of a text. */
+export function MarkerIcon({ hit, active = false, focusable = false, above = false }: { hit: MarkerHit; active?: boolean; focusable?: boolean | undefined; above?: boolean }) {
   const d = MARKERS[hit.kind];
   const text = hitText(hit);
   const note = hit.note !== undefined && hit.note !== "" ? hit.note : null;
   return (
     <Tip
+      above={above}
       content={
         note === null ? (
           text
@@ -154,7 +158,7 @@ export function MarkerLegend({ items, className }: { items: readonly LegendItem[
  * small icon per column, aligned with the rows' slots, its plain words on
  * hover and keyboard focus; always one line. children go on its left (a
  * group's title, on the Inferred tab). */
-export function MarkerColumnHeader({ columns, className, children, testId = "marker-column-header" }: { columns: readonly MarkerKind[]; className?: string; children?: ReactNode; testId?: string }) {
+export function MarkerColumnHeader({ columns, className, children, trailing, testId = "marker-column-header" }: { columns: readonly MarkerKind[]; className?: string; children?: ReactNode; /** A further column's icon, right of the others. */ trailing?: ReactNode; testId?: string }) {
   return (
     <TooltipProvider delayDuration={200}>
       <div className={cn("flex min-w-0 items-center gap-2 whitespace-nowrap", className)} data-testid={testId}>
@@ -170,21 +174,21 @@ export function MarkerColumnHeader({ columns, className, children, testId = "mar
               </Tip>
             );
           })}
+          {trailing}
         </span>
       </div>
     </TooltipProvider>
   );
 }
 
-/** KindChip is a Help question kind's chip (developer decision
- * 2026-12-14): its colour, icon and word from the marker table, on each
- * question row and as the filter chips that are the panel's legend. */
-export function KindChip({ kind, className }: { kind: MarkerKind; className?: string }) {
-  const d: MarkerDef = MARKERS[kind];
+/** ColumnIcon is the header icon of a column that is no single marker: its
+ * words are the tooltip and the accessible name. */
+export function ColumnIcon({ Icon, text, column }: { Icon: LucideIcon; text: string; column: string }) {
   return (
-    <span className={cn("inline-flex h-6 max-w-full items-center gap-1 rounded-full border px-2 text-[12px] font-medium whitespace-nowrap", d.chip, className)} data-kind-chip={kind}>
-      <d.Icon aria-hidden="true" className="size-3.5 flex-none" />
-      {d.word ?? d.plain}
-    </span>
+    <Tip content={text}>
+      <span tabIndex={0} role="img" aria-label={text} className={cn(SLOT, "rounded-[4px] text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring")} data-column={column}>
+        <Icon aria-hidden="true" className="size-3" />
+      </span>
+    </Tip>
   );
 }

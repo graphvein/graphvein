@@ -555,13 +555,13 @@ export const LABELS = {
   /** Architecture: a database card accessor's counts (row 56):
    * a query builder's entry reads "builds a query on", as on the chain
    * (CH6) and the Flow tab. */
-  dbAccess: entry<{ reads: number; builds: number; writes: number; mayAlsoUse: number }>({
+  dbAccess: entry<{ reads: number; builds: number; writes: number; mayAlsoUse: number; calls?: number; bucketUses?: number }>({
     rows: { 56: { reads: 3, builds: 12, writes: 2, mayAlsoUse: 1 } },
     plain: (a) => ({
-      text: [`reads ${String(a.reads)}`, ...(a.builds > 0 ? [`builds a query on ${String(a.builds)}`] : []), `writes ${String(a.writes)}`, ...(a.mayAlsoUse > 0 ? [`may also use ${String(a.mayAlsoUse)}`] : [])].join(" · "),
+      text: [`reads ${String(a.reads)}`, ...(a.builds > 0 ? [`builds a query on ${String(a.builds)}`] : []), `writes ${String(a.writes)}`, ...((a.calls ?? 0) > 0 ? [`calls functions ${String(a.calls)}`] : []), ...((a.bucketUses ?? 0) > 0 ? [`uses buckets ${String(a.bucketUses)}`] : []), ...(a.mayAlsoUse > 0 ? [`may also use ${String(a.mayAlsoUse)}`] : [])].join(" · "),
       title: "stored reads_table and writes_table edges; builds a query on: a query builder's entry (table_access role builds); may also use: unbound sites",
     }),
-    technical: (a) => ({ text: `R ${String(a.reads)} · B ${String(a.builds)} · W ${String(a.writes)}${a.mayAlsoUse > 0 ? ` · ? ${String(a.mayAlsoUse)}` : ""}`, title: "reads, builds a query on, writes, may also use" }),
+    technical: (a) => ({ text: `R ${String(a.reads)} · B ${String(a.builds)} · W ${String(a.writes)}${(a.calls ?? 0) > 0 ? ` · F ${String(a.calls)}` : ""}${(a.bucketUses ?? 0) > 0 ? ` · S ${String(a.bucketUses)}` : ""}${a.mayAlsoUse > 0 ? ` · ? ${String(a.mayAlsoUse)}` : ""}`, title: "reads, builds a query on, writes, calls functions (F), uses storage buckets (S), may also use" }),
   }),
   /** Architecture: the overview's links line (row 57, TOP-2 of 2026-11-18
    * R1): counts with their singular or plural noun. */
@@ -828,7 +828,7 @@ function kindPlain(k: ArchKind): string {
   return word;
 }
 
-const FAMILY_WORD: Record<string, string> = { http: "HTTP", tauri_ipc: "Tauri IPC", sql: "SQL", in_process: "In-process", server_action: "Server action" };
+const FAMILY_WORD: Record<string, string> = { http: "HTTP", tauri_ipc: "Tauri IPC", sql: "SQL", in_process: "In-process", server_action: "Server action", rpc: "Procedure", edge_function: "Edge function" };
 
 const STATE_WORD: Record<string, string> = {
   proven: "Proven",

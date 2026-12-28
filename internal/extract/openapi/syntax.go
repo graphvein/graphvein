@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/secretclass"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -144,14 +145,14 @@ func parseSource(source []byte, isJSON bool) (*value, error) {
 		if err == io.EOF {
 			return nil, fmt.Errorf("missing YAML document root")
 		}
-		return nil, err
+		return nil, secretclass.ParseError(err)
 	}
 	count := 1
 	for {
 		var extra yaml.Node
 		if err := d.Decode(&extra); err != nil {
 			if err != io.EOF {
-				return nil, fmt.Errorf("after YAML document %d: %w", count, err)
+				return nil, fmt.Errorf("after YAML document %d: %w", count, secretclass.ParseError(err))
 			}
 			break
 		}

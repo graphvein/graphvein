@@ -529,6 +529,29 @@ WS-70..WS-81 (new) and WS-12, WS-15, WS-21, WS-37 and WS-57 (changed) of
   the typed-path endpoints rely on the loopback peer, the session token
   and the confirm value, not on a new authentication scheme.
 
+## Revision 6: answers that read files (2026-12-28)
+
+**Status:** Accepted (delegated review, 2026-12-28)
+
+Context: Security and "couldn't read" took 1.6 to 2.3 s for every request on
+a large repository. D3 left them out of the answer cache, because their editor
+links are exact only while a file is as it was indexed.
+
+Options: (a) caching them by the fingerprint alone, which could show an exact
+link into a changed file; (b) by the size and time of each file, which some
+tools keep when they change a file; (c) by the content of each file.
+
+Decision: (c). `/api/v0/security`, `/api/v0/unread` and
+`/api/v0/unread/causes` join the cached paths. While such an answer is made,
+each file of the checkout it reads is noted with what the read gave. The
+answer is served again only while the fingerprint is the same and a new read
+of each of those files gives the same. `/api/v0/access` reads no files and is
+cached like the endpoints. A view that reads files and does not note them must
+not be added to the list.
+
+Consequences: a repeated request costs reading the files it links to. The
+in-process reader of the MCP server has no cache, as before.
+
 ## Review notes (delegated review, 2026-11-25, T038)
 
 Accepted with Revisions 1-4 after the final CI gate of 2026-11-25 (CI runs 45627357238, 45632313364 and 45638139948 (the last green on Linux, Postgres and Windows; postgres log 0 FAIL, 291 /postgres PASS): Linux, Postgres and Windows). One independent review (R1-R9) and a focused re-check (W1-W4), each fixed with tests from the review's inputs; the rounds converged. Measured: eight open indexes (langflow, opencollective-api and others) about 107 MB, the largest cached answer about 0.8 MB; no stale answer after a CLI re-index in another process, a graphvein.yaml edit or a project link pass. Reads never write to disk; a moved folder is folder_gone; system folders are refused (WS-53, with Windows prefix forms and os.SameFile); a shared Postgres store refuses entries that share a name (WS-57). Known gaps as recorded above (a shared store cannot tell which folder its facts came from; the Windows SameFile path is covered by Windows CI only).

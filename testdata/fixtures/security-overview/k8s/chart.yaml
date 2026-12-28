@@ -1,0 +1,4 @@
+{{- if .Values.enabled }}
+adminPassword: {{ .Values.admin.password }}
+rootPassword: planted-chart-1
+{{- end }}

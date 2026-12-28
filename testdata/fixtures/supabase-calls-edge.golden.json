@@ -1,0 +1,732 @@
+{
+  "diagnostics": [
+    {
+      "code": "ts_structure_unread",
+      "file": "supabase/functions/notify/index.ts",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (not_a_package=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "supabase/functions/notify/index.ts",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_migration_may_fail",
+      "file": "supabase/migrations/20240101000000_notes.sql",
+      "message": "supabase/migrations/20240101000000_notes.sql:3: bytes 114-229: a LANGUAGE sql function body may be refused: the columns and types of its query are not proven [contract R1b.P5]; the migration may fail as a whole, and the Supabase CLI stops the set at a failed migration, so its changes and those of later migrations are unknown",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_partial_table",
+      "file": "supabase/migrations/20240101000000_notes.sql",
+      "message": "supabase/migrations/20240101000000_notes.sql:3: bytes 114-229: table public.notes is partial: 20240101000000_notes.sql may fail as a whole (a LANGUAGE sql function body may be refused: the columns and types of its query are not proven [contract R1b.P5]), so its changes to this table may not apply",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "edges": [
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "supabase/functions/notify/index.ts",
+          "span": {
+            "end_column": 52,
+            "end_line": 11,
+            "start_column": 25,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "file:supabase/functions/notify/index.ts#supabase%2Ffunctions%2Fnotify%2Findex.ts",
+      "target": "db_function:supabase/migrations/20240101000000_notes.sql#public.count_notes%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/notify/index.ts",
+          "span": {
+            "end_column": 0,
+            "end_line": 14,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:supabase/functions/notify/index.ts#supabase%2Ffunctions%2Fnotify%2Findex.ts",
+      "target": "edge_function:supabase/functions/notify/index.ts#notify",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/notify/index.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:supabase/functions/notify/index.ts#supabase%2Ffunctions%2Fnotify%2Findex.ts",
+      "target": "function:supabase/functions/notify/index.ts#latest",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_notes.sql",
+          "span": {
+            "end_column": 0,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:supabase/migrations/20240101000000_notes.sql#supabase%2Fmigrations%2F20240101000000_notes.sql",
+      "target": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_notes.sql",
+          "span": {
+            "end_column": 115,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_notes.sql#public.count_notes%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_notes.sql",
+          "span": {
+            "end_column": 61,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+      "target": "table:supabase/migrations/20240101000000_notes.sql#public.notes",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_notes.sql",
+          "span": {
+            "end_column": 59,
+            "end_line": 1,
+            "start_column": 50,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:supabase/migrations/20240101000000_notes.sql#public.notes",
+      "target": "column:supabase/migrations/20240101000000_notes.sql#public.notes.body",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_notes.sql",
+          "span": {
+            "end_column": 48,
+            "end_line": 1,
+            "start_column": 27,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:supabase/migrations/20240101000000_notes.sql#public.notes",
+      "target": "column:supabase/migrations/20240101000000_notes.sql#public.notes.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "supabase/functions/notify/index.ts",
+          "span": {
+            "end_column": 71,
+            "end_line": 6,
+            "start_column": 25,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "inferred",
+      "source": "function:supabase/functions/notify/index.ts#latest",
+      "target": "table:supabase/migrations/20240101000000_notes.sql#public.notes",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/notify/index.ts",
+          "span": {
+            "end_column": 74,
+            "end_line": 12,
+            "start_column": 66,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "runs_function",
+      "provenance": "fact",
+      "source": "edge_function:supabase/functions/notify/index.ts#notify",
+      "target": "function:supabase/functions/notify/index.ts#latest",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/notify/index.ts",
+          "span": {
+            "end_column": 0,
+            "end_line": 14,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "runs_module",
+      "provenance": "fact",
+      "source": "edge_function:supabase/functions/notify/index.ts#notify",
+      "target": "file:supabase/functions/notify/index.ts#supabase%2Ffunctions%2Fnotify%2Findex.ts",
+      "type": "edge"
+    }
+  ],
+  "files": null,
+  "nodes": [
+    {
+      "attributes": {
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "type",
+            "migration": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+            "row": "M2",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "name": "body",
+        "nullable": null,
+        "position": 2,
+        "previous_names": [],
+        "primary_key": null,
+        "references": null,
+        "type": "text",
+        "unique": null
+      },
+      "content_hash": "sha256:d9fbbc91492fbb3ba8e57ca15b039134e7098030a89578315a4c354f9117ccf2",
+      "file": "supabase/migrations/20240101000000_notes.sql",
+      "identity": "column:supabase/migrations/20240101000000_notes.sql#public.notes.body",
+      "kind": "column",
+      "level": 4,
+      "name": "body",
+      "qualified_name": "public.notes.body",
+      "span": {
+        "end_column": 59,
+        "end_line": 1,
+        "start_column": 50,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "primary_key",
+            "migration": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "type",
+            "migration": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+            "row": "M2",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "unique",
+            "migration": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "previous_names": [],
+        "primary_key": true,
+        "references": null,
+        "type": "bigint",
+        "unique": true
+      },
+      "content_hash": "sha256:14753f5cae241a083209ae6c3cf13a677ffe83b4b88e96a51d9da79a5443aa37",
+      "file": "supabase/migrations/20240101000000_notes.sql",
+      "identity": "column:supabase/migrations/20240101000000_notes.sql#public.notes.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "public.notes.id",
+      "span": {
+        "end_column": 48,
+        "end_line": 1,
+        "start_column": 27,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [],
+        "created": {
+          "file": "supabase/migrations/20240101000000_notes.sql",
+          "span": {
+            "end_column": 115,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_notes.sql",
+          "span": {
+            "end_column": 115,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        },
+        "definition_hash": "sha256:f94284a782acf6654a6b346258c1a7b170a8026920cf07067e7d7948093ce274",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "count_notes",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "bigint",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:f94284a782acf6654a6b346258c1a7b170a8026920cf07067e7d7948093ce274",
+      "file": "supabase/migrations/20240101000000_notes.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_notes.sql#public.count_notes%28%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "count_notes",
+      "qualified_name": "public.count_notes()",
+      "span": {
+        "end_column": 115,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "declared_in": [
+          "directory"
+        ],
+        "enabled": null,
+        "entry": "supabase/functions/notify/index.ts",
+        "entry_unresolved": false,
+        "name": "notify",
+        "path": "/functions/v1/notify",
+        "project": "supabase",
+        "verify_jwt": null
+      },
+      "content_hash": "sha256:af737c157ac864e2edd72bd4d18ac1133755fb2b12d0d2813147d7ea6bba729e",
+      "file": "supabase/functions/notify/index.ts",
+      "identity": "edge_function:supabase/functions/notify/index.ts#notify",
+      "kind": "edge_function",
+      "level": 4,
+      "name": "notify",
+      "qualified_name": "notify",
+      "span": {
+        "end_column": 0,
+        "end_line": 14,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:f02f3f59593ddffa1f0692cf7fab499334e09535c901985b251cd5697d78f648",
+      "file": "supabase/config.toml",
+      "identity": "file:supabase/config.toml#supabase%2Fconfig.toml",
+      "kind": "file",
+      "level": 3,
+      "name": "config.toml",
+      "qualified_name": "supabase/config.toml",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_notes.sql#public.count_notes%28%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 11,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.count_notes",
+            "row": "D",
+            "span": {
+              "end_column": 52,
+              "end_line": 11,
+              "start_column": 25,
+              "start_line": 11
+            },
+            "tool": "supabase"
+          }
+        ],
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:supabase/functions/notify/index.ts#latest",
+            "name": "limit",
+            "span": {
+              "end_column": 71,
+              "end_line": 6,
+              "start_column": 25,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:supabase/functions/notify/index.ts#latest",
+            "name": "select",
+            "span": {
+              "end_column": 62,
+              "end_line": 6,
+              "start_column": 25,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:supabase/functions/notify/index.ts#latest",
+            "name": "from",
+            "span": {
+              "end_column": 47,
+              "end_line": 6,
+              "start_column": 25,
+              "start_line": 6
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:af737c157ac864e2edd72bd4d18ac1133755fb2b12d0d2813147d7ea6bba729e",
+      "file": "supabase/functions/notify/index.ts",
+      "identity": "file:supabase/functions/notify/index.ts#supabase%2Ffunctions%2Fnotify%2Findex.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "index.ts",
+      "qualified_name": "supabase/functions/notify/index.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 14,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:f47bc3c846c48ec4ae85e7504aaef0ed2e0b337921bd19df723993ca48fd745b",
+      "file": "supabase/migrations/20240101000000_notes.sql",
+      "identity": "file:supabase/migrations/20240101000000_notes.sql#supabase%2Fmigrations%2F20240101000000_notes.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "20240101000000_notes.sql",
+      "qualified_name": "supabase/migrations/20240101000000_notes.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "assumes": [
+              "SB-V1"
+            ],
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "SB-T1"
+            ],
+            "target": "table:supabase/migrations/20240101000000_notes.sql#public.notes",
+            "tool": "supabase",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:80195dc0306891b154b7d78fdcca1e27e7b6c2a81269c1c3c803e61edba8c352",
+      "file": "supabase/functions/notify/index.ts",
+      "identity": "function:supabase/functions/notify/index.ts#latest",
+      "kind": "function",
+      "level": 4,
+      "name": "latest",
+      "qualified_name": "latest",
+      "span": {
+        "end_column": 1,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": null,
+        "description": "notes",
+        "dialect": "postgres",
+        "direction": "simple",
+        "errors": 0,
+        "extensions": [],
+        "modeled": 2,
+        "no_effect": 1,
+        "opaque": 0,
+        "opaque_sites": [],
+        "order": 1,
+        "package": "supabase/config.toml",
+        "platform": {
+          "assumption": "SB-V2",
+          "assumptions": [],
+          "name": "supabase",
+          "objects": [
+            "schemas auth, storage, extensions, realtime, vault",
+            "roles anon, authenticated, service_role",
+            "tables auth.users (id uuid primary key), storage.buckets (id text primary key), storage.objects (id uuid primary key)",
+            "functions auth.uid(), auth.role(), auth.jwt(), storage.foldername(text), storage.filename(text)"
+          ]
+        },
+        "set": "supabase/migrations",
+        "set_opaque_statements": {
+          "by_kind": {},
+          "total": 0
+        },
+        "statements": 3,
+        "tool": "supabase",
+        "unsupported": 0,
+        "version": "20240101000000",
+        "version_text": "20240101000000"
+      },
+      "content_hash": "sha256:f47bc3c846c48ec4ae85e7504aaef0ed2e0b337921bd19df723993ca48fd745b",
+      "file": "supabase/migrations/20240101000000_notes.sql",
+      "identity": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "20240101000000_notes.sql",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dialect": "postgres",
+        "name": "notes",
+        "opaque_after": 0,
+        "policies": [],
+        "previous_names": [],
+        "primary_key": [
+          "id"
+        ],
+        "reasons": [
+          {
+            "migration": "migration:supabase/migrations/20240101000000_notes.sql#migration",
+            "reason": "20240101000000_notes.sql may fail as a whole (a LANGUAGE sql function body may be refused: the columns and types of its query are not proven [contract R1b.P5]), so its changes to this table may not apply",
+            "row": "R1b.P5",
+            "span": {
+              "end_column": 115,
+              "end_line": 3,
+              "start_column": 0,
+              "start_line": 3
+            }
+          }
+        ],
+        "rls": {
+          "enabled": true,
+          "forced": false
+        },
+        "schema": "public",
+        "set": "supabase/migrations",
+        "state": "partial",
+        "unique_keys": []
+      },
+      "content_hash": "sha256:2f54ee0444f90c15d02c9bba5975e7db098ad95fbf3ceb44a881253467f1ecd5",
+      "file": "supabase/migrations/20240101000000_notes.sql",
+      "identity": "table:supabase/migrations/20240101000000_notes.sql#public.notes",
+      "kind": "table",
+      "level": 4,
+      "name": "notes",
+      "qualified_name": "public.notes",
+      "span": {
+        "end_column": 61,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    }
+  ]
+}

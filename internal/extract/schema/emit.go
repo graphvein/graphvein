@@ -147,6 +147,14 @@ func (e *emitter) emit(set *migrationSet) {
 			// SB-V3 and SB-V4 (T024c1b): a bare directory read as a
 			// Supabase set, and each platform extension the set creates.
 			attrs["platform"] = map[string]any{"name": "supabase", "assumption": supabaseAssumption, "objects": supabasePlatform, "assumptions": set.supabaseAssumptions()}
+			// SB-F1, SB-S1: why the set may hold functions or buckets the
+			// pass does not list.
+			if gaps := set.functionGaps(); gaps != nil {
+				attrs["platform"].(map[string]any)["functions_not_listed"] = gaps
+			}
+			if set.buckets != nil && len(set.buckets.gaps) > 0 {
+				attrs["platform"].(map[string]any)["buckets_not_listed"] = gapList(set, set.buckets.gaps)
+			}
 		}
 		if m.version != nil {
 			attrs["version"] = fmt.Sprintf("%d", *m.version)
@@ -186,6 +194,8 @@ func (e *emitter) emit(set *migrationSet) {
 	for _, t := range set.tables {
 		e.table(set, t)
 	}
+	e.functionRecords(set)
+	e.bucketRecords(set)
 }
 
 func (e *emitter) table(set *migrationSet, t *table) {

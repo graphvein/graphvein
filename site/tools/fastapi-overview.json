@@ -1,0 +1,221 @@
+{
+  "about": "The overview page Codex wrote of the full-stack FastAPI template from graphvein task show overview, for the picture overview-agent. places names each reference by the key of its place.",
+  "sections": [
+    {
+      "id": "purpose",
+      "statements": [
+        {
+          "text": "`fastapi-full-stack-template` is a starting point for developers creating a full-stack web application with a FastAPI backend and React frontend.",
+          "refs": [
+            "p3",
+            "d1"
+          ]
+        },
+        {
+          "text": "It provides a dashboard with user administration, item management, JWT authentication and email-based password recovery.",
+          "refs": [
+            "d1",
+            "r8",
+            "r11",
+            "r17",
+            "r18"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parts",
+      "statements": [
+        {
+          "text": "`app`, in `backend`, contains the server and database schema. Its API exposes routes for users, login, password recovery and items.",
+          "refs": [
+            "p1",
+            "r2",
+            "r4",
+            "r8",
+            "r11"
+          ]
+        },
+        {
+          "text": "According to `README.md`, `frontend` uses React, TypeScript, Vite, Tailwind CSS and shadcn/ui, with a generated API client.",
+          "refs": [
+            "p2",
+            "d1"
+          ]
+        },
+        {
+          "text": "The `emails` package in `packages/react-email` provides email templates using React Email, according to `README.md`.",
+          "refs": [
+            "p4",
+            "d1"
+          ]
+        },
+        {
+          "text": "The root `fastapi-full-stack-template` package contains release tooling. `scripts/prepare_release.py` appears to expose `current-version`, `prepare` and `release-notes` commands.",
+          "refs": [
+            "p3",
+            "m2",
+            "m3",
+            "m4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flows",
+      "statements": [
+        {
+          "text": "For account registration and profile access, the frontend `useAuth` hook calls `UsersService.registerUser` and `UsersService.readUserMe`. The server handles the corresponding signup and current-user routes with `register_user` and `read_user_me`.",
+          "refs": [
+            "c7",
+            "r9",
+            "r13"
+          ]
+        },
+        {
+          "text": "For password recovery, `POST /api/v1/password-recovery/{email}` reaches `recover_password`, which calls `generate_password_reset_token` and `generate_reset_password_email`.",
+          "refs": [
+            "r4",
+            "c1"
+          ]
+        },
+        {
+          "text": "The reset request to `POST /api/v1/reset-password/` reaches `reset_password`, which calls `get_user_by_email` and reads and writes the `user` table.",
+          "refs": [
+            "r6",
+            "c2"
+          ]
+        },
+        {
+          "text": "For item management, requests to `GET /api/v1/items/` reach `read_items`, which reads `item`. Requests to `POST /api/v1/items/` reach `create_item`, which appears to read and write `item`.",
+          "refs": [
+            "r11",
+            "r1"
+          ]
+        },
+        {
+          "text": "To update an item, `PUT /api/v1/items/{id}` reaches `update_item`, which appears to read `item`.",
+          "refs": [
+            "r17"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "statements": [
+        {
+          "text": "`backend/app/models.py` defines `user` with primary key `id` and fields including `email`, `full_name`, `is_active`, `is_superuser` and `hashed_password`.",
+          "refs": [
+            "t1"
+          ]
+        },
+        {
+          "text": "The `item` table has primary key `id` and stores `title`, `description`, `created_at` and `owner_id`, which refers to `user`.",
+          "refs": [
+            "t2"
+          ]
+        },
+        {
+          "text": "The Alembic migration `backend/app/alembic/versions/e2412789c190_initialize_models.py` defines the `user` and `item` tables.",
+          "refs": [
+            "t3",
+            "t4",
+            "o1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outside",
+      "statements": [
+        {
+          "text": "The `frontend` appears to communicate with `app` over HTTP.",
+          "refs": [
+            "p1",
+            "p2",
+            "l1"
+          ]
+        },
+        {
+          "text": "`app` accesses the database using SQL. According to `README.md`, the database is PostgreSQL and the backend uses SQLModel for database interactions.",
+          "refs": [
+            "p1",
+            "l2",
+            "o2",
+            "d1"
+          ]
+        },
+        {
+          "text": "According to `README.md`, the application supports deployment with FastAPI Cloud or Docker Compose, and uses Mailpit for local email testing.",
+          "refs": [
+            "d1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "statements": [
+        {
+          "text": "`README.md` introduces the stack and points to the backend, frontend and deployment guides.",
+          "refs": [
+            "d1"
+          ]
+        },
+        {
+          "text": "According to `backend/README.md`, backend development starts by running `uv sync`, `uv run bash scripts/prestart.sh` and `uv run fastapi dev` from `./backend/`.",
+          "refs": [
+            "d2"
+          ]
+        },
+        {
+          "text": "According to `backend/README.md`, `backend/app/models.py` contains models, `./backend/app/api/` contains API endpoints and `./backend/app/crud.py` contains CRUD utilities.",
+          "refs": [
+            "d2",
+            "t1"
+          ]
+        },
+        {
+          "text": "According to `frontend/README.md`, run `bash ./scripts/generate-client.sh` from the project root to regenerate the frontend client whenever backend changes affect the OpenAPI schema.",
+          "refs": [
+            "d3"
+          ]
+        }
+      ]
+    }
+  ],
+  "places": {
+    "c1": "code:function:backend/app/api/routes/login.py#recover_password",
+    "c2": "code:function:backend/app/api/routes/login.py#reset_password",
+    "c7": "code:function:frontend/src/hooks/useAuth.ts#useAuth",
+    "d1": "document:README.md",
+    "d2": "document:backend/README.md",
+    "d3": "document:frontend/README.md",
+    "l1": "link:http:frontend->backend",
+    "l2": "link:sql:backend->database:models/sqlmodel/.",
+    "m2": "command:cli_command:scripts/prepare_release.py#CLI%20current-version",
+    "m3": "command:cli_command:scripts/prepare_release.py#CLI%20prepare",
+    "m4": "command:cli_command:scripts/prepare_release.py#CLI%20release-notes",
+    "o1": "outside:database:backend/app/alembic",
+    "o2": "outside:database:models/sqlmodel/.",
+    "p1": "part:backend",
+    "p2": "part:frontend",
+    "p3": "part:.",
+    "p4": "part:packages/react-email",
+    "r1": "route:route:backend/app/api/routes/items.py#POST%20%2F",
+    "r11": "route:route:backend/app/api/routes/items.py#GET%20%2F",
+    "r13": "route:route:backend/app/api/routes/users.py#GET%20%2Fme",
+    "r17": "route:route:backend/app/api/routes/items.py#PUT%20%2F%7Bid%7D",
+    "r18": "route:route:backend/app/api/routes/users.py#PATCH%20%2F%7Buser_id%7D",
+    "r2": "route:route:backend/app/api/routes/login.py#POST%20%2Flogin%2Faccess-token",
+    "r4": "route:route:backend/app/api/routes/login.py#POST%20%2Fpassword-recovery%2F%7Bemail%7D",
+    "r6": "route:route:backend/app/api/routes/login.py#POST%20%2Freset-password%2F",
+    "r8": "route:route:backend/app/api/routes/users.py#POST%20%2F",
+    "r9": "route:route:backend/app/api/routes/users.py#POST%20%2Fsignup",
+    "t1": "table:table:backend/app/models.py#User",
+    "t2": "table:table:backend/app/models.py#Item",
+    "t3": "table:table:backend/app/alembic/versions/e2412789c190_initialize_models.py#item",
+    "t4": "table:table:backend/app/alembic/versions/e2412789c190_initialize_models.py#user"
+  }
+}

@@ -12,6 +12,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/decision"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/openapi"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
@@ -33,16 +35,18 @@ const (
 	searchMaxLimit     = 50
 )
 
-// Result kinds in their fixed order (row JS-11).
+// Result kinds in their fixed order (row JS-11). A decision record comes
+// before the file it stands in.
 const (
 	searchRoute     = "route"
 	searchOperation = "operation"
 	searchTable     = "table"
 	searchSymbol    = "symbol"
+	searchDecision  = "decision"
 	searchFile      = "file"
 )
 
-var searchKinds = []string{searchRoute, searchOperation, searchTable, searchSymbol, searchFile}
+var searchKinds = []string{searchRoute, searchOperation, searchTable, searchSymbol, searchDecision, searchFile}
 
 // Match tiers (row JS-9), best first.
 const (
@@ -57,12 +61,14 @@ var tierNames = []string{"prefix", "word", "substring"}
 const absenceNotProven = "not_proven"
 
 // symbolKinds are the node kinds searched as symbols (row JS-7): the
-// declaration kinds the language readers emit at level 4.
+// declaration kinds the language readers emit at level 4, and the
+// functions, edge functions and storage buckets of a Supabase project.
 var symbolKinds = map[string]bool{
 	"annotation": true, "class": true, "constant": true, "constructor": true, "enum": true,
 	"extension": true, "extension_type": true, "function": true, "interface": true, "macro": true,
 	"method": true, "mixin": true, "record": true, "struct": true, "trait": true, "type": true,
 	"type_alias": true, "union": true, "variable": true,
+	"db_function": true, "edge_function": true, "storage_bucket": true,
 }
 
 // searchRow is one row of the claim contract; searchRows and the document
@@ -97,6 +103,7 @@ var searchRows = []searchRow{
 	{"JS-19", "editor", "TestSearchParameters"},
 	{"JS-20", "everything else", "TestSearchSynthetic"},
 	{"JS-21", "in-process reader", "TestSearchReader"},
+	{"JS-22", "decision records", "TestSearchDecisions"},
 	{"D", "default", "TestSearchSynthetic"},
 }
 
@@ -146,7 +153,7 @@ func parseSearch(q url.Values) (searchRequest, error) {
 				known = known || s == k
 			}
 			if !known {
-				return out, badRequest("kinds must list route, operation, table, symbol or file, not %q", k)
+				return out, badRequest("kinds must list route, operation, table, symbol, file or decision, not %q", k)
 			}
 			if asked[k] {
 				return out, badRequest("kinds names %s more than once", k)
@@ -272,6 +279,8 @@ type searchItem struct {
 	QualifiedName *string `json:"qualified_name,omitempty"`
 	Source        *string `json:"source,omitempty"`
 	Language      *string `json:"language,omitempty"`
+	// Number is a decision record's own number, as its file writes it.
+	Number *string `json:"number,omitempty"`
 }
 
 // Matching.
@@ -574,10 +583,38 @@ func searchRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 				symbols = append(symbols, n)
 			}
 		}
-		add(searchSymbol, nodeCandidates(symbols, folded, func(n contract.Node) searchItem {
+		candidates := nodeCandidates(symbols, folded, func(n contract.Node) searchItem {
 			id, kind, qn := n.Identity, n.Kind, n.QualifiedName
 			return searchItem{ID: &id, Label: n.Name, File: n.File, Line: lineOf(n), IDE: ideOf(n), NodeKind: &kind, QualifiedName: &qn}
-		}))
+		})
+		// Remote procedures (ADR 0104) are found by the paths clients call
+		// them by, which are no part of their names.
+		procedures, err := rd.nodes(rpc.KindProcedure)
+		if err != nil {
+			return out, err
+		}
+		for _, n := range procedures {
+			paths := stringList(n.Attributes["paths"])
+			if len(paths) == 0 {
+				if p := stringAttr(n, "path"); p != nil {
+					paths = []string{*p}
+				}
+			}
+			keys := make([]searchKey, len(paths))
+			for i, p := range paths {
+				keys[i] = searchKey{"path", p}
+			}
+			m, ok := bestMatch(keys, folded)
+			if !ok {
+				continue
+			}
+			n := n
+			candidates = append(candidates, searchCandidate{match: m, id: n.Identity, build: func(m searchMatch) searchItem {
+				id, kind, qn := n.Identity, n.Kind, n.QualifiedName
+				return searchItem{ID: &id, Label: m.key.text, File: n.File, Line: lineOf(n), IDE: ideOf(n), NodeKind: &kind, QualifiedName: &qn}
+			}})
+		}
+		add(searchSymbol, candidates)
 	}
 	if req.wants(searchFile) {
 		var candidates []searchCandidate
@@ -629,6 +666,28 @@ func searchRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 			}
 		}
 		add(searchFile, candidates)
+	}
+	if req.wants(searchDecision) {
+		records, err := rd.nodes(decision.KindRecord)
+		if err != nil {
+			return out, err
+		}
+		var candidates []searchCandidate
+		for _, n := range records {
+			keys := []searchKey{{"title", n.Name}, {"base_name", path.Base(n.File)}, {"path", n.File}}
+			if number := stringAttr(n, "number"); number != nil {
+				keys = append(keys, searchKey{"number", *number})
+			}
+			m, ok := bestMatch(keys, folded)
+			if !ok {
+				continue
+			}
+			candidates = append(candidates, searchCandidate{match: m, id: n.Identity, build: func(searchMatch) searchItem {
+				id := n.Identity
+				return searchItem{ID: &id, Label: n.Name, File: n.File, Line: lineOf(n), IDE: ideOf(n), Number: stringAttr(n, "number")}
+			}})
+		}
+		add(searchDecision, candidates)
 	}
 	return out, nil
 }

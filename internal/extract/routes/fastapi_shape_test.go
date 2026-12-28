@@ -19,6 +19,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -63,7 +64,7 @@ func indexShapeRuns(t *testing.T, root string, depth int) (store.Snapshot, store
 		mu.Unlock()
 	})
 	defer routes.SetShapeTag(nil)
-	cache := filepath.Join(t.TempDir(), "cache")
+	cache := parsetest.CacheDir(t)
 	var first []byte
 	var snapshot, shallow store.Snapshot
 	s, err := sqlite.Open(ctx, filepath.Join(t.TempDir(), "index.db"))

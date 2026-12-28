@@ -33,6 +33,8 @@ type baseSource struct {
 	locals map[string][]baseSource
 	// opaque marks locals written in a way that is not read.
 	opaque map[string]bool
+	// rooted marks the opaque ones that start with a slash (row SO-28).
+	rooted map[string]bool
 	// union holds the bases of several writes in place of value, whose text
 	// names them.
 	union []baseSource
@@ -46,6 +48,8 @@ type baseValues struct {
 	// of the caller's own machine). unread: a value that is not read to its
 	// end. never: a value that is built from the variable that holds it.
 	empty, unread, never bool
+	// open: a value that is not read may name a host (row SO-28).
+	open bool
 	// several: several writes of which one stands last, not known which.
 	several bool
 	// settings are values the source does not hold.
@@ -73,6 +77,8 @@ type baseSetting struct {
 type writtenBase struct {
 	path, lead    string
 	behind, named bool
+	// page says that the page's own origin stands before it.
+	page          bool
 	origin        string
 	setting, file string
 }
@@ -87,7 +93,7 @@ func addNew[T comparable](list []T, more ...T) []T {
 }
 
 func (v *baseValues) add(o baseValues) {
-	v.empty, v.unread, v.never, v.several = v.empty || o.empty, v.unread || o.unread, v.never || o.never, v.several || o.several
+	v.empty, v.unread, v.never, v.several, v.open = v.empty || o.empty, v.unread || o.unread, v.never || o.never, v.several || o.several, v.open || o.open
 	v.settings = addNew(v.settings, o.settings...)
 	v.written = addNew(v.written, o.written...)
 	v.origins = addNew(v.origins, o.origins...)
@@ -106,7 +112,7 @@ func (v baseValues) proven() bool {
 	return !v.unread && !v.never && !v.several && len(v.settings) == 0 && !slices.ContainsFunc(v.written, func(w writtenBase) bool { return w.behind })
 }
 
-var unreadBase = baseValues{unread: true}
+var unreadBase = baseValues{unread: true, open: true}
 
 func settingBase(e expr) baseValues {
 	return baseValues{settings: []baseSetting{{name: settingName(e)}}}
@@ -468,7 +474,7 @@ func writtenValue(text string) baseValues {
 	}
 	if text != "" && !strings.HasPrefix(text, "/") {
 		// Relative to the page.
-		return unreadBase
+		return baseValues{unread: true, open: strings.ContainsAny(text, ":\\")}
 	}
 	return pathValue(text, writtenBase{})
 }
@@ -494,7 +500,10 @@ func behindOrigin(origin, text string) baseValues {
 // pathValue is a value whose path is the text; w says what stands before.
 func pathValue(text string, w writtenBase) baseValues {
 	if strings.ContainsAny(text, "?#") {
-		return unreadBase
+		if w != (writtenBase{}) {
+			return unreadBase
+		}
+		return unreadPath(text)
 	}
 	if strings.Trim(text, "/") == "" {
 		if w.named {
@@ -586,7 +595,7 @@ func (x *baseReader) text(s baseSource, parts []expr, depth int) baseValues {
 		return behindOrigin(readOrigin(authority), "")
 	}
 	if first.Kind == "literal" {
-		return unreadBase
+		return unreadPath(first.Name)
 	}
 	rest, ok := written(flat[1:])
 	if !ok {
@@ -607,7 +616,7 @@ func (x *baseReader) text(s baseSource, parts []expr, depth int) baseValues {
 		out.add(pathValue(rest, writtenBase{named: true, origin: o}))
 	}
 	for _, n := range head.settings {
-		w := writtenBase{behind: true}
+		w := writtenBase{behind: true, page: !n.environment && pageOrigins[n.name]}
 		if n.environment {
 			w.lead = n.name
 		}
@@ -638,7 +647,7 @@ func readOrigin(authority string) string {
 func (x *baseReader) name(s baseSource, depth int) baseValues {
 	e := s.value
 	if s.opaque[e.Name] {
-		return baseValues{unread: true, never: true}
+		return baseValues{unread: true, never: true, open: !s.rooted[e.Name]}
 	}
 	if list, ok := s.locals[e.Name]; ok {
 		var out baseValues
@@ -1029,7 +1038,7 @@ func (x *baseReader) returns(s baseSource) ([]baseSource, bool) {
 	if fn == nil || slices.Contains(fn.Tokens, "async") || slices.Contains(fn.Tokens, "*") {
 		return nil, false
 	}
-	in := baseSource{file: file, locals: map[string][]baseSource{}, opaque: map[string]bool{}}
+	in := baseSource{file: file, locals: map[string][]baseSource{}, opaque: map[string]bool{}, rooted: map[string]bool{}}
 	parameters := uncommented(fn.Fields["parameters"])
 	if p := fn.Fields["parameter"]; p != nil {
 		parameters = []*parse.Node{p}
@@ -1099,6 +1108,11 @@ func (x *baseReader) returns(s baseSource) ([]baseSource, bool) {
 		}
 	}
 	visit(body)
+	for name := range in.opaque {
+		if _, local := in.locals[name]; local && madeRooted(body, x.r.source(file).src, name) {
+			in.rooted[name] = true
+		}
+	}
 	if list := uncommented(body); len(list) > 0 {
 		falls = !leavesAlways(list[len(list)-1])
 	}
@@ -1222,6 +1236,9 @@ func (r *resolver) baseAlternatives(entry, a map[string]any) []map[string]any {
 		return nil
 	}
 	v := r.baseValuesOf(*source)
+	if v.ownServer() && !(v.proven() && v.empty) {
+		entry[ownServer] = true
+	}
 	var out []map[string]any
 	another := func(p string) map[string]any {
 		more := maps.Clone(entry)
@@ -1231,6 +1248,7 @@ func (r *resolver) baseAlternatives(entry, a map[string]any) []map[string]any {
 	// at puts an address behind an origin (row AB-5).
 	at := func(entry map[string]any, origin string) {
 		baseTag("AB-5")
+		delete(entry, ownServer)
 		entry[ownBase] = "none"
 		delete(entry, "base_join")
 		if origin == "" {

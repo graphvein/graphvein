@@ -50,6 +50,16 @@ type Result struct {
 	// linker, as it does for Python's import system (a namespace package,
 	// docs/lang/python-structure.md); nothing is stored.
 	Dirs []string
+	// LeftOut are the folders left out for their name although Git tracks
+	// source in them, or that hold copies of other repositories (rows CR-48
+	// and CR-50 of docs/contract/claims/couldnt-read.md); NotChecked the
+	// names met while Git did not answer (row CR-52). Diagnostics holds a
+	// record of each.
+	LeftOut    []LeftOutFolder
+	NotChecked []string
+	// AddsNothing are the folders a line of .graphveinignore includes in which
+	// Git tracks no file (row CR-51).
+	AddsNothing []string
 }
 type rule struct {
 	base string
@@ -59,6 +69,11 @@ type rule struct {
 	// is what the test-only reference matcher evaluates.
 	pattern           *regexp.Regexp
 	negate, directory bool
+	// include marks a line of the root .graphveinignore that names one
+	// folder to read (row CR-51): !/<path>/ without wildcards.
+	include bool
+	// folder is the path such a line names.
+	folder string
 	// match decides like pattern.MatchString but cheaper (see compileMatch).
 	match func(string) bool
 }
@@ -112,8 +127,6 @@ func compileMatch(body string, anchored, crossesSlash bool, literal string, glob
 	return full.MatchString, nil
 }
 
-var defaults = map[string]bool{".git": true, ".graphvein": true, ".kilo": true, ".opencode": true, ".claude": true, ".codex": true, ".agents": true, ".cursor": true, ".worktrees": true, "worktrees": true, "node_modules": true, "target": true, "dist": true, "build": true, "vendor": true, "vendored": true, ".venv": true, "venv": true, "__pycache__": true}
-
 // diagnostic records something the walk did not read as a warning.
 func diagnostic(file, code string, err error) contract.Diagnostic {
 	return contract.Diagnostic{Type: "diagnostic", File: file, Severity: "warning", Code: code, Message: err.Error()}
@@ -151,6 +164,9 @@ var skipCodes = map[string]bool{
 	"file_not_regular": true,
 	"file_binary":      true,
 	"file_not_utf8":    true,
+	CodeLeftOut:        true,
+	CodeNotChecked:     true,
+	CodeAddsNothing:    true,
 }
 
 // DeliberateSkip reports whether code is one the walk records for an entry
@@ -192,7 +208,8 @@ func readRules(root, base, name string) ([]rule, error) {
 		}
 		dir := strings.HasSuffix(line, "/")
 		line = strings.TrimSuffix(line, "/")
-		anchored := strings.HasPrefix(line, "/") || strings.Contains(line, "/")
+		fromRoot := strings.HasPrefix(line, "/")
+		anchored := fromRoot || strings.Contains(line, "/")
 		line = strings.TrimPrefix(line, "/")
 		// body is the regular expression for the pattern itself. glob holds
 		// the literal runs between single '*' wildcards while the pattern has
@@ -275,7 +292,11 @@ func readRules(root, base, name string) ([]rule, error) {
 		if err != nil {
 			return rules, fmt.Errorf("ignore pattern %q: %w", line, err)
 		}
-		r := rule{base: base, pattern: re, negate: neg, directory: dir, match: match}
+		r := rule{base: base, pattern: re, negate: neg, directory: dir, match: match,
+			include: neg && dir && fromRoot && len(glob) == 1 && base == "" && name == ".graphveinignore"}
+		if r.include {
+			r.folder = strings.Trim(glob[0], "/")
+		}
 		if base != "" {
 			r.prefix = base + "/"
 		}
@@ -380,8 +401,12 @@ func Walk(ctx context.Context, root string) (Result, error) {
 	if err != nil {
 		out.Diagnostics = append(out.Diagnostics, diagnostic(".graphveinignore", "ignore_read", err))
 	}
-	var walk func(string, []rule) error
-	walk = func(base string, inherited []rule) error {
+	names := &folderNames{git: gitTracked{ctx: ctx, root: absolute}, notChecked: map[string]bool{}}
+	// trackedOnly: inside a folder read although its name is on the list,
+	// only files Git tracks are read; the others are most likely the output
+	// of a local build.
+	var walk func(base string, inherited []rule, trackedOnly bool) error
+	walk = func(base string, inherited []rule, trackedOnly bool) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -417,7 +442,11 @@ func Walk(ctx context.Context, root string) (Result, error) {
 					out.Skipped = append(out.Skipped, p)
 				}
 			}
-			if defaults[entry.Name()] || ignored(p, entry.IsDir(), effective) {
+			if ignored(p, entry.IsDir(), effective) || nameKinds[entry.Name()] != 0 && !entry.IsDir() {
+				skip()
+				continue
+			}
+			if trackedOnly && !names.git.has(p) && (!entry.IsDir() || len(names.git.below(p)) == 0) {
 				skip()
 				continue
 			}
@@ -428,7 +457,7 @@ func Walk(ctx context.Context, root string) (Result, error) {
 			}
 			if entry.Type()&fs.ModeSymlink != 0 {
 				skip()
-				out.Diagnostics = append(out.Diagnostics, diagnostic(p, "symlink", fmt.Errorf("symlink is not followed")))
+				out.Diagnostics = append(out.Diagnostics, diagnostic(p, "symlink", fmt.Errorf("symbolic link: not followed")))
 				continue
 			}
 			full := filepath.Join(absolute, filepath.FromSlash(p))
@@ -437,8 +466,13 @@ func Walk(ctx context.Context, root string) (Result, error) {
 					skip()
 					continue
 				}
+				read, tracked := names.decide(p, effective, entries)
+				if !read {
+					skip()
+					continue
+				}
 				out.Dirs = append(out.Dirs, p)
-				if e := walk(p, rules); e != nil {
+				if e := walk(p, rules, trackedOnly || tracked); e != nil {
 					return e
 				}
 				continue
@@ -458,12 +492,12 @@ func Walk(ctx context.Context, root string) (Result, error) {
 			// file the rules keep gets a record (row CR-35).
 			if bytes.Contains(raw, []byte{0}) && !SourceWithNUL(p, raw) {
 				skip()
-				out.Diagnostics = append(out.Diagnostics, notice(p, "file_binary", fmt.Errorf("file holds a NUL byte (binary); content not read")))
+				out.Diagnostics = append(out.Diagnostics, notice(p, "file_binary", fmt.Errorf("binary file: not read")))
 				continue
 			}
 			if !utf8.Valid(raw) {
 				skip()
-				out.Diagnostics = append(out.Diagnostics, diagnostic(p, "file_not_utf8", fmt.Errorf("file is not valid UTF-8; content not read")))
+				out.Diagnostics = append(out.Diagnostics, diagnostic(p, "file_not_utf8", fmt.Errorf("the file is not valid UTF-8, so it is not read")))
 				continue
 			}
 			source := bytes.ReplaceAll(bytes.ReplaceAll(raw, []byte("\r\n"), []byte("\n")), []byte("\r"), []byte("\n"))
@@ -479,7 +513,15 @@ func Walk(ctx context.Context, root string) (Result, error) {
 		}
 		return nil
 	}
-	err = walk("", nil)
+	err = walk("", nil, false)
+	names.checkIncluded(overrides)
+	SortLeftOut(names.leftOut)
+	out.LeftOut, out.AddsNothing = names.leftOut, names.addsNothing
+	for name := range names.notChecked {
+		out.NotChecked = append(out.NotChecked, name)
+	}
+	sort.Strings(out.NotChecked)
+	out.Diagnostics = append(out.Diagnostics, names.diagnostics()...)
 	sort.Slice(out.Files, func(i, j int) bool { return out.Files[i].Record.Path < out.Files[j].Record.Path })
 	sort.Strings(out.Skipped)
 	sort.Strings(out.Dirs)

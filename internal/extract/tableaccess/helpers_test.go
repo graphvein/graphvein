@@ -16,11 +16,13 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/models/sqlmodel"
 	"github.com/graphvein/graphvein/internal/extract/models/supabasetypes"
 	"github.com/graphvein/graphvein/internal/extract/schema"
+	"github.com/graphvein/graphvein/internal/extract/supabase"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/python"
 	"github.com/graphvein/graphvein/internal/lang/rust"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 const fixtureRoot = "../../../testdata/fixtures/table-access-sqlx"
@@ -45,8 +47,8 @@ func loadRoot(t testing.TB, root string) Input {
 			}
 			return nil
 		}
-		if !strings.HasSuffix(name, ".rs") && !strings.HasSuffix(name, ".sql") && !strings.HasSuffix(name, ".toml") && !strings.HasSuffix(name, ".py") && name != "setup.cfg" &&
-			tsLanguage(name) == "" && !strings.HasSuffix(name, ".prisma") && !prismaManifests[name] && !tsConfig(name) {
+		if name != "deno.json" && name != "import_map.json" && !strings.HasSuffix(name, ".rs") && !strings.HasSuffix(name, ".sql") && !strings.HasSuffix(name, ".toml") && !strings.HasSuffix(name, ".py") && name != "setup.cfg" &&
+			tsLanguage(name) == "" && !strings.HasSuffix(name, ".prisma") && !strings.HasSuffix(name, ".vue") && !prismaManifests[name] && !tsConfig(name) {
 			return nil
 		}
 		rel, err := filepath.Rel(root, p)
@@ -78,7 +80,7 @@ func loadRoot(t testing.TB, root string) Input {
 	for i, f := range rustFiles {
 		jobs[i] = parse.Job{Language: "rust", Source: sources[f]}
 	}
-	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +98,7 @@ func loadRoot(t testing.TB, root string) Input {
 	for i, f := range pythonFiles {
 		pyJobs[i] = parse.Job{Language: "python", Source: sources[f]}
 	}
-	pyResults, err := parse.Batch(context.Background(), pyJobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "pycache")})
+	pyResults, err := parse.Batch(context.Background(), pyJobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +120,7 @@ func loadRoot(t testing.TB, root string) Input {
 	for i, f := range tsFiles {
 		tsJobs[i] = parse.Job{Language: tsLanguage(f), Source: sources[f]}
 	}
-	tsResults, err := parse.Batch(context.Background(), tsJobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "tscache")})
+	tsResults, err := parse.Batch(context.Background(), tsJobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -147,6 +149,7 @@ func loadRoot(t testing.TB, root string) Input {
 	}
 	in.Modules = typescript.NewModuleResolver(in.TypeScript, sources)
 	in.Drizzle, _, _ = drizzle.Link(drizzle.Input{TypeScript: in.TypeScript, Models: in.DrizzleModels, Resolver: in.Modules, Sources: sources, Migrations: in.Schema})
+	in.Supabase = supabase.Link(supabase.Input{Sources: sources, TypeScript: in.TypeScript, Modules: in.Modules, Schema: in.Schema}).Projects
 	in.SupabaseTypes, _, _ = supabasetypes.Link(supabasetypes.Input{Sources: sources, Migrations: in.Schema, Edges: in.SchemaEdges})
 	return in
 }
@@ -185,3 +188,15 @@ const prismaFixtureRoot = "../../../testdata/fixtures/table-access-prisma"
 const drizzleFixtureRoot = "../../../testdata/fixtures/table-access-drizzle"
 
 const supabaseFixtureRoot = "../../../testdata/fixtures/table-access-supabase"
+
+const (
+	supabaseCallsRoot  = "../../../testdata/fixtures/supabase-calls"
+	supabaseNoneRoot   = "../../../testdata/fixtures/supabase-calls-none"
+	supabaseEdgeRoot   = "../../../testdata/fixtures/supabase-calls-edge"
+	supabaseLimitsRoot = "../../../testdata/fixtures/supabase-calls-limits"
+	// supabaseClientsRoot holds the clients that are handed on (rows SB-K4
+	// to SB-K8).
+	supabaseClientsRoot = "../../../testdata/fixtures/supabase-clients"
+	// supabaseArgumentsRoot holds the argument forms of row SB-R1.
+	supabaseArgumentsRoot = "../../../testdata/fixtures/supabase-calls-arguments"
+)

@@ -303,12 +303,17 @@ One `serve` process serves every index of the workspace registry
   request in flight or a running job is closed (the command-line index
   never is). A few GET views (`/api/v0/api/endpoints`, `/api/v0/precision`,
   `/api/v0/schema/summary`, `/sets`, `/assumptions`,
-  `/api/v0/architecture`, `/architecture/chain`) are answered from a
-  per-index cache while the index's latest runs, `graphvein.yaml` (and for
-  a project the manifest files and the last link pass) are unchanged;
+  `/api/v0/architecture`, `/architecture/chain`, `/api/v0/access`,
+  `/api/v0/security`, `/api/v0/unread`, `/api/v0/unread/causes`) are
+  answered from a per-index cache while the index's latest runs,
+  `graphvein.yaml` (and for a project the manifest files and the last link
+  pass) are unchanged. The last three also read files of the checkout, for
+  editor links and configurations: a change of one of those files makes them
+  new too;
   the end of a re-index started by this server drops it. These answers
   carry `X-Graphvein-Cache: hit`, `miss` or `bypass`. Status, freshness,
-  source, file states and editor links are never cached. Bounds: 64 MiB
+  source and every other view with file states or editor links are never
+  cached. Bounds: 64 MiB
   per index, 256 MiB in all, no answer over 4 MiB.
 - **Background freshness.** After start, one entry at a time is checked
   as `GET /api/v0/status` checks it; afterwards, every 30 s, the open
@@ -706,7 +711,15 @@ names the manifests and says that nothing from it is shown and that this
 does not say it is used. The API page shows the same line under its
 "none found" line when no transport has endpoints or calls, and otherwise
 in one quiet row below the transport strips (T096). In
-project mode it is the selected member's. A component row's
+project mode it is the selected member's. A second tab, "Written by your
+agent" (`#/overview?view=agent`), shows the page the user's own agent wrote
+(`/api/v0/pages/overview`, asked for again with every status answer); the choice
+of the tab is remembered per browser (`graphvein.overview.view.v1`), and the
+address wins over it. The number after a statement opens its references with
+their code beside it, below it in a window narrower than 1100 px. The page's
+text is shown as characters: nothing in it becomes a link, a picture or markup.
+Where `understanding.allow: off` rules such text out the tab is absent, and
+only a link to it shows the line of `graphvein.yaml`. A component row's
 client calls leave out the calls through a wrapper (status `wrapper`),
 which the API page's total counts: the row names them apart ("11 more
 through wrappers", the map's cards and inspector the same), and the
@@ -997,7 +1010,7 @@ browser", "VS Code, the repository default from graphvein.yaml", "VS Code,
 Graphvein's default (graphvein.yaml sets no editor)", "custom link from
 graphvein.yaml, not verified by Graphvein"). A preset that is not
 `verified` carries a visible warning (partly verified) or info (limited)
-icon on the button and its note in the title and name ("Open in Cursor,
+icon on the button and its note in the title and name ("Open in Grok Build,
 your choice in this browser (partly verified: ...)"). A response whose
 `ide.editor` is not the requested editor (an older server ignores
 `editor=`) is named as what it is, with "This server ignored your editor
@@ -1005,7 +1018,7 @@ choice". A link the server did not vouch for adds an info icon (unless a
 warning already shows) and a note to its title and name instead of the
 changed-file note: `ide.caveat` `tab_size_unknown` (IntelliJ IDEA after a
 tab, line only) "opens the line only: a tab precedes the node and the
-editor's tab size is not known"; `column_unit_assumed` (Cursor) "column
+editor's tab size is not known"; `column_unit_assumed` (Grok Build) "column
 unit assumed from VS Code"; `ide.line_only` without a caveat (IntelliJ
 IDEA on a changed file) "opens the line only: the file changed since
 indexing; the line may have moved"; any other caveat "the column may be
@@ -1110,7 +1123,7 @@ keeps its stored fields), provenance reads "Fact · 1.0" or
 "Inferred · 0.9" (just "Fact" or "Inferred" where the answer has no
 confidence), and an assumption chip reads its catalogue title with the id
 in its tooltip. Higher numbers mean stronger evidence for a link.
-The number isn't a probability. It is printed as stored (1 as 1.0, 0.85 as 0.85). This
+The number isn't a probability. Graphvein's own numbers have one decimal, rounded from the measured share; an external indexer's stay as they come (0.85 as 0.85). This
 is the plain label style, the default; the technical style shows the ids,
 tiers with confidence numbers and raw kinds instead ([Labels](#labels)).
 
@@ -1215,7 +1228,7 @@ marker and badge sit on the tile's corners; next to an official logo (VS
 Code, IntelliJ IDEA, Zed) they sit in a column beside the tile, outside the
 logo and its clear space, as the brands' terms require. The control's
 accessible name and its focus or hover tooltip say the same in words, for
-example "Editor for links: Cursor, your choice in this browser. Partly
+example "Editor for links: Grok Build, your choice in this browser. Partly
 verified: ...".
 
 Activating the control (click, Enter or Space) opens a popover with one
@@ -1255,12 +1268,13 @@ it arrives (at most 8 seconds later; nothing opens after that). Up, Down,
 Home and End move in the list; Enter or Space picks; Esc or a click
 outside closes it without opening anything and returns focus to the link.
 Once any choice exists (this browser's or the repository's) links open
-directly. Jump-to asks the same way: opening a file or symbol in the
+directly. Jump-to asks the same way: opening a file or symbol by name in the
 editor (Enter, Ctrl+Enter, a click) shows the chooser anchored to its row
 while the palette stays open; the pick asks `/api/v0/search` again with
 `editor=` for that result and opens its link (at most 8 seconds; otherwise
 the palette's status line says so), and Esc closes the chooser first,
-then the palette. A project caller's link follows the same choice. The
+then the palette. A line of "Text in files" opens through its own link, and
+the palette stays open for the next one. A project caller's link follows the same choice. The
 Changes section's head link, which the browser choice does not build,
 never asks. Every editor link's tooltip starts with "Open in
 <editor> · change in Settings", or "Choose an editor" while the chooser
@@ -1291,7 +1305,7 @@ other addresses and the CLI keep using the repository default.
 
 Editor marks: the official logos of VS Code, VSCodium, IntelliJ IDEA (24 px and
 larger only; buttons show its monogram), Zed (full black, full white on
-the dark theme) and Cursor (the 2D cube, its light-theme or dark-theme
+the dark theme) and Grok Build (the 2D cube of the Cursor logo, its light-theme or dark-theme
 file; both follow the applied theme, not the operating system), under their owners' conditions; neutral monograms for VS Code
 Insiders, VSCodium Insiders and custom templates. The attribution is on
 `/third-party-licenses.txt` only.
@@ -1431,7 +1445,7 @@ zoom on the Overview, Esc closes its panel. The view state is in the
 hash: `#/schema?tab=migrations|overview&set=&sel=&mig=&tests=1`.
 
 Code peek (T016e2, ADR 0044): clicking a caller or near-miss row, or its
-`</>` button ("Peek source (Enter)"; pressed while open, pressing again
+`</>` button ("Show the code (Enter)"; pressed while open, pressing again
 closes), opens the node's source from `GET /api/v0/source` in a resizable
 split below the detail pane; the handler has the same button. While it is
 open the coverage cards (when opened) are hidden and only the strips stay
@@ -1935,6 +1949,7 @@ Transports are fixed by node kind (the `transport` attribute is not read):
 | `http` | `route` | `client_call` | `calls_route` | `exposes_route` |
 | `tauri_ipc` | `ipc_command` | `ipc_call` | `invokes_command` | `exposes_command` |
 | `server_action` | `server_action` | `action_call` | `calls_action` | `exposes_action` |
+| `rpc` | `rpc_procedure` | `rpc_call` | `calls_procedure` | `exposes_procedure` |
 | `cli` | `cli_command` | none | none | `exposes_cli_command` |
 | `mcp` | `mcp_tool` | none | none | `exposes_tool` |
 
@@ -2047,7 +2062,7 @@ and must treat any status they do not know as "other", never as linked.
 #### GET /api/v0/api/endpoints?scope=&transport=&root=
 
 `transport` = `all` (default) | `http` | `tauri_ipc` | `server_action` |
-`cli` | `mcp`; with `all` every extracted transport is present, also when
+`rpc` | `cli` | `mcp`; with `all` every extracted transport is present, also when
 empty (`cli` and `mcp` are left out while no family that reads them is
 merged, row EF-30). `tier` = `fact` (default) | `inferred` | `all` selects
 the CLI and MCP records by tier (rows EF-31, EF-32; the call transports
@@ -2144,6 +2159,13 @@ have no tiers).
 - Server action rows (T024b) carry `action` (the export or bound name,
   null for an anonymous inline action), `action_scope` (`module` or
   `inline`), `form` and `handler`; `openapi` is null.
+- Remote procedure rows (transport `rpc`, ADR 0104) carry `path` (the path
+  a client calls it by), `paths` (every path a server has it at),
+  `procedure_type` (tRPC `query`, `mutation` or `subscription`, Effect RPC
+  `request` or `stream`), `status`
+  (`rooted`, or `unrooted` when no client, caller or adapter that serves it
+  was found: `path` is then the path where it is defined), `handler` and
+  `framework` (`trpc`, `effect-rpc`); `openapi` is null.
 - `flags` (sorted): http `unmounted` (no composed path, no
   unknown-prefix path and no withheld path: the path is not known, shown
   as "path not known", never as proof that the route is unreachable),
@@ -2161,22 +2183,24 @@ have no tiers).
   its path", RO-V4 "the app runs without the mount at `/`, which is made only
   under a condition and would take this path"; the
   endpoint view names it beside the path), `conditional`,
-  `test_paths`, `handler_inline`, `handler_unresolved` (no handler and not
+  `test_paths` (tests mount the route at a path of their own),
+  `test_paths_only` (beside `test_paths`: code outside tests registers the route
+  and no mount outside tests was seen), `handler_inline`, `handler_unresolved` (no handler and not
   inline); tauri `cfg_gated`, `test_only`, `unreachable`, `unproven_registry`,
   `plugin_registry`, `unresolved_entry` (command null); server_action
   `anonymous` (action null), `handler_unresolved` (handler null), `inline`,
   `unread_use` (an unread use may reach it: shown as "may be called", never
-  as "no linked caller").
+  as "no linked caller"); rpc `unrooted` and `handler_inline`.
 - Order: http by `path` (null last; those with `prefix_unknown` first, by
   its path without the leading `…`, then by `pattern`), then method (GET,
   HEAD, POST, PUT, PATCH, DELETE, OPTIONS, ANY, others in byte order), then
   `id`; tauri by `command` (null last), then `id`; server actions by file,
-  line, then `id`.
+  line, then `id`; remote procedures by `path` (null last), then `id`.
 
 #### GET /api/v0/api/endpoint?id=&scope=&root=
 
 `id` is a canonical node identity of kind `route`, `ipc_command`, `server_action`,
-`cli_command` or `mcp_tool`,
+`rpc_procedure`, `cli_command` or `mcp_tool`,
 URL-encoded as a query value (identities contain `#`, `%` and `/`): 400 when
 it is missing, not canonical or of another kind; 404 `not_found` ("no API
 endpoint with identity ...") when it is not stored, for example after a
@@ -2231,7 +2255,9 @@ re-index removed it.
   `missing` (it names a node that is not stored; `node` null), `inline`
   (http `handler_inline`), `unresolved` (no handler; http `expression` =
   `handler_expression`). `edge` is the stored exposes edge from that handler,
-  or null. CLI commands and MCP tools (T104, row EF-27) read the handler's
+  or null. `place` (`file`, `line`; Effect RPC, ADR 0137) is where the
+  handler of a procedure stands that has no node of its own; absent
+  otherwise. CLI commands and MCP tools (T104, row EF-27) read the handler's
   identity from `handler_identity` (their `handler` is the handler kind):
   `resolved` or `missing` for a function handler, `inline`, `none` (the
   framework runs no function for the command), `executable` (a separate
@@ -2298,7 +2324,8 @@ re-index removed it.
   `ide` status and `editor=`. The positions are the route's registration
   (its file and start line), the first chain step of each stored
   `security_dependencies` entry, and every provenance of the stored
-  `shape` (items, section evidence, `security_schemes`, `models`), and where
+  `shape` (items, section evidence, `security_schemes`, `models`), the places
+  the evidence of `login_check` names, and where
   the middleware of a `read_in_middleware` item is registered (its first
   chain step), the other places that send a response, the places of the
   gaps, the middleware of `before_handler`, and the `places` of
@@ -2345,7 +2372,7 @@ re-index removed it.
 #### GET /api/v0/api/calls?transport=&status=&scope=&root=
 
 The calls of one transport with the given raw statuses, for gap lists.
-`transport` = `http` | `tauri_ipc` | `server_action` (required; `cli` and `mcp`
+`transport` = `http` | `tauri_ipc` | `server_action` | `rpc` (required; `cli` and `mcp`
 have no calls and are refused with 400); `status` (required) =
 comma-separated raw statuses, where an empty item selects calls whose status
 is missing or not a string (`status=` alone, or `status=,weird`).
@@ -2356,7 +2383,7 @@ is missing or not a string (`status=` alone, or `status=,weird`).
   "transport": "http", "statuses": ["dynamic"], "root": null, "ide": {...},
   "total": 422,
   "calls": [{"node": <presented call node>, "owner": {...}, "targets": [],
-             "reasons": [{"code": "method_unknown", "text": "Method is not known statically", "detail": "options.method"}]}]
+             "reasons": [{"code": "method_unknown", "text": "Graphvein can't read the HTTP method from the code", "detail": "options.method"}]}]
 }
 ```
 
@@ -2422,6 +2449,7 @@ is its smallest):
 | `caller` | 2 | sources of stored incoming `calls` edges of each caller owner and enclosing function |
 | `nested` | 0, 1, 2 | (T026 AG-C3, chain row CH7) functions and methods the handler, a nested function or a callee contains by a stored `contains` edge, transitively up to 8 levels, at the container's hop; their callees are callees of the next hop (hop 1 from the handler and its nested functions, hop 2 from hop-1 callees and their nested functions) |
 | `table` | 1, 2 | (T026 AG-C3, chain row CH6) targets (kind `table`) of stored `reads_table` / `writes_table` edges of the handler, nested functions and callees, at the accessor's hop and at least 1 |
+| `resource` | 1, 2 | (ADR 0130, chain row CH16) functions of the Supabase migrations, edge functions and storage buckets the handler, nested functions and callees call, invoke or use, at the hop a table would have; their edges carry `wording` |
 
 - The enclosing step is the stored `contains` edge, not a call: callers
   reached through it call the enclosing function (their `calls` edge
@@ -2504,7 +2532,7 @@ client_call, in this order:
 | `origin_assumed` | status `linked` with `origin_assumptions` (a 0.7 link whose origin nothing proves, row LF-1 of docs/extract/clients.md) | Assumption: `<stored text>` ("origin https://api.example.com assumed to be this repository's server") | null |
 | `prefix_assumed` | status `linked`, or a stored link on a call of another status (after `alternative_linked`), with `UP-V1` or `UP-V2` in the call's `assumes` (a link of the unknown-prefix tier, rows UP-19, UP-V1, UP-V2 of docs/extract/clients.md) | Assumption: `<the assumption's text>` ("The route is served below a prefix the code does not fix ...") | the assumption id |
 | `path_assumed` | as `prefix_assumed`, with `GR-V5` or `RO-V1` to `RO-V4` in the call's `assumes` (the route path entry the link matched rests on that path assumption, docs/extract/routes.md), after the `prefix_assumed` reasons | Assumption: `<the assumption's text>` ("a mounted app's catch-all may answer first: ...") | the assumption id |
-| `wrapper_inner` | status `wrapper` | Inner request of a wrapper; the wrapper's call sites are listed as calls | null |
+| `wrapper_inner` | status `wrapper` | This request is inside a helper function; each call of the helper is listed on its own | null |
 | `generated_output` | status `generated` (committed bundler output, ADR 0085) | Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them) | `generated_output` (the marker row, `GB-1` ...) |
 | `external_host` | status `external` | The call goes to a host outside this repository: there is no endpoint here to link it to | the host, else null |
 | `service_not_known` | status `unplaced` | The service the call goes to is not known: `<the reason in words>` ("the base is not read"); without a stored reason, the first part alone | the stored `unplaced_reason`, else null |
@@ -2512,14 +2540,14 @@ client_call, in this order:
 | `ambiguous` | a path entry is `ambiguous` | `<n>` routes match equally (`At least <n> ...` when no count is stored and ten are listed) | template |
 | `page_call_unplaced` | an AngularJS call has an `unplaced_reason` | The service this page call reaches is not proven: the reason in words | `page_note`, else the gateway form not read |
 | `test_only_target` | a path entry is `test_only` | Only test-scope routes match | template |
-| `url_unevaluated` | every template is null | URL is not evaluated statically | `url_expression` |
-| `some_alternatives_unevaluated` | some, not all, templates null | Some URL alternatives are not evaluated | `url_expression` |
-| `method_unknown` | `method` null | Method is not known statically | `method_expression` |
-| `base_unresolved` | status other than `external`, `base` `unresolved` with a non-empty `base_expression` | Base URL is not resolved | `base_expression` |
+| `url_unevaluated` | every template is null | Graphvein can't read this URL from the code | `url_expression` |
+| `some_alternatives_unevaluated` | some, not all, templates null | Graphvein can't read some of the URLs this call can use | `url_expression` |
+| `method_unknown` | `method` null | Graphvein can't read the HTTP method from the code | `method_expression` |
+| `base_unresolved` | status other than `external`, `base` `unresolved` with a non-empty `base_expression` | Graphvein can't read the start of this URL | `base_expression` |
 | `generated_unproven` | `library` `orval`, a `generated` entry with null template | Generated client; its transport is not proven | `operation` |
 | `alternative_linked` | the call has stored call edges | A stored link exists although the status is "<raw>" | null |
 | `status` | none of the above | Status is "<raw>" | raw status |
-| `wrapper_assumed` | the call has a `declared_wrapper` (a call through a function `graphvein.yaml` declares an HTTP client wrapper, ADR 0097, row UD-L1 of docs/extract/clients.md), whatever its status, after every other reason (on a `linked` call, after `path_assumed`) | Assumption: graphvein.yaml declares `<function>` (`<module>`) an HTTP client wrapper (clients.wrappers): the source does not prove it sends this request | `user_declared_wrapper` |
+| `wrapper_assumed` | the call has a `declared_wrapper` (a call through a function `graphvein.yaml` declares an HTTP client wrapper, ADR 0097, row UD-L1 of docs/extract/clients.md), whatever its status, after every other reason (on a `linked` call, after `path_assumed`) | Assumption: graphvein.yaml declares `<function>` (`<module>`) an HTTP client wrapper (clients.wrappers): the source does not prove it sends this request (a declaration with a `prefix` says "an HTTP client wrapper that puts `/api` in front of the path", a default export is "the default export of `<module>`") | `user_declared_wrapper` |
 | `versioned_docs_assumed` | the call has a `versioned_docs` attribute (a call in a Docusaurus versioned docs copy, T096 D, row VD-L1 of docs/extract/clients.md) and a stored link (status `linked`, or another status after `alternative_linked`), after every other reason | Assumption: this call is in the documentation copy `<folder>` for version `<version>` (Docusaurus versioned docs): it is matched against today's routes, which that version's server may not have had | `versioned_docs` |
 | `service_assumed` | the call has a stored link and its `service_identity` names `user_declared_service_address` or `user_declared_service_folder` (rows SI-D5 and SI-D3 of docs/contract/claims/outbound-http.md), after every other reason | Assumption: `<host:port>` is the address of `<service>`, as you declared in graphvein.yaml, or: Assumption: the code in `<folder>`/ runs as the service `<service>`, as you declared in graphvein.yaml | the assumption's id |
 
@@ -3057,6 +3085,16 @@ extractors-30 has no provenance attributes: `claims`, `opaque_sites` and
   table's `completeness` and `name`) as in `/sets`.
 - `/migration?id=`: `opaque_sites` (the stored list, each with `link`;
   null when the record has none).
+- `GET /api/v0/schema/objects` (ADR 0130; optional `editor`): what a Supabase
+  project has besides tables, for the Schema section's groups. `functions`,
+  `buckets` and `edge_functions` are lists in name order of `{node, definition,
+  used_by, possible_users}`. `definition` (`{file, line, ide}`) is the statement
+  with a function's current body, null for the others. `used_by` has one entry per
+  linked call (`id`, `kind`, `name`, `qualified_name`, `file`, `line`, `ide`,
+  `test`, `wording`, `provenance`, `confidence`, `operations`, `methods`,
+  `assumes`), `possible_users` one per call whose target was not decided and that
+  has this record among its candidates, with `reason`. An empty list means no such
+  record, or no use found; it is never proof that nothing uses it.
 - `GET /api/v0/schema/assumptions`: `extractor` (this build's aggregate
   version; the catalogue is the build's, not the index's), `assumptions`
   (`[{id, source, title, text, folded_into}]`: E1-E6 and E8, E7 folded
@@ -3066,7 +3104,7 @@ extractors-30 has no provenance attributes: `claims`, `opaque_sites` and
   (`docs/extract/schema-alembic.md`; source `migrations`; an assumption of
   the inferred tier ends with what it was checked on); the registered ORM
   tools' ids; and, with source `table_access`, the
-  code-to-table assumptions TA-V1, TA-V2, TA-V3a to TA-V3c and TA-V4 that
+  code-to-table assumptions TA-V1, TA-V2, TA-V3a to TA-V3c, TA-V4 and TA-V5 that
   `reads_table`/`writes_table` entries name in `assumes`, with the texts of
   `docs/extract/table-access.md` and short titles; no rows for that source)
   and `rows`, keyed by row source and then id because the contracts reuse
@@ -3250,7 +3288,7 @@ line-ending conversion, never a change), `not_extracted` groups (never zero)
 and `extractor_recheck` (open point O7: the ref comparison that separates an
 extractor upgrade from relinking, offered when both runs' commits are known
 and clean). Groups are always listed, in the order `routes`,
-`client_calls`, `api_operations`, `ipc`, `server_actions` (T024b R1), `cli_commands`, `mcp_tools` (T104), `migration_tables`,
+`client_calls`, `api_operations`, `ipc`, `server_actions` (T024b R1), `rpc_procedures` (ADR 0104), `cli_commands`, `mcp_tools` (T104), `migration_tables`,
 `model_tables`, `migrations`, `code`, `angular`, `react`, `architecture`, `files`,
 `gaps`, `other`, `unclassified` (two shown):
 
@@ -3634,7 +3672,9 @@ family. The response:
 - `links[]`: one per (source component, target component, family):
   `family` `http` (CE1), `tauri_ipc` (CE2), `sql` (CE3, target
   `database:<set>`), `in_process` (CE4, both directions bundled: `count`
-  from `source`, `back_count` back) or `server_action` (CE7: `calls_action`
+  from `source`, `back_count` back) `rpc` (CE10: `calls_procedure`,
+  members with the procedure's type as `method` and its path; protocol the
+  framework's name, AP6) or `server_action` (CE7: `calls_action`
   into a Next.js server action of another component, members named by the
   action; protocol `server action` (AP5), `auth ?`, `TLS ?`; TOP-2 of 2026-11-18), `by_kind` edge counts, `tiers`
   (`fact` or `inferred <confidence>`, the confidence in the UI's one
@@ -3932,6 +3972,7 @@ headers as the API section endpoints.
   facts: `schema_other` (tables of groups no row names, such as a sqlite
   set or the `set: null` group), `routes`, `client_calls`, `ipc_commands`,
   `ipc_calls`, `server_actions` and `action_calls` (`nodes`, T024b),
+  `rpc_procedures` and `rpc_calls` (`nodes`, ADR 0104),
   `cli_commands` and `mcp_tools` (`nodes`, T104), and
   `code_calls` (`edges`: every code `calls`
   edge, by the language of its source's file; ADR 0073), and
@@ -3984,8 +4025,8 @@ parameters.
   "presets": [
     {"editor": "vscode", "label": "Open in VS Code", "status": "verified",
      "note": "Verified from VS Code's documentation and its URL handler.", "short_note": ""},
-    {"editor": "cursor", "label": "Open in Cursor", "status": "partly_verified",
-     "note": "cursor://file is confirmed; line, column and the Windows path form are assumed from VS Code, so the column is marked as not exact.", "short_note": "column assumed"},
+    {"editor": "cursor", "label": "Open in Grok Build", "status": "partly_verified",
+     "note": "Grok Build is the new name of Cursor; cursor://file links were confirmed before the rename. Line, column and the Windows path form are assumed from VS Code, so the column is marked as not exact.", "short_note": "column assumed"},
     {"editor": "jetbrains", "label": "Open in IntelliJ IDEA", "status": "limited",
      "note": "macOS only, IntelliJ IDEA only; ...", "short_note": "macOS only"},
     ...
@@ -4038,15 +4079,16 @@ checks as every endpoint, and ignores query parameters.
 
 ### GET /api/v0/search?q=&kinds=&limit=
 
-The jump-to palette's search (T040, ADR 0089, claim contract
-[jump-search](../contract/claims/jump-search.md), rows JS-1..JS-20). It
-matches stored names and paths only, never a file's text, and never
+The names search of the jump-to palette (T040, ADR 0089, claim contract
+[jump-search](../contract/claims/jump-search.md), rows JS-1..JS-22). It
+matches stored names and paths only, never a file's text
+([GET /api/v0/search/text](#get-apiv0searchtextq) does), and never
 states that something does not exist.
 
 - `q` (required): one string, trimmed, 1..200 bytes, matched as a
   substring with ASCII case folding (`A`-`Z` only).
 - `kinds`: a comma list of `route`, `operation`, `table`, `symbol`,
-  `file`; all five when absent.
+  `file`, `decision`; all six when absent.
 - `limit`: items per kind, 1..50, default 10.
 - `editor`: the editor preset for the links, as on the other node
   endpoints.
@@ -4059,7 +4101,8 @@ name ("GET /x"); operations (the generated OpenAPI document, as
 and symbols (`class`, `function`, `method`, `struct`, `interface`, `type`,
 `type_alias`, `enum`, `trait`, `union`, `record`, `variable`, `constant`,
 `constructor`, `macro`, `mixin`, `extension`, `extension_type`,
-`annotation`) by name and qualified name; files by base name and path.
+`annotation`) by name and qualified name; files by base name and path;
+decision records by title, number, base name and path.
 Calls, columns, diagnostics and the files Graphvein could not read are not
 searched.
 
@@ -4068,15 +4111,17 @@ with the query), `word` (the query starts at a word start: after a
 character that is not an ASCII letter or digit, at a lower-to-upper case
 change or between letters and digits) or `substring`; then the shorter
 key, the key's bytes and the identity. Kind groups are ordered by their
-best tier, then route, operation, table, symbol, file.
+best tier, then route, operation, table, symbol, decision, file.
 
 ```json
 {"api_version": 0, "repository": "app", "query": "items",
- "kinds": ["route", "operation", "table", "symbol", "file"], "limit": 10,
+ "kinds": ["route", "operation", "table", "symbol", "decision", "file"],
+ "limit": 10,
  "ide": {...}, "index": {...},
  "searched": {"indexed": true, "files": 26, "files_not_read": 0, "scanner_gaps": 0},
  "absence": "not_proven",
- "totals": {"route": 3, "operation": 3, "table": 0, "symbol": 2, "file": 0},
+ "totals": {"route": 3, "operation": 3, "table": 0, "symbol": 2, "decision": 0,
+            "file": 0},
  "groups": [
   {"kind": "route", "available": true, "unavailable": [], "total": 3,
    "best_tier": "word", "truncated": false,
@@ -4113,6 +4158,64 @@ best tier, then route, operation, table, symbol, file.
   "totals", "groups"}` with project totals that are the members' sums.
   `first` with `repository`, or outside project mode, is 400.
 
+### GET /api/v0/search/text?q=
+
+"Text in files" of the jump-to palette
+([ADR 0127](../adr/0127-text-search-over-the-source.md), claim contract
+[text-search](../contract/claims/text-search.md), rows TX-1..TX-17): the
+lines of the indexed files that contain a text, read from disk as they are
+now. It is the search of [`graphvein search`](queries.md#text-search) and of
+the MCP tool `search_text`.
+
+| Parameter | Meaning | Default and bounds |
+|---|---|---|
+| `q` | the text or expression, as given | required, 1 to 1,000 bytes, one line |
+| `regexp` | `1`: a Go regular expression | `0` |
+| `case` | `1`: tell upper and lower case apart | `0` |
+| `path` | a file, a folder or a pattern (`web/**/*.ts`) | every indexed file |
+| `scope` | `production`, `test`, `documentation`, `generated` or `all` | `production` |
+| `limit`, `offset` | the matching lines of this page | 100 (at most 500), 0 |
+| `editor` | the editor preset for the links | as on the other endpoints |
+| `repository`, `first` | under `serve --project`: one member, or the member searched first | every member |
+
+```json
+{"api_version": 0, "project": null, "query": "retry", "scope": "production",
+ "total": {"lines": 211, "files": 52},
+ "by_scope": {"production": {"lines": 211, "files": 52}, "test": {"lines": 6, "files": 1},
+              "documentation": {"lines": 2, "files": 1}, "generated": {"lines": 16, "files": 2}},
+ "searched": 925, "not_reached": 0, "not_read": 0, "long_lines": 5, "path_files": 925,
+ "time_limit_seconds": 10, "offset": 0, "limit": 100,
+ "members": [{"repository": "app", "indexed": true, "checkout": true, "ide": {...},
+              "total": {"lines": 211, "files": 52}, "searched": 925, "not_reached": 0,
+              "not_read": 0, "long_lines": 5, "path_files": 925}],
+ "files": [{"repository": "app", "file": "server/index.ts",
+            "id": "file:server/index.ts#server%2Findex.ts", "scope": "production",
+            "changed": false, "lines": 1,
+            "matches": [{"line": 133, "text": "'Migration failed; will retry on next startup',",
+                         "ranges": [[24, 29]], "in": null, "ide": {...}}]}]}
+```
+
+- `ranges` are the matched parts of `text`, in UTF-16 units, end exclusive.
+  `text` is the line without its indentation, cut around the first match to
+  200 characters.
+- `in` is the stored function, route or declaration around the line (`id`,
+  `kind`, `name`, `method`, `path`, `test`), null when that is the file.
+- `total` and `by_scope` are exact for the files searched. While `not_reached`
+  is above 0 the 10 seconds were over, counted once for all members, and every
+  count is a lower bound. `not_read` counts indexed files that could not be
+  read now, `long_lines` the lines of which only the first 4,096 bytes were
+  searched, `path_files` the indexed files at `path`.
+- Files come in path order, those in folders whose name starts with a dot
+  last. `lines` counts the matching lines of the whole file. `id` is the
+  file's node, by which `GET /api/v0/source` reads it page by page.
+- `changed` marks a file that is not the indexed one any more. A file saved
+  while it is searched answers 503 `index_changed`: ask again.
+- Recognised credentials are `*` in `text` and are never found.
+- A text that cannot be searched is 400 `bad_request` with the reason. A
+  request that is aborted ends the search.
+- A project member without a checkout is listed with `checkout: false` and is
+  not searched.
+
 ### GET /api/v0/frameworks-not-read?scope=
 
 T124 ([frameworks found, not read](../extract/frameworks-not-read.md)
@@ -4123,10 +4226,55 @@ test rules classify as test are left out) or `all`. Answer:
 `frameworks_not_read` exactly as in `GET /api/v0/architecture`. The MCP
 server reads it to name the declared frameworks an answer does not cover.
 
+### GET /api/v0/left-out-folders?scope=
+
+The `left_out_folders` part of [`GET /api/v0/unread`](#get-apiv0unreadscopelimit)
+alone, without building the page. `scope` is `production` (default) or `all`.
+Answer: `{api_version, repository, index, scope, left_out_folders}`. The MCP
+tool `unresolved` reads it.
+
+### GET /api/v0/unread/causes?scope=&limit=
+
+What the page "What Graphvein couldn't read" shows
+([ADR 0145](../adr/0145-what-could-not-be-read-by-cause.md), rows CR-53 to CR-60 of
+the claim contract [couldnt-read](../contract/claims/couldnt-read.md)): the lists of
+[`GET /api/v0/unread`](#get-apiv0unreadscopelimit), with the same parameters, grouped
+by cause and in words. Under `serve --project` the answer has `project` and
+`members`; `repository=` answers one member.
+
+```json
+{"api_version": 0, "repository": "app", "scope": "production", "ide": {...},
+ "index": {...}, "config": "repository", "config_error": null, "routes": 174,
+ "lead": "Graphvein read this repository, except for 3 things. Other views show what depends on them as unknown.",
+ "counts": {...},
+ "causes": [
+  {"id": "route_paths", "count": 100, "also": false,
+   "title": "100 routes show only part of their path",
+   "meaning": "Their callers may be missing.",
+   "about": "Graphvein knows how these paths end, for example …/about, but not how they start.",
+   "first": {"label": "2 places", "groups": [{"title": "...", "note": "", "code": "",
+     "total": 2, "truncated": false, "items": [...]}]},
+   "all": {"label": "All 100 routes", "groups": [...]}}]}
+```
+
+- `also` marks a cause that changes little for the reader ("Also not read"); `lead`
+  doesn't count it. A cause with nothing has no entry.
+- `first` has at most five items for most causes, `all` every item up to `limit` per
+  group; `all` is null when the whole list has at most five items: `first` is then that list.
+- An item has only the fields that apply: `method`, `code` (as written in the source)
+  or `text`, `full` (the whole text of a shortened one), `detail`, `right`, `file`,
+  `line`, `more` (further places), `test`, `mark` (the stored code), `route` (a route's
+  identity), `mount` (the key of a missing part of paths), `include` (the line of
+  `.graphveinignore` that brings a folder in), `ide` and `source` (the `id` for
+  [`GET /api/v0/source`](#get-apiv0sourceidcontext), with the item's `line`; absent
+  for a file the index does not hold).
+- The questions that help with a cause are in `causes` of
+  [`GET /api/v0/questions`](#get-apiv0questions).
+
 ### GET /api/v0/unread?scope=&limit=
 
-The "What Graphvein couldn't read" page (T040, ADR 0089, claim contract
-[couldnt-read](../contract/claims/couldnt-read.md), rows CR-1..CR-43).
+The lists behind the "What Graphvein couldn't read" page (T040, ADR 0089, claim contract
+[couldnt-read](../contract/claims/couldnt-read.md), rows CR-1..CR-60).
 Every part comes from the stored index, computed by the code of the
 endpoint that already serves it where one does; what Graphvein does not
 model at all, for any repository, is listed in
@@ -4161,7 +4309,9 @@ them in the project scope, the selected one otherwise (T078).
             "files_without_facts": 3, "unresolved_calls_external": 30,
             "unresolved_calls_unknown": 8, "files_counted": 17,
             "files_not_counted": 0, "route_failures": 0, "mounts_unresolved": 0,
-            "routes_withheld": 0, "registrations_not_stored": 0, "files_records_dropped": 0, "files_structure_outside_contract": 0, "files_registrations_not_read": 0},
+            "routes_withheld": 0, "registrations_not_stored": 0, "files_records_dropped": 0, "files_structure_outside_contract": 0, "files_registrations_not_read": 0,
+            "calls_unplaced": 0, "routes_path_in_part": 1, "routes_with_gaps": 10,
+            "source_files_with_gaps": 0, "files_without_function_calls": 0},
  "route_paths": {"document": {"available": true, "reason": null},
                  "unplaced": {"total": 1, "truncated": false, "items": [...]},
                  "mounts": {...}, "dynamic": {...}, "router_forms": {...},
@@ -4183,12 +4333,21 @@ them in the project scope, the selected one otherwise (T078).
  "code_calls": {"available": true, "reason": null,
                 "languages": ["go", "javascript", "python", "rust", "tsx", "typescript"],
                 "external": 30, "unknown": 8, "files_counted": 17,
-                "files_not_counted": 0, "files": {...}}}
+                "files_not_counted": 0, "files": {...}},
+ "left_out_folders": {"available": true, "reason": null, "count": 1,
+   "text": "1 folder with source code was left out because of its name. Calls and routes in it are not on the map.",
+   "about": "...", "how_to_include": "...", "copies": [], "adds_nothing": [], "not_checked": [],
+   "folders": {"total": 1, "truncated": false, "items": [
+     {"path": "src/vendor", "name": "vendor", "reason": "name",
+      "text": "Graphvein leaves out folders named `vendor` because they usually hold copied libraries.",
+      "counted": true, "source_files": 3, "languages": ["rust"], "generated": null,
+      "include": "!/src/vendor/", "test": false}]}}}
 ```
 
 - `counts` names every count of the page, null where its part is not
   available (not indexed, an external indexer's run, `graphvein.yaml` not
-  loading). No count adds different units; a UI total of the page is not
+  loading). `routes_path_in_part`, `routes_with_gaps` and `source_files_with_gaps` count each
+  route or file once; the counts of single lists overlap. No count adds different units; a UI total of the page is not
   provided.
 - `route_paths`: the explorer's lists from the generated document
   (production routes, whatever the scope): `unplaced` routes without a
@@ -4264,8 +4423,9 @@ them in the project scope, the selected one otherwise (T078).
   the file node, no edge evidence), grouped by extension. They are "no
   fact stored from this file", never "unread": Dockerfiles, `go.mod` and
   compose files hold facts and are not listed. Paths left out by rule
-  (`.gitignore`, `.graphveinignore`, the scanner's default names, nested
-  repositories) have no record and are never listed. Items of `not_read`
+  (`.gitignore`, `.graphveinignore`, nested repositories) have no record
+  and are never listed; folders left out for their name are in
+  `left_out_folders`. Items of `not_read`
   and `without_facts` have `category` (`code_with_reader`,
   `code_no_reader`, `not_code`, `other`, by extension from the claim
   file's table) and both lists carry `by_category`, every category
@@ -4273,6 +4433,23 @@ them in the project scope, the selected one otherwise (T078).
   from the `tests` rules; with `graphvein.yaml` not loading the rules are
   unknown, `test` is null, `scope_applied` is false and every file is
   kept.
+- `left_out_folders` ([ADR 0144](../adr/0144-folders-left-out-by-name.md),
+  rows CR-48 to CR-52): the folders with source files Git tracks that were left
+  out because of their name. `text` is one line for the reader, null when
+  there is nothing to say; `count` the folders it counts (also
+  `counts.folders_left_out`), null when Git did not answer; `about` and
+  `how_to_include` hold for all of them. `copies` has one line for each folder
+  of copied repositories. `folders` lists `{path, name, reason,
+  text, counted, source_files, languages, generated, include, test}`: `reason`
+  is `name`, `beside_package_file`, `top_folder`, `no_source_beside`,
+  `generated`, `agent_folder`, `installed_packages` or `copied_repositories`;
+  the last three are `counted: false` and stand at the end; `source_files` is
+  null when Git did not answer; `generated` names a generated file in the
+  folder; `include` is the line of `.graphveinignore` that includes it, null
+  when none can. `not_checked` holds the folder names met while Git did not
+  answer. The part is `available: false` with `not_indexed`,
+  `external_indexer`, `version_unreadable` or `before_pass` (an index run of an
+  older version did not record the folders).
 - `code_calls`: in a built-in run, the sums of the stored `file` node
   attributes `unresolved_calls_external` and `unresolved_calls_unknown`
   over the files counted: Go, Python, TypeScript, TSX, JavaScript and
@@ -4322,6 +4499,247 @@ try-it environments (project ones for the member first). The Explorer section
   whose routes are not split by service, is 400 `unknown_service`;
   `service=folder:*` without `bundle` is 400 when there are several such
   folders, and so is an empty `service=`, here and everywhere.
+
+### GET /api/v0/pages/overview
+
+The overview page the user's own agent wrote
+([ADR 0132](../adr/0132-understanding-layer-and-its-storage.md),
+[graphvein task](task.md)). It only reads:
+
+```json
+{"api_version": 0, "repository": "shop", "index": {...}, "state": "written", "allowed": true, "reason": null,
+ "written": {"at": "2026-12-27T10:09:40Z", "agent": "Codex", "model": null},
+ "instruction": "Write the overview page of this repository for Graphvein.\n1. Run: ...", "no_instruction": null,
+ "characters": 9412, "ide": {...},
+ "sections": [{"id": "parts", "heading": "Parts", "statements": [
+   {"text": "`orders-service` is an `express` server with 3 routes.", "state": "changed",
+    "reason": "orders-service now has 4 routes; it had 3 when this was written.",
+    "refs": [{"kind": "part", "name": "orders-service", "node": "package:services/orders/package.json#orders-service",
+              "file": "services/orders/package.json", "line": 1, "facts": ["server", "express", "4 routes"], "ide": {...}, "document": null, "state": "changed", "reason": "..."}]}]}],
+ "documents": [{"file": "README.md", "first_line": 3, "lines": ["`shop` sells goods over a web page."]}],
+ "changed": 1, "total": 18, "new_since": ["billing"], "has_previous": true,
+ "reasons": [{"text": "orders-service now has 4 routes; it had 3 when this was written.", "statements": 1}],
+ "left_aside": null}
+```
+
+- `state` is `none`, `written` or `unreadable`; `reason` then says why. With
+  `understanding.allow: off` `allowed` is false, `reason` names the line of
+  `graphvein.yaml`, and nothing else is answered. Without an index `state` still
+  says whether a page exists; its sections are empty then.
+- `instruction` is the text for the user's agent. Where it is null,
+  `no_instruction` says why: no index, no checkout, or a page file of a newer
+  version that Graphvein leaves as it is. `characters` is the length of what the agent would get now;
+  `package=true` adds it as `package`. Asking for it hands nothing out: only
+  `graphvein task show` does.
+- `written.model` is the model as the agent named it; Graphvein does not know which
+  one ran.
+- `facts` of a reference are what Graphvein reads about it now, in the words the agent
+  gets, such as `reads item` and `may use tables in other ways: Graphvein couldn't read 2 uses`.
+  They are empty for a document and for a place that is gone.
+- A statement is `current`, `changed` or `gone`, by the
+  [rules of outdated statements](../contract/claims/overview-page.md#when-a-statement-is-marked);
+  `changed` counts the ones that are not current. `new_since` names parts,
+  tables and outside systems the index did not have when the page was written.
+- `reasons` holds each reason once with the number of statements it explains, the
+  most first. `left_aside` is a sentence when a page file inside the repository
+  was found and not read, null otherwise.
+- `documents` holds the lines of documents that the page refers to, each run
+  once; `document` of a reference is its position there. The stored page alone
+  chooses them, no request can: they are shown only while they stand unchanged
+  in the file. Credentials are masked as in the source view, characters that do
+  not show are left out, and a line longer than 4,096 bytes is cut.
+- `version=previous` answers the page before. `only=state` answers `state`,
+  `allowed`, `reason` and `written` alone, without making the package.
+- The text is an agent's. The MCP tools do not return it.
+
+### GET /api/v0/decisions
+
+The decision records of the repository
+([ADR 0138](../adr/0138-decision-records.md), rows DL-1 to DL-7 of
+[decision records](../contract/claims/decision-records.md)), in path order:
+
+```json
+{"api_version": 0, "repository": "shop", "index": {...}, "ide": {"available": true, ...}, "known": true, "reason": null,
+ "folders": [{"folder": "docs/adr", "records": 6, "statuses": {"accepted": 2, "as_written": 3, "rejected": 1}}],
+ "statuses": {"accepted": 2, "as_written": 3, "rejected": 1},
+ "total": 6, "limit": 200, "offset": 0,
+ "records": [
+   {"id": "decision_record:docs/adr/0002-mail.md#docs%2Fadr%2F0002-mail.md", "path": "docs/adr/0002-mail.md",
+    "folder": "docs/adr", "number": "0002",
+    "title": {"text": "Send mail from a queue", "file": "docs/adr/0002-mail.md", "line": 1, "row": "DR-T3"},
+    "status": {"text": "Accepted", "file": "docs/adr/0002-mail.md", "line": 7, "row": "DR-S5",
+               "reason": "status_says_more", "more": ["Superseded by 4. Send mail through a provider"], "meaning_row": "DR-M3"},
+    "status_group": "as_written",
+    "date": {"text": "2025-03-01", "label": "Date", "file": "docs/adr/0002-mail.md", "line": 3, "row": "DR-D3", "day": "2025-03-01"},
+    "replaced_by": [{"id": "...", "path": "docs/adr/0004-provider.md", "title": "Send mail through a provider",
+                     "stated": [{"file": "docs/adr/0002-mail.md", "line": 9}]}],
+    "names": {"record": 1, "missing": 2}, "ide": {...}}],
+ "left_out_total": 1, "left_out": [],
+ "reasons": {"status_says_more": "The status section has more than one line that states a status or a change. Read them together."}}
+```
+
+`status.text` is the status as the file writes it; `meaning` (`proposed`,
+`accepted`, `rejected`, `deprecated`, `superseded`) is there only when the text
+has one agreed meaning, and `declared` when it comes from
+[`decisions.accepted_folders`](../config.md#decision-records). `status_group` is
+the meaning, `as_written` or `not_read`. `replaced_by`, `replaces`, `amended_by`
+and `amends` name other records, whichever file states it; the place of a
+replacement in part has the statement in `text`. `known` is false,
+with a `reason`, when the last run did not read records. `reasons` has the
+sentence of every reason code in the answer.
+
+Parameters: `status` (a `status_group`), `folder` (one of `folders`), `names` (a
+stored file's path or a node identity: the records that name it; 404 for one
+that is not stored), `left_out` (`true`: the files of record folders that are no
+records, `{"path", "row", "reason"}`, in place of the records), `limit` (1 to 2,000, default 200), `offset`, `editor`.
+`folders`, `statuses` and `left_out_total` always cover the whole repository, and
+`total` counts what the parameters select.
+
+### GET /api/v0/decision?path=
+
+One record (rows DL-8 and DL-9): `record` as in the list, `relations` (the
+replacements its file states, one that was not followed with its `reason`; one
+of a record that is not accepted keeps its `target` and has the `reason`
+`record_not_in_force`, because it changes nothing yet),
+`mentions` (`kind` `file`, `record`, `route` or `service`, `written`, `line`,
+`provenance`, `confidence`, `assumption`, `targets` with `id`, `label`, `file`,
+`line` and `ide`, or the `reason` nothing was found), `named_by` (the records
+that link to it), `names_reason` (only when reading the names was cut short),
+`assumptions` and `reasons`. Another path is 404.
+
+`text=1` adds `text`: `text` is the file as it is now, at most 1 MiB
+(`truncated` when there is more), with credentials shown as `*`; `state` is
+`changed` when the file is not the one the index read, or a state of
+[the source view](#get-apiv0sourceidcontext) when it cannot be read (row DL-11).
+
+### GET /api/v0/decisions/named
+
+The files, routes and services that most decision records name (row DL-10):
+
+```json
+{"api_version": 0, "repository": "shop", "index": {...}, "ide": {"available": true, ...}, "known": true, "reason": null,
+ "total": 12, "limit": 5,
+ "named": [{"id": "file:services/orders/store.go#services%2Forders%2Fstore.go", "kind": "file", "label": "services/orders/store.go",
+            "file": "services/orders/store.go", "line": 1, "records": 4, "inferred": 1, "ide": {...}}]}
+```
+
+`kind` is `file`, `route` or `service`. `records` counts each record once;
+`inferred` is the number of those that name it only in a form that needs an
+assumption. Other records and files of prose are not counted. Parameters:
+`limit` (1 to 200, default 5), `editor`.
+
+### GET /api/v0/security?tests=&kind=&format=
+
+What the code and the deployment files declare about security (ADR 0142, rows
+SV-1..SV-13 of [security overview](../contract/claims/security-overview.md)).
+It gives no score and never says that something is secure:
+
+```json
+{"api_version": 0, "repository": "shop", "index": {...}, "known": true, "reason": null, "files": 234,
+ "first": [
+   {"id": "passwords.file:compose.yml", "step": 4, "kind": "passwords", "title": "compose.yml may hold 2 passwords and tokens",
+    "detail": "`DATABASE_URL` line 8, `APP_SECRET` line 9", "keys": ["SO-3:compose.yml:DATABASE_URL", "SO-6:compose.yml:APP_SECRET"],
+    "provenance": "inferred", "confidence": 0.9, "assumption": "passwords.by_name"}],
+ "first_more": 0,
+ "kinds": [
+   {"kind": "login_checks", "count": 203, "in_files": 120, "not_known": 3, "text": "203 routes", ...,
+    "login": {"none_seen": 14, "not_known": 3, "seen": 186, "declared": 0,
+              "open_on_purpose": 0, "only_behind_checks": 2, "writes": 5, "writes_complete": true}},
+   {"kind": "passwords", "count": 2, "in_files": 1, "not_known": 0, "text": "in 1 file",
+    "groups": {"code": 0, "deployment": 2, "ci": 0, "example": 1, "documentation": 0, "test": 31},
+    "read": {"files": 214, "not_read": [], "left_out": [
+      {"cause": "tokens_only", "count": 20, "files": ["README.md", ...],
+       "text": "20 files are documentation, translations or of a type without rules for passwords. They were searched for private keys and tokens of known services only."}]},
+    "assumptions": [{"id": "passwords.by_name", "confidence": 0.9, "right": 57, "judged": 60, "count": 3,
+      "text": "Graphvein recognises passwords by their name and form, so a place may hold something else."}],
+    "rows": [{"provenance": "inferred", "confidence": 0.9, "assumption": "passwords.by_name", "key": "SO-3:compose.yml:DATABASE_URL", "row": "SO-3", "group": "deployment", "file": "compose.yml", "line": 8,
+              "name": "DATABASE_URL", "form": "address"}, ...]},
+   {"kind": "ports", "count": 1, "text": "in 1 Compose file", ...,
+    "rows": [{"key": "SO-12:compose.yml:db:5432/5432/tcp", "row": "SO-12", "group": "deployment", "file": "compose.yml", "line": 14,
+              "service": "db", "image": "postgres:18", "database": "PostgreSQL",
+              "published": "5432", "target": "5432", "protocol": "tcp", "opened": "every_address", "notes": ["ports.no_address"]}]}]}
+```
+
+`known` is `false`, with `reason`, while the index does not hold these facts;
+`first` and `kinds` are empty then. The `id` of an entry of `first` names its
+cause and stays when lines move or counts change; `keys` are the rows it stands
+for. Rows of `passwords` and `ports` have `ide`, the link to their line, as in
+other answers; `editor` chooses the editor. `count` holds code, deployment files and
+CI; tests, examples and documentation are in `groups`, and rows of tests are
+listed with `tests=true` only. A count of zero reads "none seen outside tests,
+examples and documentation in 214 files".
+
+`login_checks` has counts and no rows: [`GET /api/v0/access`](#get-apiv0accessstateopenonly_behind_checks)
+lists the routes, and entries of `first` name them by their identity. `writes`,
+`open_on_purpose` and `only_behind_checks` are parts of `none_seen`. With
+`writes_complete: false` more routes may write, because some code was not read.
+
+A row of `passwords` has the `form` `private_key`, `service_token` (with
+`service`), `address` or `fixed_value`. `setting` names the variable the value
+stands in for when it is not set. The value is never in the answer.
+
+Every row of `passwords` is inferred: its name or its format says what it is.
+`assumptions` states each assumption once, with its confidence, the judged claims
+the confidence comes from (`right` of `judged`) and the number of listed rows it
+covers; rows and entries of `first` name it by its id. Rows of `ports` are facts.
+
+`to_replace` marks a text such as `changeme`, and `public_by_design` a key the
+service gives to every client (Supabase's anon key, the key of a Firebase
+configuration). Both are in `count` and `groups` and are listed last. The kind's members of the
+same name say how many of `count` they are.
+
+A row of `outside_systems` is one public host:
+
+```json
+{"kind": "outside_systems", "count": 1, "in_files": 2, "not_known": 1, "text": "1 is called without encryption · 1 not known", ...,
+ "rows": [{"key": "SO-9:code:api.shop-mail.com", "row": "SO-9", "group": "code", "host": "api.shop-mail.com",
+           "encryption": "mixed", "not_encrypted_calls": 1, "file": "src/mail.ts", "line": 12,
+           "places": [{"file": "src/mail.ts", "line": 12, "client": "fetch", "method": "POST", "path": "/send",
+                       "origin": "http://api.shop-mail.com", "encryption": "not_encrypted"}, ...],
+           "routes": [{"id": "route:...", "method": "POST", "path": "/orders"}], "routes_known": true}],
+ "calls_not_known": [{"key": "SO-11:src/hook.ts::POST ", "row": "SO-11", "group": "code", "file": "src/hook.ts", "line": 30,
+                      "client": "axios", "method": "POST"}]}
+```
+
+`encryption` is `encrypted` (https, wss), `not_encrypted` (http, ws), `mixed` or
+`not_known`. An address holds no user name, password or query. `why` and
+`assumption` stand on a call whose address is not written out at the call: the value
+of a variable (`from` is its place), one of several addresses, or one that a class
+hands to its base class (`class`, `base_class`). `calls_not_known` are the calls whose
+address could not be read, such as one from a setting. `not_known` counts them.
+`id` is the stored call, for [the source view](#get-apiv0sourceidcontext).
+`routes_known: false` says that more routes may lead to the system.
+
+A row of `uncalled_routes` is a route without a linked caller, with the `verdict` of
+[uncalled routes](../contract/claims/uncalled-routes.md). `known` is true for
+`no_caller` only: `count` counts these, `not_known` the others.
+
+`read.files` are the files read to the end. `left_out` gives the others by
+cause: `not_read`, `not_in_index` (a Compose file `include` or `extends` names),
+`too_large`, `long_lines`, `tokens_only`, `keys_only`, and for outside systems
+`base_class`, `clients_not_read` and `inline_handlers`. `first_more` is the
+number of causes that `first` leaves out. `config_error` is set when
+`graphvein.yaml` does not load; the answer then uses the default folders of
+tests and documentation.
+
+[`POST /api/v0/export`](#post-apiv0export) gives the rows as a file that can be read
+without Graphvein.
+
+An explanation that rows share stands once, in `notes` of the kind, with the
+number of listed rows it covers. Rows, and the entries of `first`, name it by
+its id:
+
+```json
+"notes": [{"id": "ports.no_address", "count": 3,
+           "text": "The entry names no address, so Docker opens the port on every address of the machine."}]
+```
+
+`opened` of a port is `every_address`, `this_machine`, `named_address` (with
+`address`), `not_known` or `machine_network` (`network_mode: host`).
+`defaults` are variables whose default the answer uses, `unset` those without
+one, and `chosen_by_docker` says that the entry names no published port.
+`image_file` names the file an image stands in when a file such as
+`compose.override.yml` only adds the port.
 
 ### GET /api/v0/services
 
@@ -4504,27 +4922,36 @@ serialised.
 
 ### GET /api/v0/questions
 
-"Help Graphvein read more", the panel at the top of the "What Graphvein
-couldn't read" page ([ADR 0108](../adr/0108-help-graphvein-read-more.md),
+The questions of the "What Graphvein couldn't read" page, each inside the cause
+it helps with ([ADR 0108](../adr/0108-help-graphvein-read-more.md),
 claim contract [help-read-more](../contract/claims/help-read-more.md)):
 the unknowns a user can answer, read from the stored index. `limit`
 (1..500, default 100) bounds the list; `kind` keeps one kind
 (`route_prefix`, `client_wrapper`, `env_base`, `unplaced_outbound`,
-`ignore_folder`). The answer has `available` (false with `reason`
+`ignore_folder`, `decision_folder`, `include_folder`), and `editor` is as above. The answer has `available` (false with `reason`
 `not_indexed` or `external_indexer`), `kinds` (the kind table with each
 kind's open question count), `gain` (the open questions' gains per unit:
-`reads_more`, `left_out`; never one total), `questions` (`total`,
+`reads_more`, `files_read`, `left_out`; never one total), `causes` (the questions by cause:
+`id`, `title`, `meaning`, `about`, `help`, `open`, `groups` with `title`, `note` and
+`questions`, and `answered`; `unused_answers` first), `questions` (`total`,
 `truncated`, `items`), `stale`, `environments` (`files`, `rows`, `use`),
-`config_hash`, `ignore_hash` and `settings` (`state`, `changed_keys`: the
-index-input keys changed since the index). Each question has `kind`,
+`config_hash`, `ignore_hash`, `helpers` (the repository has files whose
+functions `GET /api/v0/helpers` lists), `settings` (`state`, `changed_keys`: the
+index-input keys changed since the index), `places` (for each place in an
+`evidence`, by "file:line" or the file alone: `source`, the `id` for `GET
+/api/v0/source`, empty for a file the index does not hold, and `ide`, the editor
+link) and `folder_files` (by the key of an `include_folder` question, the first
+five source files Git tracks in the folder; they are in `places` too). Each question has `kind`,
 `key`, `question`, `evidence` (`file`, `line`, `text`), `records`,
 `answer` (`form`; `hint`, one short plain sentence; `example`, a value
 from this repository, and `result`, what it gives; `more`, the technical
-rule the panel shows on request; `other`), `presets` (`id`,
+rule the panel shows on request; `other`; and for a client wrapper
+`prefix`: `suggested`, `evidence` and `hint` for the text in front of the
+path), `presets` (`id`,
 `value`, `label`, `source`, `environment`, `count`, `evidence`, `gain`),
 `hidden` (values the secret classifier withholds: file, line and rule
 only), `gain` (`unit`, `total`, `method`, `parts`), `declared` (null, or
-`value`, `line`, `used`, `reason`), `depends_on`, `notes` and
+`value`, `line`, `used`, `reason`, and `prefix` when a client wrapper has one), `depends_on`, `notes` and
 `suggested` (null, or for an unplaced outbound call whose path matches
 exactly one route of the repository: `route`, the route's identity,
 `method`, `path` as the endpoint list shows it, `file`, `line` and `text`,
@@ -4534,25 +4961,116 @@ values pass the secret classifier first; a hidden value is never in any
 answer. Readable in process (`server.Reader`) and through the MCP tool
 `unknowns`.
 
+### GET /api/v0/access?state=&open=&only_behind_checks=
+
+The [login check](../extract/login-checks.md) of every route outside tests, with
+the marks of `access` in `graphvein.yaml` applied.
+
+- `state`: `seen`, `declared`, `none_seen` or `not_known`, comma-separated or
+  repeated; every state without it.
+- `open=false` leaves out the routes opened on purpose.
+- `only_behind_checks=true` keeps the routes without a login check that nothing but
+  routes with one were found to call.
+
+The answer has `rows`, `total` (before the filter), `counts` per state,
+`open_on_purpose`, `causes` (each reason with the number of routes it keeps from
+being known, most first), `unused` (entries of `access` that match nothing),
+`index_run` and `extractor`. A row has the route's `state`, `why` (one sentence
+for `none_seen` and `not_known`), `checks`, `declared`, at most five `reasons`
+with `reason_count`, `reads`, `off`, `opened`, `open_by_you`, `steps` (what can be
+marked), `tables_written`, `tables_written_by_check`, `tables_read_complete` and `tables_unread`
+(why it is not known which tables the code writes to; absent when its use of the
+database is read).
+`across` says whether checks and callers were followed to the other members of the
+served project (`project`) or stayed in the repository (`repository`). `asks` lists
+what the route's checks ask other services: the `calls`, the `routes` they reach with
+their own state, and a `text`. `front` is what stands in front of the route: `callers`
+(routes of other services, those without a login check first), `asked_by` (routes
+whose login check asks it), `other_calls` (places no route was found to lead to),
+`gateways` (what an nginx asks before it forwards), `port`, `unplaced` (calls that may
+lead here), `confidence`, `only_behind_checks`, and the sentences `text` with their
+short form `line`. It never changes the route's `state`.
+When `graphvein.yaml` doesn't load, `config_error` says so and no mark is applied.
+
+`/api/v0/api/endpoints` holds a short `login_check` per row (state, name, `why`,
+`front`, `only_behind_checks`),
+`/api/v0/api/endpoint` the whole row.
+
+### POST /api/v0/export
+
+Makes a file for people without Graphvein, as [`graphvein export`](export.md) does
+(ADR 0143). The body is one JSON object:
+
+```json
+{"workbook": "security", "format": "xlsx", "rows": {"passwords": ["SO-6:compose.yml:DB_PASSWORD"]}}
+```
+
+- `workbook`: `security`, `routes`, `tables`, `decisions` or `links`.
+- `format`: `xlsx`, `csv` (a zip with one file per sheet) or `json` answer the file,
+  with its name in `Content-Disposition`. `preview` answers JSON: the `sheets` with
+  their columns, `total` and first seven rows, the `names` of the file by format, and
+  a `note` to read before saving.
+- `sheet` with `csv`: this sheet alone, as one CSV file.
+- `rows`: only these rows, by sheet and key; a sheet that is not named is left out.
+  The keys are the `id` of a route, link or table's node, the `key` of a row of
+  `GET /api/v0/security` and the path of a decision record. Callers, columns and
+  uses follow the row they belong to.
+- `tests` and `docs` add what stands in tests and the calls in documentation
+  examples.
+
+An index that doesn't hold the facts is refused with 409, more rows than an Excel
+sheet can hold with 422.
+
+### POST /api/v0/access/preview
+
+Shows what a mark changes and writes nothing. The body is one object: `op` is
+`mark` or `unmark` with `function` and `file`, or `open` or `close` with `route`
+("POST /api/send") and, for `open`, an optional `reason`. The answer has the
+`changes` (each route with its state before and after), their number `routes`, the
+`diff`, and `text` with `base_hash`, which `POST /api/v0/config` takes to write
+the file: a preview first, then the apply with its `result_hash`. Errors: 400
+(an invalid body or mark), 404 `function_not_found` and `route_not_found`, 409
+`invalid_config` and `no_checkout`, 415.
+
 ### POST /api/v0/questions/preview
 
 Previews one answer and returns the file text the confirm writes; it never
 writes. The body is `{kind, key, preset}` or `{kind, key, value,
-environment}` (a typed "Other" value; `environment` for a base). The
-answer has `value`, `source` (`preset`, or `other`: a typed value the
+environment}` (a typed "Other" value; `environment` for a base); beside the
+preset of a client wrapper `prefix` may give the text the function puts in
+front of the path (`/api/v1`). The answer has `value`, `source` (`preset`, or `other`: a typed value the
 index knows is answered as its preset), `in_index`, `note` ("not found in
 the index" for an unknown typed value), `refused` (with `text` null), the
 edit (`file`, `base_hash`, `text`, `diff`), `class` (`exact`: the link
 pass's matcher rerun over the stored calls with the declaration added in
 memory; `estimated`), `summary` (counts), `items` (the changed calls with
 their status and confidence before and after, at most 50, with `total`),
-`checks` and `not_checked`. Errors: 400 (an invalid body, a preset the
+`checks`, `not_checked` and `next` (what only the next index run shows, or empty). Errors: 400 (an invalid body, a preset the
 question does not have), 404 `question_not_found` (the key is not in the
 latest index), 409 `invalid_config`, `not_indexed`, `no_checkout`, 415.
 
 The confirm posts the previewed `text` to `POST /api/v0/config` (for
 `graphvein.yaml`) or `POST /api/v0/ignore` (for `.graphveinignore`): a
 preview with `base_hash`, then the apply with its `result_hash`.
+
+### GET /api/v0/helpers
+
+The functions "Add a helper" chooses from (rows HR-48 to HR-50 of
+[help-read-more](../contract/claims/help-read-more.md)): exported functions,
+hooks and components of TypeScript and JavaScript files that take a parameter
+and are called outside tests. `q` keeps those with this text in the name or the
+file, `limit` is 1 to 100 (default 20). Each item of `helpers` (`total`,
+`truncated`, `items`; at most 100 are counted) has `function` (its identity),
+`name`, `file`, `line`, `component`, `callers`, `example` (a path one of its
+callers writes, or empty), `declared` (`clients.wrappers` has an entry) and
+`read` (its calls are read from the source already). `places` is as in `GET
+/api/v0/questions`, and `ide` and `editor` are as in the other answers.
+
+With `function=<identity>` the answer's `question` is the question about that
+function, in the form of `GET /api/v0/questions`; `POST
+/api/v0/questions/preview` previews an answer with the identity as `key`.
+`available` is false without an index of Graphvein's own or without a
+checkout. Errors: 400 `bad_request`, 404 `helper_not_found`.
 
 ### POST /api/v0/ignore
 
@@ -4745,9 +5263,24 @@ endpoints.
 
 - `id` (required): the canonical identity of any stored node, URL-encoded:
   400 when missing, given twice or not canonical; 404 `not_found` ("no node
-  with identity ...") when not stored.
+  with identity ...") when not stored. The identity of a stored file
+  (`file:<path>#<path>`) works also for a file without a node of its own, such as
+  `graphvein.yaml`.
+- `line` (optional): a line of the node's file (from 1) to show in place of the
+  node's span, highlighted while the file is unchanged. In a changed file nothing is
+  highlighted, and `reason` is null unless the line is past the end of the file. A
+  line past the end of an unchanged file is 400.
 - `context` (optional): lines before and after the span, decimal digits
   only, 0 to 50, default 8; anything else is 400.
+- `from` (optional, instead of `context`): a page of the node's file, the 400
+  lines from this line on (from 1; past the end, the file's last lines).
+  `highlight` is then null when no line of the span is on the page. The side
+  panel of the jump-to palette reads a whole file this way.
+- `mark` (optional, with `regexp=1` and `case=1` as on
+  [the text search](#get-apiv0searchtextq)): adds `source.marks`, the parts
+  of the returned lines that match, as `[{"line": 287, "ranges": [[6, 11]]}]`
+  in UTF-16 units, end exclusive. The lines are compared as they are
+  returned, with every credential as `*`. Without a match the field is absent.
 
 The request never carries a path. The only file read is the node's stored
 `file`, and only when that is a valid contract path and a stored file. The

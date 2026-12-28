@@ -314,9 +314,9 @@ func (r *resolver) readTemplates(x *classIndex) {
 var (
 	// componentWrite is a member before an assignment operator, or the last
 	// member of a two-way binding of a component.
-	componentWrite = filePattern{regexp.MustCompile(`\.\s*([A-Za-z_$][\w$]*)\s*(?:=[^=>]|[+]=|\?\?=|\|\|=|&&=)|(?:\bv-model[\w:.-]*|\bbind:[\w-]+)\s*=\s*["'{]\s*[\w$.?]*?([A-Za-z_$][\w$]*)\s*["'}]`)}
-	templateTwoWay = filePattern{regexp.MustCompile(`\[\([\w.-]+\)\]\s*=\s*["']\s*(?:this\.)?([A-Za-z_$][\w$]*)\s*["']`)}
-	templateEvent  = filePattern{regexp.MustCompile(`\([\w.@:-]+\)\s*=\s*"([^"]*)"`)}
+	componentWrite = filePattern{re: regexp.MustCompile(`\.\s*([A-Za-z_$][\w$]*)\s*(?:=[^=>]|[+]=|\?\?=|\|\|=|&&=)|(?:\bv-model[\w:.-]*|\bbind:[\w-]+)\s*=\s*["'{]\s*[\w$.?]*?([A-Za-z_$][\w$]*)\s*["'}]`)}
+	templateTwoWay = filePattern{re: regexp.MustCompile(`\[\([\w.-]+\)\]\s*=\s*["']\s*(?:this\.)?([A-Za-z_$][\w$]*)\s*["']`)}
+	templateEvent  = filePattern{re: regexp.MustCompile(`\([\w.@:-]+\)\s*=\s*"([^"]*)"`)}
 	templateWrite  = regexp.MustCompile(`([A-Za-z_$][\w$]*)\s*(?:=[^=]|\+=|\?\?=|\|\|=)`)
 )
 

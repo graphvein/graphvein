@@ -2,7 +2,8 @@
 // Graphvein assumes about the environment, grouped by source. Each entry
 // shows its id, title and text and the contract rows that rest on it
 // (collapsible); an assumption folded into another is listed under its
-// target. Each source also lists its contract rows (form, claim and the
+// target. A text that several entries share stands once above them, with their
+// number. Each source also lists its contract rows (form, claim and the
 // assumptions they rest on), so a row id in a popover has an entry too.
 // The deep link #/schema?tab=assumptions&a=E2 (or a=row:<source>:<id>)
 // scrolls to the entry and highlights it.
@@ -28,7 +29,16 @@ export function entryDomId(entry: string): string {
   return `assumption-${entry.replace(/[^A-Za-z0-9_-]/g, "_")}`;
 }
 
-function Entry({ a, folded, data, selected, onRow }: { a: Assumption; folded: Assumption[]; data: Extract<CatalogueView, { kind: "ok" }>["data"]; selected: string | null; onRow: (entry: string) => void }) {
+/** byText groups the entries of a source by their text, in the order of the
+ * first of each: a text that entries share is written once. */
+function byText(list: Assumption[]): { text: string; entries: Assumption[] }[] {
+  const groups = new Map<string, Assumption[]>();
+  for (const a of list) groups.set(a.text, [...(groups.get(a.text) ?? []), a]);
+  return [...groups].map(([text, entries]) => ({ text, entries }));
+}
+
+/** Entry is one assumption; shared says that its text stands above it. */
+function Entry({ a, shared = false, folded, data, selected, onRow }: { a: Assumption; shared?: boolean; folded: Assumption[]; data: Extract<CatalogueView, { kind: "ok" }>["data"]; selected: string | null; onRow: (entry: string) => void }) {
   const rows = rowsResting(data, a.id);
   const on = selected === a.id;
   return (
@@ -43,8 +53,8 @@ function Entry({ a, folded, data, selected, onRow }: { a: Assumption; folded: As
         <IdChip id={a.id} kind="assumption" />
       </span>
       <b className="font-semibold">{a.title}</b>
-      <span className="text-muted-foreground max-[700px]:col-span-full">{a.text}</span>
-      <details className="col-start-2 col-end-[-1] text-[12.5px] max-[700px]:col-start-1" open={on}>
+      {!shared && <span className="text-muted-foreground max-[700px]:col-span-full">{a.text}</span>}
+      <details className={cn("text-[12.5px] max-[700px]:col-start-1", shared ? "max-[700px]:col-end-[-1]" : "col-start-2 col-end-[-1]")} open={on}>
         <summary className="cursor-pointer text-muted-foreground">
           Rows that rest on it <span className="tabular-nums">({rows.length})</span>
         </summary>
@@ -61,7 +71,7 @@ function Entry({ a, folded, data, selected, onRow }: { a: Assumption; folded: As
         <ul className="col-start-2 col-end-[-1] m-0 grid gap-1 pl-0 max-[700px]:col-start-1" data-testid="folded">
           {folded.map((f) => (
             <li key={f.id} id={entryDomId(f.id)} className={cn("list-none rounded-md border border-dashed px-2 py-1 text-[12.5px]", selected === f.id && "border-brand bg-brand-soft")} data-testid="assumption-entry" data-entry={f.id} data-folded-into={a.id}>
-              <IdChip id={f.id} kind="assumption" /> <b className="font-semibold">{f.title}</b> <span className="text-muted-foreground">folded into {a.id}: {f.text}</span>
+              <IdChip id={f.id} kind="assumption" /> <b className="font-semibold">{f.title}</b> <span className="text-muted-foreground">folded into {a.id}{f.text !== a.text && `: ${f.text}`}</span>
             </li>
           ))}
         </ul>
@@ -127,9 +137,20 @@ export function AssumptionsTab({ catalogue: c, repository, entry, onEntry, onRet
             <section key={src} className="grid gap-1" data-testid="assumption-source" data-source={src}>
               <h3 className="m-0 px-5 text-[14px] font-semibold">{sourceLabel(src)}</h3>
               <ul className="m-0 grid border-t pl-0 text-[13px]">
-                {inForce.map((a) => (
-                  <Entry key={a.id} a={a} folded={data.assumptions.filter((f) => f.folded_into === a.id)} data={data} selected={entry} onRow={onEntry} />
-                ))}
+                {byText(inForce).map((g) => {
+                  const entries = g.entries.map((a) => (
+                    <Entry key={a.id} a={a} shared={g.entries.length > 1} folded={data.assumptions.filter((f) => f.folded_into === a.id)} data={data} selected={entry} onRow={onEntry} />
+                  ));
+                  if (g.entries.length === 1) return entries;
+                  return (
+                    <li key={g.text} className="list-none" data-testid="assumption-shared">
+                      <p className="m-0 border-b bg-muted/40 px-5 py-2">
+                        <b className="font-semibold">{g.entries.length} assumptions:</b> {g.text}
+                      </p>
+                      <ul className="m-0 grid pl-0">{entries}</ul>
+                    </li>
+                  );
+                })}
               </ul>
               <details className="px-5 text-[13px]" open={entry?.startsWith(`row:${src}:`) === true}>
                 <summary className="cursor-pointer text-muted-foreground">

@@ -58,7 +58,7 @@
           {
             "code": "base_unresolved",
             "detail": "API",
-            "text": "Base URL is not resolved"
+            "text": "Graphvein can't read the start of this URL"
           }
         ],
         "targets": []
@@ -362,12 +362,12 @@
           {
             "code": "url_unevaluated",
             "detail": "u",
-            "text": "URL is not evaluated statically"
+            "text": "Graphvein can't read this URL from the code"
           },
           {
             "code": "method_unknown",
             "detail": "options.method",
-            "text": "Method is not known statically"
+            "text": "Graphvein can't read the HTTP method from the code"
           }
         ],
         "targets": []
@@ -479,7 +479,7 @@
           {
             "code": "wrapper_inner",
             "detail": null,
-            "text": "Inner request of a wrapper; the wrapper's call sites are listed as calls"
+            "text": "This request is inside a helper function; each call of the helper is listed on its own"
           }
         ],
         "targets": []
@@ -812,7 +812,7 @@
           {
             "code": "url_unevaluated",
             "detail": "listThings()",
-            "text": "URL is not evaluated statically"
+            "text": "Graphvein can't read this URL from the code"
           },
           {
             "code": "generated_unproven",
@@ -884,7 +884,7 @@
           {
             "code": "some_alternatives_unevaluated",
             "detail": "flag?'/s':u",
-            "text": "Some URL alternatives are not evaluated"
+            "text": "Graphvein can't read some of the URLs this call can use"
           },
           {
             "code": "alternative_linked",

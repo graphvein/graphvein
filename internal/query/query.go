@@ -259,10 +259,7 @@ func Execute(ctx context.Context, s store.Store, opt Options) (Response, error) 
 			return out, err
 		}
 	}
-	kinds := []string{"calls"}
-	if opt.Command == "impact" {
-		kinds = append(kinds, "imports", "references")
-	}
+	kinds := walkKinds(opt.Command)
 	files := map[string]bool{target.File: true}
 	depth := opt.Depth
 	if opt.Command == "callers" && target.Kind == "route" && depth < 2 {
@@ -421,10 +418,27 @@ func IsIdentity(term string) bool {
 // command or MCP tool it handles.
 var handlerEdges = map[string]bool{"exposes_route": true, "exposes_cli_command": true, "exposes_tool": true}
 
+// supabaseUses are the incoming edges of the records of a Supabase project
+// besides tables (ADR 0130), by record kind.
+var supabaseUses = map[string][]string{
+	"db_function": {"calls_db_function"}, "edge_function": {"invokes_edge_function"}, "storage_bucket": {"reads_bucket", "writes_bucket"},
+}
+
+// walkKinds are the incoming edge kinds a command follows from every node:
+// calls and the edge function that runs a function, and for impact also
+// imports, references and the edge function a file is the entry of.
+func walkKinds(command string) []string {
+	kinds := []string{"calls", "runs_function"}
+	if command == "impact" {
+		kinds = append(kinds, "imports", "references", "runs_module")
+	}
+	return kinds
+}
+
 // levelEdges reads the edges one level of a callers or impact traversal
 // follows from frontier in repository: incoming edges of kinds, a route's
 // incoming calls_route edges, a client call's enclosing symbol (incoming
-// contains) and, for impact, a handler's routes, CLI commands and MCP
+// contains), the uses of a Supabase function, edge function or bucket and, for impact, a handler's routes, CLI commands and MCP
 // tools (outgoing handlerEdges).
 // kindOf gives a frontier node's kind. Edges are in (kind, source, target)
 // order, so traversals are deterministic.
@@ -434,7 +448,11 @@ func levelEdges(ctx context.Context, s store.Store, repository, command string, 
 		return nil, err
 	}
 	var routes, clients []string
+	used := map[string][]string{}
 	for _, identity := range frontier {
+		for _, kind := range supabaseUses[kindOf(identity)] {
+			used[kind] = append(used[kind], identity)
+		}
 		if kindOf(identity) == "route" {
 			routes = append(routes, identity)
 		}
@@ -451,6 +469,13 @@ func levelEdges(ctx context.Context, s store.Store, repository, command string, 
 	}
 	if len(clients) > 0 {
 		extra, err := s.Edges(ctx, repository, clients, []string{"contains"}, store.Incoming)
+		if err != nil {
+			return nil, err
+		}
+		edges = append(edges, extra...)
+	}
+	for kind, ids := range used {
+		extra, err := s.Edges(ctx, repository, ids, []string{kind}, store.Incoming)
 		if err != nil {
 			return nil, err
 		}

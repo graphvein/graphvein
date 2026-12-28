@@ -39,11 +39,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "state": "fresh"
       },
@@ -54,6 +54,7 @@
         "handler:inline": "the handler is an inline function",
         "item_kind:fact": "a typed declaration the framework enforces at run time",
         "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "match:exact": "the call's composed URL path equals the route path",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "provenance:inferred": "the path has an inferred edge: confidence is the weakest edge of the path",
@@ -287,6 +288,13 @@
           "id": "route:billing/server.js#GET%20%2Finvoices%2F%3Aid",
           "kind": "route",
           "line": 6,
+          "login_check": {
+            "reason_count": 0,
+            "state": "none_seen",
+            "tables_read_complete": false,
+            "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "model_tables": [],
           "name": "GET /invoices/:id",
@@ -458,11 +466,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",

@@ -1,0 +1,39 @@
+{
+  "GET /assumed/signed-in": {
+    "checks": [
+      {
+        "assumptions": [
+          {
+            "id": "LC-V5",
+            "text": "GuestFilter signs in only requests with valid credentials"
+          }
+        ],
+        "confidence": 0.3,
+        "file": "src/main/java/com/example/guest/GuestController.java",
+        "line": 10,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "rule": "LC-15"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/guest/GuestConfig.java",
+        "defined_line": 13,
+        "file": "src/main/java/com/example/guest/GuestConfig.java",
+        "function": "method:src/main/java/com/example/guest/GuestConfig.java#GuestConfig.open",
+        "line": 14,
+        "name": "GuestConfig.open",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/guest/GuestController.java",
+        "line": 10,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  }
+}

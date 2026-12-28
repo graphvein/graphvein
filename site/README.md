@@ -85,7 +85,7 @@ and writes the files, their crops and a `report.json` into
 `/tmp/pictures/media`. No code of the repositories is run. The website does
 not change yet. `--only` takes single scenes or repositories, `--keep-index`
 reuses the indexes, `--repos DIR` copies from checkouts that are already
-there.
+there, and `--index` checks out and indexes without taking pictures.
 
 Each scene in `tools/scenes.cjs` lists the words its caption and alt text
 rely on. When the picture does not show one of them, the run says so and

@@ -163,6 +163,8 @@ func queryCommand(command string, args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stdout)
 		}
 		scopes := newResultScopes(ctx, s, map[string]string{*repo: abs})
+		declared := newDeclaredLinks(out.Results)
+		declared.header(stdout, len(out.Results))
 		for _, r := range out.Results {
 			link := ""
 			if r.Node.IDE != nil {
@@ -176,6 +178,7 @@ func queryCommand(command string, args []string, stdout, stderr io.Writer) int {
 			if r.Provenance == "inferred" {
 				label += " inferred confidence=" + contract.ConfidenceText(*r.Confidence)
 			}
+			label += declared.label(r.Node.Identity)
 			fmt.Fprintf(stdout, "%d %s%s%s\n", r.Distance, r.Node.Identity, link, label)
 			for _, a := range r.EntryAssumptions {
 				// An inferred CLI command or MCP tool on the path: the

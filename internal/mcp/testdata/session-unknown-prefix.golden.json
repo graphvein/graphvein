@@ -19,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "state": "fresh"
         },
@@ -32,6 +32,7 @@
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:resolved": "the route's handler is a stored function",
           "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "provenance:fact": "a stored fact: every edge of the path was read from the code",
@@ -138,6 +139,13 @@
             "id": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
             "kind": "route",
             "line": 1,
+            "login_check": {
+              "reason_count": 0,
+              "state": "none_seen",
+              "tables_read_complete": false,
+              "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+              "why": "Graphvein read the handler and everything that runs before it and found no login check."
+            },
             "method": "GET",
             "model_tables": [],
             "name": "GET /api/search",
@@ -349,11 +357,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -365,6 +373,7 @@
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:resolved": "the route's handler is a stored function",
           "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
           "match:suffix": "the URL's known part matches the end of the route path (unresolved base), or the URL ends with the route's proven path below a prefix the code does not fix (prefix_assumptions UP-V1, UP-V2): confidence 0.6",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
@@ -510,6 +519,13 @@
             "id": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
             "kind": "route",
             "line": 1,
+            "login_check": {
+              "reason_count": 0,
+              "state": "none_seen",
+              "tables_read_complete": false,
+              "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+              "why": "Graphvein read the handler and everything that runs before it and found no login check."
+            },
             "method": "GET",
             "model_tables": [],
             "name": "GET /api/search",
@@ -646,11 +662,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -897,11 +913,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "state": "fresh"
         },
@@ -911,6 +927,7 @@
           "flag:handler_unresolved": "no handler resolved and not inline",
           "flag:path_assumed": "a composed path rests on an assumption, named in path_assumptions on the endpoint (GR-V5 a wrapper; RO-V1 a mount at an unknown prefix may answer first; RO-V2 a mounted app's catch-all may answer first; RO-V3 a mount that would take the path is added after it; RO-V4 one made only under a condition is not made)",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "login_check:not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
         },
@@ -918,6 +935,10 @@
           {
             "field": "rows.documented (default value: false, 1 or null)",
             "how": "endpoints with detail full shows it"
+          },
+          {
+            "field": "rows.login_check.why",
+            "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
           },
           {
             "field": "rows.name (when it equals method and path)",
@@ -965,6 +986,10 @@
             "framework": "express",
             "id": "route:web/app.js#GET%20%2Fa%402",
             "line": 107,
+            "login_check": {
+              "reason_id": "r-16796e03",
+              "state": "not_known"
+            },
             "method": "GET",
             "name": "GET /a@2",
             "path": "/z/a",
@@ -984,6 +1009,10 @@
             "framework": "express",
             "id": "route:web/app.js#GET%20%2Fz%2Fb",
             "line": 110,
+            "login_check": {
+              "reason_id": "r-16796e03",
+              "state": "not_known"
+            },
             "method": "GET",
             "path": "/z/b",
             "uncalled": {
@@ -999,6 +1028,10 @@
             "framework": "express",
             "id": "route:web/app.js#GET%20%2Fzz%2Fc",
             "line": 122,
+            "login_check": {
+              "reason_id": "r-16796e03",
+              "state": "not_known"
+            },
             "method": "GET",
             "path": "/zz/c",
             "uncalled": {
@@ -1014,6 +1047,10 @@
             "framework": "express",
             "id": "route:web/app.js#GET%20%2Fzz%2F%2A",
             "line": 123,
+            "login_check": {
+              "reason_id": "r-16796e03",
+              "state": "not_known"
+            },
             "method": "GET",
             "name": "GET /zz/*",
             "path": "/zz/{*}",
@@ -1039,6 +1076,13 @@
           "endpoint_count": 25,
           "frameworks": [
             "express"
+          ],
+          "login_check_reasons": [
+            {
+              "id": "r-16796e03",
+              "routes": 19,
+              "text": "Graphvein couldn't read all code that runs before this route."
+            }
           ],
           "never_called": 25,
           "openapi": {
@@ -1101,11 +1145,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -1115,6 +1159,7 @@
           "file_state:unchanged": "the file still has the indexed content",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:unresolved": "no handler was resolved",
+          "login_check:not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
           "shape:not_read": "this part of the request or response was not read: no claim either way",
@@ -1125,6 +1170,10 @@
           {
             "field": "ide",
             "how": "editor links: open the file at file and line; the source tool shows the lines"
+          },
+          {
+            "field": "login_check.steps",
+            "how": "the functions that run before or in the handler: endpoint with detail full"
           },
           {
             "field": "node.attributes",
@@ -1218,6 +1267,26 @@
             "id": "route:web/app.js#GET%20%2Fz%2Fb",
             "kind": "route",
             "line": 110,
+            "login_check": {
+              "reason_count": 1,
+              "reason_ids": [
+                "r-16796e03"
+              ],
+              "reasons": [
+                {
+                  "cause": "unread",
+                  "file": "web/app.js",
+                  "line": 18,
+                  "name": "process.env.SUB",
+                  "place": "router",
+                  "text": "Graphvein couldn't read all code that runs before this route."
+                }
+              ],
+              "state": "not_known",
+              "tables_read_complete": false,
+              "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+              "why": "Graphvein couldn't read all code that runs before this route."
+            },
             "method": "GET",
             "model_tables": [],
             "name": "GET /z/b",
@@ -1353,11 +1422,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "state": "fresh"
         },
@@ -1365,6 +1434,8 @@
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
           "flag:shadowed": "no composed path: an earlier mount whose prefix Graphvein read takes every path of the route (route_shadowed); the route is mounted, its paths are withheld",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "uncalled:no_caller": "no caller among the client calls Graphvein reads; this does not say that nothing calls the route"
         },
@@ -1376,6 +1447,10 @@
           {
             "field": "rows.flags (when empty)",
             "how": "no flag is set; endpoints with detail full shows the empty list"
+          },
+          {
+            "field": "rows.login_check.why",
+            "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
           },
           {
             "field": "rows.name (when it equals method and path)",
@@ -1420,6 +1495,9 @@
             "framework": "fastapi",
             "id": "route:api/app/main.py#GET%20%2Fa",
             "line": 223,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /a",
             "path": "/sh/a",
@@ -1434,6 +1512,9 @@
             "framework": "fastapi",
             "id": "route:api/app/main.py#GET%20%2Fsh%2Fearly",
             "line": 206,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "path": "/sh/early",
             "uncalled": {
@@ -1446,6 +1527,9 @@
             "framework": "fastapi",
             "id": "route:api/app/main.py#GET%20%2Fsh%2Finc-before",
             "line": 214,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "path": "/sh/inc-before",
             "uncalled": {
@@ -1461,6 +1545,10 @@
             "framework": "fastapi",
             "id": "route:api/app/main.py#GET%20%2Fsh%2F",
             "line": 241,
+            "login_check": {
+              "reason_id": "r-d415726d",
+              "state": "not_known"
+            },
             "method": "GET",
             "name": "GET /sh/",
             "path": null,
@@ -1479,6 +1567,10 @@
             "framework": "fastapi",
             "id": "route:api/app/main.py#GET%20%2Fsh%2Fa",
             "line": 231,
+            "login_check": {
+              "reason_id": "r-d415726d",
+              "state": "not_known"
+            },
             "method": "GET",
             "name": "GET /sh/a",
             "path": null,
@@ -1497,6 +1589,10 @@
             "framework": "fastapi",
             "id": "route:api/app/main.py#GET%20%2Fsh%2Finc-after",
             "line": 255,
+            "login_check": {
+              "reason_id": "r-d415726d",
+              "state": "not_known"
+            },
             "method": "GET",
             "name": "GET /sh/inc-after",
             "path": null,
@@ -1523,6 +1619,13 @@
           "endpoint_count": 45,
           "frameworks": [
             "fastapi"
+          ],
+          "login_check_reasons": [
+            {
+              "id": "r-d415726d",
+              "routes": 15,
+              "text": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+            }
           ],
           "never_called": 45,
           "openapi": {
@@ -1581,11 +1684,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "state": "fresh"
         },
@@ -1594,6 +1697,8 @@
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
           "flag:test_paths": "some composed paths are in test scope",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+          "login_check:not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all",
@@ -1607,6 +1712,10 @@
           {
             "field": "rows.flags (when empty)",
             "how": "no flag is set; endpoints with detail full shows the empty list"
+          },
+          {
+            "field": "rows.login_check.why",
+            "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
           },
           {
             "field": "rows.path_count (default value: false, 1 or null)",
@@ -1643,6 +1752,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fapp%2F%2A",
             "line": 76,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /app/*",
             "path": "/k/app/{*}",
@@ -1654,6 +1766,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems%402",
             "line": 40,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/known/items@2",
             "path": "/k/upb/known/items",
@@ -1668,6 +1783,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fdaily",
             "line": 21,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /daily",
             "path": null,
@@ -1694,6 +1812,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Finner%2F%7Bname%7D",
             "line": 31,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/inner/{name}",
             "path": null,
@@ -1716,6 +1837,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Ffiles%2F",
             "line": 23,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/files/",
             "path": null,
@@ -1738,6 +1862,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems",
             "line": 24,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/known/items",
             "path": null,
@@ -1760,6 +1887,9 @@
             "framework": "chi",
             "id": "route:server/api.go#POST%20%2Fupb%2Forders",
             "line": 17,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "POST",
             "name": "POST /upb/orders",
             "path": null,
@@ -1782,6 +1912,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D",
             "line": 16,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/orders/{id}",
             "path": null,
@@ -1804,6 +1937,10 @@
             "framework": "net/http",
             "id": "route:server/api.go#GET%20%2Fupb%2Freports%2F%7Bid%7D",
             "line": 50,
+            "login_check": {
+              "reason_id": "r-d415726d",
+              "state": "not_known"
+            },
             "method": "GET",
             "name": "GET /upb/reports/{id}",
             "path": null,
@@ -1826,6 +1963,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist",
             "line": 19,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/shared/list",
             "path": null,
@@ -1852,6 +1992,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist%402",
             "line": 27,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/shared/list@2",
             "path": null,
@@ -1878,6 +2021,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Fstats%2Fdaily",
             "line": 20,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/stats/daily",
             "path": null,
@@ -1905,6 +2051,9 @@
             "framework": "chi",
             "id": "route:server/api_test.go#GET%20%2Fupb%2Ftestonly%2Fitems",
             "line": 15,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/testonly/items",
             "path": null,
@@ -1931,6 +2080,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Fwidgets%2Flist",
             "line": 69,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/widgets/list",
             "path": null,
@@ -1957,6 +2109,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupbping",
             "line": 18,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upbping",
             "path": null,
@@ -1983,6 +2138,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2F%7Borg%7D%2Fupb%2Fsettings",
             "line": 22,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /{org}/upb/settings",
             "path": null,
@@ -2020,6 +2178,13 @@
             "chi",
             "net/http"
           ],
+          "login_check_reasons": [
+            {
+              "id": "r-d415726d",
+              "routes": 1,
+              "text": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+            }
+          ],
           "never_called": 7,
           "openapi": {
             "documented_endpoints": 0,
@@ -2051,7 +2216,7 @@
             "verdicts": [
               {
                 "count": 6,
-                "text": "No linked caller found. Some calls could not be followed and may reach it.",
+                "text": "No linked caller found. Some calls that Graphvein couldn't follow may reach them.",
                 "verdict": "possible_callers"
               },
               {
@@ -2067,7 +2232,7 @@
           {
             "kind": "callers_not_followed",
             "row": "MC-49",
-            "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (6): No linked caller found. Some calls could not be followed and may reach it. address_not_known (1): No linked caller found. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+            "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (6): No linked caller found. Some calls that Graphvein couldn't follow may reach them. address_not_known (1): No linked caller found. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
           }
         ]
       },
@@ -2108,11 +2273,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -2123,6 +2288,7 @@
           "file_state:unchanged": "the file still has the indexed content",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:resolved": "the route's handler is a stored function",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
           "match:suffix": "the URL's known part matches the end of the route path (unresolved base), or the URL ends with the route's proven path below a prefix the code does not fix (prefix_assumptions UP-V1, UP-V2): confidence 0.6",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
@@ -2299,6 +2465,13 @@
             "id": "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D",
             "kind": "route",
             "line": 16,
+            "login_check": {
+              "reason_count": 0,
+              "state": "none_seen",
+              "tables_read_complete": false,
+              "tables_unread": "Graphvein doesn't read which tables Go code uses.",
+              "why": "Graphvein read the handler and everything that runs before it and found no login check."
+            },
             "method": "GET",
             "model_tables": [],
             "name": "GET /upb/orders/{id}",
@@ -2726,11 +2899,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -2981,11 +3154,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -3154,11 +3327,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -3316,11 +3489,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -3440,7 +3613,7 @@
               "/v1/upb/orders/{id}"
             ],
             "status": "unmatched",
-            "why": "No route with a known full path matches this method and path; Base URL is not resolved"
+            "why": "No route with a known full path matches this method and path; Graphvein can't read the start of this URL"
           },
           {
             "at": "web/calls.ts:23",
@@ -3451,7 +3624,7 @@
               "/outer/upb/inner/{id}"
             ],
             "status": "unmatched",
-            "why": "No route with a known full path matches this method and path; Base URL is not resolved"
+            "why": "No route with a known full path matches this method and path; Graphvein can't read the start of this URL"
           },
           {
             "at": "web/calls.ts:24",
@@ -3588,11 +3761,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -3601,6 +3774,7 @@
         "labels": {
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
         },
@@ -3608,6 +3782,10 @@
           {
             "field": "rows.documented (default value: false, 1 or null)",
             "how": "endpoints with detail full shows it"
+          },
+          {
+            "field": "rows.login_check.why",
+            "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
           },
           {
             "field": "rows.scope (default value: false, 1 or null)",
@@ -3643,6 +3821,9 @@
             "framework": "chi",
             "id": "route:server/api.go#POST%20%2Fupb%2Forders",
             "line": 17,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "POST",
             "name": "POST /upb/orders",
             "path": null,
@@ -3665,6 +3846,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D",
             "line": 16,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/orders/{id}",
             "path": null,
@@ -3733,7 +3917,7 @@
             "verdicts": [
               {
                 "count": 6,
-                "text": "No linked caller found. Some calls could not be followed and may reach it.",
+                "text": "No linked caller found. Some calls that Graphvein couldn't follow may reach them.",
                 "verdict": "possible_callers"
               },
               {
@@ -3749,7 +3933,7 @@
           {
             "kind": "callers_not_followed",
             "row": "MC-49",
-            "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (6): No linked caller found. Some calls could not be followed and may reach it. address_not_known (1): No linked caller found. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+            "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (6): No linked caller found. Some calls that Graphvein couldn't follow may reach them. address_not_known (1): No linked caller found. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
           }
         ]
       },
@@ -3775,11 +3959,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -3788,6 +3972,7 @@
         "labels": {
           "flag:prefix_unresolved": "no full path: the route is served below a prefix the code does not fix; prefix_unknown shows the known part with \"…\" for the unknown prefix, never a full path",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
           "path:prefix_unknown": "a path whose prefix the code does not fix: \"…\" stands for the unknown prefix and the rest is proven; never a full path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
         },
@@ -3795,6 +3980,10 @@
           {
             "field": "rows.documented (default value: false, 1 or null)",
             "how": "endpoints with detail full shows it"
+          },
+          {
+            "field": "rows.login_check.why",
+            "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
           },
           {
             "field": "rows.scope (default value: false, 1 or null)",
@@ -3830,6 +4019,9 @@
             "framework": "chi",
             "id": "route:server/api.go#GET%20%2Fupb%2Finner%2F%7Bname%7D",
             "line": 31,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /upb/inner/{name}",
             "path": null,
@@ -3898,7 +4090,7 @@
             "verdicts": [
               {
                 "count": 6,
-                "text": "No linked caller found. Some calls could not be followed and may reach it.",
+                "text": "No linked caller found. Some calls that Graphvein couldn't follow may reach them.",
                 "verdict": "possible_callers"
               },
               {
@@ -3914,7 +4106,7 @@
           {
             "kind": "callers_not_followed",
             "row": "MC-49",
-            "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (6): No linked caller found. Some calls could not be followed and may reach it. address_not_known (1): No linked caller found. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+            "text": "routes without a linked caller, by the row's uncalled verdict: possible_callers (6): No linked caller found. Some calls that Graphvein couldn't follow may reach them. address_not_known (1): No linked caller found. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
           }
         ]
       },

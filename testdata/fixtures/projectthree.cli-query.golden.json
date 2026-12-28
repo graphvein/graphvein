@@ -64,6 +64,10 @@
         "framework": "express",
         "handler": "function:src/server.ts#currentUser",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -311,6 +315,10 @@
             "framework": "express",
             "handler": "function:src/server.ts#currentUser",
             "handler_inline": false,
+            "login_check": {
+              "state": "none_seen",
+              "version": 1
+            },
             "method": "GET",
             "middleware": [],
             "paths": [
@@ -605,6 +613,10 @@
         "framework": "axum",
         "handler": "function:src/main.rs#current_user",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -766,6 +778,10 @@
         "framework": "express",
         "handler": "function:src/server.ts#health",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1170,6 +1186,10 @@
         "framework": "express",
         "handler": "function:src/server.ts#currentUser",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [

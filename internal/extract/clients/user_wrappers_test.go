@@ -48,7 +48,7 @@ func TestUDContract(t *testing.T) {
 		t.Errorf("the default branch must come last, got %s", last)
 	}
 	var source strings.Builder
-	for _, name := range []string{"user_wrappers.go", "calls.go"} {
+	for _, name := range []string{"user_wrappers.go", "declared_reading.go", "calls.go"} {
 		b, err := os.ReadFile(name)
 		if err != nil {
 			t.Fatal(err)
@@ -58,6 +58,20 @@ func TestUDContract(t *testing.T) {
 	for _, row := range UserWrapperRows {
 		if !strings.Contains(source.String(), `udTag("`+row+`")`) {
 			t.Errorf("no branch reports %s", row)
+		}
+	}
+}
+
+// TestDeclaredWrapperText: the assumption names the function, the default
+// export by its file, and the text in front of the path (row UD-L1).
+func TestDeclaredWrapperText(t *testing.T) {
+	for want, attrs := range map[string]map[string]any{
+		"graphvein.yaml declares get (web/http.ts) an HTTP client wrapper (clients.wrappers): the source does not prove it sends this request":                                                         {"module": "web/http.ts", "function": "get"},
+		"graphvein.yaml declares get (web/http.ts) an HTTP client wrapper that puts /api/v1 in front of the path (clients.wrappers): the source does not prove it sends this request":                  {"module": "web/http.ts", "function": "get", "prefix": "/api/v1"},
+		"graphvein.yaml declares the default export of web/useQuery.ts an HTTP client wrapper that puts /api in front of the path (clients.wrappers): the source does not prove it sends this request": {"module": "web/useQuery.ts", "function": "default", "prefix": "/api"},
+	} {
+		if got := DeclaredWrapperText(map[string]any{"declared_wrapper": attrs}); got != want {
+			t.Errorf("%q, want %q", got, want)
 		}
 	}
 }

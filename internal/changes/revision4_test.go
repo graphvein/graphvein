@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/changes"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -32,7 +33,7 @@ func TestTableAccessRelink(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		model := "from typing import Optional\n\nfrom sqlmodel import Field, SQLModel\n\n\n"
 		hero := "class Hero(SQLModel, table=True):\n    id: Optional[int] = Field(default=None, primary_key=True)\n\n\n"
 		guild := "class Guild(SQLModel, table=True):\n    id: Optional[int] = Field(default=None, primary_key=True)\n\n\n"

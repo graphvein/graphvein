@@ -80,6 +80,21 @@ func TestOfflineRunMakesNoNetworkAttempts(t *testing.T) {
 			t.Fatal(args, code, stderr.String())
 		}
 	}
+	// The user's agent writes the overview page: Graphvein only prints,
+	// checks and stores.
+	code, text, errText := runCLI("task", "show", "overview", root)
+	if code != 0 {
+		t.Fatal(code, errText)
+	}
+	for _, args := range [][]string{
+		{"task", "submit", "overview", root, "--file", answerFile(t, text, "A program.")},
+		{"task", "list", root},
+		{"task", "submit", "overview", root, "--remove"},
+	} {
+		if code, out, errText := runCLI(args...); code != 0 {
+			t.Fatal(args, code, out, errText)
+		}
+	}
 	mu.Lock()
 	defer mu.Unlock()
 	if len(events) != 0 || len(dnsHits) != 0 {

@@ -21,8 +21,13 @@ export function callerHits(node: PresentedNode, rests: readonly Assumption[], de
   if (cond !== null) out.push({ kind: "conditional", text: `Conditional: ${cond}.` });
   if (isTestScope(node)) out.push({ kind: "test_scope", text: "The call is in test code." });
   if (isDocumentationScope(node)) out.push({ kind: "docs_only", text: "A documentation example: not a production caller." });
-  if (rests.length > 0) out.push({ kind: "assumption", text: assumptionTitle(rests) });
+  // What the reader wrote in graphvein.yaml has the marker of its own, with
+  // the whole sentence in its tooltip; the line above the list says it once.
+  const mine = rests.filter((a) => a.declared);
+  const others = rests.filter((a) => !a.declared);
+  if (others.length > 0) out.push({ kind: "assumption", text: assumptionTitle(others) });
   if (viaWrapper(node)) out.push({ kind: "wrapper" });
+  if (declared === null && mine.length > 0) out.push({ kind: "declared", text: `Declared by you: ${mine.map((a) => a.full).join("\n")}` });
   if (declared !== null) out.push({ kind: "declared", text: `Declared by you: ${declared.replace(/^Assumption: /, "")}` });
   return out;
 }

@@ -2,10 +2,10 @@ package typescript
 
 import (
 	"context"
-	"path/filepath"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 func TestDeclarationMutationRoots(t *testing.T) {
@@ -36,7 +36,7 @@ function run(Named: unknown, Namespace: unknown) {
   Default.push(1);
 }
 `)
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(results, err)
 	}

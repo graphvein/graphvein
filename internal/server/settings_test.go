@@ -490,8 +490,22 @@ func TestSettingsAppliesAtOnce(t *testing.T) {
 	if ui.ImpactDepth == nil || *ui.ImpactDepth != 4 || ui.ChainDepth == nil || *ui.ChainDepth != 8 {
 		t.Errorf("depths after the edit: %+v", ui)
 	}
+	// What the repository allows of texts a model wrote (row ST-53) is read by
+	// GET /api/v0/pages/overview.
+	preview, _ = ss.previewApply("operations", `[{"op":"set","key":"understanding.allow","value":"off"}]`)
+	if preview.ReindexNeeded {
+		t.Errorf("understanding.allow offered a re-index: %+v", preview)
+	}
+	var page struct {
+		Allowed bool
+		Reason  *string
+	}
+	_ = json.Unmarshal(ss.do(http.MethodGet, overviewPagePath+"?only=state", "", nil).Body.Bytes(), &page)
+	if page.Allowed || page.Reason == nil || !strings.Contains(*page.Reason, "understanding.allow: off") {
+		t.Errorf("overview page after the edit: %+v", page)
+	}
 	for _, k := range config.SettingKeys() {
-		if k.Applies == config.AppliesAtOnce && !map[string]bool{"ui.labels": true, "ide.editor": true, "architecture.hide": true, "ui.impact_depth": true, "ui.chain_depth": true}[k.Key] {
+		if k.Applies == config.AppliesAtOnce && !map[string]bool{"ui.labels": true, "ide.editor": true, "architecture.hide": true, "ui.impact_depth": true, "ui.chain_depth": true, "understanding.allow": true}[k.Key] {
 			t.Errorf("%s is at once but no endpoint is known to read it per request", k.Key)
 		}
 	}

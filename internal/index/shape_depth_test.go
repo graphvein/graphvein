@@ -9,6 +9,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -31,7 +32,7 @@ func TestShapeDepthResolution(t *testing.T) {
 			}
 		}
 		var b bytes.Buffer
-		opt := Options{Repository: "fixture", GeneratedAt: "2026-11-20T00:00:00Z", ShapeDepth: option, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "wazero")}}
+		opt := Options{Repository: "fixture", GeneratedAt: "2026-11-20T00:00:00Z", ShapeDepth: option, Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 		return Emit(context.Background(), root, s, &b, opt)
 	}
 	for _, c := range []struct {

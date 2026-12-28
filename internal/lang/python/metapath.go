@@ -69,7 +69,6 @@ gc
 genericpath
 io
 itertools
-linecache
 marshal
 ntpath
 os

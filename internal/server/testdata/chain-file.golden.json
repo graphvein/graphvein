@@ -69,6 +69,17 @@
         "count": 1,
         "dashed": false,
         "evidence": [],
+        "from": "function:ui/src/app.ts#useItems",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "rpc_call:ui/src/app.ts#useItems.RPC%20api.item.list.useQuery",
+        "wording": "makes request"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [],
         "from": "ipc_call:ui/src/app.ts#useItems.INVOKE%20%27greet%27",
         "kind": "invokes_command",
         "row": "CH5",
@@ -86,6 +97,34 @@
         "tier": "fact",
         "to": "client_call:ui/src/app.ts#ItemsService.readItems.GET%20%2Fitems",
         "wording": "makes request"
+      },
+      {
+        "assumptions": [
+          {
+            "id": "trpc_type_router",
+            "text": "The client is typed with AppRouter from api/router.ts. The link assumes that the server it calls serves this router."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [],
+        "from": "rpc_call:ui/src/app.ts#useItems.RPC%20api.item.list.useQuery",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "rpc_procedure:ui/src/app.ts#router.PROCEDURE%20list",
+        "wording": "calls procedure"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [],
+        "from": "rpc_procedure:ui/src/app.ts#router.PROCEDURE%20list",
+        "kind": "exposes_procedure",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "function:ui/src/app.ts#listItems",
+        "wording": "handled by"
       },
       {
         "count": 1,
@@ -240,13 +279,13 @@
         "bounds": [],
         "hidden_test": 0,
         "map": {
-          "folded": 2,
+          "folded": 5,
           "shown": [
             "client_call:ui/src/app.ts#ItemsService.readItems.GET%20%2Fitems",
             "file:ui/src/app.ts#ui%2Fsrc%2Fapp.ts",
             "function:ui/src/app.ts#Page",
             "function:ui/src/app.ts#Widget",
-            "function:ui/src/app.ts#useItems"
+            "function:ui/src/app.ts#listItems"
           ]
         },
         "members": [
@@ -307,6 +346,19 @@
           {
             "component": "ui",
             "file": "ui/src/app.ts",
+            "id": "function:ui/src/app.ts#listItems",
+            "kind": "function",
+            "line": 22,
+            "name": "listItems",
+            "parents": [],
+            "qualified_name": "listItems",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": "ui",
+            "file": "ui/src/app.ts",
             "id": "function:ui/src/app.ts#useItems",
             "kind": "function",
             "line": 7,
@@ -342,6 +394,36 @@
             "parents": [],
             "qualified_name": "ItemsService.readItems",
             "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "command": "item.list",
+            "component": "ui",
+            "file": "ui/src/app.ts",
+            "id": "rpc_call:ui/src/app.ts#useItems.RPC%20api.item.list.useQuery",
+            "kind": "rpc_call",
+            "line": 20,
+            "name": "useItems.RPC api.item.list.useQuery",
+            "parents": [],
+            "qualified_name": "useItems.RPC api.item.list.useQuery",
+            "row": "",
+            "status": "linked",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "command": "item.list",
+            "component": "ui",
+            "file": "ui/src/app.ts",
+            "id": "rpc_procedure:ui/src/app.ts#router.PROCEDURE%20list",
+            "kind": "rpc_procedure",
+            "line": 21,
+            "name": "router.PROCEDURE list",
+            "parents": [],
+            "qualified_name": "router.PROCEDURE list",
+            "row": "",
+            "status": "rooted",
             "tier": "fact",
             "tier_step": 0
           }
@@ -457,7 +539,7 @@
             "file": "api/items.py",
             "id": "function:api/items.py#read_items._fmt",
             "kind": "function",
-            "line": 21,
+            "line": 24,
             "name": "read_items._fmt",
             "parents": [
               "function:api/items.py#read_items"
@@ -487,7 +569,7 @@
             "file": "api/items.py",
             "id": "function:api/items.py#read_items_log",
             "kind": "function",
-            "line": 22,
+            "line": 25,
             "name": "read_items_log",
             "parents": [
               "function:api/items.py#read_items"
@@ -527,7 +609,7 @@
     }
   },
   "map": {
-    "folded": 2,
+    "folded": 5,
     "open_in_flow": true,
     "per_step": 5,
     "shown": 13,
@@ -571,6 +653,17 @@
         "count": 1,
         "dashed": false,
         "evidence": [],
+        "from": "function:ui/src/app.ts#listItems",
+        "kind": "exposes_procedure",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "rpc_procedure:ui/src/app.ts#router.PROCEDURE%20list",
+        "wording": "handles procedure"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [],
         "from": "function:ui/src/app.ts#useItems",
         "kind": "calls",
         "row": "CH1",
@@ -599,6 +692,34 @@
         "tier": "fact",
         "to": "function:ui/src/app.ts#useItems",
         "wording": "called by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [],
+        "from": "rpc_call:ui/src/app.ts#useItems.RPC%20api.item.list.useQuery",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:ui/src/app.ts#useItems",
+        "wording": "made in"
+      },
+      {
+        "assumptions": [
+          {
+            "id": "trpc_type_router",
+            "text": "The client is typed with AppRouter from api/router.ts. The link assumes that the server it calls serves this router."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [],
+        "from": "rpc_procedure:ui/src/app.ts#router.PROCEDURE%20list",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "rpc_call:ui/src/app.ts#useItems.RPC%20api.item.list.useQuery",
+        "wording": "called by"
       }
     ],
     "ends": [
@@ -616,13 +737,13 @@
         "bounds": [],
         "hidden_test": 0,
         "map": {
-          "folded": 2,
+          "folded": 5,
           "shown": [
             "client_call:ui/src/app.ts#ItemsService.readItems.GET%20%2Fitems",
             "file:ui/src/app.ts#ui%2Fsrc%2Fapp.ts",
             "function:ui/src/app.ts#Page",
             "function:ui/src/app.ts#Widget",
-            "function:ui/src/app.ts#useItems"
+            "function:ui/src/app.ts#listItems"
           ]
         },
         "members": [
@@ -683,6 +804,19 @@
           {
             "component": "ui",
             "file": "ui/src/app.ts",
+            "id": "function:ui/src/app.ts#listItems",
+            "kind": "function",
+            "line": 22,
+            "name": "listItems",
+            "parents": [],
+            "qualified_name": "listItems",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": "ui",
+            "file": "ui/src/app.ts",
             "id": "function:ui/src/app.ts#useItems",
             "kind": "function",
             "line": 7,
@@ -718,6 +852,36 @@
             "parents": [],
             "qualified_name": "ItemsService.readItems",
             "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "command": "item.list",
+            "component": "ui",
+            "file": "ui/src/app.ts",
+            "id": "rpc_call:ui/src/app.ts#useItems.RPC%20api.item.list.useQuery",
+            "kind": "rpc_call",
+            "line": 20,
+            "name": "useItems.RPC api.item.list.useQuery",
+            "parents": [],
+            "qualified_name": "useItems.RPC api.item.list.useQuery",
+            "row": "",
+            "status": "linked",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "command": "item.list",
+            "component": "ui",
+            "file": "ui/src/app.ts",
+            "id": "rpc_procedure:ui/src/app.ts#router.PROCEDURE%20list",
+            "kind": "rpc_procedure",
+            "line": 21,
+            "name": "router.PROCEDURE list",
+            "parents": [],
+            "qualified_name": "router.PROCEDURE list",
+            "row": "",
+            "status": "rooted",
             "tier": "fact",
             "tier_step": 0
           }

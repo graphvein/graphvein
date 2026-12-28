@@ -1,0 +1,8 @@
+{
+  "name": "@acme/vue",
+  "private": true,
+  "devDependencies": {
+    "@vue/tsconfig": "^0.9.0",
+    "@tsconfig/strictest": "^2.0.0"
+  }
+}

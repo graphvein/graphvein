@@ -1,0 +1,12 @@
+package com.example.loose;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class LooseController {
+    @GetMapping("/unknown/hello")
+    public String page1() {
+        return "/unknown/hello";
+    }
+}

@@ -14,9 +14,10 @@
 Claude Code with Opus 5.5 answered **53 of 63** right on its own, **62 of 63** with Graphvein, on two
 projects we test with ([how we measured](docs/evidence/benchmark/results-2026-11-24.md)).
 
-[Download Graphvein](#install), then run it in your repository:
+Install Graphvein with npm ([other ways](#install)), then run it in your repository:
 
 ```bash
+npm install -g graphvein
 graphvein index
 graphvein serve .
 ```
@@ -40,10 +41,17 @@ locally and uses no LLM.
 - **Architecture, schema, commands and tools.** Components and the links
   between them, tables from migrations and ORM models, and the CLI
   commands and MCP tools of Go, TypeScript, Python and Rust programs.
+- **Security facts.** Which routes check a login before they do their work,
+  where files hold passwords or tokens, which ports Compose files publish and
+  which outside systems the code calls.
 - **Every answer says how it was found.** A fact, an inferred link with
   the assumption it rests on, or an unknown that is counted, never
   guessed; what Graphvein could not read is listed, with questions you
   can answer so it reads more.
+
+Your own coding agent can write an overview of the project from these facts
+([graphvein task](docs/cli/task.md)). Graphvein checks that the code named behind
+every statement exists, and calls no model itself.
 
 It opens no network connection except to what you configure yourself,
 such as a team Postgres database or the Try it out environment you select
@@ -55,24 +63,27 @@ Each line links to a page with screenshots on real repositories and what
 the feature does not do.
 
 - **Understand a codebase**
-  - [API callers](https://graphvein.com/features/apis-and-callers/): which calls reach this route, which could not be linked, and which service it belongs to; Spring MVC routes, a filter by service, and what middleware reads and answers (new); paths handed to a function, a hook or a component (new).
-  - [Architecture](https://graphvein.com/features/architecture-and-flows/): the parts and the links between them, the calls between services, and a route's path to its tables; links to a service you name (new).
-  - [Schema](https://graphvein.com/features/schema-and-data/): tables from SQL migrations, Alembic migrations (new) and ORM models, with their assumptions, and the code that uses them (SQLAlchemy queries new).
+  - [First look](https://graphvein.com/features/first-look/) (new): what a project consists of, an overview in words that your own agent writes, and the decision records kept in the repository.
+  - [API callers](https://graphvein.com/features/apis-and-callers/): which calls reach this route or procedure, which could not be linked, and which service it belongs to; tRPC and Effect RPC procedures (new); request and response of Spring MVC routes (new).
+  - [Architecture](https://graphvein.com/features/architecture-and-flows/): the parts and the links between them, the calls between services, and a route's path to its tables.
+  - [Schema](https://graphvein.com/features/schema-and-data/): tables from SQL migrations, Alembic migrations and ORM models, with their assumptions, and the code that uses them; Supabase functions, edge functions and storage buckets (new).
   - [CLI & MCP](https://graphvein.com/features/cli-and-mcp/): the commands and MCP tools a Go, TypeScript, Python or Rust program exposes.
-- **Change it safely**
-  - [Change impact](https://graphvein.com/features/change-impact/): what a change may reach across the stack, before it is merged; far more callers of Go methods (new).
+- **Change and review it**
+  - [Change impact](https://graphvein.com/features/change-impact/): what a change may reach across the stack, before it is merged.
+  - [Security review](https://graphvein.com/features/security-review/) (new): which routes, procedures and server actions check a login, and where passwords, published ports and outside systems are written; tables to hand on as Excel, CSV or JSON.
   - [Across repos](https://graphvein.com/features/projects/): calls in one repository linked to routes in another.
-- **Check the answers, use them from an agent**
-  - [Precision](https://graphvein.com/features/precision-and-evidence/): how each answer was found, what it could not read, and the questions that help it read more.
-  - [For agents](https://graphvein.com/features/mcp-server/): a read-only MCP server over the same index, with a text search that names the function or route around each match (new).
+- **Ask, and check the answer**
+  - [For agents](https://graphvein.com/features/mcp-server/): a read-only MCP server over the same index, with text search; one command connects your agent (new).
+  - [Precision](https://graphvein.com/features/precision-and-evidence/): how each answer was found, and what could not be read, by cause (new), with the questions that help it read more.
 
 ## Status
 
 <!-- site:status -->
-**Preview release (v0.4.3); contributions welcome** under the contributor licence agreement ([CONTRIBUTING.md](CONTRIBUTING.md)). What works today:
+**Preview release (v0.4.4); contributions welcome** under the contributor licence agreement ([CONTRIBUTING.md](CONTRIBUTING.md)). What works today:
 `graphvein index` builds the index of a repository, and `graphvein serve`
 opens a local web UI on it with the sections Overview (a summary of the
-repository), API (routes and their callers), Changes (what a change reaches), Architecture, Schema, Explorer
+repository), API (routes, their callers and their login checks), Changes (what a change reaches), Architecture, Schema,
+Security (what to look at first), Decisions (the decision records of the repository), Explorer
 (API documentation and a guarded "Try it out"), Project and What Graphvein
 couldn't read. Where the Compose files of a repository build several
 services that have routes, API, Explorer, Changes and "What Graphvein
@@ -84,7 +95,8 @@ can be indexed and served as one project, and `graphvein mcp` is a read-only MCP
 for coding agents. The same questions work from the command line, with
 `--json` for scripts: `graphvein callers 'GET /api/items' --json`,
 and `graphvein search` finds a text in the indexed files
-([queries](docs/cli/queries.md)). Help in the app explains every section and label
+([queries](docs/cli/queries.md)). `graphvein export` saves the tables for people
+without Graphvein ([export](docs/cli/export.md)). Help in the app explains every section and label
 ([guide](docs/guide/1-start-here.md)). What Graphvein does not see or
 model today is listed in [known gaps](docs/known-gaps.md).
 <!-- /site:status -->
@@ -103,12 +115,15 @@ link. The number isn't a probability.
 <!-- site:status-table -->
 | Area | What is read | Measured evidence |
 |---|---|---|
-| Routes and their callers | Routes: Express, FastAPI, Axum, Go `net/http`, chi, gin, echo and gorilla/mux, annotated Spring MVC controllers, Next.js App Router and Pages Router API routes, Angular and Tauri commands. Calls: `fetch`, axios, Angular `HttpClient`, AngularJS `$http` calls of a page that nginx serves ([AngularJS](docs/extract/angularjs-http.md)), hey-api and Orval generated clients, the Supabase JS client, API client classes and `useSWR`, with Next.js `NEXT_PUBLIC_*` path values from committed env files; calls in documentation examples are counted apart from production code ([routes](docs/extract/routes.md), [clients](docs/extract/clients.md), [documentation scope](docs/extract/documentation-scope.md)). Outgoing calls of server code: Go `net/http`, Python `requests`, `httpx`, `aiohttp` and `urllib`, Rust `reqwest`, `ureq` and hyper, and Node.js clients, linked to another service's routes where Compose, environment files, Dockerfiles or Kubernetes manifests prove the service, through nginx, Traefik, Envoy and Ingress gateways, or where you name a folder's service and list its address; public hosts become external systems ([service identity](docs/extract/service-identity.md)). | Route-to-caller links on three open-source repositories (langflow, owncast, seerr): 1,412 links checked one by one against the source code, all correct (the first measurement found 22 false links, 94.6%, since fixed). Not every call gets a link: between 87% and 96% in these projects, counted from their source ([counts and reasons](docs/evidence/link-precision.md#how-many-calls-are-linked)). The recall figures published before v0.4.3 left out calls and were too high ([correction](docs/evidence/link-precision.md#correction-of-the-earlier-recall-figures)). Links of outgoing server calls and between services are not checked yet, apart from 9 service links of one public demo ([link precision](docs/evidence/link-precision.md)). |
+| Routes and their callers | Routes: Express, FastAPI, Axum, Go `net/http`, chi, gin, echo and gorilla/mux, annotated Spring MVC controllers, Next.js App Router and Pages Router API routes, Angular and Tauri commands. Procedures: tRPC ([tRPC](docs/extract/trpc.md)) and Effect RPC ([Effect RPC](docs/extract/effect-rpc.md)), with the calls that reach them. Request and response of Express, Next.js, FastAPI, Axum, Go and Spring MVC routes ([shapes](docs/extract/route-shape.md)). Calls: `fetch`, axios, Angular `HttpClient`, AngularJS `$http` calls of a page that nginx serves ([AngularJS](docs/extract/angularjs-http.md)), hey-api and Orval generated clients, the Supabase JS client, API client classes and `useSWR`, with Next.js `NEXT_PUBLIC_*` path values from committed env files; calls in documentation examples are counted apart from production code ([routes](docs/extract/routes.md), [clients](docs/extract/clients.md), [documentation scope](docs/extract/documentation-scope.md)). Outgoing calls of server code: Go `net/http`, Python `requests`, `httpx`, `aiohttp` and `urllib`, Rust `reqwest`, `ureq` and hyper, and Node.js clients, linked to another service's routes where Compose, environment files, Dockerfiles or Kubernetes manifests prove the service, through nginx, Traefik, Envoy and Ingress gateways, or where you name a folder's service and list its address; public hosts become external systems ([service identity](docs/extract/service-identity.md)). | Route-to-caller links on three open-source repositories (langflow, owncast, seerr): 1,412 links checked one by one against the source code, all correct (the first measurement found 22 false links, 94.6%, since fixed). Not every call gets a link: between 87% and 96% in these projects, counted from their source ([counts and reasons](docs/evidence/link-precision.md#how-many-calls-are-linked)). The recall figures published before v0.4.3 left out calls and were too high ([correction](docs/evidence/link-precision.md#correction-of-the-earlier-recall-figures)). Links of outgoing server calls and between services are not checked yet, apart from 9 service links of one public demo ([link precision](docs/evidence/link-precision.md)). |
 | TypeScript and JavaScript call binding | Calls to functions, classes and object members by name, with static dispatch; a call Graphvein cannot bind stays unresolved ([TypeScript resolution](docs/lang/typescript-resolution.md)). | 0 wrong call edges against the language's own scope analysis on 12 corpora: 11 public open-source repositories and Graphvein's own web UI ([call binding](docs/evidence/call-binding.md)). |
-| Schema | SQL migrations, judged under Postgres rules; models of SQLModel, SQLAlchemy (declarative, Core and Flask-SQLAlchemy), Prisma, Drizzle, Sequelize, TypeORM, Diesel and GORM; Supabase generated types; Alembic migrations in the forms audited, without assuming a dialect ([schema](docs/extract/schema.md), [Alembic](docs/extract/schema-alembic.md)). Which functions read or write a table: queries of sqlx, SQLModel, SQLAlchemy, Prisma, Drizzle and the Supabase JS client ([table access](docs/extract/table-access.md)). | Where an oracle harness exists, facts are compared with the catalog of a real database, and a fact is marked checked only for a form the oracle compared. MySQL, SQL Server and CockroachDB facts are mapped, not checked ([known gaps](docs/known-gaps.md#schema)). |
+| Schema | SQL migrations, judged under Postgres rules; models of SQLModel, SQLAlchemy (declarative, Core and Flask-SQLAlchemy), Prisma, Drizzle, Sequelize, TypeORM, Diesel and GORM; Supabase generated types; Alembic migrations in the forms audited, without assuming a dialect ([schema](docs/extract/schema.md), [Alembic](docs/extract/schema-alembic.md)). Which functions read or write a table: queries of sqlx, SQLModel, SQLAlchemy, Prisma, Drizzle and the Supabase JS client ([table access](docs/extract/table-access.md)), and which code calls a Supabase SQL function or edge function or uses a storage bucket ([Supabase](docs/extract/supabase.md)). | Where an oracle harness exists, facts are compared with the catalog of a real database, and a fact is marked checked only for a form the oracle compared. MySQL, SQL Server and CockroachDB facts are mapped, not checked ([known gaps](docs/known-gaps.md#schema)). |
 | Project linking | Calls in one repository linked to routes in another, labelled inferred with the assumption they rest on; a call several members could serve stays ambiguous until a `consumes` declaration settles it ([project](docs/cli/project.md)). | No separate measurement yet ([known gaps](docs/known-gaps.md#project-mode)). |
 | CLI commands and MCP tools | Go: cobra (also command tables), the MCP Go SDK and mcp-go, as facts, with handlers and some details inferred under named assumptions ([Go](docs/contract/claims/entry-go.md)). TypeScript and JavaScript: commander, yargs and the MCP TypeScript SDK, inferred only, each with the assumptions it rests on ([TypeScript](docs/contract/claims/entry-typescript.md)). Python: click, Typer, the MCP Python SDK and FastMCP, inferred only ([Python](docs/contract/claims/entry-python.md)). Rust: clap and rmcp, as facts, with some details inferred ([Rust](docs/contract/claims/entry-rust.md)). Callers are not modelled ([entry points](docs/contract/claims/entry-points.md)). | Each inferred detail names the number of claims on real repositories it was checked against: 266 Python and 66 Rust claims read against their source, all correct; no separate precision measurement yet ([known gaps](docs/known-gaps.md)). |
-| MCP server | Read-only tools for routes, callers, call chains, tables, change impact, names, text and source over the index ([mcp](docs/cli/mcp.md)). | Benchmark of 21 questions, three agents, three repetitions each: correct runs out of 63 rose from 53 to 62 (Claude Code) and from 56 to 61 (opencode) with the MCP server; Codex was at 59 without it and 59 to 61 with it, within run-to-run variation. Round 3: with new server instructions, default Codex called Graphvein's tools in 26 of 63 runs, against 2 of 63 before ([results](docs/evidence/benchmark/results-2026-11-24.md#round-3)). |
+| Login checks | For each route, tRPC procedure and Next.js server action: a check was seen before the work is done, none was seen, or it is not known and why. Read for Express, Next.js, FastAPI, Axum, gin, chi, echo, `net/http` and Spring MVC with Spring Security, also where the check asks another service. A check in a gateway outside the repository is not part of it ([login checks](docs/extract/login-checks.md)). | Results on public projects were compared with the source, one by one: all 140 "seen" and all 40 "none seen" were right, and 17 of 20 "not known" named code that can decide it ([counts and samples](docs/evidence/counts-v0.4.4.md#results-compared-with-the-source)). |
+| Security overview | Places of passwords, tokens and private keys in code, deployment and CI files, by name and format, never the value; ports that Compose files publish; outside systems the code calls; routes without a caller ([what is read](docs/contract/claims/security-overview.md)). | In samples on public projects 63 of 66 places held a password, token or key, and all 44 published ports and all 62 outside systems were right ([every sample](docs/evidence/counts-v0.4.4.md#results-compared-with-the-source)). It is no scan for vulnerabilities, and a count of zero says which files were read. |
+| Decision records | Records kept as Markdown or AsciiDoc files, such as ADRs and RFCs: title, status, date, what replaces them, and the files, routes and services they name ([what is read](docs/contract/claims/decision-records.md)). | Status, date, relations and named files were compared with the records of public projects ([every sample](docs/evidence/counts-v0.4.4.md#results-compared-with-the-source)). |
+| MCP server | Read-only tools for routes, callers, call chains, tables, change impact, login checks, security, decision records, names, text and source over the index ([mcp](docs/cli/mcp.md)). | Benchmark of 21 questions, three agents, three repetitions each: correct runs out of 63 rose from 53 to 62 (Claude Code) and from 56 to 61 (opencode) with the MCP server; Codex was at 59 without it and 59 to 61 with it, within run-to-run variation. Round 3: with new server instructions, default Codex called Graphvein's tools in 26 of 63 runs, against 2 of 63 before ([results](docs/evidence/benchmark/results-2026-11-24.md#round-3)). |
 
 Calls Graphvein cannot link are not hidden: the API section counts them
 as unmatched, dynamic or behind a wrapper, and selecting a count lists the
@@ -119,10 +134,34 @@ nothing calls a route ([uncalled routes](docs/contract/claims/uncalled-routes.md
 
 ## Install
 
+With [Node.js](https://nodejs.org/) 18 or newer, on Windows, macOS and Linux
+(x64 and Arm64):
+
+```bash
+npm install -g graphvein
+```
+
+Or try it without installing: `npx graphvein` opens the web UI, where you add
+a repository.
+
+Then connect your coding agent (Claude Code, Codex, OpenCode, T3 Code or
+Google Antigravity). This lists the agents it finds and the command that
+connects each; that command shows the change and asks first
+([connect](docs/cli/connect.md)):
+
+```bash
+graphvein connect
+```
+
+The npm package brings the same program as the archives below. It runs no
+install script and downloads nothing from another place, and the
+[npm workflow](.github/workflows/npm.yml) publishes it with provenance.
+
 `graphvein serve` opens the web UI at `http://127.0.0.1:7420/`, on your
 own computer only. `graphvein` with no arguments, or a double-click on
-the binary, opens the web UI where you add a repository. To install with
-Go, see [below](#without-warnings-install-with-go).
+the binary, opens the web UI where you add a repository.
+
+### Download an archive
 
 Each [release](https://github.com/graphvein/graphvein/releases/latest)
 has one archive per system (Windows, macOS and Linux, each for x86-64 and
@@ -137,7 +176,7 @@ they are not code-signed. Download the archive for your system and
 `sha256sum`; on macOS use `shasum -a 256 -c` in its place):
 
 ```bash
-grep graphvein-v0.4.3-linux-amd64.tar.gz SHA256SUMS | sha256sum -c
+grep graphvein-v0.4.4-linux-amd64.tar.gz SHA256SUMS | sha256sum -c
 ```
 
 **Provenance.** Each archive has a build provenance attestation that ties
@@ -145,10 +184,10 @@ it to the workflow run and the commit it was built from. With the
 [GitHub CLI](https://cli.github.com/):
 
 ```bash
-gh attestation verify graphvein-v0.4.3-linux-amd64.tar.gz --repo graphvein/graphvein
+gh attestation verify graphvein-v0.4.4-linux-amd64.tar.gz --repo graphvein/graphvein
 ```
 
-Unpack it (`tar -xzf graphvein-v0.4.3-linux-amd64.tar.gz`; on Windows,
+Unpack it (`tar -xzf graphvein-v0.4.4-linux-amd64.tar.gz`; on Windows,
 Extract All in File Explorer) and put the folder on your `PATH`, or call
 the binary by its path: `graphvein version` prints the version you
 downloaded.
@@ -199,7 +238,7 @@ go install github.com/graphvein/graphvein/cmd/graphvein@latest
 It needs Go 1.21 or newer, which downloads the Go toolchain the module
 requires when yours is older. The binary goes to `$(go env GOPATH)/bin`
 and `graphvein version` reports the module version you installed (use
-`@v0.4.3` for a given release). To build from a checkout instead, see the
+`@v0.4.4` for a given release). To build from a checkout instead, see the
 next section.
 
 ## Building and running

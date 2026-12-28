@@ -240,6 +240,7 @@ func TestAccessCoverage(t *testing.T) {
 		{"SQLModel group (CT-P1..P5)", table(map[string]any{"source": "model", "tool": "sqlmodel"}), true},
 		{"Prisma group (CT-R1..R3)", table(map[string]any{"source": "model", "tool": "prisma"}), true},
 		{"Drizzle group (CT-Z1..Z4)", table(map[string]any{"source": "model", "tool": "drizzle"}), true},
+		{"SQLAlchemy group (CT-P)", table(map[string]any{"source": "model", "tool": "sqlalchemy"}), true},
 		{"Sequelize group (no rows yet)", table(map[string]any{"source": "model", "tool": "sequelize"}), false},
 		{"no node", nil, false},
 		{"a column is no table", &contract.Node{Kind: "column", Attributes: map[string]any{"dialect": "postgres"}}, false},

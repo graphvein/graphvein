@@ -55,6 +55,8 @@ import {
   withoutFactTier,
 } from "@/sections/api/entryParts";
 import type { EntrySub } from "@/sections/api/params";
+import { PathTail } from "@/components/PathTail";
+import { PeekPopover } from "@/components/PeekPopover";
 import { EntryBadge, IdeButton } from "@/sections/api/parts";
 import { SharesCodeSection } from "@/sections/api/SharesCode";
 
@@ -697,7 +699,7 @@ function EntryStrip({ summary, premise }: { summary: EntrySummary; premise: Entr
             data-testid={`strip-not-read-${t}`}
           >
             {summary.registrations_not_read}.{" "}
-            <a href="#/unread" className="text-primary hover:underline">
+            <a href="#/unread?cause=source_in_part&all=1" className="text-primary hover:underline">
               Show the files
             </a>
           </span>
@@ -1350,40 +1352,45 @@ export function EntryDetailView({
       data-tier={d.tier}
     >
       <div className="grid gap-3 px-5 pt-3.5 pb-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <EntryBadge
-            transport={d.transport}
-            label={d.transport === "cli" ? "CLI" : "MCP tool"}
-          />
-          <h2
-            className={cn(
-              "m-0 font-mono text-[17px] font-semibold [overflow-wrap:anywhere]",
-              inferred && "italic",
-            )}
-          >
-            {heading}
-          </h2>
-          {d.transport === "mcp" && typeof a.title === "string" && (
-            <span className="text-muted-foreground">{a.title}</span>
-          )}
-          {inferred && (
-            <span
-              className="inline-flex h-5 items-center rounded-full border border-dashed border-dynamic/70 bg-dynamic-soft px-2 text-[11.5px] font-medium text-dynamic"
-              data-testid="inferred-badge"
+        <div className="flex items-start gap-2.5">
+          <div className="flex min-w-0 flex-[0_1_auto] flex-wrap items-center gap-2.5">
+            <EntryBadge
+              transport={d.transport}
+              label={d.transport === "cli" ? "CLI" : "MCP tool"}
+            />
+            <h2
+              className={cn(
+                "m-0 font-mono text-[17px] font-semibold [overflow-wrap:anywhere]",
+                inferred && "italic",
+              )}
             >
-              inferred
+              {heading}
+            </h2>
+            {inferred && (
+              <span
+                className="inline-flex h-5 items-center rounded-full border border-dashed border-dynamic/70 bg-dynamic-soft px-2 text-[11.5px] font-medium text-dynamic"
+                data-testid="inferred-badge"
+              >
+                inferred
+              </span>
+            )}
+          </div>
+          {/* The place and its buttons stay on one line; a long path loses its start. */}
+          <div className="flex h-[25px] min-w-[180px] flex-1 items-center justify-end gap-2.5" data-testid="entry-place">
+            <span className="min-w-0 text-[11.5px] text-muted-foreground" title={d.endpoint.file}>
+              {line !== undefined ? <PathTail file={d.endpoint.file} line={line} /> : <span className="font-mono">{d.endpoint.file}</span>}
             </span>
-          )}
-          <span className="ml-auto font-mono text-[11.5px] text-muted-foreground">
-            {d.endpoint.file}
-            {line !== undefined ? `:${String(line)}` : ""}
-          </span>
-          <IdeButton
-            ide={d.endpoint.ide}
-            status={d.ide}
-            place={d.endpoint.file}
-          />
+            <PeekPopover id={d.endpoint.identity} of={d.endpoint.name} />
+            <IdeButton
+              ide={d.endpoint.ide}
+              status={d.ide}
+              place={d.endpoint.file}
+            />
+          </div>
         </div>
+        {d.transport === "mcp" && typeof a.title === "string" && (
+          <p className="m-0 -mt-2 text-muted-foreground">{a.title}</p>
+        )}
         {inferred && (
           <div
             className="rounded-[10px] border-[1.5px] border-dashed border-dynamic/65 bg-dynamic-soft/60 px-3 py-2.5 text-[13px]"
@@ -1525,6 +1532,7 @@ export function EntryDetailView({
                     ? `:${String(handlerNode.span.start_line)}`
                     : ""}
                 </Quiet>
+                <PeekPopover id={handlerNode.identity} of={handlerNode.name} />
                 <IdeButton
                   ide={handlerNode.ide}
                   status={d.ide}
@@ -1596,6 +1604,7 @@ function RefinementBox({ d, refinement: r }: { d: EntryDetail; refinement: Entry
             · {node.file}
             {node.span !== null ? `:${String(node.span.start_line)}` : ""}
           </Quiet>
+          <PeekPopover id={node.identity} of={node.name} />
           <IdeButton ide={node.ide} status={d.ide} place={node.file} />
         </div>
       )}

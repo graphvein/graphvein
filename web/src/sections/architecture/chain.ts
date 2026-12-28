@@ -297,7 +297,7 @@ const EMPTY_CELLS = { protocol: UNKNOWN, auth: UNKNOWN, tls: UNKNOWN };
  * one, else the route or command nearest the start; null when the chain
  * has none (the Flow tab shows endpoints only). */
 export function flowTarget(v: ChainView, selected: string | null): string | null {
-  const endpoint = (kind: string) => kind === "route" || kind === "ipc_command";
+  const endpoint = (kind: string) => kind === "route" || kind === "ipc_command" || kind === "rpc_procedure";
   if (endpoint(v.response.start.kind)) return v.response.start.id;
   const sel = selected !== null ? v.member.get(selected) : undefined;
   if (sel !== undefined && endpoint(sel.kind)) return sel.id;
@@ -350,11 +350,11 @@ export function chainLinkIds(r: { links: readonly Link[] }, v: ChainView): Set<s
 }
 
 /** endpointOf is the link endpoint of a member: a database card for a
- * table or database, else its component directory. */
+ * table, function or storage bucket of a schema set or a database, else its component directory. */
 function endpointOf(m: ChainMember): string | null {
   if (m.kind === "database" || m.kind === "repository") return m.id;
   if (m.repository !== null) return `repository:${m.repository}`;
-  if (m.kind === "table" && m.database !== null) return m.database;
+  if ((m.kind === "table" || m.kind === "db_function" || m.kind === "storage_bucket") && m.database !== null) return m.database;
   if (m.kind === "component") return m.id;
   return m.component;
 }
@@ -366,7 +366,7 @@ export function memberTitle(m: { kind: string; name: string; method: string | nu
   // A path whose prefix the code does not fix keeps its "…" (T033 UP-33).
   const path = m.full_path ?? m.prefix_path ?? m.path;
   if (m.kind === "route" && path !== null) return `${m.method ?? ""} ${path}`.trim();
-  if (m.kind === "ipc_command" && m.command !== null) return m.command;
+  if ((m.kind === "ipc_command" || m.kind === "rpc_procedure") && m.command !== null) return m.command;
   if ((m.kind === "cli_command" || m.kind === "mcp_tool") && m.label !== undefined && m.label !== null && m.label !== "") return m.label;
   return m.name;
 }

@@ -1,0 +1,77 @@
+=== graphvein connect claude-code --project /src/shop-all
+Connect Claude Code to the project /src/shop-all.
+
+Run:
+
+  cd /src/shop-all
+  claude mcp add --scope user graphvein -- /usr/local/bin/graphvein mcp --project /src/shop-all
+
+Claude Code then offers this index in every folder you work in.
+Check:  claude mcp list, after a restart of Claude Code
+Undo:   graphvein connect claude-code --project /src/shop-all --remove
+=== graphvein connect codex --project /src/shop-all
+Connect Codex to the project /src/shop-all.
+
+Create /home/ada/.codex/config.toml:
+
+  [mcp_servers.graphvein]
+  command = "/usr/local/bin/graphvein"
+  args = ["mcp", "--project", "/src/shop-all"]
+
+Codex then offers this index in every folder you work in.
+Check:  /mcp in Codex, after a restart of Codex
+Undo:   graphvein connect codex --project /src/shop-all --remove
+=== graphvein connect opencode --project /src/shop-all
+Connect OpenCode to the project /src/shop-all.
+
+Create /home/ada/.config/opencode/opencode.json:
+
+  {
+    "mcp": {
+      "servers": {
+        "graphvein": {
+          "type": "local",
+          "command": ["/usr/local/bin/graphvein", "mcp", "--project", "/src/shop-all"]
+        }
+      }
+    }
+  }
+
+OpenCode then offers this index in every folder you work in.
+Check:  opencode mcp list, after a restart of OpenCode
+Undo:   graphvein connect opencode --project /src/shop-all --remove
+=== graphvein connect t3-code --project /src/shop-all
+Connect T3 Code to the project /src/shop-all.
+
+Create /home/ada/.t3/userdata/settings.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "command": "/usr/local/bin/graphvein",
+        "args": ["mcp", "--project", "/src/shop-all"]
+      }
+    }
+  }
+
+T3 Code was not found on this computer. If it keeps its settings in another folder, set T3CODE_HOME to that folder and run this command again.
+T3 Code then offers this index in every folder you work in.
+Check:  Settings, Tools in T3 Code, after a restart of T3 Code
+Undo:   graphvein connect t3-code --project /src/shop-all --remove
+=== graphvein connect antigravity --project /src/shop-all
+Connect Google Antigravity to the project /src/shop-all.
+
+Create /home/ada/.gemini/config/mcp_config.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "command": "/usr/local/bin/graphvein",
+        "args": ["mcp", "--project", "/src/shop-all"]
+      }
+    }
+  }
+
+Google Antigravity then offers this index in every folder you work in.
+Check:  agy mcp list, or Plugins, Installed, MCP Servers in the app, after a restart of Google Antigravity
+Undo:   graphvein connect antigravity --project /src/shop-all --remove

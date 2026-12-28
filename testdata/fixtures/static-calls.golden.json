@@ -10,7 +10,7 @@
     {
       "code": "ts_structure_unread",
       "file": "rejections.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (namespace_member=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (namespace_member=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -3374,6 +3374,10 @@
         "framework": "express",
         "handler": "function:app.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [

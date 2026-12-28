@@ -10,7 +10,7 @@ import { MarkerIcon } from "@/components/markers/Markers";
 import { PlaceNames, TEXT_BUTTON, usePlaces } from "@/components/Places";
 import { useFold } from "@/components/fold";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { assumptionTitle, PLACE, sentence, sharedLine, who, type Assumption, type SharedLine } from "@/lib/assumptions";
+import { assumptionTitle, PLACE, sentence, sharedLine, who, type Assumption, type SharedLine, type SharedWords } from "@/lib/assumptions";
 import { counted, plainText, type Noun } from "@/lib/words";
 import { cn } from "@/lib/utils";
 
@@ -78,11 +78,12 @@ function Item({ a, n, resting, total, noun }: { a: Assumption; n: number; restin
 /** AssumptionLine is the line above a list: items are the list's rows,
  * each with the ids of the assumptions it rests on. One short assumption
  * is its own sentence; else the line says how many there are and opens to
- * them. place names the kind of list, for the remembered choice. */
-export function AssumptionLine({ place, items, all, noun, className }: { place: string; items: readonly (readonly string[])[]; all: readonly Assumption[]; noun: Noun; className?: string | undefined }) {
+ * them. place names the kind of list, for the remembered choice; words are the
+ * list's own words for the line. */
+export function AssumptionLine({ place, items, all, noun, words, className }: { place: string; items: readonly (readonly string[])[]; all: readonly Assumption[]; noun: Noun; words?: SharedWords; className?: string | undefined }) {
   const [open, setOpen] = useFold(`assumptions:${place}`);
   const region = useId();
-  const line = sharedLine(items, all, noun);
+  const line = sharedLine(items, all, noun, words);
   if (line === null) return null;
   const count = counted(line.list.length, { one: "assumption", many: "assumptions" });
   return (

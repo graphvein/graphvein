@@ -29,7 +29,7 @@ export function labelWord(state: ChipState, indexer: string | null): string {
 const CHIP = "inline-flex h-5 flex-none cursor-pointer items-center gap-[5px] rounded-[5px] border pr-[7px] pl-[5px] align-middle font-sans text-[11.5px] leading-none whitespace-nowrap outline-none hover:brightness-[.97] focus-visible:ring-2 focus-visible:ring-ring";
 
 const TONE: Record<"precise" | "best_effort" | "reported", string> = {
-  precise: "border-brand/35 bg-brand-soft text-brand-text",
+  precise: "border-precise-bar/35 bg-precise-soft text-precise",
   best_effort: "border-never-bar bg-transparent text-muted-foreground",
   reported: "border-dashed border-other-bar bg-transparent text-other",
 };

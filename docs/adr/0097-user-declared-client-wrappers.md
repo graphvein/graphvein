@@ -136,7 +136,8 @@ The claim table is [User-declared wrappers](../extract/clients.md#user-declared-
 
 - No `base` key: a wrapper that prepends its own prefix cannot be declared
   faithfully (its paths would lack the prefix); `clients.base_paths`
-  applies only to unresolved bases.
+  applies only to unresolved bases. Closed by
+  [ADR 0136](0136-declared-helpers-prefix-property-attribute.md) (`prefix`).
 - No library: axios `baseURL` or Angular interceptor rules never apply to a
   declared call.
 - An options argument that is not an object literal at the call site

@@ -1,0 +1,4478 @@
+{
+  "diagnostics": [
+    {
+      "code": "unresolved_calls",
+      "file": "apps/config/src/calls.ts",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "supabase_config_unread",
+      "file": "apps/config/supabase/config.toml",
+      "message": "apps/config/supabase/config.toml: line 6: unclosed table header; the edge functions and storage buckets it declares are not read",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "apps/dropped/src/calls.ts",
+      "message": "6 calls could not be resolved without a type checker (external=0, unknown=6)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_opaque_statement",
+      "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+      "message": "apps/dropped/supabase/migrations/20240101000000_functions.sql:3: bytes 193-254: data change in a set that defines functions or triggers (a trigger may run DDL)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_migration_may_fail",
+      "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+      "message": "apps/dropped/supabase/migrations/20240102000000_code.sql:1: bytes 0-192: the code's effects are unbounded: EXECUTE runs SQL the pass does not read; it may create, change or drop any object and change search_path, so the statements after it, and the Supabase CLI's bookkeeping INSERT, may fail [contract O1.P12]; the migration may fail as a whole, and the Supabase CLI stops the set at a failed migration, so its changes and those of later migrations are unknown",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_opaque_statement",
+      "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+      "message": "apps/dropped/supabase/migrations/20240102000000_code.sql:1: bytes 0-192: DO block runs code whose effect is not visible in source",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_opaque_statement",
+      "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+      "message": "apps/dropped/supabase/migrations/20240102000000_code.sql:8: bytes 298-359: data change in a set that defines functions or triggers (a trigger may run DDL)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "apps/elsewhere/src/calls.ts",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "apps/names/src/calls.ts",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "apps/policies/src/calls.ts",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_migration_may_fail",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "message": "apps/policies/supabase/migrations/20240101000000_all.sql:2: bytes 62-177: a LANGUAGE sql function body may be refused: the columns and types of its query are not proven [contract R1b.P5]; the migration may fail as a whole, and the Supabase CLI stops the set at a failed migration, so its changes and those of later migrations are unknown",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_opaque_statement",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "message": "apps/policies/supabase/migrations/20240101000000_all.sql:3: bytes 178-243: data change in a set that defines functions or triggers (a trigger may run DDL)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_opaque_statement",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "message": "apps/policies/supabase/migrations/20240101000000_all.sql:4: bytes 244-543: DO block runs code whose effect is not visible in source",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_partial_table",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "message": "apps/policies/supabase/migrations/20240101000000_all.sql:2: bytes 62-177: table public.notes is partial: 20240101000000_all.sql may fail as a whole (a LANGUAGE sql function body may be refused: the columns and types of its query are not proven [contract R1b.P5]), so its changes to this table may not apply",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "apps/rollback/src/calls.ts",
+      "message": "7 calls could not be resolved without a type checker (external=0, unknown=7)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_migration_may_fail",
+      "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+      "message": "apps/rollback/supabase/migrations/20240101000000_kept.sql:2: bytes 88-151: the statement passes the relation name kept: kept is a name the set creates, but no such object exists at this point (it is created later, or was dropped or renamed earlier); Postgres refuses a missing object [contract O1.P1]; the migration may fail as a whole, and the Supabase CLI stops the set at a failed migration, so its changes and those of later migrations are unknown",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_opaque_statement",
+      "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+      "message": "apps/rollback/supabase/migrations/20240102000000_undone.sql:4: bytes 165-174: transaction control may undo earlier statements",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "examples/todo/src/calls.ts",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+          "span": {
+            "end_column": 104,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "alters",
+      "provenance": "fact",
+      "source": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+      "target": "db_function:apps/dropped/supabase/migrations/20240102000000_code.sql#public.made_again%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/dropped/src/calls.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 10,
+            "start_column": 9,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:apps/dropped/src/calls.ts#madeAgain",
+      "target": "db_function:apps/dropped/supabase/migrations/20240102000000_code.sql#public.made_again%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/policies/src/calls.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 6,
+            "start_column": 9,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:apps/policies/src/calls.ts#count",
+      "target": "db_function:apps/policies/supabase/migrations/20240101000000_all.sql#public.count_notes%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/rollback/src/calls.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 16,
+            "start_column": 9,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:apps/rollback/src/calls.ts#afterIt",
+      "target": "db_function:apps/rollback/supabase/migrations/20240102000000_undone.sql#public.after_it%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/rollback/src/calls.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 7,
+            "start_column": 9,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:apps/rollback/src/calls.ts#kept",
+      "target": "db_function:apps/rollback/supabase/migrations/20240101000000_kept.sql#public.kept%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "examples/todo/src/calls.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 6,
+            "start_column": 9,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:examples/todo/src/calls.ts#rpc",
+      "target": "db_function:examples/todo/supabase/migrations/20240101000000_todo.sql#public.todo_count%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/config/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/config/src/calls.ts#apps%2Fconfig%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/config/src/calls.ts#hello",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/config/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/config/src/calls.ts#apps%2Fconfig%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/config/src/calls.ts#moved",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/config/supabase/functions/hello/index.ts",
+          "span": {
+            "end_column": 0,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/config/supabase/functions/hello/index.ts#apps%2Fconfig%2Fsupabase%2Ffunctions%2Fhello%2Findex.ts",
+      "target": "edge_function:apps/config/supabase/functions/hello/index.ts#hello",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/dropped/src/calls.ts#apps%2Fdropped%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/dropped/src/calls.ts#deletedBucket",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/dropped/src/calls.ts#apps%2Fdropped%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/dropped/src/calls.ts#dropped",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/dropped/src/calls.ts#apps%2Fdropped%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/dropped/src/calls.ts#madeAgain",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/dropped/src/calls.ts#apps%2Fdropped%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/dropped/src/calls.ts#newBucket",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 0,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/dropped/supabase/migrations/20240101000000_functions.sql#apps%2Fdropped%2Fsupabase%2Fmigrations%2F20240101000000_functions.sql",
+      "target": "migration:apps/dropped/supabase/migrations/20240101000000_functions.sql#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+          "span": {
+            "end_column": 0,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/dropped/supabase/migrations/20240102000000_code.sql#apps%2Fdropped%2Fsupabase%2Fmigrations%2F20240102000000_code.sql",
+      "target": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/elsewhere/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/elsewhere/src/calls.ts#apps%2Felsewhere%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/elsewhere/src/calls.ts#invoke",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/elsewhere/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/elsewhere/src/calls.ts#apps%2Felsewhere%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/elsewhere/src/calls.ts#rpc",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/names/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/names/src/calls.ts#apps%2Fnames%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/names/src/calls.ts#bucket",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/names/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/names/src/calls.ts#apps%2Fnames%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/names/src/calls.ts#first",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/policies/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/policies/src/calls.ts#apps%2Fpolicies%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/policies/src/calls.ts#count",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/policies/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/policies/src/calls.ts#apps%2Fpolicies%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/policies/src/calls.ts#files",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+          "span": {
+            "end_column": 0,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/policies/supabase/migrations/20240101000000_all.sql#apps%2Fpolicies%2Fsupabase%2Fmigrations%2F20240101000000_all.sql",
+      "target": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/rollback/src/calls.ts#apps%2Frollback%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/rollback/src/calls.ts#afterIt",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/rollback/src/calls.ts#apps%2Frollback%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/rollback/src/calls.ts#kept",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/rollback/src/calls.ts#apps%2Frollback%2Fsrc%2Fcalls.ts",
+      "target": "function:apps/rollback/src/calls.ts#undone",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+          "span": {
+            "end_column": 0,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/rollback/supabase/migrations/20240101000000_kept.sql#apps%2Frollback%2Fsupabase%2Fmigrations%2F20240101000000_kept.sql",
+      "target": "migration:apps/rollback/supabase/migrations/20240101000000_kept.sql#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+          "span": {
+            "end_column": 0,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/rollback/supabase/migrations/20240102000000_undone.sql#apps%2Frollback%2Fsupabase%2Fmigrations%2F20240102000000_undone.sql",
+      "target": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "examples/todo/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:examples/todo/src/calls.ts#examples%2Ftodo%2Fsrc%2Fcalls.ts",
+      "target": "function:examples/todo/src/calls.ts#invoke",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "examples/todo/src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:examples/todo/src/calls.ts#examples%2Ftodo%2Fsrc%2Fcalls.ts",
+      "target": "function:examples/todo/src/calls.ts#rpc",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "examples/todo/supabase/functions/hello/index.ts",
+          "span": {
+            "end_column": 0,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:examples/todo/supabase/functions/hello/index.ts#examples%2Ftodo%2Fsupabase%2Ffunctions%2Fhello%2Findex.ts",
+      "target": "edge_function:examples/todo/supabase/functions/hello/index.ts#hello",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "examples/todo/supabase/migrations/20240101000000_todo.sql",
+          "span": {
+            "end_column": 0,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:examples/todo/supabase/migrations/20240101000000_todo.sql#examples%2Ftodo%2Fsupabase%2Fmigrations%2F20240101000000_todo.sql",
+      "target": "migration:examples/todo/supabase/migrations/20240101000000_todo.sql#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 98,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/dropped/supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:apps/dropped/supabase/migrations/20240101000000_functions.sql#public.dropped_by_code%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 93,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/dropped/supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:apps/dropped/supabase/migrations/20240102000000_code.sql#public.made_again%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 61,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/dropped/supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "storage_bucket:apps/dropped/supabase/migrations/20240101000000_functions.sql#old",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+          "span": {
+            "end_column": 61,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+      "target": "storage_bucket:apps/dropped/supabase/migrations/20240102000000_code.sql#new",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+          "span": {
+            "end_column": 115,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+      "target": "db_function:apps/policies/supabase/migrations/20240101000000_all.sql#public.count_notes%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+          "span": {
+            "end_column": 65,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+      "target": "storage_bucket:apps/policies/supabase/migrations/20240101000000_all.sql#files",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+          "span": {
+            "end_column": 61,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+      "target": "table:apps/policies/supabase/migrations/20240101000000_all.sql#public.notes",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+          "span": {
+            "end_column": 87,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/rollback/supabase/migrations/20240101000000_kept.sql#migration",
+      "target": "db_function:apps/rollback/supabase/migrations/20240101000000_kept.sql#public.kept%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+          "span": {
+            "end_column": 63,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/rollback/supabase/migrations/20240101000000_kept.sql#migration",
+      "target": "storage_bucket:apps/rollback/supabase/migrations/20240101000000_kept.sql#kept",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+          "span": {
+            "end_column": 91,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+      "target": "db_function:apps/rollback/supabase/migrations/20240102000000_undone.sql#public.after_it%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+          "span": {
+            "end_column": 89,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+      "target": "db_function:apps/rollback/supabase/migrations/20240102000000_undone.sql#public.undone%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+          "span": {
+            "end_column": 67,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+      "target": "storage_bucket:apps/rollback/supabase/migrations/20240102000000_undone.sql#undone",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "examples/todo/supabase/migrations/20240101000000_todo.sql",
+          "span": {
+            "end_column": 93,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:examples/todo/supabase/migrations/20240101000000_todo.sql#migration",
+      "target": "db_function:examples/todo/supabase/migrations/20240101000000_todo.sql#public.todo_count%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+          "span": {
+            "end_column": 59,
+            "end_line": 1,
+            "start_column": 50,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:apps/policies/supabase/migrations/20240101000000_all.sql#public.notes",
+      "target": "column:apps/policies/supabase/migrations/20240101000000_all.sql#public.notes.body",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+          "span": {
+            "end_column": 48,
+            "end_line": 1,
+            "start_column": 27,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "table:apps/policies/supabase/migrations/20240101000000_all.sql#public.notes",
+      "target": "column:apps/policies/supabase/migrations/20240101000000_all.sql#public.notes.id",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/config/src/calls.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:apps/config/src/calls.ts#apps%2Fconfig%2Fsrc%2Fcalls.ts",
+      "target": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/dropped/src/calls.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:apps/dropped/src/calls.ts#apps%2Fdropped%2Fsrc%2Fcalls.ts",
+      "target": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/elsewhere/src/calls.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:apps/elsewhere/src/calls.ts#apps%2Felsewhere%2Fsrc%2Fcalls.ts",
+      "target": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/names/src/calls.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:apps/names/src/calls.ts#apps%2Fnames%2Fsrc%2Fcalls.ts",
+      "target": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/policies/src/calls.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:apps/policies/src/calls.ts#apps%2Fpolicies%2Fsrc%2Fcalls.ts",
+      "target": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/rollback/src/calls.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:apps/rollback/src/calls.ts#apps%2Frollback%2Fsrc%2Fcalls.ts",
+      "target": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "examples/todo/src/calls.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:examples/todo/src/calls.ts#examples%2Ftodo%2Fsrc%2Fcalls.ts",
+      "target": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "examples/todo/src/calls.ts",
+          "span": {
+            "end_column": 43,
+            "end_line": 10,
+            "start_column": 9,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "invokes_edge_function",
+      "provenance": "inferred",
+      "source": "function:examples/todo/src/calls.ts#invoke",
+      "target": "edge_function:examples/todo/supabase/functions/hello/index.ts#hello",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/dropped/src/calls.ts",
+          "span": {
+            "end_column": 44,
+            "end_line": 18,
+            "start_column": 9,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "reads_bucket",
+      "provenance": "inferred",
+      "source": "function:apps/dropped/src/calls.ts#newBucket",
+      "target": "storage_bucket:apps/dropped/supabase/migrations/20240102000000_code.sql#new",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/policies/src/calls.ts",
+          "span": {
+            "end_column": 46,
+            "end_line": 10,
+            "start_column": 9,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "reads_bucket",
+      "provenance": "inferred",
+      "source": "function:apps/policies/src/calls.ts#files",
+      "target": "storage_bucket:apps/policies/supabase/migrations/20240101000000_all.sql#files",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/rollback/src/calls.ts",
+          "span": {
+            "end_column": 44,
+            "end_line": 6,
+            "start_column": 8,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "reads_bucket",
+      "provenance": "inferred",
+      "source": "function:apps/rollback/src/calls.ts#kept",
+      "target": "storage_bucket:apps/rollback/supabase/migrations/20240101000000_kept.sql#kept",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/config/supabase/functions/hello/index.ts",
+          "span": {
+            "end_column": 0,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "runs_module",
+      "provenance": "fact",
+      "source": "edge_function:apps/config/supabase/functions/hello/index.ts#hello",
+      "target": "file:apps/config/supabase/functions/hello/index.ts#apps%2Fconfig%2Fsupabase%2Ffunctions%2Fhello%2Findex.ts",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "examples/todo/supabase/functions/hello/index.ts",
+          "span": {
+            "end_column": 0,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "runs_module",
+      "provenance": "fact",
+      "source": "edge_function:examples/todo/supabase/functions/hello/index.ts#hello",
+      "target": "file:examples/todo/supabase/functions/hello/index.ts#examples%2Ftodo%2Fsupabase%2Ffunctions%2Fhello%2Findex.ts",
+      "type": "edge"
+    }
+  ],
+  "files": null,
+  "nodes": [
+    {
+      "attributes": {
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "type",
+            "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+            "row": "M2",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "name": "body",
+        "nullable": null,
+        "position": 2,
+        "previous_names": [],
+        "primary_key": null,
+        "references": null,
+        "type": "text",
+        "unique": null
+      },
+      "content_hash": "sha256:d9fbbc91492fbb3ba8e57ca15b039134e7098030a89578315a4c354f9117ccf2",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "identity": "column:apps/policies/supabase/migrations/20240101000000_all.sql#public.notes.body",
+      "kind": "column",
+      "level": 4,
+      "name": "body",
+      "qualified_name": "public.notes.body",
+      "span": {
+        "end_column": 59,
+        "end_line": 1,
+        "start_column": 50,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "claims": [
+          {
+            "fact": "exists",
+            "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "nullable",
+            "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "primary_key",
+            "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "type",
+            "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+            "row": "M2",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "fact": "unique",
+            "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+            "row": "M1",
+            "span": {
+              "end_column": 61,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ],
+        "collation": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "previous_names": [],
+        "primary_key": true,
+        "references": null,
+        "type": "bigint",
+        "unique": true
+      },
+      "content_hash": "sha256:14753f5cae241a083209ae6c3cf13a677ffe83b4b88e96a51d9da79a5443aa37",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "identity": "column:apps/policies/supabase/migrations/20240101000000_all.sql#public.notes.id",
+      "kind": "column",
+      "level": 4,
+      "name": "id",
+      "qualified_name": "public.notes.id",
+      "span": {
+        "end_column": 48,
+        "end_line": 1,
+        "start_column": 27,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [],
+        "created": {
+          "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 98,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        },
+        "definition": {
+          "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 98,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        },
+        "definition_hash": "sha256:89b02049804056127f53f995ed85464201e9103868191db9b898abf063201478",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "dropped_by_code",
+        "opaque_after": 1,
+        "previous_names": [],
+        "reasons": [
+          {
+            "migration": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+            "reason": "code of the migration may have changed or dropped it",
+            "row": "SB-F1",
+            "span": {
+              "end_column": 7,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "apps/dropped/supabase/migrations",
+        "state": "partial",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": true
+      },
+      "content_hash": "sha256:89b02049804056127f53f995ed85464201e9103868191db9b898abf063201478",
+      "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:apps/dropped/supabase/migrations/20240101000000_functions.sql#public.dropped_by_code%28%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "dropped_by_code",
+      "qualified_name": "public.dropped_by_code()",
+      "span": {
+        "end_column": 98,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [],
+        "created": {
+          "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 93,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        },
+        "definition": {
+          "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+          "span": {
+            "end_column": 104,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        },
+        "definition_hash": "sha256:8ec10b0d55318befe66266869d2994518580b22f348f13344de20c972521bf01",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "made_again",
+        "opaque_after": 1,
+        "previous_names": [],
+        "reasons": [
+          {
+            "migration": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+            "reason": "code of the migration may have changed or dropped it",
+            "row": "SB-F1",
+            "span": {
+              "end_column": 7,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "apps/dropped/supabase/migrations",
+        "state": "partial",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:8ec10b0d55318befe66266869d2994518580b22f348f13344de20c972521bf01",
+      "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+      "identity": "db_function:apps/dropped/supabase/migrations/20240102000000_code.sql#public.made_again%28%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "made_again",
+      "qualified_name": "public.made_again()",
+      "span": {
+        "end_column": 104,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 7
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [],
+        "created": {
+          "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+          "span": {
+            "end_column": 115,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        },
+        "definition": {
+          "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+          "span": {
+            "end_column": 115,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        },
+        "definition_hash": "sha256:f94284a782acf6654a6b346258c1a7b170a8026920cf07067e7d7948093ce274",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "count_notes",
+        "opaque_after": 1,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "bigint",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "apps/policies/supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:f94284a782acf6654a6b346258c1a7b170a8026920cf07067e7d7948093ce274",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "identity": "db_function:apps/policies/supabase/migrations/20240101000000_all.sql#public.count_notes%28%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "count_notes",
+      "qualified_name": "public.count_notes()",
+      "span": {
+        "end_column": 115,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [],
+        "created": {
+          "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+          "span": {
+            "end_column": 87,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        },
+        "definition": {
+          "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+          "span": {
+            "end_column": 87,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        },
+        "definition_hash": "sha256:cbba1feca0e09b35acaf8ee513e52092c6c332ff7f8ce73880676093dc08343d",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "kept",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "apps/rollback/supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:cbba1feca0e09b35acaf8ee513e52092c6c332ff7f8ce73880676093dc08343d",
+      "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+      "identity": "db_function:apps/rollback/supabase/migrations/20240101000000_kept.sql#public.kept%28%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "kept",
+      "qualified_name": "public.kept()",
+      "span": {
+        "end_column": 87,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [],
+        "created": {
+          "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+          "span": {
+            "end_column": 91,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        },
+        "definition": {
+          "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+          "span": {
+            "end_column": 91,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 5
+          }
+        },
+        "definition_hash": "sha256:bd2f9d7cc68359726c878beedca749eef5ee199ade23e40d09b35760b9bc98ae",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "after_it",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "apps/rollback/supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:bd2f9d7cc68359726c878beedca749eef5ee199ade23e40d09b35760b9bc98ae",
+      "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+      "identity": "db_function:apps/rollback/supabase/migrations/20240102000000_undone.sql#public.after_it%28%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "after_it",
+      "qualified_name": "public.after_it()",
+      "span": {
+        "end_column": 91,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [],
+        "created": {
+          "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+          "span": {
+            "end_column": 89,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        },
+        "definition": {
+          "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+          "span": {
+            "end_column": 89,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        },
+        "definition_hash": "sha256:0772e01198e5e56dc247f2677dc93a03de5c1a1bc56de211f59d2ecec4325913",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "undone",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [
+          {
+            "migration": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+            "reason": "a ROLLBACK in the same migration may undo it",
+            "row": "SB-F1",
+            "span": {
+              "end_column": 9,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          }
+        ],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "apps/rollback/supabase/migrations",
+        "state": "partial",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": true
+      },
+      "content_hash": "sha256:0772e01198e5e56dc247f2677dc93a03de5c1a1bc56de211f59d2ecec4325913",
+      "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+      "identity": "db_function:apps/rollback/supabase/migrations/20240102000000_undone.sql#public.undone%28%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "undone",
+      "qualified_name": "public.undone()",
+      "span": {
+        "end_column": 89,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [],
+        "created": {
+          "file": "examples/todo/supabase/migrations/20240101000000_todo.sql",
+          "span": {
+            "end_column": 93,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        },
+        "definition": {
+          "file": "examples/todo/supabase/migrations/20240101000000_todo.sql",
+          "span": {
+            "end_column": 93,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        },
+        "definition_hash": "sha256:1b5836679dd136770460fa489bfeea345f301cc23d3d4fcba8d4d373d8e80469",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "todo_count",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "examples/todo/supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:1b5836679dd136770460fa489bfeea345f301cc23d3d4fcba8d4d373d8e80469",
+      "file": "examples/todo/supabase/migrations/20240101000000_todo.sql",
+      "identity": "db_function:examples/todo/supabase/migrations/20240101000000_todo.sql#public.todo_count%28%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "todo_count",
+      "qualified_name": "public.todo_count()",
+      "span": {
+        "end_column": 93,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "declared_in": [
+          "directory"
+        ],
+        "enabled": null,
+        "entry": "apps/config/supabase/functions/hello/index.ts",
+        "entry_unresolved": false,
+        "name": "hello",
+        "path": "/functions/v1/hello",
+        "project": "apps/config/supabase",
+        "verify_jwt": null
+      },
+      "content_hash": "sha256:53302182e13ccc1d2c71aaf495e27cb6f4ec313745220f991b0a19e8471799af",
+      "file": "apps/config/supabase/functions/hello/index.ts",
+      "identity": "edge_function:apps/config/supabase/functions/hello/index.ts#hello",
+      "kind": "edge_function",
+      "level": 4,
+      "name": "hello",
+      "qualified_name": "hello",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "declared_in": [
+          "directory"
+        ],
+        "enabled": null,
+        "entry": "examples/todo/supabase/functions/hello/index.ts",
+        "entry_unresolved": false,
+        "name": "hello",
+        "path": "/functions/v1/hello",
+        "project": "examples/todo/supabase",
+        "verify_jwt": null
+      },
+      "content_hash": "sha256:53302182e13ccc1d2c71aaf495e27cb6f4ec313745220f991b0a19e8471799af",
+      "file": "examples/todo/supabase/functions/hello/index.ts",
+      "identity": "edge_function:examples/todo/supabase/functions/hello/index.ts#hello",
+      "kind": "edge_function",
+      "level": 4,
+      "name": "hello",
+      "qualified_name": "hello",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "@supabase/supabase-js"
+      },
+      "content_hash": "sha256:42e78c2c133bc374ba3f9bb667754d5bb99101319a6a8e7271eddaf28a62c5de",
+      "file": ".",
+      "identity": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "kind": "external",
+      "level": 1,
+      "name": "@supabase/supabase-js",
+      "qualified_name": "npm:@supabase/supabase-js",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:ab17f445f31597f80c3f7952f0c9c2975c11c09cb880df35687e102d10b7c2a0",
+      "file": "README.md",
+      "identity": "file:README.md#README.md",
+      "kind": "file",
+      "level": 3,
+      "name": "README.md",
+      "qualified_name": "README.md",
+      "span": {
+        "end_column": 0,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:045917cc8cc480fc287f7019f315e0980d8bcb6cb0d5291e6709afbf13b8c060",
+      "file": "apps/config/package.json",
+      "identity": "file:apps/config/package.json#apps%2Fconfig%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "apps/config/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:apps/config/src/calls.ts#moved",
+            "name": "invoke",
+            "span": {
+              "end_column": 43,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:apps/config/src/calls.ts#hello",
+            "name": "invoke",
+            "span": {
+              "end_column": 43,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:68835f5d2710a676d3df3fe3a7b8fdb18ea2bc58a5edb5a821fe5f720d04ec52",
+      "file": "apps/config/src/calls.ts",
+      "identity": "file:apps/config/src/calls.ts#apps%2Fconfig%2Fsrc%2Fcalls.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "calls.ts",
+      "qualified_name": "apps/config/src/calls.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:0816e935186e61163cc37562de904236595a06d5ed34b4551627a2da9616a7c6",
+      "file": "apps/config/supabase/config.toml",
+      "identity": "file:apps/config/supabase/config.toml#apps%2Fconfig%2Fsupabase%2Fconfig.toml",
+      "kind": "file",
+      "level": 3,
+      "name": "config.toml",
+      "qualified_name": "apps/config/supabase/config.toml",
+      "span": {
+        "end_column": 0,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:b26d61b6a4d4ae23e52bcdec427387af13cb3dec4d4af7a98ef15bfe10e6a7a5",
+      "file": "apps/config/supabase/edge/moved.ts",
+      "identity": "file:apps/config/supabase/edge/moved.ts#apps%2Fconfig%2Fsupabase%2Fedge%2Fmoved.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "moved.ts",
+      "qualified_name": "apps/config/supabase/edge/moved.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:53302182e13ccc1d2c71aaf495e27cb6f4ec313745220f991b0a19e8471799af",
+      "file": "apps/config/supabase/functions/hello/index.ts",
+      "identity": "file:apps/config/supabase/functions/hello/index.ts#apps%2Fconfig%2Fsupabase%2Ffunctions%2Fhello%2Findex.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "index.ts",
+      "qualified_name": "apps/config/supabase/functions/hello/index.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:efd86fe120b92b18bc5537e58dd164137cf5af2da86b23633c6a6d3baaf2b6a9",
+      "file": "apps/dropped/package.json",
+      "identity": "file:apps/dropped/package.json#apps%2Fdropped%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "apps/dropped/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 6,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:apps/dropped/src/calls.ts#dropped",
+            "name": "rpc",
+            "span": {
+              "end_column": 40,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:apps/dropped/src/calls.ts#madeAgain",
+            "name": "rpc",
+            "span": {
+              "end_column": 35,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": "function:apps/dropped/src/calls.ts#deletedBucket",
+            "name": "list",
+            "span": {
+              "end_column": 44,
+              "end_line": 14,
+              "start_column": 9,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": "function:apps/dropped/src/calls.ts#deletedBucket",
+            "name": "from",
+            "span": {
+              "end_column": 37,
+              "end_line": 14,
+              "start_column": 9,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": "function:apps/dropped/src/calls.ts#newBucket",
+            "name": "list",
+            "span": {
+              "end_column": 44,
+              "end_line": 18,
+              "start_column": 9,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": "function:apps/dropped/src/calls.ts#newBucket",
+            "name": "from",
+            "span": {
+              "end_column": 37,
+              "end_line": 18,
+              "start_column": 9,
+              "start_line": 18
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:ec598e2bb1e36370c24072de4fae232f7cee2f900d84e46882b457af45105427",
+      "file": "apps/dropped/src/calls.ts",
+      "identity": "file:apps/dropped/src/calls.ts#apps%2Fdropped%2Fsrc%2Fcalls.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "calls.ts",
+      "qualified_name": "apps/dropped/src/calls.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 20,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:43d3af20199de8091632b9f9bbfe2e946ef1c7d3c15269ae847193807d26b515",
+      "file": "apps/dropped/supabase/config.toml",
+      "identity": "file:apps/dropped/supabase/config.toml#apps%2Fdropped%2Fsupabase%2Fconfig.toml",
+      "kind": "file",
+      "level": 3,
+      "name": "config.toml",
+      "qualified_name": "apps/dropped/supabase/config.toml",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:692a9ffb51c26079204ce9320c0ee31224a269b007b05fa9667f32187e8ea018",
+      "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+      "identity": "file:apps/dropped/supabase/migrations/20240101000000_functions.sql#apps%2Fdropped%2Fsupabase%2Fmigrations%2F20240101000000_functions.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "20240101000000_functions.sql",
+      "qualified_name": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:ac15963c458891b5f4782d1f57c8c5aad5751c710fcb2de5dc816326ce866cd9",
+      "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+      "identity": "file:apps/dropped/supabase/migrations/20240102000000_code.sql#apps%2Fdropped%2Fsupabase%2Fmigrations%2F20240102000000_code.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "20240102000000_code.sql",
+      "qualified_name": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:0ebf32b09b309b27575b5fc3e060269294712ae98f033ae35cee20ff4dbbd53a",
+      "file": "apps/elsewhere/package.json",
+      "identity": "file:apps/elsewhere/package.json#apps%2Felsewhere%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "apps/elsewhere/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:apps/elsewhere/src/calls.ts#rpc",
+            "name": "rpc",
+            "span": {
+              "end_column": 35,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:apps/elsewhere/src/calls.ts#invoke",
+            "name": "invoke",
+            "span": {
+              "end_column": 43,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:ca1f409682f575e5d1a44c02c94067c5659ff27bc7718de39639f9321494e739",
+      "file": "apps/elsewhere/src/calls.ts",
+      "identity": "file:apps/elsewhere/src/calls.ts#apps%2Felsewhere%2Fsrc%2Fcalls.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "calls.ts",
+      "qualified_name": "apps/elsewhere/src/calls.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:a1bb80419f8eeab29a557c8650e460ac671e0da37dedc3c02730346184b25f6f",
+      "file": "apps/names/package.json",
+      "identity": "file:apps/names/package.json#apps%2Fnames%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "apps/names/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:apps/names/src/calls.ts#first",
+            "name": "rpc",
+            "span": {
+              "end_column": 30,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:apps/names/src/calls.ts#bucket",
+            "name": "list",
+            "span": {
+              "end_column": 46,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": "function:apps/names/src/calls.ts#bucket",
+            "name": "from",
+            "span": {
+              "end_column": 39,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:8124da7a727ebd760ad2ef5bfee1d2be988e3a299309dafcb04419ede8121c9a",
+      "file": "apps/names/src/calls.ts",
+      "identity": "file:apps/names/src/calls.ts#apps%2Fnames%2Fsrc%2Fcalls.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "calls.ts",
+      "qualified_name": "apps/names/src/calls.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:a20884e40049a8ab78d328d75b0158df6469e2cdcb1dd0555659a474a3405649",
+      "file": "apps/names/supabase/migrations/20240101000000_first.sql",
+      "identity": "file:apps/names/supabase/migrations/20240101000000_first.sql#apps%2Fnames%2Fsupabase%2Fmigrations%2F20240101000000_first.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "20240101000000_first.sql",
+      "qualified_name": "apps/names/supabase/migrations/20240101000000_first.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:4a45092ccf992ea92250053a80b931b787924ba61648f420555511b84f10ab6c",
+      "file": "apps/names/supabase/migrations/draft.sql",
+      "identity": "file:apps/names/supabase/migrations/draft.sql#apps%2Fnames%2Fsupabase%2Fmigrations%2Fdraft.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "draft.sql",
+      "qualified_name": "apps/names/supabase/migrations/draft.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:30667cced0d7a4700ee792d7042a8fac0d2b4d62ae8783523da2df5478528252",
+      "file": "apps/policies/package.json",
+      "identity": "file:apps/policies/package.json#apps%2Fpolicies%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "apps/policies/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:apps/policies/src/calls.ts#count",
+            "name": "rpc",
+            "span": {
+              "end_column": 36,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:apps/policies/src/calls.ts#files",
+            "name": "list",
+            "span": {
+              "end_column": 46,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": "function:apps/policies/src/calls.ts#files",
+            "name": "from",
+            "span": {
+              "end_column": 39,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:ab80863218ded252d3c0d983ed7185905cd25025628aa85d527e385fe5092074",
+      "file": "apps/policies/src/calls.ts",
+      "identity": "file:apps/policies/src/calls.ts#apps%2Fpolicies%2Fsrc%2Fcalls.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "calls.ts",
+      "qualified_name": "apps/policies/src/calls.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:9f3e9efd456e4bd59887554f77189330f8a8dd4db79e1b6a049f3df05a1182de",
+      "file": "apps/policies/supabase/config.toml",
+      "identity": "file:apps/policies/supabase/config.toml#apps%2Fpolicies%2Fsupabase%2Fconfig.toml",
+      "kind": "file",
+      "level": 3,
+      "name": "config.toml",
+      "qualified_name": "apps/policies/supabase/config.toml",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:691cde61ac0d3db94a4185efd59535d4c4ce4e453dba9db5530298472c08edc4",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "identity": "file:apps/policies/supabase/migrations/20240101000000_all.sql#apps%2Fpolicies%2Fsupabase%2Fmigrations%2F20240101000000_all.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "20240101000000_all.sql",
+      "qualified_name": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c88145f4797488a0779f093a5173cbe22943bd32888d8e7abd54033c17c00483",
+      "file": "apps/rollback/package.json",
+      "identity": "file:apps/rollback/package.json#apps%2Frollback%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "apps/rollback/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 7,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:apps/rollback/src/calls.ts#kept",
+            "name": "list",
+            "span": {
+              "end_column": 44,
+              "end_line": 6,
+              "start_column": 8,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:apps/rollback/src/calls.ts#kept",
+            "name": "from",
+            "span": {
+              "end_column": 37,
+              "end_line": 6,
+              "start_column": 8,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:apps/rollback/src/calls.ts#kept",
+            "name": "rpc",
+            "span": {
+              "end_column": 29,
+              "end_line": 7,
+              "start_column": 9,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "function:apps/rollback/src/calls.ts#undone",
+            "name": "list",
+            "span": {
+              "end_column": 46,
+              "end_line": 11,
+              "start_column": 8,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": "function:apps/rollback/src/calls.ts#undone",
+            "name": "from",
+            "span": {
+              "end_column": 39,
+              "end_line": 11,
+              "start_column": 8,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": "function:apps/rollback/src/calls.ts#undone",
+            "name": "rpc",
+            "span": {
+              "end_column": 31,
+              "end_line": 12,
+              "start_column": 9,
+              "start_line": 12
+            }
+          },
+          {
+            "caller": "function:apps/rollback/src/calls.ts#afterIt",
+            "name": "rpc",
+            "span": {
+              "end_column": 33,
+              "end_line": 16,
+              "start_column": 9,
+              "start_line": 16
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:2202bd533c0cad27b986bc82b1d91cc1edbd42a0b1b5e13f411059c45a3bad43",
+      "file": "apps/rollback/src/calls.ts",
+      "identity": "file:apps/rollback/src/calls.ts#apps%2Frollback%2Fsrc%2Fcalls.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "calls.ts",
+      "qualified_name": "apps/rollback/src/calls.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:2b43c953d0b4c614cf0f8f72b2c65654efefdedfbffb3f816599c39d761e444a",
+      "file": "apps/rollback/supabase/config.toml",
+      "identity": "file:apps/rollback/supabase/config.toml#apps%2Frollback%2Fsupabase%2Fconfig.toml",
+      "kind": "file",
+      "level": 3,
+      "name": "config.toml",
+      "qualified_name": "apps/rollback/supabase/config.toml",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:045990d580b8f86f153abf73d3e7ea20c27ea2949e8e576dc0bc7b60624bcb67",
+      "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+      "identity": "file:apps/rollback/supabase/migrations/20240101000000_kept.sql#apps%2Frollback%2Fsupabase%2Fmigrations%2F20240101000000_kept.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "20240101000000_kept.sql",
+      "qualified_name": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:5e7e681f9d66adbc5afcb6d560fe6136f64a17f8462cb74cdf332ecef2121743",
+      "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+      "identity": "file:apps/rollback/supabase/migrations/20240102000000_undone.sql#apps%2Frollback%2Fsupabase%2Fmigrations%2F20240102000000_undone.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "20240102000000_undone.sql",
+      "qualified_name": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:1fd7bbfbbf0d5083ead486b3ea907aaba16e4cac2039d06ceaede285b8b6025f",
+      "file": "examples/todo/package.json",
+      "identity": "file:examples/todo/package.json#examples%2Ftodo%2Fpackage.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "examples/todo/package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:examples/todo/src/calls.ts#rpc",
+            "name": "rpc",
+            "span": {
+              "end_column": 35,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:examples/todo/src/calls.ts#invoke",
+            "name": "invoke",
+            "span": {
+              "end_column": 43,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:ca1f409682f575e5d1a44c02c94067c5659ff27bc7718de39639f9321494e739",
+      "file": "examples/todo/src/calls.ts",
+      "identity": "file:examples/todo/src/calls.ts#examples%2Ftodo%2Fsrc%2Fcalls.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "calls.ts",
+      "qualified_name": "examples/todo/src/calls.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c4c02f08aa873c700bf6c03999aa8b231ddf34f4f5b10e2542b614bc4179308e",
+      "file": "examples/todo/supabase/config.toml",
+      "identity": "file:examples/todo/supabase/config.toml#examples%2Ftodo%2Fsupabase%2Fconfig.toml",
+      "kind": "file",
+      "level": 3,
+      "name": "config.toml",
+      "qualified_name": "examples/todo/supabase/config.toml",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:53302182e13ccc1d2c71aaf495e27cb6f4ec313745220f991b0a19e8471799af",
+      "file": "examples/todo/supabase/functions/hello/index.ts",
+      "identity": "file:examples/todo/supabase/functions/hello/index.ts#examples%2Ftodo%2Fsupabase%2Ffunctions%2Fhello%2Findex.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "index.ts",
+      "qualified_name": "examples/todo/supabase/functions/hello/index.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:c51ce4ba928b383b5a7a6d4401b46d27b2e80c760fb71d245ac7b9f2a85ae077",
+      "file": "examples/todo/supabase/migrations/20240101000000_todo.sql",
+      "identity": "file:examples/todo/supabase/migrations/20240101000000_todo.sql#examples%2Ftodo%2Fsupabase%2Fmigrations%2F20240101000000_todo.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "20240101000000_todo.sql",
+      "qualified_name": "examples/todo/supabase/migrations/20240101000000_todo.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "edge_function:apps/config/supabase/functions/hello/index.ts#hello"
+            ],
+            "kind": "edge_function",
+            "line": 10,
+            "name": "hello",
+            "reason": "edge_function_list_incomplete: apps/config/supabase/config.toml could not be read",
+            "row": "SB-E2",
+            "span": {
+              "end_column": 43,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:857a59a5fc77081c86a39717fc315fa61b96e69bbc869822d0e838085260cd1a",
+      "file": "apps/config/src/calls.ts",
+      "identity": "function:apps/config/src/calls.ts#hello",
+      "kind": "function",
+      "level": 4,
+      "name": "hello",
+      "qualified_name": "hello",
+      "span": {
+        "end_column": 1,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [],
+            "kind": "edge_function",
+            "line": 6,
+            "name": "moved",
+            "reason": "edge_function_list_incomplete: apps/config/supabase/config.toml could not be read",
+            "row": "SB-E2",
+            "span": {
+              "end_column": 43,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:54ca6b9f906aa90b15bad13cba1828676034f88c072b968315294e554e87a3ca",
+      "file": "apps/config/src/calls.ts",
+      "identity": "function:apps/config/src/calls.ts#moved",
+      "kind": "function",
+      "level": 4,
+      "name": "moved",
+      "qualified_name": "moved",
+      "span": {
+        "end_column": 1,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "storage_bucket:apps/dropped/supabase/migrations/20240101000000_functions.sql#old"
+            ],
+            "kind": "storage_bucket",
+            "line": 14,
+            "name": "old",
+            "reason": "bucket_uncertain: a migration may have deleted it",
+            "row": "SB-S2",
+            "span": {
+              "end_column": 44,
+              "end_line": 14,
+              "start_column": 9,
+              "start_line": 14
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:223ec105ec3cb7c197e0f65bff161b7461a815bd07bd05851a15136aa61f0728",
+      "file": "apps/dropped/src/calls.ts",
+      "identity": "function:apps/dropped/src/calls.ts#deletedBucket",
+      "kind": "function",
+      "level": 4,
+      "name": "deletedBucket",
+      "qualified_name": "deletedBucket",
+      "span": {
+        "end_column": 1,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:apps/dropped/supabase/migrations/20240101000000_functions.sql#public.dropped_by_code%28%29"
+            ],
+            "kind": "db_function",
+            "line": 6,
+            "name": "public.dropped_by_code",
+            "reason": "function_uncertain: a migration may have dropped, renamed or moved it",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 40,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 6,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.dropped_by_code",
+            "row": "D",
+            "span": {
+              "end_column": 40,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:9f94b1ec9db0e68e7d69a37126dbb0344debfbe6caab29e6f62fb594236b4c8c",
+      "file": "apps/dropped/src/calls.ts",
+      "identity": "function:apps/dropped/src/calls.ts#dropped",
+      "kind": "function",
+      "level": 4,
+      "name": "dropped",
+      "qualified_name": "dropped",
+      "span": {
+        "end_column": 1,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:apps/dropped/supabase/migrations/20240102000000_code.sql#public.made_again%28%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 10,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.made_again",
+            "row": "D",
+            "span": {
+              "end_column": 35,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:2b780db631154dc5ee9a4f7383a474c2573cf16b7e2aba902fecddee28cd2002",
+      "file": "apps/dropped/src/calls.ts",
+      "identity": "function:apps/dropped/src/calls.ts#madeAgain",
+      "kind": "function",
+      "level": 4,
+      "name": "madeAgain",
+      "qualified_name": "madeAgain",
+      "span": {
+        "end_column": 1,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V9"
+            ],
+            "kind": "reads_bucket",
+            "operations": [
+              "list"
+            ],
+            "rows": [
+              "SB-S2"
+            ],
+            "target": "storage_bucket:apps/dropped/supabase/migrations/20240102000000_code.sql#new",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:b7229a5d949c9f9b85409d8b05bf79f32db9fd59bda0cbac180409de7ca34467",
+      "file": "apps/dropped/src/calls.ts",
+      "identity": "function:apps/dropped/src/calls.ts#newBucket",
+      "kind": "function",
+      "level": 4,
+      "name": "newBucket",
+      "qualified_name": "newBucket",
+      "span": {
+        "end_column": 1,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [],
+            "kind": "edge_function",
+            "line": 10,
+            "name": "hello",
+            "reason": "project_elsewhere: this package has no Supabase project of its own; the repository has apps/config/supabase, apps/dropped/supabase, apps/names/supabase, 3 more",
+            "row": "SB-E2",
+            "span": {
+              "end_column": 43,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:6b00670fb0eaca5de2e486ac96d3d3172d067c770dbf4158ec67e8de2e193b02",
+      "file": "apps/elsewhere/src/calls.ts",
+      "identity": "function:apps/elsewhere/src/calls.ts#invoke",
+      "kind": "function",
+      "level": 4,
+      "name": "invoke",
+      "qualified_name": "invoke",
+      "span": {
+        "end_column": 1,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [],
+            "kind": "db_function",
+            "line": 6,
+            "name": "public.todo_count",
+            "reason": "project_elsewhere: this package has no Supabase project of its own; the repository has apps/config/supabase, apps/dropped/supabase, apps/names/supabase, 3 more",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 35,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 6,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.todo_count",
+            "row": "D",
+            "span": {
+              "end_column": 35,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:a812d2d2daf7c95290b891912b6d2ee8654c2bc9b3f1745a6d75fd64fbfe0ee0",
+      "file": "apps/elsewhere/src/calls.ts",
+      "identity": "function:apps/elsewhere/src/calls.ts#rpc",
+      "kind": "function",
+      "level": 4,
+      "name": "rpc",
+      "qualified_name": "rpc",
+      "span": {
+        "end_column": 1,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [],
+            "kind": "storage_bucket",
+            "line": 10,
+            "name": "files",
+            "reason": "bucket_list_incomplete: the files in apps/names/supabase/migrations were not read as Supabase migrations: draft.sql is not named \u003cnumber\u003e_\u003cname\u003e.sql",
+            "row": "SB-S2",
+            "span": {
+              "end_column": 46,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:abe8384c54741b9907be25e5baa5e16d37da2f269ae19ec405d2e14d8a9e6d1e",
+      "file": "apps/names/src/calls.ts",
+      "identity": "function:apps/names/src/calls.ts#bucket",
+      "kind": "function",
+      "level": 4,
+      "name": "bucket",
+      "qualified_name": "bucket",
+      "span": {
+        "end_column": 1,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [],
+            "kind": "db_function",
+            "line": 6,
+            "name": "public.first",
+            "reason": "no_schema_source: the files in apps/names/supabase/migrations were not read as Supabase migrations: draft.sql is not named \u003cnumber\u003e_\u003cname\u003e.sql",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 30,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 6,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.first",
+            "row": "D",
+            "span": {
+              "end_column": 30,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:270f4171cd4413d52b9068eaae2fb798ef441fb2181a0f5072b93bc3a8e69303",
+      "file": "apps/names/src/calls.ts",
+      "identity": "function:apps/names/src/calls.ts#first",
+      "kind": "function",
+      "level": 4,
+      "name": "first",
+      "qualified_name": "first",
+      "span": {
+        "end_column": 1,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:apps/policies/supabase/migrations/20240101000000_all.sql#public.count_notes%28%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 6,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.count_notes",
+            "row": "D",
+            "span": {
+              "end_column": 36,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:1bb9ab8861894892db7326325af20b5a8d11932f2b785a278533ed2fbfc216b9",
+      "file": "apps/policies/src/calls.ts",
+      "identity": "function:apps/policies/src/calls.ts#count",
+      "kind": "function",
+      "level": 4,
+      "name": "count",
+      "qualified_name": "count",
+      "span": {
+        "end_column": 1,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V9"
+            ],
+            "kind": "reads_bucket",
+            "operations": [
+              "list"
+            ],
+            "rows": [
+              "SB-S2"
+            ],
+            "target": "storage_bucket:apps/policies/supabase/migrations/20240101000000_all.sql#files",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:bf4177a78eff91eb7d91db1c3ebdff641b67c3a67a89838b03e466cb9716cba3",
+      "file": "apps/policies/src/calls.ts",
+      "identity": "function:apps/policies/src/calls.ts#files",
+      "kind": "function",
+      "level": 4,
+      "name": "files",
+      "qualified_name": "files",
+      "span": {
+        "end_column": 1,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:apps/rollback/supabase/migrations/20240102000000_undone.sql#public.after_it%28%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 16,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.after_it",
+            "row": "D",
+            "span": {
+              "end_column": 33,
+              "end_line": 16,
+              "start_column": 9,
+              "start_line": 16
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:16771de7a0921de77a96fc02aa7900342fa2769c1e4ccbf06d639f5dbc653210",
+      "file": "apps/rollback/src/calls.ts",
+      "identity": "function:apps/rollback/src/calls.ts#afterIt",
+      "kind": "function",
+      "level": 4,
+      "name": "afterIt",
+      "qualified_name": "afterIt",
+      "span": {
+        "end_column": 1,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 15
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:apps/rollback/supabase/migrations/20240101000000_kept.sql#public.kept%28%29",
+            "verification": "oracle"
+          },
+          {
+            "assumes": [
+              "SB-V9"
+            ],
+            "kind": "reads_bucket",
+            "operations": [
+              "list"
+            ],
+            "rows": [
+              "SB-S2"
+            ],
+            "target": "storage_bucket:apps/rollback/supabase/migrations/20240101000000_kept.sql#kept",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 7,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.kept",
+            "row": "D",
+            "span": {
+              "end_column": 29,
+              "end_line": 7,
+              "start_column": 9,
+              "start_line": 7
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:0c6446bdfc1fc4d6cb4d49a67e854d5a67f9cfa7d29cd5823b3d8459aa9c07cd",
+      "file": "apps/rollback/src/calls.ts",
+      "identity": "function:apps/rollback/src/calls.ts#kept",
+      "kind": "function",
+      "level": 4,
+      "name": "kept",
+      "qualified_name": "kept",
+      "span": {
+        "end_column": 1,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "storage_bucket:apps/rollback/supabase/migrations/20240102000000_undone.sql#undone"
+            ],
+            "kind": "storage_bucket",
+            "line": 11,
+            "name": "undone",
+            "reason": "bucket_uncertain: a migration may have deleted it",
+            "row": "SB-S2",
+            "span": {
+              "end_column": 46,
+              "end_line": 11,
+              "start_column": 8,
+              "start_line": 11
+            }
+          },
+          {
+            "candidates": [
+              "db_function:apps/rollback/supabase/migrations/20240102000000_undone.sql#public.undone%28%29"
+            ],
+            "kind": "db_function",
+            "line": 12,
+            "name": "public.undone",
+            "reason": "function_uncertain: a migration may have dropped, renamed or moved it",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 31,
+              "end_line": 12,
+              "start_column": 9,
+              "start_line": 12
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 12,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.undone",
+            "row": "D",
+            "span": {
+              "end_column": 31,
+              "end_line": 12,
+              "start_column": 9,
+              "start_line": 12
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:3b0501a00644c1067868e31aa8a56d300a92c78c159ce9385480a3f30c725081",
+      "file": "apps/rollback/src/calls.ts",
+      "identity": "function:apps/rollback/src/calls.ts#undone",
+      "kind": "function",
+      "level": 4,
+      "name": "undone",
+      "qualified_name": "undone",
+      "span": {
+        "end_column": 1,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V8"
+            ],
+            "kind": "invokes_edge_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-E2"
+            ],
+            "target": "edge_function:examples/todo/supabase/functions/hello/index.ts#hello",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:6b00670fb0eaca5de2e486ac96d3d3172d067c770dbf4158ec67e8de2e193b02",
+      "file": "examples/todo/src/calls.ts",
+      "identity": "function:examples/todo/src/calls.ts#invoke",
+      "kind": "function",
+      "level": 4,
+      "name": "invoke",
+      "qualified_name": "invoke",
+      "span": {
+        "end_column": 1,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:examples/todo/supabase/migrations/20240101000000_todo.sql#public.todo_count%28%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 6,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.todo_count",
+            "row": "D",
+            "span": {
+              "end_column": 35,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:a812d2d2daf7c95290b891912b6d2ee8654c2bc9b3f1745a6d75fd64fbfe0ee0",
+      "file": "examples/todo/src/calls.ts",
+      "identity": "function:examples/todo/src/calls.ts#rpc",
+      "kind": "function",
+      "level": 4,
+      "name": "rpc",
+      "qualified_name": "rpc",
+      "span": {
+        "end_column": 1,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": true,
+        "description": "functions",
+        "dialect": "postgres",
+        "direction": "simple",
+        "errors": 0,
+        "extensions": [],
+        "modeled": 0,
+        "no_effect": 2,
+        "opaque": 1,
+        "opaque_sites": [
+          {
+            "kind": "dml",
+            "row": "O1",
+            "span": {
+              "end_column": 61,
+              "end_line": 3,
+              "start_column": 0,
+              "start_line": 3
+            }
+          }
+        ],
+        "order": 1,
+        "package": "apps/dropped/supabase/config.toml",
+        "platform": {
+          "assumption": "SB-V2",
+          "assumptions": [
+            {
+              "id": "SB-V5",
+              "text": "inserts into Supabase platform tables (storage.buckets) succeed on a fresh project, and the platform's triggers change no object of the set: insert into storage.buckets (id, name) values ('old', 'old')"
+            }
+          ],
+          "buckets_not_listed": [
+            {
+              "migration": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+              "name": null,
+              "reason": "the migration runs code that is not read: EXECUTE runs SQL Graphvein does not read",
+              "schema": null,
+              "span": {
+                "end_column": 7,
+                "end_line": 6,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+              "name": null,
+              "reason": "the migration runs code that is not read: EXECUTE runs SQL Graphvein does not read",
+              "schema": null,
+              "span": {
+                "end_column": 7,
+                "end_line": 6,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "name": "supabase",
+          "objects": [
+            "schemas auth, storage, extensions, realtime, vault",
+            "roles anon, authenticated, service_role",
+            "tables auth.users (id uuid primary key), storage.buckets (id text primary key), storage.objects (id uuid primary key)",
+            "functions auth.uid(), auth.role(), auth.jwt(), storage.foldername(text), storage.filename(text)"
+          ]
+        },
+        "set": "apps/dropped/supabase/migrations",
+        "set_opaque_statements": {
+          "by_kind": {
+            "dml": 2,
+            "do": 1
+          },
+          "total": 3
+        },
+        "statements": 3,
+        "tool": "supabase",
+        "unsupported": 0,
+        "version": "20240101000000",
+        "version_text": "20240101000000"
+      },
+      "content_hash": "sha256:692a9ffb51c26079204ce9320c0ee31224a269b007b05fa9667f32187e8ea018",
+      "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+      "identity": "migration:apps/dropped/supabase/migrations/20240101000000_functions.sql#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "20240101000000_functions.sql",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": null,
+        "description": "code",
+        "dialect": "postgres",
+        "direction": "simple",
+        "errors": 0,
+        "extensions": [],
+        "modeled": 0,
+        "no_effect": 1,
+        "opaque": 2,
+        "opaque_sites": [
+          {
+            "kind": "do",
+            "row": "O1",
+            "span": {
+              "end_column": 7,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          {
+            "kind": "dml",
+            "row": "O1",
+            "span": {
+              "end_column": 61,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            }
+          }
+        ],
+        "order": 2,
+        "package": "apps/dropped/supabase/config.toml",
+        "platform": {
+          "assumption": "SB-V2",
+          "assumptions": [
+            {
+              "id": "SB-V5",
+              "text": "inserts into Supabase platform tables (storage.buckets) succeed on a fresh project, and the platform's triggers change no object of the set: insert into storage.buckets (id, name) values ('old', 'old')"
+            }
+          ],
+          "buckets_not_listed": [
+            {
+              "migration": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+              "name": null,
+              "reason": "the migration runs code that is not read: EXECUTE runs SQL Graphvein does not read",
+              "schema": null,
+              "span": {
+                "end_column": 7,
+                "end_line": 6,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+              "name": null,
+              "reason": "the migration runs code that is not read: EXECUTE runs SQL Graphvein does not read",
+              "schema": null,
+              "span": {
+                "end_column": 7,
+                "end_line": 6,
+                "start_column": 0,
+                "start_line": 1
+              }
+            }
+          ],
+          "name": "supabase",
+          "objects": [
+            "schemas auth, storage, extensions, realtime, vault",
+            "roles anon, authenticated, service_role",
+            "tables auth.users (id uuid primary key), storage.buckets (id text primary key), storage.objects (id uuid primary key)",
+            "functions auth.uid(), auth.role(), auth.jwt(), storage.foldername(text), storage.filename(text)"
+          ]
+        },
+        "set": "apps/dropped/supabase/migrations",
+        "set_opaque_statements": {
+          "by_kind": {
+            "dml": 2,
+            "do": 1
+          },
+          "total": 3
+        },
+        "statements": 3,
+        "tool": "supabase",
+        "unsupported": 0,
+        "version": "20240102000000",
+        "version_text": "20240102000000"
+      },
+      "content_hash": "sha256:ac15963c458891b5f4782d1f57c8c5aad5751c710fcb2de5dc816326ce866cd9",
+      "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+      "identity": "migration:apps/dropped/supabase/migrations/20240102000000_code.sql#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "20240102000000_code.sql",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": null,
+        "description": "all",
+        "dialect": "postgres",
+        "direction": "simple",
+        "errors": 0,
+        "extensions": [],
+        "modeled": 1,
+        "no_effect": 1,
+        "opaque": 2,
+        "opaque_sites": [
+          {
+            "kind": "dml",
+            "row": "O1",
+            "span": {
+              "end_column": 65,
+              "end_line": 3,
+              "start_column": 0,
+              "start_line": 3
+            }
+          },
+          {
+            "kind": "do",
+            "row": "O1",
+            "span": {
+              "end_column": 7,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 4
+            }
+          }
+        ],
+        "order": 1,
+        "package": "apps/policies/supabase/config.toml",
+        "platform": {
+          "assumption": "SB-V2",
+          "assumptions": [],
+          "buckets_not_listed": [
+            {
+              "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+              "name": null,
+              "reason": "the migration runs code that is not read: EXECUTE runs SQL Graphvein does not read",
+              "schema": null,
+              "span": {
+                "end_column": 7,
+                "end_line": 11,
+                "start_column": 0,
+                "start_line": 4
+              }
+            }
+          ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+              "name": null,
+              "reason": "the migration runs code that is not read: EXECUTE runs SQL Graphvein does not read",
+              "schema": null,
+              "span": {
+                "end_column": 7,
+                "end_line": 11,
+                "start_column": 0,
+                "start_line": 4
+              }
+            }
+          ],
+          "name": "supabase",
+          "objects": [
+            "schemas auth, storage, extensions, realtime, vault",
+            "roles anon, authenticated, service_role",
+            "tables auth.users (id uuid primary key), storage.buckets (id text primary key), storage.objects (id uuid primary key)",
+            "functions auth.uid(), auth.role(), auth.jwt(), storage.foldername(text), storage.filename(text)"
+          ]
+        },
+        "set": "apps/policies/supabase/migrations",
+        "set_opaque_statements": {
+          "by_kind": {
+            "dml": 1,
+            "do": 1
+          },
+          "total": 2
+        },
+        "statements": 4,
+        "tool": "supabase",
+        "unsupported": 0,
+        "version": "20240101000000",
+        "version_text": "20240101000000"
+      },
+      "content_hash": "sha256:691cde61ac0d3db94a4185efd59535d4c4ce4e453dba9db5530298472c08edc4",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "identity": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "20240101000000_all.sql",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 12,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": null,
+        "description": "kept",
+        "dialect": "postgres",
+        "direction": "simple",
+        "errors": 0,
+        "extensions": [],
+        "modeled": 0,
+        "no_effect": 2,
+        "opaque": 0,
+        "opaque_sites": [],
+        "order": 1,
+        "package": "apps/rollback/supabase/config.toml",
+        "platform": {
+          "assumption": "SB-V2",
+          "assumptions": [],
+          "buckets_not_listed": [
+            {
+              "migration": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+              "name": null,
+              "reason": "a ROLLBACK in a migration may undo the statements before it",
+              "schema": null,
+              "span": {
+                "end_column": 9,
+                "end_line": 4,
+                "start_column": 0,
+                "start_line": 4
+              }
+            }
+          ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+              "name": null,
+              "reason": "a ROLLBACK in a migration may undo the statements before it",
+              "schema": null,
+              "span": {
+                "end_column": 9,
+                "end_line": 4,
+                "start_column": 0,
+                "start_line": 4
+              }
+            }
+          ],
+          "name": "supabase",
+          "objects": [
+            "schemas auth, storage, extensions, realtime, vault",
+            "roles anon, authenticated, service_role",
+            "tables auth.users (id uuid primary key), storage.buckets (id text primary key), storage.objects (id uuid primary key)",
+            "functions auth.uid(), auth.role(), auth.jwt(), storage.foldername(text), storage.filename(text)"
+          ]
+        },
+        "set": "apps/rollback/supabase/migrations",
+        "set_opaque_statements": {
+          "by_kind": {
+            "transaction": 1
+          },
+          "total": 1
+        },
+        "statements": 2,
+        "tool": "supabase",
+        "unsupported": 0,
+        "version": "20240101000000",
+        "version_text": "20240101000000"
+      },
+      "content_hash": "sha256:045990d580b8f86f153abf73d3e7ea20c27ea2949e8e576dc0bc7b60624bcb67",
+      "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+      "identity": "migration:apps/rollback/supabase/migrations/20240101000000_kept.sql#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "20240101000000_kept.sql",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": null,
+        "description": "undone",
+        "dialect": "postgres",
+        "direction": "simple",
+        "errors": 0,
+        "extensions": [],
+        "modeled": 0,
+        "no_effect": 4,
+        "opaque": 1,
+        "opaque_sites": [
+          {
+            "kind": "transaction",
+            "row": "T1",
+            "span": {
+              "end_column": 9,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          }
+        ],
+        "order": 2,
+        "package": "apps/rollback/supabase/config.toml",
+        "platform": {
+          "assumption": "SB-V2",
+          "assumptions": [],
+          "buckets_not_listed": [
+            {
+              "migration": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+              "name": null,
+              "reason": "a ROLLBACK in a migration may undo the statements before it",
+              "schema": null,
+              "span": {
+                "end_column": 9,
+                "end_line": 4,
+                "start_column": 0,
+                "start_line": 4
+              }
+            }
+          ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+              "name": null,
+              "reason": "a ROLLBACK in a migration may undo the statements before it",
+              "schema": null,
+              "span": {
+                "end_column": 9,
+                "end_line": 4,
+                "start_column": 0,
+                "start_line": 4
+              }
+            }
+          ],
+          "name": "supabase",
+          "objects": [
+            "schemas auth, storage, extensions, realtime, vault",
+            "roles anon, authenticated, service_role",
+            "tables auth.users (id uuid primary key), storage.buckets (id text primary key), storage.objects (id uuid primary key)",
+            "functions auth.uid(), auth.role(), auth.jwt(), storage.foldername(text), storage.filename(text)"
+          ]
+        },
+        "set": "apps/rollback/supabase/migrations",
+        "set_opaque_statements": {
+          "by_kind": {
+            "transaction": 1
+          },
+          "total": 1
+        },
+        "statements": 5,
+        "tool": "supabase",
+        "unsupported": 0,
+        "version": "20240102000000",
+        "version_text": "20240102000000"
+      },
+      "content_hash": "sha256:5e7e681f9d66adbc5afcb6d560fe6136f64a17f8462cb74cdf332ecef2121743",
+      "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+      "identity": "migration:apps/rollback/supabase/migrations/20240102000000_undone.sql#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "20240102000000_undone.sql",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": true,
+        "description": "todo",
+        "dialect": "postgres",
+        "direction": "simple",
+        "errors": 0,
+        "extensions": [],
+        "modeled": 0,
+        "no_effect": 1,
+        "opaque": 0,
+        "opaque_sites": [],
+        "order": 1,
+        "package": "examples/todo/supabase/config.toml",
+        "platform": {
+          "assumption": "SB-V2",
+          "assumptions": [],
+          "name": "supabase",
+          "objects": [
+            "schemas auth, storage, extensions, realtime, vault",
+            "roles anon, authenticated, service_role",
+            "tables auth.users (id uuid primary key), storage.buckets (id text primary key), storage.objects (id uuid primary key)",
+            "functions auth.uid(), auth.role(), auth.jwt(), storage.foldername(text), storage.filename(text)"
+          ]
+        },
+        "set": "examples/todo/supabase/migrations",
+        "set_opaque_statements": {
+          "by_kind": {},
+          "total": 0
+        },
+        "statements": 1,
+        "tool": "supabase",
+        "unsupported": 0,
+        "version": "20240101000000",
+        "version_text": "20240101000000"
+      },
+      "content_hash": "sha256:c51ce4ba928b383b5a7a6d4401b46d27b2e80c760fb71d245ac7b9f2a85ae077",
+      "file": "examples/todo/supabase/migrations/20240101000000_todo.sql",
+      "identity": "migration:examples/todo/supabase/migrations/20240101000000_todo.sql#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "20240101000000_todo.sql",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@supabase/supabase-js"
+        ],
+        "directory": "apps/config",
+        "ecosystem": "npm",
+        "name": "config"
+      },
+      "content_hash": "sha256:045917cc8cc480fc287f7019f315e0980d8bcb6cb0d5291e6709afbf13b8c060",
+      "file": "apps/config/package.json",
+      "identity": "package:apps/config/package.json#config",
+      "kind": "package",
+      "level": 2,
+      "name": "config",
+      "qualified_name": "config",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@supabase/supabase-js"
+        ],
+        "directory": "apps/dropped",
+        "ecosystem": "npm",
+        "name": "dropped"
+      },
+      "content_hash": "sha256:efd86fe120b92b18bc5537e58dd164137cf5af2da86b23633c6a6d3baaf2b6a9",
+      "file": "apps/dropped/package.json",
+      "identity": "package:apps/dropped/package.json#dropped",
+      "kind": "package",
+      "level": 2,
+      "name": "dropped",
+      "qualified_name": "dropped",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@supabase/supabase-js"
+        ],
+        "directory": "apps/elsewhere",
+        "ecosystem": "npm",
+        "name": "elsewhere"
+      },
+      "content_hash": "sha256:0ebf32b09b309b27575b5fc3e060269294712ae98f033ae35cee20ff4dbbd53a",
+      "file": "apps/elsewhere/package.json",
+      "identity": "package:apps/elsewhere/package.json#elsewhere",
+      "kind": "package",
+      "level": 2,
+      "name": "elsewhere",
+      "qualified_name": "elsewhere",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@supabase/supabase-js"
+        ],
+        "directory": "apps/names",
+        "ecosystem": "npm",
+        "name": "names"
+      },
+      "content_hash": "sha256:a1bb80419f8eeab29a557c8650e460ac671e0da37dedc3c02730346184b25f6f",
+      "file": "apps/names/package.json",
+      "identity": "package:apps/names/package.json#names",
+      "kind": "package",
+      "level": 2,
+      "name": "names",
+      "qualified_name": "names",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@supabase/supabase-js"
+        ],
+        "directory": "apps/policies",
+        "ecosystem": "npm",
+        "name": "policies"
+      },
+      "content_hash": "sha256:30667cced0d7a4700ee792d7042a8fac0d2b4d62ae8783523da2df5478528252",
+      "file": "apps/policies/package.json",
+      "identity": "package:apps/policies/package.json#policies",
+      "kind": "package",
+      "level": 2,
+      "name": "policies",
+      "qualified_name": "policies",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@supabase/supabase-js"
+        ],
+        "directory": "apps/rollback",
+        "ecosystem": "npm",
+        "name": "rollback"
+      },
+      "content_hash": "sha256:c88145f4797488a0779f093a5173cbe22943bd32888d8e7abd54033c17c00483",
+      "file": "apps/rollback/package.json",
+      "identity": "package:apps/rollback/package.json#rollback",
+      "kind": "package",
+      "level": 2,
+      "name": "rollback",
+      "qualified_name": "rollback",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@supabase/supabase-js"
+        ],
+        "directory": "examples/todo",
+        "ecosystem": "npm",
+        "name": "todo"
+      },
+      "content_hash": "sha256:1fd7bbfbbf0d5083ead486b3ea907aaba16e4cac2039d06ceaede285b8b6025f",
+      "file": "examples/todo/package.json",
+      "identity": "package:examples/todo/package.json#todo",
+      "kind": "package",
+      "level": 2,
+      "name": "todo",
+      "qualified_name": "todo",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "declared_in": [
+          "migration"
+        ],
+        "display_name": "old",
+        "name": "old",
+        "public": false,
+        "set": "apps/dropped/supabase/migrations",
+        "tool": "supabase",
+        "uncertain": true
+      },
+      "content_hash": "sha256:c61d215c5d28e9df30a061d51e27d353c4dec5205a8ed1fe6d8e147ee63dbf63",
+      "file": "apps/dropped/supabase/migrations/20240101000000_functions.sql",
+      "identity": "storage_bucket:apps/dropped/supabase/migrations/20240101000000_functions.sql#old",
+      "kind": "storage_bucket",
+      "level": 4,
+      "name": "old",
+      "qualified_name": "old",
+      "span": {
+        "end_column": 61,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "declared_in": [
+          "migration"
+        ],
+        "display_name": "new",
+        "name": "new",
+        "public": false,
+        "set": "apps/dropped/supabase/migrations",
+        "tool": "supabase",
+        "uncertain": false
+      },
+      "content_hash": "sha256:2a0225b662f8cadd2e9485f4926421717da53e902e71d08b8159aebbc5b9911d",
+      "file": "apps/dropped/supabase/migrations/20240102000000_code.sql",
+      "identity": "storage_bucket:apps/dropped/supabase/migrations/20240102000000_code.sql#new",
+      "kind": "storage_bucket",
+      "level": 4,
+      "name": "new",
+      "qualified_name": "new",
+      "span": {
+        "end_column": 61,
+        "end_line": 8,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "declared_in": [
+          "migration"
+        ],
+        "display_name": "files",
+        "name": "files",
+        "public": false,
+        "set": "apps/policies/supabase/migrations",
+        "tool": "supabase",
+        "uncertain": false
+      },
+      "content_hash": "sha256:3cf2d2fade8a8dac1f8af88c91419b61e67ba9337f627b68cfeacf3aa20738ee",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "identity": "storage_bucket:apps/policies/supabase/migrations/20240101000000_all.sql#files",
+      "kind": "storage_bucket",
+      "level": 4,
+      "name": "files",
+      "qualified_name": "files",
+      "span": {
+        "end_column": 65,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "declared_in": [
+          "migration"
+        ],
+        "display_name": "kept",
+        "name": "kept",
+        "public": false,
+        "set": "apps/rollback/supabase/migrations",
+        "tool": "supabase",
+        "uncertain": false
+      },
+      "content_hash": "sha256:ff6329678bca40199ec9b5d8e1dd81f7672f1cd4fff772cd1641404b1f6b72af",
+      "file": "apps/rollback/supabase/migrations/20240101000000_kept.sql",
+      "identity": "storage_bucket:apps/rollback/supabase/migrations/20240101000000_kept.sql#kept",
+      "kind": "storage_bucket",
+      "level": 4,
+      "name": "kept",
+      "qualified_name": "kept",
+      "span": {
+        "end_column": 63,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "declared_in": [
+          "migration"
+        ],
+        "display_name": "undone",
+        "name": "undone",
+        "public": false,
+        "set": "apps/rollback/supabase/migrations",
+        "tool": "supabase",
+        "uncertain": true
+      },
+      "content_hash": "sha256:1bbcba280983bdd15505f78c6bdc9dbff68f048d0269b991962a4290b35dbc70",
+      "file": "apps/rollback/supabase/migrations/20240102000000_undone.sql",
+      "identity": "storage_bucket:apps/rollback/supabase/migrations/20240102000000_undone.sql#undone",
+      "kind": "storage_bucket",
+      "level": 4,
+      "name": "undone",
+      "qualified_name": "undone",
+      "span": {
+        "end_column": 67,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dialect": "postgres",
+        "name": "notes",
+        "opaque_after": 2,
+        "policies": null,
+        "previous_names": [],
+        "primary_key": [
+          "id"
+        ],
+        "reasons": [
+          {
+            "migration": "migration:apps/policies/supabase/migrations/20240101000000_all.sql#migration",
+            "reason": "20240101000000_all.sql may fail as a whole (a LANGUAGE sql function body may be refused: the columns and types of its query are not proven [contract R1b.P5]), so its changes to this table may not apply",
+            "row": "R1b.P5",
+            "span": {
+              "end_column": 115,
+              "end_line": 2,
+              "start_column": 0,
+              "start_line": 2
+            }
+          }
+        ],
+        "rls": {
+          "enabled": null,
+          "forced": null
+        },
+        "schema": "public",
+        "set": "apps/policies/supabase/migrations",
+        "state": "partial",
+        "unique_keys": []
+      },
+      "content_hash": "sha256:2f54ee0444f90c15d02c9bba5975e7db098ad95fbf3ceb44a881253467f1ecd5",
+      "file": "apps/policies/supabase/migrations/20240101000000_all.sql",
+      "identity": "table:apps/policies/supabase/migrations/20240101000000_all.sql#public.notes",
+      "kind": "table",
+      "level": 4,
+      "name": "notes",
+      "qualified_name": "public.notes",
+      "span": {
+        "end_column": 61,
+        "end_line": 1,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    }
+  ]
+}

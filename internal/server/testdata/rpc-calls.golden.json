@@ -1,0 +1,272 @@
+{
+  "api_version": 0,
+  "calls": [
+    {
+      "node": {
+        "attributes": {
+          "form": "vanilla",
+          "framework": "trpc",
+          "method": "query",
+          "path": "post.all",
+          "procedure_type": "query",
+          "status": "client_unproven",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:e6a7fdea0a326d3d4e99ea302ceaa0086852c7ee0522576db278e045fd55cc1e",
+        "file": "src/client/unproven.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 9,
+          "exact": true,
+          "line": 14,
+          "link": "vscode://file/{ROOT}/src/client/unproven.ts:14:9"
+        },
+        "identity": "rpc_call:src/client/unproven.ts#calls.RPC%20loose.post.all.query",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC loose.post.all.query",
+        "qualified_name": "calls.RPC loose.post.all.query",
+        "source_root": ".",
+        "span": {
+          "end_column": 30,
+          "end_line": 14,
+          "start_column": 8,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/unproven.ts#calls",
+        "kind": "function",
+        "qualified_name": "calls"
+      },
+      "reasons": [
+        {
+          "code": "procedure_client_unproven",
+          "detail": "post.all",
+          "text": "Graphvein did not find the server definition this tRPC client uses"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "declared_type": "mutation",
+          "form": "hook",
+          "framework": "trpc",
+          "method": "useQuery",
+          "path": "post.create",
+          "procedure_type": "query",
+          "status": "type_mismatch",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:daf6798196bdd8b85d4893602618f6b6a4adc45136b4c68de0465ccbb5c557e7",
+        "file": "src/client/wrong.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 3,
+          "exact": true,
+          "line": 8,
+          "link": "vscode://file/{ROOT}/src/client/wrong.tsx:8:3"
+        },
+        "identity": "rpc_call:src/client/wrong.tsx#Wrong.RPC%20api.post.create.useQuery",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC api.post.create.useQuery",
+        "qualified_name": "Wrong.RPC api.post.create.useQuery",
+        "source_root": ".",
+        "span": {
+          "end_column": 42,
+          "end_line": 8,
+          "start_column": 2,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/wrong.tsx#Wrong",
+        "kind": "function",
+        "qualified_name": "Wrong"
+      },
+      "reasons": [
+        {
+          "code": "procedure_type_mismatch",
+          "detail": "the call runs a query, the procedure is a mutation",
+          "text": "The procedure with this path has another type than the call"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "form": "hook",
+          "framework": "trpc",
+          "method": "useQuery",
+          "path": "post.missing",
+          "procedure_type": "query",
+          "status": "unmatched",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:3b671fcdcf3946853b3a6485027b9f477d7680af01ede4cdb4f03fc8461d9791",
+        "file": "src/client/wrong.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 3,
+          "exact": true,
+          "line": 10,
+          "link": "vscode://file/{ROOT}/src/client/wrong.tsx:10:3"
+        },
+        "identity": "rpc_call:src/client/wrong.tsx#Wrong.RPC%20api.post.missing.useQuery",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC api.post.missing.useQuery",
+        "qualified_name": "Wrong.RPC api.post.missing.useQuery",
+        "source_root": ".",
+        "span": {
+          "end_column": 29,
+          "end_line": 10,
+          "start_column": 2,
+          "start_line": 10
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/wrong.tsx#Wrong",
+        "kind": "function",
+        "qualified_name": "Wrong"
+      },
+      "reasons": [
+        {
+          "code": "procedure_unmatched",
+          "detail": "post.missing",
+          "text": "The server definition this client uses has no procedure with this path"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "form": "hook",
+          "framework": "trpc",
+          "method": "useQuery",
+          "path": "post",
+          "procedure_type": "query",
+          "status": "unmatched",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:468db6250b9ff3d5e6072d177129ecc83705e93da3c9944abf9672d937c333b7",
+        "file": "src/client/wrong.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 3,
+          "exact": true,
+          "line": 12,
+          "link": "vscode://file/{ROOT}/src/client/wrong.tsx:12:3"
+        },
+        "identity": "rpc_call:src/client/wrong.tsx#Wrong.RPC%20api.post.useQuery",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC api.post.useQuery",
+        "qualified_name": "Wrong.RPC api.post.useQuery",
+        "source_root": ".",
+        "span": {
+          "end_column": 21,
+          "end_line": 12,
+          "start_column": 2,
+          "start_line": 12
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/wrong.tsx#Wrong",
+        "kind": "function",
+        "qualified_name": "Wrong"
+      },
+      "reasons": [
+        {
+          "code": "procedure_unmatched",
+          "detail": "post",
+          "text": "The server definition this client uses has no procedure with this path"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "form": "vanilla",
+          "framework": "trpc",
+          "method": "query",
+          "path": null,
+          "procedure_type": "query",
+          "status": "dynamic",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:6dd176c8ea530a8539e94d144af3bc6667c3daaf79cbf2c290cee0eefdf420f6",
+        "file": "src/client/wrong.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 8,
+          "exact": true,
+          "line": 14,
+          "link": "vscode://file/{ROOT}/src/client/wrong.tsx:14:8"
+        },
+        "identity": "rpc_call:src/client/wrong.tsx#Wrong.RPC%20client%5Bname%5D.all.query",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[name].all.query",
+        "qualified_name": "Wrong.RPC client[name].all.query",
+        "source_root": ".",
+        "span": {
+          "end_column": 31,
+          "end_line": 14,
+          "start_column": 7,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/wrong.tsx#Wrong",
+        "kind": "function",
+        "qualified_name": "Wrong"
+      },
+      "reasons": [
+        {
+          "code": "procedure_dynamic",
+          "detail": null,
+          "text": "The path of this call is computed when the code runs"
+        }
+      ],
+      "targets": []
+    }
+  ],
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "repository": "rpc",
+  "root": null,
+  "scope": "production",
+  "statuses": [
+    "client_unproven",
+    "dynamic",
+    "type_mismatch",
+    "unmatched"
+  ],
+  "total": 5,
+  "transport": "rpc"
+}

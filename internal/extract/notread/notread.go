@@ -96,7 +96,6 @@ var Frameworks = []Framework{
 	{"FN-F4", ecosystemNPM, "koa", "Koa", AreaHTTPRoutes},
 	{"FN-F5", ecosystemNPM, "@hapi/hapi", "hapi", AreaHTTPRoutes},
 	{"FN-F6", ecosystemNPM, "elysia", "Elysia", AreaHTTPRoutes},
-	{"FN-F7", ecosystemNPM, "@trpc/server", "tRPC", AreaRPC},
 	{"FN-F8", ecosystemNPM, "@grpc/grpc-js", "gRPC", AreaRPC},
 	{"FN-F9", ecosystemNPM, "mongoose", "Mongoose", AreaORM},
 	{"FN-F10", ecosystemNPM, "kysely", "Kysely", AreaORM},
@@ -203,7 +202,7 @@ var Frameworks = []Framework{
 var Read = map[string][]string{
 	ecosystemNPM: {"express", "express-promise-router", "next", "@angular/core", "@angular/router", "@angular/common", "@tauri-apps/api", "axios", "swr",
 		"@hey-api/client-fetch", "orval", "@supabase/supabase-js", "prisma", "@prisma/client", "drizzle-orm", "drizzle-kit", "sequelize", "typeorm", "@nestjs/typeorm",
-		"commander", "@commander-js/extra-typings", "yargs", "@modelcontextprotocol/sdk", "@modelcontextprotocol/server"},
+		"commander", "@commander-js/extra-typings", "yargs", "@modelcontextprotocol/sdk", "@modelcontextprotocol/server", "@trpc/server", "@effect/rpc"},
 	ecosystemPython: {"fastapi", "starlette", "sqlmodel", "sqlalchemy", "alembic", "pydantic", "click", "typer", "typer-slim", "mcp", "fastmcp",
 		"fastmcp-slim"},
 	ecosystemGo: {"github.com/go-chi/chi", "github.com/gin-gonic/gin", "github.com/labstack/echo/v4", "github.com/gorilla/mux", "gorm.io/gorm", "github.com/jinzhu/gorm",

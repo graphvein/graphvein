@@ -3,7 +3,7 @@
     {
       "code": "ts_structure_unread",
       "file": "lib/sequelize.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -17,7 +17,7 @@
     {
       "code": "ts_structure_unread",
       "file": "models/Order.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -45,7 +45,7 @@
     {
       "code": "ts_structure_unread",
       "file": "models/index.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=2)",
+      "message": "2 TypeScript or JavaScript declarations or imports are not read (undeclared_package=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -59,7 +59,7 @@
     {
       "code": "ts_structure_unread",
       "file": "plain/other.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=2)",
+      "message": "2 TypeScript or JavaScript declarations or imports are not read (undeclared_package=2)",
       "severity": "info",
       "type": "diagnostic"
     }

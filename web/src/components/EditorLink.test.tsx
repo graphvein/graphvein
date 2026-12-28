@@ -104,13 +104,13 @@ describe("the first-click chooser", () => {
     const chooser = await screen.findByTestId("editor-chooser");
     // No long note inline; the short lines only where a preset is not verified.
     expect(chooser.textContent).not.toContain("IntelliJ IDEA only");
-    expect(chooser.textContent).not.toContain("cursor://file is confirmed");
+    expect(chooser.textContent).not.toContain("cursor://file links were confirmed");
     expect(screen.getByTestId("editor-chooser-short-cursor").textContent).toBe("column assumed");
     expect(screen.queryByTestId("editor-chooser-short-vscode")).toBeNull();
     // Icons: amber for partly verified, grey for limited, none when verified.
     expect(screen.queryByTestId("preset-status-vscode")).toBeNull();
     expect(screen.queryByTestId("preset-status-zed")).toBeNull();
-    const cursor = screen.getByRole("button", { name: "About Cursor support" });
+    const cursor = screen.getByRole("button", { name: "About Grok Build (formerly Cursor) support" });
     expect(cursor.getAttribute("data-status")).toBe("partly_verified");
     expect(cursor.className).toContain("text-dynamic");
     expect(screen.getByRole("button", { name: "About IntelliJ IDEA support" }).className).toContain("text-muted-foreground");

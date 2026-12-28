@@ -6,6 +6,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 )
 
 // This file holds the two tiers of CLI commands and MCP tools in change
@@ -242,7 +243,7 @@ func sortedStringKeys(m map[string][]string) []string {
 }
 
 // entryKinds are the entry point kinds of row G9, in its order.
-var entryKinds = []string{"route", "ipc_command", "server_action", entrypoint.KindCommand, entrypoint.KindTool}
+var entryKinds = []string{"route", "ipc_command", "server_action", rpc.KindProcedure, "edge_function", entrypoint.KindCommand, entrypoint.KindTool}
 
 // ReachedEntry is one entry point an impact reaches (row G9): its path's
 // node, kind, distance, claim, wording, provenance and confidence, and

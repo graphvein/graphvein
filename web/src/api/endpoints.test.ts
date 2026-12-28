@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { categoryOf } from "@/api/categories";
 import { ApiError } from "@/api/client";
 import {
   ApiFormatError,
@@ -33,6 +34,16 @@ describe("guards accept every T016d1 golden", () => {
       else expect(t.roots.find((x) => x.root === r.root)?.total ?? 0).toBe(t.calls.total);
       expect(Object.values(t.calls.by_status).reduce((n, x) => n + x, 0)).toBe(t.calls.total);
     }
+  });
+
+  it("reads remote procedure rows and the statuses of their calls (ADR 0104)", () => {
+    const t = parseEndpoints(raw(ENDPOINTS_GOLDENS["rpc-endpoints"])).transports.find((x) => x.transport === "rpc");
+    expect(t?.frameworks).toEqual(["trpc"]);
+    const row = t?.endpoints.find((e) => e.transport === "rpc" && e.path === "article.create");
+    expect(row).toMatchObject({ procedure_type: "mutation", paths: ["article.create", "post.create"], status: "rooted" });
+    expect(categoryOf("rpc", "type_mismatch")).toBe("unmatched");
+    expect(categoryOf("rpc", "server_unproven")).toBe("unproven");
+    expect(categoryOf("http", "type_mismatch")).toBe("other");
   });
 
   it("reads server action rows (T024b)", () => {

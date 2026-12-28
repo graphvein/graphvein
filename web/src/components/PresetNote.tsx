@@ -29,7 +29,7 @@ function stop(e: SyntheticEvent) {
 }
 
 /** PresetStatusIcon is the icon button and its note; nothing for a
- * verified preset. name is the editor's name ("Cursor"). */
+ * verified preset. name is the editor's name ("Grok Build"). */
 export function PresetStatusIcon({ preset, name }: { preset: EditorPreset; name: string }) {
   const word = presetStatusWord(preset.status);
   // pinned: opened by a click or tap, so leaving the icon keeps it open.

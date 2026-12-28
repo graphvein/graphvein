@@ -231,9 +231,9 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     }, SLOW);
     expect(document.querySelector('[data-arch-card="c:svc"] [data-testid="card-markers"]')?.textContent).toContain("Dockerfile svc/Dockerfile");
     const lines = [...document.querySelectorAll("[data-arch-line]")].map((l) => l.getAttribute("data-type"));
-    // Five links, and the link of the Compose service pay (a CM-S1
-    // component) to svc.
-    expect(lines.filter((t) => t === "link")).toHaveLength(6);
+    // Five links, the link of the Compose service pay (a CM-S1
+    // component) to svc, and the remote procedure link (CE10).
+    expect(lines.filter((t) => t === "link")).toHaveLength(7);
     // A Compose service's folder with no manifest is its own card (CM-S1),
     // a deploy service when its code states no role (CK12).
     expect(document.querySelector('[data-arch-card="c:queue"]')?.textContent).toContain("Deploy service");
@@ -285,17 +285,18 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     renderSection("synthetic");
     const tab = await screen.findByTestId("links-tab", {}, SLOW);
     // Six links, the server action link of TOP-2 of 2026-11-18 (CE7) and
-    // the Compose service pay's link (CM-S1).
-    expect(within(tab).getAllByTestId("link-row")).toHaveLength(8);
+    // the Compose service pay's link (CM-S1), and the remote procedure link
+    // (CE10).
+    expect(within(tab).getAllByTestId("link-row")).toHaveLength(9);
     // 12 entries: the 7 compose services and the unmapped ingress fold into
     // one collapsed group; db and cache, whose images AE2 ties to database
     // cards, are noted, not listed (AG-C2 fix (a)).
     // Closed at rest: the heading says how many there are.
     const section = within(tab).getByTestId("not-proven-section");
-    expect(section.textContent).toBe("Not proven · 13");
+    expect(section.textContent).toBe("Not proven · 14");
     fireEvent.click(within(section).getByRole("button"));
     const list = within(section).getByTestId("not-proven");
-    expect(list.children.length).toBe(7);
+    expect(list.children.length).toBe(8);
     const group = within(list).getByTestId("deploy-group");
     expect(group.textContent).toContain("Deploy services not tied to a component (7)");
     expect(within(group).queryByTestId("deploy-group-entries")).toBeNull();
@@ -428,7 +429,7 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     const rows = within(tab).getAllByTestId("link-row");
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) expect(r.getAttribute("data-link")).toMatch(/web/);
-    expect(within(tab).getByTestId("links-csv").getAttribute("href")).toMatch(/^data:text\/csv/);
+    expect(within(tab).getByTestId("export-open").getAttribute("aria-label")).toBe("Export links");
   });
 
   it("adds the contract rows in the technical style", async () => {

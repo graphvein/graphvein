@@ -1,0 +1,6 @@
+{
+  "name": "trpc-made",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@trpc/client": "11.32.2", "@trpc/server": "11.32.2" }
+}

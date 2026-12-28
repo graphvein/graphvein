@@ -1276,7 +1276,7 @@
     }
   ],
   "diagnostics": [
-    "client_wrapper_invalid clients.wrappers entry at line 44 is ignored: unknown key metod (expected module, function, url, method)",
+    "client_wrapper_invalid clients.wrappers entry at line 44 is ignored: unknown key metod (expected module, function, url, method, prefix)",
     "client_wrapper_invalid clients.wrappers entry at line 48 is ignored: url must be an argument index 0..15",
     "client_wrapper_invalid clients.wrappers entry at line 52 is ignored: method \"TRACE\" is a forbidden method",
     "client_wrapper_invalid clients.wrappers entry at line 56 is ignored: twice in web/other.ts is declared more than once (lines 56, 60); no declaration of it is used",

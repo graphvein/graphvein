@@ -13201,6 +13201,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "DELETE",
         "middleware": [],
         "paths": [
@@ -13400,6 +13404,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -13566,6 +13574,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -13749,6 +13761,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -13932,6 +13948,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -14115,6 +14135,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -14284,6 +14308,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -14453,6 +14481,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -14684,6 +14716,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -14867,6 +14903,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -15033,6 +15073,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -15199,6 +15243,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -15385,6 +15433,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -15568,6 +15620,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -15734,6 +15790,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -15917,6 +15977,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -16100,6 +16164,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -16299,6 +16367,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -16465,6 +16537,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -16648,6 +16724,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -16814,6 +16894,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -16997,6 +17081,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -17163,6 +17251,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [
@@ -17329,6 +17421,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [
@@ -17512,6 +17608,10 @@
         "framework": "express",
         "handler": "function:server.js#h",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [

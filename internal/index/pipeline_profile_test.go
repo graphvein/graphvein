@@ -13,6 +13,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -39,7 +40,7 @@ func TestPipelineDetachedTreeBound(t *testing.T) {
 				time.Sleep(time.Millisecond)
 				return extractFile(file, source, tree, language)
 			}
-			opt := Options{Repository: "bound", Parser: parse.Options{Workers: workers, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+			opt := Options{Repository: "bound", Parser: parse.Options{Workers: workers, CacheDir: parsetest.CacheDir(t)}}
 			got, err := emit(context.Background(), root, s, io.Discard, opt, extract)
 			if err != nil {
 				t.Fatal(err)

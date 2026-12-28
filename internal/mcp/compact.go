@@ -20,6 +20,17 @@ func compactRow(e *Envelope, row map[string]any) map[string]any {
 	for _, k := range sortedKeys(row) {
 		val := row[k]
 		switch {
+		case k == "login_check":
+			lc, _ := val.(map[string]any)
+			entry := map[string]any{}
+			for _, lk := range sortedKeys(lc) {
+				if lk == "why" {
+					e.omitHow("rows.login_check.why", "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full")
+					continue
+				}
+				entry[lk] = lc[lk]
+			}
+			out[k] = entry
 		case k == "shape":
 			e.omitHow("rows.shape", "per-route request and response section states: call endpoint with the route, or endpoints with detail full")
 		case k == "name" && str(val) == served:
@@ -33,6 +44,61 @@ func compactRow(e *Envelope, row map[string]any) map[string]any {
 		default:
 			out[k] = val
 		}
+	}
+	return out
+}
+
+// compactLogin is the endpoint's login check without what the endpoint
+// view shows already and the steps that could be marked.
+func compactLogin(e *Envelope, lc map[string]any) map[string]any {
+	out := map[string]any{}
+	for _, k := range sortedKeys(lc) {
+		switch k {
+		case "id", "kind", "method", "path", "path_known", "framework", "handler", "file", "line":
+		case "steps":
+			if len(listOf(lc[k])) > 0 {
+				e.omitHow("login_check.steps", "the functions that run before or in the handler: endpoint with detail full")
+			}
+		case "checks":
+			if checks := listOf(lc[k]); len(checks) > 0 {
+				out[k] = compactChecks(checks)
+			}
+		default:
+			if len(listOf(lc[k])) == 0 {
+				if _, list := lc[k].([]any); list {
+					continue
+				}
+			}
+			out[k] = lc[k]
+		}
+	}
+	return out
+}
+
+// compactChecks leaves out a further check that is the check's own call
+// again: also_asks_for says what it asks.
+func compactChecks(checks []any) []any {
+	out := make([]any, 0, len(checks))
+	for _, v := range checks {
+		c, ok := v.(map[string]any)
+		if !ok || c["also_asks_for"] == nil {
+			out = append(out, v)
+			continue
+		}
+		short := map[string]any{}
+		for k, x := range c {
+			short[k] = x
+		}
+		var further []any
+		for _, f := range listOf(c["further_checks"]) {
+			if m, ok := f.(map[string]any); !ok || str(m["text"]) != str(c["name"]) || str(m["file"]) != str(c["file"]) || fmt.Sprint(m["line"]) != fmt.Sprint(c["line"]) {
+				further = append(further, f)
+			}
+		}
+		if delete(short, "further_checks"); len(further) > 0 {
+			short["further_checks"] = further
+		}
+		out = append(out, short)
 	}
 	return out
 }

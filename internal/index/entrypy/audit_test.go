@@ -107,7 +107,7 @@ func TestEntryAPIAuditPyPrograms(t *testing.T) {
 	seen := map[string]bool{}
 	// The members' programs index in parallel, the inferred tier switched
 	// on once for all of them.
-	restore := entry.SetInferredOverride(0.85)
+	restore := entry.SetInferredOverride(0.8)
 	pyr0.TierFixed = true
 	defer func() { pyr0.TierFixed = false; restore() }()
 	t.Run("members", func(t *testing.T) {

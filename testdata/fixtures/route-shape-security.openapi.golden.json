@@ -11987,12 +11987,12 @@
       "may_be_shadowed": 0,
       "operations": 62,
       "path_keys": 62,
-      "production_routes": 63,
-      "routes": 63,
+      "production_routes": 69,
+      "routes": 69,
       "set_by_you": 0,
       "settings_default": 0,
       "unrepresentable": 0,
-      "unresolved": 1,
+      "unresolved": 7,
       "with_shape": 62
     },
     "excluded_test": {
@@ -12024,9 +12024,108 @@
         "route": "route:goapp/chiapp/chiapp.go#GET%20%2Fx",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/x\" (a route of the router it is mounted on always takes this path; no path is claimed through it)",
+          "expression": "GET \"/x\" (a route of the router it is mounted on always takes this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
+        }
+      },
+      {
+        "file": "goapp/chiapp/unmounted.go",
+        "keys": [
+          "route:goapp/chiapp/unmounted.go#GET%20%2Falways",
+          "mount:goapp/chiapp/unmounted.go#UnderBase%20r.Route%28s.Base%29"
+        ],
+        "line": 29,
+        "method": "GET",
+        "pattern": "/always",
+        "reason": "no_path",
+        "route": "route:goapp/chiapp/unmounted.go#GET%20%2Falways",
+        "unknown": {
+          "part": "mount_or_prefix",
+          "text": "the code puts `s.Base` in front of this path, and Graphvein can't read its value"
+        }
+      },
+      {
+        "file": "goapp/chiapp/unmounted.go",
+        "keys": [
+          "route:goapp/chiapp/unmounted.go#GET%20%2Fmaybe",
+          "mount:goapp/chiapp/unmounted.go#UnderBase%20r.Route%28s.Base%29"
+        ],
+        "line": 26,
+        "method": "GET",
+        "pattern": "/maybe",
+        "reason": "no_path",
+        "route": "route:goapp/chiapp/unmounted.go#GET%20%2Fmaybe",
+        "unknown": {
+          "part": "mount_or_prefix",
+          "text": "the code puts `s.Base` in front of this path, and Graphvein can't read its value"
+        }
+      },
+      {
+        "file": "goapp/chiapp/unmounted.go",
+        "keys": [
+          "route:goapp/chiapp/unmounted.go#GET%20%2Funmounted",
+          "mount:goapp/chiapp/unmounted.go#newAPI%20r"
+        ],
+        "line": 43,
+        "method": "GET",
+        "pattern": "/unmounted",
+        "reason": "no_path",
+        "route": "route:goapp/chiapp/unmounted.go#GET%20%2Funmounted",
+        "unknown": {
+          "part": "mount_or_prefix",
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
+        }
+      },
+      {
+        "file": "goapp/ginapp/twice.go",
+        "keys": [
+          "route:goapp/ginapp/twice.go#GET%20"
+        ],
+        "line": 12,
+        "method": "GET",
+        "pattern": "",
+        "reason": "no_path",
+        "route": "route:goapp/ginapp/twice.go#GET%20",
+        "unknown": {
+          "diagnostic": "route_unmounted",
+          "expression": "GET \"\" (no resolved path from a root)",
+          "part": "mount_or_prefix",
+          "text": "Graphvein found no app that this route's router is mounted on"
+        }
+      },
+      {
+        "file": "goapp/ginapp/twice.go",
+        "keys": [
+          "route:goapp/ginapp/twice.go#GET%20%402"
+        ],
+        "line": 13,
+        "method": "GET",
+        "pattern": "",
+        "reason": "no_path",
+        "route": "route:goapp/ginapp/twice.go#GET%20%402",
+        "unknown": {
+          "diagnostic": "route_unmounted",
+          "expression": "GET \"\" (no resolved path from a root)",
+          "part": "mount_or_prefix",
+          "text": "Graphvein found no app that this route's router is mounted on"
+        }
+      },
+      {
+        "file": "goapp/ginapp/twice.go",
+        "keys": [
+          "route:goapp/ginapp/twice.go#POST%20"
+        ],
+        "line": 9,
+        "method": "POST",
+        "pattern": "",
+        "reason": "no_path",
+        "route": "route:goapp/ginapp/twice.go#POST%20",
+        "unknown": {
+          "diagnostic": "route_unmounted",
+          "expression": "POST \"\" (no resolved path from a root)",
+          "part": "mount_or_prefix",
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       }
     ],

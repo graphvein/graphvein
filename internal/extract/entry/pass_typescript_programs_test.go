@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"path"
-	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // tsProgram is a generated program: its files by repository path.
@@ -58,7 +58,7 @@ func tsLinkProgramsMode(t *testing.T, programs []tsProgram, factTier bool) [][]c
 			refs = append(refs, ref{p.name, name})
 		}
 	}
-	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +73,7 @@ func tsLinkProgramsMode(t *testing.T, programs []tsProgram, factTier bool) [][]c
 		}
 		parsed[refs[i]] = f
 	}
-	defer entry.SetInferredOverride(0.85)()
+	defer entry.SetInferredOverride(0.8)()
 	var out [][]contract.Node
 	for _, p := range programs {
 		files := map[string]facts.Facts{}

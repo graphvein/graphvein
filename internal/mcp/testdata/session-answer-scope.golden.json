@@ -16,17 +16,18 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "state": "fresh"
       },
       "labels": {
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "service:known": "the route's file is in the build folder of this Compose service",
         "service:not_known": "no single service's folder holds the route's file: folder:\u003cdir\u003e names its application folder, never a service",
@@ -40,6 +41,10 @@
         {
           "field": "rows.flags (when empty)",
           "how": "no flag is set; endpoints with detail full shows the empty list"
+        },
+        {
+          "field": "rows.login_check.why",
+          "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
         },
         {
           "field": "rows.name (when it equals method and path)",
@@ -84,6 +89,9 @@
           "framework": "express",
           "id": "route:docs/server/index.js#GET%20%2Fdocuments%2F%3Aid",
           "line": 12,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "name": "GET /documents/:id",
           "path": "/documents/{id}",
@@ -100,6 +108,9 @@
           "framework": "express",
           "id": "route:api/server.js#GET%20%2Fexport",
           "line": 20,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/export",
           "service": "api",
@@ -114,6 +125,10 @@
           "framework": "express",
           "id": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
           "line": 17,
+          "login_check": {
+            "front": "called by 1 route of docs without a login check",
+            "state": "none_seen"
+          },
           "method": "GET",
           "name": "GET /flows/:id",
           "path": "/flows/{id}",
@@ -127,6 +142,9 @@
           "framework": "express",
           "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
           "line": 18,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "DELETE",
           "name": "DELETE /flows/:id",
           "path": "/flows/{id}",
@@ -140,6 +158,9 @@
           "framework": "express",
           "id": "route:api/server.js#GET%20%2Fhealth",
           "line": 19,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "api",
@@ -153,6 +174,9 @@
           "framework": "express",
           "id": "route:doc/tools/preview.js#GET%20%2Fpreview",
           "line": 12,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/preview",
           "service": "folder:doc/tools",
@@ -362,11 +386,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -374,6 +398,7 @@
       },
       "labels": {
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven"
       },
       "omitted": [
@@ -384,6 +409,10 @@
         {
           "field": "rows.flags (when empty)",
           "how": "no flag is set; endpoints with detail full shows the empty list"
+        },
+        {
+          "field": "rows.login_check.why",
+          "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
         },
         {
           "field": "rows.name (when it equals method and path)",
@@ -428,6 +457,9 @@
           "framework": "express",
           "id": "route:api/server.js#GET%20%2Fexport",
           "line": 20,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/export"
         },
@@ -437,6 +469,10 @@
           "framework": "express",
           "id": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
           "line": 17,
+          "login_check": {
+            "front": "called by 1 route of docs without a login check",
+            "state": "none_seen"
+          },
           "method": "GET",
           "name": "GET /flows/:id",
           "path": "/flows/{id}",
@@ -448,6 +484,9 @@
           "framework": "express",
           "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
           "line": 18,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "DELETE",
           "name": "DELETE /flows/:id",
           "path": "/flows/{id}",
@@ -459,6 +498,9 @@
           "framework": "express",
           "id": "route:api/server.js#GET%20%2Fhealth",
           "line": 19,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health"
         }
@@ -590,11 +632,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -607,6 +649,7 @@
         "handler:resolved": "the route's handler is a stored function",
         "item_kind:fact": "a typed declaration the framework enforces at run time",
         "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "match:exact": "the call's composed URL path equals the route path",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "provenance:fact": "a stored fact: every edge of the path was read from the code",
@@ -741,6 +784,13 @@
           "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
           "kind": "route",
           "line": 18,
+          "login_check": {
+            "reason_count": 0,
+            "state": "none_seen",
+            "tables_read_complete": false,
+            "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "DELETE",
           "model_tables": [],
           "name": "DELETE /flows/:id",
@@ -897,11 +947,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -914,6 +964,7 @@
         "handler:resolved": "the route's handler is a stored function",
         "item_kind:fact": "a typed declaration the framework enforces at run time",
         "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "match:exact": "the call's composed URL path equals the route path",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "provenance:fact": "a stored fact: every edge of the path was read from the code",
@@ -1079,6 +1130,13 @@
           "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
           "kind": "route",
           "line": 18,
+          "login_check": {
+            "reason_count": 0,
+            "state": "none_seen",
+            "tables_read_complete": false,
+            "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "DELETE",
           "model_tables": [],
           "name": "DELETE /flows/:id",
@@ -1219,11 +1277,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -1327,11 +1385,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -1522,11 +1580,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -1772,11 +1830,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -2079,11 +2137,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -2399,11 +2457,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -2416,6 +2474,7 @@
         "handler:resolved": "the route's handler is a stored function",
         "item_kind:fact": "a typed declaration the framework enforces at run time",
         "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "match:exact": "the call's composed URL path equals the route path",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "provenance:fact": "a stored fact: every edge of the path was read from the code",
@@ -2607,6 +2666,13 @@
           "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
           "kind": "route",
           "line": 18,
+          "login_check": {
+            "reason_count": 0,
+            "state": "none_seen",
+            "tables_read_complete": false,
+            "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "DELETE",
           "model_tables": [],
           "name": "DELETE /flows/:id",
@@ -2752,11 +2818,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -2812,11 +2878,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -3012,11 +3078,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -3334,11 +3400,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -3449,6 +3515,36 @@
         },
         "endpoint_count": 6,
         "never_called": 4,
+        "not_read": {
+          "causes": [
+            {
+              "cause": "languages_not_read",
+              "text": "1 PHP file isn't read. Its routes, calls and functions are missing."
+            },
+            {
+              "cause": "client_calls",
+              "text": "1 client call has an unknown address. Some routes may look unused."
+            },
+            {
+              "cause": "shapes",
+              "text": "All 6 routes have gaps in request or response. Fields or a login check may be missing there."
+            },
+            {
+              "cause": "function_calls:java",
+              "text": "Function calls in 1 Java file aren't read. Call paths stop at this file."
+            },
+            {
+              "cause": "formats",
+              "text": "2 files are in formats Graphvein doesn't read."
+            },
+            {
+              "cause": "unknown_calls",
+              "text": "7 function calls lead to an unknown function."
+            }
+          ],
+          "how": "call unresolved with cause for the whole list behind one",
+          "text": "Graphvein read this repository, except for 4 things. Other views show what depends on them as unknown."
+        },
         "precision": {
           "label": "best_effort",
           "reason": "default_branch",
@@ -3544,11 +3640,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -3677,11 +3773,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -3818,11 +3914,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -3944,11 +4040,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -3995,11 +4091,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -4083,11 +4179,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -4174,11 +4270,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",

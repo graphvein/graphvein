@@ -20,6 +20,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -47,7 +48,7 @@ func indexed(t *testing.T, root string) ([]contract.Node, []contract.Edge, []byt
 		t.Fatal(err)
 	}
 	defer s.Close()
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-12-14T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "wasm")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-12-14T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	var b bytes.Buffer
 	if _, err := index.Emit(ctx, root, s, &b, opt); err != nil {
 		t.Fatal(err)

@@ -3,7 +3,7 @@
     {
       "code": "file_too_large",
       "file": "large.ts",
-      "message": "file exceeds 2097152 byte parsing limit",
+      "message": "the file is larger than 2097152 bytes, the limit for reading a file",
       "severity": "warning",
       "type": "diagnostic"
     }
@@ -23,6 +23,11 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "secret_places": {
+          "group": "code",
+          "part": "too_large",
+          "places": []
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []

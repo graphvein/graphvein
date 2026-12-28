@@ -25,6 +25,10 @@ func (l *goLinker) goSecurity(reg *goRegistration, s *routeshape.Shape) {
 	col := &secCollector{complete: true}
 	for _, u := range rm.unknown {
 		col.complete = false
+		if u.reason == goNotMounted {
+			col.reason(u.reason)
+			continue
+		}
 		col.reason(fmt.Sprintf("middleware %s may run before the route (%s): not read", u.expression, u.reason))
 	}
 	var verifier *secSource

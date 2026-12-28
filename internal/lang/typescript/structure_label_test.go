@@ -11,6 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -48,7 +49,7 @@ func TestTypeScriptFileLabels(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
-	parser := parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}
+	parser := parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}
 	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-17T00:00:00Z", MaxFileSize: labelMaxFileSize, Parser: parser}
 	for run := 0; run < 2; run++ {
 		var stream bytes.Buffer

@@ -5831,7 +5831,7 @@
         "route": "route:goapp/mux.go#GET%20%2Fv2%2Fstatus",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -5847,7 +5847,7 @@
         "route": "route:rustapp/src/lib.rs#GET%20%2Fone",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -5863,7 +5863,7 @@
         "route": "route:rustapp/src/lib.rs#GET%20%2Ftwo",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -5880,7 +5880,7 @@
           "diagnostic": "route_unmounted",
           "expression": "\"/\"",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       }
     ],

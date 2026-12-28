@@ -39,6 +39,24 @@ var legend = map[string]map[string]string{
 		"not_checked":       "the index does not record the client code that is not read: index again",
 		"no_caller":         "no caller among the client calls Graphvein reads; this does not say that nothing calls the route",
 	},
+	"decision_status": {
+		"proposed":   "the record says it is a proposal or a draft",
+		"accepted":   "the record says it is accepted, or graphvein.yaml declares its folder accepted (status.declared)",
+		"rejected":   "the record says it is rejected",
+		"deprecated": "the record says it is deprecated",
+		"superseded": "the record says another one replaced it",
+		"as_written": "the status is given as the file writes it; read the text, it has no single agreed meaning",
+		"not_read":   "no status was read: status.reason says why. Not a statement that nothing was decided",
+	},
+	"security_place": {
+		"inferred": "Graphvein recognised the place by its name or format: look at the line with source",
+	},
+	"login_check": {
+		"seen":      "code before the route's work refuses a request without a login: checks names it with its line",
+		"declared":  "the user marked a function on the way as the login check in graphvein.yaml; Graphvein doesn't test it",
+		"none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
+		"not_known": "some code on the way was not read or not decided: reasons says which. Never read it as no login check",
+	},
 	"precision": {
 		"precise":     "no fact outside the claim contract of its scope; not a claim of completeness",
 		"best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
@@ -103,6 +121,7 @@ var legend = map[string]map[string]string{
 		"anonymous":          "the server action has no name",
 		"inline":             "the server action is inline",
 		"unread_use":         "an unread use may reach it: may be called, never 'not called'",
+		"unrooted":           "no client, caller or adapter that serves the procedure was found: its path is the one where it is defined",
 		// T104 EF (row EF-24, EF-26): CLI commands and MCP tools.
 		"hidden":                   "the command is hidden from the program's help",
 		"deprecated":               "the command is marked deprecated",

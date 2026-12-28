@@ -18,6 +18,7 @@ import (
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/lang/template"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -28,7 +29,7 @@ func TestAngularTemplateCache(t *testing.T) {
 		if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/angular-grammar")); err != nil {
 			t.Fatal(err)
 		}
-		opt := index.Options{Repository: "fixture", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := index.Options{Repository: "fixture", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}
 		for run := 0; run < 2; run++ {
 			var stream bytes.Buffer
 			summary, err := index.Emit(ctx, root, s, &stream, opt)
@@ -80,7 +81,7 @@ func TestLanguageFixtures(t *testing.T) {
 				if err := os.CopyFS(root, os.DirFS("../../testdata/repos/"+language)); err != nil {
 					t.Fatal(err)
 				}
-				opt := index.Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+				opt := index.Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 				run := func() ([]byte, index.Summary, store.Writes) {
 					t.Helper()
 					var stream bytes.Buffer

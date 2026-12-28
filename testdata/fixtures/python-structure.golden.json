@@ -1,6 +1,13 @@
 {
   "diagnostics": [
     {
+      "code": "folder_names_not_checked",
+      "file": "",
+      "message": "not checked with Git: build",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "python_structure_unread",
       "file": "amb_user.py",
       "message": "2 Python declarations or imports are outside the structural claim contract and claim nothing (dotted_parent_packages=1, undecided_name=1)",
@@ -73,14 +80,14 @@
     {
       "code": "file_binary",
       "file": "fastext.cpython-314-x86_64-linux-gnu.so",
-      "message": "file holds a NUL byte (binary); content not read",
+      "message": "binary file: not read",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "file_not_utf8",
       "file": "latin1.py",
-      "message": "file is not valid UTF-8; content not read",
+      "message": "the file is not valid UTF-8, so it is not read",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -129,7 +136,7 @@
     {
       "code": "file_binary",
       "file": "onlypyc.pyc",
-      "message": "file holds a NUL byte (binary); content not read",
+      "message": "binary file: not read",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -2158,6 +2165,25 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "meta/mpkg/posix.py",
+          "span": {
+            "end_column": 8,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:meta/mpkg/posix.py#meta%2Fmpkg%2Fposix.py",
+      "target": "function:meta/mpkg/posix.py#packaged_posix",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "meta/mpkg/real.py",
           "span": {
             "end_column": 8,
@@ -2215,6 +2241,25 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "meta/pwd.py",
+          "span": {
+            "end_column": 8,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:meta/pwd.py#meta%2Fpwd.py",
+      "target": "function:meta/pwd.py#repo_pwd",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "meta/scripts/helper.py",
           "span": {
             "end_column": 8,
@@ -2228,6 +2273,25 @@
       "provenance": "fact",
       "source": "file:meta/scripts/helper.py#meta%2Fscripts%2Fhelper.py",
       "target": "function:meta/scripts/helper.py#helper",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "meta/scripts/posix.py",
+          "span": {
+            "end_column": 8,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:meta/scripts/posix.py#meta%2Fscripts%2Fposix.py",
+      "target": "function:meta/scripts/posix.py#script_posix",
       "type": "edge"
     },
     {
@@ -3646,6 +3710,25 @@
       "type": "edge"
     },
     {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "meta/scripts/unixrun.py",
+          "span": {
+            "end_column": 12,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:meta/scripts/unixrun.py#meta%2Fscripts%2Funixrun.py",
+      "target": "external:.#python-stdlib%3Aposix",
+      "type": "edge"
+    },
+    {
       "confidence": 1,
       "evidence": [
         {
@@ -3662,6 +3745,53 @@
       "provenance": "fact",
       "source": "file:meta/tools/run.py#meta%2Ftools%2Frun.py",
       "target": "file:meta/tools/toolonly.py#meta%2Ftools%2Ftoolonly.py",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "meta/unixonly.py",
+          "span": {
+            "end_column": 12,
+            "end_line": 2,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:meta/unixonly.py#meta%2Funixonly.py",
+      "target": "external:.#python-stdlib%3Aposix",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.3,
+      "evidence": [
+        {
+          "file": "meta/unixonly.py",
+          "span": {
+            "end_column": 10,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        },
+        {
+          "file": "meta/unixonly.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "inferred",
+      "source": "file:meta/unixonly.py#meta%2Funixonly.py",
+      "target": "external:.#python-stdlib%3Apwd",
       "type": "edge"
     },
     {
@@ -4900,6 +5030,34 @@
     {
       "attributes": {
         "ecosystem": "python-stdlib",
+        "name": "posix"
+      },
+      "content_hash": "sha256:eab28f7bf396729fa0723b055677a64b13f9e448290ddd347e24f11f6603a17e",
+      "file": ".",
+      "identity": "external:.#python-stdlib%3Aposix",
+      "kind": "external",
+      "level": 1,
+      "name": "posix",
+      "qualified_name": "python-stdlib:posix",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "python-stdlib",
+        "name": "pwd"
+      },
+      "content_hash": "sha256:7dd3cfe7ed9a51df027bcff06ed7f2af999e763634c6e994e300ae6981f6f065",
+      "file": ".",
+      "identity": "external:.#python-stdlib%3Apwd",
+      "kind": "external",
+      "level": 1,
+      "name": "pwd",
+      "qualified_name": "python-stdlib:pwd",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "python-stdlib",
         "name": "sys"
       },
       "content_hash": "sha256:e9092adb0b54f8ab3e6eceafe69ed105d6d6c1e203ff3c6665bbae0e19e453a9",
@@ -4932,7 +5090,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:338a27020181377eebd3148104a0d5a4fb38c6bb059ddd3e2646b8507b7803b8",
+      "content_hash": "sha256:5efdeefadb613d4ef1768c388192d5a1fd152aabab657609b8600f7d19d0e5f4",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -4941,7 +5099,7 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 68,
+        "end_line": 74,
         "start_column": 0,
         "start_line": 1
       },
@@ -5863,6 +6021,28 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
+      "content_hash": "sha256:b97ecaf64e823044aa2825bad1fb50f132977f1bd5ee3053f0806e4678969819",
+      "file": "meta/mpkg/posix.py",
+      "identity": "file:meta/mpkg/posix.py#meta%2Fmpkg%2Fposix.py",
+      "kind": "file",
+      "level": 3,
+      "name": "posix.py",
+      "qualified_name": "meta/mpkg/posix.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
       "content_hash": "sha256:0da1a100a33b2834f7da0ff8417191af7b9fc99da2c502ac41b26fd63cdc443d",
       "file": "meta/mpkg/real.py",
       "identity": "file:meta/mpkg/real.py#meta%2Fmpkg%2Freal.py",
@@ -5917,6 +6097,28 @@
       "span": {
         "end_column": 0,
         "end_line": 7,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:621203e50e922450432c18e546bc045bbc50cf2b4347eee4042439e198eab7d7",
+      "file": "meta/pwd.py",
+      "identity": "file:meta/pwd.py#meta%2Fpwd.py",
+      "kind": "file",
+      "level": 3,
+      "name": "pwd.py",
+      "qualified_name": "meta/pwd.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
         "start_column": 0,
         "start_line": 1
       },
@@ -6017,6 +6219,28 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
+      "content_hash": "sha256:e18579499c3cc5172397f90d80377f20689f2ba63a3e278cd1b80b3e2a3a6e7f",
+      "file": "meta/scripts/posix.py",
+      "identity": "file:meta/scripts/posix.py#meta%2Fscripts%2Fposix.py",
+      "kind": "file",
+      "level": 3,
+      "name": "posix.py",
+      "qualified_name": "meta/scripts/posix.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
       "content_hash": "sha256:273f37940a37b4366a18c3c00442fc219db5c16330487bd9a79f2780b78c3ba3",
       "file": "meta/scripts/run.py",
       "identity": "file:meta/scripts/run.py#meta%2Fscripts%2Frun.py",
@@ -6027,6 +6251,37 @@
       "span": {
         "end_column": 0,
         "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "edge_assumptions": [
+          {
+            "id": "PS-I8",
+            "lines": [
+              1
+            ],
+            "text": "the program runs on Linux or macOS, where Python loads its built-in module posix instead of meta/scripts/posix.py"
+          }
+        ],
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:66a6d5f5060317f0d63f24002be565d4f8d93aa608b3303036760c6b9617e743",
+      "file": "meta/scripts/unixrun.py",
+      "identity": "file:meta/scripts/unixrun.py#meta%2Fscripts%2Funixrun.py",
+      "kind": "file",
+      "level": 3,
+      "name": "unixrun.py",
+      "qualified_name": "meta/scripts/unixrun.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
         "start_column": 0,
         "start_line": 1
       },
@@ -6115,6 +6370,38 @@
       "span": {
         "end_column": 0,
         "end_line": 3,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "edge_assumptions": [
+          {
+            "id": "PS-I8",
+            "lines": [
+              1,
+              3
+            ],
+            "text": "the program runs on Linux or macOS, where Python loads its built-in module pwd instead of meta/pwd.py"
+          }
+        ],
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:19df3d2f0b4dc459c08ae3209a85e5fb9d88245f67f5db31b541b4595c51dcdc",
+      "file": "meta/unixonly.py",
+      "identity": "file:meta/unixonly.py#meta%2Funixonly.py",
+      "kind": "file",
+      "level": 3,
+      "name": "unixonly.py",
+      "qualified_name": "meta/unixonly.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 4,
         "start_column": 0,
         "start_line": 1
       },
@@ -8385,6 +8672,23 @@
     },
     {
       "attributes": {},
+      "content_hash": "sha256:8fa92b4a64fcdbdbcb6f75c09bdc2035c48bf017b967a4ff3a0d351d149ecf91",
+      "file": "meta/mpkg/posix.py",
+      "identity": "function:meta/mpkg/posix.py#packaged_posix",
+      "kind": "function",
+      "level": 4,
+      "name": "packaged_posix",
+      "qualified_name": "packaged_posix",
+      "span": {
+        "end_column": 8,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:3084cebf3dc4c37342e389692d59af7c66f3528b3f7060510a2064d6bb1d55fc",
       "file": "meta/mpkg/real.py",
       "identity": "function:meta/mpkg/real.py#real",
@@ -8436,6 +8740,23 @@
     },
     {
       "attributes": {},
+      "content_hash": "sha256:71effb8a9e6fb50909e09da49bb70dce4959436b9522f13d8927a1d7d9276d6e",
+      "file": "meta/pwd.py",
+      "identity": "function:meta/pwd.py#repo_pwd",
+      "kind": "function",
+      "level": 4,
+      "name": "repo_pwd",
+      "qualified_name": "repo_pwd",
+      "span": {
+        "end_column": 8,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:2c839e258f4921c36fb36db60b28d661b9a10e1f973b447fa42db4ac2fc0ce5f",
       "file": "meta/scripts/helper.py",
       "identity": "function:meta/scripts/helper.py#helper",
@@ -8443,6 +8764,23 @@
       "level": 4,
       "name": "helper",
       "qualified_name": "helper",
+      "span": {
+        "end_column": 8,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:a1e2d51322ba5827d8e8e843b1bb88e4a9e7c10e8fbe931ad42924f7105aad0b",
+      "file": "meta/scripts/posix.py",
+      "identity": "function:meta/scripts/posix.py#script_posix",
+      "kind": "function",
+      "level": 4,
+      "name": "script_posix",
+      "qualified_name": "script_posix",
       "span": {
         "end_column": 8,
         "end_line": 2,

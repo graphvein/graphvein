@@ -8,6 +8,7 @@
 //   take        opens the view; the steps are in the class View
 //   crop        what a page shows: selectors whose boxes are joined, or a
 //               box in source pixels; without it the whole window
+//   margin      CSS pixels around those elements, 10 unless given
 //   expect      words the texts below rely on. pictures.cjs fails when one
 //               is not on the picture: then look at it and edit both.
 //   caption, alt, shown   the texts of content/media.json
@@ -17,6 +18,9 @@
 //   group       the group of features.json the close-up stands for (home page)
 //   spare       taken, but not put into the website
 //   readme      a picture of the README (docs/images), light only
+//
+// A transcript with `terminal` answers the command's question; its home folder
+// is made for it and shown by a made-up path.
 //
 // Texts say what the picture shows, with the numbers on it.
 'use strict';
@@ -62,19 +66,24 @@ const repositories = {
   crates: { label: 'crates.io', members: [github('rust-lang/crates.io', '4e6ac5a46387d41656746507e0b6d7b5d863cddf')] },
   robotshop: { label: 'robot-shop', members: [github('instana/robot-shop', '55292e2199f2fb00a165b1f7d3045fe7f8922038')] },
   robotshopUnnamed: { label: 'robot-shop', members: [github('instana/robot-shop', '55292e2199f2fb00a165b1f7d3045fe7f8922038')], before: withoutUserService },
-  openwebui: { label: 'open-webui', members: [github('open-webui/open-webui', 'f8e9e6cef585b4bb83029d717ac4bef47ddb2a28')], large: true },
+  openwebui: { label: 'open-webui', members: [github('open-webui/open-webui', 'f8e9e6cef585b4bb83029d717ac4bef47ddb2a28')] },
   seerr: { label: 'seerr', members: [github('seerr-team/seerr', '8331f36c919cf4af79ece4d308434fd8d7002390')] },
   fastapi: { label: 'fastapi', members: [github('fastapi/full-stack-fastapi-template', '1762adac607a1b29cfc4da129557780beea71616', 'fastapi')] },
+  // The same repository with an overview page that an agent wrote.
+  fastapiPage: { label: 'fastapi', members: [github('fastapi/full-stack-fastapi-template', '1762adac607a1b29cfc4da129557780beea71616', 'fastapi')], overview: 'fastapi-overview.json' },
   fastapiEdit: {
     label: 'fastapi',
     members: [github('fastapi/full-stack-fastapi-template', '1762adac607a1b29cfc4da129557780beea71616', 'fastapi')],
     demoEdit: replaceOnce('backend/app/api/routes/items.py', '    item = Item.model_validate(item_in, update={"owner_id": current_user.id})\n', '    item = Item.model_validate(item_in, update={"owner_id": current_user.id})\n    item.title = item.title.strip()\n'),
   },
-  langflow: { label: 'langflow', members: [github('langflow-ai/langflow', '504c02fc47e76087b82b0e7cbe4186e9cdd916d4')], large: true },
+  hoppscotch: { label: 'hoppscotch', members: [github('hoppscotch/hoppscotch', '55908a76a1d0555c9bbb5d74244c14173df95b06')] },
+  dokploy: { label: 'dokploy', members: [github('dokploy/dokploy', '3c6d5f611389fdb0eeab9e13285ae3d6828800c0')] },
+  wacrm: { label: 'wacrm', members: [github('ArnasDon/wacrm', 'd5b642f01c03696e4fa9b886e89721cfa82b1ba5')] },
+  ris: { label: 'ris-backend-service', members: [github('digitalservicebund/ris-backend-service', '9ac2fc31fa87d7c1e116e090a7b41e2c42c99736')] },
+  langflow: { label: 'langflow', members: [github('langflow-ai/langflow', '504c02fc47e76087b82b0e7cbe4186e9cdd916d4')] },
   langflowEdit: {
     label: 'langflow',
     members: [github('langflow-ai/langflow', '504c02fc47e76087b82b0e7cbe4186e9cdd916d4')],
-    large: true,
     demoEdit: replaceOnce('src/backend/base/langflow/api/v1/users.py', 'async def add_user(\n', 'async def add_user(  # demo edit\n'),
   },
 };
@@ -101,23 +110,34 @@ const operation = async (v, route, repository = '') => {
 // help opens the question about LANGFLOW_URL on the page Couldn't read.
 const help = async (v) => {
   await v.open('#/unread');
-  const q = v.id('help-question').filter({ hasText: 'os.environ.get("LANGFLOW_URL")' }).first();
+  await v.click(v.id('unread-cause').filter({ hasText: 'client calls' }));
+  const q = v.id('help-question').filter({ hasText: 'LANGFLOW_URL' }).first();
   await v.click(q.getByTestId('help-answer'));
-  await v.settle(300);
+  await v.top(q, 0);
+};
+
+// The cause's head and the open question under it, without the next questions.
+const QUESTION = async (v) => {
+  const pane = await v.id('unread-detail').boundingBox(), q = await v.id('help-question').filter({ hasText: 'LANGFLOW_URL' }).first().boundingBox();
+  const [x, y] = [pane.x - 6, pane.y - 6];
+  return { x: Math.round(x * 2), y: Math.round(y * 2), w: Math.round((pane.width + 12) * 2), h: Math.round((q.y + q.height - y) * 2) };
 };
 
 const API_PAGE = '/features/apis-and-callers/';
 const ARCHITECTURE_PAGE = '/features/architecture-and-flows/';
 const CHANGES_PAGE = '/features/change-impact/';
 const SCHEMA_PAGE = '/features/schema-and-data/';
+const FIRST_PAGE = '/features/first-look/';
+const SECURITY_PAGE = '/features/security-review/';
+const MCP_PAGE = '/features/mcp-server/';
 
 const scenes = [
   {
     name: 'overview-owncast', repository: 'owncast', crop: id('overview-page'),
     take: (v) => v.open('#/overview'),
-    expect: ['273', '326', '127', '165', '127 calls linked', '33', 'client calls not resolved'],
+    expect: ['273', '326', '127', '165', '127 calls linked', '17 client calls have an unknown address', 'Security:'],
     caption: "Start from one page: the parts, the interfaces, and what it couldn't read.",
-    alt: 'The Overview page of Graphvein on owncast: its two parts, a Go chi server and a web client linked by 127 HTTP calls, and their workspace libraries; its interfaces, 273 routes and 326 client calls of which 127 are linked; and what Graphvein could not read, counted.',
+    alt: 'The Overview page of Graphvein on owncast: its two parts, a Go chi server and a web client linked by 127 HTTP calls, and their workspace libraries; its interfaces, 273 routes and 326 client calls of which 127 are linked; one line on what to look at first in Security; and what Graphvein could not read, one line for each cause.',
     shown: 'Overview of owncast: Parts, Interfaces, Data, What Graphvein could not read, Start here.',
   },
   {
@@ -129,7 +149,7 @@ const scenes = [
     shown: 'owncast, API: the summary strip, the endpoint list, GET /api/config with its Callers tab.',
   },
   {
-    name: 'flow-axum-downstream', repository: 'conduit', crop: DETAIL,
+    name: 'flow-axum-downstream', repository: 'conduit', crop: DETAIL, margin: 4,
     take: async (v) => { await tab(v, 'POST /api/articles/{slug}/favorite', 'flow', 'axum', '&hops=1'); await v.click(v.page.getByRole('button', { name: /Handler \+ downstream/ })); },
     expect: ['favorite_article', 'article_by_id', 'article_favorite', 'Reads and writes · 1.0', 'No stored callers'],
     caption: 'From handler to the tables it reads and writes, one hop at a time.',
@@ -145,7 +165,7 @@ const scenes = [
     shown: 'Architecture of axum in project conduit-rust, the HTTP link from react selected.',
   },
   {
-    name: 'schema-axum-article', repository: 'conduit', crop: id('table-detail'),
+    name: 'schema-axum-article', repository: 'conduit', crop: id('table-detail'), margin: 4,
     take: (v) => v.open('#/schema', '?repository=axum'),
     expect: ['article', 'Complete', 'Precise', 'primary key (article_id)', 'on delete cascade'],
     caption: 'Tables, keys and cascades, read straight from the migrations.',
@@ -155,9 +175,9 @@ const scenes = [
   {
     name: 'schema-axum-assumptions', repository: 'conduit', crop: id('assumptions-tab', 'source-cards'),
     take: (v) => v.open('#/schema?tab=assumptions', '?repository=axum'),
-    expect: ['Objects outside the set', 'Rows that rest on it (91)', 'no existing row breaks a constraint', 'Table list may be incomplete'],
+    expect: ['What the migrations use', 'Rows that rest on it (91)', 'nothing else changed the tables', 'Table list may be incomplete'],
     caption: 'Every assumption a table rests on, written out, with how many facts depend on it.',
-    alt: "The Schema section's Assumptions tab on a sqlx migration set: each assumption the schema facts rest on, such as that no existing row breaks a constraint, with how many facts rest on it, and the warning that the table list may be incomplete.",
+    alt: "The Schema section's Assumptions tab on a sqlx migration set: each assumption the schema facts rest on, such as that every migration ran without an error, in order, and nothing else changed the tables, with how many facts rest on it, and the warning that the table list may be incomplete.",
     shown: 'Schema of axum, Assumptions tab.',
   },
   {
@@ -169,7 +189,7 @@ const scenes = [
     shown: 'Explorer of axum: PUT /api/user with Try it out open.',
   },
   {
-    name: 'project-axum-cross-repo-callers', repository: 'conduit', crop: DETAIL,
+    name: 'project-axum-cross-repo-callers', repository: 'conduit', crop: DETAIL, margin: 4,
     take: (v) => tab(v, 'POST /api/articles/{slug}/favorite', 'callers', 'axum'),
     expect: ['No caller inside axum; 3 calls of other repositories', 'All 3 links rest on 1 assumption', 'Inferred · 0.7', 'articleFavoriteToggleAction'],
     caption: 'Callers from another repository, with the assumption they rest on.',
@@ -194,7 +214,7 @@ const scenes = [
   },
   {
     name: 'mcp-slack-shares', repository: 'slack', crop: ENTRY,
-    take: async (v) => { await v.open('#/api?transport=mcp'); await v.click(v.id('entry-row').filter({ hasText: 'conversations_history' })); },
+    take: async (v) => { await v.open('#/api?transport=mcp'); await v.click(v.id('entry-row').filter({ hasText: 'conversations_history' })); await v.click('shares-line'); },
     expect: ['22 MCP tools', 'middleware passes calls', 'checked on 170 claims', 'Shares code with', 'attachment_get_data'],
     caption: 'slack-mcp-server: a Go MCP tool, its handler under one stated assumption, and the tools it shares code with.',
     alt: 'The MCP tools tab on slack-mcp-server: the tool conversations_history, its handler method named under one assumption about middleware, and the other tools whose handlers reach the same function.',
@@ -244,7 +264,7 @@ const scenes = [
   },
   {
     name: 'api-ollama-all', repository: 'ollama', spare: true, crop: id('summary-strip', 'endpoints-footer', 'entry-detail'),
-    take: async (v) => { await v.open('#/api?transport=all'); await v.page.getByPlaceholder('Filter routes and commands').fill('create'); await v.settle(300); await v.click(v.id('all-entry-row')); },
+    take: async (v) => { await v.open('#/api?transport=all'); await v.page.getByLabel('Filter routes, procedures and commands').fill('create'); await v.settle(300); await v.click(v.id('all-entry-row')); },
     expect: ['79 routes', '/api/create', 'ollama create', '1 of 19 commands', 'callers not modelled'],
     caption: 'ollama: HTTP routes and CLI commands in one list.',
     alt: 'The API section on ollama with the filter "create": the HTTP route POST /api/create and the CLI command ollama create in one list; the group of commands says that callers are not modelled, and the selected command shows its cobra framework and the assumption its details rest on.',
@@ -267,7 +287,7 @@ const scenes = [
     shown: 'Architecture of robot-shop, the link from cart to catalogue selected.',
   },
   {
-    name: 'api-robot-shop-service-call', repository: 'robotshop', crop: PEEK,
+    name: 'api-robot-shop-service-call', repository: 'robotshop', crop: PEEK, margin: 4,
     take: async (v) => { await tab(v, 'GET /product/{sku}', 'callers'); await v.click('peek-button'); },
     expect: ['getProduct', 'cart/server.js:362', 'Exact path match · 0.3', 'catalogueHost'],
     caption: "robot-shop: the cart service's request to the catalogue service, linked to its route.",
@@ -284,7 +304,7 @@ const scenes = [
     shown: 'robot-shop, API: the service filter and the service of each route.',
   },
   {
-    name: 'api-robot-shop-spring', repository: 'robotshop', page: API_PAGE, section: 'Java: annotated Spring MVC controllers', crop: PEEK,
+    name: 'api-robot-shop-spring', repository: 'robotshop', page: API_PAGE, section: 'Java: annotated Spring MVC controllers', crop: PEEK, margin: 4,
     take: async (v) => { await tab(v, 'POST /confirm/{id}', 'callers'); await v.click('peek-button'); },
     expect: ['/confirm/{id}', 'spring', 'Fact · 1.0', 'web/static/js/controller.js:352', 'Exact path match · 0.3', '/api/shipping/confirm/'],
     caption: "robot-shop: a Spring route, and the AngularJS call that reaches it through nginx.",
@@ -292,7 +312,7 @@ const scenes = [
     shown: 'robot-shop, API: POST /confirm/{id}, its caller in controller.js open.',
   },
   {
-    name: 'api-robot-shop-no-caller', repository: 'robotshop', page: API_PAGE, section: 'A route without a linked caller', crop: DETAIL,
+    name: 'api-robot-shop-no-caller', repository: 'robotshop', page: API_PAGE, section: 'A route without a linked caller', crop: DETAIL, margin: 4,
     take: async (v) => { await tab(v, 'GET /users', 'callers'); await v.page.getByText('Show what could not be followed').click(); await v.settle(200); },
     expect: ['No linked caller in production', 'Java or Kotlin and PHP HTTP clients, which Graphvein does not read', 'CatalogueService.php'],
     caption: 'robot-shop: no linked caller, and the client code that was not read.',
@@ -301,7 +321,11 @@ const scenes = [
   },
   {
     name: 'explorer-robot-shop-name-service', repository: 'robotshopUnnamed', demo: true, page: ARCHITECTURE_PAGE, section: 'A service that no deployment file names',
-    crop: { x: 444, y: 100, w: 2392, h: 1080 },
+    crop: async (v) => {
+      const part = await v.page.locator('[data-testid="service-part"][data-service="folder:user"]').boundingBox(), save = await v.id('name-save').boundingBox();
+      const [x, y] = [part.x - 6, part.y - 6];
+      return { x: Math.round(x * 2), y: Math.round(y * 2), w: Math.round((part.width + 12) * 2), h: Math.round((save.y + save.height + 20 - y) * 2) };
+    },
     take: async (v) => {
       const part = v.page.locator('[data-testid="service-part"][data-service="folder:user"]');
       await v.open('#/explorer');
@@ -370,6 +394,87 @@ const scenes = [
     alt: 'The Changes section on miniflux after a demo one-line edit to the method Storage.RemoveFeed: five functions that call it, directly or in two steps, and three routes whose handlers call it, among them DELETE /v1/feeds/{feedID}, each a fact with its file and line.',
     shown: 'Changes, DEMO EDIT (a comment added to Storage.RemoveFeed in a copy, not an upstream change): Impact at depth 5.',
   },
+  // The section Security, the login checks and the export.
+  {
+    name: 'security-fastapi-first', repository: 'fastapi', page: SECURITY_PAGE, section: 'What to look at first', crop: ['main h1', ...id('security-dashboard')],
+    take: (v) => v.open('#/security'),
+    expect: ['What to look at first', '4 routes write to a table', '23 routes', '17', '6', 'compose.override.yml publishes the database db on port 5432', '3 texts to replace'],
+    caption: 'The full-stack FastAPI template: routes that write without a login check seen, and the published database, first.',
+    alt: 'The section Security on the full-stack FastAPI template. What to look at first: 4 routes that write to a table and have no login check seen, the database that compose.override.yml publishes on port 5432, and 3 texts to replace in .env. Beside it the counts: of 23 routes, a login check was seen on 17 and none on 6; 3 passwords and tokens, 10 published ports.',
+    shown: 'Security of the FastAPI template: the dashboard at rest.',
+  },
+  {
+    name: 'api-seerr-login', repository: 'seerr', page: SECURITY_PAGE, section: 'Which routes check a login', crop: API,
+    take: async (v) => { await tab(v, 'POST /api/v1/request/{requestId}/retry', 'overview'); await v.click('login-line'); },
+    expect: ['Login check seen', '194 seen', '23 not known', '2 checks, one after the other', 'Both checks work only if settings.main.apiKey is not empty.', 'server/routes/index.ts:159', 'All routes under /api/v1/request', 'server/routes/request.ts:754', 'Only this route · also asks for Permission.MANAGE_REQUESTS', 'Answers 403'],
+    caption: 'seerr: a route with two login checks, one for all routes under /api/v1/request and one for this route only, and the setting both rest on.',
+    alt: 'The API section on seerr: every route has an icon for its login check, 194 seen and 23 not known. The route POST /api/v1/request/{requestId}/retry is open with its two login checks, one after the other: isAuthenticated() at server/routes/index.ts:159 stands for all routes under /api/v1/request, and isAuthenticated(Permission.MANAGE_REQUESTS) at server/routes/request.ts:754 stands for this route only and also asks for that permission. Both answer 403 without a login and work only if settings.main.apiKey is not empty.',
+    shown: 'seerr, API: a route with its two login checks open.',
+  },
+  {
+    name: 'security-seerr-outside', repository: 'seerr', page: SECURITY_PAGE, section: 'Passwords, ports and outside systems', crop: WINDOW,
+    take: (v) => v.open('#/security?view=outside'),
+    expect: ['Outside systems 12', 'api.themoviedb.org', 'Encrypted (https)', 'server/lib/notifications/agents/pushover.ts:225', 'Address not known 22'],
+    caption: 'seerr: the hosts outside the project that the code calls, with the places, and the calls whose address is not known.',
+    alt: 'Outside systems in the section Security on seerr: 12 hosts that the code calls, such as api.themoviedb.org and plex.tv, each with its encryption and the file and line of the call; 4 of them rest on one assumption, stated once above the table; 22 calls have an address that is not known.',
+    shown: 'Security of seerr, Outside systems at rest.',
+  },
+  {
+    name: 'export-fastapi-dialog', repository: 'fastapi', page: SECURITY_PAGE, section: 'Tables for people without Graphvein', crop: ['dialog[open]'], margin: 0,
+    take: async (v) => { await v.open('#/security'); await v.click('export-open'); },
+    expect: ['Excel', 'CSV', 'JSON', 'Login checks 23', 'get_current_user', 'The first 7 of 23 rows', 'does not contain their values'],
+    caption: 'The full-stack FastAPI template: the first rows of a table before it is saved.',
+    alt: 'The dialog Export the security overview on the full-stack FastAPI template: Excel, CSV or JSON, one tab for each sheet, and the first 7 of 23 rows of Login checks, with the check get_current_user, its file and line and the answer 401; a line says that the file lists where 3 passwords and tokens stand and does not contain their values.',
+    shown: 'Security of the FastAPI template, the export dialog as it opens.',
+  },
+  {
+    name: 'overview-agent', repository: 'fastapiPage', page: FIRST_PAGE, section: 'An overview in words, written by your agent', crop: WINDOW,
+    take: async (v) => { await v.open('#/overview?view=agent'); await v.click(v.page.getByRole('button', { name: /^\d references? for: For password recovery/ })); },
+    expect: ['Written by Codex', 'What it does', 'Main flows', 'For password recovery', '2 references', 'recover_password', 'reads user', 'generate_password_reset_token'],
+    caption: 'The full-stack FastAPI template: an overview written by a coding agent; the number after a statement opens the code it rests on.',
+    alt: 'The Overview of the full-stack FastAPI template, tab Written by your agent: short statements under What it does, Parts and Main flows, each with the number of its references. The statement about password recovery is open; beside it stand its two references, the route POST /api/v1/password-recovery/{email} and the function recover_password, and the code in backend/app/api/routes/login.py from line 53.',
+    shown: 'Overview of the FastAPI template, Written by your agent: the references of the statement about password recovery.',
+  },
+  {
+    name: 'decisions-ris', repository: 'ris', page: FIRST_PAGE, section: 'Why it is built this way', crop: WINDOW,
+    take: async (v) => { await v.open('#/decisions?status=replaced'); await v.click(v.id('decision-row').filter({ hasText: /0003/ })); },
+    expect: ['All 25', 'Accepted 21', 'Proposed 2', 'Replaced 2', 'Use Spring WebFlux reactive stack', 'Replaced by 0016 Identify Reactive WebFlux as Technical Debt in Caselaw'],
+    caption: 'ris-backend-service: a record that was superseded, and the one that replaced it.',
+    alt: 'The section Decisions on ris-backend-service: 25 records, 21 accepted, 2 proposed and 2 replaced. The filter shows the replaced ones, and record 0003, Use Spring WebFlux reactive stack, is open with its text and a link to the record that replaced it, 0016.',
+    shown: 'Decisions of ris-backend-service, filter Replaced, record 0003 open.',
+  },
+  {
+    name: 'api-dokploy-procedure', repository: 'dokploy', page: API_PAGE, section: 'tRPC and Effect RPC procedures', crop: API,
+    take: (v) => v.open(`#/api?transport=rpc&sel=${enc('rpc_procedure:apps/dokploy/server/api/routers/application.ts#applicationRouter.PROCEDURE%20deploy')}&tab=callers`),
+    expect: ['652 procedures', '1415 linked', 'application.deploy', 'mutation', '3 callers', 'ShowGeneralApplication', 'Inferred · 0.6', '643 seen', '9 not known'],
+    caption: 'dokploy: a tRPC procedure, and the components that call it. Calls in tests are left out.',
+    alt: 'The API section on dokploy, tab Procedures: 652 tRPC procedures and, tests left out, 1,415 calls linked to them, each procedure with its callers and the icon of its login check. The mutation application.deploy is open with its three callers, the components ShowGeneralApplication, ShowOverviewServices and EnvironmentPage, each inferred at 0.6 and resting on one assumption.',
+    shown: 'dokploy, API, Procedures: application.deploy with its Callers tab, tests left out.',
+  },
+  {
+    name: 'schema-wacrm-function', repository: 'wacrm', page: SCHEMA_PAGE, section: 'Supabase functions and storage', crop: id('object-detail'), margin: 4,
+    take: async (v) => { await v.open('#/schema'); await v.click(v.id('object-group-header').filter({ hasText: 'Functions' })); await v.click(v.id('object-row').filter({ hasText: 'dashboard_overview' })); },
+    expect: ['Database function', 'dashboard_overview', '068_deals_same_account_pipeline.sql:32', 'Called by', 'loadOverview', 'overview.ts:181'],
+    caption: 'wacrm: a SQL function of the migrations and the code that calls it.',
+    alt: "The SQL function dashboard_overview in the Schema section on wacrm: the migration and line of its current body, its arguments, what it returns and that it runs with its owner's rights; it is called by loadOverview in overview.ts:181, which rests on two named assumptions, and one more call may use it.",
+    shown: 'Schema of wacrm, Functions: dashboard_overview.',
+  },
+  {
+    name: 'jump-seerr-text', repository: 'seerr', page: MCP_PAGE, section: 'Search the text', crop: id('jump-to'), margin: 0,
+    take: async (v) => {
+      await v.open('#/api');
+      await v.click('jump-to-button');
+      await v.click(v.id('jump-sides').getByRole('button').nth(1));
+      await v.id('jump-input').fill('isAuthenticated(Permission.MANAGE_REQUESTS');
+      await v.page.keyboard.press('Enter');
+      await v.id('text-row').first().waitFor();
+      await v.settle(500);
+    },
+    expect: ['isAuthenticated(Permission.MANAGE_REQUESTS', 'Text in files', 'Production code', 'server/routes/media.ts', '/api/v1/media/{id}/{status}', 'Text matches, not facts'],
+    caption: 'seerr: the lines that hold a text, each with the function or route around it.',
+    alt: 'Jump to on seerr with the side Text in files: the lines of the production code that hold isAuthenticated(Permission.MANAGE_REQUESTS, grouped by file, each with its line number and the route it stands in, such as POST /api/v1/media/{id}/{status}; a line below says that these are text matches, not facts.',
+    shown: 'seerr, Jump to, Text in files: isAuthenticated(Permission.MANAGE_REQUESTS in production code.',
+  },
   // The three close-ups of the home page, about 380 CSS pixels wide there.
   {
     name: 'close-parts', repository: 'robotshop', group: 0, view: { width: 520, height: 1000 }, crop: (v) => v.around('text=/^user$/', -42, -14, 420, 262),
@@ -400,33 +505,33 @@ const scenes = [
   {
     name: 'architecture-langflow', repository: 'langflow', page: ARCHITECTURE_PAGE, section: 'The map, and what each link rests on', crop: MAP,
     take: (v) => v.open('#/architecture'),
-    expect: ['langflow-base', '288 routes', 'HTTP 173', '180 client calls', 'SQL 553', '45 tables', 'External systems · 10', '38 links between 31 components'],
-    caption: 'langflow: the parts of a large repository, the links between them, and the public APIs they call.',
-    alt: "The Architecture map of langflow: the frontend, with 180 client calls, has 173 HTTP links to the FastAPI server langflow-base with its 288 routes, which has 553 SQL links to a database of 45 tables; the other packages and the public APIs they call are drawn with names and counts.",
+    expect: ['langflow-base', '288 routes', 'HTTP 173', '180 client calls', 'SQL 609', '45 tables', 'External systems · 10', '38 links between 31 components'],
+    caption: 'langflow: the parts, the links between them, and the public APIs they call.',
+    alt: "The Architecture map of langflow: the frontend, with 180 client calls, has 173 HTTP links to the FastAPI server langflow-base with its 288 routes, which has 609 SQL links to a database of 45 tables; the other packages and the public APIs they call are drawn with names and counts.",
     shown: 'Architecture of langflow, nothing selected, the map fitted into the window.',
   },
   {
-    name: 'unread-langflow', repository: 'langflow', crop: id('unread-page'),
-    take: async (v) => { await v.open('#/unread'); await v.click('help-toggle'); },
-    expect: ['36', 'client calls not resolved', '39', 'routes with parts of their shape not read', '2,736', 'files with no fact stored', '24 questions'],
-    caption: "What it couldn't read, counted up front instead of guessed.",
-    alt: "What Graphvein couldn't read on langflow, production code only: no route without a full path, 36 client calls not resolved, 39 routes with parts of their shape not read and 2,736 files with no fact stored, each with its breakdown, below the collapsed list of questions that would help it read more.",
-    shown: "Couldn't read on langflow, the panel Help Graphvein read more collapsed.",
+    name: 'unread-hoppscotch-causes', repository: 'hoppscotch', page: '/features/precision-and-evidence/', section: 'What it could not read, by cause', crop: id('unread-page'),
+    take: (v) => v.open('#/unread'),
+    expect: ["397 files in Vue and Svelte aren't read", '1 folder was left out because of its name', '9 client calls have an unknown address', '395 files', 'Also not read'],
+    caption: 'hoppscotch: what could not be read, one row for each cause.',
+    alt: "What Graphvein couldn't read on hoppscotch, one row for each cause with what it means: 397 files in Vue and Svelte, whose routes, calls and functions are missing, 1 folder left out because of its name, 9 client calls with an unknown address, gaps in 11 routes and 289 source files read only in part. The first cause is open: 395 Vue files and 2 Svelte files.",
+    shown: "Couldn't read on hoppscotch, the first cause chosen.",
   },
   {
-    name: 'unread-langflow-help', repository: 'langflow', crop: id('help-panel'),
+    name: 'unread-langflow-help', repository: 'langflow', crop: QUESTION,
     take: help,
-    expect: ['24 questions', 'LANGFLOW_URL', '111 calls build their URL on it', 'An external service, not in this project', 'a suggestion, not a link'],
+    expect: ['60 client calls have an unknown address', 'LANGFLOW_URL', '111 calls build their URL on it', '1 Answer', 'An external service, not in this project', 'type the value'],
     caption: "Questions it can't answer alone, each with the calls that depend on it.",
-    alt: 'The Help Graphvein read more panel on langflow: a question about an environment variable that 111 calls build their URL on, open with its choices, an external service or a typed value, and a note that the path matches one route of the repository, a suggestion and not a link.',
-    shown: "Couldn't read on langflow: the question about LANGFLOW_URL open at step 1.",
+    alt: "The cause '60 client calls have an unknown address' on langflow, with a question open: where the environment variable LANGFLOW_URL points when the program runs, on which 111 calls build their URL. It shows the line of code of one of these calls and the answers to choose from, an external service or a value to type.",
+    shown: "Couldn't read on langflow, the cause of the client calls: the question about LANGFLOW_URL open at step 1.",
   },
   {
-    name: 'unread-langflow-help-preview', repository: 'langflow', crop: id('help-panel'),
-    take: async (v) => { await help(v); await v.click(v.id('help-preset').filter({ hasText: 'An external service' })); await v.click('help-preview'); await v.id('help-diff').waitFor(); },
-    expect: ['Exact preview: 111 calls external', 'and 106 more', 'Confirm and write graphvein.yaml', 'unplaced'],
+    name: 'unread-langflow-help-preview', repository: 'langflow', crop: QUESTION,
+    take: async (v) => { await help(v); await v.click(v.id('help-preset').filter({ hasText: 'An external service' })); await v.click('help-preview'); await v.id('help-diff').waitFor(); await v.top(v.id('help-question').filter({ hasText: 'LANGFLOW_URL' }), 0); },
+    expect: ['Exact preview: 111 calls external', '2 Preview', 'Confirm and write graphvein.yaml', 'unplaced'],
     caption: 'Every answer is previewed before anything is written.',
-    alt: 'The preview of an answer on langflow: 111 calls marked as going to an external service, the first of them listed from unplaced to external, and the start of the change to graphvein.yaml, shown before anything is written.',
+    alt: 'The preview of an answer on langflow: 111 calls marked as going to an external service, the first five of them listed from unplaced to external with file and line, and the button Confirm and write graphvein.yaml: nothing is written before.',
     shown: 'The same question after choosing An external service: step 2, Preview. Nothing is written.',
   },
   {
@@ -458,6 +563,13 @@ const ENDPOINT = [{ name: 'endpoint', arguments: { target: 'GET /api/v1/items/' 
 const IMPACT = [{ name: 'impact', arguments: { target: 'create_item' } }, { name: 'impact', arguments: { target: CREATE } }];
 
 const transcripts = [
+  {
+    name: 'connect-codex', repository: 'fastapi', command: 'graphvein connect codex',
+    args: ['connect', 'codex'], terminal: { answer: 'n', home: '/home/ada', folders: ['.codex'], files: { '.codex/config.toml': 'model = "gpt-5"\n' } },
+    expect: ['config.toml', '[mcp_servers.graphvein]', '[y/N]'],
+    shown: 'The command in a terminal, answered with n. The home folder and the places of the program and the repository are made up; everything else is unchanged.',
+    caption: 'What graphvein connect shows before it changes anything.',
+  },
   {
     name: 'graphvein-changes-impact-fastapi', repository: 'fastapiEdit',
     command: `graphvein changes impact '${CREATE}' --depth 5`,

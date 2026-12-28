@@ -275,7 +275,8 @@ func Confidence(row string, assumes []string) (float64, bool) {
 // same for every language: row, identity, endpoint, the assumption ids
 // and their filled texts, the source (marked local when the file is not
 // committed), the gateway of SI-G4, the reason of SI-6 and the candidate
-// services of local_port_not_unique (preset choices for the Help kind).
+// services of local_port_not_unique (preset choices for the Help kind), and
+// the scheme of an external host that a variable's value names.
 func IdentityAttribute(id outbound.Identity) map[string]any {
 	out := map[string]any{"row": id.Row}
 	if id.Identity != "" {
@@ -318,6 +319,10 @@ func IdentityAttribute(id outbound.Identity) map[string]any {
 		out["gateway"] = id.Gateway
 		out["gateway_route"] = id.GatewayRoute
 		out["gateway_path"] = id.GatewayPath
+	}
+	if id.ExternalHost != "" && id.Row != outbound.RowExternalLiteral && id.Scheme != "" {
+		// The call holds no origin: its host is the value of a variable.
+		out["scheme"] = id.Scheme
 	}
 	if id.Reason != "" {
 		out["reason"] = id.Reason

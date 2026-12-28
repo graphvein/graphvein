@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
@@ -62,6 +63,13 @@ func LinkShapes(nodes []contract.Node, files map[string]facts.Facts, modules *ty
 			read = func() *routeshape.Shape { return l.nextRoute(n) }
 		default:
 			continue
+		}
+		{
+			check, problem := l.loginOf(n, framework)
+			if problem != nil {
+				diagnostics = append(diagnostics, *problem)
+			}
+			logincheck.Store(n.Attributes, check)
 		}
 		shape, err := safeShape(read)
 		if err != nil {
@@ -130,6 +138,10 @@ type shapeLinker struct {
 	callers     []routeshape.Step
 	callersRead bool
 	changed     map[string]map[string]bool
+	// logins remembers the names the login checks resolved.
+	logins map[string]logincheck.Value
+	// globals are the places that set each member of globalThis.
+	globals map[string][]globalPlace
 	// passports caches the passport.use registrations (T029 SH-S6).
 	passports *passportRegs
 }

@@ -14,6 +14,11 @@ import endpointsCli from "../../../internal/server/testdata/api-endpoints-cli.go
 import endpointsMcp from "../../../internal/server/testdata/api-endpoints-mcp.golden.json";
 import endpointsProduction from "../../../internal/server/testdata/api-endpoints-production.golden.json";
 import endpointsRoot from "../../../internal/server/testdata/api-endpoints-root.golden.json";
+import rpcCalls from "../../../internal/server/testdata/rpc-calls.golden.json";
+import effectInline from "../../../internal/server/testdata/effect-endpoint-inline.golden.json";
+import rpcHandler from "../../../internal/server/testdata/rpc-endpoint-handler.golden.json";
+import rpcInline from "../../../internal/server/testdata/rpc-endpoint-inline.golden.json";
+import rpcEndpoints from "../../../internal/server/testdata/rpc-endpoints.golden.json";
 import statusesCalls from "../../../internal/server/testdata/api-statuses-calls.golden.json";
 import statusesCommand from "../../../internal/server/testdata/api-statuses-endpoint-command.golden.json";
 import statusesRoute from "../../../internal/server/testdata/api-statuses-endpoint-route.golden.json";
@@ -42,6 +47,7 @@ export const ENDPOINTS_GOLDENS = {
   "unknown-prefix-endpoints": upEndpoints,
   "api-endpoints-cli": endpointsCli,
   "api-endpoints-mcp": endpointsMcp,
+  "rpc-endpoints": rpcEndpoints,
 } as const;
 
 export const DETAIL_GOLDENS = {
@@ -51,6 +57,9 @@ export const DETAIL_GOLDENS = {
   "api-endpoint-route-test-only": endpointTestOnly,
   "api-endpoint-command": endpointCommand,
   "api-endpoint-action": endpointAction,
+  "rpc-endpoint-handler": rpcHandler,
+  "rpc-endpoint-inline": rpcInline,
+  "effect-endpoint-inline": effectInline,
   "api-statuses-endpoint-route": statusesRoute,
   "api-statuses-endpoint-command": statusesCommand,
   "unknown-prefix-endpoint": upEndpoint,
@@ -62,6 +71,7 @@ export const CALLS_GOLDENS = {
   "api-calls-tauri-gaps": callsTauri,
   "api-statuses-calls-http": statusesCalls.http,
   "api-statuses-calls-tauri": statusesCalls.tauri_ipc,
+  "rpc-calls": rpcCalls,
 } as const;
 
 /** raw returns a mutable deep copy of a golden's JSON. */

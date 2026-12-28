@@ -13,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // entryLanguage is the bundled grammar a file uses by its extension
@@ -36,7 +37,7 @@ func parseEntrySources(t *testing.T, names []string, sources [][]byte) []parse.R
 	for i, name := range names {
 		jobs[i] = parse.Job{Language: entryLanguage(name), Source: sources[i]}
 	}
-	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}

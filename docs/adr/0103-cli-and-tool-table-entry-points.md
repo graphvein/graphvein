@@ -1,6 +1,6 @@
 # ADR 0103 - CLI commands and MCP tools as entry points
 
-**Status:** Accepted (delegated review, 2026-12-13), as amended by Revision 4 and released in v0.4.0 (export pull request graphvein/graphvein#47, CI green); Revisions 1-3 stay Proposed: their Python and Rust parts are the design until those families are read. Revisions 7 and 8 accepted (delegated review, 2026-12-21; see their status lines).
+**Status:** Accepted (delegated review, 2026-12-13), as amended by Revision 4 and released in v0.4.0 (export pull request graphvein/graphvein#47, CI green); Revisions 1-3 stay Proposed: their Python and Rust parts are the design until those families are read. Revisions 7 and 8 accepted (delegated review, 2026-12-21; see their status lines). Revision 9 accepted (delegated review, 2026-12-26; v0.4.3).
 **Date:** 2026-11-29
 
 ## Context
@@ -362,7 +362,11 @@ Python and Rust families stay as Revision 3 left them; TypeScript is read withou
   correct share capped at 0.9; 5 to 29, band `limited` ("limited
   evidence: checked on N claims"), the bound capped at 0.6; 0 to 4, band
   `unchecked` ("not yet checked on real code", or "checked on N claims"
-  for 1 to 4), a fixed 0.3; rounded down to 0.05. A record naming
+  for 1 to 4), a fixed 0.3; rounded to one decimal. For an assumption about
+  one named thing (a variable, a setting, a file, a package, a router) the
+  count is that of the different things for which the assumption itself was
+  confirmed, not of the results that rest on it; for a general pattern every
+  judged result counts. A record naming
   several sets takes the lowest confidence and the weakest band
   (`evidence`, `adjudicated`); a set with an adjudicated wrong claim whose
   assumption held emits no inferred records until fixed. (Before the
@@ -501,7 +505,7 @@ same content, and a fact record's refinement (row EF-18) is folded into
 its record, so no TypeScript record carries one. The evidence bands are
 recomputed from the adjudicated claims with their widened sets (every
 claim names EA-3 and EA-7; each was correct with its assumptions held):
-EA-3 and EA-7 are `checked` at 0.90 for commander (118 claims), yargs
+EA-3 and EA-7 are `checked` at 0.9 for commander (118 claims), yargs
 (82) and mcp-typescript (75); the other sets keep their bands. A fact
 tier for TypeScript is not offered: the fact tier's code stays in place
 behind a switch (`entry.SetTypeScriptFactTier`, off as shipped), and
@@ -801,7 +805,7 @@ filled by the adjudication of the claims of langflow, polar, fastapi and
 six further public repositories (266 claims, all correct with their
 assumptions held; claim file section "Inferred tier adjudication"):
 typer EA-3, EA-5, EA-6 and EA-7 and mcp-python EA-1, EA-3 and EA-7 are
-`checked` (0.90); every other set, click's and fastmcp's included, stays
+`checked` (0.9); every other set, click's and fastmcp's included, stays
 `unchecked` (0.3) with fewer than 5 claims; no set is withheld.
 
 Presentation needs no new rule: Python records show under the CLI and
@@ -823,7 +827,7 @@ Options considered: a Python fact tier now (rejected for the reasons
 above, as for TypeScript), and refusing the family (losing every claim
 the inferred tier makes).
 
-Review of the family (Session 43b): typer reads a parameter's annotation
+Review of the family: typer reads a parameter's annotation
 when it builds the command, with the module's bindings after the whole
 module ran (PEP 649/749 under CPython 3.14; `typing.get_type_hints`
 under `from __future__ import annotations`; grammar row PYG-264), not
@@ -929,7 +933,7 @@ with `FromArgMatches` (rtk) is not read; tokio-macros, rmcp 0.x and
 clap 4.6.10's own release are read only as described; a repository
 runner leaves handlers unproven.
 
-Review of the family (Session 43b): six confident wrong facts, one cause
+Review of the family: six confident wrong facts, one cause
 shared by five. Repository code ran at points the pass read as inert:
 the drop of a value whose type has a repository `Drop` impl (`let _ =
 Guard;`), the arguments of a handler call (`takes(std::process::exit(0))`,
@@ -1097,7 +1101,7 @@ an unproven target), `AddGroup` through the variable.
 
 ## Revision 9 (2026-12-24): library fields in whole-value stores (T147)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 Revision 7 read a struct field of a third-party library type as one that
 may hold a command. protoc-gen-go gives every message a field of type

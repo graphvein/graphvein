@@ -29,7 +29,8 @@ func assumedFiles(path []contract.Edge) []string {
 // edgeAssumptions lists, in path order and without repeats, the
 // assumptions of the path's inferred imports and calls edges: those the
 // file node names for a line of the edge's evidence (rows MA-3, WS-3 and
-// WS-4 of docs/lang/typescript-structure.md).
+// WS-4 of docs/lang/typescript-structure.md, row PS-I8 of
+// docs/lang/python-structure.md).
 func edgeAssumptions(path []contract.Edge, node func(string) (contract.Node, bool)) []EntryAssumption {
 	var out []EntryAssumption
 	for _, e := range path {

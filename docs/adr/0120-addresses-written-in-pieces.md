@@ -1,6 +1,6 @@
 # ADR 0120 - Request addresses the source writes in pieces
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-23
 
 ## Context

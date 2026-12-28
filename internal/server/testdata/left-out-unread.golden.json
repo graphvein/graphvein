@@ -1,0 +1,34 @@
+{
+  "about": "Folders with these names usually hold build output or copied libraries.",
+  "adds_nothing": [
+    {
+      "path": "gen/build",
+      "text": "Git tracks no file in `gen/build`, so its line in .graphveinignore adds nothing."
+    }
+  ],
+  "available": true,
+  "copies": [],
+  "count": 1,
+  "folders": {
+    "items": [
+      {
+        "counted": true,
+        "generated": null,
+        "include": null,
+        "languages": [],
+        "name": "dist",
+        "path": "ui/dist",
+        "reason": "language_not_read",
+        "source_files": 2,
+        "test": false,
+        "text": "Graphvein left out `ui/dist` because of its name. Its source files are Svelte and Vue, which Graphvein doesn't read yet, so a line in .graphveinignore would add nothing."
+      }
+    ],
+    "total": 1,
+    "truncated": false
+  },
+  "how_to_include": "If a folder holds your own code, add its line to .graphveinignore. The next index run then reads its files that Git tracks.",
+  "not_checked": [],
+  "reason": null,
+  "text": "1 folder with source code was left out because of its name. Calls and routes in it are not on the map."
+}

@@ -3,7 +3,7 @@
     {
       "code": "ts_structure_unread",
       "file": "cli/models/index.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (require_call=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -31,7 +31,7 @@
     {
       "code": "ts_structure_unread",
       "file": "cliclass/src/models/index.js",
-      "message": "3 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (require_call=3)",
+      "message": "3 TypeScript or JavaScript declarations or imports are not read (require_call=3)",
       "severity": "info",
       "type": "diagnostic"
     },

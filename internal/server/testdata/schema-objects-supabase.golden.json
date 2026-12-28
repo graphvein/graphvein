@@ -1,0 +1,3907 @@
+{
+  "api_version": 0,
+  "buckets": [
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "migration",
+            "config"
+          ],
+          "display_name": "avatars",
+          "name": "avatars",
+          "public": true,
+          "set": "supabase/migrations",
+          "tool": "supabase",
+          "uncertain": false
+        },
+        "content_hash": "sha256:ad89d35a68b3e823f66206888b961593970d2082f5c385b2226275f607fa6247",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 44,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:44:1"
+        },
+        "identity": "storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars",
+        "kind": "storage_bucket",
+        "level": 4,
+        "name": "avatars",
+        "qualified_name": "avatars",
+        "span": {
+          "end_column": 36,
+          "end_line": 46,
+          "start_column": 0,
+          "start_line": 44
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#cache",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 33,
+            "link": "vscode://file/{ROOT}/src/storage.ts:33:1"
+          },
+          "kind": "function",
+          "line": 33,
+          "name": "cache",
+          "qualified_name": "cache",
+          "reason": "storage_op_unread: purgeCache",
+          "test": false
+        },
+        {
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#handedOn",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 37,
+            "link": "vscode://file/{ROOT}/src/storage.ts:37:1"
+          },
+          "kind": "function",
+          "line": 37,
+          "name": "handedOn",
+          "qualified_name": "handedOn",
+          "reason": "builder_unread: the bucket is not used in the same expression or function",
+          "test": false
+        },
+        {
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#anyBucket",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 41,
+            "link": "vscode://file/{ROOT}/src/storage.ts:41:1"
+          },
+          "kind": "function",
+          "line": 41,
+          "name": "anyBucket",
+          "qualified_name": "anyBucket",
+          "reason": "bucket_dynamic: name",
+          "test": false
+        },
+        {
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#parameter",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 45,
+            "link": "vscode://file/{ROOT}/src/storage.ts:45:1"
+          },
+          "kind": "function",
+          "line": 45,
+          "name": "parameter",
+          "qualified_name": "parameter",
+          "reason": "client_unproven: `client` is a parameter; the client it receives is not known here",
+          "test": false
+        },
+        {
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#copyToAny",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 65,
+            "link": "vscode://file/{ROOT}/src/storage.ts:65:1"
+          },
+          "kind": "function",
+          "line": 65,
+          "name": "copyToAny",
+          "qualified_name": "copyToAny",
+          "reason": "bucket_dynamic: the bucket the object goes to is not a literal",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "apps/web/lib/load.ts",
+          "id": "function:apps/web/lib/load.ts#load",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 8,
+            "link": "vscode://file/{ROOT}/apps/web/lib/load.ts:8:1"
+          },
+          "kind": "function",
+          "line": 8,
+          "name": "load",
+          "operations": [
+            "list"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "load",
+          "test": false,
+          "wording": "reads bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#upload",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 5,
+            "link": "vscode://file/{ROOT}/src/storage.ts:5:1"
+          },
+          "kind": "function",
+          "line": 5,
+          "name": "upload",
+          "operations": [
+            "upload"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "upload",
+          "test": false,
+          "wording": "writes bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#url",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 15,
+            "link": "vscode://file/{ROOT}/src/storage.ts:15:1"
+          },
+          "kind": "function",
+          "line": 15,
+          "name": "url",
+          "operations": [
+            "getPublicUrl"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "url",
+          "test": false,
+          "wording": "reads bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#copyToOther",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 53,
+            "link": "vscode://file/{ROOT}/src/storage.ts:53:1"
+          },
+          "kind": "function",
+          "line": 53,
+          "name": "copyToOther",
+          "operations": [
+            "copy"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "copyToOther",
+          "test": false,
+          "wording": "writes bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#moveToOther",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 57,
+            "link": "vscode://file/{ROOT}/src/storage.ts:57:1"
+          },
+          "kind": "function",
+          "line": 57,
+          "name": "moveToOther",
+          "operations": [
+            "move"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "moveToOther",
+          "test": false,
+          "wording": "writes bucket"
+        }
+      ]
+    },
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "migration"
+          ],
+          "display_name": "documents",
+          "name": "documents",
+          "public": true,
+          "set": "supabase/migrations",
+          "tool": "supabase",
+          "uncertain": false
+        },
+        "content_hash": "sha256:ad89d35a68b3e823f66206888b961593970d2082f5c385b2226275f607fa6247",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 44,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:44:1"
+        },
+        "identity": "storage_bucket:supabase/migrations/20240101000000_functions.sql#documents",
+        "kind": "storage_bucket",
+        "level": 4,
+        "name": "documents",
+        "qualified_name": "documents",
+        "span": {
+          "end_column": 36,
+          "end_line": 46,
+          "start_column": 0,
+          "start_line": 44
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#anyBucket",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 41,
+            "link": "vscode://file/{ROOT}/src/storage.ts:41:1"
+          },
+          "kind": "function",
+          "line": 41,
+          "name": "anyBucket",
+          "qualified_name": "anyBucket",
+          "reason": "bucket_dynamic: name",
+          "test": false
+        },
+        {
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#copyToAny",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 65,
+            "link": "vscode://file/{ROOT}/src/storage.ts:65:1"
+          },
+          "kind": "function",
+          "line": 65,
+          "name": "copyToAny",
+          "qualified_name": "copyToAny",
+          "reason": "bucket_dynamic: the bucket the object goes to is not a literal",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#remove",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 10,
+            "link": "vscode://file/{ROOT}/src/storage.ts:10:1"
+          },
+          "kind": "function",
+          "line": 10,
+          "name": "remove",
+          "operations": [
+            "remove"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "remove",
+          "test": false,
+          "wording": "writes bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#remove",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 11,
+            "link": "vscode://file/{ROOT}/src/storage.ts:11:1"
+          },
+          "kind": "function",
+          "line": 11,
+          "name": "remove",
+          "operations": [
+            "list"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "remove",
+          "test": false,
+          "wording": "reads bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#constBucket",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 24,
+            "link": "vscode://file/{ROOT}/src/storage.ts:24:1"
+          },
+          "kind": "function",
+          "line": 24,
+          "name": "constBucket",
+          "operations": [
+            "upload"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "constBucket",
+          "test": false,
+          "wording": "writes bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#constBucket",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 25,
+            "link": "vscode://file/{ROOT}/src/storage.ts:25:1"
+          },
+          "kind": "function",
+          "line": 25,
+          "name": "constBucket",
+          "operations": [
+            "download"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "constBucket",
+          "test": false,
+          "wording": "reads bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#copyWithin",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 49,
+            "link": "vscode://file/{ROOT}/src/storage.ts:49:1"
+          },
+          "kind": "function",
+          "line": 49,
+          "name": "copyWithin",
+          "operations": [
+            "copy"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "copyWithin",
+          "test": false,
+          "wording": "writes bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#copyToOther",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 53,
+            "link": "vscode://file/{ROOT}/src/storage.ts:53:1"
+          },
+          "kind": "function",
+          "line": 53,
+          "name": "copyToOther",
+          "operations": [
+            "copy"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "copyToOther",
+          "test": false,
+          "wording": "reads bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#moveToOther",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 57,
+            "link": "vscode://file/{ROOT}/src/storage.ts:57:1"
+          },
+          "kind": "function",
+          "line": 57,
+          "name": "moveToOther",
+          "operations": [
+            "move"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "moveToOther",
+          "test": false,
+          "wording": "writes bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#copyToUndeclared",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 61,
+            "link": "vscode://file/{ROOT}/src/storage.ts:61:1"
+          },
+          "kind": "function",
+          "line": 61,
+          "name": "copyToUndeclared",
+          "operations": [
+            "copy"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "copyToUndeclared",
+          "test": false,
+          "wording": "reads bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#copyToAny",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 65,
+            "link": "vscode://file/{ROOT}/src/storage.ts:65:1"
+          },
+          "kind": "function",
+          "line": 65,
+          "name": "copyToAny",
+          "operations": [
+            "copy"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "copyToAny",
+          "test": false,
+          "wording": "reads bucket"
+        }
+      ]
+    },
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "config"
+          ],
+          "display_name": "exports",
+          "name": "exports",
+          "project": "supabase",
+          "public": false,
+          "set": "supabase/migrations",
+          "tool": "supabase"
+        },
+        "content_hash": "sha256:fdb60cea89ac24e74c3912a75de4f9b752567e9d8079ac7b483a3cc501c6d554",
+        "file": "supabase/config.toml",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 21,
+          "link": "vscode://file/{ROOT}/supabase/config.toml:21:1"
+        },
+        "identity": "storage_bucket:supabase/config.toml#exports",
+        "kind": "storage_bucket",
+        "level": 4,
+        "name": "exports",
+        "qualified_name": "exports",
+        "span": {
+          "end_column": 25,
+          "end_line": 23,
+          "start_column": 0,
+          "start_line": 21
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#anyBucket",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 41,
+            "link": "vscode://file/{ROOT}/src/storage.ts:41:1"
+          },
+          "kind": "function",
+          "line": 41,
+          "name": "anyBucket",
+          "qualified_name": "anyBucket",
+          "reason": "bucket_dynamic: name",
+          "test": false
+        },
+        {
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#copyToAny",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 65,
+            "link": "vscode://file/{ROOT}/src/storage.ts:65:1"
+          },
+          "kind": "function",
+          "line": 65,
+          "name": "copyToAny",
+          "qualified_name": "copyToAny",
+          "reason": "bucket_dynamic: the bucket the object goes to is not a literal",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "src/storage.ts",
+          "id": "function:src/storage.ts#configured",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 19,
+            "link": "vscode://file/{ROOT}/src/storage.ts:19:1"
+          },
+          "kind": "function",
+          "line": 19,
+          "name": "configured",
+          "operations": [
+            "createSignedUrl"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "configured",
+          "test": false,
+          "wording": "reads bucket"
+        },
+        {
+          "assumes": [
+            "SB-V9"
+          ],
+          "confidence": 0.6,
+          "file": "supabase/functions/report/main.ts",
+          "id": "function:supabase/functions/report/main.ts#build",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 5,
+            "link": "vscode://file/{ROOT}/supabase/functions/report/main.ts:5:1"
+          },
+          "kind": "function",
+          "line": 5,
+          "name": "build",
+          "operations": [
+            "download"
+          ],
+          "provenance": "inferred",
+          "qualified_name": "build",
+          "test": false,
+          "wording": "reads bucket"
+        }
+      ]
+    }
+  ],
+  "edge_functions": [
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "directory",
+            "config"
+          ],
+          "enabled": null,
+          "entry": "supabase/functions/hello/index.ts",
+          "entry_unresolved": false,
+          "name": "hello",
+          "path": "/functions/v1/hello",
+          "project": "supabase",
+          "verify_jwt": false
+        },
+        "content_hash": "sha256:51ebd7f931927c0e193ebbc00d8fc4c1823500440fd74db0d8c608bcd18a4d0e",
+        "file": "supabase/functions/hello/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/supabase/functions/hello/index.ts:1:1"
+        },
+        "identity": "edge_function:supabase/functions/hello/index.ts#hello",
+        "kind": "edge_function",
+        "level": 4,
+        "name": "hello",
+        "qualified_name": "hello",
+        "span": {
+          "end_column": 0,
+          "end_line": 12,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#unknownFunction",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 26,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:26:1"
+          },
+          "kind": "function",
+          "line": 26,
+          "name": "unknownFunction",
+          "qualified_name": "unknownFunction",
+          "reason": "edge_function_unresolved: supabase declares no edge function of this name",
+          "test": false
+        },
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 34,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:34:1"
+          },
+          "kind": "function",
+          "line": 34,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "edge_function_dynamic: name",
+          "test": false
+        },
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#parameter",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 38,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:38:1"
+          },
+          "kind": "function",
+          "line": 38,
+          "name": "parameter",
+          "qualified_name": "parameter",
+          "reason": "client_unproven: `client` is a parameter; the client it receives is not known here",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V8"
+          ],
+          "confidence": 0.6,
+          "file": "apps/web/lib/load.ts",
+          "id": "function:apps/web/lib/load.ts#load",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 7,
+            "link": "vscode://file/{ROOT}/apps/web/lib/load.ts:7:1"
+          },
+          "kind": "function",
+          "line": 7,
+          "methods": [
+            "POST"
+          ],
+          "name": "load",
+          "provenance": "inferred",
+          "qualified_name": "load",
+          "test": false,
+          "wording": "invokes edge function"
+        },
+        {
+          "assumes": [
+            "SB-V8"
+          ],
+          "confidence": 0.6,
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#plain",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 5,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:5:1"
+          },
+          "kind": "function",
+          "line": 5,
+          "methods": [
+            "POST"
+          ],
+          "name": "plain",
+          "provenance": "inferred",
+          "qualified_name": "plain",
+          "test": false,
+          "wording": "invokes edge function"
+        },
+        {
+          "assumes": [
+            "SB-V8"
+          ],
+          "confidence": 0.6,
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#anyMethod",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 22,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:22:1"
+          },
+          "kind": "function",
+          "line": 22,
+          "name": "anyMethod",
+          "provenance": "inferred",
+          "qualified_name": "anyMethod",
+          "test": false,
+          "wording": "invokes edge function"
+        },
+        {
+          "assumes": [
+            "SB-V8"
+          ],
+          "confidence": 0.6,
+          "file": "supabase/functions/mapped/index.ts",
+          "id": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 6,
+            "link": "vscode://file/{ROOT}/supabase/functions/mapped/index.ts:6:1"
+          },
+          "kind": "file",
+          "line": 6,
+          "methods": [
+            "POST"
+          ],
+          "name": "index.ts",
+          "provenance": "inferred",
+          "qualified_name": "supabase/functions/mapped/index.ts",
+          "test": false,
+          "wording": "invokes edge function"
+        }
+      ]
+    },
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "directory"
+          ],
+          "enabled": null,
+          "entry": "supabase/functions/mapped/index.ts",
+          "entry_unresolved": false,
+          "name": "mapped",
+          "path": "/functions/v1/mapped",
+          "project": "supabase",
+          "verify_jwt": null
+        },
+        "content_hash": "sha256:aeb4940f3232e810cc7cbef298fac56939dfee26054e053895352ffde86a1ff3",
+        "file": "supabase/functions/mapped/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/supabase/functions/mapped/index.ts:1:1"
+        },
+        "identity": "edge_function:supabase/functions/mapped/index.ts#mapped",
+        "kind": "edge_function",
+        "level": 4,
+        "name": "mapped",
+        "qualified_name": "mapped",
+        "span": {
+          "end_column": 0,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#unknownFunction",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 26,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:26:1"
+          },
+          "kind": "function",
+          "line": 26,
+          "name": "unknownFunction",
+          "qualified_name": "unknownFunction",
+          "reason": "edge_function_unresolved: supabase declares no edge function of this name",
+          "test": false
+        },
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 34,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:34:1"
+          },
+          "kind": "function",
+          "line": 34,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "edge_function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": []
+    },
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "config"
+          ],
+          "enabled": null,
+          "entry": "supabase/functions/missing/index.ts",
+          "entry_unresolved": true,
+          "name": "missing",
+          "path": "/functions/v1/missing",
+          "project": "supabase",
+          "verify_jwt": true
+        },
+        "content_hash": "sha256:2c76ed5df9d7eea20389fa4e0cf01e6454336e872eb7f9781254c3e29013c279",
+        "file": "supabase/config.toml",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 9,
+          "link": "vscode://file/{ROOT}/supabase/config.toml:9:1"
+        },
+        "identity": "edge_function:supabase/config.toml#missing",
+        "kind": "edge_function",
+        "level": 4,
+        "name": "missing",
+        "qualified_name": "missing",
+        "span": {
+          "end_column": 17,
+          "end_line": 10,
+          "start_column": 0,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#unknownFunction",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 26,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:26:1"
+          },
+          "kind": "function",
+          "line": 26,
+          "name": "unknownFunction",
+          "qualified_name": "unknownFunction",
+          "reason": "edge_function_unresolved: supabase declares no edge function of this name",
+          "test": false
+        },
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 34,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:34:1"
+          },
+          "kind": "function",
+          "line": 34,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "edge_function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V8"
+          ],
+          "confidence": 0.6,
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#noEntry",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 18,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:18:1"
+          },
+          "kind": "function",
+          "line": 18,
+          "methods": [
+            "POST"
+          ],
+          "name": "noEntry",
+          "provenance": "inferred",
+          "qualified_name": "noEntry",
+          "test": false,
+          "wording": "invokes edge function"
+        }
+      ]
+    },
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "directory",
+            "config"
+          ],
+          "enabled": false,
+          "entry": "supabase/functions/off/index.ts",
+          "entry_unresolved": false,
+          "name": "off",
+          "path": "/functions/v1/off",
+          "project": "supabase",
+          "verify_jwt": null
+        },
+        "content_hash": "sha256:ed3515023ff0da55cd7703ffdb0ca4a026a3d8f3c3710eb9abc0e423b614e475",
+        "file": "supabase/functions/off/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/supabase/functions/off/index.ts:1:1"
+        },
+        "identity": "edge_function:supabase/functions/off/index.ts#off",
+        "kind": "edge_function",
+        "level": 4,
+        "name": "off",
+        "qualified_name": "off",
+        "span": {
+          "end_column": 0,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#unknownFunction",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 26,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:26:1"
+          },
+          "kind": "function",
+          "line": 26,
+          "name": "unknownFunction",
+          "qualified_name": "unknownFunction",
+          "reason": "edge_function_unresolved: supabase declares no edge function of this name",
+          "test": false
+        },
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 34,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:34:1"
+          },
+          "kind": "function",
+          "line": 34,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "edge_function_dynamic: name",
+          "test": false
+        },
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#disabled",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 42,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:42:1"
+          },
+          "kind": "function",
+          "line": 42,
+          "name": "disabled",
+          "qualified_name": "disabled",
+          "reason": "edge_function_disabled: off is disabled in supabase/config.toml",
+          "test": false
+        }
+      ],
+      "used_by": []
+    },
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "directory"
+          ],
+          "enabled": null,
+          "entry": "several/a/supabase/functions/one/index.ts",
+          "entry_unresolved": false,
+          "name": "one",
+          "path": "/functions/v1/one",
+          "project": "several/a/supabase",
+          "verify_jwt": null
+        },
+        "content_hash": "sha256:674fce1ca2c6fa92f60d2151315954040bfa31a01d4de775ea77d251a90335ae",
+        "file": "several/a/supabase/functions/one/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/several/a/supabase/functions/one/index.ts:1:1"
+        },
+        "identity": "edge_function:several/a/supabase/functions/one/index.ts#one",
+        "kind": "edge_function",
+        "level": 4,
+        "name": "one",
+        "qualified_name": "one",
+        "span": {
+          "end_column": 0,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "possible_users": [],
+      "used_by": []
+    },
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "directory"
+          ],
+          "enabled": null,
+          "entry": "several/b/supabase/functions/one/index.ts",
+          "entry_unresolved": false,
+          "name": "one",
+          "path": "/functions/v1/one",
+          "project": "several/b/supabase",
+          "verify_jwt": null
+        },
+        "content_hash": "sha256:6f6fbb0a55ac3d2e441376f2b8b98402327956f59feacae99234ccf1d08551e3",
+        "file": "several/b/supabase/functions/one/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/several/b/supabase/functions/one/index.ts:1:1"
+        },
+        "identity": "edge_function:several/b/supabase/functions/one/index.ts#one",
+        "kind": "edge_function",
+        "level": 4,
+        "name": "one",
+        "qualified_name": "one",
+        "span": {
+          "end_column": 0,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "possible_users": [],
+      "used_by": []
+    },
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "config"
+          ],
+          "enabled": null,
+          "entry": "supabase/functions/report/main.ts",
+          "entry_unresolved": false,
+          "name": "report",
+          "path": "/functions/v1/report",
+          "project": "supabase",
+          "verify_jwt": null
+        },
+        "content_hash": "sha256:acacafc44aa272826ca13339dcd0f6a54d675bb3e424684ac8bd2c6e4c7b066a",
+        "file": "supabase/functions/report/main.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/supabase/functions/report/main.ts:1:1"
+        },
+        "identity": "edge_function:supabase/functions/report/main.ts#report",
+        "kind": "edge_function",
+        "level": 4,
+        "name": "report",
+        "qualified_name": "report",
+        "span": {
+          "end_column": 0,
+          "end_line": 10,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#unknownFunction",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 26,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:26:1"
+          },
+          "kind": "function",
+          "line": 26,
+          "name": "unknownFunction",
+          "qualified_name": "unknownFunction",
+          "reason": "edge_function_unresolved: supabase declares no edge function of this name",
+          "test": false
+        },
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 34,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:34:1"
+          },
+          "kind": "function",
+          "line": 34,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "edge_function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V8"
+          ],
+          "confidence": 0.6,
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#typed",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 9,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:9:1"
+          },
+          "kind": "function",
+          "line": 9,
+          "methods": [
+            "GET"
+          ],
+          "name": "typed",
+          "provenance": "inferred",
+          "qualified_name": "typed",
+          "test": false,
+          "wording": "invokes edge function"
+        }
+      ]
+    },
+    {
+      "definition": null,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "directory"
+          ],
+          "enabled": null,
+          "entry": "supabase/functions/stats/index.ts",
+          "entry_unresolved": false,
+          "name": "stats",
+          "path": "/functions/v1/stats",
+          "project": "supabase",
+          "verify_jwt": null
+        },
+        "content_hash": "sha256:10ed0eaa3f1a8cecb358c20bded2dd21a85405c059e812036a10cc4d9adb49c6",
+        "file": "supabase/functions/stats/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/supabase/functions/stats/index.ts:1:1"
+        },
+        "identity": "edge_function:supabase/functions/stats/index.ts#stats",
+        "kind": "edge_function",
+        "level": 4,
+        "name": "stats",
+        "qualified_name": "stats",
+        "span": {
+          "end_column": 0,
+          "end_line": 25,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#unknownFunction",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 26,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:26:1"
+          },
+          "kind": "function",
+          "line": 26,
+          "name": "unknownFunction",
+          "qualified_name": "unknownFunction",
+          "reason": "edge_function_unresolved: supabase declares no edge function of this name",
+          "test": false
+        },
+        {
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 34,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:34:1"
+          },
+          "kind": "function",
+          "line": 34,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "edge_function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V8"
+          ],
+          "confidence": 0.6,
+          "file": "src/invoke.ts",
+          "id": "function:src/invoke.ts#withPath",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 14,
+            "link": "vscode://file/{ROOT}/src/invoke.ts:14:1"
+          },
+          "kind": "function",
+          "line": 14,
+          "methods": [
+            "PATCH"
+          ],
+          "name": "withPath",
+          "provenance": "inferred",
+          "qualified_name": "withPath",
+          "test": false,
+          "wording": "invokes edge function"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "definition": {
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240102000000_changes.sql:1:1"
+        },
+        "line": 1
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "a",
+              "type": "int4",
+              "variadic": false
+            },
+            {
+              "default": false,
+              "name": "b",
+              "type": "int4",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 45,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240102000000_changes.sql",
+            "span": {
+              "end_column": 52,
+              "end_line": 2,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          "definition_hash": "sha256:f3b126edd7132fc23b0bbad2e428792b4a2b938621537173bba287533817ff6e",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "add",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "int",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:f3b126edd7132fc23b0bbad2e428792b4a2b938621537173bba287533817ff6e",
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240102000000_changes.sql:1:1"
+        },
+        "identity": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "add",
+        "qualified_name": "public.add(integer,integer)",
+        "span": {
+          "end_column": 52,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/kept.ts",
+          "id": "function:src/kept.ts#viaGiven",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 31,
+            "link": "vscode://file/{ROOT}/src/kept.ts:31:1"
+          },
+          "kind": "function",
+          "line": 31,
+          "name": "viaGiven",
+          "qualified_name": "viaGiven",
+          "reason": "client_unproven: `getGiven()` may return something else: `given` is destructured or also given another value",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#parameter",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 108,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:108:1"
+          },
+          "kind": "function",
+          "line": 108,
+          "name": "parameter",
+          "qualified_name": "parameter",
+          "reason": "client_unproven: `client` is a parameter; the client it receives is not known here",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "apps/web/lib/load.ts",
+          "id": "function:apps/web/lib/load.ts#load",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 9,
+            "link": "vscode://file/{ROOT}/apps/web/lib/load.ts:9:1"
+          },
+          "kind": "function",
+          "line": 9,
+          "methods": [
+            "POST"
+          ],
+          "name": "load",
+          "provenance": "inferred",
+          "qualified_name": "load",
+          "test": false,
+          "wording": "calls database function"
+        },
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/kept.ts",
+          "id": "function:src/kept.ts#viaKept",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 27,
+            "link": "vscode://file/{ROOT}/src/kept.ts:27:1"
+          },
+          "kind": "function",
+          "line": 27,
+          "methods": [
+            "POST"
+          ],
+          "name": "viaKept",
+          "provenance": "inferred",
+          "qualified_name": "viaKept",
+          "test": false,
+          "wording": "calls database function"
+        },
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#literal",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 7,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:7:1"
+          },
+          "kind": "function",
+          "line": 7,
+          "methods": [
+            "POST"
+          ],
+          "name": "literal",
+          "provenance": "inferred",
+          "qualified_name": "literal",
+          "test": false,
+          "wording": "calls database function"
+        },
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#moduleConst",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 11,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:11:1"
+          },
+          "kind": "function",
+          "line": 11,
+          "methods": [
+            "POST"
+          ],
+          "name": "moduleConst",
+          "provenance": "inferred",
+          "qualified_name": "moduleConst",
+          "test": false,
+          "wording": "calls database function"
+        },
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "supabase/functions/hello/index.ts",
+          "id": "function:supabase/functions/hello/index.ts#handler",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 7,
+            "link": "vscode://file/{ROOT}/supabase/functions/hello/index.ts:7:1"
+          },
+          "kind": "function",
+          "line": 7,
+          "methods": [
+            "POST"
+          ],
+          "name": "handler",
+          "provenance": "inferred",
+          "qualified_name": "handler",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 20,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:20:1"
+        },
+        "line": 20
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "value",
+              "type": "integer",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 51,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 20
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 51,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 20
+            }
+          },
+          "definition_hash": "sha256:8a4198d3e0ff9a8ac890c4b969bb392b2f053f036f8b1dd094a03a106ca85a93",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "convert",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "text",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:8a4198d3e0ff9a8ac890c4b969bb392b2f053f036f8b1dd094a03a106ca85a93",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 20,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:20:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.convert%28integer%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "convert",
+        "qualified_name": "public.convert(integer)",
+        "span": {
+          "end_column": 51,
+          "end_line": 21,
+          "start_column": 0,
+          "start_line": 20
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#sameNames",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 40,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:40:1"
+          },
+          "kind": "function",
+          "line": 40,
+          "name": "sameNames",
+          "qualified_name": "sameNames",
+          "reason": "ambiguous_overload: the argument names do not select one of its definitions",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": []
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 18,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:18:1"
+        },
+        "line": 18
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "value",
+              "type": "text",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 45,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 18
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 45,
+              "end_line": 19,
+              "start_column": 0,
+              "start_line": 18
+            }
+          },
+          "definition_hash": "sha256:9005376765d9104b68a0d4f9cbb34a59700ca83aa5e755315964327904650918",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "convert",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "text",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:9005376765d9104b68a0d4f9cbb34a59700ca83aa5e755315964327904650918",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 18,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:18:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.convert%28text%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "convert",
+        "qualified_name": "public.convert(text)",
+        "span": {
+          "end_column": 45,
+          "end_line": 19,
+          "start_column": 0,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#sameNames",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 40,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:40:1"
+          },
+          "kind": "function",
+          "line": 40,
+          "name": "sameNames",
+          "qualified_name": "sameNames",
+          "reason": "ambiguous_overload: the argument names do not select one of its definitions",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": []
+    },
+    {
+      "definition": {
+        "file": "apps/gaps/supabase/migrations/20240101000000_dynamic.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/apps/gaps/supabase/migrations/20240101000000_dynamic.sql:1:1"
+        },
+        "line": 1
+      },
+      "node": {
+        "attributes": {
+          "arguments": [],
+          "created": {
+            "file": "apps/gaps/supabase/migrations/20240101000000_dynamic.sql",
+            "span": {
+              "end_column": 88,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          "definition": {
+            "file": "apps/gaps/supabase/migrations/20240101000000_dynamic.sql",
+            "span": {
+              "end_column": 88,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          "definition_hash": "sha256:34d33a1ef2c8ffd2e0916ff1073dda73b9daa2c53ec17cb1ea59493830e61e0c",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "known",
+          "opaque_after": 1,
+          "previous_names": [],
+          "reasons": [
+            {
+              "migration": "migration:apps/gaps/supabase/migrations/20240101000000_dynamic.sql#migration",
+              "reason": "code of the migration may have changed or dropped it",
+              "row": "SB-F1",
+              "span": {
+                "end_column": 7,
+                "end_line": 8,
+                "start_column": 0,
+                "start_line": 2
+              }
+            }
+          ],
+          "returns": "integer",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "apps/gaps/supabase/migrations",
+          "state": "partial",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": true
+        },
+        "content_hash": "sha256:34d33a1ef2c8ffd2e0916ff1073dda73b9daa2c53ec17cb1ea59493830e61e0c",
+        "file": "apps/gaps/supabase/migrations/20240101000000_dynamic.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/apps/gaps/supabase/migrations/20240101000000_dynamic.sql:1:1"
+        },
+        "identity": "db_function:apps/gaps/supabase/migrations/20240101000000_dynamic.sql#public.known%28%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "known",
+        "qualified_name": "public.known()",
+        "span": {
+          "end_column": 88,
+          "end_line": 1,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "apps/gaps/src/calls.ts",
+          "id": "function:apps/gaps/src/calls.ts#known",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 6,
+            "link": "vscode://file/{ROOT}/apps/gaps/src/calls.ts:6:1"
+          },
+          "kind": "function",
+          "line": 6,
+          "name": "known",
+          "qualified_name": "known",
+          "reason": "function_uncertain: a migration may have dropped, renamed or moved it",
+          "test": false
+        }
+      ],
+      "used_by": []
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 7,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:7:1"
+        },
+        "line": 7
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "owner",
+              "type": "uuid",
+              "variadic": false
+            },
+            {
+              "default": true,
+              "name": "page",
+              "type": "int",
+              "variadic": false
+            },
+            {
+              "default": true,
+              "name": "size",
+              "type": "int",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 77,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 77,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          "definition_hash": "sha256:bd444a3a11eddaa9e31c3f896e01ed03ee0c46415d3d07c98e7586d4342aaeb0",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "list_notes",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "table (id bigint, body text)",
+          "returns_set": true,
+          "schema": "public",
+          "security": "definer",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:bd444a3a11eddaa9e31c3f896e01ed03ee0c46415d3d07c98e7586d4342aaeb0",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 7,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:7:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.list_notes%28uuid%2Cinteger%2Cinteger%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "list_notes",
+        "qualified_name": "public.list_notes(uuid,integer,integer)",
+        "span": {
+          "end_column": 77,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#localConst",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 16,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:16:1"
+          },
+          "kind": "function",
+          "line": 16,
+          "methods": [
+            "POST"
+          ],
+          "name": "localConst",
+          "provenance": "inferred",
+          "qualified_name": "localConst",
+          "test": false,
+          "wording": "calls database function"
+        },
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#get",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 20,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:20:1"
+          },
+          "kind": "function",
+          "line": 20,
+          "methods": [
+            "GET"
+          ],
+          "name": "get",
+          "provenance": "inferred",
+          "qualified_name": "get",
+          "test": false,
+          "wording": "calls database function"
+        },
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#head",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 24,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:24:1"
+          },
+          "kind": "function",
+          "line": 24,
+          "methods": [
+            "HEAD"
+          ],
+          "name": "head",
+          "provenance": "inferred",
+          "qualified_name": "head",
+          "test": false,
+          "wording": "calls database function"
+        },
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "supabase/functions/stats/index.ts",
+          "id": "file:supabase/functions/stats/index.ts#supabase%2Ffunctions%2Fstats%2Findex.ts",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 21,
+            "link": "vscode://file/{ROOT}/supabase/functions/stats/index.ts:21:1"
+          },
+          "kind": "file",
+          "line": 21,
+          "methods": [
+            "POST"
+          ],
+          "name": "index.ts",
+          "provenance": "inferred",
+          "qualified_name": "supabase/functions/stats/index.ts",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 9,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240102000000_changes.sql:9:1"
+        },
+        "line": 9
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "x",
+              "type": "integer",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240102000000_changes.sql",
+            "span": {
+              "end_column": 41,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 9
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240102000000_changes.sql",
+            "span": {
+              "end_column": 41,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 9
+            }
+          },
+          "definition_hash": "sha256:8085990d0ec1c1278199ba45e1ed11204407e822ff7e46db5d673ad03138e588",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "may_change",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [
+            {
+              "migration": "migration:supabase/migrations/20240102000000_changes.sql#migration",
+              "reason": "code of the migration may have changed or dropped it",
+              "row": "SB-F1",
+              "span": {
+                "end_column": 7,
+                "end_line": 17,
+                "start_column": 0,
+                "start_line": 11
+              }
+            }
+          ],
+          "returns": "integer",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "partial",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": true
+        },
+        "content_hash": "sha256:8085990d0ec1c1278199ba45e1ed11204407e822ff7e46db5d673ad03138e588",
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 9,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240102000000_changes.sql:9:1"
+        },
+        "identity": "db_function:supabase/migrations/20240102000000_changes.sql#public.may_change%28integer%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "may_change",
+        "qualified_name": "public.may_change(integer)",
+        "span": {
+          "end_column": 41,
+          "end_line": 10,
+          "start_column": 0,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#mayHaveChanged",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 68,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:68:1"
+          },
+          "kind": "function",
+          "line": 68,
+          "name": "mayHaveChanged",
+          "qualified_name": "mayHaveChanged",
+          "reason": "function_uncertain: a migration may have dropped, renamed or moved it",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": []
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 35,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:35:1"
+        },
+        "line": 35
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "x",
+              "type": "integer",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 41,
+              "end_line": 36,
+              "start_column": 0,
+              "start_line": 35
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 41,
+              "end_line": 36,
+              "start_column": 0,
+              "start_line": 35
+            }
+          },
+          "definition_hash": "sha256:869629a9a12dc8b0a23eb800860a7651043afd90732b41e670281080f0a18814",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "new_name",
+          "opaque_after": 0,
+          "previous_names": [
+            "old_name"
+          ],
+          "reasons": [],
+          "returns": "integer",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:869629a9a12dc8b0a23eb800860a7651043afd90732b41e670281080f0a18814",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 35,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:35:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.new_name%28integer%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "new_name",
+        "qualified_name": "public.new_name(integer)",
+        "span": {
+          "end_column": 41,
+          "end_line": 36,
+          "start_column": 0,
+          "start_line": 35
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#renamed",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 52,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:52:1"
+          },
+          "kind": "function",
+          "line": 52,
+          "methods": [
+            "POST"
+          ],
+          "name": "renamed",
+          "provenance": "inferred",
+          "qualified_name": "renamed",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 41,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:41:1"
+        },
+        "line": 41
+      },
+      "node": {
+        "attributes": {
+          "arguments": [],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 86,
+              "end_line": 41,
+              "start_column": 0,
+              "start_line": 41
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 86,
+              "end_line": 41,
+              "start_column": 0,
+              "start_line": 41
+            }
+          },
+          "definition_hash": "sha256:515f51181f759fbbf8029125bf1c84afe83c91503ee07586cf3f49e7b78e42f1",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "ping",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "text",
+          "returns_set": false,
+          "schema": "api",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:515f51181f759fbbf8029125bf1c84afe83c91503ee07586cf3f49e7b78e42f1",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 41,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:41:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#api.ping%28%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "ping",
+        "qualified_name": "api.ping()",
+        "span": {
+          "end_column": 86,
+          "end_line": 41,
+          "start_column": 0,
+          "start_line": 41
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anySchema",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 100,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:100:1"
+          },
+          "kind": "function",
+          "line": 100,
+          "name": "anySchema",
+          "qualified_name": "anySchema",
+          "reason": "function_dynamic: the schema is not a literal",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#parameterInSchema",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 132,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:132:1"
+          },
+          "kind": "function",
+          "line": 132,
+          "name": "parameterInSchema",
+          "qualified_name": "parameterInSchema",
+          "reason": "client_unproven: `client` is a parameter; the client it receives is not known here",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#otherSchema",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 92,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:92:1"
+          },
+          "kind": "function",
+          "line": 92,
+          "methods": [
+            "POST"
+          ],
+          "name": "otherSchema",
+          "provenance": "inferred",
+          "qualified_name": "otherSchema",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 31,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:31:1"
+        },
+        "line": 31
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": null,
+              "type": "integer",
+              "variadic": false
+            },
+            {
+              "default": false,
+              "name": null,
+              "type": "integer",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 47,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 31
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 47,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 31
+            }
+          },
+          "definition_hash": "sha256:19a766c1ffdd0657ed9bfe7fad1e0a12e64edd326aac8d4fe4cdd8d86f437436",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "positional",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "integer",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:19a766c1ffdd0657ed9bfe7fad1e0a12e64edd326aac8d4fe4cdd8d86f437436",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 31,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:31:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.positional%28integer%2Cinteger%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "positional",
+        "qualified_name": "public.positional(integer,integer)",
+        "span": {
+          "end_column": 47,
+          "end_line": 32,
+          "start_column": 0,
+          "start_line": 31
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#unnamedParameters",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 76,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:76:1"
+          },
+          "kind": "function",
+          "line": 76,
+          "name": "unnamedParameters",
+          "qualified_name": "unnamedParameters",
+          "reason": "function_not_exposed: the Supabase API cannot call a trigger function, or one whose parameters have no names or follow an OUT parameter",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": []
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 12,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:12:1"
+        },
+        "line": 12
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "query",
+              "type": "text",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 42,
+              "end_line": 13,
+              "start_column": 0,
+              "start_line": 12
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 42,
+              "end_line": 13,
+              "start_column": 0,
+              "start_line": 12
+            }
+          },
+          "definition_hash": "sha256:1d933cd33029b7394cd5ebe8745c0a73d40f8fe1f36b810d4fa752f6dd79f3fe",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "search",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "text",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:1d933cd33029b7394cd5ebe8745c0a73d40f8fe1f36b810d4fa752f6dd79f3fe",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 12,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:12:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.search%28text%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "search",
+        "qualified_name": "public.search(text)",
+        "span": {
+          "end_column": 42,
+          "end_line": 13,
+          "start_column": 0,
+          "start_line": 12
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#maybeUndefined",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 36,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:36:1"
+          },
+          "kind": "function",
+          "line": 36,
+          "name": "maybeUndefined",
+          "qualified_name": "maybeUndefined",
+          "reason": "ambiguous_overload: the argument names do not select one of its definitions",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#otherOverload",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 32,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:32:1"
+          },
+          "kind": "function",
+          "line": 32,
+          "methods": [
+            "POST"
+          ],
+          "name": "otherOverload",
+          "provenance": "inferred",
+          "qualified_name": "otherOverload",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 14,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:14:1"
+        },
+        "line": 14
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "query",
+              "type": "text",
+              "variadic": false
+            },
+            {
+              "default": false,
+              "name": "max_rows",
+              "type": "integer",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 42,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 14
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 42,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 14
+            }
+          },
+          "definition_hash": "sha256:9110eeb41b56c14357dd8c40eb304546484cd11200f8d4ecadc59098d4941249",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "search",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "text",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:9110eeb41b56c14357dd8c40eb304546484cd11200f8d4ecadc59098d4941249",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 14,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:14:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.search%28text%2Cinteger%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "search",
+        "qualified_name": "public.search(text,integer)",
+        "span": {
+          "end_column": 42,
+          "end_line": 15,
+          "start_column": 0,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#maybeUndefined",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 36,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:36:1"
+          },
+          "kind": "function",
+          "line": 36,
+          "name": "maybeUndefined",
+          "qualified_name": "maybeUndefined",
+          "reason": "ambiguous_overload: the argument names do not select one of its definitions",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#oneOverload",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 28,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:28:1"
+          },
+          "kind": "function",
+          "line": 28,
+          "methods": [
+            "POST"
+          ],
+          "name": "oneOverload",
+          "provenance": "inferred",
+          "qualified_name": "oneOverload",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 33,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:33:1"
+        },
+        "line": 33
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "who",
+              "type": "uuid",
+              "variadic": false
+            },
+            {
+              "default": false,
+              "name": "value",
+              "type": "public.mood",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 29,
+              "end_line": 34,
+              "start_column": 0,
+              "start_line": 33
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 29,
+              "end_line": 34,
+              "start_column": 0,
+              "start_line": 33
+            }
+          },
+          "definition_hash": "sha256:f5c7af541636acd9f052dcfb8daaea262efd81436f085a9b4f41c59831e94236",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "set_mood",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "void",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:f5c7af541636acd9f052dcfb8daaea262efd81436f085a9b4f41c59831e94236",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 33,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:33:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.set_mood%28uuid%2Cpublic.mood%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "set_mood",
+        "qualified_name": "public.set_mood(uuid,public.mood)",
+        "span": {
+          "end_column": 29,
+          "end_line": 34,
+          "start_column": 0,
+          "start_line": 33
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#userType",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 84,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:84:1"
+          },
+          "kind": "function",
+          "line": 84,
+          "methods": [
+            "POST"
+          ],
+          "name": "userType",
+          "provenance": "inferred",
+          "qualified_name": "userType",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 37,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:37:1"
+        },
+        "line": 37
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "x",
+              "type": "integer",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 41,
+              "end_line": 38,
+              "start_column": 0,
+              "start_line": 37
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 41,
+              "end_line": 38,
+              "start_column": 0,
+              "start_line": 37
+            }
+          },
+          "definition_hash": "sha256:1bcc43114413d701b168963f323bb95835af014089dc4dd854d4b5a4aa9ff31d",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "to_api",
+          "opaque_after": 0,
+          "previous_names": [
+            "public.to_api"
+          ],
+          "reasons": [],
+          "returns": "integer",
+          "returns_set": false,
+          "schema": "api",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:1bcc43114413d701b168963f323bb95835af014089dc4dd854d4b5a4aa9ff31d",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 37,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:37:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#api.to_api%28integer%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "to_api",
+        "qualified_name": "api.to_api(integer)",
+        "span": {
+          "end_column": 41,
+          "end_line": 38,
+          "start_column": 0,
+          "start_line": 37
+        },
+        "type": "node"
+      },
+      "possible_users": [],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#clientSchema",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 96,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:96:1"
+          },
+          "kind": "function",
+          "line": 96,
+          "methods": [
+            "POST"
+          ],
+          "name": "clientSchema",
+          "provenance": "inferred",
+          "qualified_name": "clientSchema",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 29,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:29:1"
+        },
+        "line": 29
+      },
+      "node": {
+        "attributes": {
+          "arguments": [],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 48,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 29
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 48,
+              "end_line": 30,
+              "start_column": 0,
+              "start_line": 29
+            }
+          },
+          "definition_hash": "sha256:c6f397732de6479bac68161ffe34c499e0c90805546f797883f0046431d5b798",
+          "dialect": "postgres",
+          "language": "plpgsql",
+          "name": "touch",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "trigger",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": true,
+          "uncertain": false
+        },
+        "content_hash": "sha256:c6f397732de6479bac68161ffe34c499e0c90805546f797883f0046431d5b798",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 29,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:29:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.touch%28%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "touch",
+        "qualified_name": "public.touch()",
+        "span": {
+          "end_column": 48,
+          "end_line": 30,
+          "start_column": 0,
+          "start_line": 29
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#triggerFunction",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 72,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:72:1"
+          },
+          "kind": "function",
+          "line": 72,
+          "name": "triggerFunction",
+          "qualified_name": "triggerFunction",
+          "reason": "function_not_exposed: the Supabase API cannot call a trigger function, or one whose parameters have no names or follow an OUT parameter",
+          "test": false
+        }
+      ],
+      "used_by": []
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 26,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:26:1"
+        },
+        "line": 26
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": null,
+              "type": "jsonb",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 48,
+              "end_line": 27,
+              "start_column": 0,
+              "start_line": 26
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 48,
+              "end_line": 27,
+              "start_column": 0,
+              "start_line": 26
+            }
+          },
+          "definition_hash": "sha256:421a4486f413d17dfc98e45bb7273d97e3f973b751f6cba2f25c6ac89e6e718a",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "track",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "text",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:421a4486f413d17dfc98e45bb7273d97e3f973b751f6cba2f25c6ac89e6e718a",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 26,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:26:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.track%28jsonb%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "track",
+        "qualified_name": "public.track(jsonb)",
+        "span": {
+          "end_column": 48,
+          "end_line": 27,
+          "start_column": 0,
+          "start_line": 26
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#wholeBody",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 44,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:44:1"
+          },
+          "kind": "function",
+          "line": 44,
+          "methods": [
+            "POST"
+          ],
+          "name": "wholeBody",
+          "provenance": "inferred",
+          "qualified_name": "wholeBody",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 24,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:24:1"
+        },
+        "line": 24
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "event",
+              "type": "text",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 45,
+              "end_line": 25,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 45,
+              "end_line": 25,
+              "start_column": 0,
+              "start_line": 24
+            }
+          },
+          "definition_hash": "sha256:fb1f47a542b66e98920f33b4a018555416616d868217fcdf0db50d1ce47efc89",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "track",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "text",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:fb1f47a542b66e98920f33b4a018555416616d868217fcdf0db50d1ce47efc89",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 24,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:24:1"
+        },
+        "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.track%28text%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "track",
+        "qualified_name": "public.track(text)",
+        "span": {
+          "end_column": 45,
+          "end_line": 25,
+          "start_column": 0,
+          "start_line": 24
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#named",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 48,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:48:1"
+          },
+          "kind": "function",
+          "line": 48,
+          "methods": [
+            "POST"
+          ],
+          "name": "named",
+          "provenance": "inferred",
+          "qualified_name": "named",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 30,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240102000000_changes.sql:30:1"
+        },
+        "line": 30
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "a",
+              "type": "integer",
+              "variadic": false
+            },
+            {
+              "default": false,
+              "name": "b",
+              "type": "integer",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240102000000_changes.sql",
+            "span": {
+              "end_column": 45,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 30
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240102000000_changes.sql",
+            "span": {
+              "end_column": 45,
+              "end_line": 31,
+              "start_column": 0,
+              "start_line": 30
+            }
+          },
+          "definition_hash": "sha256:ffadacfe73457565bdb06506e15ddd55e01641ef6062f306f42dad56a3b0ad05",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "two",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "integer",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:ffadacfe73457565bdb06506e15ddd55e01641ef6062f306f42dad56a3b0ad05",
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 30,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240102000000_changes.sql:30:1"
+        },
+        "identity": "db_function:supabase/migrations/20240102000000_changes.sql#public.two%28integer%2Cinteger%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "two",
+        "qualified_name": "public.two(integer,integer)",
+        "span": {
+          "end_column": 45,
+          "end_line": 31,
+          "start_column": 0,
+          "start_line": 30
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#missingArgument",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 112,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:112:1"
+          },
+          "kind": "function",
+          "line": 112,
+          "name": "missingArgument",
+          "qualified_name": "missingArgument",
+          "reason": "arguments_do_not_fit: the call does not send the required argument b",
+          "test": false
+        },
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#unknownArgument",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 116,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:116:1"
+          },
+          "kind": "function",
+          "line": 116,
+          "name": "unknownArgument",
+          "qualified_name": "unknownArgument",
+          "reason": "arguments_do_not_fit: the function has no parameter c",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#maybeUnknownArgument",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 120,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:120:1"
+          },
+          "kind": "function",
+          "line": 120,
+          "methods": [
+            "POST"
+          ],
+          "name": "maybeUnknownArgument",
+          "provenance": "inferred",
+          "qualified_name": "maybeUnknownArgument",
+          "test": false,
+          "wording": "calls database function"
+        },
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#builtArguments",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 124,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:124:1"
+          },
+          "kind": "function",
+          "line": 124,
+          "methods": [
+            "POST"
+          ],
+          "name": "builtArguments",
+          "provenance": "inferred",
+          "qualified_name": "builtArguments",
+          "test": false,
+          "wording": "calls database function"
+        },
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#spreadArguments",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 128,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:128:1"
+          },
+          "kind": "function",
+          "line": 128,
+          "methods": [
+            "POST"
+          ],
+          "name": "spreadArguments",
+          "provenance": "inferred",
+          "qualified_name": "spreadArguments",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    },
+    {
+      "definition": {
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 20,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240102000000_changes.sql:20:1"
+        },
+        "line": 20
+      },
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": true,
+              "name": "x",
+              "type": "text",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240102000000_changes.sql",
+            "span": {
+              "end_column": 41,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 20
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240102000000_changes.sql",
+            "span": {
+              "end_column": 41,
+              "end_line": 21,
+              "start_column": 0,
+              "start_line": 20
+            }
+          },
+          "definition_hash": "sha256:a3336415db3e22924cd4e4fe7bca666f8d7c288cf135fe518e905a83ad692366",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "unqualified",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "text",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:a3336415db3e22924cd4e4fe7bca666f8d7c288cf135fe518e905a83ad692366",
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 20,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240102000000_changes.sql:20:1"
+        },
+        "identity": "db_function:supabase/migrations/20240102000000_changes.sql#public.unqualified%28text%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "unqualified",
+        "qualified_name": "public.unqualified(text)",
+        "span": {
+          "end_column": 41,
+          "end_line": 21,
+          "start_column": 0,
+          "start_line": 20
+        },
+        "type": "node"
+      },
+      "possible_users": [
+        {
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#anyName",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 104,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:104:1"
+          },
+          "kind": "function",
+          "line": 104,
+          "name": "anyName",
+          "qualified_name": "anyName",
+          "reason": "function_dynamic: name",
+          "test": false
+        }
+      ],
+      "used_by": [
+        {
+          "assumes": [
+            "SB-V1",
+            "SB-V7"
+          ],
+          "confidence": 0.6,
+          "file": "src/rpc.ts",
+          "id": "function:src/rpc.ts#unqualified",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 88,
+            "link": "vscode://file/{ROOT}/src/rpc.ts:88:1"
+          },
+          "kind": "function",
+          "line": 88,
+          "methods": [
+            "POST"
+          ],
+          "name": "unqualified",
+          "provenance": "inferred",
+          "qualified_name": "unqualified",
+          "test": false,
+          "wording": "calls database function"
+        }
+      ]
+    }
+  ],
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "repository": "supabase-calls"
+}

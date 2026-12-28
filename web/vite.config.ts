@@ -68,5 +68,7 @@ export default defineConfig({
     environment: "jsdom",
     env: { TZ: "UTC" },
     setupFiles: ["./src/test/setup.ts"],
+    // Vitest empties stylesheets; the colour preset test reads this one.
+    css: { include: [/\/styles\/tokens\.css\?raw$/] },
   },
 });

@@ -194,3 +194,55 @@ func TestCallsOfARoute(t *testing.T) {
 		}
 	}
 }
+
+// TestNamesBesideAFile: only the node of a file keeps its names. A node of any
+// other kind that names a file in its attributes has its own name masked.
+func TestNamesBesideAFile(t *testing.T) {
+	r := NewRecords(nil)
+	for _, kind := range []string{"decision_record", "decision_left_out", "function", "client_call", "column", "route", "compose_identity", "external"} {
+		in := `{"type":"node","identity":"` + kind + `:docs/a.md#a","kind":"` + kind + `","name":"Rotate ghp_` + token + token + `","qualified_name":"docs/a.md","attributes":{"mentions":[{"kind":"file","written":"a.go"},{"kind":"route","written":"GET /a"}],"title":{"text":"Rotate ghp_` + token + token + `"}}}`
+		got := string(r.Line([]byte(in)))
+		if strings.Contains(got, token) || !strings.Contains(got, `"qualified_name":"docs/a.md"`) || !strings.Contains(got, `{"kind":"file","written":"a.go"}`) {
+			t.Errorf("%s: %s", kind, got)
+		}
+	}
+	// The node of a file keeps its names, alone or in a list, and nothing else.
+	name := "ghp_" + token + token + ".js"
+	file := `{"type":"node","identity":"file:a/` + name + `#a%2F` + name + `","kind":"file","name":"` + name + `","qualified_name":"a/` + name + `","attributes":{}}`
+	for _, in := range []string{file, `{"nodes":[` + file + `]}`} {
+		if got := string(r.Line([]byte(in))); got != in {
+			t.Errorf("a file's name changed: %s", got)
+		}
+	}
+	in := strings.Replace(file, `"attributes":{}`, `"attributes":{"calls":[{"name":"`+name+`"}]}`, 1)
+	if got := string(r.Line([]byte(in))); got == in {
+		t.Errorf("a name inside a file's node is not masked: %s", got)
+	}
+}
+
+// TestCutLiterals: the beginning of a literal the extractor shortened is
+// replaced wherever it stands in the payload, by the longest text the two
+// share.
+func TestCutLiterals(t *testing.T) {
+	var source, cut strings.Builder
+	var names []string
+	for i := range 300 {
+		name := fmt.Sprintf("%c%c%03dplanted", 'a'+i%26, 'A'+i%25, i)
+		names = append(names, name)
+		fmt.Fprintf(&source, "const secret%d = '%s-the-rest'\n", i, name)
+		fmt.Fprintf(&cut, "%s%s", strings.Repeat(".", i%7), name)
+	}
+	data, err := json.Marshal(cut.String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	masked := Facts(data, []byte(source.String()))
+	for _, name := range names {
+		if bytes.Contains(masked, []byte(name[:6])) {
+			t.Fatalf("the payload holds the beginning of %s", name)
+		}
+	}
+	if back, err := Restore(masked, []byte(source.String())); err != nil || !bytes.Equal(back, data) {
+		t.Fatalf("not restored: %v", err)
+	}
+}

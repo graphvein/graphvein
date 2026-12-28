@@ -67,7 +67,7 @@ describe("EditorControl", () => {
   it("selects by mouse, and Use repository default removes the key", async () => {
     window.localStorage.setItem(EDITOR_KEY, "cursor");
     const trigger = await picker();
-    expect(trigger.getAttribute("aria-label")).toMatch(/^Editor for links: Cursor, your choice in this browser\. Partly verified: /);
+    expect(trigger.getAttribute("aria-label")).toMatch(/^Editor for links: Grok Build, your choice in this browser\. Partly verified: /);
     fireEvent.click(trigger);
     fireEvent.click(await screen.findByTestId("editor-option-default"));
     expect(window.localStorage.getItem(EDITOR_KEY)).toBeNull();
@@ -108,8 +108,8 @@ describe("EditorControl", () => {
     fireEvent.click(trigger);
     await screen.findByTestId("editor-picker");
     const icons = screen.getAllByRole("button", { name: /^About .* support$/ });
-    // Only the presets that are not verified: Cursor and IntelliJ IDEA.
-    expect(icons.map((i) => i.getAttribute("aria-label"))).toEqual(["About Cursor support", "About IntelliJ IDEA support"]);
+    // Only the presets that are not verified: Grok Build and IntelliJ IDEA.
+    expect(icons.map((i) => i.getAttribute("aria-label"))).toEqual(["About Grok Build (formerly Cursor) support", "About IntelliJ IDEA support"]);
     for (const icon of icons) {
       expect(icon.tabIndex).toBe(0);
       expect(icon.getAttribute("tabindex")).toBeNull();
@@ -118,7 +118,7 @@ describe("EditorControl", () => {
       icons[0]?.focus();
     });
     expect(document.activeElement).toBe(icons[0]);
-    expect((await screen.findByTestId("preset-note")).textContent).toContain("cursor://file is confirmed");
+    expect((await screen.findByTestId("preset-note")).textContent).toContain("cursor://file links were confirmed");
     // Esc closes the note, not the picker.
     fireEvent.keyDown(icons[0] as HTMLElement, { key: "Escape" });
     await waitFor(() => {
@@ -164,7 +164,7 @@ describe("describeActive", () => {
     ["notsaved", editorState({ choice: "zed", saved: false }), "Zed", "yours", "warn", /your choice for this page\. Not saved/],
     ["cfgerr", editorState({ choice: "zed", repository: cfgErr }), "Zed", "yours", "bad", /Config error: graphvein.yaml could not be loaded \(bad\)/],
     ["cfgnone", editorState({ repository: cfgErr }), "None", null, "bad", /No editor, the repository default is unavailable/],
-    ["partial", editorState({ choice: "cursor" }), "Cursor", "yours", "warn", /Partly verified/],
+    ["partial", editorState({ choice: "cursor" }), "Grok Build", "yours", "warn", /Partly verified/],
     ["limited", editorState({ choice: "jetbrains" }), "IntelliJ IDEA", "yours", "info", /Limited: macOS only, IntelliJ IDEA only/],
     ["off", editorState({ choice: "off" }), "No editor links", "yours", null, "Editor for links: No editor links, your choice in this browser"],
     ["off-loading", editorState({ choice: "off", info: { kind: "loading" } }), "No editor links", "yours", null, "Editor for links: No editor links, your choice in this browser"],

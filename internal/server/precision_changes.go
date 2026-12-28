@@ -9,6 +9,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/changes"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/precision"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -78,6 +79,7 @@ var nodeFamilies = map[string]precision.Family{
 	"route": familyRoutes, "client_call": familyClientCalls,
 	"ipc_command": familyIPCCommands, "ipc_call": familyIPCCalls,
 	"server_action": familyServerActions, "action_call": familyActionCalls,
+	rpc.KindProcedure: familyProcedures, rpc.KindCall: familyProcedureCalls,
 	"cli_command": familyCLICommands, "mcp_tool": familyMCPTools,
 }
 
@@ -86,6 +88,7 @@ var edgeFamilies = map[string]precision.Family{
 	"exposes_route": familyRoutes, "calls_route": familyClientCalls,
 	"exposes_command": familyIPCCommands, "invokes_command": familyIPCCalls,
 	"exposes_action": familyServerActions, "calls_action": familyActionCalls,
+	rpc.EdgeExposes: familyProcedures, rpc.EdgeCalls: familyProcedureCalls,
 	"exposes_cli_command": familyCLICommands, "has_subcommand": familyCLICommands, "exposes_tool": familyMCPTools,
 	"calls": familyCodeCalls,
 }

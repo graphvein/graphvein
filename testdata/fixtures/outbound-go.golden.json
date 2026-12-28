@@ -115,6 +115,101 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 16,
+            "start_column": 8,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:services/parts.go#Lookup.GET%20u",
+      "target": "external_system:.#ip.planted-lookup.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 114,
+            "end_line": 105,
+            "start_column": 8,
+            "start_line": 105
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:services/parts.go#Notify.POST%20fmt.Sprintf%28%22https%3A%2F%2Fchat.planted-relay.com%2Fbot%25s%2FsendMessage%22%2Ctoken%29",
+      "target": "external_system:.#chat.planted-relay.com",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 52,
+            "start_column": 8,
+            "start_line": 52
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:services/parts.go#Rerouted.GET%20u.String%28%29",
+      "target": "external_system:.#www.planted-dns.org",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 61,
+            "end_line": 32,
+            "start_column": 13,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:services/parts.go#Update.GET%20u.String%28%29",
+      "target": "external_system:.#www.planted-dns.org",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 107,
+            "end_line": 45,
+            "start_column": 8,
+            "start_line": 45
+          }
+        }
+      ],
+      "kind": "calls_external",
+      "provenance": "fact",
+      "source": "client_call:services/parts.go#Zone.GET%20%28%26url.URL%7BScheme%3A%22https%22%2CHost%3A%22www.planted-dns.org%22%2CPath%3A%22%2Fzones%2F%22%2Bname%7D%29.String%28%29",
+      "target": "external_system:.#www.planted-dns.org",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "proxy/proxy.go",
           "span": {
             "end_column": 50,
@@ -470,6 +565,272 @@
       "provenance": "fact",
       "source": "function:services/calls.go#Withheld",
       "target": "client_call:services/calls.go#Withheld.GET%20%22https%3A%2F%2Fapi.example.net%2Fprivate%22",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 16,
+            "start_column": 8,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Lookup",
+      "target": "client_call:services/parts.go#Lookup.GET%20u",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 84,
+            "start_column": 8,
+            "start_line": 84
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Moved",
+      "target": "client_call:services/parts.go#Moved.GET%20u.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 43,
+            "end_line": 115,
+            "start_column": 8,
+            "start_line": 115
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Named",
+      "target": "client_call:services/parts.go#Named.GET%20%22http%3A%2F%2Flocalhost%22%2Brest",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 114,
+            "end_line": 105,
+            "start_column": 8,
+            "start_line": 105
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Notify",
+      "target": "client_call:services/parts.go#Notify.POST%20fmt.Sprintf%28%22https%3A%2F%2Fchat.planted-relay.com%2Fbot%25s%2FsendMessage%22%2Ctoken%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 59,
+            "start_column": 8,
+            "start_line": 59
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#OpenHost",
+      "target": "client_call:services/parts.go#OpenHost.GET%20u",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 77,
+            "start_column": 8,
+            "start_line": 77
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#OwnService",
+      "target": "client_call:services/parts.go#OwnService.GET%20u",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 69,
+            "start_column": 8,
+            "start_line": 69
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Replaced",
+      "target": "client_call:services/parts.go#Replaced.GET%20u",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 52,
+            "start_column": 8,
+            "start_line": 52
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Rerouted",
+      "target": "client_call:services/parts.go#Rerouted.GET%20u.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 23,
+            "start_column": 8,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Search",
+      "target": "client_call:services/parts.go#Search.GET%20u",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 91,
+            "start_column": 8,
+            "start_line": 91
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Shared",
+      "target": "client_call:services/parts.go#Shared.GET%20u.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 99,
+            "start_column": 8,
+            "start_line": 99
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Unwritten",
+      "target": "client_call:services/parts.go#Unwritten.GET%20u.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 61,
+            "end_line": 32,
+            "start_column": 13,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Update",
+      "target": "client_call:services/parts.go#Update.GET%20u.String%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 63,
+            "end_line": 111,
+            "start_column": 8,
+            "start_line": 111
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Worker",
+      "target": "client_call:services/parts.go#Worker.GET%20fmt.Sprintf%28%22http%3A%2F%2Flocalhost%3A%25d%2Fjobs%22%2Cport%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "services/parts.go",
+          "span": {
+            "end_column": 107,
+            "end_line": 45,
+            "start_column": 8,
+            "start_line": 45
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:services/parts.go#Zone",
+      "target": "client_call:services/parts.go#Zone.GET%20%28%26url.URL%7BScheme%3A%22https%22%2CHost%3A%22www.planted-dns.org%22%2CPath%3A%22%2Fzones%2F%22%2Bname%7D%29.String%28%29",
       "type": "edge"
     },
     {
@@ -2224,6 +2585,568 @@
     },
     {
       "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "ip.planted-lookup.com",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://ip.planted-lookup.com",
+            "resolution": "evaluated",
+            "status": "external",
+            "template": "/{}"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "u",
+        "wrapper": null
+      },
+      "content_hash": "sha256:abe7749e4dc8e14f32e5e12b352578f8e8a270bf24d1e658cbab24831f22898a",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Lookup.GET%20u",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u",
+      "qualified_name": "Lookup.GET u",
+      "span": {
+        "end_column": 19,
+        "end_line": 16,
+        "start_column": 8,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "u.String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:f52923d336a8ac95681d6b249c4555167eff1d1118928e50fe294f0abdbac942",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Moved.GET%20u.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u.String()",
+      "qualified_name": "Moved.GET u.String()",
+      "span": {
+        "end_column": 28,
+        "end_line": 84,
+        "start_column": 8,
+        "start_line": 84
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "\"http://localhost\"+rest",
+        "wrapper": null
+      },
+      "content_hash": "sha256:618c4580c084525c8aa29c45a7a79af9397d8ce8418c19b2ae70f1a1f93827da",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Named.GET%20%22http%3A%2F%2Flocalhost%22%2Brest",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET \"http://localhost\"+rest",
+      "qualified_name": "Named.GET \"http://localhost\"+rest",
+      "span": {
+        "end_column": 43,
+        "end_line": 115,
+        "start_column": 8,
+        "start_line": 115
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "chat.planted-relay.com",
+        "language": "go",
+        "library": "net/http",
+        "method": "POST",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://chat.planted-relay.com",
+            "resolution": "evaluated",
+            "segment_starts": [
+              {
+                "from_end": 1,
+                "start": "bot"
+              }
+            ],
+            "status": "external",
+            "template": "/{}/sendMessage"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "fmt.Sprintf(\"https://chat.planted-relay.com/bot%s/sendMessage\",token)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:6a4327ad227423a8fedb829304fc4d3b15e7a41b45c0e0fa8c6634b659002a48",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Notify.POST%20fmt.Sprintf%28%22https%3A%2F%2Fchat.planted-relay.com%2Fbot%25s%2FsendMessage%22%2Ctoken%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "POST fmt.Sprintf(\"https://chat.planted-relay.com/bot%s/sendMessage\",token)",
+      "qualified_name": "Notify.POST fmt.Sprintf(\"https://chat.planted-relay.com/bot%s/sendMessage\",token)",
+      "span": {
+        "end_column": 114,
+        "end_line": 105,
+        "start_column": 8,
+        "start_line": 105
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "u",
+        "wrapper": null
+      },
+      "content_hash": "sha256:abe7749e4dc8e14f32e5e12b352578f8e8a270bf24d1e658cbab24831f22898a",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#OpenHost.GET%20u",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u",
+      "qualified_name": "OpenHost.GET u",
+      "span": {
+        "end_column": 19,
+        "end_line": 59,
+        "start_column": 8,
+        "start_line": 59
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "u",
+        "wrapper": null
+      },
+      "content_hash": "sha256:abe7749e4dc8e14f32e5e12b352578f8e8a270bf24d1e658cbab24831f22898a",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#OwnService.GET%20u",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u",
+      "qualified_name": "OwnService.GET u",
+      "span": {
+        "end_column": 19,
+        "end_line": 77,
+        "start_column": 8,
+        "start_line": 77
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "u",
+        "wrapper": null
+      },
+      "content_hash": "sha256:abe7749e4dc8e14f32e5e12b352578f8e8a270bf24d1e658cbab24831f22898a",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Replaced.GET%20u",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u",
+      "qualified_name": "Replaced.GET u",
+      "span": {
+        "end_column": 19,
+        "end_line": 69,
+        "start_column": 8,
+        "start_line": 69
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "www.planted-dns.org",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://www.planted-dns.org",
+            "resolution": "evaluated",
+            "status": "external",
+            "template": "/{}"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "u.String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:f52923d336a8ac95681d6b249c4555167eff1d1118928e50fe294f0abdbac942",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Rerouted.GET%20u.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u.String()",
+      "qualified_name": "Rerouted.GET u.String()",
+      "span": {
+        "end_column": 28,
+        "end_line": 52,
+        "start_column": 8,
+        "start_line": 52
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "http://inventory:9000",
+            "resolution": "evaluated",
+            "status": "unplaced",
+            "template": "/search"
+          }
+        ],
+        "service_identity": {
+          "address": "inventory:9000",
+          "reason": "host_not_a_service",
+          "row": "SI-6"
+        },
+        "status": "unplaced",
+        "unplaced_reason": "host_not_a_service",
+        "url_expression": "u",
+        "wrapper": null
+      },
+      "content_hash": "sha256:abe7749e4dc8e14f32e5e12b352578f8e8a270bf24d1e658cbab24831f22898a",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Search.GET%20u",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u",
+      "qualified_name": "Search.GET u",
+      "span": {
+        "end_column": 19,
+        "end_line": 23,
+        "start_column": 8,
+        "start_line": 23
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "u.String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:f52923d336a8ac95681d6b249c4555167eff1d1118928e50fe294f0abdbac942",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Shared.GET%20u.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u.String()",
+      "qualified_name": "Shared.GET u.String()",
+      "span": {
+        "end_column": 28,
+        "end_line": 91,
+        "start_column": 8,
+        "start_line": 91
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "literal",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "u.String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:f52923d336a8ac95681d6b249c4555167eff1d1118928e50fe294f0abdbac942",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Unwritten.GET%20u.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u.String()",
+      "qualified_name": "Unwritten.GET u.String()",
+      "span": {
+        "end_column": 28,
+        "end_line": 99,
+        "start_column": 8,
+        "start_line": 99
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "www.planted-dns.org",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://www.planted-dns.org",
+            "resolution": "evaluated",
+            "status": "external",
+            "template": "/update"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "u.String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:e5d24c121ddd32c29bd314e2ba49fa840c66089a34ce2aa84524896ed3fee201",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Update.GET%20u.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET u.String()",
+      "qualified_name": "Update.GET u.String()",
+      "span": {
+        "end_column": 61,
+        "end_line": 32,
+        "start_column": 13,
+        "start_line": 32
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "unresolved",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "authority_host": "localhost",
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "status": "dynamic",
+            "template": null
+          }
+        ],
+        "status": "dynamic",
+        "url_expression": "fmt.Sprintf(\"http://localhost:%d/jobs\",port)",
+        "wrapper": null
+      },
+      "content_hash": "sha256:cf5e3a67639242eed2d11edec8591f52bc9f06610fb6704a90f6c3d58e95a976",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Worker.GET%20fmt.Sprintf%28%22http%3A%2F%2Flocalhost%3A%25d%2Fjobs%22%2Cport%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET fmt.Sprintf(\"http://localhost:%d/jobs\",port)",
+      "qualified_name": "Worker.GET fmt.Sprintf(\"http://localhost:%d/jobs\",port)",
+      "span": {
+        "end_column": 63,
+        "end_line": 111,
+        "start_column": 8,
+        "start_line": 111
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "authority": "literal",
+        "base": "none",
+        "external_host": "www.planted-dns.org",
+        "language": "go",
+        "library": "net/http",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": "https://www.planted-dns.org",
+            "resolution": "evaluated",
+            "status": "external",
+            "template": "/zones/{}"
+          }
+        ],
+        "service_identity": {
+          "identity": "external_literal",
+          "row": "SI-E1"
+        },
+        "status": "external",
+        "url_expression": "(\u0026url.URL{Scheme:\"https\",Host:\"www.planted-dns.org\",Path:\"/zones/\"+name}).String()",
+        "wrapper": null
+      },
+      "content_hash": "sha256:7e245219625563b0ac5dd1c3817349a24a2ae237614c00970a3b22aeac5308f8",
+      "file": "services/parts.go",
+      "identity": "client_call:services/parts.go#Zone.GET%20%28%26url.URL%7BScheme%3A%22https%22%2CHost%3A%22www.planted-dns.org%22%2CPath%3A%22%2Fzones%2F%22%2Bname%7D%29.String%28%29",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET (\u0026url.URL{Scheme:\"https\",Host:\"www.planted-dns.org\",Path:\"/zones/\"+name}).String()",
+      "qualified_name": "Zone.GET (\u0026url.URL{Scheme:\"https\",Host:\"www.planted-dns.org\",Path:\"/zones/\"+name}).String()",
+      "span": {
+        "end_column": 107,
+        "end_line": 45,
+        "start_column": 8,
+        "start_line": 45
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
         "host": "api.github.com"
       },
       "content_hash": "sha256:6028893ee9c8b0d600de0e7a62afe46ad8601218101625db09df6dc56884b52d",
@@ -2233,6 +3156,19 @@
       "level": 1,
       "name": "api.github.com",
       "qualified_name": "api.github.com",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "host": "chat.planted-relay.com"
+      },
+      "content_hash": "sha256:fe80747faa5f5c3562e8ebd82e572fb293ac58dde7e60d890c35eeb20e388f7e",
+      "file": ".",
+      "identity": "external_system:.#chat.planted-relay.com",
+      "kind": "external_system",
+      "level": 1,
+      "name": "chat.planted-relay.com",
+      "qualified_name": "chat.planted-relay.com",
       "type": "node"
     },
     {
@@ -2259,6 +3195,32 @@
       "level": 1,
       "name": "hooks.chat-relay.net",
       "qualified_name": "hooks.chat-relay.net",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "host": "ip.planted-lookup.com"
+      },
+      "content_hash": "sha256:f951c5aba8bf9d725b833c13222367ad58e2d89b877ac524db3671227865125d",
+      "file": ".",
+      "identity": "external_system:.#ip.planted-lookup.com",
+      "kind": "external_system",
+      "level": 1,
+      "name": "ip.planted-lookup.com",
+      "qualified_name": "ip.planted-lookup.com",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "host": "www.planted-dns.org"
+      },
+      "content_hash": "sha256:fa244ce057dee744a0e24d13f01f389a71ef5eb964a245e5785f6a5c74c6eeae",
+      "file": ".",
+      "identity": "external_system:.#www.planted-dns.org",
+      "kind": "external_system",
+      "level": 1,
+      "name": "www.planted-dns.org",
+      "qualified_name": "www.planted-dns.org",
       "type": "node"
     }
   ]

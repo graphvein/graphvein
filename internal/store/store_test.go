@@ -23,6 +23,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/migrations"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
@@ -32,7 +33,7 @@ import (
 func TestProductionFixtureAndDiff(t *testing.T) {
 	backends(t, func(t *testing.T, s store.Store, db *sql.DB) {
 		ctx := context.Background()
-		opt := index.Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := index.Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}
 		root := t.TempDir()
 		if err := os.CopyFS(root, os.DirFS("../../testdata/repos/typescript")); err != nil {
 			t.Fatal(err)
@@ -105,7 +106,7 @@ func TestIncrementalAcrossBackends(t *testing.T) {
 		}
 		write(a, "export function f() { return 1; }\n")
 		write(b, "import { f } from './a'; export function caller() { return f(); }\n")
-		opt := index.Options{Repository: "incremental", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := index.Options{Repository: "incremental", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}
 		run := func() (index.Summary, store.Writes) {
 			t.Helper()
 			var stream bytes.Buffer
@@ -730,7 +731,7 @@ func TestLinkCacheAcrossBackends(t *testing.T) {
 		write("package.json", `{"name":"tool","dependencies":{"commander":"^12.0.0"}}`)
 		write("cli.ts", "import { Command } from 'commander';\nconst program = new Command();\nprogram.command('serve').action(() => {});\nprogram.parse();\n")
 		write("extra.ts", "export const x = 1;\n")
-		opt := index.Options{Repository: "linkcache", GeneratedAt: "2026-12-10T00:00:00Z", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := index.Options{Repository: "linkcache", GeneratedAt: "2026-12-10T00:00:00Z", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}
 		run := func() []byte {
 			t.Helper()
 			var stream bytes.Buffer
@@ -859,7 +860,7 @@ func TestEntryCacheRowsAcrossBackends(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer other.Close()
-		if _, err := index.Emit(ctx, root, other, &stream, index.Options{Repository: "entryrows", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+		if _, err := index.Emit(ctx, root, other, &stream, index.Options{Repository: "entryrows", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}); err != nil {
 			t.Fatal(err)
 		}
 		if err := ingest.Stream(ctx, &stream, s); err != nil {

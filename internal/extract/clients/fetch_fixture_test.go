@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -28,7 +29,7 @@ func TestEnvironmentWrappersGoldenAndReplay(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	options := index.Options{Repository: "fixture", GeneratedAt: "2026-10-24T00:00:00Z", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "wasm")}}
+	options := index.Options{Repository: "fixture", GeneratedAt: "2026-10-24T00:00:00Z", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}
 	var first bytes.Buffer
 	if _, err := index.Emit(ctx, root, s, &first, options); err != nil {
 		t.Fatal(err)

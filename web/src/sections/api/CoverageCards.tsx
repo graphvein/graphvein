@@ -25,6 +25,7 @@ import {
   type CoverageCell,
 } from "@/api/categories";
 import type { TransportSummary } from "@/api/endpoints";
+import { frameworkName } from "@/lib/rpcFrameworks";
 import { cn } from "@/lib/utils";
 import {
   barParts,
@@ -38,7 +39,7 @@ import { BADGE, BAR_CLASS, CATEGORY_ICON, StackedBar, TransportBadge } from "@/s
 import { FamilyChip } from "@/sections/api/precision";
 import { RootChip, RootsToggle, groupLabel, useRootsFold } from "@/sections/api/RootsFold";
 
-const TOP: Record<string, string> = { http: "border-t-http-bar", tauri_ipc: "border-t-ipc-bar", server_action: "border-t-action-bar" };
+const TOP: Record<string, string> = { http: "border-t-http-bar", tauri_ipc: "border-t-ipc-bar", server_action: "border-t-action-bar", rpc: "border-t-action-bar" };
 
 function cellTitle(cell: CoverageCell): string {
   if (cell.kind === "never") return `Endpoints with no stored caller. ${NO_LINKED_CALLER_HINT}`;
@@ -236,7 +237,7 @@ function Card({ t, repository, scope, actions }: { t: TransportSummary; reposito
         <span className={cn(BADGE, "border-border font-medium")}>{repository}</span>
         {t.frameworks.map((f) => (
           <span key={f} className={cn(BADGE, "border-border font-medium")}>
-            {f}
+            {frameworkName(f)}
           </span>
         ))}
         <FamilyChip transport={t.transport} which="endpoints" label={t.precision} />

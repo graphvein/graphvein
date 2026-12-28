@@ -1,0 +1,521 @@
+{
+  "api_version": 0,
+  "caps": {
+    "depth": 10,
+    "fan_out": 200,
+    "members": 2000
+  },
+  "depth": 6,
+  "direction": "both",
+  "down": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "apps/web/lib/load.ts",
+            "span": {
+              "end_column": 55,
+              "end_line": 9,
+              "start_column": 9,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "function:apps/web/lib/load.ts#load",
+        "kind": "calls_db_function",
+        "row": "CH16",
+        "tier": "inferred 0.6",
+        "to": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+        "wording": "calls database function"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "apps/web/lib/load.ts",
+            "span": {
+              "end_column": 59,
+              "end_line": 7,
+              "start_column": 25,
+              "start_line": 7
+            }
+          }
+        ],
+        "from": "function:apps/web/lib/load.ts#load",
+        "kind": "invokes_edge_function",
+        "row": "CH16",
+        "tier": "inferred 0.6",
+        "to": "edge_function:supabase/functions/hello/index.ts#hello",
+        "wording": "invokes edge function"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "apps/web/lib/load.ts",
+            "span": {
+              "end_column": 47,
+              "end_line": 8,
+              "start_column": 8,
+              "start_line": 8
+            }
+          }
+        ],
+        "from": "function:apps/web/lib/load.ts#load",
+        "kind": "reads_bucket",
+        "row": "CH16",
+        "tier": "inferred 0.6",
+        "to": "storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars",
+        "wording": "reads bucket"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/hello/index.ts",
+            "span": {
+              "end_column": 0,
+              "end_line": 12,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ],
+        "from": "edge_function:supabase/functions/hello/index.ts#hello",
+        "kind": "runs_module",
+        "row": "CH16",
+        "tier": "fact",
+        "to": "file:supabase/functions/hello/index.ts#supabase%2Ffunctions%2Fhello%2Findex.ts",
+        "wording": "runs file"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/hello/index.ts",
+            "span": {
+              "end_column": 19,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
+            }
+          }
+        ],
+        "from": "edge_function:supabase/functions/hello/index.ts#hello",
+        "kind": "runs_function",
+        "row": "CH16",
+        "tier": "fact",
+        "to": "function:supabase/functions/hello/index.ts#handler",
+        "wording": "runs"
+      },
+      {
+        "count": 1,
+        "dashed": true,
+        "evidence": [
+          {
+            "file": "supabase/functions/hello/index.ts",
+            "span": {
+              "end_column": 18,
+              "end_line": 11,
+              "start_column": 11,
+              "start_line": 11
+            }
+          }
+        ],
+        "from": "file:supabase/functions/hello/index.ts#supabase%2Ffunctions%2Fhello%2Findex.ts",
+        "kind": "passes_function",
+        "row": "CH8",
+        "tier": "fact",
+        "to": "function:supabase/functions/hello/index.ts#handler",
+        "wording": "passed as callback, call not modelled"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/hello/index.ts",
+            "span": {
+              "end_column": 60,
+              "end_line": 7,
+              "start_column": 25,
+              "start_line": 7
+            }
+          }
+        ],
+        "from": "function:supabase/functions/hello/index.ts#handler",
+        "kind": "calls_db_function",
+        "row": "CH16",
+        "tier": "inferred 0.6",
+        "to": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+        "wording": "calls database function"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/hello/index.ts",
+            "span": {
+              "end_column": 20,
+              "end_line": 8,
+              "start_column": 9,
+              "start_line": 8
+            }
+          }
+        ],
+        "from": "function:supabase/functions/hello/index.ts#handler",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:supabase/functions/_shared/client.ts#reply",
+        "wording": "calls"
+      }
+    ],
+    "ends": [
+      {
+        "member": "function:supabase/functions/_shared/client.ts#reply",
+        "row": "CH11",
+        "text": "? not modelled: no stored callee; supabase/functions/_shared/client.ts has 1 calls the indexer could not resolve, not followed (this function's calls may be among them)"
+      }
+    ],
+    "hidden_test": 0,
+    "members": 6,
+    "not_followed": {
+      "contains": 2,
+      "imports": 1
+    },
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:apps/web/lib/load.ts#load"
+          ]
+        },
+        "members": [
+          {
+            "component": "apps/web",
+            "file": "apps/web/lib/load.ts",
+            "id": "function:apps/web/lib/load.ts#load",
+            "kind": "function",
+            "line": 6,
+            "name": "load",
+            "parents": [],
+            "qualified_name": "load",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "edge_function:supabase/functions/hello/index.ts#hello",
+            "storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "database": "database:supabase/migrations",
+            "file": "supabase/migrations/20240102000000_changes.sql",
+            "id": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "kind": "db_function",
+            "line": 1,
+            "name": "add",
+            "parents": [
+              "function:apps/web/lib/load.ts#load"
+            ],
+            "qualified_name": "public.add(integer,integer)",
+            "row": "CH16",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          },
+          {
+            "component": ".",
+            "file": "supabase/functions/hello/index.ts",
+            "id": "edge_function:supabase/functions/hello/index.ts#hello",
+            "kind": "edge_function",
+            "line": 1,
+            "name": "hello",
+            "parents": [
+              "function:apps/web/lib/load.ts#load"
+            ],
+            "qualified_name": "hello",
+            "row": "CH16",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          },
+          {
+            "component": ".",
+            "database": "database:supabase/migrations",
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "id": "storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars",
+            "kind": "storage_bucket",
+            "line": 44,
+            "name": "avatars",
+            "parents": [
+              "function:apps/web/lib/load.ts#load"
+            ],
+            "qualified_name": "avatars",
+            "row": "CH16",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          }
+        ],
+        "step": 1
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "file:supabase/functions/hello/index.ts#supabase%2Ffunctions%2Fhello%2Findex.ts",
+            "function:supabase/functions/hello/index.ts#handler"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "supabase/functions/hello/index.ts",
+            "id": "file:supabase/functions/hello/index.ts#supabase%2Ffunctions%2Fhello%2Findex.ts",
+            "kind": "file",
+            "line": 1,
+            "name": "index.ts",
+            "parents": [
+              "edge_function:supabase/functions/hello/index.ts#hello"
+            ],
+            "qualified_name": "supabase/functions/hello/index.ts",
+            "row": "CH16",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          },
+          {
+            "component": ".",
+            "file": "supabase/functions/hello/index.ts",
+            "id": "function:supabase/functions/hello/index.ts#handler",
+            "kind": "function",
+            "line": 6,
+            "name": "handler",
+            "parents": [
+              "edge_function:supabase/functions/hello/index.ts#hello"
+            ],
+            "qualified_name": "handler",
+            "row": "CH16",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          }
+        ],
+        "step": 2
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:supabase/functions/_shared/client.ts#reply"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "supabase/functions/_shared/client.ts",
+            "id": "function:supabase/functions/_shared/client.ts#reply",
+            "kind": "function",
+            "line": 5,
+            "name": "reply",
+            "parents": [
+              "function:supabase/functions/hello/index.ts#handler"
+            ],
+            "qualified_name": "reply",
+            "row": "CH1",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          }
+        ],
+        "step": 3
+      }
+    ]
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "map": {
+    "folded": 0,
+    "open_in_flow": false,
+    "per_step": 5,
+    "shown": 9,
+    "steps": 3,
+    "total": 40
+  },
+  "repository": "supabase-calls",
+  "scope": "production",
+  "start": {
+    "id": "function:apps/web/lib/load.ts#load",
+    "kind": "function",
+    "level": "node"
+  },
+  "up": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "apps/web/app/api/total/route.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 4,
+              "start_column": 25,
+              "start_line": 4
+            }
+          }
+        ],
+        "from": "function:apps/web/lib/load.ts#load",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:apps/web/app/api/total/route.ts#GET",
+        "wording": "called by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "apps/web/app/api/total/route.ts",
+            "span": {
+              "end_column": 1,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 3
+            }
+          }
+        ],
+        "from": "function:apps/web/app/api/total/route.ts#GET",
+        "kind": "exposes_route",
+        "row": "CH4",
+        "tier": "fact",
+        "to": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+        "wording": "handles route"
+      }
+    ],
+    "ends": [],
+    "hidden_test": 0,
+    "members": 2,
+    "not_followed": {
+      "contains": 3
+    },
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:apps/web/lib/load.ts#load"
+          ]
+        },
+        "members": [
+          {
+            "component": "apps/web",
+            "file": "apps/web/lib/load.ts",
+            "id": "function:apps/web/lib/load.ts#load",
+            "kind": "function",
+            "line": 6,
+            "name": "load",
+            "parents": [],
+            "qualified_name": "load",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:apps/web/app/api/total/route.ts#GET"
+          ]
+        },
+        "members": [
+          {
+            "component": "apps/web",
+            "file": "apps/web/app/api/total/route.ts",
+            "id": "function:apps/web/app/api/total/route.ts#GET",
+            "kind": "function",
+            "line": 3,
+            "name": "GET",
+            "parents": [
+              "function:apps/web/lib/load.ts#load"
+            ],
+            "qualified_name": "GET",
+            "row": "CH1",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 1
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal"
+          ]
+        },
+        "members": [
+          {
+            "component": "apps/web",
+            "file": "apps/web/app/api/total/route.ts",
+            "full_path": "/api/total",
+            "id": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+            "kind": "route",
+            "line": 3,
+            "method": "GET",
+            "name": "GET /api/total",
+            "parents": [
+              "function:apps/web/app/api/total/route.ts#GET"
+            ],
+            "path": "/api/total",
+            "qualified_name": "GET /api/total",
+            "row": "CH4",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 2
+      }
+    ]
+  }
+}

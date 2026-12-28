@@ -303,7 +303,7 @@ Accepted after delegated review on 2026-11-16 (T020 structure contract, Go).
 
 ## Revision 1 (T154, 2026-12-25): what a stored call means
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 Go calls had no rows. The extractor kept one type per variable name for a
 whole function, so `x.M()` could be stored as a fact on the wrong method:

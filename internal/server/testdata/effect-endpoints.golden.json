@@ -1,0 +1,829 @@
+{
+  "api_version": 0,
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "login_checks": {
+    "assumptions": [],
+    "reasons": [
+      {
+        "id": "r-aca82161",
+        "reason": {
+          "cause": "framework",
+          "detail": "Effect RPC",
+          "text": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+        },
+        "routes": 33
+      }
+    ]
+  },
+  "repository": "rpc",
+  "root": null,
+  "scope": "production",
+  "transports": [
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {
+          "linked": 28,
+          "server_unproven": 1,
+          "unmatched": 1
+        },
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 30,
+        "unknown_scope": 0
+      },
+      "calls_modelled": true,
+      "endpoint_count": 33,
+      "endpoints": [
+        {
+          "caller_count": 0,
+          "file": "src/rpcs.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/rpcs.ts#Slim.PROCEDURE%20Extra",
+          "line": 19,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE Extra",
+          "path": "Extra",
+          "paths": [
+            "Extra"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/open.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#Mixed.PROCEDURE%20First",
+          "line": 40,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE First",
+          "path": "First",
+          "paths": [
+            "First"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/open.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#Mixed.PROCEDURE%20Last",
+          "line": 40,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE Last",
+          "path": "Last",
+          "paths": [
+            "Last"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 3,
+          "file": "src/rpcs.ts",
+          "flags": [],
+          "framework": "effect-rpc",
+          "handler": "variable:src/handlers.ts#listUsers",
+          "id": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+          "line": 11,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE ListUsers",
+          "path": "ListUsers",
+          "paths": [
+            "ListUsers"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/open.ts",
+          "flags": [
+            "unrooted"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#Made.PROCEDURE%20Made",
+          "line": 37,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE Made",
+          "path": "Made",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/rpcs.ts",
+          "flags": [
+            "unrooted"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/rpcs.ts#Unnamed.PROCEDURE%20Mystery",
+          "line": 25,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE Mystery",
+          "path": "Mystery",
+          "paths": [],
+          "procedure_type": null,
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 5,
+          "file": "src/rpcs.ts",
+          "flags": [],
+          "framework": "effect-rpc",
+          "handler": "function:src/handlers.ts#ping",
+          "id": "rpc_procedure:src/rpcs.ts#Ping.PROCEDURE%20Ping",
+          "line": 9,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE Ping",
+          "path": "Ping",
+          "paths": [
+            "Ping"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/rpcs.ts",
+          "flags": [
+            "unrooted"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/rpcs.ts#Twice.PROCEDURE%20Same",
+          "line": 22,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE Same",
+          "path": "Same",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/rpcs.ts",
+          "flags": [
+            "unrooted",
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/rpcs.ts#Twice.PROCEDURE%20Same%402",
+          "line": 22,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE Same@2",
+          "path": "Same",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/unserved.ts",
+          "flags": [
+            "unrooted"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/unserved.ts#Unserved.PROCEDURE%20Unserved",
+          "line": 4,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE Unserved",
+          "path": "Unserved",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/rpcs.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20admin.files.read",
+          "line": 14,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE admin.files.read",
+          "path": "admin.files.read",
+          "paths": [
+            "admin.files.read"
+          ],
+          "procedure_type": "stream",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/rpcs.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20admin.files.write",
+          "line": 15,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE admin.files.write",
+          "path": "admin.files.write",
+          "paths": [
+            "admin.files.write"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/open.ts",
+          "flags": [
+            "unrooted",
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#PROCEDURE%20boards.list",
+          "line": 68,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE boards.list",
+          "path": "boards.list",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/open.ts",
+          "flags": [
+            "unrooted",
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#PROCEDURE%20boards.save",
+          "line": 68,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE boards.save",
+          "path": "boards.save",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/lists.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/lists.ts#Books.PROCEDURE%20books.drop",
+          "line": 13,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE books.drop",
+          "path": "books.drop",
+          "paths": [
+            "books.drop"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/lists.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/lists.ts#PROCEDURE%20books.list",
+          "line": 11,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE books.list",
+          "path": "books.list",
+          "paths": [
+            "books.list"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/lists.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/lists.ts#bookRpcs.PROCEDURE%20books.save",
+          "line": 12,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE books.save",
+          "path": "books.save",
+          "paths": [
+            "books.save"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/lists.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/lists.ts#PROCEDURE%20books.watch",
+          "line": 11,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE books.watch",
+          "path": "books.watch",
+          "paths": [
+            "books.watch"
+          ],
+          "procedure_type": "stream",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/open.ts",
+          "flags": [
+            "unrooted",
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#PROCEDURE%20cards.list",
+          "line": 68,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE cards.list",
+          "path": "cards.list",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/rpcs.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.read",
+          "line": 14,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE files.read",
+          "path": "files.read",
+          "paths": [
+            "files.read"
+          ],
+          "procedure_type": "stream",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 5,
+          "file": "src/rpcs.ts",
+          "flags": [],
+          "framework": "effect-rpc",
+          "handler": "method:src/handlers.ts#%22files.write%22",
+          "id": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.write",
+          "line": 15,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE files.write",
+          "path": "files.write",
+          "paths": [
+            "files.write"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/lists.ts",
+          "flags": [],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/lists.ts#PROCEDURE%20inks.list",
+          "line": 23,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE inks.list",
+          "path": "inks.list",
+          "paths": [
+            "inks.list"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/open.ts",
+          "flags": [
+            "unrooted",
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#PROCEDURE%20jobs.run",
+          "line": 6,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE jobs.run",
+          "path": "jobs.run",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/open.ts",
+          "flags": [
+            "unrooted",
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#PROCEDURE%20jobs.stop",
+          "line": 7,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE jobs.stop",
+          "path": "jobs.stop",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/open.ts",
+          "flags": [
+            "unrooted"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#PROCEDURE%20labels.list",
+          "line": 68,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE labels.list",
+          "path": "labels.list",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/lists.ts",
+          "flags": [
+            "unrooted"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/lists.ts#either.PROCEDURE%20long",
+          "line": 36,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE long",
+          "path": "long",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/open.ts",
+          "flags": [
+            "unrooted",
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#PROCEDURE%20notes.list",
+          "line": 81,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE notes.list",
+          "path": "notes.list",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/lists.ts",
+          "flags": [],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/lists.ts#PROCEDURE%20pens.list",
+          "line": 22,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE pens.list",
+          "path": "pens.list",
+          "paths": [
+            "pens.list"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/lists.ts",
+          "flags": [
+            "unrooted"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/lists.ts#PROCEDURE%20pushed.first",
+          "line": 28,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE pushed.first",
+          "path": "pushed.first",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/lists.ts",
+          "flags": [
+            "unrooted"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/lists.ts#PROCEDURE%20pushed.second",
+          "line": 29,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE pushed.second",
+          "path": "pushed.second",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/open.ts",
+          "flags": [
+            "unrooted",
+            "handler_inline"
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/open.ts#PROCEDURE%20reports.list",
+          "line": 55,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE reports.list",
+          "path": "reports.list",
+          "paths": [],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 2,
+          "file": "src/rpcs.ts",
+          "flags": [],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.get",
+          "line": 6,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE users.get",
+          "path": "users.get",
+          "paths": [
+            "users.get"
+          ],
+          "procedure_type": "request",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 2,
+          "file": "src/rpcs.ts",
+          "flags": [],
+          "framework": "effect-rpc",
+          "handler": null,
+          "id": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.watch",
+          "line": 7,
+          "login_check": {
+            "reason_id": "r-aca82161",
+            "state": "not_known",
+            "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+          },
+          "name": "PROCEDURE users.watch",
+          "path": "users.watch",
+          "paths": [
+            "users.watch"
+          ],
+          "procedure_type": "stream",
+          "scope": null,
+          "status": "rooted"
+        }
+      ],
+      "frameworks": [
+        "effect-rpc"
+      ],
+      "never_called": 17,
+      "openapi": null,
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "roots": [
+        {
+          "by_status": {
+            "linked": 28,
+            "server_unproven": 1,
+            "unmatched": 1
+          },
+          "manifest": "package.json",
+          "root": ".",
+          "total": 30
+        }
+      ],
+      "transport": "rpc"
+    }
+  ]
+}

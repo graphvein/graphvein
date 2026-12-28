@@ -24,9 +24,9 @@ present, not read", never as "no models".
 ## Payload
 
 `facts.PythonFacts.Models` (JSON `Models`, omitted when absent), type
-`facts.PythonModels`, version 4 (`facts.PythonModelsVersion`; older entries
+`facts.PythonModels`, version 5 (`facts.PythonModelsVersion`; older entries
 are a cache miss once; version 3 is ADR 0110, extractors-70, version 4 its
-Revision 4, extractors-71).
+Revision 4, extractors-71, version 5 its Revision 5, extractors-72).
 
 - **`Aliases` (version 4, ADR 0110, row SA-M8).** In a G1 file, each
   unconditional module-level assignment of one name to `Annotated[...]`,
@@ -128,7 +128,7 @@ Revision 4, extractors-71).
 ## Query sites (payload version 2, ADR 0060)
 
 Code-to-table linking (T018h, `docs/contract/claims/table-access.md`, rows
-CT-P1..CT-P6) reads two more fields. They are syntax filtered at capture by
+CT-P1..CT-P8) reads more fields. They are syntax filtered at capture by
 the cheapest test that keeps every site a row can claim or refuse; every
 decision (is `select` sqlalchemy's, is the receiver a session, is the
 argument a model class) is made at link time through the resolver.
@@ -183,6 +183,23 @@ argument a model class) is made at link time through the resolver.
   of a local name that holds a captured statement or legacy query, or a
   chain on such a name: the name, its scope and line, the outermost call of
   the chain on it, and where that value goes.
+- **Objects of session calls (version 5)**, for rows CT-P7 and CT-P8. Syntax
+  only; which value is an object of which class is decided at link time.
+  - `Queries[].Object`: for `<r>.add(o)`, `.delete(o)`, `.merge(o)` and
+    `.refresh(o)` with `o` a local name of a function, the values it may hold
+    there (`Sources`), the attributes written on it before (`Changed`, `*`
+    for `setattr` and `sqlmodel_update`) and the first code it was given to
+    (`Given`). A source is a reduced expression with four more kinds: `held`
+    (a local with its own sources), `await`, `either` (a conditional
+    expression) and `each` (a loop variable). Arguments are kept only for
+    `select`, `query`, `get`, `exec`, `execute`, `scalar` and `scalars`. A
+    value that is not followed is `other`.
+  - `Updates`: the locals that such a source may have read from a session,
+    whose attributes the function writes and whose session it commits or
+    flushes afterwards, without an `add` or `merge` that saves the change.
+  - `Returns`: the return annotations that can name a class (a name with a
+    capital first letter, a union, `Optional[...]`) of functions that are no
+    generator and have no decorator but `staticmethod` or `classmethod`.
 - **`QueryAttributes` (version 4).** Every assignment to `<X>.query` or
   `<X>.query_class`: line, receiver, value, and whether it runs only on some
   path.

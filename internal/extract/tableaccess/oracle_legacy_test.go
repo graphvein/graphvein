@@ -50,6 +50,10 @@ func legacyRequests(t testing.TB) []legacyRequest {
 		return list
 	}
 	for _, s := range a.sites {
+		if s.file == "app/loaded.py" {
+			// Its functions are run by oracle_loaded_test.go.
+			continue
+		}
 		if s.row != "CT-P6" && !strings.Contains(s.owner, "app/statements.py#") {
 			continue
 		}

@@ -1,0 +1,8 @@
+# Trap: counts with their seconds, a rate, a region and a mode.
+limits:
+  reset_password_per_user: "${RESET_PASSWORD_PER_USER_RATE_LIMIT:10:60}"
+  token: "100:1,2000:60"
+  api_token: 5/minute
+storage:
+  private_region: eu-central-1
+  token: private

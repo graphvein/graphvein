@@ -8,6 +8,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/angularjs"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 )
 
 // reason explains why a call is not (fully) linked. Reasons are derived
@@ -60,6 +61,8 @@ func callReasons(t transport, n contract.Node, hasEdges bool) []reason {
 	var out []reason
 	if t.Name == httpTransport.Name {
 		out = clientReasons(n, status)
+	} else if t.Name == rpcTransport.Name {
+		out = procedureReasons(n, status)
 	} else {
 		out = invokeReasons(n, status)
 	}
@@ -185,7 +188,7 @@ func clientReasons(n contract.Node, status string) []reason {
 	paths := objects(attrs["paths"])
 	method := stringAttr(n, "method")
 	if status == "wrapper" {
-		out = append(out, newReason("wrapper_inner", "Inner request of a wrapper; the wrapper's call sites are listed as calls", nil))
+		out = append(out, newReason("wrapper_inner", "This request is inside a helper function; each call of the helper is listed on its own", nil))
 	}
 	if status == "generated" {
 		// Committed bundler output (ADR 0085): the stored marker row.
@@ -239,16 +242,16 @@ func clientReasons(n contract.Node, status string) []reason {
 	}
 	switch {
 	case len(paths) > 0 && nullTemplates == len(paths):
-		out = append(out, newReason("url_unevaluated", "URL is not evaluated statically", stringAttr(n, "url_expression")))
+		out = append(out, newReason("url_unevaluated", "Graphvein can't read this URL from the code", stringAttr(n, "url_expression")))
 	case nullTemplates > 0:
-		out = append(out, newReason("some_alternatives_unevaluated", "Some URL alternatives are not evaluated", stringAttr(n, "url_expression")))
+		out = append(out, newReason("some_alternatives_unevaluated", "Graphvein can't read some of the URLs this call can use", stringAttr(n, "url_expression")))
 	}
 	if method == nil {
-		out = append(out, newReason("method_unknown", "Method is not known statically", stringAttr(n, "method_expression")))
+		out = append(out, newReason("method_unknown", "Graphvein can't read the HTTP method from the code", stringAttr(n, "method_expression")))
 	}
 	if attrs["base"] == "unresolved" && status != "external" {
 		if expr := stringAttr(n, "base_expression"); expr != nil && *expr != "" {
-			out = append(out, newReason("base_unresolved", "Base URL is not resolved", expr))
+			out = append(out, newReason("base_unresolved", "Graphvein can't read the start of this URL", expr))
 		}
 	}
 	if attrs["library"] == "orval" {
@@ -260,6 +263,35 @@ func clientReasons(n contract.Node, status string) []reason {
 		}
 	}
 	return out
+}
+
+// procedureTexts are one sentence per rpc_call status (ADR 0104); %s is
+// the call's framework.
+var procedureTexts = map[string]string{
+	rpc.StatusUnmatched:      "The server definition this client uses has no procedure with this path",
+	rpc.StatusTypeMismatch:   "The procedure with this path has another type than the call",
+	rpc.StatusServerUnproven: "Graphvein did not read the part of the server definition this path leads to",
+	rpc.StatusClientUnproven: "Graphvein did not find the server definition this %s client uses",
+	rpc.StatusDynamic:        "The path of this call is computed when the code runs",
+}
+
+// procedureReasons applies the rpc_call statuses; the detail is the call's
+// path, and for another type the two types.
+func procedureReasons(n contract.Node, status string) []reason {
+	text, ok := procedureTexts[status]
+	if !ok {
+		return []reason{}
+	}
+	framework, _ := n.Attributes["framework"].(string)
+	text = strings.ReplaceAll(text, "%s", rpc.Label(framework))
+	detail := stringAttr(n, "path")
+	if status == rpc.StatusTypeMismatch {
+		wants, has := stringAttr(n, "procedure_type"), stringAttr(n, "declared_type")
+		if wants != nil && has != nil {
+			detail = strPtr(fmt.Sprintf("the call runs a %s, the procedure is a %s", *wants, *has))
+		}
+	}
+	return []reason{newReason("procedure_"+status, text, detail)}
 }
 
 // invokeTexts are one sentence per ipc_call status, from

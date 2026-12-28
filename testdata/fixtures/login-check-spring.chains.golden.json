@@ -1,0 +1,748 @@
+{
+  "GET /api/admin/users": {
+    "checks": [
+      {
+        "confidence": 1,
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "further_checks": [
+          {
+            "file": "src/main/java/com/example/chains/SecurityConfig.java",
+            "line": 42,
+            "text": "hasRole(\"ADMIN\")"
+          }
+        ],
+        "line": 42,
+        "name": "SecurityConfig.api",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 42,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/admin": {
+    "checks": [
+      {
+        "confidence": 1,
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "further_checks": [
+          {
+            "file": "src/main/java/com/example/chains/AnnotatedController.java",
+            "line": 63,
+            "text": "hasRole('ADMIN')"
+          }
+        ],
+        "line": 63,
+        "name": "@Admin",
+        "place": "annotation",
+        "rule": "LC-15"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 63,
+        "name": "@Admin",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/bean": {
+    "checks": [
+      {
+        "assumptions": [
+          {
+            "id": "LC-V1",
+            "text": "Permissions.may refuses a request without a signed-in user"
+          }
+        ],
+        "confidence": 0.3,
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "further_checks": [
+          {
+            "file": "src/main/java/com/example/chains/AnnotatedController.java",
+            "line": 39,
+            "text": "@ss.may('read')"
+          }
+        ],
+        "line": 39,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "rule": "LC-16"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 39,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/class": {
+    "checks": [
+      {
+        "confidence": 1,
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 13,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "rule": "LC-15"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 13,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/mixed": {
+    "opened": {
+      "file": "src/main/java/com/example/chains/SecurityConfig.java",
+      "line": 45,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 33,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/nobean": {
+    "opened": {
+      "file": "src/main/java/com/example/chains/SecurityConfig.java",
+      "line": 45,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "function",
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 45,
+        "name": "@missing.may",
+        "place": "annotation",
+        "text": "@missing.may (src/main/java/com/example/chains/AnnotatedController.java:45) may refuse a request without a login. Graphvein couldn't read its code to the end."
+      },
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 45,
+        "name": "@missing.may",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/open": {
+    "opened": {
+      "file": "src/main/java/com/example/chains/SecurityConfig.java",
+      "line": 45,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 27,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/owner/{name}": {
+    "opened": {
+      "file": "src/main/java/com/example/chains/SecurityConfig.java",
+      "line": 45,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "argument",
+        "detail": "#name == authentication.name",
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 51,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "text": "@PreAuthorize (src/main/java/com/example/chains/AnnotatedController.java:51) refuses a request or lets it through depending on #name == authentication.name, which is only decided while the program runs."
+      },
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 51,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/role": {
+    "checks": [
+      {
+        "confidence": 1,
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "further_checks": [
+          {
+            "file": "src/main/java/com/example/chains/AnnotatedController.java",
+            "line": 21,
+            "text": "hasRole('ADMIN') and hasAuthority('X') or hasAnyRole('A', 'B')"
+          }
+        ],
+        "line": 21,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "rule": "LC-15"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 21,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/secured": {
+    "checks": [
+      {
+        "confidence": 1,
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "further_checks": [
+          {
+            "file": "src/main/java/com/example/chains/AnnotatedController.java",
+            "line": 57,
+            "text": "\"ROLE_ADMIN\""
+          }
+        ],
+        "line": 57,
+        "name": "@Secured",
+        "place": "annotation",
+        "rule": "LC-15"
+      },
+      {
+        "confidence": 1,
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 13,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "rule": "LC-15"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 57,
+        "name": "@Secured",
+        "place": "annotation"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 13,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/annotated/self": {
+    "opened": {
+      "file": "src/main/java/com/example/chains/SecurityConfig.java",
+      "line": 45,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 45,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/chains/AnnotatedController.java",
+        "line": 69,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/closed": {
+    "reasons": [
+      {
+        "cause": "credential",
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 44,
+        "name": "SecurityConfig.api",
+        "place": "rules",
+        "text": "SecurityConfig.api (src/main/java/com/example/chains/SecurityConfig.java:44) may refuse a request. Graphvein couldn't read whether it looks for a login."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 44,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/demo/one": {
+    "reasons": [
+      {
+        "cause": "condition",
+        "detail": "the profile demo is active",
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.demo",
+        "line": 81,
+        "name": "SecurityConfig.demo",
+        "place": "rules",
+        "text": "SecurityConfig.demo (src/main/java/com/example/chains/SecurityConfig.java:81) runs only if the profile demo is active."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 80,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.demo",
+        "line": 81,
+        "name": "SecurityConfig.demo",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/items/{name}": {
+    "reasons": [
+      {
+        "cause": "path",
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 43,
+        "name": "SecurityConfig.api",
+        "place": "rules",
+        "text": "SecurityConfig.api (src/main/java/com/example/chains/SecurityConfig.java:43) runs only for some paths. Graphvein couldn't read whether this route is one of them."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 43,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /api/news": {
+    "opened": {
+      "file": "src/main/java/com/example/chains/SecurityConfig.java",
+      "line": 41,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 41,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /ignored/page": {
+    "opened": {
+      "file": "src/main/java/com/example/chains/SecurityConfig.java",
+      "line": 32,
+      "text": "ignoring()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 31,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.ignored",
+        "line": 32,
+        "name": "SecurityConfig.ignored",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /token/listed": {
+    "checks": [
+      {
+        "answers": [
+          "401"
+        ],
+        "assumptions": [
+          {
+            "id": "LC-V5",
+            "text": "TokenFilter signs in only requests with valid credentials"
+          }
+        ],
+        "confidence": 0.3,
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 53,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.token",
+        "further_checks": [
+          {
+            "file": "src/main/java/com/example/chains/SecurityConfig.java",
+            "line": 58,
+            "text": "hasAnyAuthority(\"READ\", \"WRITE\")"
+          }
+        ],
+        "line": 58,
+        "name": "SecurityConfig.token",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 53,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.token",
+        "line": 58,
+        "name": "SecurityConfig.token",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /token/other": {
+    "reasons": [
+      {
+        "cause": "credential",
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.token",
+        "line": 53,
+        "name": "SecurityConfig.token",
+        "place": "rules",
+        "text": "SecurityConfig.token (src/main/java/com/example/chains/SecurityConfig.java:53) may refuse a request. Graphvein couldn't read whether it looks for a login."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 53,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.token",
+        "line": 53,
+        "name": "SecurityConfig.token",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /web/early": {
+    "checks": [
+      {
+        "answers": [
+          "redirect to /login"
+        ],
+        "assumptions": [
+          {
+            "id": "LC-V9",
+            "text": "the app runs with the value of app.open in src/main/java/com/example/chains/SecurityConfig.java, its default"
+          }
+        ],
+        "confidence": 0.3,
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 63,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.web",
+        "line": 69,
+        "name": "SecurityConfig.web",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 63,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.web",
+        "line": 69,
+        "name": "SecurityConfig.web",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /web/late": {
+    "opened": {
+      "file": "src/main/java/com/example/chains/SecurityConfig.java",
+      "line": 70,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 63,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.web",
+        "line": 70,
+        "name": "SecurityConfig.web",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /web/number/{id}": {
+    "checks": [
+      {
+        "answers": [
+          "redirect to /login"
+        ],
+        "assumptions": [
+          {
+            "id": "LC-V9",
+            "text": "the app runs with the value of app.open in src/main/java/com/example/chains/SecurityConfig.java, its default"
+          }
+        ],
+        "confidence": 0.3,
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 63,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.web",
+        "line": 71,
+        "name": "SecurityConfig.web",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 63,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.web",
+        "line": 71,
+        "name": "SecurityConfig.web",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /web/open/{page}": {
+    "opened": {
+      "file": "src/main/java/com/example/chains/SecurityConfig.java",
+      "line": 67,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 63,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.web",
+        "line": 67,
+        "name": "SecurityConfig.web",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "POST /api/news": {
+    "checks": [
+      {
+        "confidence": 1,
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 46,
+        "name": "SecurityConfig.api",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "defined_line": 37,
+        "file": "src/main/java/com/example/chains/SecurityConfig.java",
+        "function": "method:src/main/java/com/example/chains/SecurityConfig.java#SecurityConfig.api",
+        "line": 46,
+        "name": "SecurityConfig.api",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  }
+}

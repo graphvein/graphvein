@@ -423,7 +423,7 @@ Accepted with the six T046 revisions above after gate 1 (CI run 45612588023: cha
 
 ## Revision: CommonJS require bindings (T127 follow-up)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 ### Context
 

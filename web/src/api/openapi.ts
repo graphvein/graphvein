@@ -12,7 +12,7 @@
 // field missing here is a format error, never read as "none".
 
 import { fetchServices, parseOwner, parseServices, withService, type ServiceOwner, type ServicesFetcher } from "@/api/services";
-import { ApiError, fetchJSON, withRepository } from "@/api/client";
+import { fetchDocument, fetchJSON, fetchText } from "@/api/client";
 import { ApiFormatError, array, getJSON, httpClient, object, str, strOrNull, type IdeLink, type IdeStatus, type JSONObject } from "@/api/endpoints";
 import {
   int,
@@ -808,38 +808,6 @@ async function readOperationTags(ids: readonly string[], options: Signal): Promi
   };
   await Promise.all(Array.from({ length: Math.min(TAG_CONCURRENCY, ids.length) }, worker));
   return out;
-}
-
-/** fetchText requests the document as text with the same error handling as
- * fetchJSON (the error envelope is JSON). */
-async function fetchText(path: string, options: Signal): Promise<string> {
-  return (await fetchDocument(path, options)).text();
-}
-
-async function fetchDocument(path: string, options: Signal): Promise<Response> {
-  let response: Response;
-  try {
-    response = await fetch(withRepository(path), { headers: { Accept: "application/json, application/yaml, application/zip" }, cache: "no-store", ...(options.signal ? { signal: options.signal } : {}) });
-  } catch (err) {
-    if (options.signal?.aborted === true) throw options.signal.reason;
-    throw new ApiError("network", err instanceof Error ? err.message : String(err));
-  }
-  if (!response.ok) {
-    const text = await response.text();
-    let code: string | undefined;
-    let message = `HTTP ${String(response.status)}`;
-    try {
-      const body = JSON.parse(text) as { error?: { code?: string; message?: string } };
-      if (body.error?.code !== undefined) {
-        code = body.error.code;
-        message = `${body.error.code}: ${body.error.message ?? ""}`;
-      }
-    } catch {
-      // Not the JSON error envelope: keep the status line.
-    }
-    throw new ApiError("http", message, response.status, code);
-  }
-  return response;
 }
 
 const explorerClient = (service: string | null): ExplorerClient => ({

@@ -83,7 +83,7 @@ export function sharedEnds(members: readonly string[], ends: ReadonlyMap<string,
 }
 
 function Badge({ n, on }: { n: number; on: boolean }) {
-  return <span className={cn("grid size-[22px] flex-none place-items-center rounded-full text-[11px] font-semibold text-white", on ? "bg-foreground" : "bg-brand")}>{n}</span>;
+  return <span className={cn("grid size-[22px] flex-none place-items-center rounded-full text-[11px] font-semibold", on ? "bg-foreground text-background" : "bg-brand text-brand-foreground")}>{n}</span>;
 }
 
 function Step({ p, view, selected, onSelect, databaseName }: { p: ChainPosition; view: ChainView; selected: string | null; onSelect: (id: string) => void; databaseName?: ((id: string) => string | null) | undefined }) {

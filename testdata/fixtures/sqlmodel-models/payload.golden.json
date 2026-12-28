@@ -314,7 +314,7 @@
         "Name": "Annotations"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "c3_table_base.py": {
     "Classes": [
@@ -417,7 +417,7 @@
         "Name": "Child"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "c4_registry.py": {
     "Classes": [
@@ -491,7 +491,7 @@
         "Name": "Registered"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "c_headers.py": {
     "Classes": [
@@ -1028,7 +1028,7 @@
         "Name": "Decorated"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "cases.py": {
     "Classes": [
@@ -1186,7 +1186,7 @@
         "Name": "Cases"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "f_field.py": {
     "Classes": [
@@ -2015,7 +2015,7 @@
         "Scope": 2
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "fail_a5_later.py": {
     "Aliases": [
@@ -2115,7 +2115,7 @@
         "Name": "Early"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "fail_c5_config.py": {
     "Classes": [
@@ -2215,7 +2215,7 @@
         "Name": "Strict"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "fail_f4_set_null.py": {
     "Classes": [
@@ -2378,7 +2378,7 @@
         "Name": "Pointer"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "fail_f5_list.py": {
     "Classes": [
@@ -2475,7 +2475,7 @@
         "Name": "Listed"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "fail_f7r.py": {
     "Classes": [
@@ -2567,7 +2567,7 @@
         "Name": "Clash"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "fail_f9_signature.py": {
     "Classes": [
@@ -2657,7 +2657,7 @@
         "Name": "Patterned"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "fail_m12_plain.py": {
     "Classes": [
@@ -2735,7 +2735,7 @@
         "Name": "Loose"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "k_column.py": {
     "Classes": [
@@ -3688,7 +3688,7 @@
         "Use": "argument"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "m_members.py": {
     "Classes": [
@@ -4118,7 +4118,7 @@
         "Name": "Member"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "n_names.py": {
     "Classes": [
@@ -4491,7 +4491,7 @@
         "Name": "Größe"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c1.py": {
     "Classes": [
@@ -4603,7 +4603,7 @@
         "Name": "AnnotatedPk"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_decimal_ann.py": {
     "Classes": [
@@ -4681,7 +4681,7 @@
         "Name": "Priced"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_dup_name.py": {
     "Classes": [
@@ -4832,7 +4832,7 @@
         "Name": "Second"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_fk_schema.py": {
     "Classes": [
@@ -5038,7 +5038,7 @@
         "Name": "Token"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_multi_base_table.py": {
     "Classes": [
@@ -5163,7 +5163,7 @@
         "Name": "Leaf"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_no_pk.py": {
     "Classes": [
@@ -5203,7 +5203,7 @@
         "Name": "NoKey"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_override.py": {
     "Classes": [
@@ -5336,7 +5336,7 @@
         "Name": "Coded"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_pk_nullable.py": {
     "Classes": [
@@ -5442,7 +5442,7 @@
         "Name": "OptionalKey"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_satype_union.py": {
     "Classes": [
@@ -5556,7 +5556,7 @@
         "Name": "Unioned"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_shared_sa_column.py": {
     "Classes": [
@@ -5753,7 +5753,7 @@
         "Name": "SecondShared"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c2_shared_table_args.py": {
     "Classes": [
@@ -5935,7 +5935,7 @@
         "Name": "SecondArgs"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c3_colname.py": {
     "Classes": [
@@ -6059,7 +6059,7 @@
         "Name": "Renamed"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c3_int_none.py": {
     "Classes": [
@@ -6143,7 +6143,7 @@
         "Name": "Counted"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c3_list.py": {
     "Classes": [
@@ -6227,7 +6227,7 @@
         "Name": "Listing"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c3_literal.py": {
     "Classes": [
@@ -6317,7 +6317,7 @@
         "Name": "Chosen"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c3_maxlen0.py": {
     "Classes": [
@@ -6409,7 +6409,7 @@
         "Name": "Unbounded"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c3_rel_override.py": {
     "Classes": [
@@ -6623,7 +6623,7 @@
         "Name": "Pet"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c3_tablename_chain_annotated.py": {
     "Classes": [
@@ -6721,7 +6721,7 @@
         "Name": "NamedChild"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c3_union.py": {
     "Classes": [
@@ -6808,7 +6808,7 @@
         "Name": "Either"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_c4.py": {
     "Aliases": [
@@ -6907,7 +6907,7 @@
         "Name": "Aliased"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_x_alias.py": {
     "Aliases": [
@@ -7106,7 +7106,7 @@
         "Name": "Validated"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_x_int_none.py": {
     "Classes": [
@@ -7235,7 +7235,7 @@
         "Name": "IntNone"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_x_shared_uq.py": {
     "Classes": [
@@ -7412,7 +7412,7 @@
         "Name": "SecondUnique"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "rv_x_single_inherit.py": {
     "Classes": [
@@ -7593,7 +7593,7 @@
         "Name": "Single"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "t_types.py": {
     "Classes": [
@@ -8774,7 +8774,7 @@
         "Name": "MappedTypes"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "ta_table_args.py": {
     "Classes": [
@@ -9224,7 +9224,7 @@
         "Use": "argument"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "u2_mapped.py": {
     "Classes": [
@@ -9379,7 +9379,7 @@
         "Scope": 3
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "u_unsupported.py": {
     "Classes": [
@@ -9503,7 +9503,7 @@
         "Line": 8
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "x_sites.py": {
     "Classes": [
@@ -9846,6 +9846,6 @@
         }
       }
     ],
-    "Version": 4
+    "Version": 5
   }
 }

@@ -11,6 +11,8 @@
         "ipc_wrapper_calls": 0,
         "manifests": 0,
         "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
         "tables": 5,
         "test_files": 0,
         "wrapper_calls": 0
@@ -36,12 +38,14 @@
       "counts": {
         "client_calls": 0,
         "client_wrapper_calls": 0,
-        "files": 2,
+        "files": 3,
         "ipc_calls": 0,
         "ipc_commands": 1,
         "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
+        "rpc_calls": 1,
+        "rpc_procedures": 1,
         "tables": 0,
         "test_files": 0,
         "wrapper_calls": 0
@@ -51,6 +55,7 @@
       "hidden_by": null,
       "id": "app",
       "kinds": [
+        "server",
         "tauri_core",
         "binary"
       ],
@@ -72,8 +77,12 @@
         }
       ],
       "name": "app",
+      "procedure_frameworks": [
+        "tRPC"
+      ],
       "reason": null,
       "rows": [
+        "CK13",
         "CK2",
         "CK5"
       ],
@@ -90,6 +99,8 @@
         "ipc_wrapper_calls": 0,
         "manifests": 0,
         "routes": 1,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
         "tables": 0,
         "test_files": 0,
         "wrapper_calls": 0
@@ -130,6 +141,8 @@
         "ipc_wrapper_calls": 0,
         "manifests": 0,
         "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
         "tables": 0,
         "test_files": 0,
         "wrapper_calls": 0
@@ -168,6 +181,8 @@
         "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 5,
+        "rpc_calls": 2,
+        "rpc_procedures": 0,
         "tables": 0,
         "test_files": 1,
         "wrapper_calls": 0
@@ -264,6 +279,8 @@
         "ipc_wrapper_calls": 0,
         "manifests": 1,
         "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
         "tables": 0,
         "test_files": 0,
         "wrapper_calls": 0
@@ -515,6 +532,15 @@
     "reason": "external_indexer"
   },
   "ghosts": [
+    {
+      "by_status": {
+        "unmatched": 1
+      },
+      "component": "svc",
+      "family": "rpc",
+      "row": "CE10",
+      "total": 1
+    },
     {
       "by_status": {
         "dynamic": 1
@@ -819,6 +845,67 @@
     {
       "back_count": 0,
       "by_kind": {
+        "calls_procedure": 1
+      },
+      "cells": {
+        "auth": {
+          "rows": [
+            "AAD"
+          ],
+          "source": "unknown: checks inside a procedure are not read",
+          "state": "unknown",
+          "value": "auth ?"
+        },
+        "protocol": {
+          "rows": [
+            "AP6"
+          ],
+          "source": "proven: calls_procedure",
+          "state": "proven",
+          "value": "tRPC"
+        },
+        "tls": {
+          "rows": [
+            "ATD"
+          ],
+          "source": "unknown: transport security comes from deployment; no deploy config proves this hop",
+          "state": "unknown",
+          "value": "TLS ?"
+        }
+      },
+      "count": 1,
+      "family": "rpc",
+      "id": "rpc:svc-\u003eapp",
+      "members": [
+        {
+          "assumptions": [
+            {
+              "id": "trpc_type_router",
+              "text": "The client is typed with AppRouter from app/src/router.ts. The link assumes that the server it calls serves this router."
+            }
+          ],
+          "method": "mutation",
+          "path": "draft.save",
+          "source": "rpc_call:svc/src/repo.ts#run.RPC%20api.draft.save.mutate",
+          "target": "rpc_procedure:app/src/router.ts#router.PROCEDURE%20draft.save",
+          "tier": "fact"
+        }
+      ],
+      "methods": [
+        "mutation"
+      ],
+      "origins": [],
+      "row": "CE10",
+      "source": "svc",
+      "target": "app",
+      "tiers": {
+        "fact": 1
+      },
+      "weakest": "fact"
+    },
+    {
+      "back_count": 0,
+      "by_kind": {
         "calls_action": 1
       },
       "cells": {
@@ -1061,9 +1148,17 @@
   "manifests": "read",
   "not_drawn": {
     "calls_action": 1,
+    "calls_procedure": 1,
     "renders": 1
   },
   "not_proven": [
+    {
+      "component": "svc",
+      "count": 1,
+      "kind": "calls_not_linked",
+      "row": "CE10",
+      "text": "not linked (1): rpc calls without a stored link"
+    },
     {
       "component": "ui",
       "count": 1,

@@ -124,15 +124,15 @@ async function scenesOf(browser, bases, theme, layout, ids, ratio) {
   // The windows are as narrow as the app allows for the text to stay
   // readable at the clip's size: 13 px and more.
   const V = {
-    wide: { code: [704, 1000], impact: [900, 1000] },
-    narrow: { code: [480, 1400], impact: [760, 1300] },
-    readme: { code: [1560, 700], impact: [1720, 1000] },
+    wide: { callers: [704, 1000], overview: [704, 1200], impact: [900, 1000] },
+    narrow: { callers: [480, 1400], overview: [480, 1600], impact: [760, 1300] },
+    readme: { callers: [1560, 700], overview: [1560, 860], impact: [1720, 1000] },
   }[layout.name];
   const view = ([width, height], camera) => ({ width, height, ratio, scale: Math.min(4, (2 * layout.w) / camera) });
 
   // The two views with the code open: from its heading (or the row above
   // it) down to the line the scene is about.
-  const code = (tab, start) => shotOf(browser, bases.app, theme, view(V.code, layout.w * 0.86), {
+  const code = (tab, start) => shotOf(browser, bases.app, theme, view(V[tab], layout.w * 0.86), {
     hash: `/#/api?sel=${sel}&tab=${tab}`,
     steps: async (page, settle) => { await page.getByTestId('peek-button').first().click(); await settle(); },
   }, async (page) => {
@@ -141,7 +141,9 @@ async function scenesOf(browser, bases, theme, layout, ids, ratio) {
     const x = pane.x + 3, w = pane.width - 6, h = w * ratio;
     const { top, line, after } = await start(page, peek);
     const at = await boxOf(peek.getByText(line, { exact: true })), end = await boxOf(peek);
-    return { from: { x, y: top, w }, to: { x, y: Math.min(end.y + end.height - h, Math.max(top, at.y + at.height * after - h)), w } };
+    const last = end.y + end.height - h;
+    if (last < top) throw new Error(`clip: the code panel is ${Math.ceil(top - last)} px shorter than the picture (${layout.name}, ${tab}); film a higher window`);
+    return { from: { x, y: top, w }, to: { x, y: Math.min(last, Math.max(top, at.y + at.height * after - h)), w } };
   });
   // On a phone the caller's row is cut short, so the code's heading starts.
   const callers = await code('callers', async (page, peek) => ({
@@ -257,9 +259,9 @@ async function film(browser, o, name, theme) {
   return { dir, seconds: Number(total.toFixed(2)), scenes: scenes.map((c) => ({ name: c.name, at: Number(c.at.toFixed(2)), caption: c.caption })), size: [layout.w * 2, size.h * 2] };
 }
 
-function encode(v, out, name, theme) {
+function encode(v, out, name, theme, prefix = []) {
   const ff = (...a) => {
-    const r = cp.spawnSync('ffmpeg', ['-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'frames.ffconcat', ...a], { cwd: v.dir, encoding: 'utf8' });
+    const r = cp.spawnSync(prefix[0] || 'ffmpeg', [...(prefix.length ? [...prefix.slice(1), 'ffmpeg'] : []), '-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'frames.ffconcat', ...a], { cwd: v.dir, encoding: 'utf8' });
     if (r.error || r.status !== 0) throw new Error(`ffmpeg: ${r.error || r.stderr}`);
   };
   const yuv = `fps=${FPS},scale=out_color_matrix=bt709:out_range=tv,format=yuv420p`;
@@ -283,7 +285,7 @@ function encode(v, out, name, theme) {
 }
 
 // heroClip films and encodes every variant. o: { browser, bases: { app,
-// edit }, dist, work, out, trace, captions, only }.
+// edit }, dist, work, out, trace, captions, only, encodeWith }.
 async function heroClip(o) {
   const json = async (p) => {
     const r = await fetch(o.bases.app + p);
@@ -297,7 +299,7 @@ async function heroClip(o) {
     for (const theme of ['light', 'dark']) {
       if (o.only && !o.only.includes(`${name}-${theme}`)) continue;
       const v = await film(o.browser, o, name, theme);
-      v.files = encode(v, o.out, name, theme).map((f) => ({ file: path.basename(f), kb: Math.round(fs.statSync(f).size / 1024) }));
+      v.files = encode(v, o.out, name, theme, o.encodeWith).map((f) => ({ file: path.basename(f), kb: Math.round(fs.statSync(f).size / 1024) }));
       result[`${name}-${theme}`] = v;
     }
   }

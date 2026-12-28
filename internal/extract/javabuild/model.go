@@ -204,6 +204,17 @@ type Model struct {
 	byDir   map[string]*Module
 }
 
+// Has reports a coordinate, group:artifact, that a module of the repository
+// builds.
+func (m *Model) Has(name string) bool {
+	for _, x := range m.Modules {
+		if x.Name == name {
+			return true
+		}
+	}
+	return false
+}
+
 // DeclaredNames returns the coordinates the file itself declares, in
 // order, whatever block they are in.
 func (m *Module) DeclaredNames() []string {

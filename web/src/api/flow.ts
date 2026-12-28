@@ -52,6 +52,7 @@ export const FLOW_ROLES = [
   "caller",
   "nested",
   "table",
+  "resource",
 ] as const;
 
 export type KnownRole = (typeof FLOW_ROLES)[number];

@@ -19,7 +19,7 @@ from a changed model, and say how the impact is labelled.
 ## Vocabulary
 
 - **Declaration**: an emitted source node of kind `class`, `struct`,
-  `type`, `interface`, `type_alias`, `enum` or `union`, or the `variable`
+  `type`, `interface`, `type_alias`, `enum`, `union` or `record`, or the `variable`
   or `constant` node of a module-level named zod or Joi schema.
 - **Use**: one item of the shape (a parameter, a body variant, a response)
   whose schema was read from the declaration, directly or nested.

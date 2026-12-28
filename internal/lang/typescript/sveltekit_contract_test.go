@@ -16,6 +16,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -72,7 +73,7 @@ func TestSvelteKitContract(t *testing.T) {
 	}
 	t.Cleanup(func() { s.Close() })
 	var stream bytes.Buffer
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-12-14T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-12-14T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	if _, err := index.Emit(ctx, root, s, &stream, opt); err != nil {
 		t.Fatal(err)
 	}

@@ -51,8 +51,16 @@ type Config struct {
 	// (T029): they affect only the explorer, try-it and the generated
 	// OpenAPI document, never the index.
 	Explorer Explorer
+	// Access holds the login check declarations (ADR 0131).
+	Access Access
 	// ServiceFolders are the services.folders declarations (ADR 0116).
 	ServiceFolders []ServiceFolder
+	// AcceptedFolders are the decisions.accepted_folders declarations (ADR
+	// 0138).
+	AcceptedFolders []AcceptedFolder
+	// Understanding is the most text written by a model that the repository
+	// allows (ADR 0132); the index never depends on it.
+	Understanding Understanding
 	// TryIt holds the "try it" environments (T029, ADR 0081).
 	TryIt      TryIt
 	Version    int
@@ -212,9 +220,27 @@ func decode(path string, f io.Reader) (Config, error) {
 			if err != nil {
 				return fail(value.Line, err.Error())
 			}
+		case "access":
+			var err error
+			c.Access, err = decodeAccess(value)
+			if err != nil {
+				return fail(value.Line, err.Error())
+			}
 		case "services":
 			var err error
 			c.ServiceFolders, err = decodeServices(value)
+			if err != nil {
+				return fail(value.Line, err.Error())
+			}
+		case "decisions":
+			var err error
+			c.AcceptedFolders, err = decodeDecisions(value)
+			if err != nil {
+				return fail(value.Line, err.Error())
+			}
+		case "understanding":
+			var err error
+			c.Understanding, err = decodeUnderstanding(value)
 			if err != nil {
 				return fail(value.Line, err.Error())
 			}

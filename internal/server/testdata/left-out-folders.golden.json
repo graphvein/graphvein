@@ -1,0 +1,103 @@
+{
+  "about": "Folders with these names usually hold build output or copied libraries.",
+  "adds_nothing": [],
+  "available": true,
+  "copies": [
+    "Copies of 2 other repositories in .repos were left out (6 files)."
+  ],
+  "count": 4,
+  "folders": {
+    "items": [
+      {
+        "counted": true,
+        "generated": null,
+        "include": "!/build/",
+        "languages": [
+          "javascript"
+        ],
+        "name": "build",
+        "path": "build",
+        "reason": "beside_package_file",
+        "source_files": 1,
+        "test": false,
+        "text": "`build` is next to `package.json`. A folder in this place usually holds build output, so Graphvein left it out."
+      },
+      {
+        "counted": true,
+        "generated": null,
+        "include": "!/src/vendor/",
+        "languages": [
+          "rust"
+        ],
+        "name": "vendor",
+        "path": "src/vendor",
+        "reason": "name",
+        "source_files": 1,
+        "test": false,
+        "text": "Graphvein leaves out folders named `vendor` because they usually hold copied libraries."
+      },
+      {
+        "counted": true,
+        "generated": null,
+        "include": "!/tests/dist/",
+        "languages": [
+          "javascript"
+        ],
+        "name": "dist",
+        "path": "tests/dist",
+        "reason": "name",
+        "source_files": 1,
+        "test": true,
+        "text": "Graphvein leaves out folders named `dist` because they usually hold build output."
+      },
+      {
+        "counted": true,
+        "generated": "app.min.js",
+        "include": "!/static/dist/",
+        "languages": [
+          "javascript"
+        ],
+        "name": "dist",
+        "path": "static/dist",
+        "reason": "name",
+        "source_files": 2,
+        "test": false,
+        "text": "Graphvein leaves out folders named `dist` because they usually hold build output. `app.min.js` in it is a generated file."
+      },
+      {
+        "counted": false,
+        "generated": null,
+        "include": "!/.repos/",
+        "languages": [
+          "typescript"
+        ],
+        "name": ".repos",
+        "path": ".repos",
+        "reason": "copied_repositories",
+        "source_files": 2,
+        "test": false,
+        "text": "Graphvein left out `.repos` because it holds whole copies of other repositories: `one`, `two`."
+      },
+      {
+        "counted": false,
+        "generated": null,
+        "include": null,
+        "languages": [
+          "python"
+        ],
+        "name": ".agents",
+        "path": ".agents",
+        "reason": "agent_folder",
+        "source_files": 1,
+        "test": false,
+        "text": "Graphvein never reads `.agents`. It holds files for coding agents, not program code."
+      }
+    ],
+    "total": 6,
+    "truncated": false
+  },
+  "how_to_include": "If a folder holds your own code, add its line to .graphveinignore. The next index run then reads its files that Git tracks.",
+  "not_checked": [],
+  "reason": null,
+  "text": "4 folders with source code were left out because of their names. Calls and routes in them are not on the map."
+}

@@ -3,6 +3,7 @@ package python
 import (
 	"fmt"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 
@@ -51,6 +52,7 @@ var structureRows = []structureRow{
 	{"PS-I5", "imports edge to external:.#python-stdlib:<top-level name>"},
 	{"PS-I6", "edges only to submodules a from-name binds (namespace package)"},
 	{"PS-I7", "no edge; unresolved_import or ambiguous_import warning"},
+	{"PS-I8", "inferred imports edge to external:.#python-stdlib:<name>, a built-in module of Linux and macOS only"},
 	{"D", "nothing; in-scope forms counted in python_structure_unread"},
 }
 
@@ -866,9 +868,10 @@ func count(unread map[string]int, form string, n int) {
 	unread[form] += n
 }
 
-// linkImports emits the import edges of one file under rows PS-I1..PS-I7,
+// linkImports emits the import edges of one file under rows PS-I1..PS-I8,
 // counting refused forms in unread.
-func linkImports(file string, f facts.Facts, r *ModuleResolver, nodes map[string]contract.Node, unread map[string]int) ([]contract.Edge, []contract.Diagnostic) {
+// Row PS-I8 is noted in assumed: the lines of its sites per assumption.
+func linkImports(file string, f facts.Facts, r *ModuleResolver, nodes map[string]contract.Node, unread map[string]int, assumed map[[2]string][]int) ([]contract.Edge, []contract.Diagnostic) {
 	var edges []contract.Edge
 	var diagnostics []contract.Diagnostic
 	source := facts.ID("file", file, file)
@@ -894,6 +897,17 @@ func linkImports(file string, f facts.Facts, r *ModuleResolver, nodes map[string
 		if res.external {
 			top := strings.Split(imp.Module, ".")[0]
 			ecosystem := externalEcosystem(top)
+			if own := r.unixShadow(file, top); own != "" {
+				structureTag("PS-I8")
+				e := facts.Edge("imports", source, facts.External(nodes, ecosystem, top), file, imp.Span)
+				e.Provenance, e.Confidence = "inferred", unixConfidence
+				edges = append(edges, e)
+				key := [2]string{"PS-I8", unixText(top, own)}
+				if !slices.Contains(assumed[key], imp.Span.StartLine) {
+					assumed[key] = append(assumed[key], imp.Span.StartLine)
+				}
+				continue
+			}
 			if ecosystem == ecosystemStdlib {
 				structureTag("PS-I5")
 			} else {

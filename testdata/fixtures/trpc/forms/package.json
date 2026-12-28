@@ -1,0 +1,10 @@
+{
+  "name": "trpc-forms",
+  "private": true,
+  "type": "module",
+  "workspaces": {
+    "packages": [],
+    "catalog": { "@trpc/client": "11.36.14", "@trpc/react-query": "11.36.14", "@trpc/server": "11.36.14" }
+  },
+  "dependencies": { "@trpc/client": "catalog:", "@trpc/react-query": "catalog:", "@trpc/server": "catalog:" }
+}

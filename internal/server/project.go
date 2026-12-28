@@ -255,7 +255,9 @@ func newProjectRoutes(opt Options, runs *runner) (map[string]http.Handler, chang
 	}
 	out[openapiPath] = openapiMembersHandler{ps: ps, dispatch: out[openapiPath]}
 	out[searchPath] = searchProjectHandler{ps: ps, dispatch: out[searchPath]}
+	out[searchTextPath] = searchTextProjectHandler{ps: ps, dispatch: out[searchTextPath]}
 	out[unreadPath] = unreadProjectHandler{ps: ps, dispatch: out[unreadPath]}
+	out[unreadCausesPath] = unreadCausesProjectHandler{ps: ps, dispatch: out[unreadCausesPath]}
 	out[indexRunPath] = runs
 	out[projectPath] = projectHandler{ps: ps}
 	out[projectCallersPath] = projectQueryHandler{ps: ps, command: "callers"}

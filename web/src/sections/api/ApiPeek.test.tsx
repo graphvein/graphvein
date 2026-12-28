@@ -17,7 +17,7 @@ import { sourceBody, stubSource } from "@/test/sourceFixtures";
 const SEL = "route:server/app.ts#GET%20%2Ft016d-items";
 const FIRST = "client_call:root-call.ts#atRoot.GET%20%27%2Ft016d-items%27";
 const HANDLER = "function:server/app.ts#listItems";
-const PEEK = /^Peek source of /;
+const PEEK = /^Show the code of (?!the handler)/;
 
 function ok(): StatusView {
   return { kind: "ok", status: goldenStatus("fresh") };
@@ -94,7 +94,7 @@ describe("code peek in the API detail pane", () => {
     fireEvent.click(within(row).getByRole("link"));
     expect(peekPanel()).toBeNull();
     const btn = within(row).getByRole("button", { name: PEEK });
-    expect(btn.getAttribute("title")).toBe("Peek source (Enter)");
+    expect(btn.getAttribute("title")).toBe("Show the code (Enter)");
     expect(btn.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(btn);
     expect(await screen.findByTestId("code-peek")).toBeTruthy();
@@ -149,7 +149,7 @@ describe("code peek in the API detail pane", () => {
 
   it("peeks the handler from its button", async () => {
     await setup(undefined, "overview");
-    fireEvent.click(screen.getByRole("button", { name: "Peek handler source" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show the code of the handler" }));
     const panel = await screen.findByTestId("code-peek");
     expect(panel.getAttribute("data-node")).toBe(HANDLER);
     expect(within(panel).getByText("handler")).toBeTruthy();
@@ -183,7 +183,7 @@ describe("code peek in the API detail pane", () => {
     const rows = [...document.querySelectorAll<HTMLElement>("tbody tr[data-peek-row]")];
     const names = rows.map((r) => within(r).getByRole("button", { name: PEEK }).getAttribute("aria-label"));
     expect(new Set(names).size).toBe(rows.length);
-    expect(within(rowOf(FIRST)).getByRole("button", { name: PEEK }).getAttribute("aria-label")).toMatch(/^Peek source of \S.* \(root-call\.ts:\d+\)$/);
+    expect(within(rowOf(FIRST)).getByRole("button", { name: PEEK }).getAttribute("aria-label")).toMatch(/^Show the code of \S.* \(root-call\.ts:\d+\)$/);
     expect(rows.map((r) => r.getAttribute("aria-expanded"))).toEqual(rows.map(() => "false"));
     expect(rows.some((r) => r.hasAttribute("aria-controls"))).toBe(false);
     fireEvent.click(rowOf(FIRST).querySelector("td") as HTMLElement);
@@ -233,7 +233,7 @@ describe("code peek in the API detail pane", () => {
 
   it("returns focus to the handler's peek button when the peek closes", async () => {
     await setup(undefined, "overview");
-    const btn = screen.getByRole("button", { name: "Peek handler source" });
+    const btn = screen.getByRole("button", { name: "Show the code of the handler" });
     btn.focus();
     fireEvent.click(btn);
     const panel = await screen.findByTestId("code-peek");
@@ -246,15 +246,15 @@ describe("code peek in the API detail pane", () => {
       expect(peekPanel()).toBeNull();
     });
     await waitFor(() => {
-      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Peek handler source" }));
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Show the code of the handler" }));
     });
     // The close button returns focus too.
-    fireEvent.click(screen.getByRole("button", { name: "Peek handler source" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show the code of the handler" }));
     const close = within(await screen.findByTestId("code-peek")).getByRole("button", { name: "Close code peek (Esc)" });
     close.focus();
     fireEvent.click(close);
     await waitFor(() => {
-      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Peek handler source" }));
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Show the code of the handler" }));
     });
   });
 

@@ -537,6 +537,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 	}
 	out.Rust.ExternAliases = aliases
 	out.Rust.Shape = safeCaptureShape(source, root, out, out.Rust.Scopes)
+	out.Login = safeCaptureLogin(source, root)
 	queries.finish(out.Imports, out.Rust)
 	out.Tauri = captureTauri(file, source, root, out)
 	extractEntry(file, source, root, out.Rust)

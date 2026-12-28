@@ -1,0 +1,28 @@
+{
+  "GET /unknown/hello": {
+    "reasons": [
+      {
+        "cause": "function",
+        "file": "src/main/java/com/example/loose/LooseConfig.java",
+        "function": "class:src/main/java/com/example/loose/LooseConfig.java#LooseConfig",
+        "line": 13,
+        "name": "LooseConfig",
+        "place": "server",
+        "text": "LooseConfig (src/main/java/com/example/loose/LooseConfig.java:13) may refuse a request without a login. Graphvein couldn't read its code to the end."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/loose/LooseConfig.java",
+        "defined_line": 13,
+        "file": "src/main/java/com/example/loose/LooseConfig.java",
+        "function": "class:src/main/java/com/example/loose/LooseConfig.java#LooseConfig",
+        "line": 13,
+        "name": "LooseConfig",
+        "place": "server"
+      }
+    ],
+    "version": 1
+  }
+}

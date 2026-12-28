@@ -974,6 +974,7 @@ func Extract(file string, source []byte, root *parse.Node) Facts {
 		}
 	}
 	extractShapes(root, &out)
+	extractLogin(file, root, &out)
 	extractNext(file, root, &out)
 	extractActions(source, root, &out)
 	extractAngularJS(source, root, &out)

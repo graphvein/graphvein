@@ -27,6 +27,9 @@ for (let i = 2; i < process.argv.length; i += 2) args[process.argv[i].replace(/^
 // install of README.md); default: resolution from this script.
 const tsModule = args.ts === "59" ? "typescript59" : "typescript";
 const ts = require(args["ts-dir"] ? path.join(args["ts-dir"], "node_modules", tsModule) : tsModule);
+// --packages: a directory whose node_modules holds the packages that
+// configurations extend (row TS-C4); only their JSON files are visible.
+const PACKAGES = args.packages ? path.join(path.resolve(args.packages), "node_modules") : null;
 const ROOT = fs.realpathSync(args.root);
 const OUT = args.out;
 const NAME = args.name || path.basename(ROOT);
@@ -408,7 +411,10 @@ function unlink(p) {
   const n = rest[0].startsWith("@") && !links.has(p.slice(0, i) + "/node_modules/" + rest[0]) ? 2 : 1;
   const key = p.slice(0, i) + "/node_modules/" + rest.slice(0, n).join("/");
   const target = links.get(key);
-  if (!target) return null;
+  if (!target) {
+    const f = PACKAGES && path.join(PACKAGES, ...rest);
+    return f && (f.endsWith(".json") || isDir(f)) ? f : null;
+  }
   return path.join(target, ...rest.slice(n));
 }
 // O-S3-3: through a link, an output a member's own tsconfig.json emits
@@ -422,6 +428,7 @@ const host = {
   directoryExists: (p) => {
     // A parent of a link ("<root>/node_modules", "<root>/node_modules/@scope").
     for (const k of links.keys()) if (k.startsWith(p + "/")) return true;
+    if (PACKAGES && p.endsWith("/node_modules")) return true;
     const u = unlink(p);
     if (u !== null && linked(p + "/")) for (const k of outputs.keys()) if (k.startsWith(u + "/")) return true;
     return u !== null && isDir(u);

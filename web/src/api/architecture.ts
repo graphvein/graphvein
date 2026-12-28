@@ -111,6 +111,9 @@ export interface ComponentCounts {
   client_calls: number;
   ipc_commands: number;
   ipc_calls: number;
+  /** Remote procedures and their calls (ADR 0104). */
+  rpc_procedures: number;
+  rpc_calls: number;
   /** Calls with status wrapper (a wrapper's forwarding call): neither
    * linked nor in the ghost; their requests are the wrapper's call sites. */
   wrapper_calls: number;
@@ -251,6 +254,9 @@ export interface Accessor {
   /** Table edges of a query builder's entry: "builds a query on". */
   builds: number;
   may_also_use: number;
+  /** Calls of the set's functions and uses of its storage buckets. */
+  calls: number;
+  bucket_uses: number;
 }
 
 /** ExternalCaller is one component's calls to an external system (row
@@ -285,6 +291,9 @@ export interface Database {
   set: string;
   tool: string;
   tables: number;
+  /** The set's functions and storage buckets (Supabase). */
+  functions: number;
+  buckets: number;
   engine: Cell;
   evidence: string[];
   accessors: Accessor[];
@@ -590,6 +599,8 @@ function parseComponent(value: unknown, path: string): Component {
       client_calls: numAt(c, "client_calls", cp, 0),
       ipc_commands: numAt(c, "ipc_commands", cp, 0),
       ipc_calls: numAt(c, "ipc_calls", cp, 0),
+      rpc_procedures: numAt(c, "rpc_procedures", cp, 0),
+      rpc_calls: numAt(c, "rpc_calls", cp, 0),
       wrapper_calls: numAt(c, "wrapper_calls", cp, 0),
       client_wrapper_calls: numAt(c, "client_wrapper_calls", cp, 0),
       ipc_wrapper_calls: numAt(c, "ipc_wrapper_calls", cp, 0),
@@ -720,6 +731,8 @@ export function parseArchitecture(value: unknown): ArchitectureResponse {
         set: str(o, "set", dp),
         tool: str(o, "tool", dp),
         tables: numAt(o, "tables", dp, 0),
+        functions: numAt(o, "functions", dp, 0),
+        buckets: numAt(o, "buckets", dp, 0),
         engine: parseCell(o.engine, `${dp}.engine`, "engine"),
         evidence: strList(o.evidence, `${dp}.evidence`),
         accessors: (o.accessors === undefined || o.accessors === null ? [] : array(o.accessors, `${dp}.accessors`)).map((a, j) => {
@@ -732,6 +745,8 @@ export function parseArchitecture(value: unknown): ArchitectureResponse {
             writes: numAt(ao, "writes", ap, 0),
             builds: numAt(ao, "builds", ap, 0),
             may_also_use: numAt(ao, "may_also_use", ap, 0),
+            calls: numAt(ao, "calls", ap, 0),
+            bucket_uses: numAt(ao, "bucket_uses", ap, 0),
           };
         }),
       };

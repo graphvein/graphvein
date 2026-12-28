@@ -1,0 +1,2479 @@
+{
+  "base": "previous",
+  "hidden_tests": 0,
+  "impacts": [
+    {
+      "impact": {
+        "caps": [],
+        "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "rpc_procedure",
+            "node": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+            "provenance": "fact",
+            "wording": "handled by the changed code"
+          }
+        ],
+        "paths": [
+          {
+            "claim": "may depend on",
+            "confidence": null,
+            "distance": 1,
+            "kind": "file",
+            "node": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
+            "provenance": "inferred",
+            "relation": "I15",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 41,
+                      "end_line": 17,
+                      "start_column": 31,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "passes_function",
+                "provenance": "fact",
+                "relation": "I15",
+                "removed": false,
+                "source": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
+                "target": "function:src/server/routers/post.ts#countPosts",
+                "via": null
+              }
+            ],
+            "wording": "passes this as callback, call not modelled"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "rpc_procedure",
+            "node": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+            "provenance": "fact",
+            "relation": "I4",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 17,
+                      "start_column": 2,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "exposes_procedure",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server/routers/post.ts#countPosts",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              }
+            ],
+            "wording": "handled by the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": null,
+            "distance": 2,
+            "kind": "file",
+            "node": "file:src/server/root.ts#src%2Fserver%2Froot.ts",
+            "provenance": "inferred",
+            "relation": "I10",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 41,
+                      "end_line": 17,
+                      "start_column": 31,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "passes_function",
+                "provenance": "fact",
+                "relation": "I15",
+                "removed": false,
+                "source": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
+                "target": "function:src/server/routers/post.ts#countPosts",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/root.ts",
+                    "span": {
+                      "end_column": 44,
+                      "end_line": 4,
+                      "start_column": 0,
+                      "start_line": 4
+                    }
+                  }
+                ],
+                "kind": "imports",
+                "provenance": "fact",
+                "relation": "I10",
+                "removed": false,
+                "source": "file:src/server/root.ts#src%2Fserver%2Froot.ts",
+                "target": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
+                "via": null
+              }
+            ],
+            "wording": "imports the changed file"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": null,
+            "distance": 2,
+            "kind": "file",
+            "node": "file:src/tests/post.test.ts#src%2Ftests%2Fpost.test.ts",
+            "provenance": "inferred",
+            "relation": "I10",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 41,
+                      "end_line": 17,
+                      "start_column": 31,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "passes_function",
+                "provenance": "fact",
+                "relation": "I15",
+                "removed": false,
+                "source": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
+                "target": "function:src/server/routers/post.ts#countPosts",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/tests/post.test.ts",
+                    "span": {
+                      "end_column": 52,
+                      "end_line": 1,
+                      "start_column": 0,
+                      "start_line": 1
+                    }
+                  }
+                ],
+                "kind": "imports",
+                "provenance": "fact",
+                "relation": "I10",
+                "removed": false,
+                "source": "file:src/tests/post.test.ts#src%2Ftests%2Fpost.test.ts",
+                "target": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
+                "via": null
+              }
+            ],
+            "wording": "imports the changed file"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "rpc_call",
+            "node": "rpc_call:src/client/hooks.tsx#Posts.RPC%20posts.count.useQuery",
+            "provenance": "inferred",
+            "relation": "I21",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 17,
+                      "start_column": 2,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "exposes_procedure",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server/routers/post.ts#countPosts",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/client/hooks.tsx",
+                    "span": {
+                      "end_column": 24,
+                      "end_line": 25,
+                      "start_column": 2,
+                      "start_line": 25
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "link_assumptions": [
+                  {
+                    "id": "trpc_type_router",
+                    "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+                  }
+                ],
+                "provenance": "inferred",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/hooks.tsx#Posts.RPC%20posts.count.useQuery",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              }
+            ],
+            "wording": "calls this procedure"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "rpc_call",
+            "node": "rpc_call:src/client/panel.tsx#prefetchImported.RPC%20page.post.count.prefetch",
+            "provenance": "fact",
+            "relation": "I21",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 17,
+                      "start_column": 2,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "exposes_procedure",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server/routers/post.ts#countPosts",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/panel.tsx",
+                    "span": {
+                      "end_column": 33,
+                      "end_line": 13,
+                      "start_column": 7,
+                      "start_line": 13
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "provenance": "fact",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/panel.tsx#prefetchImported.RPC%20page.post.count.prefetch",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              }
+            ],
+            "wording": "calls this procedure"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "rpc_call",
+            "node": "rpc_call:src/server/calls.ts#loaded.RPC%20postRouter.createCaller%28%7Buser%3A%22cron%22%7D%29.count",
+            "provenance": "fact",
+            "relation": "I21",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 17,
+                      "start_column": 2,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "exposes_procedure",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server/routers/post.ts#countPosts",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/calls.ts",
+                    "span": {
+                      "end_column": 58,
+                      "end_line": 35,
+                      "start_column": 9,
+                      "start_line": 35
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "provenance": "fact",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/server/calls.ts#loaded.RPC%20postRouter.createCaller%28%7Buser%3A%22cron%22%7D%29.count",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              }
+            ],
+            "wording": "calls this procedure"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "function",
+            "node": "function:src/client/hooks.tsx#Posts",
+            "provenance": "inferred",
+            "relation": "I2",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 17,
+                      "start_column": 2,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "exposes_procedure",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server/routers/post.ts#countPosts",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/client/hooks.tsx",
+                    "span": {
+                      "end_column": 24,
+                      "end_line": 25,
+                      "start_column": 2,
+                      "start_line": 25
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "link_assumptions": [
+                  {
+                    "id": "trpc_type_router",
+                    "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+                  }
+                ],
+                "provenance": "inferred",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/hooks.tsx#Posts.RPC%20posts.count.useQuery",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/hooks.tsx",
+                    "span": {
+                      "end_column": 24,
+                      "end_line": 25,
+                      "start_column": 2,
+                      "start_line": 25
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/client/hooks.tsx#Posts",
+                "target": "rpc_call:src/client/hooks.tsx#Posts.RPC%20posts.count.useQuery",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 3,
+            "kind": "function",
+            "node": "function:src/client/panel.tsx#prefetchImported",
+            "provenance": "fact",
+            "relation": "I2",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 17,
+                      "start_column": 2,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "exposes_procedure",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server/routers/post.ts#countPosts",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/panel.tsx",
+                    "span": {
+                      "end_column": 33,
+                      "end_line": 13,
+                      "start_column": 7,
+                      "start_line": 13
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "provenance": "fact",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/panel.tsx#prefetchImported.RPC%20page.post.count.prefetch",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/panel.tsx",
+                    "span": {
+                      "end_column": 33,
+                      "end_line": 13,
+                      "start_column": 7,
+                      "start_line": 13
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/client/panel.tsx#prefetchImported",
+                "target": "rpc_call:src/client/panel.tsx#prefetchImported.RPC%20page.post.count.prefetch",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 3,
+            "kind": "function",
+            "node": "function:src/server/calls.ts#loaded",
+            "provenance": "fact",
+            "relation": "I2",
+            "seed": "function:src/server/routers/post.ts#countPosts",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/routers/post.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 17,
+                      "start_column": 2,
+                      "start_line": 17
+                    }
+                  }
+                ],
+                "kind": "exposes_procedure",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server/routers/post.ts#countPosts",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/calls.ts",
+                    "span": {
+                      "end_column": 58,
+                      "end_line": 35,
+                      "start_column": 9,
+                      "start_line": 35
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "provenance": "fact",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/server/calls.ts#loaded.RPC%20postRouter.createCaller%28%7Buser%3A%22cron%22%7D%29.count",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/calls.ts",
+                    "span": {
+                      "end_column": 58,
+                      "end_line": 35,
+                      "start_column": 9,
+                      "start_line": 35
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/server/calls.ts#loaded",
+                "target": "rpc_call:src/server/calls.ts#loaded.RPC%20postRouter.createCaller%28%7Buser%3A%22cron%22%7D%29.count",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          }
+        ],
+        "seeds": [
+          "function:src/server/routers/post.ts#countPosts"
+        ],
+        "table_uses": [],
+        "unknowns": {
+          "blind_spots": [],
+          "gap_nodes": [],
+          "near_misses": [],
+          "not_extracted": [
+            {
+              "nodes": [],
+              "relation": "I11"
+            }
+          ],
+          "untraversed": {
+            "contains": 2,
+            "exposes_procedure": 1,
+            "imports": 5
+          }
+        }
+      },
+      "seed": "function:src/server/routers/post.ts#countPosts"
+    },
+    {
+      "impact": {
+        "caps": [],
+        "depth": 3,
+        "entry_points": [],
+        "paths": [
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "rpc_call",
+            "node": "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.byId.useSuspenseQuery",
+            "provenance": "inferred",
+            "relation": "I21",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/client/hooks.tsx",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 6,
+                      "start_column": 17,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "link_assumptions": [
+                  {
+                    "id": "trpc_type_router",
+                    "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+                  }
+                ],
+                "provenance": "inferred",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.byId.useSuspenseQuery",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              }
+            ],
+            "wording": "calls this procedure"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "rpc_call",
+            "node": "rpc_call:src/client/hooks.tsx#Posts.preload.RPC%20utils.post.byId.fetch",
+            "provenance": "inferred",
+            "relation": "I21",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/client/hooks.tsx",
+                    "span": {
+                      "end_column": 39,
+                      "end_line": 29,
+                      "start_column": 10,
+                      "start_line": 29
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "link_assumptions": [
+                  {
+                    "id": "trpc_type_router",
+                    "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+                  }
+                ],
+                "provenance": "inferred",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/hooks.tsx#Posts.preload.RPC%20utils.post.byId.fetch",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              }
+            ],
+            "wording": "calls this procedure"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "rpc_call",
+            "node": "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.byId",
+            "provenance": "fact",
+            "relation": "I21",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/server-helpers.ts",
+                    "span": {
+                      "end_column": 34,
+                      "end_line": 18,
+                      "start_column": 8,
+                      "start_line": 18
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "provenance": "fact",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.byId",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              }
+            ],
+            "wording": "calls this procedure"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "rpc_call",
+            "node": "rpc_call:src/client/vanilla.ts#run.RPC%20client.post.byId.query.call",
+            "provenance": "inferred",
+            "relation": "I21",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/client/vanilla.ts",
+                    "span": {
+                      "end_column": 54,
+                      "end_line": 12,
+                      "start_column": 8,
+                      "start_line": 12
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "link_assumptions": [
+                  {
+                    "id": "trpc_type_router",
+                    "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+                  }
+                ],
+                "provenance": "inferred",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/vanilla.ts#run.RPC%20client.post.byId.query.call",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              }
+            ],
+            "wording": "calls this procedure"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "rpc_call",
+            "node": "rpc_call:src/server/calls.ts#prepared.RPC%20caller.article.byId",
+            "provenance": "fact",
+            "relation": "I21",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/calls.ts",
+                    "span": {
+                      "end_column": 41,
+                      "end_line": 28,
+                      "start_column": 8,
+                      "start_line": 28
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "provenance": "fact",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/server/calls.ts#prepared.RPC%20caller.article.byId",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              }
+            ],
+            "wording": "calls this procedure"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:src/client/hooks.tsx#Posts",
+            "provenance": "inferred",
+            "relation": "I2",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/client/hooks.tsx",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 6,
+                      "start_column": 17,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "link_assumptions": [
+                  {
+                    "id": "trpc_type_router",
+                    "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+                  }
+                ],
+                "provenance": "inferred",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.byId.useSuspenseQuery",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/hooks.tsx",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 6,
+                      "start_column": 17,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/client/hooks.tsx#Posts",
+                "target": "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.byId.useSuspenseQuery",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:src/client/hooks.tsx#Posts.preload",
+            "provenance": "inferred",
+            "relation": "I2",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/client/hooks.tsx",
+                    "span": {
+                      "end_column": 39,
+                      "end_line": 29,
+                      "start_column": 10,
+                      "start_line": 29
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "link_assumptions": [
+                  {
+                    "id": "trpc_type_router",
+                    "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+                  }
+                ],
+                "provenance": "inferred",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/hooks.tsx#Posts.preload.RPC%20utils.post.byId.fetch",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/hooks.tsx",
+                    "span": {
+                      "end_column": 39,
+                      "end_line": 29,
+                      "start_column": 10,
+                      "start_line": 29
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/client/hooks.tsx#Posts.preload",
+                "target": "rpc_call:src/client/hooks.tsx#Posts.preload.RPC%20utils.post.byId.fetch",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:src/client/server-helpers.ts#page",
+            "provenance": "fact",
+            "relation": "I2",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/server-helpers.ts",
+                    "span": {
+                      "end_column": 34,
+                      "end_line": 18,
+                      "start_column": 8,
+                      "start_line": 18
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "provenance": "fact",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.byId",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/server-helpers.ts",
+                    "span": {
+                      "end_column": 34,
+                      "end_line": 18,
+                      "start_column": 8,
+                      "start_line": 18
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/client/server-helpers.ts#page",
+                "target": "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.byId",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:src/client/vanilla.ts#run",
+            "provenance": "inferred",
+            "relation": "I2",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/client/vanilla.ts",
+                    "span": {
+                      "end_column": 54,
+                      "end_line": 12,
+                      "start_column": 8,
+                      "start_line": 12
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "link_assumptions": [
+                  {
+                    "id": "trpc_type_router",
+                    "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+                  }
+                ],
+                "provenance": "inferred",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/client/vanilla.ts#run.RPC%20client.post.byId.query.call",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/client/vanilla.ts",
+                    "span": {
+                      "end_column": 54,
+                      "end_line": 12,
+                      "start_column": 8,
+                      "start_line": 12
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/client/vanilla.ts#run",
+                "target": "rpc_call:src/client/vanilla.ts#run.RPC%20client.post.byId.query.call",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:src/server/calls.ts#prepared",
+            "provenance": "fact",
+            "relation": "I2",
+            "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/calls.ts",
+                    "span": {
+                      "end_column": 41,
+                      "end_line": 28,
+                      "start_column": 8,
+                      "start_line": 28
+                    }
+                  }
+                ],
+                "kind": "calls_procedure",
+                "provenance": "fact",
+                "relation": "I21",
+                "removed": false,
+                "source": "rpc_call:src/server/calls.ts#prepared.RPC%20caller.article.byId",
+                "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server/calls.ts",
+                    "span": {
+                      "end_column": 41,
+                      "end_line": 28,
+                      "start_column": 8,
+                      "start_line": 28
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/server/calls.ts#prepared",
+                "target": "rpc_call:src/server/calls.ts#prepared.RPC%20caller.article.byId",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          }
+        ],
+        "seeds": [
+          "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId"
+        ],
+        "table_uses": [],
+        "unknowns": {
+          "blind_spots": [
+            {
+              "caller": "function:src/server/calls.ts#direct",
+              "file": "src/server/calls.ts",
+              "matches": [
+                "function:src/client/vanilla.ts#run"
+              ],
+              "name": "run",
+              "span": {
+                "end_column": 26,
+                "end_line": 15,
+                "start_column": 9,
+                "start_line": 15
+              }
+            }
+          ],
+          "gap_nodes": [],
+          "near_misses": [],
+          "not_extracted": [
+            {
+              "nodes": [],
+              "relation": "I11"
+            }
+          ],
+          "untraversed": {
+            "contains": 6
+          }
+        }
+      },
+      "seed": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId"
+    }
+  ],
+  "items": [
+    {
+      "after": {
+        "fields": {
+          "handler": null,
+          "path": "pong",
+          "paths": [
+            "pong"
+          ],
+          "procedure_type": "query",
+          "status": "rooted"
+        },
+        "file": "src/server/root.ts",
+        "span": {
+          "end_column": 43,
+          "end_line": 10,
+          "start_column": 2,
+          "start_line": 10
+        }
+      },
+      "before": null,
+      "cause": "code",
+      "change": "added",
+      "confidence": null,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20pong",
+      "identity": "rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20pong",
+      "impact_count": null,
+      "kind": "rpc_procedure",
+      "labels": [],
+      "name": "baseRouter.PROCEDURE pong",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "handler": null,
+          "path": "article.byId",
+          "paths": [
+            "article.byId",
+            "post.byId"
+          ],
+          "procedure_type": "query",
+          "status": "rooted"
+        },
+        "file": "src/server/routers/post.ts",
+        "span": {
+          "end_column": 40,
+          "end_line": 12,
+          "start_column": 2,
+          "start_line": 10
+        }
+      },
+      "before": {
+        "fields": {
+          "handler": null,
+          "path": "article.byId",
+          "paths": [
+            "article.byId",
+            "post.byId"
+          ],
+          "procedure_type": "query",
+          "status": "rooted"
+        },
+        "file": "src/server/routers/post.ts",
+        "span": {
+          "end_column": 35,
+          "end_line": 12,
+          "start_column": 2,
+          "start_line": 10
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+      "identity": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+      "impact_count": 10,
+      "kind": "rpc_procedure",
+      "labels": [],
+      "name": "postRouter.PROCEDURE byId",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "method": "query",
+          "path": "ping",
+          "status": "unmatched"
+        },
+        "file": "src/client/options.tsx",
+        "span": {
+          "end_column": 26,
+          "end_line": 29,
+          "start_column": 7,
+          "start_line": 29
+        }
+      },
+      "before": {
+        "fields": {
+          "method": "query",
+          "path": "ping",
+          "status": "linked"
+        },
+        "file": "src/client/options.tsx",
+        "span": {
+          "end_column": 26,
+          "end_line": 29,
+          "start_column": 7,
+          "start_line": 29
+        }
+      },
+      "cause": "relink",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "unmatched",
+          "before": "linked",
+          "change": "changed",
+          "name": "status"
+        }
+      ],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_call:src/client/options.tsx#Panel.RPC%20direct.ping.query",
+      "identity": "rpc_call:src/client/options.tsx#Panel.RPC%20direct.ping.query",
+      "impact_count": null,
+      "kind": "rpc_call",
+      "labels": [],
+      "name": "Panel.RPC direct.ping.query",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "method": "queryOptions",
+          "path": "ping",
+          "status": "unmatched"
+        },
+        "file": "src/client/options.tsx",
+        "span": {
+          "end_column": 66,
+          "end_line": 35,
+          "start_column": 34,
+          "start_line": 35
+        }
+      },
+      "before": {
+        "fields": {
+          "method": "queryOptions",
+          "path": "ping",
+          "status": "linked"
+        },
+        "file": "src/client/options.tsx",
+        "span": {
+          "end_column": 66,
+          "end_line": 35,
+          "start_column": 34,
+          "start_line": 35
+        }
+      },
+      "cause": "relink",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "unmatched",
+          "before": "linked",
+          "change": "changed",
+          "name": "status"
+        }
+      ],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_call:src/client/options.tsx#prefetch.RPC%20browserProxy.ping.queryOptions",
+      "identity": "rpc_call:src/client/options.tsx#prefetch.RPC%20browserProxy.ping.queryOptions",
+      "impact_count": null,
+      "kind": "rpc_call",
+      "labels": [],
+      "name": "prefetch.RPC browserProxy.ping.queryOptions",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "method": "query",
+          "path": "ping",
+          "status": "unmatched"
+        },
+        "file": "src/client/vanilla.ts",
+        "span": {
+          "end_column": 38,
+          "end_line": 31,
+          "start_column": 8,
+          "start_line": 31
+        }
+      },
+      "before": {
+        "fields": {
+          "method": "query",
+          "path": "ping",
+          "status": "linked"
+        },
+        "file": "src/client/vanilla.ts",
+        "span": {
+          "end_column": 38,
+          "end_line": 31,
+          "start_column": 8,
+          "start_line": 31
+        }
+      },
+      "cause": "relink",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "unmatched",
+          "before": "linked",
+          "change": "changed",
+          "name": "status"
+        }
+      ],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_call:src/client/vanilla.ts#job.RPC%20createJobClient%28%29.ping.query",
+      "identity": "rpc_call:src/client/vanilla.ts#job.RPC%20createJobClient%28%29.ping.query",
+      "impact_count": null,
+      "kind": "rpc_call",
+      "labels": [],
+      "name": "job.RPC createJobClient().ping.query",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "method": "mutate",
+          "path": "user.rename",
+          "status": "type_mismatch"
+        },
+        "file": "src/client/vanilla.ts",
+        "span": {
+          "end_column": 36,
+          "end_line": 37,
+          "start_column": 8,
+          "start_line": 37
+        }
+      },
+      "before": {
+        "fields": {
+          "method": "mutate",
+          "path": "user.rename",
+          "status": "linked"
+        },
+        "file": "src/client/vanilla.ts",
+        "span": {
+          "end_column": 36,
+          "end_line": 37,
+          "start_column": 8,
+          "start_line": 37
+        }
+      },
+      "cause": "relink",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "type_mismatch",
+          "before": "linked",
+          "change": "changed",
+          "name": "status"
+        }
+      ],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_call:src/client/vanilla.ts#rename.RPC%20api.user.rename.mutate",
+      "identity": "rpc_call:src/client/vanilla.ts#rename.RPC%20api.user.rename.mutate",
+      "impact_count": null,
+      "kind": "rpc_call",
+      "labels": [],
+      "name": "rename.RPC api.user.rename.mutate",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "method": "mutate",
+          "path": "user.rename",
+          "status": "type_mismatch"
+        },
+        "file": "src/client/vanilla.ts",
+        "span": {
+          "end_column": 40,
+          "end_line": 11,
+          "start_column": 8,
+          "start_line": 11
+        }
+      },
+      "before": {
+        "fields": {
+          "method": "mutate",
+          "path": "user.rename",
+          "status": "linked"
+        },
+        "file": "src/client/vanilla.ts",
+        "span": {
+          "end_column": 40,
+          "end_line": 11,
+          "start_column": 8,
+          "start_line": 11
+        }
+      },
+      "cause": "relink",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "type_mismatch",
+          "before": "linked",
+          "change": "changed",
+          "name": "status"
+        }
+      ],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_call:src/client/vanilla.ts#run.RPC%20client.user.rename.mutate",
+      "identity": "rpc_call:src/client/vanilla.ts#run.RPC%20client.user.rename.mutate",
+      "impact_count": null,
+      "kind": "rpc_call",
+      "labels": [],
+      "name": "run.RPC client.user.rename.mutate",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "method": "caller",
+          "path": "ping",
+          "status": "unmatched"
+        },
+        "file": "src/server/calls.ts",
+        "span": {
+          "end_column": 22,
+          "end_line": 9,
+          "start_column": 9,
+          "start_line": 9
+        }
+      },
+      "before": {
+        "fields": {
+          "method": "caller",
+          "path": "ping",
+          "status": "linked"
+        },
+        "file": "src/server/calls.ts",
+        "span": {
+          "end_column": 22,
+          "end_line": 9,
+          "start_column": 9,
+          "start_line": 9
+        }
+      },
+      "cause": "relink",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "unmatched",
+          "before": "linked",
+          "change": "changed",
+          "name": "status"
+        }
+      ],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_call:src/server/calls.ts#nightly.RPC%20caller.ping",
+      "identity": "rpc_call:src/server/calls.ts#nightly.RPC%20caller.ping",
+      "impact_count": null,
+      "kind": "rpc_call",
+      "labels": [],
+      "name": "nightly.RPC caller.ping",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "method": "caller",
+          "path": "ping",
+          "status": "unmatched"
+        },
+        "file": "src/server/calls.ts",
+        "span": {
+          "end_column": 21,
+          "end_line": 29,
+          "start_column": 9,
+          "start_line": 29
+        }
+      },
+      "before": {
+        "fields": {
+          "method": "caller",
+          "path": "ping",
+          "status": "linked"
+        },
+        "file": "src/server/calls.ts",
+        "span": {
+          "end_column": 21,
+          "end_line": 29,
+          "start_column": 9,
+          "start_line": 29
+        }
+      },
+      "cause": "relink",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "unmatched",
+          "before": "linked",
+          "change": "changed",
+          "name": "status"
+        }
+      ],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_call:src/server/calls.ts#prepared.RPC%20other.ping",
+      "identity": "rpc_call:src/server/calls.ts#prepared.RPC%20other.ping",
+      "impact_count": null,
+      "kind": "rpc_call",
+      "labels": [],
+      "name": "prepared.RPC other.ping",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "handler": null,
+          "path": "user.rename",
+          "paths": [
+            "user.rename"
+          ],
+          "procedure_type": "query",
+          "status": "rooted"
+        },
+        "file": "src/server/routers/user.procedure.ts",
+        "span": {
+          "end_column": 30,
+          "end_line": 8,
+          "start_column": 6,
+          "start_line": 6
+        }
+      },
+      "before": {
+        "fields": {
+          "handler": null,
+          "path": "user.rename",
+          "paths": [
+            "user.rename"
+          ],
+          "procedure_type": "mutation",
+          "status": "rooted"
+        },
+        "file": "src/server/routers/user.procedure.ts",
+        "span": {
+          "end_column": 33,
+          "end_line": 8,
+          "start_column": 6,
+          "start_line": 6
+        }
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "query",
+          "before": "mutation",
+          "change": "changed",
+          "name": "procedure_type"
+        }
+      ],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20renameProcedure",
+      "identity": "rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20renameProcedure",
+      "impact_count": null,
+      "kind": "rpc_procedure",
+      "labels": [],
+      "name": "PROCEDURE renameProcedure",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 0.6,
+          "provenance": "inferred"
+        },
+        "file": "src/client/options.tsx",
+        "span": {
+          "end_column": 26,
+          "end_line": 29,
+          "start_column": 7,
+          "start_line": 29
+        }
+      },
+      "cause": "code",
+      "change": "link_lost",
+      "confidence": 0.6,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "edge:[\"calls_procedure\",\"rpc_call:src/client/options.tsx#Panel.RPC%20direct.ping.query\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "identity": "[\"calls_procedure\",\"rpc_call:src/client/options.tsx#Panel.RPC%20direct.ping.query\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "impact_count": null,
+      "kind": "calls_procedure",
+      "labels": [],
+      "name": "rpc_call:src/client/options.tsx#Panel.RPC%20direct.ping.query -\u003e rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping",
+      "provenance": "inferred",
+      "reason": "target_removed",
+      "record": "edge",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 0.6,
+          "provenance": "inferred"
+        },
+        "file": "src/client/options.tsx",
+        "span": {
+          "end_column": 66,
+          "end_line": 35,
+          "start_column": 34,
+          "start_line": 35
+        }
+      },
+      "cause": "code",
+      "change": "link_lost",
+      "confidence": 0.6,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "edge:[\"calls_procedure\",\"rpc_call:src/client/options.tsx#prefetch.RPC%20browserProxy.ping.queryOptions\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "identity": "[\"calls_procedure\",\"rpc_call:src/client/options.tsx#prefetch.RPC%20browserProxy.ping.queryOptions\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "impact_count": null,
+      "kind": "calls_procedure",
+      "labels": [],
+      "name": "rpc_call:src/client/options.tsx#prefetch.RPC%20browserProxy.ping.queryOptions -\u003e rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping",
+      "provenance": "inferred",
+      "reason": "target_removed",
+      "record": "edge",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 0.6,
+          "provenance": "inferred"
+        },
+        "file": "src/client/vanilla.ts",
+        "span": {
+          "end_column": 38,
+          "end_line": 31,
+          "start_column": 8,
+          "start_line": 31
+        }
+      },
+      "cause": "code",
+      "change": "link_lost",
+      "confidence": 0.6,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "edge:[\"calls_procedure\",\"rpc_call:src/client/vanilla.ts#job.RPC%20createJobClient%28%29.ping.query\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "identity": "[\"calls_procedure\",\"rpc_call:src/client/vanilla.ts#job.RPC%20createJobClient%28%29.ping.query\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "impact_count": null,
+      "kind": "calls_procedure",
+      "labels": [],
+      "name": "rpc_call:src/client/vanilla.ts#job.RPC%20createJobClient%28%29.ping.query -\u003e rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping",
+      "provenance": "inferred",
+      "reason": "target_removed",
+      "record": "edge",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 1,
+          "provenance": "fact"
+        },
+        "file": "src/server/calls.ts",
+        "span": {
+          "end_column": 22,
+          "end_line": 9,
+          "start_column": 9,
+          "start_line": 9
+        }
+      },
+      "cause": "code",
+      "change": "link_lost",
+      "confidence": 1,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "edge:[\"calls_procedure\",\"rpc_call:src/server/calls.ts#nightly.RPC%20caller.ping\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "identity": "[\"calls_procedure\",\"rpc_call:src/server/calls.ts#nightly.RPC%20caller.ping\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "impact_count": null,
+      "kind": "calls_procedure",
+      "labels": [],
+      "name": "rpc_call:src/server/calls.ts#nightly.RPC%20caller.ping -\u003e rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping",
+      "provenance": "fact",
+      "reason": "target_removed",
+      "record": "edge",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 1,
+          "provenance": "fact"
+        },
+        "file": "src/server/calls.ts",
+        "span": {
+          "end_column": 21,
+          "end_line": 29,
+          "start_column": 9,
+          "start_line": 29
+        }
+      },
+      "cause": "code",
+      "change": "link_lost",
+      "confidence": 1,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "edge:[\"calls_procedure\",\"rpc_call:src/server/calls.ts#prepared.RPC%20other.ping\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "identity": "[\"calls_procedure\",\"rpc_call:src/server/calls.ts#prepared.RPC%20other.ping\",\"rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping\"]",
+      "impact_count": null,
+      "kind": "calls_procedure",
+      "labels": [],
+      "name": "rpc_call:src/server/calls.ts#prepared.RPC%20other.ping -\u003e rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping",
+      "provenance": "fact",
+      "reason": "target_removed",
+      "record": "edge",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 0.6,
+          "provenance": "inferred"
+        },
+        "file": "src/client/vanilla.ts",
+        "span": {
+          "end_column": 36,
+          "end_line": 37,
+          "start_column": 8,
+          "start_line": 37
+        }
+      },
+      "cause": "code",
+      "change": "link_unknown_now",
+      "confidence": 0.6,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "edge:[\"calls_procedure\",\"rpc_call:src/client/vanilla.ts#rename.RPC%20api.user.rename.mutate\",\"rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20renameProcedure\"]",
+      "identity": "[\"calls_procedure\",\"rpc_call:src/client/vanilla.ts#rename.RPC%20api.user.rename.mutate\",\"rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20renameProcedure\"]",
+      "impact_count": null,
+      "kind": "calls_procedure",
+      "labels": [],
+      "name": "rpc_call:src/client/vanilla.ts#rename.RPC%20api.user.rename.mutate -\u003e rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20renameProcedure",
+      "provenance": "inferred",
+      "reason": "head_status_type_mismatch",
+      "record": "edge",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 0.6,
+          "provenance": "inferred"
+        },
+        "file": "src/client/vanilla.ts",
+        "span": {
+          "end_column": 40,
+          "end_line": 11,
+          "start_column": 8,
+          "start_line": 11
+        }
+      },
+      "cause": "code",
+      "change": "link_unknown_now",
+      "confidence": 0.6,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "edge:[\"calls_procedure\",\"rpc_call:src/client/vanilla.ts#run.RPC%20client.user.rename.mutate\",\"rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20renameProcedure\"]",
+      "identity": "[\"calls_procedure\",\"rpc_call:src/client/vanilla.ts#run.RPC%20client.user.rename.mutate\",\"rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20renameProcedure\"]",
+      "impact_count": null,
+      "kind": "calls_procedure",
+      "labels": [],
+      "name": "rpc_call:src/client/vanilla.ts#run.RPC%20client.user.rename.mutate -\u003e rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20renameProcedure",
+      "provenance": "inferred",
+      "reason": "head_status_type_mismatch",
+      "record": "edge",
+      "row": "C23",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "handler": null,
+          "path": "ping",
+          "paths": [
+            "ping"
+          ],
+          "procedure_type": "query",
+          "status": "rooted"
+        },
+        "file": "src/server/root.ts",
+        "span": {
+          "end_column": 43,
+          "end_line": 10,
+          "start_column": 2,
+          "start_line": 10
+        }
+      },
+      "cause": "code",
+      "change": "removed",
+      "confidence": null,
+      "fields": [],
+      "group": "rpc_procedures",
+      "hints": [],
+      "id": "rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping",
+      "identity": "rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping",
+      "impact_count": null,
+      "kind": "rpc_procedure",
+      "labels": [],
+      "name": "baseRouter.PROCEDURE ping",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C23",
+      "test": false,
+      "wording": "no_longer_in_index"
+    },
+    {
+      "after": {
+        "fields": {},
+        "file": "src/server/routers/post.ts",
+        "span": {
+          "end_column": 1,
+          "end_line": 6,
+          "start_column": 0,
+          "start_line": 4
+        }
+      },
+      "before": {
+        "fields": {},
+        "file": "src/server/routers/post.ts",
+        "span": {
+          "end_column": 1,
+          "end_line": 6,
+          "start_column": 0,
+          "start_line": 4
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "code",
+      "hints": [],
+      "id": "function:src/server/routers/post.ts#countPosts",
+      "identity": "function:src/server/routers/post.ts#countPosts",
+      "impact_count": 10,
+      "kind": "function",
+      "labels": [],
+      "name": "countPosts",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C2",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {},
+        "file": "src/server/routers/post.ts",
+        "span": {
+          "end_column": 2,
+          "end_line": 34,
+          "start_column": 0,
+          "start_line": 8
+        }
+      },
+      "before": {
+        "fields": {},
+        "file": "src/server/routers/post.ts",
+        "span": {
+          "end_column": 2,
+          "end_line": 34,
+          "start_column": 0,
+          "start_line": 8
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "code",
+      "hints": [],
+      "id": "variable:src/server/routers/post.ts#postRouter",
+      "identity": "variable:src/server/routers/post.ts#postRouter",
+      "impact_count": null,
+      "kind": "variable",
+      "labels": [],
+      "name": "postRouter",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C2",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:11b94b2db9193ff2ca94247bac2f053aaa5f15f6ba904ea17eda22c6df5ac2c5",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "src/server/root.ts"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:2fce27f6b4e70c482cdbb115840a7999bc4c9a55b38547735852a6dc1207ba59",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "src/server/root.ts"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:11b94b2db9193ff2ca94247bac2f053aaa5f15f6ba904ea17eda22c6df5ac2c5",
+          "before": "sha256:2fce27f6b4e70c482cdbb115840a7999bc4c9a55b38547735852a6dc1207ba59",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:src/server/root.ts",
+      "identity": "src/server/root.ts",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "src/server/root.ts",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:e2bf473459327d2b77e4c7df446127e1dc91c8a28f96d717c62bea561125951b",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "src/server/routers/post.ts"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:ae65c10efe48b3a94dd45dad4ea91b65304d53e98d316a09292e39cbfc2c7094",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "src/server/routers/post.ts"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:e2bf473459327d2b77e4c7df446127e1dc91c8a28f96d717c62bea561125951b",
+          "before": "sha256:ae65c10efe48b3a94dd45dad4ea91b65304d53e98d316a09292e39cbfc2c7094",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:src/server/routers/post.ts",
+      "identity": "src/server/routers/post.ts",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "src/server/routers/post.ts",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:b8f1ff08de04a40425ad35f888b264e3192a1c10f262e4f7b78e76923637e41f",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "src/server/routers/user.procedure.ts"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:56ca4bf1284456222377bab6d248cbb6be3a69d06e2ecdf340c72f792d38902a",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "src/server/routers/user.procedure.ts"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:b8f1ff08de04a40425ad35f888b264e3192a1c10f262e4f7b78e76923637e41f",
+          "before": "sha256:56ca4bf1284456222377bab6d248cbb6be3a69d06e2ecdf340c72f792d38902a",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:src/server/routers/user.procedure.ts",
+      "identity": "src/server/routers/user.procedure.ts",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "src/server/routers/user.procedure.ts",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    }
+  ],
+  "repository": "fixture",
+  "summary": {
+    "base": {
+      "dirty": null,
+      "extractor": {
+        "name": "graphvein",
+        "version": "extractors-72"
+      },
+      "finished_at": "\u003ctime-1\u003e",
+      "gaps": [],
+      "gaps_truncated": false,
+      "kind": "run",
+      "partial": false,
+      "partial_reasons": [],
+      "repository": "fixture",
+      "run": "\u003crun-1\u003e"
+    },
+    "contract_version": "T019-r11",
+    "extractor_changed": false,
+    "extractor_recheck": null,
+    "file_metadata_only": 0,
+    "groups": [
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "routes",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "client_calls",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "api_operations",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "ipc",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "server_actions",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 11,
+          "relink": 7
+        },
+        "changes": {
+          "added": 1,
+          "body_changed": 1,
+          "changed": 8,
+          "link_lost": 5,
+          "link_unknown_now": 2,
+          "removed": 1
+        },
+        "context": 2,
+        "group": "rpc_procedures",
+        "hidden_tests": 0,
+        "items": 18,
+        "kinds": {
+          "calls_procedure": 7,
+          "rpc_call": 7,
+          "rpc_procedure": 4
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "cli_commands",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "mcp_tools",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "supabase",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "migration_tables",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "model_tables",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "migrations",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 2
+        },
+        "changes": {
+          "body_changed": 2
+        },
+        "context": 0,
+        "group": "code",
+        "hidden_tests": 0,
+        "items": 2,
+        "kinds": {
+          "function": 1,
+          "variable": 1
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "angular",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "react",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "architecture",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 3
+        },
+        "changes": {
+          "changed": 3
+        },
+        "context": 3,
+        "group": "files",
+        "hidden_tests": 0,
+        "items": 3,
+        "kinds": {
+          "file": 3
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "gaps",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "other",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 2,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "unclassified",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      }
+    ],
+    "head": {
+      "dirty": null,
+      "extractor": {
+        "name": "graphvein",
+        "version": "extractors-72"
+      },
+      "finished_at": "\u003ctime-2\u003e",
+      "gaps": [],
+      "gaps_truncated": false,
+      "kind": "current",
+      "partial": false,
+      "partial_reasons": [],
+      "repository": "fixture",
+      "run": "\u003crun-2\u003e"
+    },
+    "head_commit_differs": false,
+    "locations": 0,
+    "not_extracted": [
+      "architecture"
+    ],
+    "partial": false,
+    "total": 23
+  }
+}

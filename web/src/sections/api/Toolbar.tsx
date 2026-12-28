@@ -69,6 +69,8 @@ export interface ToolbarProps {
   finishedAt: string | null;
   /** The scope the counts were read in (the endpoints answer's). */
   scope: string;
+  /** The export, at the right end of the row. */
+  exports?: ReactNode;
 }
 
 /** entryTabTitle is a CLI or MCP tab's tooltip (rows EF-100, EF-18): the
@@ -110,6 +112,10 @@ export function Toolbar(props: ToolbarProps) {
     { value: "tauri_ipc", label: "Tauri IPC", n: counts.get("tauri_ipc"), bar: TRANSPORT_BAR.tauri_ipc },
     { value: "server_action", label: "Server actions", n: counts.get("server_action"), bar: TRANSPORT_BAR.server_action },
   ];
+  // Remote procedures have a tab only where there are some: most
+  // repositories have none, and the row has no room for one more empty tab.
+  const procedures = props.transport === "rpc" || (counts.has("rpc") && !none.has("rpc"));
+  if (procedures) options.push({ value: "rpc", label: "Procedures", n: counts.get("rpc"), bar: TRANSPORT_BAR.rpc });
   for (const e of props.entries ?? []) {
     const none = entryNone(e);
     options.push({ value: e.transport, label: ENTRY_LABEL[e.transport], n: none === null ? e.fact_count : undefined, inferred: e.inferred_count, refined: e.refined_count, bar: ENTRY_BAR[e.transport], none });
@@ -156,7 +162,7 @@ export function Toolbar(props: ToolbarProps) {
                   </span>
                 )
               ) : empty ? (
-                <span className="text-xs">none found</span>
+                <span className={cn("text-xs", procedures && "max-[1099px]:hidden")}>none found</span>
               ) : (
                 o.n !== undefined && (
                   <span className="inline-flex flex-col text-right text-xs text-muted-foreground tabular-nums before:invisible before:h-0 before:content-[attr(data-whole)]" data-whole={whole.get(o.value)}>
@@ -229,12 +235,15 @@ export function Toolbar(props: ToolbarProps) {
           {!known && props.root !== null && <option value={props.root}>{rootLabel(props.root)} (no calls)</option>}
         </select>
       </label>
-      {props.finishedAt !== null && (
-        <span className="ml-auto text-[12.5px] whitespace-nowrap text-muted-foreground" title={props.finishedAt} data-testid="index-time">
-          <span className="max-[1299px]:hidden">Data from the index of</span>
-          <span className="hidden max-[1299px]:inline">Index of</span> {formatShortTime(props.finishedAt)}
-        </span>
-      )}
+      <span className="ml-auto flex items-center gap-3">
+        {props.finishedAt !== null && (
+          <span className="text-[12.5px] whitespace-nowrap text-muted-foreground" title={props.finishedAt} data-testid="index-time">
+            <span className="max-[1299px]:hidden">Data from the index of</span>
+            <span className="hidden max-[1299px]:inline">Index of</span> {formatShortTime(props.finishedAt)}
+          </span>
+        )}
+        {props.exports}
+      </span>
     </div>
   );
 }

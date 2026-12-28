@@ -45,6 +45,15 @@ func TestNoCredentialInTheIndex(t *testing.T) {
 			t.Errorf("%s holds %v", where, found)
 		}
 	}
+	// shown is none for an answer that holds the lines of the source view.
+	shown := func(t *testing.T, where string, text []byte) {
+		t.Helper()
+		for _, label := range values.Find(text) {
+			if !planted.ShownInSource[label] {
+				t.Errorf("%s shows %s", where, label)
+			}
+		}
+	}
 	runBackends(t, root, func(t *testing.T, rb runBackend) {
 		ctx := context.Background()
 		// A second run and a run after an edit fill the journal and
@@ -108,7 +117,7 @@ func TestNoCredentialInTheIndex(t *testing.T) {
 			h.serve(rec, req)
 			return rec
 		}
-		paths := append([]string{serviceNamePath, serviceNamePath + "?folder=tools", questionsPath, questionsPreviewPath, searchPath, unreadPath, frameworksNotReadPath, servicesPath, configPath, openapiPath, explorerValuesPath, ignorePath,
+		paths := append([]string{serviceNamePath, serviceNamePath + "?folder=tools", questionsPath, questionsPreviewPath, searchPath, unreadPath, frameworksNotReadPath, leftOutFoldersPath, servicesPath, configPath, openapiPath, explorerValuesPath, ignorePath,
 			tryItEnvironmentsPath, tryItSuggestionsPath, "/api/v0/status", changesBasesPath, changesSummaryPath, changesItemsPath, changesImpactPath, changesRefsPath}, ReadPaths...)
 		for p := range newAPIRoutes(Options{Store: rb.read, Repository: "fixture", Root: root, Now: fixedNow}) {
 			paths = append(paths, p)
@@ -118,6 +127,11 @@ func TestNoCredentialInTheIndex(t *testing.T) {
 				body := get(p + q)
 				if p == configPath {
 					body = editorText(body)
+				}
+				if p == searchTextPath {
+					// The lines of the source view, with what it shows.
+					shown(t, "GET "+p+q, body)
+					continue
 				}
 				none(t, "GET "+p+q, body)
 			}
@@ -129,11 +143,8 @@ func TestNoCredentialInTheIndex(t *testing.T) {
 			}
 			if n.Kind == "file" {
 				// The whole file is shown for a file node.
-				for _, label := range values.Find(get("/api/v0/source?context=50&id=" + id)) {
-					if !planted.ShownInSource[label] {
-						t.Errorf("the source of %s shows %s", n.File, label)
-					}
-				}
+				shown(t, "the source of "+n.File, get("/api/v0/source?context=50&id="+id))
+				shown(t, "a page of "+n.File, get("/api/v0/source?from=1&mark=s&id="+id))
 			}
 		}
 		// The previews of the Help panel: every answer offered for every

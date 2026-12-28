@@ -8,6 +8,7 @@ import (
 	"sort"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/precision"
 	"github.com/graphvein/graphvein/internal/store"
@@ -58,6 +59,10 @@ const (
 	// transport (T024b): no rule row names them, so they are best_effort.
 	familyServerActions precision.Family = "server_actions"
 	familyActionCalls   precision.Family = "action_calls"
+	// familyProcedures and familyProcedureCalls are the remote procedures
+	// of ADR 0104: no rule row names them, so they are best_effort.
+	familyProcedures     precision.Family = "rpc_procedures"
+	familyProcedureCalls precision.Family = "rpc_calls"
 	// familyCLICommands and familyMCPTools are the CLI commands and MCP
 	// tools of T104 (row EF-28): no rule row names them yet, so they are
 	// best_effort. Their callers are not modelled; the transport's
@@ -223,6 +228,9 @@ func endpointFamilies(t transport) (endpoints, calls precision.Family) {
 	}
 	if t.Name == actionTransport.Name {
 		return familyServerActions, familyActionCalls
+	}
+	if t.Name == rpcTransport.Name {
+		return familyProcedures, familyProcedureCalls
 	}
 	if t.Name == cliTransport.Name {
 		return familyCLICommands, familyCLICommands
@@ -667,7 +675,7 @@ func countFiles(files []contract.File, run precision.Run) *precisionFiles {
 
 // defaultFamilies are the row D families /api/v0/precision counts, in the
 // order it serves them.
-var defaultFamilies = []precision.Family{familySchemaOther, familyTableAccessOther, familyRoutes, familyClientCalls, familyIPCCommands, familyIPCCalls, familyServerActions, familyActionCalls, familyCLICommands, familyMCPTools, familyCodeCalls, precision.FamilyCrossRepositoryLinks}
+var defaultFamilies = []precision.Family{familySchemaOther, familyTableAccessOther, familyRoutes, familyClientCalls, familyIPCCommands, familyIPCCalls, familyServerActions, familyActionCalls, familyProcedures, familyProcedureCalls, familyCLICommands, familyMCPTools, familyCodeCalls, precision.FamilyCrossRepositoryLinks}
 
 func unitOf(f precision.Family) string {
 	switch f {
@@ -747,6 +755,7 @@ func countFacts(rd *reader, ps *projectState, languages map[string]string) (map[
 		}
 	}
 	for kind, f := range map[string]precision.Family{"route": familyRoutes, "client_call": familyClientCalls, "ipc_command": familyIPCCommands, "ipc_call": familyIPCCalls, "server_action": familyServerActions, "action_call": familyActionCalls,
+		rpc.KindProcedure: familyProcedures, rpc.KindCall: familyProcedureCalls,
 		"cli_command": familyCLICommands, "mcp_tool": familyMCPTools} {
 		nodes, err := rd.nodes(kind)
 		if err != nil {

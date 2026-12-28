@@ -15,6 +15,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // censusRow is the part of an investigation census row (docs/contract/claims/data/python-models-inventory.jsonl)
@@ -215,7 +216,7 @@ func censusCapture(t *testing.T, root string, _ map[string]int) map[string]map[s
 		workers = 1
 	}
 	results := make([]*facts.PythonModels, len(paths))
-	err = parse.Consume(context.Background(), jobs, parse.Options{Workers: workers, CacheDir: filepath.Join(t.TempDir(), "cache")}, func(i int, r parse.Result) {
+	err = parse.Consume(context.Background(), jobs, parse.Options{Workers: workers, CacheDir: parsetest.CacheDir(t)}, func(i int, r parse.Result) {
 		if r.Err != nil || r.Root == nil {
 			return
 		}

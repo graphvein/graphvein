@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -105,6 +106,8 @@ func (c *Comparison) linkViolations(it *Item) []string {
 		spec = operationLinkSpec
 	case "invokes_command":
 		spec = commandLinkSpec
+	case rpc.EdgeCalls:
+		spec = procedureLinkSpec
 	}
 	node := func(side int, nid string) map[string]any {
 		var raw any

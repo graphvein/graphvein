@@ -8,7 +8,7 @@ type settingsRow struct {
 }
 
 // settingsRows is the claim contract in table order (T039, ADR 0088).
-// Rows ST-1..ST-11, ST-31 and ST-32 are the form's keys: config.SettingKeys holds one key
+// Rows ST-1..ST-11, ST-31, ST-32 and ST-53 are the form's keys: config.SettingKeys holds one key
 // per row, in the same order (TestSettingsContractTable). Rows
 // ST-41..ST-46 are the settings an index run was built with; ST-47 is
 // graphvein status --project, ST-48 and ST-49 the web UI (their tests are
@@ -27,6 +27,7 @@ var settingsRows = []settingsRow{
 	{"ST-11", "TestSettingValues"},
 	{"ST-31", "TestSettingValues"},
 	{"ST-32", "TestSettingValues"},
+	{"ST-53", "TestSettingValues"},
 	{"ST-12", "TestSettingsGet"},
 	{"ST-13", "TestSettingsGet"},
 	{"ST-14", "TestSettingsGet"},

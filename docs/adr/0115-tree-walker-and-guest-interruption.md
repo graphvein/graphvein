@@ -1,6 +1,6 @@
 # ADR 0115 - Reading syntax trees with a guest walker, and how a parse is stopped
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-23
 
 ## Context

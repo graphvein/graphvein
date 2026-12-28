@@ -1,0 +1,8 @@
+secure:
+  ignored:
+    urls: # addresses without a login
+      - /none/listed/**
+      - /none/one
+app:
+  open: /none/value
+  late: /unknown/late/x

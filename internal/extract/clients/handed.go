@@ -425,7 +425,7 @@ func (x *handedReader) handedParameter(h *handedHelper, s handedStep) (path stri
 			for _, p := range v.pieces {
 				read = read || p.expression.Kind == handedParameter
 			}
-			if !ok || path != "" && path != name {
+			if !ok || path != "" && path != name || x.r.fromReturned(h.file, h.identity, v) {
 				return "", false, read
 			}
 			path = name

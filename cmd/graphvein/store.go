@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -277,7 +278,12 @@ func storeList(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	w := tabwriter.NewWriter(stdout, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(w, "FOLDER\tINDEX\tSIZE")
+	pages := slices.ContainsFunc(stores, func(s storeloc.Store) bool { return s.Page })
+	header := "FOLDER\tINDEX\tSIZE"
+	if pages {
+		header += "\tPAGE FILE"
+	}
+	fmt.Fprintln(w, header)
 	for _, s := range stores {
 		folder := s.Folder
 		switch {
@@ -286,7 +292,15 @@ func storeList(args []string, stdout, stderr io.Writer) int {
 		case !s.FolderFound:
 			folder += " (not found)"
 		}
-		fmt.Fprintf(w, "%s\t%s\t%s\n", folder, s.Path, formatSize(s.Size))
+		fmt.Fprintf(w, "%s\t%s\t%s", folder, s.Path, formatSize(s.Size))
+		if pages {
+			if s.Page {
+				fmt.Fprint(w, "\tyes")
+			} else {
+				fmt.Fprint(w, "\t-")
+			}
+		}
+		fmt.Fprintln(w)
 	}
 	w.Flush()
 	return 0

@@ -1,0 +1,20 @@
+{
+  "lockfileVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "trpc-forms",
+      "dependencies": {
+        "@trpc/client": "catalog:",
+        "@trpc/react-query": "catalog:",
+        "@trpc/server": "catalog:",
+      },
+    },
+  },
+  "packages": {
+    "@trpc/client": ["@trpc/client@11.36.14", "", {}, ""],
+
+    "@trpc/react-query": ["@trpc/react-query@11.36.14", "", {}, ""],
+
+    "@trpc/server": ["@trpc/server@11.36.14", "", {}, ""],
+  }
+}

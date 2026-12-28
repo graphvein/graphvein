@@ -1,6 +1,6 @@
 # ADR 0126 - Go calls on a declared type
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-25
 
 ## Context
@@ -92,7 +92,7 @@ while production uses a type of another module. No claim here.
 
 ## Revision 1 (2026-12-25): modules of one repository
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 A repository often holds several modules that call each other. Their calls had
 no target: which copy of a module is built depends on where the build starts,

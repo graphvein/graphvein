@@ -3,6 +3,7 @@ package tableaccess
 import (
 	"encoding/json"
 	"path"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/models/supabasetypes"
 	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/parse"
 )
 
 // This file holds the Supabase rows (T024c2, ADR 0077; rows SB-K1 and
@@ -55,7 +57,7 @@ var SupabaseClientForms = []string{
 }
 
 // SupabaseVerbForms are the SB-T1 verbs and name forms.
-var SupabaseVerbForms = []string{"select", "insert", "update", "upsert", "delete", "insert(...).select()", "bounded const", "generated types", "const builder", "builder_unread"}
+var SupabaseVerbForms = []string{"select", "insert", "update", "upsert", "delete", "insert(...).select()", "bounded const", "generated types", "edge function", "const builder", "builder_unread"}
 
 // SupabaseEmbedForms are the SB-T3 embed forms and refusals.
 var SupabaseEmbedForms = []string{"a:e", "nested levels", "one foreign key", "join modifier", "!hint", "...e", "zero or several relationships", "junction table", "no table of the set", "non-literal select", "relationships not resolved"}
@@ -89,6 +91,16 @@ type supabaseClient struct {
 	// detail says why the receiver is no proven client.
 	detail string
 	forms  []string
+	// origins are the factory calls that may create it.
+	origins []clientOrigin
+	// given marks a client followed by the rows SB-K4 to SB-K8, outside one
+	// that code outside the repository may hand over too (SB-V10).
+	given, outside bool
+	// absent marks a member that is undefined, recursive a parameter whose
+	// callers are being followed already, partial a client one of whose ways
+	// was left out for that, deep a detail that names its place.
+	// unread marks an object that is not read.
+	absent, recursive, partial, deep, unread bool
 }
 
 // supabaseTable is one table of a Supabase set as the embed resolution
@@ -122,10 +134,29 @@ type supabaseLinker struct {
 	// declares caches whether a package's package.json declares a
 	// Supabase JS package (the SB-T5 gate).
 	declares map[string]bool
+	// maps caches the import maps of a project's edge functions (SB-K2).
+	maps map[string]map[string][]string
+	// bySet maps a migration set's directory to the set, for the files of
+	// edge functions outside any npm package.
+	bySet map[string]*supabaseSet
+	// The state of supabase_clients.go: what the parameters are, the callers
+	// of the functions, the names under which exports are exported again, the
+	// files that are not read as modules, the places that write a member by
+	// its name, the names of superclasses, and the trees read last.
+	parameters map[string]supabaseClient
+	called     map[string]*callerList
+	renamed    map[string][]string
+	components []string
+	writes     map[string]string
+	below      map[string]bool
+	trees      map[string]*clientTree
+	treeBytes  int
+	parser     *parse.Session
 }
 
 func newSupabaseLinker(in Input) *supabaseLinker {
-	l := &supabaseLinker{in: in, sets: map[string][]*supabaseSet{}, declares: map[string]bool{}}
+	l := &supabaseLinker{in: in, sets: map[string][]*supabaseSet{}, declares: map[string]bool{}, maps: map[string]map[string][]string{}, bySet: map[string]*supabaseSet{},
+		parameters: map[string]supabaseClient{}, called: map[string]*callerList{}, trees: map[string]*clientTree{}}
 	all := migrationSets(in.Schema)
 	var names []string
 	for name, s := range all {
@@ -165,6 +196,7 @@ func newSupabaseLinker(in Input) *supabaseLinker {
 				set.keys = append(set.keys, [2]string{from, to})
 			}
 		}
+		l.bySet[name] = set
 		dir, ok := npmPackage(s.pkg, in.Sources)
 		if !ok {
 			continue
@@ -268,23 +300,23 @@ func (l *supabaseLinker) binding(file string, scope int, name string) (facts.Rou
 // supabaseClient is row SB-K1's branch: it proves a receiver expression a
 // Supabase client through a factory call, directly, through a const
 // binding (imported consts included) or one level of a function whose
-// every return is a proven client. wrapper is false inside a wrapper's
-// returns (one level only).
-func (l *supabaseLinker) supabaseClient(file string, scope int, e facts.RouteExpr, depth int, wrapper bool) supabaseClient {
-	if depth > 8 {
-		return supabaseClient{detail: "a binding chain too deep to follow"}
+// every return is a proven client. w says how far the proof has come; the
+// rows SB-K4 to SB-K8 follow a client that is handed on.
+func (l *supabaseLinker) supabaseClient(file string, scope int, e facts.RouteExpr, w clientWalk) supabaseClient {
+	if w.depth > 8 {
+		return supabaseClient{detail: "the client passes through too many variables to follow"}
 	}
 	switch e.Kind {
 	case "await_expression":
 		if e.Object == nil {
-			return supabaseClient{detail: "an await the caches do not keep"}
+			return supabaseClient{detail: "the awaited value could not be read"}
 		}
 		if e.Object.Kind == "call_expression" {
-			return l.clientCall(file, scope, *e.Object, depth+1, wrapper, true)
+			return l.clientCall(file, scope, *e.Object, w.next(), true)
 		}
-		return l.supabaseClient(file, scope, *e.Object, depth+1, wrapper)
+		return l.supabaseClient(file, scope, *e.Object, w.next())
 	case "call_expression":
-		return l.clientCall(file, scope, e, depth, wrapper, false)
+		return l.clientCall(file, scope, e, w, false)
 	case "identifier":
 		b, at, ok := l.binding(file, scope, e.Name)
 		if !ok {
@@ -292,59 +324,70 @@ func (l *supabaseLinker) supabaseClient(file string, scope int, e facts.RouteExp
 		}
 		if b.Module != "" {
 			if l.in.Modules == nil {
-				return supabaseClient{detail: "no module resolver"}
+				return supabaseClient{detail: "the import could not be followed"}
 			}
 			x := l.in.Modules.ImportBinding(file, b.Module, b.Export, "")
 			if x.External || x.File == "" || x.Namespace || x.Ambiguous {
-				return supabaseClient{detail: e.Name + " is imported from " + b.Module + " and names no const of the repository"}
+				return supabaseClient{detail: e.Name + " is imported from " + b.Module + ", which is no constant of this repository"}
 			}
 			r := l.in.TypeScript[x.File].Routes
 			if r == nil || len(r.Scopes) == 0 {
-				return supabaseClient{detail: e.Name + " names no const of " + x.File}
+				return supabaseClient{detail: e.Name + " is no constant of " + x.File}
 			}
 			v, ok := r.Scopes[0].Bindings[x.Name]
 			if !ok || v.Module != "" || !v.ModuleConst || v.Mutable || v.Value.Kind == "" || v.Value.Invalid() {
-				return supabaseClient{detail: e.Name + " names no module const of " + x.File}
+				return supabaseClient{detail: e.Name + " is no constant of " + x.File}
 			}
-			c := l.supabaseClient(x.File, 0, v.Value, depth+1, wrapper)
+			c := l.supabaseClient(x.File, 0, v.Value, w.next())
 			if c.proven {
 				c.forms = append(c.forms, "imported consts")
 			}
 			return c
 		}
+		if at == 0 {
+			if c, kept := l.keptClient(file, e.Name, w); kept {
+				return c
+			}
+		}
 		switch {
 		case b.Value.Kind == "parameter":
 			l.in.tag("SB-K1/parameters")
-			return supabaseClient{detail: "a parameter " + e.Name}
+			return l.parameterClient(file, at, e.Name, nil, w)
 		case b.Mutable:
 			l.in.tag("SB-K1/let")
-			return supabaseClient{detail: "a let or var binding " + e.Name}
+			return supabaseClient{detail: "`" + e.Name + "` is a variable that may be given another value"}
 		case b.Value.Kind == "":
 			// A destructured name, a binding a mutation cleared, an enum.
-			l.in.tag("SB-K1/destructuring")
-			return supabaseClient{detail: "a binding " + e.Name + " the caches do not follow (destructured or reassigned)"}
+			return l.destructured(file, at, e, nil, w)
 		case at == 0 && !b.ModuleConst:
-			return supabaseClient{detail: "a module binding " + e.Name + " that is no const"}
+			return supabaseClient{detail: "`" + e.Name + "` is no constant"}
 		case b.Value.Kind == "function" || b.Value.Kind == "ambiguous":
-			return supabaseClient{detail: e.Name + " is a function"}
+			return supabaseClient{detail: "`" + e.Name + "` is a function"}
 		}
-		c := l.supabaseClient(file, at, b.Value, depth+1, wrapper)
+		c := l.supabaseClient(file, at, b.Value, w.next())
 		if c.proven {
 			c.forms = append(c.forms, "const binding")
 		}
 		return c
+	case "as_expression", "satisfies_expression", "non_null_expression":
+		if v, ok := l.unasserted(file, e); ok {
+			return l.supabaseClient(file, scope, v, w.next())
+		}
 	case "member_expression":
 		l.in.tag("SB-K1/members")
-		return supabaseClient{detail: "a member " + firstLine(e.Text)}
+		if c := l.memberClient(file, scope, e, w); c.proven || c.deep {
+			return c
+		}
+		return supabaseClient{detail: "`" + firstLine(e.Text) + "` is a property; the client it holds is not known here"}
 	}
-	return supabaseClient{detail: "a " + strings.ReplaceAll(e.Kind, "_", " ")}
+	return supabaseClient{detail: "the client is not a variable or a call"}
 }
 
 // clientCall proves a call: a factory call, or a call of a function whose
 // every return is a proven client (one level).
-func (l *supabaseLinker) clientCall(file string, scope int, e facts.RouteExpr, depth int, wrapper, awaited bool) supabaseClient {
+func (l *supabaseLinker) clientCall(file string, scope int, e facts.RouteExpr, w clientWalk, awaited bool) supabaseClient {
 	if e.Object == nil {
-		return supabaseClient{detail: "a call"}
+		return supabaseClient{detail: "the call could not be read"}
 	}
 	callee := *e.Object
 	if callee.Kind == "await_expression" && callee.Object != nil {
@@ -352,70 +395,107 @@ func (l *supabaseLinker) clientCall(file string, scope int, e facts.RouteExpr, d
 		// callee.
 		callee, awaited = *callee.Object, true
 	}
+	if c, ok := l.hookClient(file, scope, callee, e, w); ok {
+		return c
+	}
+	if callee.Kind == "member_expression" && callee.Object != nil && callee.Object.Kind == "identifier" {
+		module := l.clientModule(file, l.loadedModule(file, scope, callee.Object.Name))
+		if form := supabaseFactories[module][callee.Name]; form != "" {
+			l.in.tag("SB-K5/loaded package")
+			c := l.factory(file, scope, module, form, e)
+			c.given = c.proven
+			return c
+		}
+	}
 	if callee.Kind != "identifier" {
-		return supabaseClient{detail: "a call of " + firstLine(callee.Text)}
+		return supabaseClient{detail: "the result of `" + firstLine(callee.Text) + "()` is not known here"}
 	}
 	b, _, ok := l.binding(file, scope, callee.Name)
 	if !ok {
 		return supabaseClient{detail: callee.Name + " is not bound in the file"}
 	}
 	if b.Module != "" {
-		if form, ok := supabaseFactories[b.Module][b.Export]; ok {
-			return l.factory(b.Module, form, e)
+		if module := l.clientModule(file, b.Module); supabaseFactories[module][b.Export] != "" {
+			return l.factory(file, scope, module, supabaseFactories[module][b.Export], e)
 		}
 		if l.in.Modules == nil {
-			return supabaseClient{detail: "no module resolver"}
+			return supabaseClient{detail: "the import could not be followed"}
 		}
 		x := l.in.Modules.ImportBinding(file, b.Module, b.Export, "")
 		if x.External {
-			if form, ok := supabaseFactories[x.File][x.Name]; ok {
-				return l.factory(x.File, form, e)
+			if form, ok := supabaseFactories[l.clientModule(file, x.File)][x.Name]; ok {
+				return l.factory(file, scope, x.File, form, e)
 			}
 			return supabaseClient{detail: callee.Name + " is imported from the package " + x.File}
 		}
 		if x.File == "" || x.Namespace || x.Ambiguous {
-			return supabaseClient{detail: callee.Name + " resolves to no function of the repository"}
+			return supabaseClient{detail: callee.Name + " is no function of this repository"}
 		}
 		r := l.in.TypeScript[x.File].Routes
 		if r == nil || len(r.Scopes) == 0 {
-			return supabaseClient{detail: callee.Name + " names no function of " + x.File}
+			return supabaseClient{detail: callee.Name + " is no function of " + x.File}
 		}
 		fn, ok := r.Scopes[0].Bindings[x.Name]
 		if !ok || fn.Module != "" {
-			return supabaseClient{detail: callee.Name + " names no function of " + x.File}
+			return supabaseClient{detail: callee.Name + " is no function of " + x.File}
 		}
-		return l.wrapperCall(x.File, fn, callee.Name, depth, wrapper, awaited)
+		return l.wrapperCall(x.File, fn, callee.Name, w, awaited)
 	}
-	return l.wrapperCall(file, b, callee.Name, depth, wrapper, awaited)
+	return l.wrapperCall(file, b, callee.Name, w, awaited)
 }
 
-// wrapperCall proves a call of a repository function: one level, every
-// return a proven client, awaited when the function is async.
-func (l *supabaseLinker) wrapperCall(file string, fn facts.RouteBinding, name string, depth int, wrapper, awaited bool) supabaseClient {
-	if fn.Value.Kind != "function" || fn.Mutable {
-		return supabaseClient{detail: "a call of " + name + ", which is no function the caches follow"}
+// wrapperCall proves a call of a repository function: every return a proven
+// client, awaited when the function is async. More than one such function in a
+// row is row SB-K7.
+func (l *supabaseLinker) wrapperCall(file string, fn facts.RouteBinding, name string, w clientWalk, awaited bool) supabaseClient {
+	if c, ok := l.cachedClient(file, fn, w, awaited); ok {
+		return c
 	}
-	if !wrapper {
-		return supabaseClient{detail: "a call of " + name + " inside a wrapper (one level only)"}
+	if fn.Value.Kind != "function" || fn.Mutable {
+		return supabaseClient{detail: "`" + name + "` is no function whose result can be followed"}
+	}
+	if w.levels >= maxClientFunctions {
+		l.in.tag("SB-K7/too many functions")
+		return supabaseClient{detail: tooManyFunctions}
 	}
 	if len(fn.Returns) == 0 {
-		return supabaseClient{detail: "a call of " + name + ", whose returns are not all read"}
+		return supabaseClient{detail: "not every result of `" + name + "()` could be read"}
 	}
 	if fn.Async && !awaited {
-		return supabaseClient{detail: "a call of the async function " + name + " that is not awaited"}
+		return supabaseClient{detail: "`" + name + "()` is async and the call does not await it"}
 	}
-	var out supabaseClient
+	in := w.next()
+	in.levels++
+	var list []supabaseClient
 	for i, ret := range fn.Returns {
-		c := l.supabaseClient(file, fn.ReturnScope, ret, depth+1, false)
+		var c supabaseClient
+		if w.levels > 0 && l.declaredInside(file, fn.ReturnScope, ret) {
+			return supabaseClient{detail: "not every result of `" + name + "()` could be read"}
+		}
+		if ret.Kind == "call_expression" && awaited {
+			// The await of the caller also resolves a promise that is returned.
+			c = l.clientCall(file, fn.ReturnScope, ret, in, true)
+		} else {
+			c = l.supabaseClient(file, fn.ReturnScope, ret, in)
+		}
 		if !c.proven {
-			return supabaseClient{detail: "a call of " + name + ": a return is no proven client (" + c.detail + ")"}
+			return supabaseClient{detail: "`" + name + "()` may return something else: " + c.detail}
 		}
-		if i > 0 && c.schema != out.schema {
-			return supabaseClient{detail: "a call of " + name + ": its returns name different schemas"}
+		if i > 0 && c.schema != list[0].schema {
+			return supabaseClient{detail: "`" + name + "()` returns clients of different schemas"}
 		}
-		out = c
+		list = append(list, c)
 	}
-	out.forms = append(out.forms, "one level of a function")
+	out := list[len(list)-1]
+	if w.levels > 0 || slices.ContainsFunc(list, func(c supabaseClient) bool { return c.given }) {
+		if out = sameClient(list); !out.proven {
+			return supabaseClient{detail: "`" + name + "()` may return one of several clients: " + out.detail}
+		}
+	}
+	if w.levels > 0 {
+		l.in.tag("SB-K7/several functions")
+	}
+	out.forms = append(slices.Clone(out.forms), "one level of a function")
 	return out
 }
 
@@ -423,8 +503,8 @@ func (l *supabaseLinker) wrapperCall(file string, fn facts.RouteBinding, name st
 // client's schema when it is a literal; an options argument the caches
 // cannot read (not an object literal, a spread, a non-literal schema)
 // leaves the client unproven, so its sites go to SB-T5.
-func (l *supabaseLinker) factory(module, form string, e facts.RouteExpr) supabaseClient {
-	c := supabaseClient{proven: true, schema: "public", forms: []string{form, "directly"}}
+func (l *supabaseLinker) factory(file string, scope int, module, form string, e facts.RouteExpr) supabaseClient {
+	c := supabaseClient{proven: true, schema: "public", forms: []string{form, "directly"}, origins: []clientOrigin{l.origin(file, scope, module, e)}}
 	options := e.Args
 	if module != "@supabase/auth-helpers-nextjs" {
 		if len(options) <= 2 {
@@ -434,7 +514,7 @@ func (l *supabaseLinker) factory(module, form string, e facts.RouteExpr) supabas
 	}
 	for _, a := range options {
 		if a.Kind != "object" || a.Spread() || a.Invalid() {
-			return supabaseClient{detail: "a " + form + " options argument the caches do not read (" + firstLine(a.Text) + ")"}
+			return supabaseClient{detail: "the options of " + form + " could not be read (" + firstLine(a.Text) + ")"}
 		}
 		db, ok := a.Properties()["db"]
 		if module == "@supabase/auth-helpers-nextjs" {
@@ -443,7 +523,7 @@ func (l *supabaseLinker) factory(module, form string, e facts.RouteExpr) supabas
 				continue
 			}
 			if o.Kind != "object" || o.Spread() || o.Invalid() {
-				return supabaseClient{detail: "a " + form + " options value the caches do not read"}
+				return supabaseClient{detail: "the options of " + form + " could not be read"}
 			}
 			db, ok = o.Properties()["db"]
 		}
@@ -452,14 +532,14 @@ func (l *supabaseLinker) factory(module, form string, e facts.RouteExpr) supabas
 		}
 		l.in.tag("SB-K1/db.schema")
 		if db.Kind != "object" || db.Spread() || db.Invalid() {
-			return supabaseClient{detail: "a db option the caches do not read"}
+			return supabaseClient{detail: "the db option of the client could not be read"}
 		}
 		s, has := db.Properties()["schema"]
 		if !has {
 			continue
 		}
 		if s.Kind != "literal" {
-			return supabaseClient{detail: "a db.schema option that is no literal (" + firstLine(s.Text) + ")"}
+			return supabaseClient{detail: "the client's schema is not a literal (" + firstLine(s.Text) + ")"}
 		}
 		c.schema = s.Name
 	}
@@ -521,6 +601,11 @@ func linkSupabaseFile(l *supabaseLinker, file string, f facts.Facts, a *analysis
 	d.pkg, d.ok = npmPackage(file, l.in.Sources)
 	if d.ok {
 		d.sets = l.sets[d.pkg]
+	}
+	if p := l.edgeProject(file); p != nil && l.bySet[p.Set] != nil {
+		// An edge function uses its own project's migrations.
+		l.in.tag("SB-T1/edge function")
+		d.sets = []*supabaseSet{l.bySet[p.Set]}
 	}
 	receivers := map[chainKey]bool{}
 	for _, c := range f.Routes.Clients {
@@ -617,7 +702,7 @@ func (d supabaseFile) chain(c facts.ClientCall, recv facts.RouteExpr, links []ch
 	}
 	if recv.Kind == "member_expression" && recv.Name == "storage" && schemaLink == nil && links[at].name == "from" {
 		// supabase.storage.from(bucket): a storage bucket, no table (D).
-		if d.l.supabaseClient(d.file, c.Scope, *recv.Object, 0, true).proven {
+		if d.client(c.Scope, *recv.Object).proven {
 			d.l.in.tag("D/.storage.from(bucket)")
 		}
 		return
@@ -628,7 +713,7 @@ func (d supabaseFile) chain(c facts.ClientCall, recv facts.RouteExpr, links []ch
 			verb = links[at+1].name
 		}
 	}
-	client := d.l.supabaseClient(d.file, c.Scope, recv, 0, true)
+	client := d.client(c.Scope, recv)
 	if links[at].name == "from" && verb == "" {
 		// No verb on the chain: a builder bound to a const that a verb
 		// use in its function reads is claimed at that use; any other
@@ -669,6 +754,7 @@ func (d supabaseFile) chain(c facts.ClientCall, recv facts.RouteExpr, links []ch
 	}
 	base := d.claimSupabaseTable(c, schema, name, links, at, verb, schemaLink != nil)
 	base.receiver, base.clientSchema, base.bound = recv.Text, client.schema, bound
+	base.assumes, base.unchecked = client.assumptions(base.assumes), client.outside
 	for _, k := range links[:at+1] {
 		if len(k.args) >= 1 && k.args[0].Kind == "identifier" {
 			if v, form, ok := d.l.literalName(d.file, c.Scope, k.args[0]); ok && form != "" {
@@ -681,6 +767,7 @@ func (d supabaseFile) chain(c facts.ClientCall, recv facts.RouteExpr, links []ch
 	}
 	a.sites = append(a.sites, base)
 	if embeds, ok := d.claimSupabaseEmbeds(c, base, schema, links, at+1); ok {
+		embeds.assumes, embeds.unchecked = client.assumptions(embeds.assumes), client.outside
 		a.sites = append(a.sites, embeds)
 	}
 }

@@ -208,7 +208,7 @@ func usesOf(n *contract.Node) []map[string]any {
 
 // declarationKinds are the node kinds a model declaration can have.
 var declarationKinds = map[string]bool{
-	"class": true, "struct": true, "interface": true, "type": true, "type_alias": true, "enum": true, "union": true,
+	"class": true, "struct": true, "interface": true, "type": true, "type_alias": true, "enum": true, "union": true, "record": true,
 	// A named zod or Joi schema is a module-level const (row MT-5).
 	"variable": true, "constant": true,
 }

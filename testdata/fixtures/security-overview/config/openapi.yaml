@@ -1,0 +1,8 @@
+components:
+  schemas:
+    Login:
+      type: object
+      properties:
+        password: { type: string }
+      example:
+        password: planted-shown-1

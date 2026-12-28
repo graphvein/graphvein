@@ -1,7 +1,7 @@
 // "Middleware 10 · 67 more may run first" on the operation page: what the
 // code registers before the handler (row SM-35), closed, with where each is
 // registered; and the security dependencies a FastAPI route declares. What
-// the code declares, never proof that the route is protected.
+// the code declares; Graphvein doesn't test it.
 
 import type { BeforeHandler, ShapeStep } from "@/api/routeShape";
 import { PlaceNames } from "@/components/Places";
@@ -47,7 +47,7 @@ function Group({ title, places }: { title: string; places: readonly Place[] }) {
   );
 }
 
-const PROTECTED = "What the code declares, not proof that the route is protected.";
+const DECLARES = "What the code declares. Graphvein doesn't test it.";
 
 /** SECURITY are the attributes of a FastAPI route's security. */
 const SECURITY = new Set(["security_dependencies", "security_dependencies_unknown"]);
@@ -116,7 +116,7 @@ export function MiddlewareSection({ auth, before }: { auth: Record<string, unkno
           >
             <div className="grid grid-cols-[minmax(0,1fr)] gap-2 text-[12.5px] text-muted-foreground">
               <Written lines={security} />
-              <p className="m-0 text-[12px]">{PROTECTED}</p>
+              <p className="m-0 text-[12px]">{DECLARES}</p>
             </div>
           </FoldRow>
         </section>
@@ -130,7 +130,7 @@ export function MiddlewareSection({ auth, before }: { auth: Record<string, unkno
               {mayRunGroups(mayRun).map((g) => (
                 <Group key={g.title} title={g.title} places={g.places} />
               ))}
-              <p className="m-0 text-[12px]">{PROTECTED}</p>
+              <p className="m-0 text-[12px]">{DECLARES}</p>
             </div>
           </FoldRow>
         </section>

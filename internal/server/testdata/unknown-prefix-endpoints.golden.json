@@ -5,8 +5,21 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
+  },
+  "login_checks": {
+    "assumptions": [],
+    "reasons": [
+      {
+        "id": "r-d415726d",
+        "reason": {
+          "cause": "mount",
+          "text": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+        },
+        "routes": 1
+      }
+    ]
   },
   "repository": "up",
   "root": null,
@@ -41,6 +54,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fapp%2F%2A",
           "line": 76,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /app/*",
           "path": "/k/app/{*}",
@@ -90,6 +107,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems%402",
           "line": 40,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/known/items@2",
           "path": "/k/upb/known/items",
@@ -141,6 +162,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fdaily",
           "line": 21,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /daily",
           "path": null,
@@ -203,6 +228,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupb%2Finner%2F%7Bname%7D",
           "line": 31,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/inner/{name}",
           "path": null,
@@ -261,6 +290,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupb%2Ffiles%2F",
           "line": 23,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/files/",
           "path": null,
@@ -319,6 +352,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupb%2Fknown%2Fitems",
           "line": 24,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/known/items",
           "path": null,
@@ -377,6 +414,10 @@
           "framework": "chi",
           "id": "route:server/api.go#POST%20%2Fupb%2Forders",
           "line": 17,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "POST",
           "name": "POST /upb/orders",
           "path": null,
@@ -435,6 +476,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupb%2Forders%2F%7Bid%7D",
           "line": 16,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/orders/{id}",
           "path": null,
@@ -493,6 +538,11 @@
           "framework": "net/http",
           "id": "route:server/api.go#GET%20%2Fupb%2Freports%2F%7Bid%7D",
           "line": 50,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+          },
           "method": "GET",
           "name": "GET /upb/reports/{id}",
           "path": null,
@@ -551,6 +601,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist",
           "line": 19,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/shared/list",
           "path": null,
@@ -613,6 +667,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupb%2Fshared%2Flist%402",
           "line": 27,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/shared/list@2",
           "path": null,
@@ -675,6 +733,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupb%2Fstats%2Fdaily",
           "line": 20,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/stats/daily",
           "path": null,
@@ -738,6 +800,10 @@
           "framework": "chi",
           "id": "route:server/api_test.go#GET%20%2Fupb%2Ftestonly%2Fitems",
           "line": 15,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/testonly/items",
           "path": null,
@@ -799,6 +865,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupb%2Fwidgets%2Flist",
           "line": 69,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upb/widgets/list",
           "path": null,
@@ -861,6 +931,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2Fupbping",
           "line": 18,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /upbping",
           "path": null,
@@ -923,6 +997,10 @@
           "framework": "chi",
           "id": "route:server/api.go#GET%20%2F%7Borg%7D%2Fupb%2Fsettings",
           "line": 22,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /{org}/upb/settings",
           "path": null,
@@ -1007,7 +1085,7 @@
         "verdicts": [
           {
             "count": 6,
-            "text": "No linked caller found. Some calls could not be followed and may reach it.",
+            "text": "No linked caller found. Some calls that Graphvein couldn't follow may reach them.",
             "verdict": "possible_callers"
           },
           {

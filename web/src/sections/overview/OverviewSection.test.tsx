@@ -8,16 +8,19 @@ import { parseNotRead } from "@/api/architecture";
 import { TRANSPORT_LABEL } from "@/api/categories";
 import { parseEndpoints, type EndpointsResponse } from "@/api/endpoints";
 import type { SchemaSummary } from "@/api/schema";
-import type { UnreadCounts, UnreadFetcher } from "@/api/unread";
+import type { SecurityClient } from "@/api/security";
+import type { Cause, UnreadFetcher } from "@/api/unread";
 import type { RequestResult } from "@/hooks/useApiRequest";
 import { LabelProvider } from "@/hooks/useLabels";
 import type { StatusView } from "@/hooks/useStatus";
 import { DEFAULT_SHOW, buildMap } from "@/sections/architecture/model";
-import { ENTRY_CALLERS, InterfacesCard, OverviewSection, callsNote, callsTitle, cardLines, componentChips, entryLine, hiddenRootLines, linksIntoLibraries, unreadLines } from "@/sections/overview/OverviewSection";
+import { ENTRY_CALLERS, InterfacesCard, OverviewSection, callsNote, callsTitle, cardLines, componentChips, entryLine, hiddenRootLines, linksIntoLibraries } from "@/sections/overview/OverviewSection";
 import { endpointsGolden, fakeClient } from "@/test/apiFixtures";
 import { archGolden, bandAnswer, fakeArchClient } from "@/test/architectureFixtures";
 import { goldenStatus } from "@/test/fixtures";
+import { cause, unreadPage } from "@/test/unreadFixtures";
 import { craftedSummary, summaryGolden } from "@/test/schemaFixtures";
+import { fakeSecurityClient, securityFixture } from "@/test/securityFixtures";
 import notReadGolden from "../../../../internal/server/testdata/architecture-frameworks-not-read.golden.json";
 import cliTiers from "../../../../internal/server/testdata/api-endpoints-cli-tier-all.golden.json";
 
@@ -31,27 +34,14 @@ function ok<T>(data: T): RequestResult<T> {
   return { state: { kind: "ok", data }, retry: () => undefined };
 }
 
-function unread(counts: UnreadCounts, asked: unknown[] = []): UnreadFetcher {
+function unread(causes: Cause[], asked: unknown[] = []): UnreadFetcher {
   return (p) => {
     asked.push(p);
-    return Promise.resolve({
-      kind: "project",
-      project: { project: "p", scope: "production", totals: counts, not_available: {}, members: [] },
-    });
+    return Promise.resolve({ kind: "page", page: unreadPage(causes) });
   };
 }
 
-const COUNTS: UnreadCounts = {
-  files_not_read: 226,
-  files_syntax_errors: 1,
-  files_without_facts: 444,
-  dynamic_calls: 10,
-  wrapper_calls: 21,
-  unplaced_routes: 1,
-  routes_with_sections_not_read: 260,
-  unresolved_calls_unknown: null,
-  unresolved_calls_external: null,
-};
+const CAUSES: Cause[] = [cause("route_paths", "100 routes show only part of their path", []), cause("formats", "444 files are in formats Graphvein doesn't read", [], { also: true })];
 
 function emptyEndpoints(): EndpointsResponse {
   const r = endpointsGolden("api-endpoints-production");
@@ -72,7 +62,7 @@ function page(opts: { summary?: SchemaSummary; client?: Parameters<typeof Overvi
         summary={ok(opts.summary ?? summaryGolden("fixture"))}
         client={opts.client ?? fakeClient()}
         architectureClient={fakeArchClient("components")}
-        unreadFetcher={unread(COUNTS, opts.asked)}
+        unreadFetcher={unread(CAUSES, opts.asked)}
       />
     </LabelProvider>,
   );
@@ -117,7 +107,7 @@ describe("OverviewSection", () => {
     expect(cardLines(noCardLines)).toEqual([]);
     render(
       <LabelProvider fetcher={() => Promise.resolve({ api_version: 0, labels: null, error: null })}>
-        <OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={fakeClient()} architectureClient={{ ...fakeArchClient("components"), overview: () => Promise.resolve(noCardLines) }} unreadFetcher={unread(COUNTS)} />
+        <OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={fakeClient()} architectureClient={{ ...fakeArchClient("components"), overview: () => Promise.resolve(noCardLines) }} unreadFetcher={unread(CAUSES)} />
       </LabelProvider>,
     );
     const note = await screen.findByTestId("overview-libraries-note");
@@ -126,6 +116,22 @@ describe("OverviewSection", () => {
     const start = screen.getByTestId("overview-start");
     expect(within(start).getByRole("link", { name: "How the components use the libraries" }).getAttribute("href")).toBe("#/architecture");
     expect(start.textContent).toContain("the map's libraries band");
+  });
+
+  it("leads to Security with the first entry of its list, and has no line without its facts", async () => {
+    const line = async (client: SecurityClient) => {
+      const view = render(<OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={fakeClient()} architectureClient={fakeArchClient("components")} unreadFetcher={unread(CAUSES)} securityClient={client} />);
+      await screen.findByTestId("overview-transport-http");
+      const el = screen.queryByTestId("overview-security");
+      const out = el === null ? null : [el.textContent, el.querySelector("a")?.getAttribute("href")];
+      view.unmount();
+      return out;
+    };
+    expect(await line(fakeSecurityClient())).toEqual(["Security: 2 routes write to a table, and no login check was seen", "#/security"]);
+    const with_ = (change: (o: Record<string, unknown>) => void) => fakeSecurityClient([], { overview: () => Promise.resolve(securityFixture(change)) });
+    expect(await line(with_((o) => { o.first = []; }))).toEqual(["Security: see what was read", "#/security"]);
+    expect(await line(with_((o) => { o.known = false; }))).toBeNull();
+    expect(await line(fakeSecurityClient([], { overview: () => Promise.reject(new Error("gone")) }))).toBeNull();
   });
 
   it("gives each transport its numbers and the empty ones one 'none found' line", async () => {
@@ -188,7 +194,7 @@ describe("OverviewSection", () => {
     status.index.parse_failed = 39;
     page({ status: { kind: "ok", status } });
     const notice = await screen.findByTestId("parse-failed-notice");
-    expect(notice.textContent).toBe("Counts are incomplete: 39 files could not be parsed (parse_failed), so their facts are missing. See Couldn't read");
+    expect(notice.textContent).toBe("Counts are incomplete: 39 files could not be parsed, so what they contain is missing. See Couldn't read");
     expect(within(notice).getByRole("link").getAttribute("href")).toBe("#/unread");
   });
 
@@ -198,14 +204,29 @@ describe("OverviewSection", () => {
     expect(screen.queryByTestId("parse-failed-notice")).toBeNull();
   });
 
-  it("lists what could not be read from the counts, asked for production code", async () => {
+  it("shows the rows of the couldn't-read page in its words, each a link to its row", async () => {
     const asked: unknown[] = [];
     page({ asked });
     const card = await screen.findByTestId("overview-unread");
-    await within(card).findByText("files not read · 1 read with syntax errors");
-    expect(card.textContent).toContain("444files with no fact stored");
-    expect(card.textContent).toContain("31client calls not resolved (10 dynamic, 21 through a wrapper)");
-    expect(asked).toEqual([{ scope: "production" }]);
+    const row = await within(card).findByRole("link", { name: "100 routes show only part of their path" });
+    expect(row.getAttribute("href")).toBe("#/unread?cause=route_paths");
+    expect(within(card).getByRole("heading").textContent).toBe("What Graphvein couldn't read");
+    expect(within(card).getByText("444 files are in formats Graphvein doesn't read")).toBeTruthy();
+    expect(asked).toEqual([{ scope: "production", limit: 1 }]);
+  });
+
+  it("names at most five causes, those of 'Also not read' last, and links to the others", async () => {
+    const seven = [cause("formats", "444 files are in formats Graphvein doesn't read", [], { also: true }), ...["a", "b", "c", "d", "e", "f"].map((id) => cause(id, `cause ${id}`, []))];
+    render(<OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={fakeClient()} architectureClient={fakeArchClient("components")} unreadFetcher={unread(seven)} />);
+    const card = await screen.findByTestId("overview-unread");
+    const more = await within(card).findByRole("link", { name: "and 2 more" });
+    expect(more.getAttribute("href")).toBe("#/unread");
+    expect(within(card).getAllByRole("listitem").map((x) => x.textContent)).toEqual(["cause a", "cause b", "cause c", "cause d", "cause e"]);
+  });
+
+  it("says in one sentence that nothing is missing", async () => {
+    render(<OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={fakeClient()} architectureClient={fakeArchClient("components")} unreadFetcher={unread([])} />);
+    expect(await screen.findByText("Nothing is missing in routes, client calls, requests or responses.")).toBeTruthy();
   });
 
   it("asks the label question here until it is answered; a repository default hides it", async () => {
@@ -219,15 +240,6 @@ describe("OverviewSection", () => {
 });
 
 describe("overview helpers", () => {
-  it("unreadLines leaves out counts that are not available and zero counts but the files", () => {
-    expect(unreadLines({ files_not_read: 0, files_syntax_errors: 0, files_without_facts: 3, files_registrations_not_read: 9, dynamic_calls: 0, wrapper_calls: 0, unplaced_routes: null, unresolved_calls_unknown: 185_000, unresolved_calls_external: 41_600 })).toEqual([
-      { value: 0, text: "files not read · 0 read with syntax errors" },
-      { value: 3, text: "files with no fact stored" },
-      { value: 9, text: "files with commands or MCP tools found, but not read" },
-      { value: 185_000, text: "in-code calls to unknown code · 41.6K to external code" },
-    ]);
-  });
-
   it("linksIntoLibraries counts the links into folded libraries per source", () => {
     const r = archGolden("components");
     const into = linksIntoLibraries(r);
@@ -272,7 +284,7 @@ describe("overview helpers", () => {
     const declared = { ...archGolden("components"), frameworks_not_read: parseNotRead(structuredClone(notReadGolden.production), "fnr") };
     render(
       <LabelProvider fetcher={() => Promise.resolve({ api_version: 0, labels: null, error: null })}>
-        <OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={{ ...fakeClient(), endpoints: () => Promise.resolve(emptyEndpoints()) }} architectureClient={{ ...fakeArchClient("components"), overview: () => Promise.resolve(declared) }} unreadFetcher={unread(COUNTS)} />
+        <OverviewSection status={OK} summary={ok(summaryGolden("fixture"))} client={{ ...fakeClient(), endpoints: () => Promise.resolve(emptyEndpoints()) }} architectureClient={{ ...fakeArchClient("components"), overview: () => Promise.resolve(declared) }} unreadFetcher={unread(CAUSES)} />
       </LabelProvider>,
     );
     const interfaces = await screen.findByTestId("overview-interfaces");

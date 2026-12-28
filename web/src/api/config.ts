@@ -65,11 +65,12 @@ export interface OtherKey {
   edited_by: string | null;
 }
 
-/** WrapperArgument is a call argument by index, or a property of an
- * object-literal argument (ADR 0097). */
+/** WrapperArgument is a call argument by index, a property of that argument
+ * (ADR 0097), or an attribute of a component (ADR 0136). */
 export interface WrapperArgument {
   argument: number;
   property?: string;
+  attribute?: string;
 }
 
 /** ClientWrapper is one valid clients.wrappers declaration (ADR 0097):
@@ -80,6 +81,8 @@ export interface ClientWrapper {
   function: string;
   url: WrapperArgument;
   method: { fixed?: string; argument?: WrapperArgument; default?: string };
+  /** The text the function puts in front of the path (ADR 0136). */
+  prefix?: string;
 }
 
 /** ConfigWrapper is one clients.wrappers entry: the declaration, or
@@ -265,6 +268,7 @@ function parseWrapperArgument(value: unknown, path: string): WrapperArgument {
   const o = object(value, path);
   const argument = intOrNullAt(o, "argument", path);
   if (argument === null) throw new ApiFormatError(`${path}.argument: an argument index expected`);
+  if (o.attribute !== undefined) return { argument, attribute: str(o, "attribute", path) };
   return o.property === undefined ? { argument } : { argument, property: str(o, "property", path) };
 }
 
@@ -285,7 +289,7 @@ function parseWrappers(value: unknown, path: string): ConfigWrapper[] {
     if (m.default !== undefined) method.default = str(m, "default", `${p}.declaration.method`);
     return {
       line,
-      declaration: { module: str(d, "module", p), function: str(d, "function", p), url: parseWrapperArgument(d.url, `${p}.declaration.url`), method },
+      declaration: { module: str(d, "module", p), function: str(d, "function", p), url: parseWrapperArgument(d.url, `${p}.declaration.url`), method, ...(d.prefix === undefined ? {} : { prefix: str(d, "prefix", p) }) },
       problem: null,
     };
   });

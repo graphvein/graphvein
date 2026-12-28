@@ -1,0 +1,137 @@
+{
+  "allowed": true,
+  "api_version": 0,
+  "changed": 0,
+  "characters": 6087,
+  "documents": [
+    {
+      "file": "docs/orders.md",
+      "first_line": 8,
+      "lines": [
+        "## Placing an order",
+        "",
+        "`POST /api/orders` stores the order with `addOrder` in",
+        "`services/orders/src/store.ts` and then calls `sendMail`.",
+        "",
+        "An order without a customer is refused.",
+        "",
+        "## Reading orders",
+        "",
+        "`GET /api/orders/{id}` answers one order from the table `Order`."
+      ]
+    }
+  ],
+  "has_previous": false,
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": null,
+  "instruction": null,
+  "left_aside": null,
+  "new_since": [],
+  "no_instruction": null,
+  "reason": null,
+  "reasons": [],
+  "repository": "fixture",
+  "sections": [
+    {
+      "heading": "What it does",
+      "id": "purpose",
+      "statements": [
+        {
+          "reason": null,
+          "refs": [
+            {
+              "document": null,
+              "facts": [
+                "server",
+                "database schema",
+                "express",
+                "folder services/orders",
+                "6 files",
+                "3 routes",
+                "2 tables"
+              ],
+              "file": "services/orders/package.json",
+              "ide": {
+                "column": 1,
+                "exact": true,
+                "line": 1,
+                "link": "vscode://file/{ROOT}/services/orders/package.json:1:1"
+              },
+              "kind": "part",
+              "line": 1,
+              "name": "orders-service",
+              "node": "package:services/orders/package.json#orders-service",
+              "reason": null,
+              "state": "current"
+            }
+          ],
+          "state": "current",
+          "text": "`orders-service` takes orders with 3 routes."
+        }
+      ]
+    },
+    {
+      "heading": "Where to start reading",
+      "id": "start",
+      "statements": [
+        {
+          "reason": null,
+          "refs": [
+            {
+              "document": null,
+              "facts": [
+                "calls addOrder and sendMail"
+              ],
+              "file": "services/orders/src/app.ts",
+              "ide": {
+                "column": 1,
+                "exact": true,
+                "line": 22,
+                "link": "vscode://file/{ROOT}/services/orders/src/app.ts:22:1"
+              },
+              "kind": "code",
+              "line": 22,
+              "name": "createOrder",
+              "node": "function:services/orders/src/app.ts#createOrder",
+              "reason": null,
+              "state": "current",
+              "word": "function"
+            },
+            {
+              "document": 0,
+              "facts": [],
+              "file": "docs/orders.md",
+              "ide": {
+                "column": 1,
+                "exact": true,
+                "line": 8,
+                "link": "vscode://file/{ROOT}/docs/orders.md:8:1"
+              },
+              "kind": "document",
+              "line": 8,
+              "name": "docs/orders.md",
+              "node": null,
+              "reason": null,
+              "state": "current"
+            }
+          ],
+          "state": "current",
+          "text": "Read `createOrder` first."
+        }
+      ]
+    }
+  ],
+  "state": "written",
+  "total": 2,
+  "written": {
+    "agent": "Codex",
+    "at": "2026-11-03T14:40:00Z",
+    "model": null
+  }
+}

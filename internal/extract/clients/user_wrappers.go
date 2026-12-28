@@ -19,7 +19,7 @@ import (
 // in table order; UD-U is the single default branch and comes last. Every
 // branch that decides a row reports it through udTag, so TestUDContract
 // keeps the code, the table and the fixture 1:1.
-var UserWrapperRows = []string{"UD-C1", "UD-C2", "UD-C3", "UD-R1", "UD-R2", "UD-R3", "UD-I1", "UD-I2", "UD-I3", "UD-I4", "UD-M1", "UD-M2", "UD-M3", "UD-M4", "UD-M5", "UD-L1", "UD-L2", "UD-U"}
+var UserWrapperRows = []string{"UD-C1", "UD-C2", "UD-C3", "UD-R1", "UD-R2", "UD-R3", "UD-I1", "UD-I2", "UD-I3", "UD-I4", "UD-I5", "UD-P1", "UD-P2", "UD-E1", "UD-E2", "UD-M1", "UD-M2", "UD-M3", "UD-M4", "UD-M5", "UD-L1", "UD-L2", "UD-U"}
 
 var udTagHook func(row string)
 
@@ -57,6 +57,9 @@ type declaredWrapper struct {
 	decl     config.ClientWrapper
 	identity string
 	file     string
+	// pattern says that the function unpacks an argument the declaration
+	// names a property of in its parameter list (row UD-I5).
+	pattern bool
 }
 
 // DeclaredWrapperText is the shown text of the user_declared_wrapper
@@ -67,7 +70,15 @@ func DeclaredWrapperText(attrs map[string]any) string {
 	if !ok {
 		return ""
 	}
-	return fmt.Sprintf("graphvein.yaml declares %s (%s) an HTTP client wrapper (clients.wrappers): the source does not prove it sends this request", d["function"], d["module"])
+	name := fmt.Sprintf("%s (%s)", d["function"], d["module"])
+	if d["function"] == "default" {
+		name = fmt.Sprintf("the default export of %s", d["module"])
+	}
+	puts := ""
+	if prefix, _ := d["prefix"].(string); prefix != "" {
+		puts = fmt.Sprintf(" that puts %s in front of the path", prefix)
+	}
+	return fmt.Sprintf("graphvein.yaml declares %s an HTTP client wrapper%s (clients.wrappers): the source does not prove it sends this request", name, puts)
 }
 
 func declaredAttribute(attrs map[string]any) (map[string]any, bool) {
@@ -108,6 +119,14 @@ func (r *resolver) declaredWrappers(options Options, proven map[string]wrapper) 
 		udTag("UD-C1")
 		return nil, diagnostics
 	}
+	// Row UD-C3: entries that name one function, by its file and by a
+	// re-export or under two names, contradict each other.
+	named := map[string][]config.ClientWrapper{}
+	for _, d := range options.Wrappers {
+		if _, identity, _, missing := r.declaredFunction(d); missing == "" {
+			named[identity] = append(named[identity], d)
+		}
+	}
 	out := map[string]declaredWrapper{}
 	for _, d := range options.Wrappers {
 		where := fmt.Sprintf("clients.wrappers entry at line %d (%s in %s)", d.Line, d.Function, d.Module)
@@ -115,6 +134,17 @@ func (r *resolver) declaredWrappers(options Options, proven map[string]wrapper) 
 		if missing != "" {
 			udTag("UD-R1")
 			diagnostics = append(diagnostics, wrapperDiagnostic("warning", WrapperNotFoundDiagnostic, where+": declared wrapper not found: "+missing))
+			continue
+		}
+		if same := named[identity]; len(same) > 1 {
+			udTag("UD-C3")
+			if same[0].Line == d.Line {
+				var places []string
+				for _, o := range same {
+					places = append(places, fmt.Sprintf("line %d (%s in %s)", o.Line, o.Function, o.Module))
+				}
+				diagnostics = append(diagnostics, wrapperDiagnostic("warning", WrapperInvalidDiagnostic, "clients.wrappers entries at "+strings.Join(places, " and ")+" name the same function; none of them is used. Keep one."))
+			}
 			continue
 		}
 		if refused := declaredParameters(d, params); refused != "" {
@@ -127,7 +157,11 @@ func (r *resolver) declaredWrappers(options Options, proven map[string]wrapper) 
 			diagnostics = append(diagnostics, wrapperDiagnostic("info", WrapperProvenDiagnostic, where+" is not used: the source already proves it a wrapper, so its calls link without the declaration's assumption"))
 			continue
 		}
-		out[identity] = declaredWrapper{decl: d, identity: identity, file: file}
+		w := declaredWrapper{decl: d, identity: identity, file: file}
+		for _, a := range []*config.WrapperArgument{&d.URL, d.Method.Argument} {
+			w.pattern = w.pattern || a != nil && a.Property != "" && params[a.Argument].Pattern != nil
+		}
+		out[identity] = w
 	}
 	return out, diagnostics
 }
@@ -158,15 +192,28 @@ func (r *resolver) declaredFunction(d config.ClientWrapper) (params []facts.Clie
 }
 
 // declaredParameters checks the parameters a declaration reads (row
-// UD-R2): each must exist, be named and never be written (T082's
-// ClientParameter.Written), because the invocation's argument stands for
-// it. "" when they are fine.
+// UD-R2): each must exist, be named or a pattern that takes the property the
+// declaration names, and never be written (T082's ClientParameter.Written),
+// because the invocation's argument stands for it. "" when they are fine.
 func declaredParameters(d config.ClientWrapper, params []facts.ClientParameter) string {
-	check := func(what string, i int) string {
+	check := func(what string, a config.WrapperArgument) string {
+		i, key := a.Argument, a.Property+a.Attribute
+		if a.Attribute != "" && len(params) == 0 {
+			return fmt.Sprintf("the component takes no attributes, so it does not read %s", a.Attribute)
+		}
 		if i >= len(params) {
 			return fmt.Sprintf("the %s argument %d is past the function's %d parameters", what, i, len(params))
 		}
 		p := params[i]
+		if p.Name == "" && p.Pattern != nil && key != "" {
+			if !p.Pattern.Takes(key) {
+				return fmt.Sprintf("the function does not take %s from its parameter %d", key, i)
+			}
+			if p.Pattern.Written {
+				return fmt.Sprintf("the function writes a name it takes from its parameter %d, so %s is not what it sends", i, key)
+			}
+			return ""
+		}
 		if p.Name == "" {
 			return fmt.Sprintf("the %s parameter %d is a destructuring pattern, which the parameter-write check cannot read", what, i)
 		}
@@ -175,11 +222,11 @@ func declaredParameters(d config.ClientWrapper, params []facts.ClientParameter) 
 		}
 		return ""
 	}
-	if refused := check("URL", d.URL.Argument); refused != "" {
+	if refused := check("URL", d.URL); refused != "" {
 		return refused
 	}
 	if d.Method.Argument != nil {
-		return check("method", d.Method.Argument.Argument)
+		return check("method", *d.Method.Argument)
 	}
 	return ""
 }
@@ -353,7 +400,11 @@ func (r *resolver) methodValue(file string, c facts.ClientCall, e expr, def stri
 // (rows UD-I1, UD-L1): the declaration it rests on, and the assumption id
 // after every other the matcher stored.
 func declaredAttributes(attrs map[string]any, w declaredWrapper) {
-	attrs["declared_wrapper"] = map[string]any{"module": w.decl.Module, "function": w.decl.Function}
+	from := map[string]any{"module": w.decl.Module, "function": w.decl.Function}
+	if w.decl.Prefix != "" {
+		from["prefix"] = w.decl.Prefix
+	}
+	attrs["declared_wrapper"] = from
 	list, _ := attrs["assumes"].([]string)
 	attrs["assumes"] = append(append([]string(nil), list...), AssumeUserDeclaredWrapper)
 	if attrs["status"] == "linked" {

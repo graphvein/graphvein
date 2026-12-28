@@ -6,9 +6,11 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/supabase"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/python"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/testscope"
 )
 
 // Input is what the link pass reads: cached facts and retained sources,
@@ -49,6 +51,13 @@ type Input struct {
 	// types (T024c3, group tool supabase_types): the schema source of a
 	// package without a Supabase migration set (row SB-T1).
 	SupabaseTypes []contract.Node
+	// Supabase are the repository's Supabase projects (ADR 0130): their
+	// edge functions, buckets and migration functions, which the rows of
+	// supabase_calls.go link to.
+	Supabase []*supabase.Project
+	// Tests are the configured test scopes: callers in tests say nothing
+	// about the client production code passes (row SB-K4).
+	Tests testscope.Rules
 	// Owners maps an owner identity that is not emitted to the node that
 	// stands for it: a declaration of a TypeScript file tree-sitter
 	// rejects (row TS-F2 of docs/lang/typescript-structure.md) to its
@@ -121,6 +130,13 @@ type site struct {
 	reads        map[string]map[string]bool
 	writes       map[string]map[string]bool
 	unknown      *Unknown
+	// unchecked marks a claim on an assumption no real link was checked for
+	// yet (SB-V10): it has SupabaseCallConfidence, and an edge that another
+	// site proves without it does not rest on it.
+	unchecked bool
+	// returned marks a claim that rests on a function's return annotation
+	// (TA-V5); an edge that another site proves without it does not name it.
+	returned bool
 	// loaded are the Python model tables a site loads as entities (a
 	// select's class entity, Session.get, refresh), whose eager loads
 	// make it partial (finishModelSite).
@@ -165,13 +181,16 @@ type analysis struct {
 	sites       []site
 	unknowns    map[string][]Unknown
 	diagnostics []contract.Diagnostic
+	// calls and callUnknowns are the sites of supabase_calls.go.
+	calls        []callSite
+	callUnknowns []ownedUnknown
 }
 
 // Link runs every implemented row and aggregates the result (W2).
 func Link(in Input) Output {
 	a := analyze(in)
 	a.reanchor(in.Owners)
-	out := aggregate(a)
+	out := aggregateCalls(a, aggregate(a))
 	out.Diagnostics = a.diagnostics
 	return out
 }
@@ -186,6 +205,16 @@ func (a *analysis) reanchor(owners map[string]string) {
 	for i := range a.sites {
 		if to, ok := owners[a.sites[i].owner]; ok {
 			a.sites[i].owner = to
+		}
+	}
+	for i := range a.calls {
+		if to, ok := owners[a.calls[i].owner]; ok {
+			a.calls[i].owner = to
+		}
+	}
+	for i := range a.callUnknowns {
+		if to, ok := owners[a.callUnknowns[i].owner]; ok {
+			a.callUnknowns[i].owner = to
 		}
 	}
 	for owner, list := range a.unknowns {
@@ -216,6 +245,8 @@ func (a *analysis) guard(file, step string, fn func(*analysis)) {
 			return
 		}
 		a.sites = append(a.sites, part.sites...)
+		a.calls = append(a.calls, part.calls...)
+		a.callUnknowns = append(a.callUnknowns, part.callUnknowns...)
 		for owner, list := range part.unknowns {
 			a.unknowns[owner] = append(a.unknowns[owner], list...)
 		}
@@ -283,9 +314,11 @@ func analyze(in Input) analysis {
 		}
 	}
 	sb := newSupabaseLinker(in)
+	defer sb.close()
 	for _, file := range facts.Paths(in.TypeScript) {
 		a.guard(file, "supabase", func(part *analysis) {
 			linkSupabaseFile(sb, file, in.TypeScript[file], part)
+			linkSupabaseCalls(sb, file, in.TypeScript[file], part)
 		})
 	}
 	return a
@@ -347,6 +380,8 @@ func aggregate(a analysis) Output {
 		fact         bool
 		executes     bool
 		oracle       bool
+		checked      bool
+		direct       bool
 	}
 	groups := map[key]*group{}
 	add := func(kind string, s site, target string, ops map[string]bool) {
@@ -364,7 +399,8 @@ func aggregate(a analysis) Output {
 		for op := range ops {
 			g.ops[op] = true
 		}
-		if s.fact {
+		g.direct = g.direct || !s.returned
+		if g.checked = g.checked || !s.unchecked; s.fact {
 			g.fact = true
 		} else {
 			for _, x := range s.assumes {
@@ -400,6 +436,14 @@ func aggregate(a analysis) Output {
 		e := contract.Edge{Type: "edge", Kind: k.kind, Source: k.owner, Target: k.target, Provenance: "fact", Confidence: 1, Evidence: g.evidence}
 		if !g.fact {
 			e.Provenance, e.Confidence = "inferred", inferredConfidence
+			if !g.checked {
+				e.Confidence = SupabaseCallConfidence
+			} else {
+				delete(g.assumes, "SB-V10")
+			}
+			if g.direct {
+				delete(g.assumes, "TA-V5")
+			}
 		}
 		out.Edges = append(out.Edges, e)
 		access := Access{Kind: k.kind, Target: k.target, Tool: strings.Join(sortedSet(g.tools), ","), Rows: sortedSet(g.rows), Operations: sortedSet(g.ops), Role: RoleBuilds, Verification: VerificationMapped}

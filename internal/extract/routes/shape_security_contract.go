@@ -30,7 +30,7 @@ var securityShapeRows = []securityShapeRow{
 	{"SH-S15", "tower-http header layers", []string{"bearer", "basic"}},
 	{"SH-S16", "axum-login", []string{"login_required"}},
 	{"SH-S17", "Axum section", []string{"partial"}},
-	{"SH-S18", "gin and chi router middleware", []string{"use", "call", "order", "conditional", "jump", "chains", "gin.Default", "served-wrapper"}},
+	{"SH-S18", "gin and chi router middleware", []string{"use", "call", "order", "conditional", "jump", "chains", "gin.Default", "served-wrapper", "unmounted"}},
 	{"SH-S19", "gin BasicAuth", []string{"BasicAuth", "BasicAuthForRealm"}},
 	{"SH-S20", "chi BasicAuth", []string{"BasicAuth"}},
 	{"SH-S21", "jwtauth", []string{"Verifier", "Verify", "Authenticator", "no-Authenticator"}},

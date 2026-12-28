@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/rust"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // Focused tests for the Revision 2 rules (review 1). The index fixture
@@ -61,7 +62,7 @@ func link(t *testing.T, files map[string]string) linked {
 		}
 		parsed = append(parsed, p)
 	}
-	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}

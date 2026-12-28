@@ -299,6 +299,7 @@
     "config_error": null,
     "counts": {
       "calls_path_as_sent": 0,
+      "calls_unplaced": 0,
       "dynamic_calls": 3,
       "dynamic_patterns": 0,
       "files_counted": 17,
@@ -309,6 +310,8 @@
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
       "files_without_facts": 3,
+      "files_without_function_calls": 0,
+      "folders_left_out": 0,
       "mounts": 0,
       "mounts_unresolved": 0,
       "registrations_not_stored": 0,
@@ -317,11 +320,14 @@
       "router_form_files_not_counted": 0,
       "router_forms": 0,
       "routes_depth_cap": 0,
+      "routes_path_in_part": 1,
       "routes_shape_invalid": 0,
+      "routes_with_gaps": 10,
       "routes_with_sections_not_read": 10,
       "routes_withheld": 0,
       "routes_without_shape": 0,
       "scanner_gaps": 0,
+      "source_files_with_gaps": 0,
       "unplaced_routes": 1,
       "unresolved_calls_external": 30,
       "unresolved_calls_unknown": 8,
@@ -478,8 +484,24 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
+    },
+    "left_out_folders": {
+      "about": null,
+      "adds_nothing": [],
+      "available": true,
+      "copies": [],
+      "count": 0,
+      "folders": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "how_to_include": null,
+      "not_checked": [],
+      "reason": null,
+      "text": null
     },
     "limit": 200,
     "repository": "api-section",
@@ -548,7 +570,7 @@
               "diagnostic": "route_unmounted",
               "expression": "orphan",
               "part": "mount_or_prefix",
-              "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+              "text": "Graphvein found no app that this route's router is mounted on"
             }
           }
         ],
@@ -993,6 +1015,7 @@
     "config_error": null,
     "counts": {
       "calls_path_as_sent": 7,
+      "calls_unplaced": 0,
       "dynamic_calls": 0,
       "dynamic_patterns": 0,
       "files_counted": 4,
@@ -1003,6 +1026,8 @@
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
       "files_without_facts": 3,
+      "files_without_function_calls": 0,
+      "folders_left_out": 0,
       "mounts": 0,
       "mounts_unresolved": 0,
       "registrations_not_stored": 0,
@@ -1011,11 +1036,14 @@
       "router_form_files_not_counted": 0,
       "router_forms": 0,
       "routes_depth_cap": 0,
+      "routes_path_in_part": 0,
       "routes_shape_invalid": 0,
+      "routes_with_gaps": 5,
       "routes_with_sections_not_read": 5,
       "routes_withheld": 0,
       "routes_without_shape": 0,
       "scanner_gaps": 0,
+      "source_files_with_gaps": 0,
       "unplaced_routes": 0,
       "unresolved_calls_external": 9,
       "unresolved_calls_unknown": 2,
@@ -1168,8 +1196,24 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
+    },
+    "left_out_folders": {
+      "about": null,
+      "adds_nothing": [],
+      "available": true,
+      "copies": [],
+      "count": 0,
+      "folders": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "how_to_include": null,
+      "not_checked": [],
+      "reason": null,
+      "text": null
     },
     "limit": 200,
     "repository": "double-slash",
@@ -1473,6 +1517,7 @@
     "config_error": null,
     "counts": {
       "calls_path_as_sent": 0,
+      "calls_unplaced": 0,
       "dynamic_calls": 0,
       "dynamic_patterns": 0,
       "files_counted": 15,
@@ -1483,6 +1528,8 @@
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
       "files_without_facts": 3,
+      "files_without_function_calls": 0,
+      "folders_left_out": 0,
       "mounts": 0,
       "mounts_unresolved": 9,
       "registrations_not_stored": 0,
@@ -1491,11 +1538,14 @@
       "router_form_files_not_counted": 0,
       "router_forms": 0,
       "routes_depth_cap": 1,
+      "routes_path_in_part": 1,
       "routes_shape_invalid": 0,
+      "routes_with_gaps": 73,
       "routes_with_sections_not_read": 73,
       "routes_withheld": 0,
       "routes_without_shape": 0,
       "scanner_gaps": 0,
+      "source_files_with_gaps": 0,
       "unplaced_routes": 1,
       "unresolved_calls_external": 0,
       "unresolved_calls_unknown": 35,
@@ -1660,8 +1710,24 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
+    },
+    "left_out_folders": {
+      "about": null,
+      "adds_nothing": [],
+      "available": true,
+      "copies": [],
+      "count": 0,
+      "folders": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "how_to_include": null,
+      "not_checked": [],
+      "reason": null,
+      "text": null
     },
     "limit": 200,
     "repository": "express-shape",
@@ -1848,7 +1914,7 @@
               "diagnostic": "route_unmounted",
               "expression": "legacy",
               "part": "mount_or_prefix",
-              "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+              "text": "Graphvein found no app that this route's router is mounted on"
             }
           }
         ],
@@ -3160,6 +3226,7 @@
     "config_error": null,
     "counts": {
       "calls_path_as_sent": 0,
+      "calls_unplaced": 0,
       "dynamic_calls": 0,
       "dynamic_patterns": 0,
       "files_counted": 3,
@@ -3170,6 +3237,8 @@
       "files_structure_outside_contract": 0,
       "files_syntax_errors": 0,
       "files_without_facts": 1,
+      "files_without_function_calls": 0,
+      "folders_left_out": 0,
       "mounts": 5,
       "mounts_unresolved": 0,
       "registrations_not_stored": 0,
@@ -3178,11 +3247,14 @@
       "router_form_files_not_counted": 0,
       "router_forms": 0,
       "routes_depth_cap": 0,
+      "routes_path_in_part": 13,
       "routes_shape_invalid": 0,
+      "routes_with_gaps": 16,
       "routes_with_sections_not_read": 16,
       "routes_withheld": 0,
       "routes_without_shape": 0,
       "scanner_gaps": 0,
+      "source_files_with_gaps": 0,
       "unplaced_routes": 13,
       "unresolved_calls_external": 31,
       "unresolved_calls_unknown": 33,
@@ -3305,8 +3377,24 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
+    },
+    "left_out_folders": {
+      "about": null,
+      "adds_nothing": [],
+      "available": true,
+      "copies": [],
+      "count": 0,
+      "folders": {
+        "items": [],
+        "total": 0,
+        "truncated": false
+      },
+      "how_to_include": null,
+      "not_checked": [],
+      "reason": null,
+      "text": null
     },
     "limit": 200,
     "repository": "unknown-prefix",

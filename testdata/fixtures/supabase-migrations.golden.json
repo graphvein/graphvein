@@ -5567,6 +5567,32 @@
               "text": "Supabase platform: extension vector is available to the migration role"
             }
           ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:no-config/supabase/migrations/20240102000000_extensions.sql#migration",
+              "name": null,
+              "reason": "CREATE EXTENSION vector creates functions of its own",
+              "schema": "extensions",
+              "span": {
+                "end_column": 61,
+                "end_line": 3,
+                "start_column": 0,
+                "start_line": 3
+              }
+            },
+            {
+              "migration": "migration:no-config/supabase/migrations/20240102000000_extensions.sql#migration",
+              "name": null,
+              "reason": "CREATE EXTENSION http creates functions of its own",
+              "schema": "extensions",
+              "span": {
+                "end_column": 45,
+                "end_line": 4,
+                "start_column": 0,
+                "start_line": 4
+              }
+            }
+          ],
           "name": "supabase",
           "objects": [
             "schemas auth, storage, extensions, realtime, vault",
@@ -5636,6 +5662,32 @@
               "text": "Supabase platform: extension vector is available to the migration role"
             }
           ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:no-config/supabase/migrations/20240102000000_extensions.sql#migration",
+              "name": null,
+              "reason": "CREATE EXTENSION vector creates functions of its own",
+              "schema": "extensions",
+              "span": {
+                "end_column": 61,
+                "end_line": 3,
+                "start_column": 0,
+                "start_line": 3
+              }
+            },
+            {
+              "migration": "migration:no-config/supabase/migrations/20240102000000_extensions.sql#migration",
+              "name": null,
+              "reason": "CREATE EXTENSION http creates functions of its own",
+              "schema": "extensions",
+              "span": {
+                "end_column": 45,
+                "end_line": 4,
+                "start_column": 0,
+                "start_line": 4
+              }
+            }
+          ],
           "name": "supabase",
           "objects": [
             "schemas auth, storage, extensions, realtime, vault",
@@ -5700,6 +5752,32 @@
             {
               "id": "SB-V4",
               "text": "Supabase platform: extension vector is available to the migration role"
+            }
+          ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:no-config/supabase/migrations/20240102000000_extensions.sql#migration",
+              "name": null,
+              "reason": "CREATE EXTENSION vector creates functions of its own",
+              "schema": "extensions",
+              "span": {
+                "end_column": 61,
+                "end_line": 3,
+                "start_column": 0,
+                "start_line": 3
+              }
+            },
+            {
+              "migration": "migration:no-config/supabase/migrations/20240102000000_extensions.sql#migration",
+              "name": null,
+              "reason": "CREATE EXTENSION http creates functions of its own",
+              "schema": "extensions",
+              "span": {
+                "end_column": 45,
+                "end_line": 4,
+                "start_column": 0,
+                "start_line": 4
+              }
             }
           ],
           "name": "supabase",
@@ -5777,6 +5855,32 @@
             {
               "id": "SB-V4",
               "text": "Supabase platform: extension vector is available to the migration role"
+            }
+          ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:no-config/supabase/migrations/20240102000000_extensions.sql#migration",
+              "name": null,
+              "reason": "CREATE EXTENSION vector creates functions of its own",
+              "schema": "extensions",
+              "span": {
+                "end_column": 61,
+                "end_line": 3,
+                "start_column": 0,
+                "start_line": 3
+              }
+            },
+            {
+              "migration": "migration:no-config/supabase/migrations/20240102000000_extensions.sql#migration",
+              "name": null,
+              "reason": "CREATE EXTENSION http creates functions of its own",
+              "schema": "extensions",
+              "span": {
+                "end_column": 45,
+                "end_line": 4,
+                "start_column": 0,
+                "start_line": 4
+              }
             }
           ],
           "name": "supabase",
@@ -5981,6 +6085,34 @@
         "platform": {
           "assumption": "SB-V2",
           "assumptions": [],
+          "buckets_not_listed": [
+            {
+              "migration": "migration:rls-dynamic/supabase/migrations/20240101000000_notes.sql#migration",
+              "name": null,
+              "reason": "the migration runs code that is not read: EXECUTE runs SQL Graphvein does not read",
+              "schema": null,
+              "span": {
+                "end_column": 3,
+                "end_line": 21,
+                "start_column": 0,
+                "start_line": 14
+              }
+            }
+          ],
+          "functions_not_listed": [
+            {
+              "migration": "migration:rls-dynamic/supabase/migrations/20240101000000_notes.sql#migration",
+              "name": null,
+              "reason": "the migration runs code that is not read: EXECUTE runs SQL Graphvein does not read",
+              "schema": null,
+              "span": {
+                "end_column": 3,
+                "end_line": 21,
+                "start_column": 0,
+                "start_line": 14
+              }
+            }
+          ],
           "name": "supabase",
           "objects": [
             "schemas auth, storage, extensions, realtime, vault",
@@ -6034,6 +6166,20 @@
         "platform": {
           "assumption": "SB-V2",
           "assumptions": [],
+          "functions_not_listed": [
+            {
+              "migration": "migration:rls-rule/supabase/migrations/20240101000000_notes.sql#migration",
+              "name": null,
+              "reason": "a statement could not be read",
+              "schema": null,
+              "span": {
+                "end_column": 70,
+                "end_line": 16,
+                "start_column": 0,
+                "start_line": 14
+              }
+            }
+          ],
           "name": "supabase",
           "objects": [
             "schemas auth, storage, extensions, realtime, vault",

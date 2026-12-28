@@ -230,7 +230,7 @@ func TestWithheldRouteChanges(t *testing.T) {
 		if at == "" {
 			return s
 		}
-		diagnostic := `{"type":"diagnostic","file":"web/routes.go","severity":"info","code":"route_mount_unresolved","message":"GET \"/version\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it) at ` + at + `"}`
+		diagnostic := `{"type":"diagnostic","file":"web/routes.go","severity":"info","code":"route_mount_unresolved","message":"GET \"/version\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path) at ` + at + `"}`
 		i := strings.LastIndex(s, `{"type":"footer"`)
 		s = s[:i] + diagnostic + "\n" + s[i:]
 		m := footer.FindStringSubmatch(s)

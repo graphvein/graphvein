@@ -14268,7 +14268,7 @@
         "route": "route:chiapp/compose.go#GET%20%2Fm",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14284,7 +14284,7 @@
         "route": "route:chiapp/compose.go#GET%20%2Fw",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14299,7 +14299,7 @@
         "route": "route:chiapp/compose.go#GET%20%2Fx",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14314,7 +14314,7 @@
         "route": "route:chiapp/compose.go#GET%20%2Fx%402",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14329,7 +14329,7 @@
         "route": "route:chiapp/router.go#GET%20%2Fchain",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14345,7 +14345,7 @@
         "route": "route:chiapp/router.go#GET%20%2Fescaped",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14361,7 +14361,7 @@
         "route": "route:chiapp/router.go#GET%20%2Ffield",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14376,7 +14376,7 @@
         "route": "route:chiapp/router.go#GET%20%2Fraw%2F%7Bpath%3A.%2A%7D",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14391,7 +14391,7 @@
         "route": "route:chiapp/router.go#GET%20%2Ftyped-factory",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14408,7 +14408,7 @@
           "diagnostic": "route_unmounted",
           "expression": "HEAD \"/unbound\" (no resolved path from a root)",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -14440,7 +14440,7 @@
         "route": "route:ginhop/errpath.go#GET%20%2Ferrpath%2Floose",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14455,9 +14455,9 @@
         "route": "route:ginhop/ginhop.go#GET%20%2Fdebug%2Fvars",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/debug/vars\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/debug/vars\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14472,9 +14472,9 @@
         "route": "route:ginhop/ginhop.go#GET%20%2Fdefault",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/default\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/default\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14489,9 +14489,9 @@
         "route": "route:ginhop/ginhop.go#GET%20%2Fdefault%2Ftree%2Fx",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/default/tree/x\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/default/tree/x\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14506,9 +14506,9 @@
         "route": "route:ginhop/ginhop.go#GET%20%2Fvia-default",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/via-default\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/via-default\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14524,7 +14524,7 @@
         "route": "route:ginhop/review.go#GET%20%2Freview%2Fmaybe",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14539,9 +14539,9 @@
         "route": "route:muxchi/muxchi.go#GET%20%2Fdebug%2Fvars",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/debug/vars\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/debug/vars\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14556,9 +14556,9 @@
         "route": "route:muxchi/muxchi.go#GET%20%2Fdyn",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/dyn\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/dyn\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14573,9 +14573,9 @@
         "route": "route:muxchi/muxchi.go#GET%20%2Fembed%2Fchat",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/embed/chat\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/embed/chat\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14590,9 +14590,9 @@
         "route": "route:muxchi/muxchi.go#GET%20%2Flist",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/list\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/list\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14608,7 +14608,7 @@
         "route": "route:muxchi/muxchi.go#GET%20%2Fonly",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14623,9 +14623,9 @@
         "route": "route:muxchi/muxchi.go#GET%20%2Fplugins",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/plugins\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/plugins\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14640,9 +14640,9 @@
         "route": "route:muxchi/muxchi.go#GET%20%2Fplugins%2F%7Bname%7D",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/plugins/{name}\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/plugins/{name}\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14658,7 +14658,7 @@
         "route": "route:muxchi/muxchi.go#GET%20%2Frewritten",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14675,7 +14675,7 @@
           "diagnostic": "route_unmounted",
           "expression": "GET \"/sub\" (no resolved path from a root)",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -14690,9 +14690,9 @@
         "route": "route:muxchi/muxchi.go#GET%20%2Ftaken",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/taken\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/taken\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14707,7 +14707,7 @@
         "route": "route:nethttp/compose.go#GET%20%2Fc",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14738,9 +14738,9 @@
         "route": "route:nethttp/compose.go#GET%20%2Ff",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"GET /f\" (another pattern of the outer ServeMux or its redirect may answer this path; no path is claimed through it)",
+          "expression": "GET \"GET /f\" (another pattern of the outer ServeMux or its redirect may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -14756,7 +14756,7 @@
         "route": "route:nethttp/compose.go#GET%20%2Ffwd",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14773,7 +14773,7 @@
           "diagnostic": "route_unmounted",
           "expression": "GET \"GET /h\" (no resolved path from a root)",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -14790,7 +14790,7 @@
         "route": "route:nethttp/compose.go#GET%20%2Fv1%2Fme",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14807,7 +14807,7 @@
           "diagnostic": "route_unmounted",
           "expression": "POST \"POST /write\" (no resolved path from a root)",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -14823,7 +14823,7 @@
         "route": "route:nethttp/mux.go#ANY%20%E2%80%A6%2Fx",
         "unknown": {
           "diagnostic": "route_prefix_unresolved",
-          "expression": "dir (prefix is not a constant; no path is claimed through it)",
+          "expression": "dir (prefix is not a constant)",
           "part": "mount_or_prefix",
           "text": "the code puts `dir` in front of this path, and Graphvein can't read its value"
         }
@@ -14842,7 +14842,7 @@
           "diagnostic": "route_unmounted",
           "expression": "GET \"GET /alloc\" (no resolved path from a root)",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -14857,7 +14857,7 @@
         "route": "route:nethttp/mux.go#GET%20%2Finner",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14874,7 +14874,7 @@
           "diagnostic": "route_unmounted",
           "expression": "GET \"GET /ptr\" (no resolved path from a root)",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -14890,7 +14890,7 @@
         "route": "route:nethttp/serve.go#GET%20%2Fc",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14921,7 +14921,7 @@
         "route": "route:nethttp/serve.go#GET%20%2Fs",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14937,7 +14937,7 @@
         "route": "route:nethttp/wrap.go#GET%20%2Faudit%2Fx",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14953,7 +14953,7 @@
         "route": "route:nethttp/wrap.go#GET%20%2Ffwd%2Fx",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14970,7 +14970,7 @@
         "route": "route:nethttp/wrap.go#GET%20%2Fother",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -14986,7 +14986,7 @@
         "route": "route:nethttp/wrap.go#GET%20%2Frw%2Fx",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15001,7 +15001,7 @@
         "route": "route:oapi/basechi/basechi.gen.go#GET%20%2Fpets",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15016,7 +15016,7 @@
         "route": "route:oapi/basechi/basechi.gen.go#GET%20%2Fpets%2F%7BpetId%7D",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15031,9 +15031,9 @@
         "route": "route:source/cases/chi.go#GET%20%2Fusers",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/users\" (a route of the router it is mounted on always takes this path; no path is claimed through it)",
+          "expression": "GET \"/users\" (a route of the router it is mounted on always takes this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15048,9 +15048,9 @@
         "route": "route:source/cases/chi.go#GET%20%2Fusers%402",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/users\" (a route of the router it is mounted on always takes this path; no path is claimed through it)",
+          "expression": "GET \"/users\" (a route of the router it is mounted on always takes this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15067,7 +15067,7 @@
           "diagnostic": "route_unmounted",
           "expression": "GET \"/x\" (no resolved path from a root)",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -15083,7 +15083,7 @@
         "route": "route:source/cases/chi.go#GET%20%2Fx%402",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15099,7 +15099,7 @@
         "route": "route:source/cases/confirm.go#GET%20%2Fv14",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15115,7 +15115,7 @@
         "route": "route:source/cases/confirm.go#GET%20%2Fv2users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15131,7 +15131,7 @@
         "route": "route:source/cases/confirm.go#GET%20%2Fv9users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15147,7 +15147,7 @@
         "route": "route:source/cases/errpath.go#GET%20%2Fr6uusers",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15163,7 +15163,7 @@
         "route": "route:source/cases/escape.go#ANY%20%2Fr2users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15179,7 +15179,7 @@
         "route": "route:source/cases/escape.go#GET%20%2Fr10users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15195,7 +15195,7 @@
         "route": "route:source/cases/escape.go#GET%20%2Fr11users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15211,7 +15211,7 @@
         "route": "route:source/cases/escape.go#GET%20%2Fr12users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15227,7 +15227,7 @@
         "route": "route:source/cases/escape.go#GET%20%2Fr1users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15243,7 +15243,7 @@
         "route": "route:source/cases/escape.go#GET%20%2Fr6users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15259,7 +15259,7 @@
         "route": "route:source/cases/escape.go#GET%20%2Fr9users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15274,9 +15274,9 @@
         "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fadmin%2Fx",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/h15/admin/x\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/h15/admin/x\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15291,9 +15291,9 @@
         "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fexact",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/h15/exact\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/h15/exact\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15308,9 +15308,9 @@
         "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fget-only",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/h15/get-only\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/h15/get-only\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15325,9 +15325,9 @@
         "route": "route:source/cases/gin.go#GET%20%2Fh15%2Ftree",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/h15/tree\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/h15/tree\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15342,7 +15342,7 @@
         "route": "route:source/cases/hop.go#GET%20%2Fapi%2Fusers",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15357,7 +15357,7 @@
         "route": "route:source/cases/hop.go#GET%20%2Fapi%2Fusers%402",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15372,7 +15372,7 @@
         "route": "route:source/cases/hop.go#GET%20%2Fapi%2Fusers%403",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15387,7 +15387,7 @@
         "route": "route:source/cases/hop.go#GET%20%2Fapi%2Fusers%404",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15403,7 +15403,7 @@
         "route": "route:source/cases/hop.go#GET%20%2Fapi%2Fx",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15418,9 +15418,9 @@
         "route": "route:source/cases/hop.go#GET%20%2Fdebug%2Fpprof%2Fheap2",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/debug/pprof/heap2\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/debug/pprof/heap2\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15435,9 +15435,9 @@
         "route": "route:source/cases/hop.go#GET%20%2Fhealth",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/health\" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)",
+          "expression": "GET \"/health\" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15452,7 +15452,7 @@
         "route": "route:source/cases/hop.go#GET%20%2Fhome",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15468,7 +15468,7 @@
         "route": "route:source/cases/hop.go#GET%20%2Fpage",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15484,7 +15484,7 @@
         "route": "route:source/cases/hop.go#GET%20%2Fstatic%2Fapp.js",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15500,7 +15500,7 @@
         "route": "route:source/cases/hop.go#GET%20%2Fweb",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15515,9 +15515,9 @@
         "route": "route:source/cases/hop.go#OPTIONS%20%2Fx",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "OPTIONS \"/x\" (a wrapper or forwarding closure on the way answers OPTIONS itself; no path is claimed through it)",
+          "expression": "OPTIONS \"/x\" (a wrapper or forwarding closure on the way answers OPTIONS itself)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15534,7 +15534,7 @@
           "diagnostic": "route_unmounted",
           "expression": "ANY \"/users\" (no resolved path from a root)",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -15549,9 +15549,9 @@
         "route": "route:source/cases/mux.go#GET%20%2Fdocs",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"GET /docs\" (another pattern of the outer ServeMux or its redirect may answer this path; no path is claimed through it)",
+          "expression": "GET \"GET /docs\" (another pattern of the outer ServeMux or its redirect may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15566,9 +15566,9 @@
         "route": "route:source/cases/mux.go#GET%20%2Fusers",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"GET /users\" (another pattern of the outer ServeMux or its redirect may answer this path; no path is claimed through it)",
+          "expression": "GET \"GET /users\" (another pattern of the outer ServeMux or its redirect may answer this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15583,7 +15583,7 @@
         "route": "route:source/cases/mux.go#GET%20%2Fusers%402",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15599,7 +15599,7 @@
         "route": "route:source/cases/served.go#ANY%20%2Fapi%2F",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15615,7 +15615,7 @@
         "route": "route:source/cases/served.go#GET%20%2Fu1users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15630,9 +15630,9 @@
         "route": "route:source/cases/slash.go#GET%20%2Fs1%2Fslash%2F",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/s1/slash/\" (middleware that runs before routing rewrites or redirects this path; no path is claimed through it)",
+          "expression": "GET \"/s1/slash/\" (middleware that runs before routing rewrites or redirects this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15647,9 +15647,9 @@
         "route": "route:source/cases/slash.go#GET%20%2Fs2%2Fw%2F",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/s2/w/\" (middleware that runs before routing rewrites or redirects this path; no path is claimed through it)",
+          "expression": "GET \"/s2/w/\" (middleware that runs before routing rewrites or redirects this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15664,9 +15664,9 @@
         "route": "route:source/cases/slash.go#GET%20%2Fx%2F",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/x/\" (middleware that runs before routing rewrites or redirects this path; no path is claimed through it)",
+          "expression": "GET \"/x/\" (middleware that runs before routing rewrites or redirects this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15681,9 +15681,9 @@
         "route": "route:source/cases/slash.go#GET%20%2Fx%2F%402",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "GET \"/x/\" (middleware that runs before routing rewrites or redirects this path; no path is claimed through it)",
+          "expression": "GET \"/x/\" (middleware that runs before routing rewrites or redirects this path)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15699,7 +15699,7 @@
         "route": "route:source/cases/values.go#ANY%20%2Fapi%2F%407",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15715,7 +15715,7 @@
         "route": "route:source/cases/values.go#GET%20%2Fv1users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15731,7 +15731,7 @@
         "route": "route:source/cases/values.go#GET%20%2Fv2users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15747,7 +15747,7 @@
         "route": "route:source/cases/values.go#GET%20%2Fv3users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15763,7 +15763,7 @@
         "route": "route:source/cases/values.go#GET%20%2Fv4users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15779,7 +15779,7 @@
         "route": "route:source/cases/values.go#GET%20%2Fv5users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15795,7 +15795,7 @@
         "route": "route:source/cases/values.go#GET%20%2Fv6users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15811,7 +15811,7 @@
         "route": "route:source/cases/values.go#GET%20%2Fv7users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15827,7 +15827,7 @@
         "route": "route:source/cases/values.go#GET%20%2Fv8users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15843,7 +15843,7 @@
         "route": "route:source/cases/values.go#GET%20%2Fv9users",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15859,7 +15859,7 @@
         "route": "route:source/cases/wrap.go#ANY%20%2FLow",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15874,9 +15874,9 @@
         "route": "route:source/cases/wrap.go#ANY%20%2Fany7",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "ANY \"/any7\" (a wrapper or forwarding closure on the way answers OPTIONS itself; no path is claimed through it)",
+          "expression": "ANY \"/any7\" (a wrapper or forwarding closure on the way answers OPTIONS itself)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       },
       {
@@ -15892,7 +15892,7 @@
         "route": "route:source/cases/wrap.go#ANY%20%2Fhealth",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15908,7 +15908,7 @@
         "route": "route:source/cases/wrap.go#ANY%20%2Fhealth2",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15924,7 +15924,7 @@
         "route": "route:source/cases/wrap.go#ANY%20%2Fhealth5",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15940,7 +15940,7 @@
         "route": "route:source/cases/wrap.go#ANY%20%2Frewritten",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15956,7 +15956,7 @@
         "route": "route:source/cases/wrap.go#ANY%20%2Fstatic%2Fa5",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15972,7 +15972,7 @@
         "route": "route:source/cases/wrap.go#ANY%20%2Fx1%2F",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -15988,7 +15988,7 @@
         "route": "route:source/cases/wrap.go#ANY%20%2Fx2%2F",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -16004,7 +16004,7 @@
         "route": "route:source/cases/wrap.go#GET%20%2Fhealth",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -16020,7 +16020,7 @@
         "route": "route:source/cases/wrap.go#OPTIONS%20%2Fo1",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -16035,9 +16035,9 @@
         "route": "route:source/cases/wrap.go#OPTIONS%20%2Fo7",
         "unknown": {
           "diagnostic": "route_mount_unresolved",
-          "expression": "OPTIONS \"OPTIONS /o7\" (a wrapper or forwarding closure on the way answers OPTIONS itself; no path is claimed through it)",
+          "expression": "OPTIONS \"OPTIONS /o7\" (a wrapper or forwarding closure on the way answers OPTIONS itself)",
           "part": "mount_or_prefix",
-          "text": "the router argument of a mount on the way to this route is not read"
+          "text": "Graphvein can't follow how the router of this route is mounted"
         }
       }
     ],

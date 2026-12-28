@@ -15,6 +15,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/lang/rust"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -116,7 +117,7 @@ func writeSnapshot(t *testing.T, root, out, name string) {
 	}
 	defer s.Close()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: name, GeneratedAt: "2026-11-17T00:00:00Z", Parser: parse.Options{Workers: 4, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: name, GeneratedAt: "2026-11-17T00:00:00Z", Parser: parse.Options{Workers: 4, CacheDir: parsetest.CacheDir(t)}}
 	if _, err := index.Emit(ctx, root, s, &stream, opt); err != nil {
 		t.Fatal(err)
 	}

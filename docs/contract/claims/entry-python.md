@@ -396,37 +396,37 @@ confidence") apply, per family and assumption set
 (`entry.PythonInferred`, keyed as the Go table, design record D3): 30 or
 more adjudicated claims, all correct: `checked`, the Wilson lower bound
 capped at 0.9; 5 to 29: `limited`, capped at 0.6; 0 to 4: `unchecked`,
-0.3; rounded down to 0.05. A set with an adjudicated wrong claim whose
+0.3; rounded to one decimal. A set with an adjudicated wrong claim whose
 assumption held is withheld. The counts are those of the adjudication
 below; a record takes the lowest confidence and the weakest band of the
 sets it names.
 
 | family | set | adjudicated | wrong | evidence | confidence |
 |---|---|---|---|---|---|
-| click | EA-1 | 0 | 0 | unchecked | 0.30 |
-| click | EA-2 | 0 | 0 | unchecked | 0.30 |
-| click | EA-3 | 3 | 0 | unchecked | 0.30 |
-| click | EA-5 | 0 | 0 | unchecked | 0.30 |
-| click | EA-6 | 0 | 0 | unchecked | 0.30 |
-| click | EA-7 | 3 | 0 | unchecked | 0.30 |
-| typer | EA-1 | 0 | 0 | unchecked | 0.30 |
-| typer | EA-2 | 0 | 0 | unchecked | 0.30 |
-| typer | EA-3 | 159 | 0 | checked | 0.90 |
-| typer | EA-5 | 145 | 0 | checked | 0.90 |
-| typer | EA-6 | 35 | 0 | checked | 0.90 |
-| typer | EA-7 | 159 | 0 | checked | 0.90 |
-| mcp-python | EA-1 | 104 | 0 | checked | 0.90 |
-| mcp-python | EA-2 | 0 | 0 | unchecked | 0.30 |
-| mcp-python | EA-3 | 104 | 0 | checked | 0.90 |
-| mcp-python | EA-5 | 0 | 0 | unchecked | 0.30 |
-| mcp-python | EA-6 | 0 | 0 | unchecked | 0.30 |
-| mcp-python | EA-7 | 104 | 0 | checked | 0.90 |
-| fastmcp | EA-1 | 0 | 0 | unchecked | 0.30 |
-| fastmcp | EA-2 | 0 | 0 | unchecked | 0.30 |
-| fastmcp | EA-3 | 0 | 0 | unchecked | 0.30 |
-| fastmcp | EA-5 | 0 | 0 | unchecked | 0.30 |
-| fastmcp | EA-6 | 0 | 0 | unchecked | 0.30 |
-| fastmcp | EA-7 | 0 | 0 | unchecked | 0.30 |
+| click | EA-1 | 0 | 0 | unchecked | 0.3 |
+| click | EA-2 | 0 | 0 | unchecked | 0.3 |
+| click | EA-3 | 3 | 0 | unchecked | 0.3 |
+| click | EA-5 | 0 | 0 | unchecked | 0.3 |
+| click | EA-6 | 0 | 0 | unchecked | 0.3 |
+| click | EA-7 | 3 | 0 | unchecked | 0.3 |
+| typer | EA-1 | 0 | 0 | unchecked | 0.3 |
+| typer | EA-2 | 0 | 0 | unchecked | 0.3 |
+| typer | EA-3 | 159 | 0 | checked | 0.9 |
+| typer | EA-5 | 145 | 0 | checked | 0.9 |
+| typer | EA-6 | 35 | 0 | checked | 0.9 |
+| typer | EA-7 | 159 | 0 | checked | 0.9 |
+| mcp-python | EA-1 | 104 | 0 | checked | 0.9 |
+| mcp-python | EA-2 | 0 | 0 | unchecked | 0.3 |
+| mcp-python | EA-3 | 104 | 0 | checked | 0.9 |
+| mcp-python | EA-5 | 0 | 0 | unchecked | 0.3 |
+| mcp-python | EA-6 | 0 | 0 | unchecked | 0.3 |
+| mcp-python | EA-7 | 104 | 0 | checked | 0.9 |
+| fastmcp | EA-1 | 0 | 0 | unchecked | 0.3 |
+| fastmcp | EA-2 | 0 | 0 | unchecked | 0.3 |
+| fastmcp | EA-3 | 0 | 0 | unchecked | 0.3 |
+| fastmcp | EA-5 | 0 | 0 | unchecked | 0.3 |
+| fastmcp | EA-6 | 0 | 0 | unchecked | 0.3 |
+| fastmcp | EA-7 | 0 | 0 | unchecked | 0.3 |
 
 ### Inferred tier adjudication
 
@@ -468,30 +468,30 @@ no fastmcp claim was found.
 
 | family | set | adjudicated | correct | wrong, assumption held | Wilson lower bound | evidence | confidence | corpora |
 |---|---|---|---|---|---|---|---|---|
-| click | EA-1 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| click | EA-2 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| click | EA-3 | 3 | 3 | 0 | 0.4385 | unchecked | 0.30 | modelcontextprotocol/servers |
-| click | EA-5 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| click | EA-6 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| click | EA-7 | 3 | 3 | 0 | 0.4385 | unchecked | 0.30 | modelcontextprotocol/servers |
-| typer | EA-1 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| typer | EA-2 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| typer | EA-3 | 159 | 159 | 0 | 0.9764 | checked | 0.90 | fastapi/fastapi, langflow-ai/langflow, polarsource/polar |
-| typer | EA-5 | 145 | 145 | 0 | 0.9742 | checked | 0.90 | fastapi/fastapi, langflow-ai/langflow, polarsource/polar |
-| typer | EA-6 | 35 | 35 | 0 | 0.9011 | checked | 0.90 | polarsource/polar |
-| typer | EA-7 | 159 | 159 | 0 | 0.9764 | checked | 0.90 | fastapi/fastapi, langflow-ai/langflow, polarsource/polar |
-| mcp-python | EA-1 | 104 | 104 | 0 | 0.9644 | checked | 0.90 | langflow-ai/langflow |
-| mcp-python | EA-2 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| mcp-python | EA-3 | 104 | 104 | 0 | 0.9644 | checked | 0.90 | langflow-ai/langflow |
-| mcp-python | EA-5 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| mcp-python | EA-6 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| mcp-python | EA-7 | 104 | 104 | 0 | 0.9644 | checked | 0.90 | langflow-ai/langflow |
-| fastmcp | EA-1 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| fastmcp | EA-2 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| fastmcp | EA-3 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| fastmcp | EA-5 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| fastmcp | EA-6 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| fastmcp | EA-7 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
+| click | EA-1 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| click | EA-2 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| click | EA-3 | 3 | 3 | 0 | 0.4385 | unchecked | 0.3 | modelcontextprotocol/servers |
+| click | EA-5 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| click | EA-6 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| click | EA-7 | 3 | 3 | 0 | 0.4385 | unchecked | 0.3 | modelcontextprotocol/servers |
+| typer | EA-1 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| typer | EA-2 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| typer | EA-3 | 159 | 159 | 0 | 0.9764 | checked | 0.9 | fastapi/fastapi, langflow-ai/langflow, polarsource/polar |
+| typer | EA-5 | 145 | 145 | 0 | 0.9742 | checked | 0.9 | fastapi/fastapi, langflow-ai/langflow, polarsource/polar |
+| typer | EA-6 | 35 | 35 | 0 | 0.9011 | checked | 0.9 | polarsource/polar |
+| typer | EA-7 | 159 | 159 | 0 | 0.9764 | checked | 0.9 | fastapi/fastapi, langflow-ai/langflow, polarsource/polar |
+| mcp-python | EA-1 | 104 | 104 | 0 | 0.9644 | checked | 0.9 | langflow-ai/langflow |
+| mcp-python | EA-2 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| mcp-python | EA-3 | 104 | 104 | 0 | 0.9644 | checked | 0.9 | langflow-ai/langflow |
+| mcp-python | EA-5 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| mcp-python | EA-6 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| mcp-python | EA-7 | 104 | 104 | 0 | 0.9644 | checked | 0.9 | langflow-ai/langflow |
+| fastmcp | EA-1 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| fastmcp | EA-2 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| fastmcp | EA-3 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| fastmcp | EA-5 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| fastmcp | EA-6 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| fastmcp | EA-7 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
 
 ### Inferred tier families
 

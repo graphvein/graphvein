@@ -1,0 +1,416 @@
+{
+  "groups": {
+    "lists.ts#Books": [
+      "books.drop",
+      "books.list",
+      "books.save",
+      "books.watch"
+    ],
+    "lists.ts#Desk": [
+      "inks.list",
+      "pens.list"
+    ],
+    "lists.ts#Pushed": [
+      "pushed.first",
+      "pushed.second"
+    ],
+    "lists.ts#Shop": [
+      "either",
+      "shop.open",
+      "usual"
+    ],
+    "open.ts#Boards": [
+      "boards.list",
+      "boards.save"
+    ],
+    "open.ts#Cards": [
+      "cards.list"
+    ],
+    "open.ts#Early": [],
+    "open.ts#Jobs": [
+      "jobs.run",
+      "jobs.stop"
+    ],
+    "open.ts#Late": [
+      "notes.list"
+    ],
+    "open.ts#Made": [
+      "Made"
+    ],
+    "open.ts#Mixed": [
+      "First",
+      "Last",
+      "jobs.run",
+      "jobs.stop"
+    ],
+    "open.ts#Reports": [
+      "reports.list"
+    ],
+    "rpcs.ts#Admin": [
+      "admin.files.read",
+      "admin.files.write"
+    ],
+    "rpcs.ts#All": [
+      "ListUsers",
+      "Ping",
+      "files.read",
+      "files.write",
+      "users.get",
+      "users.watch"
+    ],
+    "rpcs.ts#Files": [
+      "files.read",
+      "files.write"
+    ],
+    "rpcs.ts#Slim": [
+      "Extra",
+      "files.read",
+      "files.write",
+      "users.get",
+      "users.watch"
+    ],
+    "rpcs.ts#Twice": [
+      "Same"
+    ],
+    "rpcs.ts#Unnamed": [
+      "Mystery"
+    ],
+    "rpcs.ts#Users": [
+      "ListUsers",
+      "Ping",
+      "users.get",
+      "users.watch"
+    ],
+    "unserved.ts#Unserved": [
+      "Unserved"
+    ]
+  },
+  "layers": {
+    "handlers.ts#AdminLive": [
+      {
+        "path": "admin.files.read",
+        "handler": "admin.files.read"
+      },
+      {
+        "path": "admin.files.write",
+        "handler": "admin.files.write"
+      }
+    ],
+    "handlers.ts#FilesLive": [
+      {
+        "path": "files.read",
+        "handler": "files.read"
+      },
+      {
+        "path": "files.write",
+        "handler": "files.write"
+      }
+    ],
+    "handlers.ts#PingLive": [
+      {
+        "path": "Ping",
+        "handler": "ping"
+      }
+    ],
+    "handlers.ts#SlimLive": [
+      {
+        "path": "Extra",
+        "handler": "Extra"
+      },
+      {
+        "path": "files.read",
+        "handler": "files.read"
+      },
+      {
+        "path": "files.write",
+        "handler": "files.write"
+      },
+      {
+        "path": "users.get",
+        "handler": "users.get"
+      },
+      {
+        "path": "users.watch",
+        "handler": "users.watch"
+      }
+    ],
+    "handlers.ts#TwiceLive": [
+      {
+        "path": "Same",
+        "handler": "Same"
+      }
+    ],
+    "handlers.ts#UsersLive": [
+      {
+        "path": "ListUsers",
+        "handler": ""
+      },
+      {
+        "path": "Ping",
+        "handler": "ping"
+      },
+      {
+        "path": "users.get",
+        "handler": "users.get"
+      },
+      {
+        "path": "users.watch",
+        "handler": "users.watch"
+      }
+    ],
+    "handlers.ts#buildFiles": [
+      {
+        "path": "files.read",
+        "handler": "files.read"
+      },
+      {
+        "path": "files.write",
+        "handler": "files.write"
+      }
+    ],
+    "lists.ts#BooksLive": [
+      {
+        "path": "books.drop",
+        "handler": "books.drop"
+      },
+      {
+        "path": "books.list",
+        "handler": "books.list"
+      },
+      {
+        "path": "books.save",
+        "handler": "books.save"
+      },
+      {
+        "path": "books.watch",
+        "handler": "books.watch"
+      }
+    ],
+    "open.ts#BoardsLive": [
+      {
+        "path": "boards.list",
+        "handler": "boards.list"
+      },
+      {
+        "path": "boards.save",
+        "handler": "boards.save"
+      }
+    ],
+    "open.ts#CardsLive": [
+      {
+        "path": "cards.list",
+        "handler": "cards.list"
+      }
+    ],
+    "open.ts#EarlyLive": [],
+    "open.ts#JobsLive": [
+      {
+        "path": "jobs.run",
+        "handler": "jobs.run"
+      },
+      {
+        "path": "jobs.stop",
+        "handler": "jobs.stop"
+      }
+    ],
+    "open.ts#LateLive": [
+      {
+        "path": "notes.list",
+        "handler": "notes.list"
+      }
+    ],
+    "open.ts#MixedLive": [
+      {
+        "path": "First",
+        "handler": "First"
+      },
+      {
+        "path": "Last",
+        "handler": "Last"
+      },
+      {
+        "path": "jobs.run",
+        "handler": "jobs.run"
+      },
+      {
+        "path": "jobs.stop",
+        "handler": "jobs.stop"
+      }
+    ],
+    "open.ts#ReportsLive": [
+      {
+        "path": "reports.list",
+        "handler": "reports.list"
+      }
+    ],
+    "unserved.ts#UnservedLive": [
+      {
+        "path": "Unserved",
+        "handler": "kept"
+      }
+    ],
+    "unserved.ts#UnservedOtherLive": [
+      {
+        "path": "Unserved",
+        "handler": "Unserved"
+      }
+    ]
+  },
+  "sends": {
+    "client.test.ts#callTest": {
+      "sent": []
+    },
+    "client.ts#callFlat": {
+      "sent": [
+        "Ping",
+        "files.write"
+      ]
+    },
+    "client.ts#callThroughCallback": {
+      "sent": [
+        "admin.files.write"
+      ]
+    },
+    "client.ts#callThroughFlatMap": {
+      "sent": [
+        "files.write"
+      ]
+    },
+    "client.ts#callThroughFunction": {
+      "sent": [
+        "files.read"
+      ]
+    },
+    "client.ts#callThroughPipe": {
+      "sent": [
+        "ListUsers"
+      ]
+    },
+    "client.ts#callThroughProperty": {
+      "sent": [
+        "Ping"
+      ]
+    },
+    "client.ts#callThroughRunSync": {
+      "sent": [
+        "Ping"
+      ]
+    },
+    "client.ts#callThroughUntypedCallback": {
+      "sent": [
+        "files.write"
+      ]
+    },
+    "client.ts#callThroughUse": {
+      "sent": [
+        "Ping"
+      ]
+    },
+    "client.ts#callThroughYield": {
+      "sent": [
+        "users.get",
+        "users.watch"
+      ]
+    },
+    "client.ts#callUnmatched": {
+      "sent": [],
+      "failure": "client.Extra is not a function"
+    },
+    "client.ts#callUnread": {
+      "sent": [
+        "Ping"
+      ]
+    },
+    "helpers.ts#callCondition": {
+      "sent": [
+        "Ping"
+      ]
+    },
+    "helpers.ts#callExecute": {
+      "sent": []
+    },
+    "helpers.ts#callExecuteBesideSpread": {
+      "sent": []
+    },
+    "helpers.ts#callExecuteMethod": {
+      "sent": []
+    },
+    "helpers.ts#callHelper": {
+      "sent": [
+        "users.get"
+      ]
+    },
+    "helpers.ts#callHelperText": {
+      "sent": [
+        "ListUsers"
+      ]
+    },
+    "helpers.ts#callInsideExecute": {
+      "sent": [
+        "ListUsers"
+      ]
+    },
+    "helpers.ts#callOptions": {
+      "sent": [
+        "files.write"
+      ]
+    },
+    "helpers.ts#callUnreadClient": {
+      "sent": [
+        "users.watch"
+      ]
+    },
+    "helpers.ts#callUnreadText": {
+      "sent": [
+        "files.read"
+      ]
+    },
+    "lists.ts#callDesk": {
+      "sent": [
+        "inks.list"
+      ]
+    },
+    "lists.ts#callFlatType": {
+      "sent": [
+        "books.drop"
+      ]
+    },
+    "lists.ts#callList": {
+      "sent": [
+        "books.list",
+        "books.save",
+        "books.watch"
+      ]
+    },
+    "lists.ts#callUnsure": {
+      "sent": [
+        "books.list"
+      ]
+    },
+    "open.ts#callBuilt": {
+      "sent": [
+        "reports.list"
+      ]
+    },
+    "open.ts#callMixed": {
+      "sent": [
+        "First",
+        "Last"
+      ]
+    },
+    "open.ts#callOpen": {
+      "sent": [
+        "jobs.run"
+      ]
+    },
+    "open.ts#callOpenUnknown": {
+      "sent": [],
+      "failure": "yield* (intermediate value) is not iterable"
+    },
+    "services-api.ts#callStorage": {
+      "sent": [
+        "files.write"
+      ]
+    }
+  }
+}

@@ -35,6 +35,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // knownStops returns the root-cause signatures of the recorded repros
@@ -94,7 +96,7 @@ func sharedOracle(t *testing.T) *oracleDB {
 }
 
 func TestMain(m *testing.M) {
-	code := m.Run()
+	code := parsetest.Main(m)
 	if oracleShared != nil {
 		if err := oracleShared.close(context.Background()); err != nil {
 			fmt.Fprintln(os.Stderr, "dropping the oracle database:", err)

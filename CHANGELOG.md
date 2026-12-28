@@ -9,6 +9,156 @@ Unreleased.
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-28
+
+After the update, run `graphvein index` once for every repository and project. It
+replaces what the second point under Security names, and it reads everything that
+is new here.
+
+### Security
+
+- Passwords and tokens are masked in files whose names have two letters, such
+  as `ci.yml`, `db.yml` or `qa.yml`, and in code below a folder named
+  `messages`, `lang` or `language`. v0.4.3 took these files for translations
+  and masked only what is recognisable without its name, so `DB_PASSWORD: ...`
+  in `ci.yml` appeared in the source view, in the text search and in answers to
+  coding agents. The stored index didn't hold these values.
+- The message about a Compose, Kubernetes or OpenAPI file that cannot be read no
+  longer quotes the file. In v0.4.3 a line such as `PASSWORD: *Summer`, which
+  isn't valid YAML, put the value into that message and so into the stored index.
+  A new index run replaces it.
+
+### Added
+
+**Install and connect**
+
+- Install with one command: `npm install -g graphvein`, or `npx graphvein` to
+  try it, on Windows, macOS and Linux (ADR 0129). The npm packages hold the
+  program of the release's archives and are published with provenance.
+- `graphvein connect` connects Claude Code, Codex, OpenCode, T3 Code and Google
+  Antigravity to an index. It shows the change, makes it only after a yes, and
+  keeps a copy of the settings; `--remove` undoes it.
+
+**Understand a project**
+
+- Decision records: the section Decisions lists the records of a repository
+  with status, date and what replaced them, and a route's page names the
+  records that mention it. Jump-to finds a record by its number or title, and
+  coding agents get them from the MCP tool `decisions` (ADR 0138).
+- An overview page in words, written by your own coding agent: `graphvein task show
+  overview` prints the facts and the rules, `graphvein task submit overview` checks
+  that the code named behind every statement exists (ADR 0132, ADR 0133). The
+  agent is asked to name the comment or document that a statement rests on, and the
+  facts say where uses of a table could not be read. The Overview shows the page in a second tab. Graphvein itself calls no model;
+  `understanding.allow: off` in `graphvein.yaml` switches it off for a repository.
+- tRPC procedures and the calls that reach them, from hooks, clients and
+  server-side callers (ADR 0104). dokploy: 652 procedures, 1,497 linked calls;
+  karakeep: 152 and 853.
+- Effect RPC procedures, their handlers and the calls that reach them, for
+  `@effect/rpc` and `effect/rpc` (ADR 0137). T3 Code: 643 linked calls;
+  livestore: 81; bark: 78.
+- Supabase SQL functions (`rpc`), edge functions (`functions.invoke`) and storage
+  buckets, linked to the code that uses them and listed in Schema (ADR 0130).
+- Parameters, bodies and responses of Spring MVC routes, in the Explorer and in
+  the OpenAPI document (ADR 0139).
+- Python: a function that reads an object through a SQLAlchemy or SQLModel
+  session and then changes or deletes it is linked to the table it writes:
+  `item = session.get(Item, id)` followed by `session.delete(item)`, or by a
+  changed column and `session.add(item)` or `session.commit()`. The object may
+  also come from a `select`, a legacy query, a loop over a result, or a
+  function whose return annotation names the model (ADR 0110 Revision 5).
+- Text search in Jump to: "Text in files" searches the indexed files from the
+  same field as names and paths, and names the function or route around each
+  match (ADR 0127).
+
+**Review security**
+
+- Login checks for each route, tRPC procedure and Next.js server action: whether
+  a check was seen before the work is done, none was seen, or it is not known and
+  why (ADR 0131). Read for Express, Next.js, FastAPI, Axum, gin, chi, echo,
+  `net/http` and Spring MVC. The API page has a filter, an export and your own
+  marks for checks that Graphvein can't read; `graphvein access` writes the same
+  as CSV or JSON. Where several checks stand before a route, each says which routes it
+  covers and what it asks for beyond a login.
+- Login checks across services: a check that asks another service names both
+  places, and a route without a check of its own says who calls it and whether
+  those callers have one.
+- Security: a section that lists what the code and the deployment files declare.
+  It shows first the routes that write to a table without a login check seen, the
+  places of passwords and tokens (name, file and line, never the value) and the
+  databases that Compose files publish on every address. The counts beside it
+  open the tables of login checks, passwords and tokens, outside systems the code
+  calls, published ports and routes without a caller. The same facts are in
+  `GET /api/v0/security` and, for coding agents, in the MCP tool `security`
+  (ADR 0142).
+
+**See what is missing, and hand results on**
+
+- What Graphvein couldn't read: one row for each cause, those that matter most
+  first, with what it means and whether an answer of yours helps. A row opens the
+  few places that matter and the questions about them, then the whole list. It
+  also names languages whose function calls are not read, such as Java, files in
+  languages without a reader, such as Vue, and TypeScript configurations that
+  build on a package outside the repository, with the number of imports that have
+  no target because of them. Coding agents get the same rows from `unresolved`;
+  `GET /api/v0/unread` keeps its form (ADR 0145).
+- Folders left out because of their name, such as `vendor`, are named when Git
+  tracks source files in them, and can be brought in from the page or with a line
+  in `.graphveinignore`. A folder named `build` that holds source code is read
+  (ADR 0144).
+- Export tables for people without Graphvein: security, routes with their callers,
+  database tables with the code that uses them, decision records and links, as an
+  Excel workbook, CSV or JSON. The first sheet explains the words, names the commit
+  and says what was not read. In the web UI it is the button at the end of a
+  section's title row, in the terminal `graphvein export` (ADR 0143).
+- Four colour sets, each light and dark, in Settings, Appearance: Ink (the
+  default), Paper, Forest and Indigo (ADR 0141).
+
+### Changed
+
+- A `tsconfig.json` that extends a published configuration, such as
+  `@tsconfig/next`, `astro/tsconfigs/strict` or `expo/tsconfig.base`, is read at the
+  release the lockfile names, so imports through path aliases and packages of the
+  repository get their target (ADR 0070). rallly: 6,108 more imports, karakeep: 4,092.
+- Supabase clients that are created on first use, handed on as parameters, class
+  fields or hook results, or created in an edge function are followed for table
+  calls too (ADR 0130). wacrm: 372 links between functions and tables (9 before).
+- The code icon and the editor's logo stand beside the files and lines that the
+  views name: the code opens on the spot, the logo opens your editor.
+- The CSV file of the Links tab in Architecture became an export as Excel, CSV or
+  JSON, with columns in plain words. A text that starts with `=`, `+`, `-` or `@` no
+  longer runs as a formula when a spreadsheet opens the file.
+- Your own request helpers: an entry can name a text in front of the path
+  (`prefix`), a property that the function unpacks, or a component's attribute,
+  and "Add a helper" lists the functions to choose from (ADR 0136).
+  nginx-proxy-manager: 67 calls with a path after five entries (0 before).
+- A route's page is shorter: the login check, shared code, request and response, and
+  the OpenAPI entry are one line each that opens to its details, and stays as you
+  left it.
+- Every confidence that Graphvein sets has one decimal: a command or tool found by
+  rules that held in 30 to 34 checked cases shows 0.9 instead of 0.85. The numbers of an
+  external indexer stay as they come.
+- Indexing takes less time. Against v0.4.3 the first index of langflow took 19 %
+  less, of mall (Java) 22 % and of seerr 19 %, on one Linux machine; a run
+  without a change took 10 to 23 % less for langflow, mall and seerr. The peak
+  memory of an index run is up to 12 % higher in large repositories.
+- New default colours, app icon and logo.
+- The editor Cursor is listed under its new name, Grok Build (formerly
+  Cursor). Your saved choice and `ide: cursor` in `graphvein.yaml` work as before.
+
+### Fixed
+
+- A call of a function that returns a function, such as
+  `get("/api")("/items")`, is read with the arguments of both calls.
+  `get("/items")` alone no longer gives a link.
+- An import of `posix`, `pwd` or `linecache` in a Python repository that has a
+  module of that name: `linecache` leads to the repository's file, and the link
+  of the other two says that it rests on Linux or macOS.
+- `graphvein mcp` answers every request it has read before it ends when the
+  client closes its input.
+- Small amber text and the numbers on the map's badges are readable: a contrast
+  of at least 4.5:1 (2.0:1 before for amber text on white).
+
 ## [0.4.3] - 2026-12-26
 
 ### Security
@@ -1056,7 +1206,9 @@ Unreleased.
   by platform, so they are compared exactly only on the platform they were
   generated on, and as inclusions elsewhere. Indexing is unchanged.
 
-[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.4.4...HEAD
+[0.4.4]: https://github.com/graphvein/graphvein/releases/tag/v0.4.4
+[0.4.3]: https://github.com/graphvein/graphvein/releases/tag/v0.4.3
 [0.4.2]: https://github.com/graphvein/graphvein/releases/tag/v0.4.2
 [0.4.1]: https://github.com/graphvein/graphvein/releases/tag/v0.4.1
 [0.4.0]: https://github.com/graphvein/graphvein/releases/tag/v0.4.0

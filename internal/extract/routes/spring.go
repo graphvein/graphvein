@@ -113,6 +113,14 @@ type springLinker struct {
 	edges       []contract.Edge
 	repeats     map[string]int
 	keywords    map[string]*regexp.Regexp
+	shapes      *springShapes
+	login       *springLogin
+	// What leadsTo follows: the main types by simple name, their subtypes,
+	// the text of each file without comments and the answers given.
+	byName, subtypes map[string][]*springType
+	plain            map[string][]byte
+	reached          map[string]bool
+	packages         map[string]bool
 }
 
 // newJavaTypes holds the declared types of the files that were read, for
@@ -143,7 +151,7 @@ func newJavaTypes(files map[string]facts.Facts, sources map[string][]byte, rules
 // controllers, their containment and exposes_route edges, and the
 // diagnostics that name every mapping no row reads. deployment are the
 // identity pass's nodes: which Compose service gets which environment.
-func LinkSpring(files map[string]facts.Facts, sources map[string][]byte, deployment []contract.Node, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+func LinkSpring(files map[string]facts.Facts, sources map[string][]byte, deployment []contract.Node, depth int, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	l, all := newJavaTypes(files, sources, selectedRules(scopeRules))
 	l.unreadFiles()
 	if len(all) == 0 {
@@ -183,6 +191,8 @@ func LinkSpring(files map[string]facts.Facts, sources map[string][]byte, deploym
 			}
 		}
 	}
+	l.shapes = newSpringShapes(l, depth)
+	l.login = newSpringLogin(l, all)
 	for _, t := range all {
 		l.safeType(t)
 	}
@@ -378,7 +388,7 @@ func (l *springLinker) simple(t *springType, name string) javaName {
 		}
 		if d, ok := l.declared(t.file, imp.Name+"."+name); ok {
 			out = append(out, d)
-		} else if slices.Contains(springKnown[imp.Name], name) {
+		} else if slices.Contains(springKnown[imp.Name], name) || slices.Contains(springShapeKnown[imp.Name], name) {
 			out = append(out, javaName{fqn: imp.Name + "." + name, how: "star"})
 		}
 	}
@@ -1848,6 +1858,12 @@ func (l *springLinker) route(t *springType, c springClass, p springPrefix, h spr
 			if l.scope(t.file) == testscope.Test {
 				attrs["scope"] = "test"
 			}
+			template := ""
+			if b.entry != nil {
+				template = b.entry.Template
+			}
+			l.shapes.attach(attrs, springShapeInput{t: t, class: c, handler: h, mapping: m, method: method, name: q, template: template, mounted: b.entry != nil}, l)
+			l.login.attach(attrs, t, h, p, method, b.pattern, q, b.entry != nil)
 			span := m.annotation.Span
 			if h.method.Node != "" {
 				springTag("SM-H1")

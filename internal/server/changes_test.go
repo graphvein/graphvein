@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/changes"
 	"github.com/graphvein/graphvein/internal/indexrun"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/precision"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -364,7 +365,7 @@ func runIndex(t *testing.T, ctx context.Context, root string, rb runBackend) {
 	}
 	defer lease.Release()
 	if _, err := indexrun.Run(ctx, indexrun.Options{Root: root, Repository: "fixture", Lease: lease, OpenStore: rb.open,
-		Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}, MaxFileSize: indexrun.DefaultMaxFileSize}); err != nil {
+		Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}, MaxFileSize: indexrun.DefaultMaxFileSize}); err != nil {
 		t.Fatal(err)
 	}
 }

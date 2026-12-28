@@ -32,7 +32,11 @@ export const FILTER_TIERS: readonly FilterTier[] = ["fact", "exact", "suffix", "
 /** TABLE_KINDS are the stored table-access edge kinds (chain row CH6). */
 export const TABLE_KINDS = ["reads_table", "writes_table"];
 
-const FACT_KINDS = ["exposes_route", "exposes_command", "invokes_command"];
+/** RESOURCE_KINDS are the stored edges to a function of the migrations, an
+ * edge function or a storage bucket (chain row CH16). */
+export const RESOURCE_KINDS = ["calls_db_function", "invokes_edge_function", "reads_bucket", "writes_bucket"];
+
+const FACT_KINDS = ["exposes_route", "exposes_command", "invokes_command", "exposes_procedure", "calls_procedure"];
 
 /** edgeTier is D3's table, in its order. */
 export function edgeTier(e: TierFields): Tier {
@@ -42,7 +46,7 @@ export function edgeTier(e: TierFields): Tier {
   if (e.kind === "calls" && e.provenance === "fact") return "call";
   // T026 AG-C3: a table read or write, fact or inferred; the label says
   // which ("reads", "may write").
-  if (TABLE_KINDS.includes(e.kind)) return "access";
+  if (TABLE_KINDS.includes(e.kind) || RESOURCE_KINDS.includes(e.kind)) return "access";
   if (e.kind === "contains") return "contains";
   return "other";
 }
@@ -69,6 +73,7 @@ export function tierText(e: TierFields, tier: Tier = edgeTier(e), style: LabelSt
     case "call":
       return null;
     case "access":
+      if (RESOURCE_KINDS.includes(e.kind)) return { text: `${e.wording ?? e.kind} · ${c}`, title: `${e.kind} (${e.provenance} ${c})` };
       return label(style, "tableLine", { kind: e.kind, provenance: e.provenance, confidence: e.confidence, wording: e.wording ?? null });
     case "contains":
       return { text: "defined in", title: "" };

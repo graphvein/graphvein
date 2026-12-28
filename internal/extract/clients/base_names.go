@@ -244,7 +244,7 @@ func (x *baseReader) writes(s baseSource, t *syntax, name string, scope *parse.N
 	}
 	values, self, ok := t.writesOf(name, scope)
 	if self || !ok {
-		return baseValues{unread: true, never: self}
+		return baseValues{unread: true, never: self, open: true}
 	}
 	var out baseValues
 	for _, v := range values {

@@ -31,6 +31,7 @@ var structureRows = []structureRow{
 	{"TS-C1", "the governing configuration's options"},
 	{"TS-C2", "the inferred-project options"},
 	{"TS-C3", "workspace links for declared members"},
+	{"TS-C4", "the options of a published configuration at the locked release"},
 	{"TS-F1", "file record and file node"},
 	{"TS-F2", "nothing beyond the file: declarations and imports go to D"},
 	{"TS-F3", "the file node only"},
@@ -212,6 +213,14 @@ func RejectedOwners(files map[string]Facts) map[string]string {
 	return owners
 }
 
+// unreadText counts the declarations and imports of a file that are not read.
+func unreadText(total int) string {
+	if total == 1 {
+		return "1 TypeScript or JavaScript declaration or import is not read"
+	}
+	return fmt.Sprintf("%d TypeScript or JavaScript declarations or imports are not read", total)
+}
+
 // unreadDiagnostic reports a file's default-branch forms: one info
 // diagnostic whose message ends with the count per form, sorted.
 func unreadDiagnostic(file string, counts map[string]int) []contract.Diagnostic {
@@ -231,7 +240,7 @@ func unreadDiagnostic(file string, counts map[string]int) []contract.Diagnostic 
 	for i, form := range forms {
 		parts[i] = fmt.Sprintf("%s=%d", form, counts[form])
 	}
-	return []contract.Diagnostic{{Type: "diagnostic", File: file, Severity: "info", Code: "ts_structure_unread", Message: fmt.Sprintf("%d TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (%s)", total, strings.Join(parts, ", "))}}
+	return []contract.Diagnostic{{Type: "diagnostic", File: file, Severity: "info", Code: "ts_structure_unread", Message: fmt.Sprintf("%s (%s)", unreadText(total), strings.Join(parts, ", "))}}
 }
 
 // hasRefusal reports a refusal marker of row in an entry payload.

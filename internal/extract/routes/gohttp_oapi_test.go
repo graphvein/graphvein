@@ -32,10 +32,10 @@ func TestGoGeneratedServerRefusals(t *testing.T) {
 		want       []string
 	}{
 		{"options variable", "\tpetchi.HandlerWithOptions(srv, o)\n", []string{
-			"diag oapi/petchi/petchi.gen.go go_routes_unread 2 Go router forms are outside the route claim contract and claim nothing (receiver_unproven=2)",
+			"diag oapi/petchi/petchi.gen.go go_routes_unread Go router code is not read in 2 places (receiver_unproven=2)",
 		}},
 		{"BaseRouter not a name", "\tpetchi.HandlerWithOptions(srv, petchi.ChiServerOptions{BaseRouter: chi.NewRouter()})\n", []string{
-			"diag oapi/petchi/petchi.gen.go go_routes_unread 2 Go router forms are outside the route claim contract and claim nothing (receiver_unproven=2)",
+			"diag oapi/petchi/petchi.gen.go go_routes_unread Go router code is not read in 2 places (receiver_unproven=2)",
 		}},
 		{"no instance", "", []string{
 			"diag oapi/petchi/petchi.gen.go route_unmounted GET \"/pets\" (no resolved path from a root) at 126:2-126:50",

@@ -11,11 +11,14 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/extract/routes"
+	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -35,7 +38,7 @@ func indexSpring(t *testing.T, tree string) store.Snapshot {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-12-23T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-12-23T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	var first []byte
 	for run := 0; run < 2; run++ {
 		var stream bytes.Buffer
@@ -77,6 +80,11 @@ func TestSpringFixture(t *testing.T) {
 	var out springProjection
 	for _, n := range snapshot.Nodes {
 		if n.Kind == "route" || n.Kind == "client_call" {
+			// TestSpringShapeFixture holds the shapes, TestSpringLoginFixture
+			// the login checks.
+			for _, key := range []string{routeshape.AttributeKey, routeshape.FullKey, routeshape.ModelUsesKey, routes.SpringValidationAttribute, logincheck.AttributeKey} {
+				delete(n.Attributes, key)
+			}
 			out.Nodes = append(out.Nodes, n)
 		}
 	}

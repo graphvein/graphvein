@@ -373,3 +373,38 @@ func TestURLJoinPathMethodOracle(t *testing.T) {
 		}
 	}
 }
+
+// TestURLStringOracle checks the reading of a url.URL literal (row OB-GO4)
+// against net/url itself: wherever a path is read, String spells the same URL,
+// and a path that is refused is one String writes differently or does not
+// start with a literal.
+func TestURLStringOracle(t *testing.T) {
+	l := &linker{files: map[string]facts.Facts{}, bindings: map[string]map[string]binding{"a.go": {"url": {std: "net/url"}}}, rows: map[string]int{}}
+	str := func(v string) *facts.GoOutExpr { return &facts.GoOutExpr{Kind: facts.GoOutString, Value: v} }
+	typ := &facts.GoOutExpr{Kind: facts.GoOutSelect, Name: "URL", X: &facts.GoOutExpr{Kind: facts.GoOutFree, Name: "url"}}
+	for _, scheme := range []string{"http", "https"} {
+		for _, host := range []string{"www.planted-dns.org", "www.planted-dns.org:8443"} {
+			for _, p := range []string{"", "/", "/update", "update", "/a/b/", "/a//b", "/a b", "/a?b", "/a%2Fb", "/a#b", "/ä"} {
+				lit := facts.GoOutExpr{Kind: facts.GoOutComposite, X: typ, Args: []facts.GoOutExpr{
+					{Kind: facts.GoOutField, Name: "Scheme", X: str(scheme)}, {Kind: facts.GoOutField, Name: "Host", X: str(host)}, {Kind: facts.GoOutField, Name: "Path", X: str(p)}}}
+				segs, ok := l.newEvaluator().urlString(scope{file: "a.go"}, lit)
+				if !ok {
+					t.Errorf("%s %s %q: not read", scheme, host, p)
+					continue
+				}
+				got, open := "", false
+				for _, s := range segs {
+					got += s.Text
+					open = open || s.Kind != SegLiteral
+				}
+				want := (&url.URL{Scheme: scheme, Host: host, Path: p}).String()
+				if !open && got != want {
+					t.Errorf("read %q, net/url writes %q", got, want)
+				}
+				if open && (&url.URL{Path: "/" + p}).EscapedPath() == "/"+p {
+					t.Errorf("%q: the path is not read, net/url writes it as it is", p)
+				}
+			}
+		}
+	}
+}

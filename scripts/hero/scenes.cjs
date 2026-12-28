@@ -47,7 +47,7 @@ module.exports = {
       await rec.click(sidebar('API'), { settle: 200 });
       await rec.page.locator('select').first().selectOption('src/frontend');
       await rec.settle(200);
-      await rec.type('input[aria-label="Filter routes and commands"]', '/flows/');
+      await rec.type('input[aria-label="Filter routes, procedures and commands"]', '/flows/');
       await rec.click('[aria-label^="HTTP GET /api/v1/flows/{flow_id},"]', { settle: 400 });
       await rec.hold(2000);
 
@@ -59,8 +59,8 @@ module.exports = {
       await rec.hold(1800);
 
       await rec.scene('unread', "What it couldn't read, and why");
-      await rec.click(sidebar("Couldn't read"), { settle: 300, until: 'text=files with no fact stored' });
-      await rec.pointTo('text=Help Graphvein read more');
+      await rec.click(sidebar("Couldn't read"), { settle: 300, until: '[data-testid="unread-cause"]' });
+      await rec.pointTo('[data-testid="unread-cause"]:has-text("client calls")');
       await rec.hold(2600);
     },
   },
@@ -73,7 +73,7 @@ module.exports = {
 
       await rec.scene('callers', 'Four frontend calls, one route');
       await rec.click(sidebar('API'), { settle: 200 });
-      await rec.type('input[aria-label="Filter routes and commands"]', '/api/config');
+      await rec.type('input[aria-label="Filter routes, procedures and commands"]', '/api/config');
       await rec.click('[aria-label^="HTTP GET /api/config,"]', { settle: 400 });
       await rec.hold(2000);
 

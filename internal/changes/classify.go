@@ -12,8 +12,10 @@ import (
 	"sort"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/decision"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/routes"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/gitref"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -51,6 +53,8 @@ var rowCodes = map[string]rowCode{
 	"C20": {edges: (*classifier).presence},
 	"C21": {nodes: (*classifier).mcpTool},
 	"C22": {edges: (*classifier).presence},
+	"C23": {nodes: (*classifier).remoteProcedure, edges: (*classifier).procedureEdge},
+	"C24": {nodes: (*classifier).supabase, edges: (*classifier).presence},
 	"D":   {nodes: (*classifier).unclassifiedNode, edges: (*classifier).unclassifiedEdge},
 }
 
@@ -86,10 +90,14 @@ func nodeRow(n *contract.Node) string {
 		return "C7"
 	case n.Kind == "server_action" || n.Kind == "action_call":
 		return "C18"
+	case n.Kind == rpc.KindProcedure || n.Kind == rpc.KindCall:
+		return "C23"
 	case n.Kind == "cli_command":
 		return "C19"
 	case n.Kind == "mcp_tool":
 		return "C21"
+	case n.Kind == "db_function" || n.Kind == "edge_function" || n.Kind == "storage_bucket":
+		return "C24"
 	case (n.Kind == "table" || n.Kind == "column") && model:
 		return "C11"
 	case n.Kind == "table":
@@ -102,7 +110,7 @@ func nodeRow(n *contract.Node) string {
 		return "C17"
 	case n.Kind == "ui_route":
 		return "C12"
-	case n.Kind == "external" || n.Kind == "api_spec":
+	case n.Kind == "external" || n.Kind == "api_spec" || n.Kind == decision.KindRecord || n.Kind == decision.KindLeftOut:
 		return "C16"
 	}
 	return "D"
@@ -132,10 +140,14 @@ func (c *classifier) edgeRow(e *contract.Edge) string {
 		return "C7"
 	case e.Kind == "exposes_action" || e.Kind == "calls_action":
 		return "C18"
+	case e.Kind == rpc.EdgeExposes || e.Kind == rpc.EdgeCalls:
+		return "C23"
 	case e.Kind == "exposes_cli_command" || e.Kind == "has_subcommand":
 		return "C20"
 	case e.Kind == "exposes_tool":
 		return "C22"
+	case supabaseEdgeKinds[e.Kind]:
+		return "C24"
 	case e.Kind == "foreign_key":
 		for side := base; side <= head; side++ {
 			if n := c.node(side, e.Source); n != nil && n.Attributes["source"] == "model" {
@@ -147,6 +159,8 @@ func (c *classifier) edgeRow(e *contract.Edge) string {
 		return "C17"
 	case angularEdges[e.Kind]:
 		return "C12"
+	case e.Kind == decision.EdgeReplaces || e.Kind == decision.EdgeAmends || e.Kind == decision.EdgeNames:
+		return "C16"
 	case e.Kind == "imports" || e.Kind == "contains" || e.Kind == "calls" || e.Kind == "passes_function":
 		return "C16"
 	}
@@ -176,7 +190,7 @@ func namedKind(record, kind string) bool {
 var seedRows = map[string]bool{
 	"C2": true, "C3": true, "C4": true, "C5": true, "C6": true, "C7": true, "C8": true,
 	"C9": true, "C10": true, "C11": true, "C12": true, "C13": true, "C16": true, "C17": true, "C18": true,
-	"C19": true, "C21": true,
+	"C19": true, "C21": true, "C23": true, "C24": true,
 }
 
 type classifier struct {
@@ -853,6 +867,27 @@ func (c *classifier) actionEdge(r *edgeRec) {
 	c.add(c.edgeItem(r, "C18", GroupServerActions))
 }
 
+// C23: remote procedures and their calls (ADR 0104), as C7: a procedure
+// by its path, type and handler, a call by its path, method and status.
+func (c *classifier) remoteProcedure(r *nodeRec) {
+	names := fixed("path", "paths", "procedure_type", "status", "handler")
+	if r.any().Kind == rpc.KindCall {
+		names = fixed("path", "method", "status")
+	}
+	c.add(c.classifyNode(r, nodeSpec{row: "C23", group: GroupProcedures, names: names,
+		unknown: func(name string, v any) bool { return isNull(name, v) || name == "status" && v == rpc.StatusDynamic }}))
+}
+
+// procedureEdge: C23's exposes_procedure is presence; calls_procedure uses
+// C5's link logic with the path in place of method and URL.
+func (c *classifier) procedureEdge(r *edgeRec) {
+	if r.any().Kind == rpc.EdgeCalls {
+		c.add(c.link(r, procedureLinkSpec))
+		return
+	}
+	c.add(c.edgeItem(r, "C23", GroupProcedures))
+}
+
 // C19: CLI commands (T104 EF) by name, path, aliases, program, framework
 // and handler (kind and identity), tier and refinement.
 func (c *classifier) cliCommand(r *nodeRec) {
@@ -865,6 +900,30 @@ func (c *classifier) cliCommand(r *nodeRec) {
 func (c *classifier) mcpTool(r *nodeRec) {
 	c.add(c.classifyNode(r, nodeSpec{row: "C21", group: GroupMCP,
 		names: withRefinement("name", "served_names", "title", "read_only", "destructive", "library", "handler", "handler_identity", "tier", "assumes", "version_read", "releases_read"), unknown: entryNull}))
+}
+
+// supabaseEdgeKinds are C24's edges.
+var supabaseEdgeKinds = map[string]bool{"calls_db_function": true, "invokes_edge_function": true, "reads_bucket": true, "writes_bucket": true, "runs_function": true, "runs_module": true}
+
+// C24: what a Supabase client reaches besides tables (ADR 0130): a function
+// of the migrations by its signature and body, an edge function by its
+// entry file and settings, a storage bucket by where it is declared and
+// whether it is public.
+func (c *classifier) supabase(r *nodeRec) {
+	names := fixed("name", "schema", "arguments", "returns", "language", "security", "uncertain", "definition_hash")
+	switch r.any().Kind {
+	case "edge_function":
+		names = fixed("name", "entry", "entry_unresolved", "enabled", "verify_jwt", "content_hash")
+	case "storage_bucket":
+		names = fixed("name", "public", "declared_in")
+	}
+	c.add(c.classifyNode(r, nodeSpec{row: "C24", group: GroupSupabase, names: names, unknown: supabaseNull}))
+}
+
+// supabaseNull: only a value the reader could not decide is unknown; a
+// setting config.toml does not state is none.
+func supabaseNull(name string, v any) bool {
+	return v == nil && (name == "schema" || name == "arguments" || name == "public")
 }
 
 // C8: migration-defined tables. Removed only when the head set's table
@@ -1367,8 +1426,8 @@ func edgeState(e *contract.Edge) *State {
 
 var rowGroups = map[string]string{
 	"C5": GroupClientCalls, "C6": GroupAPI, "C7": GroupIPC, "C9": GroupMigrationTables,
-	"C11": GroupModelTables, "C12": GroupAngular, "C16": GroupOther, "C17": GroupReact, "C18": GroupServerActions,
-	"C20": GroupCLI, "C22": GroupMCP,
+	"C11": GroupModelTables, "C12": GroupAngular, "C16": GroupOther, "C17": GroupReact, "C18": GroupServerActions, "C23": GroupProcedures,
+	"C20": GroupCLI, "C22": GroupMCP, "C24": GroupSupabase,
 }
 
 // presence: C12 and C16 edges compare presence only. A structural C16
@@ -1401,7 +1460,7 @@ func (c *classifier) presence(r *edgeRec) {
 var (
 	structuralEdges = map[string]bool{"contains": true, "imports": true}
 	classifiedRows  = map[string]bool{"C3": true, "C4": true, "C5": true, "C6": true, "C7": true, "C8": true,
-		"C9": true, "C10": true, "C11": true, "C12": true, "C17": true, "C18": true, "C19": true, "C21": true}
+		"C9": true, "C10": true, "C11": true, "C12": true, "C17": true, "C18": true, "C19": true, "C21": true, "C23": true, "C24": true}
 )
 
 // foreignKey: C9 and C11 foreign keys, added or removed only when the
@@ -1433,6 +1492,8 @@ var (
 		static: func(n *contract.Node) bool {
 			return n.Attributes["action"] != nil || n.Attributes["alternatives"] != nil
 		}}
+	procedureLinkSpec = linkSpec{row: "C23", callFields: []string{"path", "method"}, targetFields: []string{"path", "paths", "procedure_type"},
+		static: func(n *contract.Node) bool { return n.Attributes["path"] != nil }}
 	commandLinkSpec = linkSpec{row: "C7", callFields: []string{"command"}, targetFields: []string{"command"},
 		static: func(n *contract.Node) bool { return n.Attributes["command"] != nil }}
 )

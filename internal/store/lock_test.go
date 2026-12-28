@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/graphvein/graphvein/internal/egress"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/postgres"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
@@ -33,7 +34,7 @@ func TestMain(m *testing.M) {
 	if spec := os.Getenv(holderEnv); spec != "" {
 		os.Exit(holdLock(spec))
 	}
-	os.Exit(m.Run())
+	os.Exit(parsetest.Main(m))
 }
 
 // holdLock is the subprocess side of holderEnv.

@@ -1,0 +1,16 @@
+{
+  "GET /account": {
+    "reasons": [
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "version": 1
+  },
+  "GET /notes": {
+    "state": "none_seen",
+    "version": 1
+  }
+}

@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/indexrun"
 	"github.com/graphvein/graphvein/internal/parse"
 	"github.com/graphvein/graphvein/internal/projectlink"
+	"github.com/graphvein/graphvein/internal/scan"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -268,6 +269,15 @@ func indexProjectMember(ctx context.Context, at storeAt, m config.Member, parser
 	line := fmt.Sprintf("files %d, nodes %d, edges %d, diagnostics %d (parsed %d, reused %d)", s.Files, s.Nodes, s.Edges, s.Diagnostics, s.Parsed, s.Reused)
 	for _, l := range parseLines(s) {
 		line += "; " + l
+	}
+	if l := scan.LeftOutSummary(s.LeftOut, s.NotChecked); l != "" {
+		line += "; " + l
+	}
+	for _, l := range scan.CopiesSummary(s.LeftOut) {
+		line += "; " + l
+	}
+	for _, folder := range s.IncludedEmpty {
+		line += "; " + scan.AddsNothingText(folder)
 	}
 	return memberIndex{summary: line, run: &result.Run}
 }

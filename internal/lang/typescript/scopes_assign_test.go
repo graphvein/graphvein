@@ -2,12 +2,12 @@ package typescript
 
 import (
 	"context"
-	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // TestObjectAssignWrites checks the Object.assign forms of row TSX-25 one
@@ -47,7 +47,7 @@ func TestObjectAssignWrites(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.form, func(t *testing.T) {
 			src := []byte(c.source + ";\n")
-			results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: src}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+			results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: src}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 			if err != nil || results[0].Err != nil {
 				t.Fatal(err, results[0].Err)
 			}

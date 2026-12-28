@@ -1,6 +1,13 @@
 {
   "diagnostics": [
     {
+      "code": "folder_names_not_checked",
+      "file": "",
+      "message": "not checked with Git: vendor",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "component_manifest_unread",
       "file": "app/Cargo.toml",
       "message": "app/Cargo.toml: TOML the reader does not accept (line 16: unsupported string escape); its directory is an unread component of unknown kind (row CM-U1)",

@@ -10,7 +10,7 @@ import type { Config, ConfigKey, EditResult, MapEntry, Operation, SettingValue }
 /** SectionId names a section of the page, in page order. It is also the
  * section's stable anchor (#/settings?at=editor): the editor chooser and
  * the Help guide link to it, so an id never changes once published. */
-export type SectionId = "editor" | "labels" | "indexing" | "matching" | "explorer" | "tryit" | "architecture" | "other" | "unlisted";
+export type SectionId = "editor" | "labels" | "indexing" | "matching" | "explorer" | "tryit" | "architecture" | "agent" | "other" | "unlisted";
 
 export const SECTIONS: readonly { id: SectionId; title: string; note: string }[] = [
   { id: "editor", title: "Editor", note: "which editor the file links open" },
@@ -20,6 +20,7 @@ export const SECTIONS: readonly { id: SectionId; title: string; note: string }[]
   { id: "explorer", title: "Explorer path values", note: "edited in the Explorer" },
   { id: "tryit", title: "Try it environments", note: "edited in the Explorer's try it" },
   { id: "architecture", title: "Architecture", note: "the map" },
+  { id: "agent", title: "Your agent", note: "texts your own agent writes" },
   { id: "other", title: "Other keys", note: "edited in the YAML view" },
   // A form key this UI does not describe yet (a newer server): shown by
   // its name, never dropped.
@@ -34,7 +35,7 @@ export interface Field {
 }
 
 /** FIELDS describes the form keys of the settings claim contract
- * (ST-1..ST-11, ST-31, ST-32). A key the server sends that is not here goes to the
+ * (ST-1..ST-11, ST-31, ST-32, ST-53). A key the server sends that is not here goes to the
  * "unlisted" section under its own name. */
 export const FIELDS: Readonly<Record<string, Field>> = {
   "ide.editor": { label: "Editor for links", help: "Which editor the IDE buttons open.", section: "editor" },
@@ -50,6 +51,11 @@ export const FIELDS: Readonly<Record<string, Field>> = {
   "openapi.exclude": { label: "OpenAPI files: exclude", help: "Files never read as specs.", section: "matching" },
   "clients.link_generated_output": { label: "Link generated output", help: "Link calls in committed bundler output (off: listed as not linked by design).", section: "matching" },
   "architecture.hide": { label: "Hidden components", help: "Component directories hidden by default on the map.", section: "architecture" },
+  "understanding.allow": {
+    label: "Text written by a model",
+    help: "The most this repository allows. \"Off\" removes the tab and refuses the commands for everyone who uses this graphvein.yaml. If it is not set, the overview is allowed.",
+    section: "agent",
+  },
 };
 
 /** fieldOf describes a key, falling back to its own name. */

@@ -19,7 +19,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
-	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/generated"
 	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
@@ -85,6 +85,9 @@ type TextQuery struct {
 	Offset, Limit int
 	// Budget replaces TextSearchBudget when positive.
 	Budget time.Duration
+	// DotFoldersLast lists the files in folders whose name starts with a
+	// dot (.github) after the others; both parts stay in path order.
+	DotFoldersLast bool
 }
 
 // TextCount counts matching lines and the files that hold them.
@@ -98,6 +101,12 @@ type TextCount struct {
 type TextMatch struct {
 	Line int    `json:"line"`
 	Text string `json:"text"`
+	// Ranges are the matched parts of Text, start and end (exclusive) in
+	// UTF-16 units, what a browser slices. Column is the byte column of the
+	// first one in the file's own line, 0 where the masking changed the
+	// bytes before it.
+	Ranges [][2]int `json:"-"`
+	Column int      `json:"-"`
 	// Before and After are the lines around the match, on request.
 	Before []string `json:"before,omitempty"`
 	After  []string `json:"after,omitempty"`
@@ -113,6 +122,10 @@ type TextGroup struct {
 	Node      *contract.Node `json:"-"`
 	Category  string         `json:"-"`
 	FileState string         `json:"-"`
+	// FileID is the identity of the file's stored node, "" without one, and
+	// FileLines the number of matching lines in the whole file.
+	FileID    string `json:"-"`
+	FileLines int    `json:"-"`
 	// TestCode marks a match inside test code of a production file.
 	TestCode bool        `json:"-"`
 	Matches  []TextMatch `json:"matches"`
@@ -425,23 +438,6 @@ func normalized(data []byte) []byte {
 	return bytes.ReplaceAll(bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n")), []byte("\r"), []byte("\n"))
 }
 
-// lockFiles are the files a package manager writes.
-var lockFiles = map[string]bool{"package-lock.json": true, "npm-shrinkwrap.json": true, "yarn.lock": true, "pnpm-lock.yaml": true, "bun.lock": true, "deno.lock": true, "uv.lock": true,
-	"poetry.lock": true, "Pipfile.lock": true, "pdm.lock": true, "Cargo.lock": true, "go.sum": true, "composer.lock": true, "Gemfile.lock": true, "pubspec.lock": true, "packages.lock.json": true, "gradle.lockfile": true}
-
-// generatedName finds minified code and source maps by their name.
-var generatedName = regexp.MustCompile(`\.(?:min\.(?:js|mjs|css)|(?:js|mjs|css)\.map)$`)
-
-// generatedNote finds the note a generator writes at the top of a file: Go's
-// convention, and the @generated mark many other generators write.
-var generatedNote = regexp.MustCompile(`(?m)^\W*Code generated .* DO NOT EDIT\.?\W*$|^\W*@generated\b`)
-
-// generatedText reports a file a program wrote: a lock file, minified code,
-// a source map, a bundle (ADR 0085) or a file whose first lines say so.
-func generatedText(file string, data []byte) bool {
-	return lockFiles[path.Base(file)] || generatedName.MatchString(file) || clients.BuiltBundle(file, data) || generatedNote.Match(data[:min(len(data), 1024)])
-}
-
 // prose finds documents written for readers, wherever they are.
 var prose = regexp.MustCompile(`(?i)\.(?:md|mdx|markdown|rst|adoc)$`)
 
@@ -479,6 +475,14 @@ func SearchText(ctx context.Context, root, repository string, s store.Store, q T
 	if err != nil {
 		return TextAnswer{}, err
 	}
+	h := &apiHandler{opt: Options{Root: root, Repository: repository, Store: s}}
+	return searchText(ctx, h, pattern, q, started, nil)
+}
+
+// searchText is SearchText for a compiled pattern. finish, when set, reads
+// what else an answer needs inside the same consistency check.
+func searchText(ctx context.Context, h *apiHandler, pattern textPattern, q TextQuery, started time.Time, finish func(rd *reader, runs []store.Run, hashes map[string]string, out TextAnswer) error) (TextAnswer, error) {
+	root := h.opt.Root
 	keep, err := textFilter(q.Path)
 	if err != nil {
 		return TextAnswer{}, err
@@ -487,8 +491,7 @@ func SearchText(ctx context.Context, root, repository string, s store.Store, q T
 	if scope == "" {
 		scope = TextProduction
 	}
-	h := &apiHandler{opt: Options{Root: root, Repository: repository, Store: s}}
-	body, err := h.consistent(ctx, func(ctx context.Context, rd *reader, _ []store.Run) (any, error) {
+	body, err := h.consistent(ctx, func(ctx context.Context, rd *reader, runs []store.Run) (any, error) {
 		hashes, err := rd.fileHashes()
 		if err != nil {
 			return nil, err
@@ -499,7 +502,14 @@ func SearchText(ctx context.Context, root, repository string, s store.Store, q T
 				files = append(files, f)
 			}
 		}
-		sort.Strings(files)
+		sort.Slice(files, func(i, j int) bool {
+			if q.DotFoldersLast {
+				if a, b := inDotFolder(files[i]), inDotFolder(files[j]); a != b {
+					return b
+				}
+			}
+			return files[i] < files[j]
+		})
 		budget := q.Budget
 		if budget <= 0 {
 			budget = TextSearchBudget
@@ -526,7 +536,9 @@ func SearchText(ctx context.Context, root, repository string, s store.Store, q T
 				kept = append(kept, f)
 			}
 		}
-		out.Groups, err = textGroups(rd, root, hashes, kept, pattern, q)
+		if out.Groups, err = textGroups(rd, root, hashes, kept, pattern, q); err == nil && finish != nil {
+			err = finish(rd, runs, hashes, out)
+		}
 		return out, err
 	})
 	if err != nil {
@@ -535,6 +547,12 @@ func SearchText(ctx context.Context, root, repository string, s store.Store, q T
 	out := body.(TextAnswer)
 	out.Elapsed = time.Since(started)
 	return out, nil
+}
+
+// inDotFolder reports whether a folder of a file's path starts with a dot.
+func inDotFolder(file string) bool {
+	folder := path.Dir(file)
+	return folder != "." && (folder[0] == '.' || strings.Contains(folder, "/."))
 }
 
 // scanText searches files side by side. A file the time did not reach is
@@ -580,7 +598,7 @@ func scanText(ctx context.Context, root string, files []string, pattern textPatt
 				results[i].state, results[i].long = searched, longLines(data)
 				if len(lines) > 0 {
 					m := fileMatches{file: files[i], lines: lines, hash: contract.ContentHash(data)}
-					if generatedText(files[i], data) {
+					if generated.Text(files[i], data) {
 						m.category = TextGenerated
 					}
 					results[i].matches = m
@@ -694,11 +712,26 @@ func textGroups(rd *reader, root string, hashes map[string]string, found []fileM
 			t := newSourceText(data)
 			changed = &t
 		}
+		fileID := ""
+		for _, n := range nodes {
+			if n.Kind == "file" {
+				fileID = n.Identity
+			}
+		}
 		lines := textLines(data)
 		texts := secretclass.HideLinesAt(f.file, lines, page)
 		for i, line := range page {
 			n := textNode(nodes, line, changed)
-			m := TextMatch{Line: line, Text: shownText(cutBytes(texts[i], MaxTextLine), pattern.re)}
+			masked := cutBytes(texts[i], MaxTextLine)
+			m := TextMatch{Line: line}
+			at := 0
+			m.Text, m.Ranges, at = shownText(masked, pattern.re)
+			if own := lines[line-1]; at <= len(own) && own[:at] == masked[:at] {
+				m.Column = at
+				if line == 1 && strings.HasPrefix(string(data[:min(len(data), len(bom))]), bom) {
+					m.Column += len(bom)
+				}
+			}
 			if q.Context > 0 {
 				m.Before = around(f.file, lines, max(1, line-q.Context), line-1)
 				m.After = around(f.file, lines, line+1, min(len(lines), line+q.Context))
@@ -707,7 +740,7 @@ func textGroups(rd *reader, root string, hashes map[string]string, found []fileM
 				out[k].Matches = append(out[k].Matches, m)
 				continue
 			}
-			g := TextGroup{File: f.file, Node: n, Category: f.category, FileState: state, Matches: []TextMatch{m}}
+			g := TextGroup{File: f.file, Node: n, Category: f.category, FileState: state, FileID: fileID, FileLines: len(f.lines), Matches: []TextMatch{m}}
 			g.TestCode = n != nil && n.Attributes["scope"] == "test" && f.category == TextProduction
 			out = append(out, g)
 		}
@@ -734,26 +767,52 @@ func around(file string, lines []string, from, to int) []string {
 	return out
 }
 
-// shownText is a matching line without its indentation, cut around the
-// match when it is longer than maxShownLine.
-func shownText(line string, re *regexp.Regexp) string {
+// shownText is a matching line without its indentation, cut around the first
+// match when it is longer than maxShownLine, with the matched parts of what
+// is shown (TextMatch.Ranges) and the byte column of the first in line.
+func shownText(line string, re *regexp.Regexp) (string, [][2]int, int) {
+	matches := matchedParts(line, re)
+	first := 0
+	if len(matches) > 0 {
+		first = matches[0][0]
+	}
 	text := strings.TrimSpace(line)
-	r := []rune(text)
-	if len(r) <= maxShownLine {
-		return text
-	}
-	start := 0
-	if m := re.FindStringIndex(text); m != nil {
+	// from and to bound the shown part, in bytes of line.
+	from := strings.Index(line, text)
+	to := from + len(text)
+	before, after := "", ""
+	if r := []rune(text); len(r) > maxShownLine {
 		// A third of the room stands before the match.
-		start = max(0, utf8.RuneCountInString(text[:m[0]])-maxShownLine/3)
+		start := max(0, utf8.RuneCountInString(line[from:max(from, min(first, to))])-maxShownLine/3)
+		start = min(start, len(r)-maxShownLine)
+		if start > 0 {
+			before = "…"
+		}
+		if start+maxShownLine < len(r) {
+			after = "…"
+		}
+		from += len(string(r[:start]))
+		to = from + len(string(r[start:start+maxShownLine]))
 	}
-	start = min(start, len(r)-maxShownLine)
-	out := string(r[start : start+maxShownLine])
-	if start > 0 {
-		out = "…" + out
+	ranges := [][2]int{}
+	for _, m := range matches {
+		a, b := max(m[0], from), min(m[1], to)
+		if a < b {
+			start := utf16Len(before) + utf16Len(line[from:a])
+			ranges = append(ranges, [2]int{start, start + utf16Len(line[a:b])})
+		}
 	}
-	if start+maxShownLine < len(r) {
-		out += "…"
+	return before + line[from:to] + after, ranges, first
+}
+
+// matchedParts are the byte ranges of a line that re matches, without empty
+// ones.
+func matchedParts(line string, re *regexp.Regexp) [][]int {
+	var out [][]int
+	for _, m := range re.FindAllStringIndex(line, -1) {
+		if m[0] < m[1] {
+			out = append(out, m)
+		}
 	}
 	return out
 }
@@ -763,8 +822,8 @@ func shownText(line string, re *regexp.Regexp) string {
 // no place to go on from.
 var textNodeRank = map[string]int{
 	"function": 1, "method": 1, "constructor": 1, "macro": 1,
-	"route": 2, "cli_command": 2, "mcp_tool": 2, "server_action": 2, "tauri_command": 2, "rpc_procedure": 2, "api_operation": 2,
-	"class": 3, "interface": 3, "struct": 3, "enum": 3, "trait": 3, "record": 3, "union": 3, "type": 3, "type_alias": 3, "table": 3, "constant": 3, "variable": 3,
+	"route": 2, "cli_command": 2, "mcp_tool": 2, "server_action": 2, "tauri_command": 2, "rpc_procedure": 2, "api_operation": 2, "db_function": 2, "edge_function": 2,
+	"class": 3, "interface": 3, "struct": 3, "enum": 3, "trait": 3, "record": 3, "union": 3, "type": 3, "type_alias": 3, "table": 3, "storage_bucket": 3, "constant": 3, "variable": 3,
 	"file": 4,
 }
 

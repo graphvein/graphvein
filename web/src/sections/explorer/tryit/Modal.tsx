@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 /** Modal renders an open dialog; mounting opens it, unmounting closes it
  * and returns focus to the element that had it. tone colours the frame:
  * "danger" for production and certificate warnings. */
-export function Modal({ title, onClose, children, tone, wide, testId }: { title: ReactNode; onClose: () => void; children: ReactNode; tone?: "danger" | "warn"; wide?: boolean; testId?: string }) {
+export function Modal({ title, onClose, children, tone, wide, testId, className }: { title: ReactNode; onClose: () => void; children: ReactNode; tone?: "danger" | "warn"; wide?: boolean; testId?: string; className?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const closed = useEffectEvent(onClose);
   useEffect(() => {
@@ -47,6 +47,7 @@ export function Modal({ title, onClose, children, tone, wide, testId }: { title:
         wide === true && "w-[min(760px,calc(100vw-32px))]",
         tone === "danger" && "border-unmatched/60",
         tone === "warn" && "border-dynamic/60",
+        className,
       )}
     >
       <div className={cn("flex items-start gap-2 border-b px-4 py-3", tone === "danger" && "bg-unmatched-soft", tone === "warn" && "bg-dynamic-soft")}>

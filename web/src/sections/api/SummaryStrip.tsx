@@ -27,11 +27,14 @@ import {
   rawLabel,
 } from "@/api/categories";
 import type { TransportSummary } from "@/api/endpoints";
+import { frameworkName } from "@/lib/rpcFrameworks";
 import { cn } from "@/lib/utils";
 import { barParts, noneFound, type CoverageActions } from "@/sections/api/coverage";
+import { LoginChip } from "@/sections/api/login/LoginControls";
+import { loginCounts } from "@/sections/api/login/loginFilter";
 import { BAR_CLASS, StackedBar, TransportBadge } from "@/sections/api/parts";
 
-const ACCENT: Record<string, string> = { http: "bg-http-bar", tauri_ipc: "bg-ipc-bar", server_action: "bg-action-bar" };
+const ACCENT: Record<string, string> = { http: "bg-http-bar", tauri_ipc: "bg-ipc-bar", server_action: "bg-action-bar", rpc: "bg-action-bar" };
 const CHIP =
   "inline-flex h-[26px] items-center gap-1.5 whitespace-nowrap rounded-md border px-2 text-[12.5px] text-muted-foreground max-[1299px]:gap-1 max-[1299px]:px-1.5";
 /** WORDS hides a chip's words below 1300 px (T061 open question 9): the
@@ -77,7 +80,13 @@ export function useCoverageOpen(): [boolean, (open: boolean) => void] {
 /** COVERAGE_PANEL_ID is the id of the cards the disclosure controls. */
 export const COVERAGE_PANEL_ID = "api-coverage-panel";
 
-function Row({ t, scope, actions, filtered }: { t: TransportSummary; scope: string; actions: CoverageActions; filtered: boolean }) {
+/** StripLogin is the login check filter as the strips' count switches it. */
+export interface StripLogin {
+  active: boolean;
+  onToggle: () => void;
+}
+
+function Row({ t, scope, actions, filtered, login }: { t: TransportSummary; scope: string; actions: CoverageActions; filtered: boolean; login: StripLogin | undefined }) {
   // Project mode: the project's counts (T022 MR-UI); the repository's own
   // linked percentage is in the tooltip.
   const project = t.calls.repository_by_status !== null;
@@ -93,7 +102,7 @@ function Row({ t, scope, actions, filtered }: { t: TransportSummary; scope: stri
         </span>
         {t.frameworks.length > 0 && (
           // Below 1300 px the list group header still names them.
-          <span className="max-w-[180px] truncate text-muted-foreground max-[1299px]:hidden">{t.frameworks.join(", ")}</span>
+          <span className="max-w-[180px] truncate text-muted-foreground max-[1299px]:hidden">{t.frameworks.map(frameworkName).join(", ")}</span>
         )}
       </span>
       {!filtered && (
@@ -159,6 +168,7 @@ function Row({ t, scope, actions, filtered }: { t: TransportSummary; scope: stri
           </button>
         );
       })}
+      {login !== undefined && <LoginChip counts={loginCounts(t.endpoints)} active={login.active} onToggle={login.onToggle} className={CHIP} wordsClass={WORDS} />}
     </div>
   );
 }
@@ -174,6 +184,7 @@ export function SummaryStrip({
   open,
   onOpen,
   filtered = false,
+  login,
 }: {
   transports: TransportSummary[];
   scope: string;
@@ -185,6 +196,9 @@ export function SummaryStrip({
    * linked percentage, the calls' counts and the coverage cards, which
    * are the whole repository's, are not shown (ADR 0116). */
   filtered?: boolean;
+  /** The count of routes without a login check seen, which filters the
+   * list; absent: not shown. */
+  login?: StripLogin | undefined;
 }) {
   const full = transports.filter((t) => (filtered ? t.endpoints.length > 0 : !noneFound(t)));
   if (full.length === 0) return null;
@@ -194,7 +208,7 @@ export function SummaryStrip({
         {full.map((t) => (
           <div key={t.transport} className="relative">
             <span aria-hidden="true" className={cn("absolute inset-y-1.5 left-0 w-[3px] rounded-r-[2px]", ACCENT[t.transport])} />
-            <Row t={t} scope={scope} actions={actions} filtered={filtered} />
+            <Row t={t} scope={scope} actions={actions} filtered={filtered} login={login} />
           </div>
         ))}
       </div>

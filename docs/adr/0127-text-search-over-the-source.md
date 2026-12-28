@@ -1,6 +1,6 @@
 # ADR 0127 - Text search over the source
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-25
 
 ## Context
@@ -101,3 +101,63 @@ credential or what looks like one, without a difference.
   limit in a large repository. The answer then counts the files not searched.
 - The nearest names are found by letters and words. A name with another word
   for the same thing is not among them.
+
+## Addition of 2026-12-27: the search in the web UI
+
+**Status:** Accepted (delegated review, 2026-12-28)
+
+### Context
+
+The search was in the terminal and for agents only. In the web UI, jump-to
+finds names and paths; a user who looked for an error message or a setting
+found nothing there and had to leave the app.
+
+### Options considered
+
+**When a search starts.** On langflow (10,233 files) a search for a whole word
+takes about a second, one for its first letters up to the time limit, because
+they are on nearly every line. (1) At every key, or after a pause: of the
+searches started while a word was typed, 1 of 19 and 1 of 5 finished. (2) On
+Enter (chosen): one search, for what was meant.
+
+**Where the text of the side panel comes from.** (1) A new endpoint for a file
+by its path: a second reader of files with rules of its own. (2) The lines
+around each match in the search's answer: no whole file, and up to 500 times
+the text. (3) Pages of the existing source endpoint (chosen).
+
+**Who finds the matched parts.** (1) The browser: it reads some Go expressions
+differently. (2) The server (chosen).
+
+### Decision
+
+- **`GET /api/v0/search/text`** answers `SearchText` for a repository and, with
+  one time limit and one page across its members, for a project. Rows TX-1 to
+  TX-17 of the [claim contract](../contract/claims/text-search.md) say what an
+  answer may state. It adds the matched parts of each line, the number of
+  matching lines per file and an editor link per line, and lists files in
+  folders whose name starts with a dot last. The terminal and the MCP tool
+  keep path order.
+- **`GET /api/v0/source`** takes `from`, a page of 400 lines of the node's file,
+  and `mark`, whose matches on the returned lines it adds. The request still
+  names a node, never a path (ADR 0044), and the marks are found on the masked
+  lines, so neither confirms a credential.
+- **Jump-to has two sides**, "Routes & symbols" and "Text in files", switched
+  by Shift+Enter; each keeps its result. A text is searched on Enter and again
+  when a chip or an option changes; a new search aborts the one before.
+- **A side panel** shows the whole file of the selected row on both sides. Only
+  the lines in view are in the page, and pages are read as they come into view.
+- **`graphvein mcp` answers what it has read** before it ends with its input.
+  The session ended at once and lost the answers still being written. The wait
+  ends with the last answer, when the output is closed, or after 2 minutes.
+
+### Consequences
+
+- A file saved while it is searched is the answer `index_changed`, which the
+  web UI asks once more.
+- In a file that changed after the search the panel says so and points at no
+  line.
+
+### Known gaps
+
+- Two searches in two browser tabs share the processors; neither is refused.
+- The panel has no syntax colours.

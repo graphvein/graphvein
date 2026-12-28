@@ -1,6 +1,6 @@
 # Claim contract: Settings (graphvein.yaml keys, origins, guarded edit)
 
-**Status:** in force with ADR 0088 (accepted, delegated review, 2026-11-25). Rows `ST-1`..`ST-52` are
+**Status:** in force with ADR 0088 (accepted, delegated review, 2026-11-25). Rows `ST-1`..`ST-53` are
 reserved for this contract; `ST-1`..`ST-30` are the server's (task T039,
 recorded in the T039 task record (internal)). `ST-31` and `ST-32` are the
 keys `ui.impact_depth` and `ui.chain_depth` (T042); `ST-33`..`ST-40` stay
@@ -43,6 +43,7 @@ unchanged files.
 | ST-11 | `architecture.hide` | list of strings | not set | at_once (architecture endpoints) |
 | ST-31 | `ui.impact_depth` | integer 1 to 10 (number without fraction); the depth the Impact tab's change impact starts with; this browser's choice (Settings or the tab's depth switch) wins in the UI | `3` | at_once (`GET /api/v0/ui`) |
 | ST-32 | `ui.chain_depth` | integer 1 to 10 (number without fraction); the depth the architecture evidence chain starts with; this browser's choice (Settings or the chain's depth switch) wins in the UI | `6` | at_once (`GET /api/v0/ui`) |
+| ST-53 | `understanding.allow` | enum `off`, `overview` (string); the other words the decoder accepts stay as written and count as `overview`; the YAML word `false` is `off`; it only restricts, so there is no default | not set | at_once (`GET /api/v0/pages/overview`, `graphvein task`) |
 
 Which values a key accepts beyond its JSON type (a choice, a range, a
 pattern) is decided only by the strict decoder of `graphvein.yaml`

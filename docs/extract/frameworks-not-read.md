@@ -154,7 +154,10 @@ typer-slim, the MCP Python SDK, FastMCP and fastmcp-slim;
 well: its packages are on the read list and rows FN-F75..FN-F79 and
 FN-F88 are retired. The Rust reader (clap's derive and builder, rmcp;
 [entry-rust.md](../contract/claims/entry-rust.md)) is part of it too: its
-packages are on the read list and rows FN-F83..FN-F87 are retired. Rows
+packages are on the read list and rows FN-F83..FN-F87 are retired. tRPC is
+read since extractors-72 ([trpc.md](trpc.md)): `@trpc/server` is on the read
+list and row FN-F7 is retired. Effect RPC is read since the same version
+([effect-rpc.md](effect-rpc.md)): `@effect/rpc` is on the read list. Rows
 FN-F46..FN-F69 are libraries no reader was designed for: they are found,
 not read until a reader for them ships; the change that ships one moves
 its packages to the read list.
@@ -167,7 +170,6 @@ its packages to the read list.
 | FN-F4 | npm | `koa` | Koa | http_routes |
 | FN-F5 | npm | `@hapi/hapi` | hapi | http_routes |
 | FN-F6 | npm | `elysia` | Elysia | http_routes |
-| FN-F7 | npm | `@trpc/server` | tRPC | rpc |
 | FN-F8 | npm | `@grpc/grpc-js` | gRPC | rpc |
 | FN-F9 | npm | `mongoose` | Mongoose | orm |
 | FN-F10 | npm | `kysely` | Kysely | orm |
@@ -315,7 +317,7 @@ Alembic, GORM v1), and a second notice would contradict what is read.
 
 | Ecosystem | Packages |
 |---|---|
-| npm | `express`, `express-promise-router`, `next`, `@angular/core`, `@angular/router`, `@angular/common`, `@tauri-apps/api`, `axios`, `swr`, `@hey-api/client-fetch`, `orval`, `@supabase/supabase-js`, `prisma`, `@prisma/client`, `drizzle-orm`, `drizzle-kit`, `sequelize`, `typeorm`, `@nestjs/typeorm`, `commander`, `@commander-js/extra-typings`, `yargs`, `@modelcontextprotocol/sdk`, `@modelcontextprotocol/server` |
+| npm | `express`, `express-promise-router`, `next`, `@angular/core`, `@angular/router`, `@angular/common`, `@tauri-apps/api`, `axios`, `swr`, `@hey-api/client-fetch`, `orval`, `@supabase/supabase-js`, `prisma`, `@prisma/client`, `drizzle-orm`, `drizzle-kit`, `sequelize`, `typeorm`, `@nestjs/typeorm`, `commander`, `@commander-js/extra-typings`, `yargs`, `@modelcontextprotocol/sdk`, `@modelcontextprotocol/server`, `@trpc/server`, `@effect/rpc` |
 | python | `fastapi`, `starlette`, `sqlmodel`, `sqlalchemy`, `alembic`, `pydantic`, `click`, `typer`, `typer-slim`, `mcp`, `fastmcp`, `fastmcp-slim` |
 | go | `github.com/go-chi/chi`, `github.com/gin-gonic/gin`, `github.com/labstack/echo/v4`, `github.com/gorilla/mux`, `gorm.io/gorm`, `github.com/jinzhu/gorm`, `github.com/spf13/cobra`, `github.com/modelcontextprotocol/go-sdk`, `github.com/mark3labs/mcp-go` |
 | cargo | `axum`, `tauri`, `diesel`, `sqlx`, `clap`, `clap_derive`, `clap_builder`, `rmcp`, `rmcp-macros` |

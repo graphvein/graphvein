@@ -1,0 +1,5 @@
+{
+  "name": "web",
+  "private": true,
+  "dependencies": { "@supabase/supabase-js": "2.119.2", "next": "16.2.10" }
+}

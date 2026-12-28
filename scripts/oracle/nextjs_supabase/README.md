@@ -135,3 +135,29 @@ from `server_actions.rs` at `next` 14.1.0 to 16.4.2) and row SA-C1's
 element rule (`action` on an intrinsic `form` or next/form's `Form`,
 `formAction` on an intrinsic `button` or `input`, resolved by the
 checker).
+
+## Calls of functions, edge functions and storage
+
+`supabase_calls.cjs` runs the linked calls of our own fixtures (rows SB-R, SB-E and
+SB-S of `docs/extract/supabase.md`) through the real `@supabase/supabase-js` with a
+`fetch` that records the request and sends nothing. It evaluates the text of a call,
+so never give it another repository. Install each version in its own directory with
+`npm install --ignore-scripts`, then:
+
+```bash
+GRAPHVEIN_SUPABASE_JS_DIRS=/path/2.39.3:/path/2.119.2 \
+  go test ./internal/extract/tableaccess -count=1 -run TestSupabaseCallsOracle -v
+```
+
+`TestSupabaseRPCOracle` also runs the fixture's migrations on a PostgreSQL 17 test
+server, starts PostgREST on that database and sends it the recorded requests: a
+linked call must run the linked function, and a call left open must be refused.
+The functions and buckets the migrations leave behind are compared with the server by
+`TestSupabaseFunctionsPostgres` in `internal/extract/schema`, which needs only
+`GRAPHVEIN_TEST_POSTGRES_URL`.
+
+```bash
+GRAPHVEIN_TEST_POSTGRES_URL=... GRAPHVEIN_POSTGREST_BIN=/path/postgrest \
+GRAPHVEIN_SUPABASE_JS_DIRS=/path/2.119.2 \
+  go test ./internal/extract/tableaccess -count=1 -run TestSupabaseRPCOracle -v
+```

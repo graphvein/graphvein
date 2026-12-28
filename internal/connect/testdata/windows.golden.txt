@@ -1,0 +1,77 @@
+=== graphvein connect claude-code "D:\src\my shop"
+Connect Claude Code to D:\src\my shop.
+
+Run:
+
+  cd "D:\src\my shop"
+  claude mcp add --scope local graphvein -- "C:/Tools/Graphvein 1/graphvein.exe" mcp "D:/src/my shop"
+
+Claude Code then offers this index when you work in this repository. Its files are not changed.
+Check:  claude mcp list, after a restart of Claude Code
+Undo:   graphvein connect claude-code "D:\src\my shop" --remove
+=== graphvein connect codex "D:\src\my shop"
+Connect Codex to D:\src\my shop.
+
+Create C:\Users\Ada B\.codex\config.toml:
+
+  [mcp_servers.graphvein]
+  command = "C:/Tools/Graphvein 1/graphvein.exe"
+  args = ["mcp", "D:/src/my shop"]
+
+Codex was not found on this computer. If it keeps its settings in another folder, set CODEX_HOME to that folder and run this command again.
+Codex then offers this index in every folder you work in.
+Check:  /mcp in Codex, after a restart of Codex
+Undo:   graphvein connect codex "D:\src\my shop" --remove
+=== graphvein connect opencode "D:\src\my shop"
+Connect OpenCode to D:\src\my shop.
+
+Create C:\Users\Ada B\.config\opencode\opencode.json:
+
+  {
+    "mcp": {
+      "graphvein": {
+        "type": "local",
+        "command": ["C:/Tools/Graphvein 1/graphvein.exe", "mcp", "D:/src/my shop"]
+      }
+    }
+  }
+
+OpenCode then offers this index in every folder you work in.
+Check:  opencode mcp list, after a restart of OpenCode
+Undo:   graphvein connect opencode "D:\src\my shop" --remove
+=== graphvein connect t3-code "D:\src\my shop"
+Connect T3 Code to D:\src\my shop.
+
+Create C:\Users\Ada B\.t3\userdata\settings.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "command": "C:/Tools/Graphvein 1/graphvein.exe",
+        "args": ["mcp", "D:/src/my shop"]
+      }
+    }
+  }
+
+T3 Code was not found on this computer. If it keeps its settings in another folder, set T3CODE_HOME to that folder and run this command again.
+T3 Code then offers this index in every folder you work in.
+Check:  Settings, Tools in T3 Code, after a restart of T3 Code
+Undo:   graphvein connect t3-code "D:\src\my shop" --remove
+=== graphvein connect antigravity "D:\src\my shop"
+Connect Google Antigravity to D:\src\my shop.
+
+Create C:\Users\Ada B\.gemini\config\mcp_config.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "command": "C:/Tools/Graphvein 1/graphvein.exe",
+        "args": ["mcp", "D:/src/my shop"]
+      }
+    }
+  }
+
+Google Antigravity was not found on this computer.
+Google Antigravity then offers this index in every folder you work in.
+Check:  agy mcp list, or Plugins, Installed, MCP Servers in the app, after a restart of Google Antigravity
+Undo:   graphvein connect antigravity "D:\src\my shop" --remove

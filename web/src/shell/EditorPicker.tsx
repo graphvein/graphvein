@@ -271,7 +271,7 @@ function ControlTip({ active }: { active: Active }) {
         {rest.length > 0 ? ` · ${rest.join(", ")}` : ""}
       </span>
       {active.warnings.map((w) => (
-        <span key={w} className="text-stale">
+        <span key={w} className="text-stale-text">
           {w}
         </span>
       ))}
@@ -302,6 +302,16 @@ export interface Option {
   shortNote?: string;
 }
 
+/** FORMER_NAME is the name an editor had until lately: the list says it
+ * beside the new one, everything else uses the new name alone. */
+const FORMER_NAME: Record<string, string> = { cursor: "Cursor" };
+
+function listName(p: EditorPreset): string {
+  const name = p.label.replace(/^Open in /, "");
+  const former = FORMER_NAME[p.editor];
+  return former === undefined ? name : `${name} (formerly ${former})`;
+}
+
 /** presetOptions are the picker's editor rows, one per preset in the
  * server's order, with its mark and its verification note. The first-click
  * chooser (components/EditorLink.tsx) offers the same rows, so both name
@@ -312,7 +322,7 @@ export function presetOptions(state: EditorState): Option[] {
     const c = caveatOf(p);
     return {
       value: p.editor,
-      label: p.label.replace(/^Open in /, ""),
+      label: listName(p),
       mark: presetMark(p.editor),
       marker: state.choice === p.editor ? "yours" : null,
       note: c !== null && c.badge === "warn" ? `${c.word}: ${p.note}` : p.note,

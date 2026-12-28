@@ -4,19 +4,30 @@
 // table or the never-called state) and Flow (the graph, drawn by the lazy
 // Flow tab and passed in as `flow`).
 
-import { ArrowUpRight, TriangleAlert } from "lucide-react";
-import { lazy, Suspense, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { ArrowUpRight, ChevronDown, ChevronRight, TriangleAlert } from "lucide-react";
+import { lazy, Suspense, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { categoryCounts, CATEGORY_LABEL, neverCalledLabel, neverScoped, POSSIBLY_CALLED, TRANSPORT_LABEL } from "@/api/categories";
 import type { EndpointDetail as Detail, PresentedNode, TransportSummary } from "@/api/endpoints";
 import { serviceTitle, type ServiceOwner } from "@/api/services";
 import { NamePanel, PendingLinks, ServiceContradiction, ServiceNaming, useNamedFocus, usePendingLinks, type NamingState } from "@/components/NameService";
-import { NO_PATH_TITLE, NO_PATH_WORDS, declaredPath, entryAssumptions, isFullPathEntry, chosenPath, noPathKind, pathAssumptions, pathAssumptionTitle, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths } from "@/lib/routePath";
+import { NO_PATH_TITLE, NO_PATH_WORDS, declaredPath, entryAssumptions, isFullPathEntry, chosenPath, noPathKind, pathAssumptions, pathAssumptionTitle, prefixSentence, prefixUnknownPaths, servedPath, shadowedPaths } from "@/lib/routePath";
 import { AssumptionLine, AssumptionMark } from "@/components/Assumptions";
+import { frameworkName } from "@/lib/rpcFrameworks";
+import { MarkerIcon, Tip } from "@/components/markers/Markers";
+import { PeekPopover } from "@/components/PeekPopover";
+import { NamedInDecisions } from "@/components/NamedInDecisions";
+import { useFold } from "@/components/fold";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { SideIcon, SideNote, SideSection } from "@/components/SideSection";
 import { cn } from "@/lib/utils";
+import { unreadHash } from "@/sections/unread/model";
 import { codeName } from "@/lib/words";
 import { ChipLinksProvider } from "@/sections/explorer/chipLinks";
 import { explorerRouteHash } from "@/sections/explorer/params";
+import { LoginSection } from "@/sections/api/login/LoginSection";
+import type { LoginClient } from "@/api/loginCheck";
+import { OutsideSection } from "@/sections/api/OutsideSection";
 import { ProjectCallers } from "@/sections/api/ProjectCallers";
 import { CallersTable, PeekButton, shownNearMisses, splitCallers } from "@/sections/api/CallersTable";
 import { NeverCalled } from "@/sections/api/NeverCalled";
@@ -28,6 +39,7 @@ import { itemsFor, VIEW_GROUPS } from "@/sections/changes/markers";
 import { ChangeMarker } from "@/shell/ChangeMarker";
 import { WrongFactFlag } from "@/components/WrongFactFlag";
 import { useReport } from "@/shell/report";
+import { routeShapeViews, shapeSummary } from "@/sections/api/shapeView";
 import { callerFact, endpointFact, endpointText, whereOf } from "@/sections/api/wrongFact";
 import { useChangeMarkers } from "@/shell/markers";
 
@@ -134,7 +146,7 @@ function PathAssumptionChip({ entry }: { entry: Attrs }) {
     // A path placed by a declared route prefix (ADR 0108): labelled
     // declared by you, never as read from code.
     return (
-      <a href="#/unread" className={cn(BADGE, TONE_CLASS.dynamic, "no-underline")} title={`${pathAssumptionTitle(a)}. Change or remove it in Help Graphvein read more.`} data-testid="path-declared">
+      <a href={unreadHash({ cause: "route_paths" })} className={cn(BADGE, TONE_CLASS.dynamic, "no-underline")} title={`${pathAssumptionTitle(a)}. Change or remove it in Couldn't read.`} data-testid="path-declared">
         declared by you
       </a>
     );
@@ -184,9 +196,15 @@ function HttpHeader({ d }: { d: Detail }) {
   const shown = chosenPath(a, d.scope);
   const shownPath = shown?.kind === "full" ? shown.path : null;
   const firstPrefixed = shown?.kind === "prefix" ? shown.prefix : prefixed[0];
+  // Several paths open from the facts line; whether they are open is
+  // remembered. The title is one of them.
+  const several = paths.length + prefixed.length > 1;
+  const [pathsOpen, setPathsOpen] = useFold("api:paths");
+  const pathsId = useId();
+  const PathsChevron = pathsOpen ? ChevronDown : ChevronRight;
   // One composed path that is the title (T071 question 10, T073): it is
   // not printed again; its marks join the facts line as "1 composed path,
-  // same as above". Several paths keep their list.
+  // same as above".
   const folded = shown?.kind === "full" && paths.length === 1 && first !== undefined && pathAssumptions(first) !== null ? first : null;
   return (
     <>
@@ -218,35 +236,17 @@ function HttpHeader({ d }: { d: Detail }) {
           </span>
         )}
         {shown?.kind === "prefix" && firstPrefixed !== undefined && (
-          <span className={cn(BADGE, TONE_CLASS.dynamic, "mt-0.5")} title={prefixReasonText(firstPrefixed.reason, firstPrefixed.text)} data-testid="prefix-unknown-badge">
-            prefix unknown
-          </span>
+          <TooltipProvider delayDuration={200}>
+            <Tip content={prefixSentence(firstPrefixed.reason, firstPrefixed.text)}>
+              <button type="button" className={cn(BADGE, TONE_CLASS.dynamic, "mt-0.5 cursor-default outline-none focus-visible:ring-2 focus-visible:ring-ring")} data-testid="prefix-unknown-badge">
+                prefix unknown
+              </button>
+            </Tip>
+            <UnverifiedMark label={d.precision} fact={FACT_PREFIX_UNKNOWN} />
+          </TooltipProvider>
         )}
         <EndpointMarker id={d.endpoint.identity} />
       </div>
-      {firstPrefixed !== undefined && (
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 text-[12.5px] [overflow-wrap:anywhere]" data-testid="prefix-unknown-paths">
-          <div className="text-xs text-muted-foreground">
-            Served below a prefix the code does not fix: “…” stands for it, the rest is proven. Never a full path; the as-written pattern is{" "}
-            <span className="font-mono">{s(a, "pattern") ?? d.endpoint.name}</span>.
-            <UnverifiedMark label={d.precision} fact={FACT_PREFIX_UNKNOWN} />
-          </div>
-          {prefixed.map((p, i) => (
-            <div key={i} className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <span className="min-w-0 font-mono [overflow-wrap:anywhere]">
-                <PathText path={p.path} />
-              </span>
-              <span className="text-muted-foreground">{prefixReasonText(p.reason, p.text)}</span>
-              {p.hop !== null && (
-                <span className="min-w-0 rounded-md border px-[7px] font-mono text-xs leading-5 [overflow-wrap:anywhere] text-muted-foreground" title="the unresolved mount the path comes from">
-                  {p.hop}
-                </span>
-              )}
-              {p.scope === "test" && <span className={cn(BADGE, TONE_CLASS.other)}>test</span>}
-            </div>
-          ))}
-        </div>
-      )}
       {shadowed.length > 0 && (
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 text-[12.5px] [overflow-wrap:anywhere]" data-testid="shadowed-paths">
           <div className="text-xs text-muted-foreground">Mounted, but a mount added before the route takes every composed path first; no path is stored.</div>
@@ -257,21 +257,6 @@ function HttpHeader({ d }: { d: Detail }) {
               </span>
               <span className="text-muted-foreground">taken first by</span>
               <span className="min-w-0 font-mono text-xs [overflow-wrap:anywhere] text-muted-foreground">{x.by}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      {folded === null && paths.length > 0 && (paths.length > 1 || shown?.kind === "prefix" || paths.some((p) => pathAssumptions(p) !== null)) && (
-        <div className="grid gap-1" data-testid="composed-paths">
-          <div className="text-xs text-muted-foreground">
-            {paths.length} composed {paths.length === 1 ? "path" : "paths"}
-          </div>
-          {paths.map((p, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
-              <span className="font-mono">
-                <PathText path={servedPath(p) ?? "(no template)"} />
-              </span>
-              <PathMarks p={p} d={d} />
             </div>
           ))}
         </div>
@@ -289,6 +274,21 @@ function HttpHeader({ d }: { d: Detail }) {
           </span>
         </span>
         {folded !== null && <PathMarks p={folded} d={d} />}
+        {several && (
+          <button
+            type="button"
+            aria-expanded={pathsOpen}
+            aria-controls={pathsId}
+            className="inline-flex items-center gap-0.5 rounded-sm underline decoration-muted-foreground/50 underline-offset-3 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => {
+              setPathsOpen(!pathsOpen);
+            }}
+            data-testid="paths-button"
+          >
+            {`${String(paths.length + prefixed.length)} paths`}
+            <PathsChevron aria-hidden="true" className="size-3.5 text-muted-foreground" />
+          </button>
+        )}
         {a.scope === "test" && (
           <span className={cn(BADGE, TONE_CLASS.other)}>
             test scope <UnverifiedMark label={d.precision} fact="scope" />
@@ -306,6 +306,31 @@ function HttpHeader({ d }: { d: Detail }) {
           </span>
         )}
       </div>
+      {several && (
+        <div id={pathsId} hidden={!pathsOpen} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 text-[12.5px] [overflow-wrap:anywhere]" data-testid="composed-paths">
+          {pathsOpen && (
+            <>
+              {paths.map((p, i) => (
+                <div key={i} className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <span className="min-w-0 font-mono">
+                    <PathText path={servedPath(p) ?? "(no template)"} />
+                  </span>
+                  <PathMarks p={p} d={d} />
+                </div>
+              ))}
+              {prefixed.map((p, i) => (
+                <div key={`prefix ${String(i)}`} className="flex min-w-0 flex-wrap items-center gap-1.5">
+                  <span className="min-w-0 font-mono">
+                    <PathText path={p.path} />
+                  </span>
+                  <span className="text-muted-foreground">{prefixSentence(p.reason, p.text)}</span>
+                  {p.scope === "test" && <span className={cn(BADGE, TONE_CLASS.other)}>test</span>}
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+      )}
       <AssumptionLine place="paths" items={paths.map((p) => entryAssumptions(p).map((x) => x.id))} all={assumed} noun={{ one: "path", many: "paths" }} />
     </>
   );
@@ -367,6 +392,42 @@ function ActionHeader({ d }: { d: Detail }) {
         <FamilyChip transport="server_action" which="endpoints" label={d.precision} testId="detail-precision" />
         <FactBadge />
         <span className="text-muted-foreground">from the &apos;use server&apos; directive</span>
+      </div>
+    </>
+  );
+}
+
+function ProcedureHeader({ d }: { d: Detail }) {
+  const a = d.endpoint.attributes;
+  const framework = s(a, "framework");
+  const type = s(a, "procedure_type");
+  const paths = list(a, "paths").map(text);
+  const others = paths.slice(1);
+  return (
+    <>
+      <div className="flex items-start gap-2.5">
+        <h2 className="m-0 font-mono text-[17px] leading-[1.35] font-semibold [overflow-wrap:anywhere]">{s(a, "path") ?? d.endpoint.name}</h2>
+        <EndpointMarker id={d.endpoint.identity} />
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
+        <TransportBadge transport="rpc" />
+        {framework !== null && <span className={SECONDARY}>{frameworkName(framework)}</span>}
+        <span className={SECONDARY}>{d.repository}</span>
+        {type !== null && <span className={OUTLINE}>{type}</span>}
+        {others.length > 0 && (
+          <span className={OUTLINE} title={`Also at ${others.join(", ")}`}>
+            {others.length === 1 ? "1 more path" : `${String(others.length)} more paths`}
+          </span>
+        )}
+        {s(a, "status") === "unrooted" && (
+          <span className={OUTLINE} title={framework === "effect-rpc" ? "Graphvein found no client and no server of a group with this procedure." : "Graphvein found no client and no server that uses this router. The path is the one inside the router."}>
+            no client or server found
+          </span>
+        )}
+        {a.scope === "test" && <span className={cn(BADGE, TONE_CLASS.other)}>test scope</span>}
+        <FamilyChip transport="rpc" which="endpoints" label={d.precision} testId="detail-precision" />
+        <FactBadge />
+        <span className="text-muted-foreground">{framework === "effect-rpc" ? "from its definition" : "from its router"}</span>
       </div>
     </>
   );
@@ -445,6 +506,10 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
   const h = d.handler;
   const http = d.transport === "http";
   const action = d.transport === "server_action";
+  const procedure = d.transport === "rpc";
+  const effect = procedure && d.endpoint.attributes.framework === "effect-rpc";
+  const handlers = d.endpoint.attributes.handler_count;
+  const assumptions = effect ? list(d.endpoint.attributes, "assumption_texts").map(text) : [];
   const name = h.node?.qualified_name ?? (h.state === "inline" ? "inline function" : null);
   const edge = h.edge;
   const middleware = list(d.endpoint.attributes, "middleware");
@@ -462,7 +527,7 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
           <span className="flex items-center gap-1">
             {onPeek !== undefined && (
               <PeekButton
-                label="Peek handler source"
+                of="the handler"
                 opener={h.node.identity}
                 pressed={peek === h.node.identity}
                 onClick={() => {
@@ -482,7 +547,8 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
             <K>Registered</K>
             <V>
               <WrappedPath file={d.endpoint.file} line={line(d.endpoint)} />
-              <span className="text-muted-foreground">{action ? "'use server' action" : "generate_handler! entry"}</span>
+              <span className="text-muted-foreground">{action ? "'use server' action" : effect ? "procedure definition" : procedure ? "router entry" : "generate_handler! entry"}</span>
+              <PeekPopover id={d.endpoint.identity} of={d.endpoint.name} />
               <IdeButton ide={d.endpoint.ide} status={d.ide} place={d.endpoint.identity} />
             </V>
           </>
@@ -491,16 +557,27 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
         <V>
           {h.state === "resolved" && h.node !== null ? (
             <WrappedPath file={h.node.file} line={line(h.node)} />
+          ) : h.state === "inline" && h.place ? (
+            <WrappedPath file={h.place.file} line={h.place.line} />
           ) : h.state === "inline" ? (
-            <span className="text-muted-foreground">Inline handler in the route registration</span>
+            <span className="text-muted-foreground">{procedure ? "Function written in the router" : "Inline handler in the route registration"}</span>
           ) : h.state === "missing" ? (
-            <span className="text-muted-foreground">The handler named by the {http ? "route" : action ? "action" : "entry"} is not in the index</span>
+            <span className="text-muted-foreground">The handler named by the {http ? "route" : action ? "action" : procedure ? "procedure" : "entry"} is not in the index</span>
           ) : http ? (
             <span className="text-muted-foreground">Handler not resolved</span>
           ) : action ? (
             <span className="text-muted-foreground">An anonymous inline action: no function node</span>
+          ) : typeof handlers === "number" ? (
+            <span className="text-muted-foreground">{String(handlers)} places handle this procedure</span>
+          ) : procedure ? (
+            <span className="text-muted-foreground">Graphvein did not find the function of this procedure</span>
           ) : (
             <span className="text-muted-foreground">Entry not resolved to a command function</span>
+          )}
+          {assumptions.length > 0 && (
+            <span className={OUTLINE} title={assumptions.join(" ")}>
+              inferred
+            </span>
           )}
           {h.state === "unresolved" && h.expression !== null && <span className="font-mono text-xs">{h.expression}</span>}
         </V>
@@ -509,6 +586,7 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
             <K>Route</K>
             <V>
               <WrappedPath file={d.endpoint.file} line={line(d.endpoint)} />
+              <PeekPopover id={d.endpoint.identity} of={d.endpoint.name} />
               <IdeButton ide={d.endpoint.ide} status={d.ide} place={d.endpoint.identity} />
             </V>
           </>
@@ -543,18 +621,26 @@ function HandlerSection({ d, peek, onPeek }: { d: Detail } & PeekProps) {
 }
 
 /** ShapeSection is the route's request and response shape (T029, rows
- * OX-40..OX-43), with a link to the same operation in the Explorer. */
+ * OX-40..OX-43) as one closed line with what it holds, and a link to the same
+ * operation in the Explorer. */
 function ShapeSection({ d }: { d: Detail }) {
   if (d.transport !== "http") return null;
+  const facts = { file: d.endpoint.file, line: line(d.endpoint) ?? 0, framework: s(d.endpoint.attributes, "framework"), attributes: d.endpoint.attributes };
+  const held = shapeSummary(routeShapeViews(d.shape, facts));
+  const rest = `${d.project !== null ? `in ${d.repository} · ` : ""}${held.text}`;
   return (
-    <Section
-      title={
-        <>
-          Request and response
-          {d.project !== null && <span className="text-xs font-normal text-muted-foreground">in {d.repository}</span>}
-        </>
-      }
-      aside={
+    <SideSection
+      fold="api:shape"
+      label="Request and response"
+      testId="shape"
+      icon={<SideIcon kind="request_shape" />}
+      title="Request and response"
+      rest={rest}
+      restTitle={rest}
+      marks={held.incomplete ? <MarkerIcon hit={{ kind: "unknown", text: "This list may be incomplete" }} /> : undefined}
+    >
+      <div className="flex items-center gap-2 empty:hidden">
+        {d.project !== null && <span className="text-xs text-muted-foreground">in {d.repository}</span>}
         <a
           href={explorerRouteHash(d.endpoint.identity)}
           className="inline-flex items-center gap-1 text-[12.5px] font-medium text-brand-text underline decoration-brand-text/35 underline-offset-[3px]"
@@ -564,65 +650,75 @@ function ShapeSection({ d }: { d: Detail }) {
           Open in Explorer
           <ArrowUpRight aria-hidden="true" className="size-3.5" />
         </a>
-      }
-    >
+      </div>
       <Suspense fallback={<div className="h-16 animate-pulse rounded-md bg-muted" aria-busy="true" data-testid="route-shape-loading" />}>
-        <RouteShapeBlock
-          shape={d.shape}
-          shapeError={d.shape_error}
-          links={{ status: d.ide, links: d.shape_links }}
-          modelTables={d.model_tables}
-          facts={{ file: d.endpoint.file, line: line(d.endpoint) ?? 0, framework: s(d.endpoint.attributes, "framework"), attributes: d.endpoint.attributes }}
-        />
+        <RouteShapeBlock shape={d.shape} shapeError={d.shape_error} links={{ status: d.ide, links: d.shape_links }} modelTables={d.model_tables} facts={facts} />
       </Suspense>
-    </Section>
+    </SideSection>
   );
 }
 
+/** OpenApiSection is the operation that documents the route as one closed
+ * line. A repository without a description has no line; a route that none of
+ * its descriptions names has a muted one. */
 function OpenApiSection({ d }: { d: Detail }) {
   const o = d.openapi;
-  if (o === null) return null;
+  if (o === null || (o.specs === 0 && o.operations.length === 0)) return null;
+  const first = o.operations[0];
+  if (first === undefined) return <SideNote label="OpenAPI" testId="openapi" kind="documented" text="Not in any indexed spec" />;
+  const at = line(first.node);
+  const place = `${first.node.file}${at === null ? "" : `:${String(at)}`}`;
+  const name = s(first.node.attributes, "operation_id") ?? first.node.name;
+  const more = o.operations.length > 1 ? ` and ${String(o.operations.length - 1)} more` : "";
   return (
-    <Section title="OpenAPI">
-      {o.operations.length === 0 ? (
-        <span className={cn(BADGE, TONE_CLASS.never)} data-testid="openapi-state">
-          {o.specs === 0 ? "No OpenAPI spec indexed" : "Not in any indexed spec"}
+    <SideSection
+      fold="api:openapi"
+      label="OpenAPI"
+      testId="openapi"
+      icon={<SideIcon kind="documented" />}
+      title="Documented"
+      rest={
+        <span className="font-mono text-xs">
+          <span className="text-foreground">{name}</span> {place}
+          {more}
         </span>
-      ) : (
-        <div className="grid gap-2.5" data-testid="openapi-state">
-          {o.operations.map((op) => {
-            const a = op.node.attributes;
-            const tags = list(a, "tags").map(text);
-            const codes = list(a, "response_codes").map(text);
-            return (
-              <div key={op.node.identity} className="grid gap-1 text-[13px]">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={cn(BADGE, TONE_CLASS.linked)}>Documented</span>
-                  <span className="font-mono font-medium">{s(a, "operation_id") ?? op.node.name}</span>
-                  <span className="font-mono text-xs">
-                    <Method method={s(a, "method")} /> {s(a, "path") ?? ""}
-                  </span>
-                  {a.deprecated === true && <span className={cn(BADGE, TONE_CLASS.unmatched)}>deprecated</span>}
-                  <span className="flex-1" />
-                  <EdgeConfidence edge={op.edge} />
-                  <IdeButton ide={op.node.ide} status={d.ide} place={op.node.identity} />
-                </div>
-                {s(a, "summary") !== null && s(a, "summary") !== "" && <div className="text-muted-foreground">{s(a, "summary")}</div>}
-                <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  <WrappedPath file={op.node.file} line={line(op.node)} />
-                  {tags.map((t) => (
-                    <span key={t} className={OUTLINE}>
-                      {t}
-                    </span>
-                  ))}
-                  {codes.length > 0 && <span className="font-mono">responses {codes.join(", ")}</span>}
-                </div>
+      }
+      restTitle={`${name} ${place}${more}`}
+    >
+      <div className="grid gap-2.5" data-testid="openapi-state">
+        {o.operations.map((op) => {
+          const a = op.node.attributes;
+          const tags = list(a, "tags").map(text);
+          const codes = list(a, "response_codes").map(text);
+          return (
+            <div key={op.node.identity} className="grid gap-1 text-[13px]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={cn(BADGE, TONE_CLASS.linked)}>Documented</span>
+                <span className="font-mono font-medium">{s(a, "operation_id") ?? op.node.name}</span>
+                <span className="font-mono text-xs">
+                  <Method method={s(a, "method")} /> {s(a, "path") ?? ""}
+                </span>
+                {a.deprecated === true && <span className={cn(BADGE, TONE_CLASS.unmatched)}>deprecated</span>}
+                <span className="flex-1" />
+                <EdgeConfidence edge={op.edge} />
+                <PeekPopover id={op.node.identity} of={op.node.name} />
+                <IdeButton ide={op.node.ide} status={d.ide} place={op.node.identity} />
               </div>
-            );
-          })}
-        </div>
-      )}
-    </Section>
+              {s(a, "summary") !== null && s(a, "summary") !== "" && <div className="text-muted-foreground">{s(a, "summary")}</div>}
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                <WrappedPath file={op.node.file} line={line(op.node)} />
+                {tags.map((t) => (
+                  <span key={t} className={OUTLINE}>
+                    {t}
+                  </span>
+                ))}
+                {codes.length > 0 && <span className="font-mono">responses {codes.join(", ")}</span>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </SideSection>
   );
 }
 
@@ -648,6 +744,11 @@ export interface EndpointDetailProps {
   /** Switches the documentation examples back on (T124 row DS-A2): the
    * left-out note's button; absent, the note only says how. */
   onIncludeDocs?: () => void;
+  /** Reads the routes again after a login check mark was saved; without it
+   * the login check has no marks. */
+  onLoginChanged?: (() => void) | undefined;
+  /** Replaces the login check client in tests. */
+  loginClient?: LoginClient | undefined;
 }
 
 const TAB_LABEL: Record<DetailTab, string> = { overview: "Overview", callers: "Callers", flow: "Flow" };
@@ -714,7 +815,7 @@ function TabStrip({ tab, onTab, callers, projectCallers = 0, aside }: { tab: Det
 }
 
 /** EndpointDetailView renders a loaded endpoint. */
-export function EndpointDetailView({ detail: d, summary, openGap, peek = null, onPeek, tab = DEFAULT_TAB, onTab, flow, tabAside, shares, onIncludeDocs }: EndpointDetailProps) {
+export function EndpointDetailView({ detail: d, summary, openGap, peek = null, onPeek, tab = DEFAULT_TAB, onTab, flow, tabAside, shares, onIncludeDocs, onLoginChanged, loginClient }: EndpointDetailProps) {
   // The header is a flag group only while the switch is on (markup unchanged off).
   const flags = useReport().url !== null;
   const near = shownNearMisses(d.transport, d.near_misses);
@@ -744,7 +845,7 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
       <div data-detail-head="" className={headSticky ? "sticky top-0 z-[6] bg-card" : "contents"}>
         <div className={cn(flags && "group/fact", "grid gap-2.5 px-5 pt-3.5 pb-3", onTab === undefined && "border-b")}>
           <div className="flex items-start gap-1.5">
-            <div className="grid min-w-0 flex-1 gap-2.5">{d.transport === "http" ? <HttpHeader d={d} /> : d.transport === "server_action" ? <ActionHeader d={d} /> : <TauriHeader d={d} />}</div>
+            <div className="grid min-w-0 flex-1 gap-2.5">{d.transport === "http" ? <HttpHeader d={d} /> : d.transport === "server_action" ? <ActionHeader d={d} /> : d.transport === "rpc" ? <ProcedureHeader d={d} /> : <TauriHeader d={d} />}</div>
             <WrongFactFlag fact={() => endpointFact(d)} />
           </div>
           <StaleNote nodes={[d.endpoint, d.handler.node]} />
@@ -763,7 +864,14 @@ export function EndpointDetailView({ detail: d, summary, openGap, peek = null, o
       {tab === "flow" && flow}
       {tab === "overview" && (
         <>
+          {d.login_check !== undefined && (
+            <ChipLinksProvider value={{ status: d.ide, links: d.shape_links }}>
+              <LoginSection key={d.endpoint.identity} check={d.login_check} client={loginClient} onChanged={onLoginChanged} />
+            </ChipLinksProvider>
+          )}
           <HandlerSection d={d} peek={peek} onPeek={onPeek} />
+          <OutsideSection list={d.outside_systems ?? []} ide={d.ide} />
+          <NamedInDecisions name={d.endpoint.identity} run={d.index?.finished_at ?? "none"} />
           {shares}
           <ShapeSection d={d} />
           <OpenApiSection d={d} />

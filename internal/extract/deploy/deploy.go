@@ -4,8 +4,8 @@
 // per compose service and one level-3 `dockerfile` node per Dockerfile.
 //
 // Every file is read on its own. Compose files are never merged (a
-// `compose.override.yml` is a separate set of facts), `extends` and
-// `include` are not followed, and environment values are reduced to the
+// `compose.override.yml` is a separate set of facts); a file that `include` or
+// `extends` names is read as one more file; and environment values are reduced to the
 // URL scheme and host so that no secret enters the store. The server maps
 // services to components, attaches Traefik TLS to a component's ingress and
 // reads database images (rows CD1, CD3, AT2, AE2); this package states only
@@ -91,11 +91,17 @@ func Link(sources map[string][]byte) ([]contract.Node, []contract.Diagnostic) {
 	sort.Strings(files)
 	var nodes []contract.Node
 	var diags []contract.Diagnostic
-	named := NamedComposeFiles(sources)
+	compose := NamedComposeFiles(sources)
+	for _, file := range files {
+		if ComposeFile(file) {
+			compose[file] = true
+		}
+	}
+	diags = append(diags, followRefs(compose, sources)...)
 	for _, file := range files {
 		source := sources[file]
 		switch {
-		case ComposeFile(file) || named[file]:
+		case compose[file]:
 			found, err := readCompose(file, source)
 			if err != nil {
 				tag("DC-S1/refused")

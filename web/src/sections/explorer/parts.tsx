@@ -137,7 +137,7 @@ export function OperationRow({ op, doc, open, onToggle, claimScroll, note }: { o
             </span>
           )}
           {(auth || middleware) && (
-            <span title={auth ? "declares a security dependency (what the code declares, not proof the route is protected)" : "route middleware as written"} className="text-muted-foreground">
+            <span title={auth ? "The code declares a security dependency. Graphvein doesn't test it." : "route middleware as written"} className="text-muted-foreground">
               <Lock aria-hidden="true" className="size-3.5" />
               <span className="sr-only">auth declared</span>
             </span>

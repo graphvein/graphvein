@@ -92,9 +92,9 @@ type importStatement struct {
 
 var (
 	importHead    = regexp.MustCompile(`(?:^|[^\w$.])(import|export)\s+(type\s+)?([^;'"` + "`" + `]*?)\bfrom\s*(['"])`)
-	requireString = filePattern{regexp.MustCompile(`(?:^|[^\w$.])require\s*\(\s*(['"])`)}
+	requireString = filePattern{re: regexp.MustCompile(`(?:^|[^\w$.])require\s*\(\s*(['"])`), sign: called("require")}
 	// axiosBinding is a require or a declaration that binds the name axios.
-	axiosBinding = filePattern{regexp.MustCompile(`(^|[^\w$.])(const|let|var|function|class)\s+axios\b`)}
+	axiosBinding = filePattern{re: regexp.MustCompile(`(^|[^\w$.])(const|let|var|function|class)\s+axios\b`), sign: holding("axios")}
 	namedBinding = regexp.MustCompile(`^(?:type\s+)?([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?$`)
 )
 
@@ -170,7 +170,7 @@ func importStatements(code, src string) []importStatement {
 		}
 		out = append(out, st)
 	}
-	for _, m := range requireBinding.FindAllStringSubmatchIndex(code, -1) {
+	for _, m := range requireBinding.in(nil, code) {
 		spec, end, ok := quotedAt(src, m[4])
 		if !ok {
 			continue
@@ -203,7 +203,7 @@ func importStatements(code, src string) []importStatement {
 	return out
 }
 
-var requireBinding = regexp.MustCompile(`(?:^|[^\w$.])(?:const|let|var)\s+(\{[^{}]*\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])`)
+var requireBinding = filePattern{sign: called("require"), re: regexp.MustCompile(`(?:^|[^\w$.])(?:const|let|var)\s+(\{[^{}]*\}|[A-Za-z_$][\w$]*)\s*=\s*require\s*\(\s*(['"])`)}
 
 func axiosSpecifier(spec string) bool { return spec == "axios" || strings.HasPrefix(spec, "axios/") }
 

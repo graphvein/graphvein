@@ -1,0 +1,100 @@
+{
+  "absence": "not_proven",
+  "api_version": 0,
+  "groups": [
+    {
+      "available": true,
+      "best_tier": "prefix",
+      "items": [
+        {
+          "file": "src/server/routers/post.ts",
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+          "ide": {
+            "column": 3,
+            "exact": true,
+            "line": 17,
+            "link": "vscode://file/{ROOT}/src/server/routers/post.ts:17:3"
+          },
+          "kind": "symbol",
+          "label": "post.count",
+          "line": 17,
+          "match_key": "path",
+          "node_kind": "rpc_procedure",
+          "qualified_name": "postRouter.PROCEDURE count",
+          "repository": "rpc",
+          "tier": "prefix"
+        },
+        {
+          "file": "src/server/routers/post.ts",
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20comments.list",
+          "ide": {
+            "column": 5,
+            "exact": true,
+            "line": 25,
+            "link": "vscode://file/{ROOT}/src/server/routers/post.ts:25:5"
+          },
+          "kind": "symbol",
+          "label": "post.comments.list",
+          "line": 25,
+          "match_key": "path",
+          "node_kind": "rpc_procedure",
+          "qualified_name": "postRouter.PROCEDURE comments.list",
+          "repository": "rpc",
+          "tier": "prefix"
+        },
+        {
+          "file": "src/server/routers/post.ts",
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20comments.votes.up",
+          "ide": {
+            "column": 7,
+            "exact": true,
+            "line": 27,
+            "link": "vscode://file/{ROOT}/src/server/routers/post.ts:27:7"
+          },
+          "kind": "symbol",
+          "label": "post.comments.votes.up",
+          "line": 27,
+          "match_key": "path",
+          "node_kind": "rpc_procedure",
+          "qualified_name": "postRouter.PROCEDURE comments.votes.up",
+          "repository": "rpc",
+          "tier": "prefix"
+        }
+      ],
+      "kind": "symbol",
+      "total": 3,
+      "truncated": false,
+      "unavailable": []
+    }
+  ],
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "kinds": [
+    "symbol"
+  ],
+  "limit": 10,
+  "query": "post.co",
+  "repository": "rpc",
+  "searched": {
+    "files": 26,
+    "files_not_read": 0,
+    "indexed": true,
+    "scanner_gaps": 0
+  },
+  "totals": {
+    "symbol": 3
+  }
+}

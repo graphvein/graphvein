@@ -158,9 +158,9 @@ describe("rests_on and row chips", () => {
     // the tooltip and the accessible name.
     const chips = within(line).getAllByTestId("rests-chip");
     expect(chips.map((c) => c.getAttribute("data-id"))).toEqual(["E1", "E4", "E5", "E6", "E8"]);
-    expect(chips[0]?.textContent).toBe("Objects outside the set");
-    expect(chips[0]?.getAttribute("title")).toBe("assumption E1: Objects outside the set");
-    expect(chips[0]?.getAttribute("aria-label")).toBe("Objects outside the set (E1): what it means");
+    expect(chips[0]?.textContent).toBe("What the migrations use");
+    expect(chips[0]?.getAttribute("title")).toBe("assumption E1: What the migrations use");
+    expect(chips[0]?.getAttribute("aria-label")).toBe("What the migrations use (E1): what it means");
     expect(screen.getByTestId("group-rests-on").textContent).toContain("Facts in pg-app/migrations/ rest on");
     await waitFor(() => {
       expect(screen.getAllByTestId("row-chip").length).toBeGreaterThan(0);
@@ -180,11 +180,11 @@ describe("rests_on and row chips", () => {
       show(`#/schema?sel=${enc(TASKS)}`, fakeSchemaClient({ summary: summaryGolden("fixture"), sets: setsGolden("fixture"), tables: { [TASKS]: tableGolden("schema-table-complete") } }));
       const line = await screen.findByTestId("table-rests-on");
       await waitFor(() => {
-        expect(within(line).getAllByTestId("rests-chip")[0]?.getAttribute("title")).toBe("assumption E1: Objects outside the set");
+        expect(within(line).getAllByTestId("rests-chip")[0]?.getAttribute("title")).toBe("assumption E1: What the migrations use");
       });
       const chips = within(line).getAllByTestId("rests-chip");
       expect(chips.map((c) => c.textContent)).toEqual(["E1", "E4", "E5", "E6", "E8"]);
-      expect(chips[0]?.getAttribute("aria-label")).toBe("E1, Objects outside the set: what it means");
+      expect(chips[0]?.getAttribute("aria-label")).toBe("E1, What the migrations use: what it means");
       await waitFor(() => {
         expect(screen.getAllByTestId("row-chip").length).toBeGreaterThan(0);
       });
@@ -228,7 +228,7 @@ describe("why popovers", () => {
     expect(e1.getAttribute("aria-expanded")).toBe("true");
     expect(pop.contains(document.activeElement)).toBe(true);
     await waitFor(() => {
-      expect(pop.textContent).toContain("Objects outside the set");
+      expect(pop.textContent).toContain("What the migrations use");
     });
     // Tab cycles inside: from the last focusable back to the first.
     const focusables = pop.querySelectorAll<HTMLElement>("button, a[href]");
@@ -499,6 +499,20 @@ describe("the Assumptions tab", () => {
     expect(within(tab).getByRole("heading", { name: "Code to tables" })).toBeTruthy();
     // The table list stays beside the tab.
     expect(screen.getByTestId("table-list-rows")).toBeTruthy();
+  });
+
+  it("writes a text that several entries share once, above them, with their number", async () => {
+    show("#/schema?tab=assumptions", modelsClient());
+    const tab = await screen.findByTestId("assumptions-tab");
+    const source = (await within(tab).findAllByTestId("assumption-source")).find((x) => x.getAttribute("data-source") === "migrations") as HTMLElement;
+    const text = "Every migration ran on the database without an error, in order, and nothing else changed the tables.";
+    expect(source.textContent.split(text)).toHaveLength(2);
+    const shared = within(source).getAllByTestId("assumption-shared").find((x) => x.textContent.includes(text)) as HTMLElement;
+    const ids = within(shared).getAllByTestId("assumption-entry").map((e) => e.getAttribute("data-entry"));
+    // E7 is folded into E8, whose text it has.
+    expect(ids).toEqual(["E1", "E2", "E3", "E5", "E8", "E7", "AL-V2", "AL-V6"]);
+    expect(shared.querySelector("p")?.textContent).toBe(`7 assumptions: ${text}`);
+    expect(within(source).getAllByTestId("assumption-entry").find((e) => e.getAttribute("data-entry") === "E4")?.textContent).toContain("stands for the schema public");
   });
 
   it("'What these mean' opens the tab", async () => {

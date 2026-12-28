@@ -1,0 +1,108 @@
+name: npm
+
+# Publishes the npm packages of a release (ADR 0129) after the maintainer has
+# published the GitHub release by hand; a draft starts nothing. The packages
+# are made here from the release's own archives (scripts/npm), after their
+# checksums and their build provenance have been checked, so the program in
+# them has the bytes the release attests.
+#
+# There is no npm token: npm trusts this workflow file of this repository in
+# the environment "npm" (trusted publishing) and records the provenance.
+# Renaming the file or the environment breaks that trust.
+#
+# Two jobs: the first checks and packs without any right to publish, the
+# second publishes what the first made and holds the right (id-token).
+#
+# A run that failed can be run again: a version npm already has is skipped.
+
+on:
+  release:
+    types: [published]
+
+concurrency:
+  group: npm
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    if: github.repository == 'graphvein/graphvein'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read      # the release's archives
+      attestations: read  # their provenance
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Download and check the release's archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::$TAG is not a release version"
+            exit 1
+          fi
+          mkdir dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist
+          (cd dist && sha256sum -c SHA256SUMS)
+          for archive in dist/*.tar.gz dist/*.zip; do
+            gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-ref "refs/tags/$TAG" --deny-self-hosted-runners
+          done
+      - name: Make the packages
+        run: |
+          go run ./scripts/npm -version "$TAG" -archives dist -out npm-packages > packages.txt
+          cat packages.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-packages
+          path: |
+            npm-packages/
+            packages.txt
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read   # scripts/npm-publish.sh
+      id-token: write  # npm trusted publishing and provenance
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          persist-credentials: false
+      # Node 24.22.2 brings npm 11.19.1; trusted publishing needs 11.5.1.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-packages
+      # The system packages first, then graphvein, once npm shows them all: an
+      # install in between would find no program.
+      - name: Publish
+        env:
+          NPM_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: bash scripts/npm-publish.sh npm-packages packages.txt

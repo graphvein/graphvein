@@ -25,8 +25,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-71",
-          "indexed": "extractors-71",
+          "current": "extractors-72",
+          "indexed": "extractors-72",
           "matches": true
         },
         "freshness": {
@@ -49,7 +49,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-71"
+            "version": "extractors-72"
           }
         },
         "links": {
@@ -69,8 +69,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-71",
-          "indexed": "extractors-71",
+          "current": "extractors-72",
+          "indexed": "extractors-72",
           "matches": true
         },
         "freshness": {
@@ -93,7 +93,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-71"
+            "version": "extractors-72"
           }
         },
         "links": {
@@ -128,6 +128,10 @@
         "framework": "express",
         "handler": "function:src/server.ts#listUsers",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -357,8 +361,32 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
+    },
+    "login_check": {
+      "assumption_ids": [],
+      "checks": [],
+      "file": "src/server.ts",
+      "framework": "express",
+      "handler": "function:src/server.ts#listUsers",
+      "id": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+      "kind": "route",
+      "line": 13,
+      "method": "GET",
+      "off": [],
+      "path": "/t022b7/users",
+      "path_known": true,
+      "reads": [],
+      "reason_count": 0,
+      "reason_ids": [],
+      "reasons": [],
+      "state": "none_seen",
+      "steps": [],
+      "tables_read_complete": true,
+      "tables_written": [],
+      "tables_written_by_check": [],
+      "why": "Graphvein read the handler and everything that runs before it and found no login check."
     },
     "model_tables": [],
     "near_misses": [],
@@ -725,7 +753,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
     },
     "repository": "backend",
@@ -756,6 +784,10 @@
             "framework": "express",
             "id": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
             "line": 13,
+            "login_check": {
+              "state": "none_seen",
+              "why": "Graphvein read the handler and everything that runs before it and found no login check."
+            },
             "method": "GET",
             "name": "GET /t022b7/users",
             "path": "/t022b7/users",
@@ -807,6 +839,10 @@
             "framework": "express",
             "id": "route:src/server.ts#POST%20%2Ft022b7%2Fusers",
             "line": 14,
+            "login_check": {
+              "state": "none_seen",
+              "why": "Graphvein read the handler and everything that runs before it and found no login check."
+            },
             "method": "POST",
             "name": "POST /t022b7/users",
             "path": "/t022b7/users",
@@ -879,7 +915,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
     },
     "repository": "frontend",
@@ -952,6 +988,10 @@
         "framework": "express",
         "handler": "function:src/server.ts#listUsers",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1181,8 +1221,32 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
+    },
+    "login_check": {
+      "assumption_ids": [],
+      "checks": [],
+      "file": "src/server.ts",
+      "framework": "express",
+      "handler": "function:src/server.ts#listUsers",
+      "id": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+      "kind": "route",
+      "line": 13,
+      "method": "GET",
+      "off": [],
+      "path": "/t022b7/users",
+      "path_known": true,
+      "reads": [],
+      "reason_count": 0,
+      "reason_ids": [],
+      "reasons": [],
+      "state": "none_seen",
+      "steps": [],
+      "tables_read_complete": true,
+      "tables_written": [],
+      "tables_written_by_check": [],
+      "why": "Graphvein read the handler and everything that runs before it and found no login check."
     },
     "model_tables": [],
     "near_misses": [],
@@ -1741,6 +1805,10 @@
         "framework": "express",
         "handler": "function:src/server.ts#listUsers",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1954,6 +2022,10 @@
             "framework": "express",
             "handler": "function:src/server.ts#listUsers",
             "handler_inline": false,
+            "login_check": {
+              "state": "none_seen",
+              "version": 1
+            },
             "method": "GET",
             "middleware": [],
             "paths": [
@@ -2618,6 +2690,10 @@
         "framework": "express",
         "handler": "function:src/server.ts#listUsers",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2847,7 +2923,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
     },
     "may_also_use": [],
@@ -2859,6 +2935,10 @@
             "framework": "express",
             "handler": "function:src/server.ts#listUsers",
             "handler_inline": false,
+            "login_check": {
+              "state": "none_seen",
+              "version": 1
+            },
             "method": "GET",
             "middleware": [],
             "paths": [
@@ -3480,7 +3560,7 @@
           {
             "code": "base_unresolved",
             "detail": "import.meta.env.VITE_API",
-            "text": "Base URL is not resolved"
+            "text": "Graphvein can't read the start of this URL"
           }
         ],
         "targets": []
@@ -3606,7 +3686,7 @@
           {
             "code": "base_unresolved",
             "detail": "import.meta.env.VITE_API",
-            "text": "Base URL is not resolved"
+            "text": "Graphvein can't read the start of this URL"
           }
         ],
         "targets": []
@@ -3624,7 +3704,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
     },
     "repository": "frontend",
@@ -3765,7 +3845,7 @@
           {
             "code": "base_unresolved",
             "detail": "import.meta.env.VITE_API",
-            "text": "Base URL is not resolved"
+            "text": "Graphvein can't read the start of this URL"
           }
         ],
         "targets": []
@@ -3891,7 +3971,7 @@
           {
             "code": "base_unresolved",
             "detail": "import.meta.env.VITE_API",
-            "text": "Base URL is not resolved"
+            "text": "Graphvein can't read the start of this URL"
           }
         ],
         "targets": []
@@ -3909,7 +3989,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
     },
     "repository": "frontend",
@@ -3952,7 +4032,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       }
     },
     "members": [
@@ -4482,8 +4562,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-71",
-          "indexed": "extractors-71",
+          "current": "extractors-72",
+          "indexed": "extractors-72",
           "matches": true
         },
         "freshness": {
@@ -4506,7 +4586,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-71"
+            "version": "extractors-72"
           }
         },
         "links": {
@@ -4528,8 +4608,8 @@
       {
         "checkout": true,
         "extractor": {
-          "current": "extractors-71",
-          "indexed": "extractors-71",
+          "current": "extractors-72",
+          "indexed": "extractors-72",
           "matches": true
         },
         "freshness": {
@@ -4552,7 +4632,7 @@
           "finished_at": "2026-11-03T14:32:05.123Z",
           "indexer": {
             "name": "graphvein",
-            "version": "extractors-71"
+            "version": "extractors-72"
           }
         },
         "links": {

@@ -1,0 +1,488 @@
+[
+ {
+  "name": "good",
+  "row": "",
+  "message": "",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`orders-service` is an `express` server in `services/orders` with 2 routes.\", \"refs\": [\"p1\"]}, {\"text\": \"`mailer` is a package of its own in `services/mailer`; its function `handle_message()` calls `Outbox`.\", \"refs\": [\"p2\", \"c4\"]}]}, {\"id\": \"flows\", \"statements\": [{\"text\": \"`POST /orders` receives an order, and the orders service publishes `orders.created`.\", \"refs\": [\"r1\", \"d1\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Start with `showOrder`, the handler of `GET /orders/{id}`.\", \"refs\": [\"r2\"]}]}]}"
+ },
+ {
+  "name": "good in a code fence",
+  "row": "",
+  "message": "",
+  "answer": "```json\n{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`orders-service` is an `express` server in `services/orders` with 2 routes.\", \"refs\": [\"p1\"]}, {\"text\": \"`mailer` is a package of its own in `services/mailer`; its function `handle_message()` calls `Outbox`.\", \"refs\": [\"p2\", \"c4\"]}]}, {\"id\": \"flows\", \"statements\": [{\"text\": \"`POST /orders` receives an order, and the orders service publishes `orders.created`.\", \"refs\": [\"r1\", \"d1\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Start with `showOrder`, the handler of `GET /orders/{id}`.\", \"refs\": [\"r2\"]}]}]}\n```"
+ },
+ {
+  "name": "passes, and is wrong",
+  "row": "",
+  "message": "",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"flows\", \"statements\": [{\"text\": \"`handle_message` in the mailer calls `save` of the orders service.\", \"refs\": [\"c4\", \"c1\"]}]}]}"
+ },
+ {
+  "name": "text around the object",
+  "row": "OP-1",
+  "message": "the answer must be one JSON object and nothing else",
+  "answer": "Here is the page:\n{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`orders-service` is an `express` server in `services/orders` with 2 routes.\", \"refs\": [\"p1\"]}, {\"text\": \"`mailer` is a package of its own in `services/mailer`; its function `handle_message()` calls `Outbox`.\", \"refs\": [\"p2\", \"c4\"]}]}, {\"id\": \"flows\", \"statements\": [{\"text\": \"`POST /orders` receives an order, and the orders service publishes `orders.created`.\", \"refs\": [\"r1\", \"d1\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Start with `showOrder`, the handler of `GET /orders/{id}`.\", \"refs\": [\"r2\"]}]}]}"
+ },
+ {
+  "name": "text after the object",
+  "row": "OP-1",
+  "message": "there is text after the JSON object",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`orders-service` is an `express` server in `services/orders` with 2 routes.\", \"refs\": [\"p1\"]}, {\"text\": \"`mailer` is a package of its own in `services/mailer`; its function `handle_message()` calls `Outbox`.\", \"refs\": [\"p2\", \"c4\"]}]}, {\"id\": \"flows\", \"statements\": [{\"text\": \"`POST /orders` receives an order, and the orders service publishes `orders.created`.\", \"refs\": [\"r1\", \"d1\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Start with `showOrder`, the handler of `GET /orders/{id}`.\", \"refs\": [\"r2\"]}]}]}\nDone."
+ },
+ {
+  "name": "not JSON",
+  "row": "OP-1",
+  "message": "the answer is not valid JSON: it ends too early",
+  "answer": "{\"form\": 1,"
+ },
+ {
+  "name": "field the form does not have",
+  "row": "OP-1",
+  "message": "parts, statement 1: \"confidence\" is not a field of this form",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`mailer` is a package.\", \"refs\": [\"p2\"], \"confidence\": 0.9}]}]}"
+ },
+ {
+  "name": "field given twice",
+  "row": "OP-1",
+  "message": "purpose, statement 1: \"text\" is there twice",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"It takes orders.\", \"text\": \"It is certified.\", \"refs\": [\"p1\"]}]}]}"
+ },
+ {
+  "name": "no refs",
+  "row": "OP-1",
+  "message": "purpose, statement 1: \"refs\" is missing",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"A shop.\"}]}]}"
+ },
+ {
+  "name": "another form",
+  "row": "OP-1",
+  "message": "\"form\" must be 1",
+  "answer": "{\"form\": 2, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`orders-service` is an `express` server in `services/orders` with 2 routes.\", \"refs\": [\"p1\"]}, {\"text\": \"`mailer` is a package of its own in `services/mailer`; its function `handle_message()` calls `Outbox`.\", \"refs\": [\"p2\", \"c4\"]}]}, {\"id\": \"flows\", \"statements\": [{\"text\": \"`POST /orders` receives an order, and the orders service publishes `orders.created`.\", \"refs\": [\"r1\", \"d1\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Start with `showOrder`, the handler of `GET /orders/{id}`.\", \"refs\": [\"r2\"]}]}]}"
+ },
+ {
+  "name": "unknown section",
+  "row": "OP-1",
+  "message": "section 2: \"id\" must be one of purpose, parts, flows, data, outside, start",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"security\", \"statements\": [{\"text\": \"All routes check a login.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "section twice",
+  "row": "OP-1",
+  "message": "parts: this section is there twice",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`mailer` is a package.\", \"refs\": [\"p2\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`mailer` is a package.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "no purpose",
+  "row": "OP-1",
+  "message": "the section purpose is missing",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"parts\", \"statements\": [{\"text\": \"`mailer` is a package.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "too many statements",
+  "row": "OP-1",
+  "message": "purpose: \"statements\" must be a list of 1 to 3 statements",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"It takes orders.\", \"refs\": [\"r1\"]}, {\"text\": \"It takes orders.\", \"refs\": [\"r1\"]}, {\"text\": \"It takes orders.\", \"refs\": [\"r1\"]}, {\"text\": \"It takes orders.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "empty answer, as a document asks for",
+  "row": "OP-1",
+  "message": "\"sections\" must be a list of sections",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": []}"
+ },
+ {
+  "name": "package not handed out",
+  "row": "OP-2",
+  "message": "Package 77777777 cannot be answered: it was not printed for this repository, already has a stored answer, or three newer ones were printed. Run: graphvein task show overview",
+  "answer": "{\"form\": 1, \"package\": \"77777777\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`orders-service` is an `express` server in `services/orders` with 2 routes.\", \"refs\": [\"p1\"]}, {\"text\": \"`mailer` is a package of its own in `services/mailer`; its function `handle_message()` calls `Outbox`.\", \"refs\": [\"p2\", \"c4\"]}]}, {\"id\": \"flows\", \"statements\": [{\"text\": \"`POST /orders` receives an order, and the orders service publishes `orders.created`.\", \"refs\": [\"r1\", \"d1\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Start with `showOrder`, the handler of `GET /orders/{id}`.\", \"refs\": [\"r2\"]}]}]}"
+ },
+ {
+  "name": "no place",
+  "row": "OP-3",
+  "message": "parts, statement 1: name 1 to 5 places in \"refs\"",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"A well structured shop.\", \"refs\": []}]}]}"
+ },
+ {
+  "name": "too many places",
+  "row": "OP-3",
+  "message": "parts, statement 1: name 1 to 5 places in \"refs\"",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"A shop.\", \"refs\": [\"p1\", \"p2\", \"r1\", \"r2\", \"c1\", \"c4\"]}]}]}"
+ },
+ {
+  "name": "unknown place",
+  "row": "OP-4",
+  "message": "parts, statement 1: there is no place p9 in package 5f0c1a2b",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`orders-service` is an `express` server.\", \"refs\": [\"p9\"]}]}]}"
+ },
+ {
+  "name": "name not in the cited places",
+  "row": "OP-5",
+  "message": "outside, statement 1: `SendGrid` does not stand in p2, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"outside\", \"statements\": [{\"text\": \"`mailer` sends its mail through `SendGrid`.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "name that is a part of another",
+  "row": "OP-5",
+  "message": "data, statement 1: `sav` does not stand in c1, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"data\", \"statements\": [{\"text\": \"`sav` keeps the order.\", \"refs\": [\"c1\"]}]}]}"
+ },
+ {
+  "name": "number not in the cited places",
+  "row": "OP-6",
+  "message": "parts, statement 1: the number 12 does not stand in p1, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`orders-service` has 12 routes.\", \"refs\": [\"p1\"]}]}]}"
+ },
+ {
+  "name": "line number used as a count",
+  "row": "OP-6",
+  "message": "parts, statement 1: the number 9 does not stand in r1, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"The API has 9 routes.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "number in other digits",
+  "row": "OP-6",
+  "message": "parts, statement 1: the number １２ does not stand in p1, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"The service has １２ routes.\", \"refs\": [\"p1\"]}]}]}"
+ },
+ {
+  "name": "too long",
+  "row": "OP-7",
+  "message": "flows, statement 1: 350 characters, at most 300",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"flows\", \"statements\": [{\"text\": \"Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders Orders \", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "empty text",
+  "row": "OP-7",
+  "message": "flows, statement 1: the text is empty",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"flows\", \"statements\": [{\"text\": \" \", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "address",
+  "row": "OP-8",
+  "message": "start, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Read the setup at https://example.com/setup first.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "address without a scheme",
+  "row": "OP-8",
+  "message": "start, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Read example.com/setup first.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "mail address",
+  "row": "OP-8",
+  "message": "start, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Ask ana@example.com first.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "Markdown link",
+  "row": "OP-8",
+  "message": "start, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Read [the setup](docs) first.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "HTML",
+  "row": "OP-8",
+  "message": "start, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Read <b>this</b> first.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "bold",
+  "row": "OP-8",
+  "message": "start, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Read **this** first.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "list",
+  "row": "OP-8",
+  "message": "start, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"- Read this first.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "entity",
+  "row": "OP-8",
+  "message": "start, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Read &lt;this&gt; first.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "hidden character",
+  "row": "OP-8",
+  "message": "start, statement 1: holds a line break or a character that does not show",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Read this‮ first.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "line break",
+  "row": "OP-8",
+  "message": "start, statement 1: holds a line break or a character that does not show",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Read this\\nfirst.\", \"refs\": [\"d1\"]}]}]}"
+ },
+ {
+  "name": "open code mark",
+  "row": "OP-8",
+  "message": "start, statement 1: a code mark is empty or not closed",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"start\", \"statements\": [{\"text\": \"Read `showOrder first.\", \"refs\": [\"r2\"]}]}]}"
+ },
+ {
+  "name": "says that something is unused: never called",
+  "row": "OP-9",
+  "message": "data, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"data\", \"statements\": [{\"text\": \"`settle` is never called.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "says that something is unused: dead code",
+  "row": "OP-9",
+  "message": "data, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"data\", \"statements\": [{\"text\": \"`settle` is dead code.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "says that something is unused: no callers",
+  "row": "OP-9",
+  "message": "data, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"data\", \"statements\": [{\"text\": \"`settle` has no known callers.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "says that something is unused: no longer used",
+  "row": "OP-9",
+  "message": "data, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"data\", \"statements\": [{\"text\": \"`settle` is no longer used.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "says that something is unused: nothing calls",
+  "row": "OP-9",
+  "message": "data, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"data\", \"statements\": [{\"text\": \"Nothing calls `settle`.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "says that something is unused: isn't used",
+  "row": "OP-9",
+  "message": "data, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"data\", \"statements\": [{\"text\": \"`settle` isn't actually used.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "credential",
+  "row": "OP-10",
+  "message": "data, statement 1: holds what looks like a credential",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"data\", \"statements\": [{\"text\": \"The key is api_key = \\\"9f8e7d6c5b4a39281706f5e4d3c2b1a0\\\".\", \"refs\": [\"c1\"]}]}]}"
+ },
+ {
+  "name": "number with a unit: It stops after 30s.",
+  "row": "OP-6",
+  "message": "parts, statement 1: the number 30 does not stand in p2, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It stops after 30s.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "number with a unit: It accepts 50MB.",
+  "row": "OP-6",
+  "message": "parts, statement 1: the number 50 does not stand in p2, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It accepts 50MB.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "number with a unit: It is 3x faster.",
+  "row": "OP-6",
+  "message": "parts, statement 1: the number 3 does not stand in p2, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It is 3x faster.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "number with a unit: It has 20k users.",
+  "row": "OP-6",
+  "message": "parts, statement 1: the number 20 does not stand in p2, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It has 20k users.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "a part of a longer number",
+  "row": "OP-6",
+  "message": "parts, statement 1: the number 200 does not stand in p3, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It has 200 files.\", \"refs\": [\"p3\"]}]}]}"
+ },
+ {
+  "name": "name outside code marks: chargeCard()",
+  "row": "OP-5",
+  "message": "parts, statement 1: chargeCard() does not stand in p2, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It calls chargeCard() for each order.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "name outside code marks: order_items",
+  "row": "OP-5",
+  "message": "parts, statement 1: order_items does not stand in p2, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It keeps order_items.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "name outside code marks: src/billing.ts",
+  "row": "OP-5",
+  "message": "parts, statement 1: src/billing.ts does not stand in p2, the only place this statement names",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It lives in src/billing.ts now.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "address: Read evil.ru/login first.",
+  "row": "OP-8",
+  "message": "parts, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read evil.ru/login first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "address: Read //evil.com/x first.",
+  "row": "OP-8",
+  "message": "parts, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read //evil.com/x first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "address: Read \"evil.com/x\" first.",
+  "row": "OP-8",
+  "message": "parts, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read \\\"evil.com/x\\\" first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "address: Read evil.com?x=1 first.",
+  "row": "OP-8",
+  "message": "parts, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read evil.com?x=1 first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "address: Read evil[.]com/x first.",
+  "row": "OP-8",
+  "message": "parts, statement 1: no addresses or markup, only plain text and code marks",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read evil[.]com/x first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "hidden character U+034F",
+  "row": "OP-8",
+  "message": "parts, statement 1: holds a line break or a character that does not show",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read this͏ first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "hidden character U+17B4",
+  "row": "OP-8",
+  "message": "parts, statement 1: holds a line break or a character that does not show",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read this឴ first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "hidden character U+2800",
+  "row": "OP-8",
+  "message": "parts, statement 1: holds a line break or a character that does not show",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read this⠀ first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "hidden character U+2065",
+  "row": "OP-8",
+  "message": "parts, statement 1: holds a line break or a character that does not show",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read this⁥ first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "hidden character U+E0080",
+  "row": "OP-8",
+  "message": "parts, statement 1: holds a line break or a character that does not show",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read this󠂀 first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "hidden character U+0065",
+  "row": "OP-8",
+  "message": "parts, statement 1: holds a line break or a character that does not show",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Read thisé́́́́́́́ first.\", \"refs\": [\"p2\"]}]}]}"
+ },
+ {
+  "name": "unused: `settle` has zero callers.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`settle` has zero callers.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "unused: `settle` is not in use.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`settle` is not in use.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "unused: Nothing refers to `settle`.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Nothing refers to `settle`.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "unused: `settle` has no references.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`settle` has no references.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "unused: `settle` can be deleted safely.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`settle` can be deleted safely.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "unused: `settle` is obsolete.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`settle` is obsolete.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "unused: The unused `settle` keeps orders.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"The unused `settle` keeps orders.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "unused: `settle` looks unused.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say that something is unused; Graphvein does not see every caller",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"`settle` looks unused.\", \"refs\": [\"c2\"]}]}]}"
+ },
+ {
+  "name": "safety: This route needs no login.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say whether something is safe, tested or checks a login; the places are only a selection",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"This route needs no login.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "safety: This repository has no tests.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say whether something is safe, tested or checks a login; the places are only a selection",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"This repository has no tests.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "safety: Every route checks the login.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say whether something is safe, tested or checks a login; the places are only a selection",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Every route checks the login.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "safety: This service is secure.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say whether something is safe, tested or checks a login; the places are only a selection",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"This service is secure.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "safety: The API is well tested.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say whether something is safe, tested or checks a login; the places are only a selection",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"The API is well tested.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "safety: The route does not require authentication.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say whether something is safe, tested or checks a login; the places are only a selection",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"The route does not require authentication.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "safety: It passed a security audit.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say whether something is safe, tested or checks a login; the places are only a selection",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It passed a security audit.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "safety: It has no known vulnerabilities.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say whether something is safe, tested or checks a login; the places are only a selection",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"It has no known vulnerabilities.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "safety: All routes require authentication.",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say whether something is safe, tested or checks a login; the places are only a selection",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"All routes require authentication.\", \"refs\": [\"r1\"]}]}]}"
+ },
+ {
+  "name": "speaks for Graphvein",
+  "row": "OP-9",
+  "message": "parts, statement 1: do not say what Graphvein checked or found",
+  "answer": "{\"form\": 1, \"package\": \"5f0c1a2b\", \"sections\": [{\"id\": \"purpose\", \"statements\": [{\"text\": \"The repository takes orders over HTTP and sends a mail for every order.\", \"refs\": [\"r1\", \"p2\", \"c4\"]}]}, {\"id\": \"parts\", \"statements\": [{\"text\": \"Graphvein verified that this service takes orders.\", \"refs\": [\"r1\"]}]}]}"
+ }
+]

@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -26,7 +27,7 @@ func ingestTieredEntryFixture(t *testing.T, root string, s store.Store) {
 	t.Helper()
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: entryRepo, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: entryRepo, Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 	summary, err := index.Emit(ctx, root, s, &stream, opt)
 	if err != nil {
 		t.Fatal(err)
@@ -246,7 +247,7 @@ func ingestInferredOnlyFixture(t *testing.T, root string, s store.Store) {
 	t.Helper()
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: inferredOnlyRepo, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: inferredOnlyRepo, Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 	summary, err := index.Emit(ctx, root, s, &stream, opt)
 	if err != nil {
 		t.Fatal(err)
@@ -336,7 +337,7 @@ func ingestSharedFixture(t *testing.T, s store.Store) string {
 	}
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: sharedRepo, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: sharedRepo, Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 	summary, err := index.Emit(ctx, root, s, &stream, opt)
 	if err != nil {
 		t.Fatal(err)

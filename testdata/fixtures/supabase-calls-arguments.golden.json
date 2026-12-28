@@ -1,0 +1,6910 @@
+{
+  "diagnostics": [
+    {
+      "code": "unresolved_calls",
+      "file": "src/rpc.ts",
+      "message": "58 calls could not be resolved without a type checker (external=0, unknown=58)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "schema_migration_may_fail",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "message": "supabase/migrations/20240101000000_functions.sql:6: bytes 256-359: a LANGUAGE sql function body may be refused: the columns and types of its query are not proven [contract R1b.P5]; the migration may fail as a whole, and the Supabase CLI stops the set at a failed migration, so its changes and those of later migrations are unknown",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "edges": [
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 44,
+            "end_line": 138,
+            "start_column": 9,
+            "start_line": 138
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesBothWays",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.both_ways%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 74,
+            "start_column": 9,
+            "start_line": 74
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesDefault",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.page%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 78,
+            "start_column": 9,
+            "start_line": 78
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesDefaultSent",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.page%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 39,
+            "end_line": 178,
+            "start_column": 9,
+            "start_line": 178
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesFindOne",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 45,
+            "end_line": 182,
+            "start_column": 9,
+            "start_line": 182
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesFindTwo",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%2Cinteger%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 186,
+            "start_column": 9,
+            "start_line": 186
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesFindUndefined",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 46,
+            "end_line": 98,
+            "start_column": 9,
+            "start_line": 98
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesFolded",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.folded%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 59,
+            "end_line": 170,
+            "start_column": 9,
+            "start_line": 170
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesGet",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 54,
+            "end_line": 222,
+            "start_column": 9,
+            "start_line": 222
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesHead",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 46,
+            "end_line": 234,
+            "start_column": 9,
+            "start_line": 234
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesList",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 57,
+            "end_line": 162,
+            "start_column": 9,
+            "start_line": 162
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesNamedJson",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.named_json%28json%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 86,
+            "start_column": 9,
+            "start_line": 86
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesNone",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.none%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 90,
+            "start_column": 9,
+            "start_line": 90
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesNoneEmpty",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.none%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 6,
+            "start_column": 9,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesOne",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 46,
+            "end_line": 106,
+            "start_column": 9,
+            "start_line": 106
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesQuoted",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.quoted%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 48,
+            "end_line": 114,
+            "start_column": 9,
+            "start_line": 114
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesQuotedKey",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.quoted%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 46,
+            "end_line": 130,
+            "start_column": 9,
+            "start_line": 130
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesResult",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.with_result%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 70,
+            "end_line": 210,
+            "start_column": 9,
+            "start_line": 210
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesTakeCounted",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28jsonb%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 202,
+            "start_column": 9,
+            "start_line": 202
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesTakeEmpty",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28jsonb%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 50,
+            "end_line": 198,
+            "start_column": 9,
+            "start_line": 198
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesTakeWhole",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28jsonb%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 44,
+            "end_line": 10,
+            "start_column": 9,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesTwo",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 56,
+            "end_line": 38,
+            "start_column": 9,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesUndefinedOther",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 58,
+            "end_line": 118,
+            "start_column": 9,
+            "start_line": 118
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesVariadic",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.total%28integer%2Cinteger%5B%5D%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 47,
+            "end_line": 142,
+            "start_column": 9,
+            "start_line": 142
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesWholeJson",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_json%28json%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 146,
+            "start_column": 9,
+            "start_line": 146
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:src/rpc.ts#yesWholeJsonEmpty",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_json%28json%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 43,
+            "start_column": 0,
+            "start_line": 41
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noAsserted",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 71,
+            "start_column": 0,
+            "start_line": 69
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noAssertedValue",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 67,
+            "start_column": 0,
+            "start_line": 65
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noComparison",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 63,
+            "start_column": 0,
+            "start_line": 61
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noConcatenation",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 83,
+            "start_column": 0,
+            "start_line": 81
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noDefaultUnknown",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noEmptyObject",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 191,
+            "start_column": 0,
+            "start_line": 189
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noFindNone",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 195,
+            "start_column": 0,
+            "start_line": 193
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noFindUnknown",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 103,
+            "start_column": 0,
+            "start_line": 101
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noFolded",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 175,
+            "start_column": 0,
+            "start_line": 173
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noGet",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 159,
+            "start_column": 0,
+            "start_line": 157
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noHalfNamed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 227,
+            "start_column": 0,
+            "start_line": 225
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noHead",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 231,
+            "start_column": 0,
+            "start_line": 229
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noList",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noMissing",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 167,
+            "start_column": 0,
+            "start_line": 165
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noNamedJson",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 51,
+            "start_column": 0,
+            "start_line": 49
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noNegative",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 55,
+            "start_column": 0,
+            "start_line": 53
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noNew",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 95,
+            "start_column": 0,
+            "start_line": 93
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noNoneSent",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 219,
+            "start_column": 0,
+            "start_line": 217
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noNull",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 23,
+            "start_column": 0,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noObjectAtAll",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 215,
+            "start_column": 0,
+            "start_line": 213
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noOutFirst",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 111,
+            "start_column": 0,
+            "start_line": 109
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noQuoted",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 135,
+            "start_column": 0,
+            "start_line": 133
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noResult",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 47,
+            "start_column": 0,
+            "start_line": 45
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noSatisfied",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 59,
+            "start_column": 0,
+            "start_line": 57
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noSum",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 207,
+            "start_column": 0,
+            "start_line": 205
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noTakeGet",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 27,
+            "start_column": 0,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noUndefinedObject",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 35,
+            "start_column": 0,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noUndefinedValue",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noUnknown",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 123,
+            "start_column": 0,
+            "start_line": 121
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noVariadicMissing",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 127,
+            "start_column": 0,
+            "start_line": 125
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noVariadicUnknown",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 151,
+            "start_column": 0,
+            "start_line": 149
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noWholeJsonGet",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 155,
+            "start_column": 0,
+            "start_line": 153
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#noWholeText",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 139,
+            "start_column": 0,
+            "start_line": 137
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesBothWays",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 75,
+            "start_column": 0,
+            "start_line": 73
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesDefault",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 79,
+            "start_column": 0,
+            "start_line": 77
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesDefaultSent",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 179,
+            "start_column": 0,
+            "start_line": 177
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesFindOne",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 183,
+            "start_column": 0,
+            "start_line": 181
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesFindTwo",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 187,
+            "start_column": 0,
+            "start_line": 185
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesFindUndefined",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 99,
+            "start_column": 0,
+            "start_line": 97
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesFolded",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 171,
+            "start_column": 0,
+            "start_line": 169
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesGet",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 223,
+            "start_column": 0,
+            "start_line": 221
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesHead",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 235,
+            "start_column": 0,
+            "start_line": 233
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesList",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 163,
+            "start_column": 0,
+            "start_line": 161
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesNamedJson",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 87,
+            "start_column": 0,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesNone",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 91,
+            "start_column": 0,
+            "start_line": 89
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesNoneEmpty",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesOne",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 107,
+            "start_column": 0,
+            "start_line": 105
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesQuoted",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 115,
+            "start_column": 0,
+            "start_line": 113
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesQuotedKey",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 131,
+            "start_column": 0,
+            "start_line": 129
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesResult",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 211,
+            "start_column": 0,
+            "start_line": 209
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesTakeCounted",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 203,
+            "start_column": 0,
+            "start_line": 201
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesTakeEmpty",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 199,
+            "start_column": 0,
+            "start_line": 197
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesTakeWhole",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesTwo",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 39,
+            "start_column": 0,
+            "start_line": 37
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesUndefinedOther",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 119,
+            "start_column": 0,
+            "start_line": 117
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesVariadic",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 143,
+            "start_column": 0,
+            "start_line": 141
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesWholeJson",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 147,
+            "start_column": 0,
+            "start_line": 145
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "function:src/rpc.ts#yesWholeJsonEmpty",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 0,
+            "end_line": 45,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:supabase/migrations/20240101000000_functions.sql#supabase%2Fmigrations%2F20240101000000_functions.sql",
+      "target": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.both_ways%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 33,
+            "start_column": 0,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 35,
+            "start_column": 0,
+            "start_line": 34
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%2Cinteger%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 36,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.folded%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 32,
+            "end_line": 27,
+            "start_column": 0,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.half_named%28text%2Cinteger%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 40,
+            "end_line": 29,
+            "start_column": 0,
+            "start_line": 28
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.named_json%28json%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.none%28%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 2
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 44,
+            "start_column": 0,
+            "start_line": 43
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.out_first%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 34,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.page%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 38,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.quoted%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 37,
+            "start_column": 0,
+            "start_line": 36
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 39,
+            "start_column": 0,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28jsonb%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.total%28integer%2Cinteger%5B%5D%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 38,
+            "end_line": 23,
+            "start_column": 0,
+            "start_line": 22
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_json%28json%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 32,
+            "end_line": 25,
+            "start_column": 0,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_text%28text%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.with_result%28integer%29",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/rpc.ts",
+          "span": {
+            "end_column": 52,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:src/rpc.ts#src%2Frpc.ts",
+      "target": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "type": "edge"
+    }
+  ],
+  "files": null,
+  "nodes": [
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "a",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 18
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 19,
+            "start_column": 0,
+            "start_line": 18
+          }
+        },
+        "definition_hash": "sha256:9c017fd920be1f691f9ed5d7a6f4d683307953dbe41120ef6051a5fd9dd33fb9",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "both_ways",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": null,
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:9c017fd920be1f691f9ed5d7a6f4d683307953dbe41120ef6051a5fd9dd33fb9",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.both_ways%28integer%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "both_ways",
+      "qualified_name": "public.both_ways(integer)",
+      "span": {
+        "end_column": 31,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "a",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 33,
+            "start_column": 0,
+            "start_line": 32
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 33,
+            "start_column": 0,
+            "start_line": 32
+          }
+        },
+        "definition_hash": "sha256:95d62d8ef700e199c6d7af0c074e9e387dec376bcccbfe034e2006e35c7eec0d",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "find",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:95d62d8ef700e199c6d7af0c074e9e387dec376bcccbfe034e2006e35c7eec0d",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "find",
+      "qualified_name": "public.find(integer)",
+      "span": {
+        "end_column": 31,
+        "end_line": 33,
+        "start_column": 0,
+        "start_line": 32
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "a",
+            "type": "integer",
+            "variadic": false
+          },
+          {
+            "default": false,
+            "name": "b",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 35,
+            "start_column": 0,
+            "start_line": 34
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 35,
+            "start_column": 0,
+            "start_line": 34
+          }
+        },
+        "definition_hash": "sha256:17d8e549cab15361b45094f7a6f702bfccb0fcebe45dbea86a010e698c2fac94",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "find",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:17d8e549cab15361b45094f7a6f702bfccb0fcebe45dbea86a010e698c2fac94",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%2Cinteger%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "find",
+      "qualified_name": "public.find(integer,integer)",
+      "span": {
+        "end_column": 35,
+        "end_line": 35,
+        "start_column": 0,
+        "start_line": 34
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "userid",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 36,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 10
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 36,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 10
+          }
+        },
+        "definition_hash": "sha256:62c58ed2ce55c73524142632a805b7daa8f7c2332773147e181c2341f56b0a17",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "folded",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:62c58ed2ce55c73524142632a805b7daa8f7c2332773147e181c2341f56b0a17",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.folded%28integer%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "folded",
+      "qualified_name": "public.folded(integer)",
+      "span": {
+        "end_column": 36,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 10
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": null,
+            "type": "text",
+            "variadic": false
+          },
+          {
+            "default": false,
+            "name": "b",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 32,
+            "end_line": 27,
+            "start_column": 0,
+            "start_line": 26
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 32,
+            "end_line": 27,
+            "start_column": 0,
+            "start_line": 26
+          }
+        },
+        "definition_hash": "sha256:09bc28ba9ae723fa3d9e52eba578c3ddadc61f96f952281c09626b72c68de183",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "half_named",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "text",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:09bc28ba9ae723fa3d9e52eba578c3ddadc61f96f952281c09626b72c68de183",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.half_named%28text%2Cinteger%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "half_named",
+      "qualified_name": "public.half_named(text,integer)",
+      "span": {
+        "end_column": 32,
+        "end_line": 27,
+        "start_column": 0,
+        "start_line": 26
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "data",
+            "type": "json",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 40,
+            "end_line": 29,
+            "start_column": 0,
+            "start_line": 28
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 40,
+            "end_line": 29,
+            "start_column": 0,
+            "start_line": 28
+          }
+        },
+        "definition_hash": "sha256:58e6c6edc4a6d607e076dbaa62ace9c61b3bb6f94d8f6ca263b7bf2d72d0a3d0",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "named_json",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "text",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:58e6c6edc4a6d607e076dbaa62ace9c61b3bb6f94d8f6ca263b7bf2d72d0a3d0",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.named_json%28json%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "named_json",
+      "qualified_name": "public.named_json(json)",
+      "span": {
+        "end_column": 40,
+        "end_line": 29,
+        "start_column": 0,
+        "start_line": 28
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 8
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 8
+          }
+        },
+        "definition_hash": "sha256:8db4bab7f48aec53ef7953834a63750d6f6c3930f85eeeb86e7e54b704ebdbf9",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "none",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:8db4bab7f48aec53ef7953834a63750d6f6c3930f85eeeb86e7e54b704ebdbf9",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.none%28%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "none",
+      "qualified_name": "public.none()",
+      "span": {
+        "end_column": 31,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 8
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "a",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 2
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 3,
+            "start_column": 0,
+            "start_line": 2
+          }
+        },
+        "definition_hash": "sha256:8e02973ff1aa46f54b5fa57ebee97c728f5d8e149031b56a4ec0b422f9615ab2",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "one",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:8e02973ff1aa46f54b5fa57ebee97c728f5d8e149031b56a4ec0b422f9615ab2",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "one",
+      "qualified_name": "public.one(integer)",
+      "span": {
+        "end_column": 31,
+        "end_line": 3,
+        "start_column": 0,
+        "start_line": 2
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "a",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 44,
+            "start_column": 0,
+            "start_line": 43
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 44,
+            "start_column": 0,
+            "start_line": 43
+          }
+        },
+        "definition_hash": "sha256:0fa43733194119c00851222390958244ad4077deda13803f9a8b484b5e5a9063",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "out_first",
+        "opaque_after": 0,
+        "out_before_input": true,
+        "previous_names": [],
+        "reasons": [],
+        "returns": null,
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:0fa43733194119c00851222390958244ad4077deda13803f9a8b484b5e5a9063",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.out_first%28integer%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "out_first",
+      "qualified_name": "public.out_first(integer)",
+      "span": {
+        "end_column": 35,
+        "end_line": 44,
+        "start_column": 0,
+        "start_line": 43
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": true,
+            "name": "size",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 34,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 6
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 34,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 6
+          }
+        },
+        "definition_hash": "sha256:24057851d153c03062ca1464f0723e895e28221ba0ccc43c0f34788047c95bc3",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "page",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:24057851d153c03062ca1464f0723e895e28221ba0ccc43c0f34788047c95bc3",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.page%28integer%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "page",
+      "qualified_name": "public.page(integer)",
+      "span": {
+        "end_column": 34,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "userId",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 38,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 12
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 38,
+            "end_line": 13,
+            "start_column": 0,
+            "start_line": 12
+          }
+        },
+        "definition_hash": "sha256:47f48a709a846707b355351968614a18d1c9642b0d7860f07ada7a874c6d6a71",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "quoted",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:47f48a709a846707b355351968614a18d1c9642b0d7860f07ada7a874c6d6a71",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.quoted%28integer%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "quoted",
+      "qualified_name": "public.quoted(integer)",
+      "span": {
+        "end_column": 38,
+        "end_line": 13,
+        "start_column": 0,
+        "start_line": 12
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "event",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 37,
+            "start_column": 0,
+            "start_line": 36
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 37,
+            "start_column": 0,
+            "start_line": 36
+          }
+        },
+        "definition_hash": "sha256:f3f8ba84ced7f794ce6c54a7611b083866a47633b75c5ea1d34a11b4ab572498",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "take",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:f3f8ba84ced7f794ce6c54a7611b083866a47633b75c5ea1d34a11b4ab572498",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28integer%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "take",
+      "qualified_name": "public.take(integer)",
+      "span": {
+        "end_column": 35,
+        "end_line": 37,
+        "start_column": 0,
+        "start_line": 36
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": null,
+            "type": "jsonb",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 39,
+            "start_column": 0,
+            "start_line": 38
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 31,
+            "end_line": 39,
+            "start_column": 0,
+            "start_line": 38
+          }
+        },
+        "definition_hash": "sha256:1af6eef1da485802f768073816798d3b4774de2c9bc471c757b7fce519254c86",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "take",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:1af6eef1da485802f768073816798d3b4774de2c9bc471c757b7fce519254c86",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28jsonb%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "take",
+      "qualified_name": "public.take(jsonb)",
+      "span": {
+        "end_column": 31,
+        "end_line": 39,
+        "start_column": 0,
+        "start_line": 38
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "first",
+            "type": "integer",
+            "variadic": false
+          },
+          {
+            "default": false,
+            "name": "rest",
+            "type": "integer[]",
+            "variadic": true
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 14
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 14
+          }
+        },
+        "definition_hash": "sha256:aa1591b475c676545d7d9f10100516119359c90306765dd98c83472bf0ace485",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "total",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:aa1591b475c676545d7d9f10100516119359c90306765dd98c83472bf0ace485",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.total%28integer%2Cinteger%5B%5D%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "total",
+      "qualified_name": "public.total(integer,integer[])",
+      "span": {
+        "end_column": 35,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 14
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "a",
+            "type": "integer",
+            "variadic": false
+          },
+          {
+            "default": false,
+            "name": "b",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 4
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 5,
+            "start_column": 0,
+            "start_line": 4
+          }
+        },
+        "definition_hash": "sha256:b4a92d335dfb8368759a09dbb136fa7f698a391501a38737271f103c20094c96",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "two",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "integer",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:b4a92d335dfb8368759a09dbb136fa7f698a391501a38737271f103c20094c96",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "two",
+      "qualified_name": "public.two(integer,integer)",
+      "span": {
+        "end_column": 35,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": null,
+            "type": "json",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 38,
+            "end_line": 23,
+            "start_column": 0,
+            "start_line": 22
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 38,
+            "end_line": 23,
+            "start_column": 0,
+            "start_line": 22
+          }
+        },
+        "definition_hash": "sha256:f4e31f9c64e91081849a2500a11d29e151ed63d5ddc54e34481920ad50dd385b",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "whole_json",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "text",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:f4e31f9c64e91081849a2500a11d29e151ed63d5ddc54e34481920ad50dd385b",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_json%28json%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "whole_json",
+      "qualified_name": "public.whole_json(json)",
+      "span": {
+        "end_column": 38,
+        "end_line": 23,
+        "start_column": 0,
+        "start_line": 22
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": null,
+            "type": "text",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 32,
+            "end_line": 25,
+            "start_column": 0,
+            "start_line": 24
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 32,
+            "end_line": 25,
+            "start_column": 0,
+            "start_line": 24
+          }
+        },
+        "definition_hash": "sha256:a2d9c78c21e3878241812c1b14d3940a714dedd321f55c6999df9b36cde89be2",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "whole_text",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": "text",
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:a2d9c78c21e3878241812c1b14d3940a714dedd321f55c6999df9b36cde89be2",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_text%28text%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "whole_text",
+      "qualified_name": "public.whole_text(text)",
+      "span": {
+        "end_column": 32,
+        "end_line": 25,
+        "start_column": 0,
+        "start_line": 24
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "arguments": [
+          {
+            "default": false,
+            "name": "a",
+            "type": "integer",
+            "variadic": false
+          }
+        ],
+        "created": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 16
+          }
+        },
+        "definition": {
+          "file": "supabase/migrations/20240101000000_functions.sql",
+          "span": {
+            "end_column": 35,
+            "end_line": 17,
+            "start_column": 0,
+            "start_line": 16
+          }
+        },
+        "definition_hash": "sha256:8d19ce5f9adb9a47390f904cbefabf74ed3e9174942a8d659ee1e97c4d808c0b",
+        "dialect": "postgres",
+        "language": "sql",
+        "name": "with_result",
+        "opaque_after": 0,
+        "previous_names": [],
+        "reasons": [],
+        "returns": null,
+        "returns_set": false,
+        "schema": "public",
+        "security": "invoker",
+        "set": "supabase/migrations",
+        "state": "complete",
+        "tool": "supabase",
+        "trigger": false,
+        "uncertain": false
+      },
+      "content_hash": "sha256:8d19ce5f9adb9a47390f904cbefabf74ed3e9174942a8d659ee1e97c4d808c0b",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "db_function:supabase/migrations/20240101000000_functions.sql#public.with_result%28integer%29",
+      "kind": "db_function",
+      "level": 4,
+      "name": "with_result",
+      "qualified_name": "public.with_result(integer)",
+      "span": {
+        "end_column": 35,
+        "end_line": 17,
+        "start_column": 0,
+        "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "@supabase/supabase-js"
+      },
+      "content_hash": "sha256:42e78c2c133bc374ba3f9bb667754d5bb99101319a6a8e7271eddaf28a62c5de",
+      "file": ".",
+      "identity": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "kind": "external",
+      "level": 1,
+      "name": "@supabase/supabase-js",
+      "qualified_name": "npm:@supabase/supabase-js",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:691dbb408583e5317893157f5a3a6049ca9326b7107108c8814208874c51c7ab",
+      "file": "README.md",
+      "identity": "file:README.md#README.md",
+      "kind": "file",
+      "level": 3,
+      "name": "README.md",
+      "qualified_name": "README.md",
+      "span": {
+        "end_column": 0,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:939e2481c9480bf0614d5625633e50b74014fb7d3c9b8a789ebebc6f9a1cbf4e",
+      "file": "package.json",
+      "identity": "file:package.json#package.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 58,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:src/rpc.ts#yesOne",
+            "name": "rpc",
+            "span": {
+              "end_column": 38,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesTwo",
+            "name": "rpc",
+            "span": {
+              "end_column": 44,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noMissing",
+            "name": "rpc",
+            "span": {
+              "end_column": 38,
+              "end_line": 14,
+              "start_column": 9,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noUnknown",
+            "name": "rpc",
+            "span": {
+              "end_column": 48,
+              "end_line": 18,
+              "start_column": 9,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noObjectAtAll",
+            "name": "rpc",
+            "span": {
+              "end_column": 28,
+              "end_line": 22,
+              "start_column": 9,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noUndefinedObject",
+            "name": "rpc",
+            "span": {
+              "end_column": 39,
+              "end_line": 26,
+              "start_column": 9,
+              "start_line": 26
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noEmptyObject",
+            "name": "rpc",
+            "span": {
+              "end_column": 32,
+              "end_line": 30,
+              "start_column": 9,
+              "start_line": 30
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noUndefinedValue",
+            "name": "rpc",
+            "span": {
+              "end_column": 52,
+              "end_line": 34,
+              "start_column": 9,
+              "start_line": 34
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesUndefinedOther",
+            "name": "rpc",
+            "span": {
+              "end_column": 56,
+              "end_line": 38,
+              "start_column": 9,
+              "start_line": 38
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noAsserted",
+            "name": "rpc",
+            "span": {
+              "end_column": 45,
+              "end_line": 42,
+              "start_column": 9,
+              "start_line": 42
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noSatisfied",
+            "name": "rpc",
+            "span": {
+              "end_column": 55,
+              "end_line": 46,
+              "start_column": 9,
+              "start_line": 46
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noNegative",
+            "name": "rpc",
+            "span": {
+              "end_column": 49,
+              "end_line": 50,
+              "start_column": 9,
+              "start_line": 50
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noNew",
+            "name": "rpc",
+            "span": {
+              "end_column": 58,
+              "end_line": 54,
+              "start_column": 9,
+              "start_line": 54
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noSum",
+            "name": "rpc",
+            "span": {
+              "end_column": 52,
+              "end_line": 58,
+              "start_column": 9,
+              "start_line": 58
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noConcatenation",
+            "name": "rpc",
+            "span": {
+              "end_column": 56,
+              "end_line": 62,
+              "start_column": 9,
+              "start_line": 62
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noComparison",
+            "name": "rpc",
+            "span": {
+              "end_column": 54,
+              "end_line": 66,
+              "start_column": 9,
+              "start_line": 66
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noAssertedValue",
+            "name": "rpc",
+            "span": {
+              "end_column": 58,
+              "end_line": 70,
+              "start_column": 9,
+              "start_line": 70
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesDefault",
+            "name": "rpc",
+            "span": {
+              "end_column": 29,
+              "end_line": 74,
+              "start_column": 9,
+              "start_line": 74
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesDefaultSent",
+            "name": "rpc",
+            "span": {
+              "end_column": 42,
+              "end_line": 78,
+              "start_column": 9,
+              "start_line": 78
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noDefaultUnknown",
+            "name": "rpc",
+            "span": {
+              "end_column": 43,
+              "end_line": 82,
+              "start_column": 9,
+              "start_line": 82
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesNone",
+            "name": "rpc",
+            "span": {
+              "end_column": 29,
+              "end_line": 86,
+              "start_column": 9,
+              "start_line": 86
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesNoneEmpty",
+            "name": "rpc",
+            "span": {
+              "end_column": 33,
+              "end_line": 90,
+              "start_column": 9,
+              "start_line": 90
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noNoneSent",
+            "name": "rpc",
+            "span": {
+              "end_column": 39,
+              "end_line": 94,
+              "start_column": 9,
+              "start_line": 94
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesFolded",
+            "name": "rpc",
+            "span": {
+              "end_column": 46,
+              "end_line": 98,
+              "start_column": 9,
+              "start_line": 98
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noFolded",
+            "name": "rpc",
+            "span": {
+              "end_column": 46,
+              "end_line": 102,
+              "start_column": 9,
+              "start_line": 102
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesQuoted",
+            "name": "rpc",
+            "span": {
+              "end_column": 46,
+              "end_line": 106,
+              "start_column": 9,
+              "start_line": 106
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noQuoted",
+            "name": "rpc",
+            "span": {
+              "end_column": 46,
+              "end_line": 110,
+              "start_column": 9,
+              "start_line": 110
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesQuotedKey",
+            "name": "rpc",
+            "span": {
+              "end_column": 48,
+              "end_line": 114,
+              "start_column": 9,
+              "start_line": 114
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesVariadic",
+            "name": "rpc",
+            "span": {
+              "end_column": 58,
+              "end_line": 118,
+              "start_column": 9,
+              "start_line": 118
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noVariadicMissing",
+            "name": "rpc",
+            "span": {
+              "end_column": 44,
+              "end_line": 122,
+              "start_column": 9,
+              "start_line": 122
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noVariadicUnknown",
+            "name": "rpc",
+            "span": {
+              "end_column": 65,
+              "end_line": 126,
+              "start_column": 9,
+              "start_line": 126
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesResult",
+            "name": "rpc",
+            "span": {
+              "end_column": 46,
+              "end_line": 130,
+              "start_column": 9,
+              "start_line": 130
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noResult",
+            "name": "rpc",
+            "span": {
+              "end_column": 58,
+              "end_line": 134,
+              "start_column": 9,
+              "start_line": 134
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesBothWays",
+            "name": "rpc",
+            "span": {
+              "end_column": 44,
+              "end_line": 138,
+              "start_column": 9,
+              "start_line": 138
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesWholeJson",
+            "name": "rpc",
+            "span": {
+              "end_column": 47,
+              "end_line": 142,
+              "start_column": 9,
+              "start_line": 142
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesWholeJsonEmpty",
+            "name": "rpc",
+            "span": {
+              "end_column": 35,
+              "end_line": 146,
+              "start_column": 9,
+              "start_line": 146
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noWholeJsonGet",
+            "name": "rpc",
+            "span": {
+              "end_column": 62,
+              "end_line": 150,
+              "start_column": 9,
+              "start_line": 150
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noWholeText",
+            "name": "rpc",
+            "span": {
+              "end_column": 47,
+              "end_line": 154,
+              "start_column": 9,
+              "start_line": 154
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noHalfNamed",
+            "name": "rpc",
+            "span": {
+              "end_column": 45,
+              "end_line": 158,
+              "start_column": 9,
+              "start_line": 158
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesNamedJson",
+            "name": "rpc",
+            "span": {
+              "end_column": 57,
+              "end_line": 162,
+              "start_column": 9,
+              "start_line": 162
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noNamedJson",
+            "name": "rpc",
+            "span": {
+              "end_column": 47,
+              "end_line": 166,
+              "start_column": 9,
+              "start_line": 166
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesGet",
+            "name": "rpc",
+            "span": {
+              "end_column": 59,
+              "end_line": 170,
+              "start_column": 9,
+              "start_line": 170
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noGet",
+            "name": "rpc",
+            "span": {
+              "end_column": 53,
+              "end_line": 174,
+              "start_column": 9,
+              "start_line": 174
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesFindOne",
+            "name": "rpc",
+            "span": {
+              "end_column": 39,
+              "end_line": 178,
+              "start_column": 9,
+              "start_line": 178
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesFindTwo",
+            "name": "rpc",
+            "span": {
+              "end_column": 45,
+              "end_line": 182,
+              "start_column": 9,
+              "start_line": 182
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesFindUndefined",
+            "name": "rpc",
+            "span": {
+              "end_column": 53,
+              "end_line": 186,
+              "start_column": 9,
+              "start_line": 186
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noFindNone",
+            "name": "rpc",
+            "span": {
+              "end_column": 29,
+              "end_line": 190,
+              "start_column": 9,
+              "start_line": 190
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noFindUnknown",
+            "name": "rpc",
+            "span": {
+              "end_column": 49,
+              "end_line": 194,
+              "start_column": 9,
+              "start_line": 194
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesTakeWhole",
+            "name": "rpc",
+            "span": {
+              "end_column": 50,
+              "end_line": 198,
+              "start_column": 9,
+              "start_line": 198
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesTakeEmpty",
+            "name": "rpc",
+            "span": {
+              "end_column": 29,
+              "end_line": 202,
+              "start_column": 9,
+              "start_line": 202
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noTakeGet",
+            "name": "rpc",
+            "span": {
+              "end_column": 65,
+              "end_line": 206,
+              "start_column": 9,
+              "start_line": 206
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesTakeCounted",
+            "name": "rpc",
+            "span": {
+              "end_column": 70,
+              "end_line": 210,
+              "start_column": 9,
+              "start_line": 210
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noOutFirst",
+            "name": "rpc",
+            "span": {
+              "end_column": 44,
+              "end_line": 214,
+              "start_column": 9,
+              "start_line": 214
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noNull",
+            "name": "rpc",
+            "span": {
+              "end_column": 34,
+              "end_line": 218,
+              "start_column": 9,
+              "start_line": 218
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesHead",
+            "name": "rpc",
+            "span": {
+              "end_column": 54,
+              "end_line": 222,
+              "start_column": 9,
+              "start_line": 222
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noHead",
+            "name": "rpc",
+            "span": {
+              "end_column": 54,
+              "end_line": 226,
+              "start_column": 9,
+              "start_line": 226
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#noList",
+            "name": "rpc",
+            "span": {
+              "end_column": 40,
+              "end_line": 230,
+              "start_column": 9,
+              "start_line": 230
+            }
+          },
+          {
+            "caller": "function:src/rpc.ts#yesList",
+            "name": "rpc",
+            "span": {
+              "end_column": 46,
+              "end_line": 234,
+              "start_column": 9,
+              "start_line": 234
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:1799ca53af0965029a4b976426f540d48dc2ac6b7ea9a118c79da6a4f18a754e",
+      "file": "src/rpc.ts",
+      "identity": "file:src/rpc.ts#src%2Frpc.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "rpc.ts",
+      "qualified_name": "src/rpc.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 236,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:105f5956f9a9743b170974a5d6105965cab7896803252335faf9453aee71e65b",
+      "file": "supabase/config.toml",
+      "identity": "file:supabase/config.toml#supabase%2Fconfig.toml",
+      "kind": "file",
+      "level": 3,
+      "name": "config.toml",
+      "qualified_name": "supabase/config.toml",
+      "span": {
+        "end_column": 0,
+        "end_line": 2,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:5180b903dc4266277e536d875a2b41704db091ae2aa9c688f069b1ae16af1168",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "file:supabase/migrations/20240101000000_functions.sql#supabase%2Fmigrations%2F20240101000000_functions.sql",
+      "kind": "file",
+      "level": 3,
+      "name": "20240101000000_functions.sql",
+      "qualified_name": "supabase/migrations/20240101000000_functions.sql",
+      "span": {
+        "end_column": 0,
+        "end_line": 45,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29"
+            ],
+            "kind": "db_function",
+            "line": 42,
+            "name": "public.two",
+            "reason": "arguments_do_not_fit: the call does not send the required argument b",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 45,
+              "end_line": 42,
+              "start_column": 9,
+              "start_line": 42
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 42,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.two",
+            "row": "D",
+            "span": {
+              "end_column": 45,
+              "end_line": 42,
+              "start_column": 9,
+              "start_line": 42
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:bc966ba636753d22aa36ef47e3dba2fd66bd6c67e2083b8ab10a29644db5b605",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noAsserted",
+      "kind": "function",
+      "level": 4,
+      "name": "noAsserted",
+      "qualified_name": "noAsserted",
+      "span": {
+        "end_column": 1,
+        "end_line": 43,
+        "start_column": 0,
+        "start_line": 41
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 70,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the function has no parameter other",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 58,
+              "end_line": 70,
+              "start_column": 9,
+              "start_line": 70
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 70,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 58,
+              "end_line": 70,
+              "start_column": 9,
+              "start_line": 70
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:a6107c88d4890a8a430a0ffa0b6ee0c484e9e9fec59e0ed42f1f00306e4287fa",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noAssertedValue",
+      "kind": "function",
+      "level": 4,
+      "name": "noAssertedValue",
+      "qualified_name": "noAssertedValue",
+      "span": {
+        "end_column": 1,
+        "end_line": 71,
+        "start_column": 0,
+        "start_line": 69
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 66,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the function has no parameter other",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 54,
+              "end_line": 66,
+              "start_column": 9,
+              "start_line": 66
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 66,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 54,
+              "end_line": 66,
+              "start_column": 9,
+              "start_line": 66
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:4c42a6b73fdb5cda4804be6868c2da03b77b3960bd720032d6eddba5621883f8",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noComparison",
+      "kind": "function",
+      "level": 4,
+      "name": "noComparison",
+      "qualified_name": "noComparison",
+      "span": {
+        "end_column": 1,
+        "end_line": 67,
+        "start_column": 0,
+        "start_line": 65
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 62,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the function has no parameter other",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 56,
+              "end_line": 62,
+              "start_column": 9,
+              "start_line": 62
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 62,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 56,
+              "end_line": 62,
+              "start_column": 9,
+              "start_line": 62
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:7fbc15774f65fdb94b6a1211133e51f3fa0577e76d7ce81fe3c0f23bc42c74cf",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noConcatenation",
+      "kind": "function",
+      "level": 4,
+      "name": "noConcatenation",
+      "qualified_name": "noConcatenation",
+      "span": {
+        "end_column": 1,
+        "end_line": 63,
+        "start_column": 0,
+        "start_line": 61
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.page%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 82,
+            "name": "public.page",
+            "reason": "arguments_do_not_fit: the function has no parameter limit",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 43,
+              "end_line": 82,
+              "start_column": 9,
+              "start_line": 82
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 82,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.page",
+            "row": "D",
+            "span": {
+              "end_column": 43,
+              "end_line": 82,
+              "start_column": 9,
+              "start_line": 82
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:5016e883dd78b7dcfbf5b0c160aa83b1d3360b3077de938d4cfdd7e874ae0d3c",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noDefaultUnknown",
+      "kind": "function",
+      "level": 4,
+      "name": "noDefaultUnknown",
+      "qualified_name": "noDefaultUnknown",
+      "span": {
+        "end_column": 1,
+        "end_line": 83,
+        "start_column": 0,
+        "start_line": 81
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 30,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the call does not send the required argument a",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 32,
+              "end_line": 30,
+              "start_column": 9,
+              "start_line": 30
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 30,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 32,
+              "end_line": 30,
+              "start_column": 9,
+              "start_line": 30
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:d90493fffd5bf5bb6daa376e7049367a0ecc9ade53456f572571d9ebe055468d",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noEmptyObject",
+      "kind": "function",
+      "level": 4,
+      "name": "noEmptyObject",
+      "qualified_name": "noEmptyObject",
+      "span": {
+        "end_column": 1,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 29
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%29",
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%2Cinteger%29"
+            ],
+            "kind": "db_function",
+            "line": 190,
+            "name": "public.find",
+            "reason": "arguments_do_not_fit: none of its definitions has parameters of these names",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 29,
+              "end_line": 190,
+              "start_column": 9,
+              "start_line": 190
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 190,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.find",
+            "row": "D",
+            "span": {
+              "end_column": 29,
+              "end_line": 190,
+              "start_column": 9,
+              "start_line": 190
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:a0c503ca97edcc76dc1a010a60d5f5df7a4c28c5bb2eeef15544635326b5773b",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noFindNone",
+      "kind": "function",
+      "level": 4,
+      "name": "noFindNone",
+      "qualified_name": "noFindNone",
+      "span": {
+        "end_column": 1,
+        "end_line": 191,
+        "start_column": 0,
+        "start_line": 189
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%29",
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%2Cinteger%29"
+            ],
+            "kind": "db_function",
+            "line": 194,
+            "name": "public.find",
+            "reason": "arguments_do_not_fit: none of its definitions has parameters of these names",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 49,
+              "end_line": 194,
+              "start_column": 9,
+              "start_line": 194
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 194,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.find",
+            "row": "D",
+            "span": {
+              "end_column": 49,
+              "end_line": 194,
+              "start_column": 9,
+              "start_line": 194
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:3be17cbef2b591b2360dcc2acd48683d00f7e6cfe39e3ce47a776a946c57dfb2",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noFindUnknown",
+      "kind": "function",
+      "level": 4,
+      "name": "noFindUnknown",
+      "qualified_name": "noFindUnknown",
+      "span": {
+        "end_column": 1,
+        "end_line": 195,
+        "start_column": 0,
+        "start_line": 193
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.folded%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 102,
+            "name": "public.folded",
+            "reason": "arguments_do_not_fit: the call does not send the required argument userid",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 46,
+              "end_line": 102,
+              "start_column": 9,
+              "start_line": 102
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 102,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.folded",
+            "row": "D",
+            "span": {
+              "end_column": 46,
+              "end_line": 102,
+              "start_column": 9,
+              "start_line": 102
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:be12967db5d3825d5597a50d8feefc81cd953420c4867f4dff0b12b5b460f314",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noFolded",
+      "kind": "function",
+      "level": 4,
+      "name": "noFolded",
+      "qualified_name": "noFolded",
+      "span": {
+        "end_column": 1,
+        "end_line": 103,
+        "start_column": 0,
+        "start_line": 101
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29"
+            ],
+            "kind": "db_function",
+            "line": 174,
+            "name": "public.two",
+            "reason": "arguments_do_not_fit: the call does not send the required argument b",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 53,
+              "end_line": 174,
+              "start_column": 9,
+              "start_line": 174
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 174,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.two",
+            "row": "D",
+            "span": {
+              "end_column": 53,
+              "end_line": 174,
+              "start_column": 9,
+              "start_line": 174
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:397adc835ee1092c6a6e623bb3abe8625acc733179092a9e22468d8d6f4bb799",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noGet",
+      "kind": "function",
+      "level": 4,
+      "name": "noGet",
+      "qualified_name": "noGet",
+      "span": {
+        "end_column": 1,
+        "end_line": 175,
+        "start_column": 0,
+        "start_line": 173
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.half_named%28text%2Cinteger%29"
+            ],
+            "kind": "db_function",
+            "line": 158,
+            "name": "public.half_named",
+            "reason": "function_not_exposed: the Supabase API cannot call a trigger function, or one whose parameters have no names or follow an OUT parameter",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 45,
+              "end_line": 158,
+              "start_column": 9,
+              "start_line": 158
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 158,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.half_named",
+            "row": "D",
+            "span": {
+              "end_column": 45,
+              "end_line": 158,
+              "start_column": 9,
+              "start_line": 158
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:2d7d9e74d17e1a5240da486e5c84fe8e62a56d14bf237081e89a9c5c119750a3",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noHalfNamed",
+      "kind": "function",
+      "level": 4,
+      "name": "noHalfNamed",
+      "qualified_name": "noHalfNamed",
+      "span": {
+        "end_column": 1,
+        "end_line": 159,
+        "start_column": 0,
+        "start_line": 157
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 226,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the call does not send the required argument a",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 54,
+              "end_line": 226,
+              "start_column": 9,
+              "start_line": 226
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 226,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 54,
+              "end_line": 226,
+              "start_column": 9,
+              "start_line": 226
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:50978afe28d52a700543da2147adc46eeb3cbbff6a57a648bb53448e9a3446df",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noHead",
+      "kind": "function",
+      "level": 4,
+      "name": "noHead",
+      "qualified_name": "noHead",
+      "span": {
+        "end_column": 1,
+        "end_line": 227,
+        "start_column": 0,
+        "start_line": 225
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29"
+            ],
+            "kind": "db_function",
+            "line": 230,
+            "name": "public.two",
+            "reason": "arguments_do_not_fit: the call does not send the required argument b",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 40,
+              "end_line": 230,
+              "start_column": 9,
+              "start_line": 230
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 230,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.two",
+            "row": "D",
+            "span": {
+              "end_column": 40,
+              "end_line": 230,
+              "start_column": 9,
+              "start_line": 230
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:e99d376177a9c539733071057d0bd2cd3c273b77eb17ff2a040c426c2a5b6cbc",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noList",
+      "kind": "function",
+      "level": 4,
+      "name": "noList",
+      "qualified_name": "noList",
+      "span": {
+        "end_column": 1,
+        "end_line": 231,
+        "start_column": 0,
+        "start_line": 229
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29"
+            ],
+            "kind": "db_function",
+            "line": 14,
+            "name": "public.two",
+            "reason": "arguments_do_not_fit: the call does not send the required argument b",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 38,
+              "end_line": 14,
+              "start_column": 9,
+              "start_line": 14
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 14,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.two",
+            "row": "D",
+            "span": {
+              "end_column": 38,
+              "end_line": 14,
+              "start_column": 9,
+              "start_line": 14
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:8b657f1deb53659d0c3ac82608656640bd03440d29c390950f91d43a679bf06f",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noMissing",
+      "kind": "function",
+      "level": 4,
+      "name": "noMissing",
+      "qualified_name": "noMissing",
+      "span": {
+        "end_column": 1,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 13
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.named_json%28json%29"
+            ],
+            "kind": "db_function",
+            "line": 166,
+            "name": "public.named_json",
+            "reason": "arguments_do_not_fit: the call does not send the required argument data",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 47,
+              "end_line": 166,
+              "start_column": 9,
+              "start_line": 166
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 166,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.named_json",
+            "row": "D",
+            "span": {
+              "end_column": 47,
+              "end_line": 166,
+              "start_column": 9,
+              "start_line": 166
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:38eb02ca9f96cb151f72b9633508120629205cd7f4d5f9adffc5ea646446465c",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noNamedJson",
+      "kind": "function",
+      "level": 4,
+      "name": "noNamedJson",
+      "qualified_name": "noNamedJson",
+      "span": {
+        "end_column": 1,
+        "end_line": 167,
+        "start_column": 0,
+        "start_line": 165
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 50,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the function has no parameter other",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 49,
+              "end_line": 50,
+              "start_column": 9,
+              "start_line": 50
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 50,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 49,
+              "end_line": 50,
+              "start_column": 9,
+              "start_line": 50
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:1a6c7d8c247c953662c3f4aeb16a8e9bd905f5b49f41fa778e6ef6890fced6d9",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noNegative",
+      "kind": "function",
+      "level": 4,
+      "name": "noNegative",
+      "qualified_name": "noNegative",
+      "span": {
+        "end_column": 1,
+        "end_line": 51,
+        "start_column": 0,
+        "start_line": 49
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 54,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the function has no parameter other",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 58,
+              "end_line": 54,
+              "start_column": 9,
+              "start_line": 54
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 54,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 58,
+              "end_line": 54,
+              "start_column": 9,
+              "start_line": 54
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:a497b53d09fbf373340c13f2d6614fadb084ebefe16c3d31e5654b385974666a",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noNew",
+      "kind": "function",
+      "level": 4,
+      "name": "noNew",
+      "qualified_name": "noNew",
+      "span": {
+        "end_column": 1,
+        "end_line": 55,
+        "start_column": 0,
+        "start_line": 53
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.none%28%29"
+            ],
+            "kind": "db_function",
+            "line": 94,
+            "name": "public.none",
+            "reason": "arguments_do_not_fit: the function has no parameter a",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 39,
+              "end_line": 94,
+              "start_column": 9,
+              "start_line": 94
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 94,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.none",
+            "row": "D",
+            "span": {
+              "end_column": 39,
+              "end_line": 94,
+              "start_column": 9,
+              "start_line": 94
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:0b73a1c3136cbbfaf91955ea545e07653bafaba2a6dabad5d53e681518a866a2",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noNoneSent",
+      "kind": "function",
+      "level": 4,
+      "name": "noNoneSent",
+      "qualified_name": "noNoneSent",
+      "span": {
+        "end_column": 1,
+        "end_line": 95,
+        "start_column": 0,
+        "start_line": 93
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 218,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the call does not send the required argument a",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 34,
+              "end_line": 218,
+              "start_column": 9,
+              "start_line": 218
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 218,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 34,
+              "end_line": 218,
+              "start_column": 9,
+              "start_line": 218
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:6afcdfef46878cc1dc524b092fe9479aebbedada0716d3ff494aa86775946bfd",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noNull",
+      "kind": "function",
+      "level": 4,
+      "name": "noNull",
+      "qualified_name": "noNull",
+      "span": {
+        "end_column": 1,
+        "end_line": 219,
+        "start_column": 0,
+        "start_line": 217
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 22,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the call does not send the required argument a",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 28,
+              "end_line": 22,
+              "start_column": 9,
+              "start_line": 22
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 22,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 28,
+              "end_line": 22,
+              "start_column": 9,
+              "start_line": 22
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:b3ef91c90796f93a108eb9ea25feede761f4ed0207097f4a91fd60308fe004cd",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noObjectAtAll",
+      "kind": "function",
+      "level": 4,
+      "name": "noObjectAtAll",
+      "qualified_name": "noObjectAtAll",
+      "span": {
+        "end_column": 1,
+        "end_line": 23,
+        "start_column": 0,
+        "start_line": 21
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.out_first%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 214,
+            "name": "public.out_first",
+            "reason": "function_not_exposed: the Supabase API cannot call a trigger function, or one whose parameters have no names or follow an OUT parameter",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 44,
+              "end_line": 214,
+              "start_column": 9,
+              "start_line": 214
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 214,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.out_first",
+            "row": "D",
+            "span": {
+              "end_column": 44,
+              "end_line": 214,
+              "start_column": 9,
+              "start_line": 214
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:1a446f242828b365a4648cdebc13d2ba70b3e8f03734e1382276e5ff4b17b5d0",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noOutFirst",
+      "kind": "function",
+      "level": 4,
+      "name": "noOutFirst",
+      "qualified_name": "noOutFirst",
+      "span": {
+        "end_column": 1,
+        "end_line": 215,
+        "start_column": 0,
+        "start_line": 213
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.quoted%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 110,
+            "name": "public.quoted",
+            "reason": "arguments_do_not_fit: the call does not send the required argument userId",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 46,
+              "end_line": 110,
+              "start_column": 9,
+              "start_line": 110
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 110,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.quoted",
+            "row": "D",
+            "span": {
+              "end_column": 46,
+              "end_line": 110,
+              "start_column": 9,
+              "start_line": 110
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:1a05488cc49573646f1e8119d7a062aa68cc903a21b5007e32215fcf843eea91",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noQuoted",
+      "kind": "function",
+      "level": 4,
+      "name": "noQuoted",
+      "qualified_name": "noQuoted",
+      "span": {
+        "end_column": 1,
+        "end_line": 111,
+        "start_column": 0,
+        "start_line": 109
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.with_result%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 134,
+            "name": "public.with_result",
+            "reason": "arguments_do_not_fit: the function has no parameter doubled",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 58,
+              "end_line": 134,
+              "start_column": 9,
+              "start_line": 134
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 134,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.with_result",
+            "row": "D",
+            "span": {
+              "end_column": 58,
+              "end_line": 134,
+              "start_column": 9,
+              "start_line": 134
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:093882e049c097a014884d9cbcac25b33092438578f5387e4429247d32fc5deb",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noResult",
+      "kind": "function",
+      "level": 4,
+      "name": "noResult",
+      "qualified_name": "noResult",
+      "span": {
+        "end_column": 1,
+        "end_line": 135,
+        "start_column": 0,
+        "start_line": 133
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29"
+            ],
+            "kind": "db_function",
+            "line": 46,
+            "name": "public.two",
+            "reason": "arguments_do_not_fit: the call does not send the required argument b",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 55,
+              "end_line": 46,
+              "start_column": 9,
+              "start_line": 46
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 46,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.two",
+            "row": "D",
+            "span": {
+              "end_column": 55,
+              "end_line": 46,
+              "start_column": 9,
+              "start_line": 46
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:0d6864d14d0b69c6ffdf307321e8edac2994c07b71ee822c5e0dc9a33b0d6ddf",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noSatisfied",
+      "kind": "function",
+      "level": 4,
+      "name": "noSatisfied",
+      "qualified_name": "noSatisfied",
+      "span": {
+        "end_column": 1,
+        "end_line": 47,
+        "start_column": 0,
+        "start_line": 45
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 58,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the function has no parameter other",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 52,
+              "end_line": 58,
+              "start_column": 9,
+              "start_line": 58
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 58,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 52,
+              "end_line": 58,
+              "start_column": 9,
+              "start_line": 58
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:8f5ce80cc3f7c39b5c9506f68d59988f299d09ffb1d79990bb4b156879df28b4",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noSum",
+      "kind": "function",
+      "level": 4,
+      "name": "noSum",
+      "qualified_name": "noSum",
+      "span": {
+        "end_column": 1,
+        "end_line": 59,
+        "start_column": 0,
+        "start_line": 57
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28integer%29",
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28jsonb%29"
+            ],
+            "kind": "db_function",
+            "line": 206,
+            "name": "public.take",
+            "reason": "arguments_do_not_fit: none of its definitions has parameters of these names",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 65,
+              "end_line": 206,
+              "start_column": 9,
+              "start_line": 206
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 206,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.take",
+            "row": "D",
+            "span": {
+              "end_column": 65,
+              "end_line": 206,
+              "start_column": 9,
+              "start_line": 206
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:1163bfa496ad7a7612cfec42ca7f1210dd846c1414b79844e56220b0834c230c",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noTakeGet",
+      "kind": "function",
+      "level": 4,
+      "name": "noTakeGet",
+      "qualified_name": "noTakeGet",
+      "span": {
+        "end_column": 1,
+        "end_line": 207,
+        "start_column": 0,
+        "start_line": 205
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 26,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the call does not send the required argument a",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 39,
+              "end_line": 26,
+              "start_column": 9,
+              "start_line": 26
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 26,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 39,
+              "end_line": 26,
+              "start_column": 9,
+              "start_line": 26
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:1ce83111b93867f0e5f03eb9cd4ee037d258f0f1b9969d569e0e3c0125a2aac6",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noUndefinedObject",
+      "kind": "function",
+      "level": 4,
+      "name": "noUndefinedObject",
+      "qualified_name": "noUndefinedObject",
+      "span": {
+        "end_column": 1,
+        "end_line": 27,
+        "start_column": 0,
+        "start_line": 25
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29"
+            ],
+            "kind": "db_function",
+            "line": 34,
+            "name": "public.two",
+            "reason": "arguments_do_not_fit: the call does not send the required argument b",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 52,
+              "end_line": 34,
+              "start_column": 9,
+              "start_line": 34
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 34,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.two",
+            "row": "D",
+            "span": {
+              "end_column": 52,
+              "end_line": 34,
+              "start_column": 9,
+              "start_line": 34
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:81dadb3bd82e5051fdd1b607363866993becbae963965c3b8ea98810123e33bd",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noUndefinedValue",
+      "kind": "function",
+      "level": 4,
+      "name": "noUndefinedValue",
+      "qualified_name": "noUndefinedValue",
+      "span": {
+        "end_column": 1,
+        "end_line": 35,
+        "start_column": 0,
+        "start_line": 33
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29"
+            ],
+            "kind": "db_function",
+            "line": 18,
+            "name": "public.one",
+            "reason": "arguments_do_not_fit: the function has no parameter other",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 48,
+              "end_line": 18,
+              "start_column": 9,
+              "start_line": 18
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 18,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 48,
+              "end_line": 18,
+              "start_column": 9,
+              "start_line": 18
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:d9f2c5fb5687406afcbf405e73cea45947fa68ff384a1d55f4c95a77bd9c70a2",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noUnknown",
+      "kind": "function",
+      "level": 4,
+      "name": "noUnknown",
+      "qualified_name": "noUnknown",
+      "span": {
+        "end_column": 1,
+        "end_line": 19,
+        "start_column": 0,
+        "start_line": 17
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.total%28integer%2Cinteger%5B%5D%29"
+            ],
+            "kind": "db_function",
+            "line": 122,
+            "name": "public.total",
+            "reason": "arguments_do_not_fit: the call does not send the required argument rest",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 44,
+              "end_line": 122,
+              "start_column": 9,
+              "start_line": 122
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 122,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.total",
+            "row": "D",
+            "span": {
+              "end_column": 44,
+              "end_line": 122,
+              "start_column": 9,
+              "start_line": 122
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:d20ab6637ad878d727cb11aa9173a43574815576e4cd1f564fcddbb738a45806",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noVariadicMissing",
+      "kind": "function",
+      "level": 4,
+      "name": "noVariadicMissing",
+      "qualified_name": "noVariadicMissing",
+      "span": {
+        "end_column": 1,
+        "end_line": 123,
+        "start_column": 0,
+        "start_line": 121
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.total%28integer%2Cinteger%5B%5D%29"
+            ],
+            "kind": "db_function",
+            "line": 126,
+            "name": "public.total",
+            "reason": "arguments_do_not_fit: the function has no parameter other",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 65,
+              "end_line": 126,
+              "start_column": 9,
+              "start_line": 126
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 126,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.total",
+            "row": "D",
+            "span": {
+              "end_column": 65,
+              "end_line": 126,
+              "start_column": 9,
+              "start_line": 126
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:a50551f7328dc9f6fa2d23fa2b89d38d596a611c4ae36756f34e582fb85466c5",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noVariadicUnknown",
+      "kind": "function",
+      "level": 4,
+      "name": "noVariadicUnknown",
+      "qualified_name": "noVariadicUnknown",
+      "span": {
+        "end_column": 1,
+        "end_line": 127,
+        "start_column": 0,
+        "start_line": 125
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_json%28json%29"
+            ],
+            "kind": "db_function",
+            "line": 150,
+            "name": "public.whole_json",
+            "reason": "arguments_do_not_fit: the function takes the whole body of a request, and the call sends none",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 62,
+              "end_line": 150,
+              "start_column": 9,
+              "start_line": 150
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 150,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.whole_json",
+            "row": "D",
+            "span": {
+              "end_column": 62,
+              "end_line": 150,
+              "start_column": 9,
+              "start_line": 150
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:2f86f27948f7496a9ca8fff79196688f9400f04bc7706121aac6fb5077421364",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noWholeJsonGet",
+      "kind": "function",
+      "level": 4,
+      "name": "noWholeJsonGet",
+      "qualified_name": "noWholeJsonGet",
+      "span": {
+        "end_column": 1,
+        "end_line": 151,
+        "start_column": 0,
+        "start_line": 149
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [
+              "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_text%28text%29"
+            ],
+            "kind": "db_function",
+            "line": 154,
+            "name": "public.whole_text",
+            "reason": "function_not_exposed: the Supabase API cannot call a trigger function, or one whose parameters have no names or follow an OUT parameter",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 47,
+              "end_line": 154,
+              "start_column": 9,
+              "start_line": 154
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 154,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.whole_text",
+            "row": "D",
+            "span": {
+              "end_column": 47,
+              "end_line": 154,
+              "start_column": 9,
+              "start_line": 154
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:42a6a03dbee1ef14f2e4f1f5f3ff2fb9325084a77c9899da79569cf6077291c9",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#noWholeText",
+      "kind": "function",
+      "level": 4,
+      "name": "noWholeText",
+      "qualified_name": "noWholeText",
+      "span": {
+        "end_column": 1,
+        "end_line": 155,
+        "start_column": 0,
+        "start_line": 153
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.both_ways%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 138,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.both_ways",
+            "row": "D",
+            "span": {
+              "end_column": 44,
+              "end_line": 138,
+              "start_column": 9,
+              "start_line": 138
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:4521e376f6cfd3dcfdc71085d5b524b2a07db1e3b8769416f96047d507f4c58b",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesBothWays",
+      "kind": "function",
+      "level": 4,
+      "name": "yesBothWays",
+      "qualified_name": "yesBothWays",
+      "span": {
+        "end_column": 1,
+        "end_line": 139,
+        "start_column": 0,
+        "start_line": 137
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.page%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 74,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.page",
+            "row": "D",
+            "span": {
+              "end_column": 29,
+              "end_line": 74,
+              "start_column": 9,
+              "start_line": 74
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:4135acc176dc8ee5235fab6647a045d0a02bc10b9e661cf486de084f566ff774",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesDefault",
+      "kind": "function",
+      "level": 4,
+      "name": "yesDefault",
+      "qualified_name": "yesDefault",
+      "span": {
+        "end_column": 1,
+        "end_line": 75,
+        "start_column": 0,
+        "start_line": 73
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.page%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 78,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.page",
+            "row": "D",
+            "span": {
+              "end_column": 42,
+              "end_line": 78,
+              "start_column": 9,
+              "start_line": 78
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:67d49dc9e237c56b92c5d6b9eb415703ca14c8923f29607806057e0206f0f35c",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesDefaultSent",
+      "kind": "function",
+      "level": 4,
+      "name": "yesDefaultSent",
+      "qualified_name": "yesDefaultSent",
+      "span": {
+        "end_column": 1,
+        "end_line": 79,
+        "start_column": 0,
+        "start_line": 77
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 178,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.find",
+            "row": "D",
+            "span": {
+              "end_column": 39,
+              "end_line": 178,
+              "start_column": 9,
+              "start_line": 178
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:579f4767ae35a1000a9eaef7ea8750cfa2a7c62f861cb12878c685a75fd0c384",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesFindOne",
+      "kind": "function",
+      "level": 4,
+      "name": "yesFindOne",
+      "qualified_name": "yesFindOne",
+      "span": {
+        "end_column": 1,
+        "end_line": 179,
+        "start_column": 0,
+        "start_line": 177
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%2Cinteger%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 182,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.find",
+            "row": "D",
+            "span": {
+              "end_column": 45,
+              "end_line": 182,
+              "start_column": 9,
+              "start_line": 182
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:c5beef216f90ab1c0ff5ce5db33ac6708cf9bae70370b25cfc4dd36bf3ba0917",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesFindTwo",
+      "kind": "function",
+      "level": 4,
+      "name": "yesFindTwo",
+      "qualified_name": "yesFindTwo",
+      "span": {
+        "end_column": 1,
+        "end_line": 183,
+        "start_column": 0,
+        "start_line": 181
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.find%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 186,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.find",
+            "row": "D",
+            "span": {
+              "end_column": 53,
+              "end_line": 186,
+              "start_column": 9,
+              "start_line": 186
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:53a4b50fa985ec643aebe07fad57c4857681c45cb5abd749bfc0d157fd6ff446",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesFindUndefined",
+      "kind": "function",
+      "level": 4,
+      "name": "yesFindUndefined",
+      "qualified_name": "yesFindUndefined",
+      "span": {
+        "end_column": 1,
+        "end_line": 187,
+        "start_column": 0,
+        "start_line": 185
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.folded%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 98,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.folded",
+            "row": "D",
+            "span": {
+              "end_column": 46,
+              "end_line": 98,
+              "start_column": 9,
+              "start_line": 98
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:a3ad3aaab65ac180b2a9a7d4cfd8aa9ffb7d168e55a765ce2b5a6fe9740e060e",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesFolded",
+      "kind": "function",
+      "level": 4,
+      "name": "yesFolded",
+      "qualified_name": "yesFolded",
+      "span": {
+        "end_column": 1,
+        "end_line": 99,
+        "start_column": 0,
+        "start_line": 97
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "GET"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 170,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.two",
+            "row": "D",
+            "span": {
+              "end_column": 59,
+              "end_line": 170,
+              "start_column": 9,
+              "start_line": 170
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:d75da4640795f32991a85e325f8a7b8c37e380d445f0fe071fc35253a88c8a1c",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesGet",
+      "kind": "function",
+      "level": 4,
+      "name": "yesGet",
+      "qualified_name": "yesGet",
+      "span": {
+        "end_column": 1,
+        "end_line": 171,
+        "start_column": 0,
+        "start_line": 169
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "HEAD"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 222,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 54,
+              "end_line": 222,
+              "start_column": 9,
+              "start_line": 222
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:3efa2f3fba670f015f05b3d8eac91bef3be60a3d09bbd0260f38fce8d7450be9",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesHead",
+      "kind": "function",
+      "level": 4,
+      "name": "yesHead",
+      "qualified_name": "yesHead",
+      "span": {
+        "end_column": 1,
+        "end_line": 223,
+        "start_column": 0,
+        "start_line": 221
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 234,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.two",
+            "row": "D",
+            "span": {
+              "end_column": 46,
+              "end_line": 234,
+              "start_column": 9,
+              "start_line": 234
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:fb60e73ebad70e0311a771df42d5b41b82b4b7e0ca526d8471839806a75bd495",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesList",
+      "kind": "function",
+      "level": 4,
+      "name": "yesList",
+      "qualified_name": "yesList",
+      "span": {
+        "end_column": 1,
+        "end_line": 235,
+        "start_column": 0,
+        "start_line": 233
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.named_json%28json%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 162,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.named_json",
+            "row": "D",
+            "span": {
+              "end_column": 57,
+              "end_line": 162,
+              "start_column": 9,
+              "start_line": 162
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:a630ae660375041feb377f599228cbeab4f46f1f5d9b21f6f5f846ec63156f4b",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesNamedJson",
+      "kind": "function",
+      "level": 4,
+      "name": "yesNamedJson",
+      "qualified_name": "yesNamedJson",
+      "span": {
+        "end_column": 1,
+        "end_line": 163,
+        "start_column": 0,
+        "start_line": 161
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.none%28%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 86,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.none",
+            "row": "D",
+            "span": {
+              "end_column": 29,
+              "end_line": 86,
+              "start_column": 9,
+              "start_line": 86
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:3e8a8921312a56c583006d0fb62e7e6d7ca7609fe9609dfcb9e107ebe912dec0",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesNone",
+      "kind": "function",
+      "level": 4,
+      "name": "yesNone",
+      "qualified_name": "yesNone",
+      "span": {
+        "end_column": 1,
+        "end_line": 87,
+        "start_column": 0,
+        "start_line": 85
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.none%28%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 90,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.none",
+            "row": "D",
+            "span": {
+              "end_column": 33,
+              "end_line": 90,
+              "start_column": 9,
+              "start_line": 90
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:a905d48032c0cce3c97a45ef67baacd9cdc1e8943f584c09b4b4104724332a6f",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesNoneEmpty",
+      "kind": "function",
+      "level": 4,
+      "name": "yesNoneEmpty",
+      "qualified_name": "yesNoneEmpty",
+      "span": {
+        "end_column": 1,
+        "end_line": 91,
+        "start_column": 0,
+        "start_line": 89
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 6,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 38,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:00c9931a835f9ae6180de6c937c6c9e2be93783db971a0843bdbd317e6ac7f74",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesOne",
+      "kind": "function",
+      "level": 4,
+      "name": "yesOne",
+      "qualified_name": "yesOne",
+      "span": {
+        "end_column": 1,
+        "end_line": 7,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.quoted%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 106,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.quoted",
+            "row": "D",
+            "span": {
+              "end_column": 46,
+              "end_line": 106,
+              "start_column": 9,
+              "start_line": 106
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:d811ddf807a5b371fb2f4af9808865429f24999596d04ba15f075ffc3bb3d0e9",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesQuoted",
+      "kind": "function",
+      "level": 4,
+      "name": "yesQuoted",
+      "qualified_name": "yesQuoted",
+      "span": {
+        "end_column": 1,
+        "end_line": 107,
+        "start_column": 0,
+        "start_line": 105
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.quoted%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 114,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.quoted",
+            "row": "D",
+            "span": {
+              "end_column": 48,
+              "end_line": 114,
+              "start_column": 9,
+              "start_line": 114
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:00201bb37551bc60a06e6bbfa1fae15787663adbd4ff8a85799427bc06fac37e",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesQuotedKey",
+      "kind": "function",
+      "level": 4,
+      "name": "yesQuotedKey",
+      "qualified_name": "yesQuotedKey",
+      "span": {
+        "end_column": 1,
+        "end_line": 115,
+        "start_column": 0,
+        "start_line": 113
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.with_result%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 130,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.with_result",
+            "row": "D",
+            "span": {
+              "end_column": 46,
+              "end_line": 130,
+              "start_column": 9,
+              "start_line": 130
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:f4ac493d815b89b0f322ea32358b752aeb2eb65a497896fb5488dc43e701fea3",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesResult",
+      "kind": "function",
+      "level": 4,
+      "name": "yesResult",
+      "qualified_name": "yesResult",
+      "span": {
+        "end_column": 1,
+        "end_line": 131,
+        "start_column": 0,
+        "start_line": 129
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28jsonb%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 210,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.take",
+            "row": "D",
+            "span": {
+              "end_column": 70,
+              "end_line": 210,
+              "start_column": 9,
+              "start_line": 210
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:52cb6d496aa80321b30ce7349de242ff1ea2a4e800fed963a8a3d5cf57cfd965",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesTakeCounted",
+      "kind": "function",
+      "level": 4,
+      "name": "yesTakeCounted",
+      "qualified_name": "yesTakeCounted",
+      "span": {
+        "end_column": 1,
+        "end_line": 211,
+        "start_column": 0,
+        "start_line": 209
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28jsonb%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 202,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.take",
+            "row": "D",
+            "span": {
+              "end_column": 29,
+              "end_line": 202,
+              "start_column": 9,
+              "start_line": 202
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:53cb18791cdb3a3b8dc3b642eefde03e4ff17545be435a7e1fe534898e0645c9",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesTakeEmpty",
+      "kind": "function",
+      "level": 4,
+      "name": "yesTakeEmpty",
+      "qualified_name": "yesTakeEmpty",
+      "span": {
+        "end_column": 1,
+        "end_line": 203,
+        "start_column": 0,
+        "start_line": 201
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.take%28jsonb%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 198,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.take",
+            "row": "D",
+            "span": {
+              "end_column": 50,
+              "end_line": 198,
+              "start_column": 9,
+              "start_line": 198
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:0ca751e4326d3a4a0c0c5b4fb5e0854edbf1475f41b7cec46b4d5ba016eae0a2",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesTakeWhole",
+      "kind": "function",
+      "level": 4,
+      "name": "yesTakeWhole",
+      "qualified_name": "yesTakeWhole",
+      "span": {
+        "end_column": 1,
+        "end_line": 199,
+        "start_column": 0,
+        "start_line": 197
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.two%28integer%2Cinteger%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 10,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.two",
+            "row": "D",
+            "span": {
+              "end_column": 44,
+              "end_line": 10,
+              "start_column": 9,
+              "start_line": 10
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:f18befb80d1f5632252044febefad6d777a1ebcba74e8a7d0149701117d75834",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesTwo",
+      "kind": "function",
+      "level": 4,
+      "name": "yesTwo",
+      "qualified_name": "yesTwo",
+      "span": {
+        "end_column": 1,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 9
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.one%28integer%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 38,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.one",
+            "row": "D",
+            "span": {
+              "end_column": 56,
+              "end_line": 38,
+              "start_column": 9,
+              "start_line": 38
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:58086f344eaa6f0e8b455816f2d1b03aad831bac79679d18854bfca17524ee05",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesUndefinedOther",
+      "kind": "function",
+      "level": 4,
+      "name": "yesUndefinedOther",
+      "qualified_name": "yesUndefinedOther",
+      "span": {
+        "end_column": 1,
+        "end_line": 39,
+        "start_column": 0,
+        "start_line": 37
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.total%28integer%2Cinteger%5B%5D%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 118,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.total",
+            "row": "D",
+            "span": {
+              "end_column": 58,
+              "end_line": 118,
+              "start_column": 9,
+              "start_line": 118
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:c4da92581fabe3877dfaaea053f20acb76efb21e6bb1325690045b42d1d3b927",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesVariadic",
+      "kind": "function",
+      "level": 4,
+      "name": "yesVariadic",
+      "qualified_name": "yesVariadic",
+      "span": {
+        "end_column": 1,
+        "end_line": 119,
+        "start_column": 0,
+        "start_line": 117
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_json%28json%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 142,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.whole_json",
+            "row": "D",
+            "span": {
+              "end_column": 47,
+              "end_line": 142,
+              "start_column": 9,
+              "start_line": 142
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:0fdd82b9024ff26bd17c0aae1090022e577773228d675da4320bc6fd09dadc58",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesWholeJson",
+      "kind": "function",
+      "level": 4,
+      "name": "yesWholeJson",
+      "qualified_name": "yesWholeJson",
+      "span": {
+        "end_column": 1,
+        "end_line": 143,
+        "start_column": 0,
+        "start_line": 141
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access": [
+          {
+            "assumes": [
+              "SB-V1",
+              "SB-V7"
+            ],
+            "kind": "calls_db_function",
+            "methods": [
+              "POST"
+            ],
+            "rows": [
+              "SB-R1"
+            ],
+            "target": "db_function:supabase/migrations/20240101000000_functions.sql#public.whole_json%28json%29",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 146,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.whole_json",
+            "row": "D",
+            "span": {
+              "end_column": 35,
+              "end_line": 146,
+              "start_column": 9,
+              "start_line": 146
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:7d4e90082fdccf734af858168d26400d05aa932cef4f36c57a7ccb5b3bf1cf7d",
+      "file": "src/rpc.ts",
+      "identity": "function:src/rpc.ts#yesWholeJsonEmpty",
+      "kind": "function",
+      "level": 4,
+      "name": "yesWholeJsonEmpty",
+      "qualified_name": "yesWholeJsonEmpty",
+      "span": {
+        "end_column": 1,
+        "end_line": 147,
+        "start_column": 0,
+        "start_line": 145
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "applied": null,
+        "description": "functions",
+        "dialect": "postgres",
+        "direction": "simple",
+        "errors": 0,
+        "extensions": [],
+        "modeled": 0,
+        "no_effect": 18,
+        "opaque": 0,
+        "opaque_sites": [],
+        "order": 1,
+        "package": "supabase/config.toml",
+        "platform": {
+          "assumption": "SB-V2",
+          "assumptions": [],
+          "name": "supabase",
+          "objects": [
+            "schemas auth, storage, extensions, realtime, vault",
+            "roles anon, authenticated, service_role",
+            "tables auth.users (id uuid primary key), storage.buckets (id text primary key), storage.objects (id uuid primary key)",
+            "functions auth.uid(), auth.role(), auth.jwt(), storage.foldername(text), storage.filename(text)"
+          ]
+        },
+        "set": "supabase/migrations",
+        "set_opaque_statements": {
+          "by_kind": {},
+          "total": 0
+        },
+        "statements": 18,
+        "tool": "supabase",
+        "unsupported": 0,
+        "version": "20240101000000",
+        "version_text": "20240101000000"
+      },
+      "content_hash": "sha256:5180b903dc4266277e536d875a2b41704db091ae2aa9c688f069b1ae16af1168",
+      "file": "supabase/migrations/20240101000000_functions.sql",
+      "identity": "migration:supabase/migrations/20240101000000_functions.sql#migration",
+      "kind": "migration",
+      "level": 3,
+      "name": "20240101000000_functions.sql",
+      "qualified_name": "migration",
+      "span": {
+        "end_column": 0,
+        "end_line": 45,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@supabase/supabase-js"
+        ],
+        "directory": ".",
+        "ecosystem": "npm",
+        "name": "supabase-calls-none"
+      },
+      "content_hash": "sha256:939e2481c9480bf0614d5625633e50b74014fb7d3c9b8a789ebebc6f9a1cbf4e",
+      "file": "package.json",
+      "identity": "package:package.json#supabase-calls-none",
+      "kind": "package",
+      "level": 2,
+      "name": "supabase-calls-none",
+      "qualified_name": "supabase-calls-none",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    }
+  ]
+}

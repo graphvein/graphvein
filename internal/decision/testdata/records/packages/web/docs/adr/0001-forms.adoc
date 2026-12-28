@@ -1,0 +1,13 @@
+= Forms without a library
+// Status: rejected
+
+* Status: _proposed_
+* Date: 2025-05-05
+
+== Context
+
+`src/form.ts` holds them, see xref:0002-tables.md[tables].
+
+----
+`src/missing.ts`
+----

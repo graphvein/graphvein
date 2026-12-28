@@ -1283,6 +1283,7 @@
                   {
                     "answer": "internal location",
                     "config": "edge/nginx.conf:14",
+                    "internal": true,
                     "modifier": "=",
                     "pattern": "/login-check",
                     "proxy": {
@@ -1332,7 +1333,7 @@
         },
         "template": null
       },
-      "content_hash": "sha256:9256be3f9421c8e68b0e5dfaaea6b4b9ab4b8778296fa98d2ac5ac4e77ba0c94",
+      "content_hash": "sha256:65d27c86652ad811db6eb918c7d59363b5022b73d1304342e362d9e653ef55b5",
       "file": "compose.yml",
       "identity": "gateway_routes:compose.yml#edge",
       "kind": "gateway_routes",

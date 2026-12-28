@@ -12,6 +12,7 @@ import (
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // parseEntrySources parses Rust sources.
@@ -21,7 +22,7 @@ func parseEntrySources(t *testing.T, sources [][]byte) []parse.Result {
 	for i, s := range sources {
 		jobs[i] = parse.Job{Language: "rust", Source: s}
 	}
-	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}

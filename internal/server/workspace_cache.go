@@ -23,10 +23,12 @@ import (
 // instant. An answer is served again only while the index's fingerprint
 // (its latest runs, its graphvein.yaml and, for a project, the manifest
 // files and the last link pass) is the one it was computed at, and only
-// until this server's next run of the index ends. The views listed read
-// nothing else: views that report file states, editor links or source
-// lines (which change with the files, not the index) and freshness are
-// never cached.
+// until this server's next run of the index ends. Most of the views listed
+// read nothing else. Security and what could not be read also read files of
+// the checkout, for editor links and configurations: they note each file with
+// its content (filesRead), and such an answer is served again only while
+// every one of them is as it was. Other views that report file states, editor
+// links or source lines, and freshness, are never cached.
 
 // cachedPaths are the GET views the cache may answer.
 var cachedPaths = map[string]bool{
@@ -37,6 +39,10 @@ var cachedPaths = map[string]bool{
 	"/api/v0/schema/assumptions": true,
 	"/api/v0/architecture":       true,
 	"/api/v0/architecture/chain": true,
+	accessPath:                   true,
+	securityPath:                 true,
+	unreadPath:                   true,
+	unreadCausesPath:             true,
 }
 
 // Cache bounds (D3).
@@ -86,7 +92,9 @@ type cachedAnswer struct {
 	fingerprint string
 	header      http.Header
 	body        []byte
-	used        uint64
+	// files are the files of the checkout it was made from.
+	files *filesRead
+	used  uint64
 }
 
 func newAnswerCache(ih *indexHandler, budget *cacheBudget) *answerCache {
@@ -114,12 +122,14 @@ func (c *answerCache) serve(w http.ResponseWriter, r *http.Request, h http.Handl
 	}
 	key := r.URL.Path + "?" + r.URL.Query().Encode()
 	c.mu.Lock()
-	gen := c.generation
-	if a := c.entries[key]; a != nil && a.fingerprint == fp {
+	gen, a := c.generation, c.entries[key]
+	c.mu.Unlock()
+	if a != nil && a.fingerprint == fp && a.files.unchanged() {
+		c.mu.Lock()
 		c.tick++
 		a.used = c.tick
-		body, header := a.body, a.header
 		c.mu.Unlock()
+		body, header := a.body, a.header
 		for k, v := range header {
 			w.Header()[k] = v
 		}
@@ -128,11 +138,11 @@ func (c *answerCache) serve(w http.ResponseWriter, r *http.Request, h http.Handl
 		w.Write(body)
 		return
 	}
-	c.mu.Unlock()
 	rec := &captureWriter{header: http.Header{}, status: http.StatusOK}
-	h.ServeHTTP(rec, r)
+	files := &filesRead{}
+	h.ServeHTTP(rec, r.WithContext(context.WithValue(r.Context(), filesReadKey{}, files)))
 	if rec.status == http.StatusOK && rec.body.Len() <= cacheEntryLimit && r.Context().Err() == nil {
-		c.put(key, fp, gen, rec.header.Clone(), bytes.Clone(rec.body.Bytes()))
+		c.put(key, fp, gen, rec.header.Clone(), bytes.Clone(rec.body.Bytes()), files)
 	}
 	for k, v := range rec.header {
 		w.Header()[k] = v
@@ -144,7 +154,7 @@ func (c *answerCache) serve(w http.ResponseWriter, r *http.Request, h http.Handl
 
 // put stores an answer computed in generation gen, evicting this cache's
 // least recently used answers to stay within the index and total limits.
-func (c *answerCache) put(key, fp string, gen uint64, header http.Header, body []byte) {
+func (c *answerCache) put(key, fp string, gen uint64, header http.Header, body []byte, files *filesRead) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if gen != c.generation {
@@ -168,7 +178,7 @@ func (c *answerCache) put(key, fp string, gen uint64, header http.Header, body [
 		c.drop(victimKey, victim)
 	}
 	c.tick++
-	c.entries[key] = &cachedAnswer{fingerprint: fp, header: header, body: body, used: c.tick}
+	c.entries[key] = &cachedAnswer{fingerprint: fp, header: header, body: body, files: files, used: c.tick}
 	c.size += n
 	c.budget.add(n)
 }

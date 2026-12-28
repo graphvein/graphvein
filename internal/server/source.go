@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -92,6 +93,23 @@ type sourceView struct {
 	CutLines  []int          `json:"cut_lines"`
 	Truncated bool           `json:"truncated"`
 	Highlight *highlight     `json:"highlight"`
+	// Marks are the parts of the returned lines a text matches, on request
+	// (the mark parameter); absent without one.
+	Marks []sourceMark `json:"marks,omitempty"`
+}
+
+// sourceMark is one returned line with the parts of it that match the
+// request's text: start and end (exclusive) in UTF-16 units.
+type sourceMark struct {
+	Line   int      `json:"line"`
+	Ranges [][2]int `json:"ranges"`
+}
+
+// sourceWindow is the part of a file a request asks for: the lines around
+// the node's span, or, with from above 0, MaxSourceLines lines from that
+// line on, which is how a client reads a whole file page by page.
+type sourceWindow struct {
+	around, from int
 }
 
 type sourceFileInfo struct {
@@ -132,11 +150,19 @@ func computeSource(h *apiHandler, q url.Values, warned *sync.Map) (readFunc, err
 	if _, _, _, err := contract.ParseIdentity(id); err != nil {
 		return nil, badRequest("id %q is not a canonical node identity", id)
 	}
-	around, err := contextParam(q)
+	window, err := windowParam(q)
+	if err != nil {
+		return nil, err
+	}
+	mark, err := markParam(q)
 	if err != nil {
 		return nil, err
 	}
 	editor, err := editorParam(q)
+	if err != nil {
+		return nil, err
+	}
+	line, err := lineParam(q)
 	if err != nil {
 		return nil, err
 	}
@@ -145,19 +171,39 @@ func computeSource(h *apiHandler, q url.Values, warned *sync.Map) (readFunc, err
 		if err != nil {
 			return nil, err
 		}
-		n, ok := found[id]
-		if !ok {
-			return nil, &apiError{http.StatusNotFound, "not_found", "no node with identity " + id}
-		}
 		hashes, err := rd.fileHashes()
 		if err != nil {
 			return nil, err
 		}
+		n, ok := found[id]
+		if !ok {
+			n, ok = storedFileNode(id, hashes)
+		}
+		if !ok {
+			return nil, &apiError{http.StatusNotFound, "not_found", "no node with identity " + id}
+		}
 		files := &confinedReader{root: h.opt.Root, hashes: hashes, reads: map[string]fileRead{}}
+		if line > 0 {
+			if n, err = atLine(n, line, hashes, files); err != nil {
+				return nil, err
+			}
+		}
 		p := h.newPresenterReading(hashes, editor, files.bytes)
 		out := sourceResponse{
 			Repository: h.opt.Repository, Index: indexOf(runs), IDE: p.ide,
-			Node: p.node(n), Source: sourceOf(n, hashes, files, around),
+			Node: p.node(n), Source: sourceOf(n, hashes, files, window),
+		}
+		if h := out.Source.Highlight; line > 0 && h != nil {
+			// The line's text is marked, not its indentation.
+			text := out.Source.Lines[line-*out.Source.FirstLine]
+			h.StartColumn = min(len(text)-len(strings.TrimLeft(text, " \t")), h.EndColumn)
+		}
+		if line > 0 && out.Source.State == sourceChanged && *out.Source.Reason != reasonOutOfRange {
+			// The line's indexed text is not known, so nothing was compared.
+			out.Source.Reason = nil
+		}
+		if mark != nil && out.Source.FirstLine != nil {
+			out.Source.Marks = marksOf(out.Source.Lines, *out.Source.FirstLine, mark)
 		}
 		if out.Source.State == sourceSpanInvalid {
 			// A producer error: logged once per node and file content per
@@ -181,6 +227,101 @@ func computeSource(h *apiHandler, q url.Values, warned *sync.Map) (readFunc, err
 		}
 		return out, nil
 	}, nil
+}
+
+// lineParam reads line, the line of the node's file to show in place of the
+// node's span; 0 without one.
+func lineParam(q url.Values) (int, error) {
+	v, present, err := param(q, "line")
+	if err != nil || !present {
+		return 0, err
+	}
+	n, convErr := strconv.Atoi(v)
+	if strings.Trim(v, "0123456789") != "" || convErr != nil || n < 1 {
+		return 0, badRequest("line must be a line number from 1, not %q", v)
+	}
+	return n, nil
+}
+
+// atLine is n with the whole line as its span.
+func atLine(n contract.Node, line int, hashes map[string]string, files *confinedReader) (contract.Node, error) {
+	n.Span = &contract.Span{StartLine: line, EndLine: line}
+	r := files.read(n.File)
+	if r.state != "" {
+		return n, nil
+	}
+	t := newSourceText(r.data)
+	if line <= t.lineCount {
+		n.Span.EndColumn = len(t.lines[line-1])
+	} else if contract.ContentHash(r.data) == hashes[n.File] {
+		return n, badRequest("line %d is past the end of %s", line, n.File)
+	}
+	return n, nil
+}
+
+// windowParam reads the window: context, or from, not both.
+func windowParam(q url.Values) (sourceWindow, error) {
+	around, err := contextParam(q)
+	if err != nil {
+		return sourceWindow{}, err
+	}
+	v, present, err := param(q, "from")
+	if err != nil || !present {
+		return sourceWindow{around: around}, err
+	}
+	if _, both := q["context"]; both {
+		return sourceWindow{}, badRequest("from and context cannot be combined")
+	}
+	n, convErr := strconv.Atoi(v)
+	if strings.Trim(v, "0123456789") != "" || convErr != nil || n < 1 {
+		return sourceWindow{}, badRequest("from must be a line number from 1, not %q", v)
+	}
+	return sourceWindow{from: n}, nil
+}
+
+// markParam reads the text whose matches a view marks (mark, regexp and
+// case, read as GET /api/v0/search/text reads q); nil without one.
+func markParam(q url.Values) (*regexp.Regexp, error) {
+	text, present, err := param(q, "mark")
+	if err != nil {
+		return nil, err
+	}
+	expression, err := flagParam(q, "regexp")
+	if err != nil {
+		return nil, err
+	}
+	sensitive, err := flagParam(q, "case")
+	if err != nil {
+		return nil, err
+	}
+	if !present {
+		if expression || sensitive {
+			return nil, badRequest("regexp and case are for mark")
+		}
+		return nil, nil
+	}
+	pattern, err := compileText(TextQuery{Pattern: text, Regexp: expression, CaseSensitive: sensitive})
+	if err != nil {
+		return nil, badRequest("mark: %v", err)
+	}
+	return pattern.re, nil
+}
+
+// marksOf finds the matched parts of lines as they are returned, with every
+// credential as "*", so a mark never confirms one.
+func marksOf(lines []string, first int, re *regexp.Regexp) []sourceMark {
+	var out []sourceMark
+	for i, line := range lines {
+		m := sourceMark{Line: first + i}
+		for _, part := range matchedParts(line, re) {
+			start := utf16Len(line[:part[0]])
+			m.Ranges = append(m.Ranges, [2]int{start, start + utf16Len(line[part[0]:part[1]])})
+		}
+		if m.Ranges != nil {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // contextParam parses context: decimal digits only, 0..MaxSourceContext.
@@ -212,6 +353,8 @@ type confinedReader struct {
 	root   string
 	hashes map[string]string
 	reads  map[string]fileRead
+	// noted, when set, notes each file for the answer cache.
+	noted *filesRead
 }
 
 // read returns the confined read of file. A path that is not a valid
@@ -225,6 +368,9 @@ func (c *confinedReader) read(file string) fileRead {
 		r = fileRead{state: sourceNotIndexed}
 	} else {
 		r = readConfined(c.root, file)
+		if c.noted != nil {
+			c.noted.note(checkoutFile{c.root, file, true}, r.sum())
+		}
 	}
 	c.reads[file] = r
 	return r
@@ -332,7 +478,7 @@ func classifyReadError(err error) fileRead {
 // sourceOf computes the source view of n. The checks run in the order of
 // ADR 0044: no location, not indexed, the confined read, binary, then the
 // span against the current text.
-func sourceOf(n contract.Node, hashes map[string]string, files *confinedReader, around int) sourceView {
+func sourceOf(n contract.Node, hashes map[string]string, files *confinedReader, window sourceWindow) sourceView {
 	out := sourceView{File: sourceFileInfo{Path: n.File}, Lines: []string{}, CutLines: []int{}}
 	if n.File == "." || n.Span == nil {
 		out.State = sourceNoLocation
@@ -366,8 +512,10 @@ func sourceOf(n contract.Node, hashes map[string]string, files *confinedReader, 
 			out.Reason = &reason
 		}
 	}
-	first, last := t.window(span, trusted, around)
-	if last-first+1 > MaxSourceLines {
+	first, last := 0, 0
+	if window.from > 0 {
+		first, last = t.page(window.from)
+	} else if first, last = t.window(span, trusted, window.around); last-first+1 > MaxSourceLines {
 		last = first + MaxSourceLines - 1
 		out.Truncated = true
 	}
@@ -382,7 +530,11 @@ func sourceOf(n contract.Node, hashes map[string]string, files *confinedReader, 
 	// The credentials of the file are shown as "*", column for column (ADR
 	// 0122).
 	out.Lines = secretclass.HideLines(n.File, t.shown(last, out.Lines), first, last)
-	if trusted {
+	// A page of the file may hold no line of the span, or not its start.
+	if trusted && (window.from == 0 || span.StartLine <= last && span.EndLine >= first) {
+		if span.StartLine < first {
+			span.StartLine, span.StartColumn = first, 0
+		}
 		sl, sc := t.position(span.StartLine, span.StartColumn, last)
 		el, ec := t.position(span.EndLine, span.EndColumn, last)
 		out.Highlight = &highlight{StartLine: sl, StartColumn: sc, EndLine: el, EndColumn: ec}
@@ -476,6 +628,16 @@ func (t sourceText) window(s contract.Span, trusted bool, around int) (int, int)
 		end = start
 	}
 	return max(1, start-around), max(1, min(t.lineCount, end+around))
+}
+
+// page returns the first and last of the MaxSourceLines lines from line from
+// on; past the end of the file, its last ones.
+func (t sourceText) page(from int) (int, int) {
+	last := max(1, t.lineCount)
+	if from > last {
+		from = max(1, last-MaxSourceLines+1)
+	}
+	return from, min(last, from+MaxSourceLines-1)
 }
 
 // display returns a line as sent: without a leading byte order mark on

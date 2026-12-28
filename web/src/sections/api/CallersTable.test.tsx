@@ -123,7 +123,7 @@ describe("CallersTable", () => {
   it("labels IDE links by scheme and disables them without a link", () => {
     expect(ideLabel("vscode://file/a:1:1")).toBe("Open in VS Code");
     expect(ideLabel("vscode-insiders://file/a")).toBe("Open in VS Code Insiders");
-    expect(ideLabel("cursor://file/a")).toBe("Open in Cursor");
+    expect(ideLabel("cursor://file/a")).toBe("Open in Grok Build");
     // Every scheme of T016e D6; anything else is generic.
     expect(ideLabel("vscodium://file/a")).toBe("Open in VSCodium");
     expect(ideLabel("vscodium-insiders://file/a")).toBe("Open in VSCodium Insiders");
@@ -236,6 +236,22 @@ describe("a caller's row", () => {
   });
 
   // ADR 0121: links made by an address the user gave.
+  it("marks a caller read through a declared function apart from an assumption", () => {
+    const text = "web/api.ts get sends a request to the path it is given, as you declared in graphvein.yaml";
+    const reason = { code: "wrapper_assumed", text: `Assumption: ${text}`, detail: "user_declared_wrapper" };
+    const d = detailGolden("api-endpoint-route");
+    d.callers = d.callers.filter((c) => c.node.attributes.status === "linked").map((c) => ({ ...c, assumes: [], reasons: [reason] }));
+    const { container } = table(d);
+    expect(screen.getByTestId("assumption-line").textContent).toMatch(/ callers rest on 1 assumption · Show$/);
+    const rows = [...container.querySelectorAll<HTMLElement>("tr[data-caller]")];
+    expect(rows.length).toBeGreaterThan(1);
+    for (const r of rows) {
+      expect(r.querySelector('[data-marker="declared"]')?.getAttribute("aria-label")).toBe(`Declared by you: ${text}`);
+      expect(r.querySelector('[data-marker="assumption"]')).toBeNull();
+      expect(r.textContent).not.toContain("graphvein.yaml");
+    }
+  });
+
   it("says an address the callers share once and marks each row; its line opens the service's panel", () => {
     const reason = { code: "service_assumed", text: "Assumption: user:8080 is the address of user, as you declared in graphvein.yaml", detail: "user_declared_service_address" };
     const d = detailGolden("api-endpoint-route");

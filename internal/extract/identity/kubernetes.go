@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/deploy"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
+	"github.com/graphvein/graphvein/internal/secretclass"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -92,7 +93,7 @@ func readManifests(file string, source []byte) ([]k8sDoc, error) {
 			return out, nil
 		}
 		if err != nil {
-			return nil, fmt.Errorf("YAML refused: %w", err)
+			return nil, fmt.Errorf("YAML refused: %w", secretclass.ParseError(err))
 		}
 		root := resolve(&doc)
 		if root.Kind == yaml.DocumentNode && len(root.Content) == 1 {

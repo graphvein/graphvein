@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -94,7 +95,7 @@ func TestSearchParameters(t *testing.T) {
 			t.Errorf("limit 1: %+v", g)
 		}
 		def := searchGet(t, opt, "/api/v0/search?q=u")
-		if def.Limit != searchDefaultLimit || len(def.Kinds) != 5 {
+		if def.Limit != searchDefaultLimit || len(def.Kinds) != len(searchKinds) {
 			t.Errorf("defaults %d %v", def.Limit, def.Kinds)
 		}
 	})
@@ -163,7 +164,7 @@ func TestSearchSynthetic(t *testing.T) {
 		for _, g := range r.Groups {
 			order = append(order, g.Kind)
 		}
-		if got := strings.Join(order, ","); got != "table,symbol,route,operation,file" {
+		if got := strings.Join(order, ","); got != "table,symbol,route,operation,decision,file" {
 			t.Errorf("group order %s", got)
 		}
 		if r.Totals[searchFile] != 0 || r.Totals[searchRoute] != 2 {
@@ -216,7 +217,7 @@ func TestSearchOperations(t *testing.T) {
 func TestSearchNoResult(t *testing.T) {
 	backends(t, func(t *testing.T, w, s store.Store) {
 		empty := searchGet(t, testOptions(t.TempDir(), s), "/api/v0/search?q=billing")
-		if empty.Index != nil || empty.Searched.Indexed || empty.Absence != absenceNotProven || len(empty.Groups) != 5 {
+		if empty.Index != nil || empty.Searched.Indexed || empty.Absence != absenceNotProven || len(empty.Groups) != len(searchKinds) {
 			t.Errorf("not indexed %+v", empty)
 		}
 		ingestGraph(t, w, unreadGraph(t, "fixture", builtinIndexer))
@@ -452,6 +453,36 @@ func TestSearchUnknownPrefix(t *testing.T) {
 		g := group(t, searchGet(t, opt, "/api/v0/search?kinds=route&q="+url.QueryEscape("…/api")).Groups, searchRoute)
 		if g.Total != 1 || g.Items[0].MatchKey != "name" {
 			t.Errorf("ellipsis: %s", labels(g.Items))
+		}
+	})
+}
+
+// TestSearchDecisions: row JS-22 of jump-search.md.
+func TestSearchDecisions(t *testing.T) {
+	backends(t, func(t *testing.T, write, read store.Store) {
+		opt := testOptions(indexDecisions(t, write), read)
+		search := func(query string) searchResponse {
+			t.Helper()
+			var out searchResponse
+			rec := get(t, opt, http.MethodGet, searchPath+query, nil)
+			if err := json.Unmarshal(rec.Body.Bytes(), &out); rec.Code != http.StatusOK || err != nil {
+				t.Fatalf("%s: %d %s", query, rec.Code, rec.Body)
+			}
+			return out
+		}
+		got := search("?q=mail&kinds=decision")
+		if len(got.Groups) != 1 || got.Groups[0].Total != 3 || got.Groups[0].Items[0].MatchKey != "title" {
+			t.Errorf("%+v", got.Groups)
+		}
+		if got := search("?q=0042&kinds=decision,file"); got.Totals["decision"] != 1 || got.Totals["file"] != 2 {
+			t.Errorf("%+v", got.Totals)
+		}
+		if got := search("?q=0042"); !slices.Contains(got.Kinds, "decision") || got.Totals["decision"] != 1 {
+			t.Errorf("not searched without being named: %v, %v", got.Kinds, got.Totals)
+		}
+		found := group(t, got.Groups, searchDecision).Items
+		if i := slices.IndexFunc(found, func(it searchItem) bool { return it.Number != nil }); i < 0 {
+			t.Errorf("no record has its number: %+v", found)
 		}
 	})
 }

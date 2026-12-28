@@ -1,0 +1,954 @@
+{
+  "records": [
+    {
+      "path": "docs/adr/0001-use-one-database.md",
+      "folder": "docs/adr",
+      "number": "0001",
+      "row": "DR-F5",
+      "title": {
+        "text": "Use one database",
+        "file": "docs/adr/0001-use-one-database.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0001-use-one-database.md",
+        "line": 3,
+        "row": "DR-S2",
+        "meaning": "accepted",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "text": "2025-01-02",
+        "label": "Date",
+        "file": "docs/adr/0001-use-one-database.md",
+        "line": 4,
+        "row": "DR-D2",
+        "day": "2025-01-02"
+      }
+    },
+    {
+      "path": "docs/adr/0002-split-the-storage.md",
+      "folder": "docs/adr",
+      "number": "0002",
+      "row": "DR-F5",
+      "title": {
+        "text": "Split the storage",
+        "file": "docs/adr/0002-split-the-storage.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted. Supersedes ADR-1 §1, for some collections only.",
+        "file": "docs/adr/0002-split-the-storage.md",
+        "line": 3,
+        "row": "DR-S2",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "relations": [
+        {
+          "kind": "replaces",
+          "partial": true,
+          "text": "Accepted. Supersedes ADR-1 §1, for some collections only.",
+          "written": "ADR-1",
+          "target": "docs/adr/0001-use-one-database.md",
+          "file": "docs/adr/0002-split-the-storage.md",
+          "line": 3,
+          "row": "DR-R1"
+        }
+      ],
+      "mentions": [
+        {
+          "kind": "record",
+          "written": "0001-use-one-database.md",
+          "targets": [
+            "docs/adr/0001-use-one-database.md"
+          ],
+          "line": 3,
+          "row": "DR-N4",
+          "provenance": "fact",
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0003-name-other-records.md",
+      "folder": "docs/adr",
+      "number": "0003",
+      "row": "DR-F5",
+      "title": {
+        "text": "Name other records",
+        "file": "docs/adr/0003-name-other-records.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0003-name-other-records.md",
+        "line": 5,
+        "row": "DR-S5",
+        "reason": "status_says_more",
+        "more": [
+          "The storage part is superseded by ADR-2.",
+          "ADR-2",
+          "superseded by ADR-1"
+        ],
+        "meaning_row": "DR-M3"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "mentions": [
+        {
+          "kind": "record",
+          "written": "0002-split-the-storage.md",
+          "targets": [
+            "docs/adr/0002-split-the-storage.md"
+          ],
+          "line": 7,
+          "row": "DR-N4",
+          "provenance": "fact",
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0004-wait-for-a-review.md",
+      "folder": "docs/adr",
+      "number": "0004",
+      "row": "DR-F5",
+      "title": {
+        "text": "Wait for a review",
+        "file": "docs/adr/0004-wait-for-a-review.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted (pending review)",
+        "file": "docs/adr/0004-wait-for-a-review.md",
+        "line": 3,
+        "row": "DR-S2",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/0005-tick-a-box.md",
+      "folder": "docs/adr",
+      "number": "0005",
+      "row": "DR-F5",
+      "title": {
+        "text": "Tick a box",
+        "file": "docs/adr/0005-tick-a-box.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0005-tick-a-box.md",
+        "line": 6,
+        "row": "DR-S5",
+        "meaning": "accepted",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/0006-end-the-trial.md",
+      "folder": "docs/adr",
+      "number": "0006",
+      "row": "DR-F5",
+      "title": {
+        "text": "End the trial",
+        "file": "docs/adr/0006-end-the-trial.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0006-end-the-trial.md",
+        "line": 5,
+        "row": "DR-S5",
+        "reason": "status_says_more",
+        "more": [
+          "This decision is no longer in force."
+        ],
+        "meaning_row": "DR-M3"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/0007-keep-the-queue.md",
+      "folder": "docs/adr",
+      "number": "0007",
+      "row": "DR-F5",
+      "title": {
+        "text": "Keep the queue",
+        "file": "docs/adr/0007-keep-the-queue.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted until the new queue is live",
+        "file": "docs/adr/0007-keep-the-queue.md",
+        "line": 3,
+        "row": "DR-S3",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/0008-[Replaced]-old-names.md",
+      "folder": "docs/adr",
+      "number": "0008",
+      "row": "DR-F5",
+      "title": {
+        "text": "Old names",
+        "file": "docs/adr/0008-[Replaced]-old-names.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Deprecated",
+        "file": "docs/adr/0008-[Replaced]-old-names.md",
+        "line": 3,
+        "row": "DR-S3",
+        "meaning": "deprecated",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/0009-new-names.md",
+      "folder": "docs/adr",
+      "number": "0009",
+      "row": "DR-F5",
+      "title": {
+        "text": "New names",
+        "file": "docs/adr/0009-new-names.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted. Supersedes 8",
+        "file": "docs/adr/0009-new-names.md",
+        "line": 3,
+        "row": "DR-S2",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "relations": [
+        {
+          "kind": "replaces",
+          "written": "8",
+          "target": "docs/adr/0008-[Replaced]-old-names.md",
+          "file": "docs/adr/0009-new-names.md",
+          "line": 3,
+          "row": "DR-R1"
+        },
+        {
+          "kind": "amends",
+          "written": "ADR-1",
+          "target": "docs/adr/0001-use-one-database.md",
+          "file": "docs/adr/0009-new-names.md",
+          "line": 4,
+          "row": "DR-R2"
+        },
+        {
+          "kind": "amends",
+          "written": "ADR-2",
+          "target": "docs/adr/0002-split-the-storage.md",
+          "file": "docs/adr/0009-new-names.md",
+          "line": 4,
+          "row": "DR-R2"
+        },
+        {
+          "kind": "amends",
+          "written": "ADR-3",
+          "target": "docs/adr/0003-name-other-records.md",
+          "file": "docs/adr/0009-new-names.md",
+          "line": 4,
+          "row": "DR-R2"
+        }
+      ],
+      "mentions": [
+        {
+          "kind": "record",
+          "written": "0008-\\[Replaced\\]-old-names.md",
+          "targets": [
+            "docs/adr/0008-[Replaced]-old-names.md"
+          ],
+          "line": 3,
+          "row": "DR-N4",
+          "provenance": "fact",
+          "confidence": 1
+        },
+        {
+          "kind": "route",
+          "written": "POST /api/orders",
+          "targets": [
+            "r-add"
+          ],
+          "line": 12,
+          "row": "DR-N5",
+          "provenance": "inferred",
+          "confidence": 0.3,
+          "assumption": "DR-V2"
+        },
+        {
+          "kind": "file",
+          "written": "web/src/gone.ts",
+          "line": 12,
+          "row": "DR-N3",
+          "reason": "file_missing"
+        },
+        {
+          "kind": "file",
+          "written": "web/src/list.ts",
+          "targets": [
+            "web/src/list.ts"
+          ],
+          "line": 12,
+          "row": "DR-N1",
+          "provenance": "fact",
+          "confidence": 1
+        },
+        {
+          "kind": "record",
+          "written": "ADR-20260828-queue-first",
+          "targets": [
+            "docs/adr/ADR-20260828-queue-first.md"
+          ],
+          "line": 13,
+          "row": "DR-N4",
+          "provenance": "inferred",
+          "confidence": 0.3,
+          "assumption": "DR-V1"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0010-number-of-another-series.md",
+      "folder": "docs/adr",
+      "number": "0010",
+      "row": "DR-F5",
+      "title": {
+        "text": "Number of another series",
+        "file": "docs/adr/0010-number-of-another-series.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0010-number-of-another-series.md",
+        "line": 3,
+        "row": "DR-S2",
+        "meaning": "accepted",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "relations": [
+        {
+          "kind": "replaces",
+          "written": "RFC-2",
+          "file": "docs/adr/0010-number-of-another-series.md",
+          "line": 4,
+          "row": "DR-R2",
+          "reason": "reference_other_series"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0011-examples-inside.md",
+      "folder": "docs/adr",
+      "number": "0011",
+      "row": "DR-F5",
+      "title": {
+        "text": "Examples inside",
+        "file": "docs/adr/0011-examples-inside.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0011-examples-inside.md",
+        "line": 13,
+        "row": "DR-S3",
+        "meaning": "accepted",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/0012-two-statuses.md",
+      "folder": "docs/adr",
+      "number": "0012",
+      "row": "DR-F5",
+      "title": {
+        "text": "Two statuses",
+        "file": "docs/adr/0012-two-statuses.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0012-two-statuses.md",
+        "line": 3,
+        "row": "DR-S2",
+        "reason": "status_twice",
+        "more": [
+          "Superseded"
+        ],
+        "meaning_row": "DR-M5"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/0013-yaml-that-does-not-parse.md",
+      "folder": "docs/adr",
+      "number": "0013",
+      "row": "DR-F5",
+      "title": {
+        "text": "YAML that does not parse",
+        "file": "docs/adr/0013-yaml-that-does-not-parse.md",
+        "line": 6,
+        "row": "DR-T3"
+      },
+      "status": {
+        "file": "docs/adr/0013-yaml-that-does-not-parse.md",
+        "line": 3,
+        "row": "DR-S9",
+        "reason": "status_bad_yaml"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/0014-more-in-the-next-sentence.md",
+      "folder": "docs/adr",
+      "number": "0014",
+      "row": "DR-F5",
+      "title": {
+        "text": "More in the next sentence",
+        "file": "docs/adr/0014-more-in-the-next-sentence.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Superseded by ADR-2. Section 3 still holds.",
+        "file": "docs/adr/0014-more-in-the-next-sentence.md",
+        "line": 3,
+        "row": "DR-S2",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "relations": [
+        {
+          "kind": "replaced_by",
+          "partial": true,
+          "text": "Superseded by ADR-2. Section 3 still holds.",
+          "written": "ADR-2",
+          "target": "docs/adr/0002-split-the-storage.md",
+          "file": "docs/adr/0014-more-in-the-next-sentence.md",
+          "line": 3,
+          "row": "DR-R1"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0015-plan-a-new-queue.md",
+      "folder": "docs/adr",
+      "number": "0015",
+      "row": "DR-F5",
+      "title": {
+        "text": "15. Plan a new queue",
+        "file": "docs/adr/0015-plan-a-new-queue.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Proposed",
+        "file": "docs/adr/0015-plan-a-new-queue.md",
+        "line": 3,
+        "row": "DR-S2",
+        "meaning": "proposed",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "relations": [
+        {
+          "kind": "replaces",
+          "written": "ADR-14",
+          "target": "docs/adr/0014-more-in-the-next-sentence.md",
+          "file": "docs/adr/0015-plan-a-new-queue.md",
+          "line": 4,
+          "row": "DR-R2",
+          "reason": "record_not_in_force"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0016-move-the-prices.md",
+      "folder": "docs/adr",
+      "number": "0016",
+      "row": "DR-F5",
+      "title": {
+        "text": "16. Move the prices",
+        "file": "docs/adr/0016-move-the-prices.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0016-move-the-prices.md",
+        "line": 5,
+        "row": "DR-S5",
+        "reason": "status_says_more",
+        "more": [
+          "See the names.",
+          "It supersedes ADR-7."
+        ],
+        "meaning_row": "DR-M3"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "mentions": [
+        {
+          "kind": "record",
+          "written": "0009-new-names.md",
+          "targets": [
+            "docs/adr/0009-new-names.md"
+          ],
+          "line": 7,
+          "row": "DR-N4",
+          "provenance": "fact",
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0017-keep-the-rest.md",
+      "folder": "docs/adr",
+      "number": "0017",
+      "row": "DR-F5",
+      "title": {
+        "text": "17. Keep the rest",
+        "file": "docs/adr/0017-keep-the-rest.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Superseded by ADR-9. The rest of this record stands.",
+        "file": "docs/adr/0017-keep-the-rest.md",
+        "line": 3,
+        "row": "DR-S2",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "relations": [
+        {
+          "kind": "replaced_by",
+          "partial": true,
+          "text": "Superseded by ADR-9. The rest of this record stands.",
+          "written": "ADR-9",
+          "target": "docs/adr/0009-new-names.md",
+          "file": "docs/adr/0017-keep-the-rest.md",
+          "line": 3,
+          "row": "DR-R1"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0018-count-the-records.md",
+      "folder": "docs/adr",
+      "number": "0018",
+      "row": "DR-F5",
+      "title": {
+        "text": "18. Count the records",
+        "file": "docs/adr/0018-count-the-records.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted. Supersedes ADR-1, 2 and 3.",
+        "file": "docs/adr/0018-count-the-records.md",
+        "line": 3,
+        "row": "DR-S2",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "relations": [
+        {
+          "kind": "replaces",
+          "written": "ADR-1",
+          "target": "docs/adr/0001-use-one-database.md",
+          "file": "docs/adr/0018-count-the-records.md",
+          "line": 3,
+          "row": "DR-R1"
+        },
+        {
+          "kind": "replaces",
+          "written": "ADR-2",
+          "target": "docs/adr/0002-split-the-storage.md",
+          "file": "docs/adr/0018-count-the-records.md",
+          "line": 3,
+          "row": "DR-R1"
+        },
+        {
+          "kind": "replaces",
+          "written": "ADR-3",
+          "target": "docs/adr/0003-name-other-records.md",
+          "file": "docs/adr/0018-count-the-records.md",
+          "line": 3,
+          "row": "DR-R1"
+        },
+        {
+          "kind": "amends",
+          "written": "ADR-5",
+          "target": "docs/adr/0005-tick-a-box.md",
+          "file": "docs/adr/0018-count-the-records.md",
+          "line": 4,
+          "row": "DR-R2"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0019-einer-in-einer-anderen-sprache.md",
+      "folder": "docs/adr",
+      "number": "0019",
+      "row": "DR-F5",
+      "title": {
+        "text": "19. Einer in einer anderen Sprache",
+        "file": "docs/adr/0019-einer-in-einer-anderen-sprache.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0019-einer-in-einer-anderen-sprache.md",
+        "line": 5,
+        "row": "DR-S5",
+        "reason": "status_says_more",
+        "more": [
+          "Vervangen door ADR-18"
+        ],
+        "meaning_row": "DR-M3"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/2025-01-notes.md",
+      "folder": "docs/adr",
+      "row": "DR-F7",
+      "title": {
+        "text": "Notes of January",
+        "file": "docs/adr/2025-01-notes.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/2025-01-notes.md",
+        "line": 3,
+        "row": "DR-S2",
+        "meaning": "accepted",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/adr/ADR-20260828-queue-first.md",
+      "folder": "docs/adr",
+      "row": "DR-F5",
+      "title": {
+        "text": "Queue first",
+        "file": "docs/adr/ADR-20260828-queue-first.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/ADR-20260828-queue-first.md",
+        "line": 3,
+        "row": "DR-S2",
+        "meaning": "accepted",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "text": "2026-08-28",
+        "file": "docs/adr/ADR-20260828-queue-first.md",
+        "row": "DR-D5",
+        "reason": "date_from_file_name",
+        "day": "2026-08-28"
+      }
+    },
+    {
+      "path": "docs/decisions/0001-says-nothing.md",
+      "folder": "docs/decisions",
+      "number": "0001",
+      "row": "DR-F5",
+      "title": {
+        "text": "Says nothing",
+        "file": "docs/decisions/0001-says-nothing.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "row": "DR-S8",
+        "reason": "no_status",
+        "meaning": "accepted",
+        "meaning_row": "DR-A1",
+        "declared": {
+          "folder": "docs/decisions",
+          "line": 4
+        }
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/decisions/0002-title-says-it.md",
+      "folder": "docs/decisions",
+      "number": "0002",
+      "row": "DR-F5",
+      "title": {
+        "text": "[superseded] Title says it",
+        "file": "docs/decisions/0002-title-says-it.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "row": "DR-A4",
+        "reason": "status_elsewhere"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/decisions/0003-quote-says-it.md",
+      "folder": "docs/decisions",
+      "number": "0003",
+      "row": "DR-F5",
+      "title": {
+        "text": "Quote says it",
+        "file": "docs/decisions/0003-quote-says-it.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "row": "DR-A4",
+        "reason": "status_elsewhere"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/decisions/0004-another-record-says-it.md",
+      "folder": "docs/decisions",
+      "number": "0004",
+      "row": "DR-F5",
+      "title": {
+        "text": "Another record says it",
+        "file": "docs/decisions/0004-another-record-says-it.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "row": "DR-A4",
+        "reason": "status_replaced"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/decisions/0005-replaces-the-fourth.md",
+      "folder": "docs/decisions",
+      "number": "0005",
+      "row": "DR-F5",
+      "title": {
+        "text": "Replaces the fourth",
+        "file": "docs/decisions/0005-replaces-the-fourth.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "row": "DR-S8",
+        "reason": "no_status",
+        "meaning": "accepted",
+        "meaning_row": "DR-A1",
+        "declared": {
+          "folder": "docs/decisions",
+          "line": 4
+        }
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "relations": [
+        {
+          "kind": "replaces",
+          "written": "ADR-4",
+          "target": "docs/decisions/0004-another-record-says-it.md",
+          "file": "docs/decisions/0005-replaces-the-fourth.md",
+          "line": 3,
+          "row": "DR-R2"
+        }
+      ]
+    },
+    {
+      "path": "docs/decisions/0006-says-it-late.md",
+      "folder": "docs/decisions",
+      "number": "0006",
+      "row": "DR-F5",
+      "title": {
+        "text": "Says it late",
+        "file": "docs/decisions/0006-says-it-late.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "row": "DR-A4",
+        "reason": "status_elsewhere"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/decisions/0007-otro-idioma.md",
+      "folder": "docs/decisions",
+      "number": "0007",
+      "row": "DR-F5",
+      "title": {
+        "text": "7. Otro idioma",
+        "file": "docs/decisions/0007-otro-idioma.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "row": "DR-A4",
+        "reason": "status_elsewhere"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "docs/decisions/0008-a-first-draft.md",
+      "folder": "docs/decisions",
+      "number": "0008",
+      "row": "DR-F5",
+      "title": {
+        "text": "8. A first draft",
+        "file": "docs/decisions/0008-a-first-draft.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "row": "DR-A4",
+        "reason": "status_elsewhere"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    },
+    {
+      "path": "rfc/0002-search.md",
+      "folder": "rfc",
+      "number": "0002",
+      "row": "DR-F5",
+      "title": {
+        "text": "Search",
+        "file": "rfc/0002-search.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "rfc/0002-search.md",
+        "line": 3,
+        "row": "DR-S2",
+        "meaning": "accepted",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      }
+    }
+  ]
+}

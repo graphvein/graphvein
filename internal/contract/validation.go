@@ -71,8 +71,10 @@ func Encode(record any) ([]byte, error) {
 		}
 		return data, nil
 	}
-	if _, _, err := structure(data, true); err != nil {
-		return nil, err
+	if !wellFormed(value) {
+		if _, _, err := structure(data, true); err != nil {
+			return nil, err
+		}
 	}
 	if err := semantic(value); err != nil {
 		return nil, err

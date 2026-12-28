@@ -72,7 +72,7 @@ func TestUnreadContractTable(t *testing.T) {
 	if strings.Join(documented, ",") != strings.Join(code, ",") {
 		t.Fatalf("couldnt-read.md rows %v\ncode rows %v", documented, code)
 	}
-	checkRowTests(t, tests, "unread_test.go")
+	checkRowTests(t, tests, "unread_test.go", "unread_causes_test.go", "unread_configs_test.go", "leftout_test.go", "../scan/leftout_test.go")
 }
 
 // Synthetic snapshot (rows CR-5, CR-9..CR-27, CR-33).
@@ -180,17 +180,17 @@ func unreadGraphWith(t *testing.T, repository, indexer string, extra []any) []by
 	}
 	lines = append(lines,
 		diagnostic("src/broken.py", "error", "parse_failed", "parsing src/broken.py: boom"),
-		diagnostic("src/big.ts", "warning", "file_too_large", "file exceeds 1 byte parsing limit"),
+		diagnostic("src/big.ts", "warning", "file_too_large", "the file is larger than 1 bytes, the limit for reading a file"),
 		diagnostic("secret.bin", "warning", "file_read", "permission denied"),
 		diagnostic("src/syntax.ts", "warning", "syntax_error", "tree-sitter recovered from invalid syntax"),
 		diagnostic("vendor", "warning", "scan_read", "permission denied"),
-		diagnostic("link", "info", "symlink", "symlink is not followed"),
+		diagnostic("link", "info", "symlink", "symbolic link: not followed"),
 		diagnostic(".gitignore", "warning", "ignore_read", "permission denied"),
 		diagnostic("src/app.go", "warning", "route_dynamic_pattern", "prefix + \"/x\" at 12:4-12:30"),
 		diagnostic("src/app.go", "warning", "route_dynamic_pattern", "no span in this message"),
 		diagnostic("src/app.go", "warning", "route_dynamic_methods", "methods at 20:1-20:9"),
-		diagnostic("src/app.go", "info", "go_routes_unread", "30 Go router forms are outside the route claim contract and claim nothing (x=30)"),
-		diagnostic("src/zero.go", "info", "go_routes_unread", "7 Go router forms are outside the route claim contract and claim nothing (y=7)"),
+		diagnostic("src/app.go", "info", "go_routes_unread", "Go router code is not read in 30 places (x=30)"),
+		diagnostic("src/zero.go", "info", "go_routes_unread", "Go router code is not read in 7 places (y=7)"),
 		diagnostic("src/app.go", "info", "unresolved_calls", "99 calls could not be resolved without a type checker (external=90, unknown=9)"),
 		diagnostic("src/app.go", "info", "route_unmounted", "not on this page"),
 	)
@@ -856,20 +856,20 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 		diagnostic("", "warning", "go_routes_failed", "Go generated-server recognition failed: boom"),
 		diagnostic("src/app.go", "info", "route_mount_unresolved", "app.use(routerFrom(cfg)) at 7:2-7:30"),
 		diagnostic("src/app.go", "info", "route_mount_unresolved", "a message without a span"),
-		diagnostic("src/odd.ts", "info", "ts_structure_unread", "3 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (namespace=3)"),
-		diagnostic("tests/helper.ts", "info", "ts_structure_unread", "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (enum=1)"),
+		diagnostic("src/odd.ts", "info", "ts_structure_unread", "3 TypeScript or JavaScript declarations or imports are not read (namespace=3)"),
+		diagnostic("tests/helper.ts", "info", "ts_structure_unread", "1 TypeScript or JavaScript declaration or import is not read (enum=1)"),
 		// Row CR-44: route registrations whose path the Go linker
 		// withholds (owncast's root-router catch-all; the refusedWhy form).
-		diagnostic("src/app.go", "info", "route_mount_unresolved", `ANY "/*" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it) at 90:2-90:40`),
-		diagnostic("src/app.go", "info", "route_mount_unresolved", `GET "/users" (a route of the router it is mounted on always takes this path; no path is claimed through it) at 17:1-17:30`),
+		diagnostic("src/app.go", "info", "route_mount_unresolved", `ANY "/*" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path) at 90:2-90:40`),
+		diagnostic("src/app.go", "info", "route_mount_unresolved", `GET "/users" (a route of the router it is mounted on always takes this path) at 17:1-17:30`),
 		// The same text in a file of another language is a mount (the
 		// writer is Go only).
 		diagnostic("src/odd.ts", "info", "route_mount_unresolved", `GET "/x" (looks like a registration) at 4:1-4:9`),
 		// Row CR-46: FastAPI registrations found whose route is not
 		// stored; the test file's only outside production.
-		diagnostic("app/main.py", "info", "route_registration_unread", `@router.websocket("/ws") (a websocket route: routes are HTTP routes in contract v1) at 12:1-12:24`),
-		diagnostic("app/main.py", "info", "route_registration_unread", `@app.get("/never") (receiver app is a parameter of the enclosing function; no call binds it to a read app or router) at 3:5-3:22`),
-		diagnostic("tests/test_app.py", "info", "route_registration_unread", `@app.get("/t") (receiver app is not a read FastAPI app or router) at 2:1-2:14`),
+		diagnostic("app/main.py", "info", "route_registration_unread", `@router.websocket("/ws") (a WebSocket route; Graphvein lists HTTP routes only) at 12:1-12:24`),
+		diagnostic("app/main.py", "info", "route_registration_unread", `@app.get("/never") (app is a parameter of the function around it; no call passes it an app or router that Graphvein reads) at 3:5-3:22`),
+		diagnostic("tests/test_app.py", "info", "route_registration_unread", `@app.get("/t") (Graphvein can't tell that app is a FastAPI app or router) at 2:1-2:14`),
 		// Row CR-47 (EF-19, EF-129): commands and tools found, not read.
 		diagnostic("src/odd.ts", "info", "entry_registrations_unread", "3 commands registered with commander in this file are not read: Graphvein could not read their names or the program they belong to"),
 		diagnostic("src/app.go", "info", "entry_registrations_unread", "An MCP server is made with the MCP Go SDK in this file: Graphvein could not read its tools"),
@@ -908,7 +908,7 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 		}
 		// CR-44: the registrations, apart from the mounts, by line.
 		withheld := r.RoutePaths.RoutesWithheld
-		if withheld.Total != 2 || *withheld.Items[0].Line != 17 || *withheld.Items[1].Line != 90 || *withheld.Items[1].Expression != `ANY "/*" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)` {
+		if withheld.Total != 2 || *withheld.Items[0].Line != 17 || *withheld.Items[1].Line != 90 || *withheld.Items[1].Expression != `ANY "/*" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)` {
 			t.Errorf("routes withheld %+v", withheld)
 		}
 		// CR-47, and the endpoints view's EF-129.
@@ -932,7 +932,7 @@ func TestUnreadGapDiagnostics(t *testing.T) {
 		}
 		// CR-46: by line, apart from the dynamic patterns.
 		registrations := r.RoutePaths.RegistrationsNotStored
-		if registrations.Total != 2 || *registrations.Items[0].Line != 3 || *registrations.Items[1].Expression != `@router.websocket("/ws") (a websocket route: routes are HTTP routes in contract v1)` {
+		if registrations.Total != 2 || *registrations.Items[0].Line != 3 || *registrations.Items[1].Expression != `@router.websocket("/ws") (a WebSocket route; Graphvein lists HTTP routes only)` {
 			t.Errorf("registrations unread %+v", registrations)
 		}
 		for name, want := range map[string]int{countRecordsDropped: 2, countStructureOutside: 1, countRouteFailures: 2, countMountsUnresolved: 3, countRoutesWithheld: 2, countRegistrationsNotStored: 2, countRegistrationsNotRead: 3} {
@@ -1006,9 +1006,8 @@ func TestWithheldRouteForm(t *testing.T) {
 				continue
 			}
 			registrations++
-			// The writers' reasons: a gate of the ServeMux or a route of
-			// the router mounted on.
-			if !strings.Contains(message, "; no path is claimed through it)") {
+			// Every registration names the reason its path is withheld.
+			if !strings.Contains(message, " may ") && !strings.Contains(message, " always takes ") && !strings.Contains(message, " answers ") && !strings.Contains(message, " rewrites ") && !strings.Contains(message, " doesn't read ") {
 				t.Errorf("%s: unexpected registration message %q", g, message)
 			}
 		}
@@ -1048,8 +1047,8 @@ func TestRoutePatternOnlyLabel(t *testing.T) {
 	// An earlier mount takes every composed path: "shadowed".
 	shadowed := route("GET /taken", "/taken", 99, map[string]any{"shadowed_paths": []any{map[string]any{"path": "/taken", "by": "app.mount"}}})
 	extra := []any{unknown, withheld, elsewhere, shadowed,
-		contract.Diagnostic{Type: "diagnostic", File: "src/app.go", Severity: "info", Code: "route_mount_unresolved", Message: `ANY "/*" (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it) at 90:2-90:40`},
-		contract.Diagnostic{Type: "diagnostic", File: "src/app.go", Severity: "info", Code: "route_mount_unresolved", Message: `GET "/other" (a route of the router it is mounted on always takes this path; no path is claimed through it) at 95:2-95:41`},
+		contract.Diagnostic{Type: "diagnostic", File: "src/app.go", Severity: "info", Code: "route_mount_unresolved", Message: `ANY "/*" (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path) at 90:2-90:40`},
+		contract.Diagnostic{Type: "diagnostic", File: "src/app.go", Severity: "info", Code: "route_mount_unresolved", Message: `GET "/other" (a route of the router it is mounted on always takes this path) at 95:2-95:41`},
 	}
 	want := map[string]struct{ label, flag string }{
 		unknown.Identity:   {"/later (path not known)", "unmounted"},

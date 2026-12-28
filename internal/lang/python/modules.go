@@ -9,7 +9,7 @@ import (
 )
 
 // Module is a module the structural resolution (ModuleResolver.structural,
-// rows PS-I1..PS-I7 of docs/lang/python-structure.md) found: a source
+// rows PS-I1..PS-I8 of docs/lang/python-structure.md) found: a source
 // module or regular package (File, and Dirs for a package's __path__), a
 // namespace package (Dirs only), an external module (External, with the
 // full dotted name so framework allowlists stay exact) or several sibling

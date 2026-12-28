@@ -1,0 +1,48 @@
+{
+  "GET /none/x": {
+    "opened": {
+      "file": "src/main/java/com/example/twins/TwinsApplication.java",
+      "line": 18,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/twins/TwinsApplication.java",
+        "defined_line": 17,
+        "file": "src/main/java/com/example/twins/TwinsApplication.java",
+        "function": "method:src/main/java/com/example/twins/TwinsApplication.java#TwinsApplication.everything",
+        "line": 18,
+        "name": "TwinsApplication.everything",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/api/x": {
+    "reasons": [
+      {
+        "cause": "rules",
+        "file": "src/main/java/com/example/twins/ZedConfig.java",
+        "function": "method:src/main/java/com/example/twins/ZedConfig.java#ZedConfig.api",
+        "line": 11,
+        "name": "ZedConfig.api",
+        "place": "rules",
+        "text": "ZedConfig.api (src/main/java/com/example/twins/ZedConfig.java:11) holds rules that are only decided while the program runs."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/twins/ZedConfig.java",
+        "defined_line": 11,
+        "file": "src/main/java/com/example/twins/ZedConfig.java",
+        "function": "method:src/main/java/com/example/twins/ZedConfig.java#ZedConfig.api",
+        "line": 11,
+        "name": "ZedConfig.api",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  }
+}

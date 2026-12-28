@@ -610,30 +610,30 @@ confidence") apply, per family and assumption set
 (`entry.TypeScriptInferred`, keyed as the Go table, design record D3):
 30 or more adjudicated claims, all correct: `checked`, the Wilson lower
 bound capped at 0.9; 5 to 29: `limited`, capped at 0.6; 0 to 4:
-`unchecked`, 0.3; rounded down to 0.05. A set with an adjudicated wrong
+`unchecked`, 0.3; rounded to one decimal. A set with an adjudicated wrong
 claim whose assumption held is withheld. The counts are those of the
 adjudication below.
 
 | family | set | adjudicated | wrong | evidence | confidence |
 |---|---|---|---|---|---|
-| commander | EA-1 | 30 | 0 | checked | 0.85 |
-| commander | EA-2 | 46 | 0 | checked | 0.90 |
-| commander | EA-3 | 118 | 0 | checked | 0.90 |
-| commander | EA-5 | 50 | 0 | checked | 0.90 |
-| commander | EA-6 | 73 | 0 | checked | 0.90 |
-| commander | EA-7 | 118 | 0 | checked | 0.90 |
-| yargs | EA-1 | 36 | 0 | checked | 0.90 |
-| yargs | EA-2 | 39 | 0 | checked | 0.90 |
-| yargs | EA-3 | 82 | 0 | checked | 0.90 |
-| yargs | EA-5 | 73 | 0 | checked | 0.90 |
-| yargs | EA-6 | 28 | 0 | limited | 0.60 |
-| yargs | EA-7 | 82 | 0 | checked | 0.90 |
-| mcp-typescript | EA-1 | 0 | 0 | unchecked | 0.30 |
-| mcp-typescript | EA-2 | 33 | 0 | checked | 0.85 |
-| mcp-typescript | EA-3 | 75 | 0 | checked | 0.90 |
-| mcp-typescript | EA-5 | 7 | 0 | limited | 0.60 |
-| mcp-typescript | EA-6 | 7 | 0 | limited | 0.60 |
-| mcp-typescript | EA-7 | 75 | 0 | checked | 0.90 |
+| commander | EA-1 | 30 | 0 | checked | 0.9 |
+| commander | EA-2 | 46 | 0 | checked | 0.9 |
+| commander | EA-3 | 118 | 0 | checked | 0.9 |
+| commander | EA-5 | 50 | 0 | checked | 0.9 |
+| commander | EA-6 | 73 | 0 | checked | 0.9 |
+| commander | EA-7 | 118 | 0 | checked | 0.9 |
+| yargs | EA-1 | 36 | 0 | checked | 0.9 |
+| yargs | EA-2 | 39 | 0 | checked | 0.9 |
+| yargs | EA-3 | 82 | 0 | checked | 0.9 |
+| yargs | EA-5 | 73 | 0 | checked | 0.9 |
+| yargs | EA-6 | 28 | 0 | limited | 0.6 |
+| yargs | EA-7 | 82 | 0 | checked | 0.9 |
+| mcp-typescript | EA-1 | 0 | 0 | unchecked | 0.3 |
+| mcp-typescript | EA-2 | 33 | 0 | checked | 0.9 |
+| mcp-typescript | EA-3 | 75 | 0 | checked | 0.9 |
+| mcp-typescript | EA-5 | 7 | 0 | limited | 0.6 |
+| mcp-typescript | EA-6 | 7 | 0 | limited | 0.6 |
+| mcp-typescript | EA-7 | 75 | 0 | checked | 0.9 |
 
 ### Inferred tier adjudication
 
@@ -699,34 +699,34 @@ program as its source reads: its startup code reaches the root event and
 no build, loader or launcher of the corpora changes which code runs or
 in what order); no claim was added or removed. EA-3 and EA-7 now count
 every adjudicated claim of a family: commander 118, yargs 82,
-mcp-typescript 75, each `checked` at 0.90 (mcp-typescript EA-7 was
-`limited` at 0.60 with 7 claims, commander EA-3 69, EA-7 55, yargs EA-3
+mcp-typescript 75, each `checked` at 0.9 (mcp-typescript EA-7 was
+`limited` at 0.6 with 7 claims, commander EA-3 69, EA-7 55, yargs EA-3
 79, EA-7 35, mcp-typescript EA-3 49, all `checked` before). The other
 sets keep their counts and bands: every set of commander and yargs is
-`checked` (0.85 to 0.90) but yargs EA-6 (`limited`, 0.60); of
-mcp-typescript EA-2 is `checked` (0.85), EA-5 and EA-6 `limited` (0.60)
-and EA-1 `unchecked` (0.30). A record takes the lowest of its sets.
+`checked` (0.9) but yargs EA-6 (`limited`, 0.6); of
+mcp-typescript EA-2 is `checked` (0.9), EA-5 and EA-6 `limited` (0.6)
+and EA-1 `unchecked` (0.3). A record takes the lowest of its sets.
 
 | family | set | adjudicated | correct | wrong, assumption held | Wilson lower bound | evidence | confidence | corpora |
 |---|---|---|---|---|---|---|---|---|
-| commander | EA-1 | 30 | 30 | 0 | 0.8865 | checked | 0.85 | opencollective/opencollective-api |
-| commander | EA-2 | 46 | 46 | 0 | 0.9229 | checked | 0.90 | Softeria/ms-365-mcp-server, mermaid-js/mermaid-cli, neon-solutions/add-mcp, shadcn-ui/ui, typescript-language-server/typescript-language-server, upstash/context7 |
-| commander | EA-3 | 118 | 118 | 0 | 0.9685 | checked | 0.90 | Softeria/ms-365-mcp-server, hoppscotch/hoppscotch, mermaid-js/mermaid-cli, neon-solutions/add-mcp, opencollective/opencollective-api, shadcn-ui/ui, typescript-language-server/typescript-language-server, upstash/context7 |
-| commander | EA-5 | 50 | 50 | 0 | 0.9287 | checked | 0.90 | Softeria/ms-365-mcp-server, neon-solutions/add-mcp, opencollective/opencollective-api, shadcn-ui/ui, typescript-language-server/typescript-language-server, upstash/context7 |
-| commander | EA-6 | 73 | 73 | 0 | 0.9500 | checked | 0.90 | hoppscotch/hoppscotch, mermaid-js/mermaid-cli, neon-solutions/add-mcp, opencollective/opencollective-api, shadcn-ui/ui, upstash/context7 |
-| commander | EA-7 | 118 | 118 | 0 | 0.9685 | checked | 0.90 | Softeria/ms-365-mcp-server, hoppscotch/hoppscotch, mermaid-js/mermaid-cli, neon-solutions/add-mcp, opencollective/opencollective-api, shadcn-ui/ui, typescript-language-server/typescript-language-server, upstash/context7 |
-| yargs | EA-1 | 36 | 36 | 0 | 0.9036 | checked | 0.90 | google-gemini/gemini-cli |
-| yargs | EA-2 | 39 | 39 | 0 | 0.9103 | checked | 0.90 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, nulab/backlog-mcp-server, postcss/postcss-cli, supercorp-ai/supergateway, tavily-ai/tavily-mcp, withcatai/node-llama-cpp |
-| yargs | EA-3 | 82 | 82 | 0 | 0.9552 | checked | 0.90 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, google-gemini/gemini-cli, nulab/backlog-mcp-server, postcss/postcss-cli, supercorp-ai/supergateway, tavily-ai/tavily-mcp, withcatai/node-llama-cpp |
-| yargs | EA-5 | 73 | 73 | 0 | 0.9500 | checked | 0.90 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, google-gemini/gemini-cli, tavily-ai/tavily-mcp, withcatai/node-llama-cpp |
-| yargs | EA-6 | 28 | 28 | 0 | 0.8794 | limited | 0.60 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, google-gemini/gemini-cli, postcss/postcss-cli, supercorp-ai/supergateway, tavily-ai/tavily-mcp |
-| yargs | EA-7 | 82 | 82 | 0 | 0.9552 | checked | 0.90 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, google-gemini/gemini-cli, nulab/backlog-mcp-server, postcss/postcss-cli, supercorp-ai/supergateway, tavily-ai/tavily-mcp, withcatai/node-llama-cpp |
-| mcp-typescript | EA-1 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| mcp-typescript | EA-2 | 33 | 33 | 0 | 0.8957 | checked | 0.85 | shadcn-ui/ui, sonoisa/tlaplus-mcp, umami-software/umami |
-| mcp-typescript | EA-3 | 75 | 75 | 0 | 0.9513 | checked | 0.90 | shadcn-ui/ui, sonoisa/tlaplus-mcp, umami-software/umami, usekaneo/kaneo |
-| mcp-typescript | EA-5 | 7 | 7 | 0 | 0.6457 | limited | 0.60 | shadcn-ui/ui |
-| mcp-typescript | EA-6 | 7 | 7 | 0 | 0.6457 | limited | 0.60 | shadcn-ui/ui |
-| mcp-typescript | EA-7 | 75 | 75 | 0 | 0.9513 | checked | 0.90 | shadcn-ui/ui, sonoisa/tlaplus-mcp, umami-software/umami, usekaneo/kaneo |
+| commander | EA-1 | 30 | 30 | 0 | 0.8865 | checked | 0.9 | opencollective/opencollective-api |
+| commander | EA-2 | 46 | 46 | 0 | 0.9229 | checked | 0.9 | Softeria/ms-365-mcp-server, mermaid-js/mermaid-cli, neon-solutions/add-mcp, shadcn-ui/ui, typescript-language-server/typescript-language-server, upstash/context7 |
+| commander | EA-3 | 118 | 118 | 0 | 0.9685 | checked | 0.9 | Softeria/ms-365-mcp-server, hoppscotch/hoppscotch, mermaid-js/mermaid-cli, neon-solutions/add-mcp, opencollective/opencollective-api, shadcn-ui/ui, typescript-language-server/typescript-language-server, upstash/context7 |
+| commander | EA-5 | 50 | 50 | 0 | 0.9287 | checked | 0.9 | Softeria/ms-365-mcp-server, neon-solutions/add-mcp, opencollective/opencollective-api, shadcn-ui/ui, typescript-language-server/typescript-language-server, upstash/context7 |
+| commander | EA-6 | 73 | 73 | 0 | 0.9500 | checked | 0.9 | hoppscotch/hoppscotch, mermaid-js/mermaid-cli, neon-solutions/add-mcp, opencollective/opencollective-api, shadcn-ui/ui, upstash/context7 |
+| commander | EA-7 | 118 | 118 | 0 | 0.9685 | checked | 0.9 | Softeria/ms-365-mcp-server, hoppscotch/hoppscotch, mermaid-js/mermaid-cli, neon-solutions/add-mcp, opencollective/opencollective-api, shadcn-ui/ui, typescript-language-server/typescript-language-server, upstash/context7 |
+| yargs | EA-1 | 36 | 36 | 0 | 0.9036 | checked | 0.9 | google-gemini/gemini-cli |
+| yargs | EA-2 | 39 | 39 | 0 | 0.9103 | checked | 0.9 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, nulab/backlog-mcp-server, postcss/postcss-cli, supercorp-ai/supergateway, tavily-ai/tavily-mcp, withcatai/node-llama-cpp |
+| yargs | EA-3 | 82 | 82 | 0 | 0.9552 | checked | 0.9 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, google-gemini/gemini-cli, nulab/backlog-mcp-server, postcss/postcss-cli, supercorp-ai/supergateway, tavily-ai/tavily-mcp, withcatai/node-llama-cpp |
+| yargs | EA-5 | 73 | 73 | 0 | 0.9500 | checked | 0.9 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, google-gemini/gemini-cli, tavily-ai/tavily-mcp, withcatai/node-llama-cpp |
+| yargs | EA-6 | 28 | 28 | 0 | 0.8794 | limited | 0.6 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, google-gemini/gemini-cli, postcss/postcss-cli, supercorp-ai/supergateway, tavily-ai/tavily-mcp |
+| yargs | EA-7 | 82 | 82 | 0 | 0.9552 | checked | 0.9 | Quramy/typed-css-modules, aqualinkorg/aqualink-app, google-gemini/gemini-cli, nulab/backlog-mcp-server, postcss/postcss-cli, supercorp-ai/supergateway, tavily-ai/tavily-mcp, withcatai/node-llama-cpp |
+| mcp-typescript | EA-1 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| mcp-typescript | EA-2 | 33 | 33 | 0 | 0.8957 | checked | 0.9 | shadcn-ui/ui, sonoisa/tlaplus-mcp, umami-software/umami |
+| mcp-typescript | EA-3 | 75 | 75 | 0 | 0.9513 | checked | 0.9 | shadcn-ui/ui, sonoisa/tlaplus-mcp, umami-software/umami, usekaneo/kaneo |
+| mcp-typescript | EA-5 | 7 | 7 | 0 | 0.6457 | limited | 0.6 | shadcn-ui/ui |
+| mcp-typescript | EA-6 | 7 | 7 | 0 | 0.6457 | limited | 0.6 | shadcn-ui/ui |
+| mcp-typescript | EA-7 | 75 | 75 | 0 | 0.9513 | checked | 0.9 | shadcn-ui/ui, sonoisa/tlaplus-mcp, umami-software/umami, usekaneo/kaneo |
 
 ### Inferred tier families
 

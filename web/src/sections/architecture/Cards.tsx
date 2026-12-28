@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import type { Across, Component } from "@/api/architecture";
+import type { Across, Component, Database as SchemaCard } from "@/api/architecture";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { formatCount } from "@/lib/count";
@@ -93,6 +93,7 @@ function countChips(c: Component): CountChip[] {
   const out: CountChip[] = [];
   if (k.routes > 0) out.push({ text: plural(k.routes, "route", "routes") });
   if (k.ipc_commands > 0) out.push({ text: plural(k.ipc_commands, "IPC command", "IPC commands") });
+  if (k.rpc_procedures > 0) out.push({ text: plural(k.rpc_procedures, "procedure", "procedures") });
   out.push(...callChips(k));
   if (k.tables > 0) out.push({ text: plural(k.tables, "table", "tables") });
   out.push({ text: plural(k.files, "file", "files") });
@@ -344,6 +345,12 @@ function ExternalCard({ node, dim, selected }: { node: Extract<MapNode, { type: 
   );
 }
 
+/** databaseContents lists what a card's schema holds, for its tooltip:
+ * "26 tables, 19 functions, 5 storage buckets". */
+export function databaseContents(d: Pick<SchemaCard, "tables" | "functions" | "buckets">): string {
+  return [plural(d.tables, "table", "tables"), ...(d.functions > 0 ? [plural(d.functions, "function", "functions")] : []), ...(d.buckets > 0 ? [plural(d.buckets, "storage bucket", "storage buckets")] : [])].join(", ");
+}
+
 function DatabaseCard({ node, dim, selected }: { node: Extract<MapNode, { type: "database" }>; dim: boolean; selected: boolean }) {
   const a = useMapActions();
   const d = node.database;
@@ -355,7 +362,7 @@ function DatabaseCard({ node, dim, selected }: { node: Extract<MapNode, { type: 
         {d.set}
       </div>
       <div className="flex min-w-0 flex-wrap gap-1 overflow-hidden" style={{ maxHeight: 22 }}>
-        <Chip>{plural(d.tables, "table", "tables")}</Chip>
+        <Chip title={databaseContents(d)}>{plural(d.tables, "table", "tables")}</Chip>
         <Chip dashed={d.engine.state !== "proven"} title={d.engine.source}>
           {d.engine.value}
         </Chip>
@@ -433,7 +440,7 @@ function ExpandedCard({ node, dim, selected }: { node: Extract<MapNode, { type: 
   const nodes = rows.filter((r) => r.type === "node").length;
   return (
     <div
-      className={cn("flex h-full w-full flex-col overflow-hidden rounded-[12px] border-2 border-brand/60 bg-card shadow-[0_2px_6px_hsl(245_60%_30%/.10)] transition-opacity", dim && "opacity-35")}
+      className={cn("flex h-full w-full flex-col overflow-hidden rounded-[12px] border-2 border-brand/60 bg-card shadow-[0_2px_6px_hsl(240_10%_4%/.08)] transition-opacity", dim && "opacity-35")}
       data-arch-card={node.id}
       data-expanded="true"
       data-dim={dim ? "true" : undefined}
@@ -530,14 +537,14 @@ function ExpandedCard({ node, dim, selected }: { node: Extract<MapNode, { type: 
   );
 }
 
-const MEMBER_ICON: Record<string, LucideIcon> = { table: Table2, route: Globe, client_call: Globe, ipc_command: Terminal, ipc_call: Terminal, component: Package, database: Database, file: FileText };
+const MEMBER_ICON: Record<string, LucideIcon> = { table: Table2, route: Globe, client_call: Globe, ipc_command: Terminal, ipc_call: Terminal, rpc_procedure: Globe, rpc_call: Globe, component: Package, database: Database, file: FileText };
 
 /** StepBadges are a chain's step numbers on a card or member (AG16). */
 function StepBadges({ numbers, selected = false }: { numbers: readonly number[]; selected?: boolean }) {
   return (
     <span className="pointer-events-none absolute -top-2.5 -left-2.5 z-[2] flex gap-0.5" data-testid="step-badges">
       {numbers.map((n) => (
-        <span key={n} className={cn("grid size-[22px] place-items-center rounded-full text-[11px] font-semibold text-white shadow-sm ring-2 ring-card", selected ? "bg-foreground" : "bg-brand")}>
+        <span key={n} className={cn("grid size-[22px] place-items-center rounded-full text-[11px] font-semibold shadow-sm ring-2 ring-card", selected ? "bg-foreground text-background" : "bg-brand text-brand-foreground")}>
           {n}
         </span>
       ))}

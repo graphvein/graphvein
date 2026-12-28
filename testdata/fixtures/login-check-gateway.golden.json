@@ -1,0 +1,138 @@
+{
+  "GET /none/any/list": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "edge/nginx.conf:55 may forward /any/list to this route. Graphvein couldn't read whether it asks for a login (satisfy any at edge/nginx.conf:56).",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/basic/list": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "edge/nginx.conf:35 asks for a login (auth_basic) before it forwards to this route.",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/checked/list": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "edge/nginx.conf:27 asks GET /seen/verify of users before it forwards to this route. GET /seen/verify refuses a request without a login at users/main.py:9.",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/inside/list": {
+    "asks": null,
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/key/list": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "edge/nginx.conf:43 asks GET /seen/verify of users before it forwards to this route, and sets X-Service-Key itself. Whether that refuses a request without a login is not known.",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/lost/list": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "edge/nginx.conf:62 asks /nowhere before it forwards to this route. Graphvein couldn't tell which route that is.",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/open/list": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "edge/nginx.conf:39 forwards /open/list to this route without a login check.",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/page/list": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "edge/nginx.conf:51 asks GET /seen/verify of users before it forwards to this route. The page of edge/nginx.conf:52 answers a request that is refused.",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/profile": {
+    "asks": null,
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/profile/list": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "edge/nginx.conf:47 asks GET /none/profile of users before it forwards to this route. Graphvein saw no login check in GET /none/profile.",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /none/same/list": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "edge/nginx.conf:31 asks GET /seen/verify of users before it forwards to this route. GET /seen/verify refuses a request without a login at users/main.py:9.",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /seen/verify": {
+    "asks": null,
+    "checks": [
+      "verify users/main.py:9 LC-3 401 1.0"
+    ],
+    "front": [
+      "edge/nginx.conf:17 forwards /ask-same to this route without a login check.",
+      "docker-compose.yml publishes no port of users."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "seen",
+    "why": ""
+  }
+}

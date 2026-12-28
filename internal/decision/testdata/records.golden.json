@@ -1,0 +1,642 @@
+{
+  "records": [
+    {
+      "path": "docs/adr/0001-keep-orders-in-postgres.md",
+      "folder": "docs/adr",
+      "number": "0001",
+      "row": "DR-F5",
+      "title": {
+        "text": "1. Keep orders in Postgres",
+        "file": "docs/adr/0001-keep-orders-in-postgres.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0001-keep-orders-in-postgres.md",
+        "line": 7,
+        "row": "DR-S5",
+        "meaning": "accepted",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "text": "2025-02-03",
+        "label": "Date",
+        "file": "docs/adr/0001-keep-orders-in-postgres.md",
+        "line": 3,
+        "row": "DR-D3",
+        "day": "2025-02-03"
+      },
+      "mentions": [
+        {
+          "kind": "file",
+          "written": "services/orders/store.go",
+          "targets": [
+            "services/orders/store.go"
+          ],
+          "line": 11,
+          "row": "DR-N1",
+          "provenance": "fact",
+          "confidence": 1
+        },
+        {
+          "kind": "file",
+          "written": "../../services/orders/list.go#L4",
+          "targets": [
+            "services/orders/list.go"
+          ],
+          "line": 12,
+          "row": "DR-N1",
+          "provenance": "fact",
+          "confidence": 1
+        },
+        {
+          "kind": "route",
+          "written": "GET /api/orders/{id}",
+          "targets": [
+            "r-one"
+          ],
+          "line": 12,
+          "row": "DR-N5",
+          "provenance": "inferred",
+          "confidence": 0.3,
+          "assumption": "DR-V2"
+        },
+        {
+          "kind": "route",
+          "written": "/api/orders",
+          "targets": [
+            "r-add",
+            "r-list"
+          ],
+          "line": 13,
+          "row": "DR-N6",
+          "provenance": "inferred",
+          "confidence": 0.3,
+          "assumption": "DR-V2"
+        },
+        {
+          "kind": "service",
+          "written": "orders",
+          "targets": [
+            "s-orders"
+          ],
+          "line": 13,
+          "row": "DR-N7",
+          "provenance": "inferred",
+          "confidence": 0.3,
+          "assumption": "DR-V3"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0002-send-mail-from-a-queue.md",
+      "folder": "docs/adr",
+      "number": "0002",
+      "row": "DR-F5",
+      "title": {
+        "text": "2. Send mail from a queue",
+        "file": "docs/adr/0002-send-mail-from-a-queue.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted",
+        "file": "docs/adr/0002-send-mail-from-a-queue.md",
+        "line": 7,
+        "row": "DR-S5",
+        "reason": "status_says_more",
+        "more": [
+          "Superseded by 4. Send mail through a provider"
+        ],
+        "meaning_row": "DR-M3"
+      },
+      "date": {
+        "text": "2025-03-01",
+        "label": "Date",
+        "file": "docs/adr/0002-send-mail-from-a-queue.md",
+        "line": 3,
+        "row": "DR-D3",
+        "day": "2025-03-01"
+      },
+      "relations": [
+        {
+          "kind": "replaced_by",
+          "written": "4. Send mail through a provider",
+          "target": "docs/adr/0004-send-mail-through-a-provider.md",
+          "file": "docs/adr/0002-send-mail-from-a-queue.md",
+          "line": 9,
+          "row": "DR-R1"
+        }
+      ],
+      "mentions": [
+        {
+          "kind": "record",
+          "written": "0004-send-mail-through-a-provider.md",
+          "targets": [
+            "docs/adr/0004-send-mail-through-a-provider.md"
+          ],
+          "line": 9,
+          "row": "DR-N4",
+          "provenance": "fact",
+          "confidence": 1
+        },
+        {
+          "kind": "route",
+          "written": "POST /api/mail",
+          "line": 13,
+          "row": "DR-N5",
+          "reason": "route_missing"
+        },
+        {
+          "kind": "file",
+          "written": "services/mail/worker.go",
+          "line": 13,
+          "row": "DR-N3",
+          "reason": "file_missing"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0003-cache-prices.md",
+      "folder": "docs/adr",
+      "number": "0003",
+      "row": "DR-F5",
+      "title": {
+        "text": "Cache prices",
+        "file": "docs/adr/0003-cache-prices.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "accepted, but the time limit was changed by a later discussion",
+        "file": "docs/adr/0003-cache-prices.md",
+        "line": 3,
+        "row": "DR-S2",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "text": "March 2025",
+        "label": "Date",
+        "file": "docs/adr/0003-cache-prices.md",
+        "line": 5,
+        "row": "DR-D2",
+        "reason": "date_other_form"
+      },
+      "relations": [
+        {
+          "kind": "amends",
+          "written": "ADR-0001",
+          "target": "docs/adr/0001-keep-orders-in-postgres.md",
+          "file": "docs/adr/0003-cache-prices.md",
+          "line": 6,
+          "row": "DR-R2"
+        }
+      ],
+      "mentions": [
+        {
+          "kind": "file",
+          "written": "store.go",
+          "targets": [
+            "services/orders/store.go"
+          ],
+          "line": 10,
+          "row": "DR-N2",
+          "provenance": "inferred",
+          "confidence": 0.3,
+          "assumption": "DR-V1"
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0004-send-mail-through-a-provider.md",
+      "folder": "docs/adr",
+      "number": "0004",
+      "row": "DR-F5",
+      "title": {
+        "text": "Send mail through a provider",
+        "file": "docs/adr/0004-send-mail-through-a-provider.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "Accepted (team review, 2025-06-01; released in v1.4.0)",
+        "file": "docs/adr/0004-send-mail-through-a-provider.md",
+        "line": 3,
+        "row": "DR-S3",
+        "meaning": "accepted",
+        "meaning_row": "DR-M2"
+      },
+      "date": {
+        "text": "2025-06-01",
+        "label": "Date",
+        "file": "docs/adr/0004-send-mail-through-a-provider.md",
+        "line": 4,
+        "row": "DR-D3",
+        "day": "2025-06-01"
+      },
+      "relations": [
+        {
+          "kind": "replaces",
+          "written": "ADR-2",
+          "target": "docs/adr/0002-send-mail-from-a-queue.md",
+          "file": "docs/adr/0004-send-mail-through-a-provider.md",
+          "line": 6,
+          "row": "DR-R2"
+        }
+      ],
+      "mentions": [
+        {
+          "kind": "record",
+          "written": "./0002-send-mail-from-a-queue.md",
+          "targets": [
+            "docs/adr/0002-send-mail-from-a-queue.md"
+          ],
+          "line": 10,
+          "row": "DR-N4",
+          "provenance": "fact",
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0006-tenants/decision.md",
+      "folder": "docs/adr",
+      "number": "0006",
+      "row": "DR-F6",
+      "title": {
+        "text": "One database per tenant",
+        "file": "docs/adr/0006-tenants/decision.md",
+        "line": 1,
+        "row": "DR-T4"
+      },
+      "status": {
+        "text": "Rejected",
+        "file": "docs/adr/0006-tenants/decision.md",
+        "line": 3,
+        "row": "DR-S4",
+        "meaning": "rejected",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "mentions": [
+        {
+          "kind": "service",
+          "written": "services/orders/",
+          "targets": [
+            "s-orders"
+          ],
+          "line": 9,
+          "row": "DR-N7",
+          "provenance": "fact",
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "path": "docs/adr/0007-email-template-engine.md",
+      "folder": "docs/adr",
+      "number": "0007",
+      "row": "DR-F5",
+      "title": {
+        "text": "Choose an email template engine",
+        "file": "docs/adr/0007-email-template-engine.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "superseded in part by ADR-0004 and ADR-0099",
+        "file": "docs/adr/0007-email-template-engine.md",
+        "line": 3,
+        "row": "DR-S2",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "text": "2025-07-01",
+        "label": "Date",
+        "file": "docs/adr/0007-email-template-engine.md",
+        "line": 4,
+        "row": "DR-D2",
+        "day": "2025-07-01"
+      },
+      "relations": [
+        {
+          "kind": "replaced_by",
+          "partial": true,
+          "text": "superseded in part by ADR-0004 and ADR-0099",
+          "written": "ADR-0004",
+          "target": "docs/adr/0004-send-mail-through-a-provider.md",
+          "file": "docs/adr/0007-email-template-engine.md",
+          "line": 3,
+          "row": "DR-R1"
+        },
+        {
+          "kind": "replaced_by",
+          "partial": true,
+          "text": "superseded in part by ADR-0004 and ADR-0099",
+          "written": "ADR-0099",
+          "file": "docs/adr/0007-email-template-engine.md",
+          "line": 3,
+          "row": "DR-R1",
+          "reason": "reference_missing"
+        }
+      ]
+    },
+    {
+      "path": "docs/rfcs/2025-08-01-search.md",
+      "folder": "docs/rfcs",
+      "row": "DR-F5",
+      "title": {
+        "text": "2025-08-01-search.md",
+        "row": "DR-T5",
+        "reason": "no_title"
+      },
+      "status": {
+        "row": "DR-S8",
+        "reason": "no_status",
+        "meaning": "accepted",
+        "meaning_row": "DR-A1",
+        "declared": {
+          "folder": "docs/rfcs",
+          "line": 4
+        }
+      },
+      "date": {
+        "text": "2025-08-01",
+        "file": "docs/rfcs/2025-08-01-search.md",
+        "row": "DR-D5",
+        "reason": "date_from_file_name",
+        "day": "2025-08-01"
+      }
+    },
+    {
+      "path": "docs/rfcs/2025-09-01-export.md",
+      "folder": "docs/rfcs",
+      "row": "DR-F5",
+      "title": {
+        "text": "Export of orders",
+        "file": "docs/rfcs/2025-09-01-export.md",
+        "line": 1,
+        "row": "DR-T2"
+      },
+      "status": {
+        "file": "docs/rfcs/2025-09-01-export.md",
+        "line": 3,
+        "row": "DR-S7",
+        "reason": "status_empty"
+      },
+      "date": {
+        "text": "2025-08-20",
+        "label": "Start Date",
+        "file": "docs/rfcs/2025-09-01-export.md",
+        "line": 2,
+        "row": "DR-D2",
+        "day": "2025-08-20"
+      }
+    },
+    {
+      "path": "keps/sig-shop/0041-refunds/README.md",
+      "folder": "keps",
+      "number": "0041",
+      "row": "DR-F4",
+      "title": {
+        "text": "KEP-0041: Refunds",
+        "file": "keps/sig-shop/0041-refunds/README.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "replaced",
+        "file": "keps/sig-shop/0041-refunds/kep.yaml",
+        "line": 2,
+        "row": "DR-S6",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "row": "DR-D7",
+        "reason": "no_date"
+      },
+      "relations": [
+        {
+          "kind": "replaced_by",
+          "written": "/keps/sig-shop/0042-returns",
+          "target": "keps/sig-shop/0042-returns/README.md",
+          "file": "keps/sig-shop/0041-refunds/kep.yaml",
+          "line": 3,
+          "row": "DR-R2"
+        }
+      ]
+    },
+    {
+      "path": "keps/sig-shop/0042-returns/README.md",
+      "folder": "keps",
+      "number": "0042",
+      "row": "DR-F4",
+      "title": {
+        "text": "KEP-0042: Returns",
+        "file": "keps/sig-shop/0042-returns/README.md",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "implementable",
+        "file": "keps/sig-shop/0042-returns/kep.yaml",
+        "line": 2,
+        "row": "DR-S6",
+        "reason": "status_own_words",
+        "meaning_row": "DR-M4"
+      },
+      "date": {
+        "text": "2025-04-04",
+        "label": "creation-date",
+        "file": "keps/sig-shop/0042-returns/kep.yaml",
+        "line": 3,
+        "row": "DR-D4",
+        "day": "2025-04-04"
+      },
+      "relations": [
+        {
+          "kind": "replaces",
+          "written": "/keps/sig-shop/0041-refunds",
+          "target": "keps/sig-shop/0041-refunds/README.md",
+          "file": "keps/sig-shop/0042-returns/kep.yaml",
+          "line": 4,
+          "row": "DR-R2"
+        }
+      ]
+    },
+    {
+      "path": "packages/web/docs/adr/0001-forms.adoc",
+      "folder": "packages/web/docs/adr",
+      "number": "0001",
+      "row": "DR-F5",
+      "title": {
+        "text": "Forms without a library",
+        "file": "packages/web/docs/adr/0001-forms.adoc",
+        "line": 1,
+        "row": "DR-T3"
+      },
+      "status": {
+        "text": "proposed",
+        "file": "packages/web/docs/adr/0001-forms.adoc",
+        "line": 4,
+        "row": "DR-S2",
+        "meaning": "proposed",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "text": "2025-05-05",
+        "label": "Date",
+        "file": "packages/web/docs/adr/0001-forms.adoc",
+        "line": 5,
+        "row": "DR-D2",
+        "day": "2025-05-05"
+      },
+      "mentions": [
+        {
+          "kind": "record",
+          "written": "0002-tables.md",
+          "targets": [
+            "packages/web/docs/adr/0002-tables.md"
+          ],
+          "line": 9,
+          "row": "DR-N4",
+          "provenance": "fact",
+          "confidence": 1
+        },
+        {
+          "kind": "file",
+          "written": "src/form.ts",
+          "targets": [
+            "packages/web/src/form.ts"
+          ],
+          "line": 9,
+          "row": "DR-N1",
+          "provenance": "fact",
+          "confidence": 1
+        }
+      ]
+    },
+    {
+      "path": "packages/web/docs/adr/0002-tables.md",
+      "folder": "packages/web/docs/adr",
+      "number": "0002",
+      "row": "DR-F5",
+      "title": {
+        "text": "Tables: one component",
+        "file": "packages/web/docs/adr/0002-tables.md",
+        "line": 2,
+        "row": "DR-T1"
+      },
+      "status": {
+        "text": "superseded",
+        "file": "packages/web/docs/adr/0002-tables.md",
+        "line": 3,
+        "row": "DR-S1",
+        "meaning": "superseded",
+        "meaning_row": "DR-M1"
+      },
+      "date": {
+        "text": "2025-05-06",
+        "label": "date",
+        "file": "packages/web/docs/adr/0002-tables.md",
+        "line": 4,
+        "row": "DR-D1",
+        "day": "2025-05-06"
+      },
+      "relations": [
+        {
+          "kind": "replaced_by",
+          "written": "0001-forms.adoc",
+          "target": "packages/web/docs/adr/0001-forms.adoc",
+          "file": "packages/web/docs/adr/0002-tables.md",
+          "line": 5,
+          "row": "DR-R2"
+        }
+      ],
+      "mentions": [
+        {
+          "kind": "file",
+          "written": "src/table.ts",
+          "line": 10,
+          "row": "DR-N3",
+          "reason": "file_missing"
+        }
+      ]
+    },
+    {
+      "path": "text/0007-units.md",
+      "folder": "text",
+      "number": "0007",
+      "row": "DR-F3",
+      "title": {
+        "text": "Units in prices",
+        "file": "text/0007-units.md",
+        "line": 4,
+        "row": "DR-T4"
+      },
+      "status": {
+        "row": "DR-S8",
+        "reason": "no_status"
+      },
+      "date": {
+        "text": "2025-01-01",
+        "label": "Start Date",
+        "file": "text/0007-units.md",
+        "line": 2,
+        "row": "DR-D2",
+        "day": "2025-01-01"
+      }
+    }
+  ],
+  "left_out": [
+    {
+      "path": "docs/adr/0005-no-status-here.md",
+      "row": "DR-F12",
+      "reason": "document"
+    },
+    {
+      "path": "docs/adr/0008-old-plan.rst",
+      "row": "DR-F13",
+      "reason": "other_format"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "row": "DR-F9",
+      "reason": "index"
+    },
+    {
+      "path": "docs/adr/adr-template.md",
+      "row": "DR-F8",
+      "reason": "template"
+    },
+    {
+      "path": "docs/adr/glossary.md",
+      "row": "DR-F7",
+      "reason": "document"
+    },
+    {
+      "path": "docs/fr/adr/0003-cache-prices.md",
+      "row": "DR-F10",
+      "reason": "translation",
+      "of": "docs/adr/0003-cache-prices.md"
+    },
+    {
+      "path": "testdata/docs/adr/0001-sample.md",
+      "row": "DR-F11",
+      "reason": "test_data"
+    }
+  ],
+  "unused": [
+    {
+      "folder": "docs/unused",
+      "line": 4
+    }
+  ]
+}

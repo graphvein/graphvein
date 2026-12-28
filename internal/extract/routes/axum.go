@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/rust"
@@ -49,6 +50,7 @@ type axumPendingMount struct {
 }
 type axumLinker struct {
 	modules       *rust.ModuleResolver
+	files         map[string]facts.Facts
 	functions     map[string]axumFunction
 	completed     map[string]axumObject
 	active        map[string]bool
@@ -377,7 +379,7 @@ func LinkAxum(files map[string]facts.Facts, modules *rust.ModuleResolver, scopeR
 func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, sources map[string][]byte, shapeDepth int, scopeRules ...testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	shaper := newAxumShaper(files, modules, shapeDepth)
 	shaper.versions = &axumVersions{sources: sources, cache: map[string]versionRange{}}
-	r := axumLinker{modules: modules, functions: map[string]axumFunction{}, completed: map[string]axumObject{}, active: map[string]bool{}, objects: map[string]bool{}, processed: map[string]bool{}, consumed: map[string]bool{}}
+	r := axumLinker{modules: modules, files: files, functions: map[string]axumFunction{}, completed: map[string]axumObject{}, active: map[string]bool{}, objects: map[string]bool{}, processed: map[string]bool{}, consumed: map[string]bool{}}
 	r.rules, r.objectFiles = selectedRules(scopeRules), map[string]string{}
 	var ids []string
 	for _, file := range facts.Paths(files) {
@@ -576,6 +578,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 			}
 		}
 		handlerID, _ := attrs["handler"].(string)
+		logincheck.Store(attrs, r.loginWay(shaper, reg, attrs, handlerID, len(entries) > 0))
 		if shape, built, err := shaper.shapeOf(reg, handlerID, entries, attrs); err == nil {
 			routeshape.Store(attrs, shape)
 			// Model-type uses (row MT-7).

@@ -23,6 +23,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index/entryts/tsr0"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -312,7 +313,7 @@ func declaredScript(p Probe, program any) bool {
 }
 
 func options(t *testing.T) index.Options {
-	return index.Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 4, CacheDir: filepath.Join(t.TempDir(), "wazero")}}
+	return index.Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 4, CacheDir: parsetest.CacheDir(t)}}
 }
 
 func open(t *testing.T) store.Store {
@@ -471,7 +472,7 @@ func ProgramRecords(t *testing.T, files map[string]string, lock, inferred bool) 
 			defer entry.SetPythonTrace(func(l string) { t.Log(l) })()
 		}
 		if inferred && !TierFixed {
-			defer entry.SetInferredOverride(0.85)()
+			defer entry.SetInferredOverride(0.8)()
 		}
 		var diags []contract.Diagnostic
 		nodes, _, diags = RecordsAt(t, root)

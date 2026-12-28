@@ -1,0 +1,7 @@
+services:
+  db:
+    image: mysql:9
+    environment:
+      - MYSQL_ROOT_PASSWORD=planted-test-1
+    ports:
+      - "3306:3306"

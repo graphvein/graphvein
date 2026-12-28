@@ -424,6 +424,10 @@ type state struct {
 	// changed (U6).
 	routineDefs    map[string][]*routineDef
 	routineUnknown map[string]bool
+	// functions and buckets are the functions and storage buckets a
+	// Supabase set holds (rows SB-F1 and SB-S1).
+	functions functionList
+	buckets   bucketList
 	// code is what code run by O1 statements may have done (U2, P12,
 	// codeeffects.go).
 	code codeState

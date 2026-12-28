@@ -274,6 +274,20 @@ describe("Settings page (T039 ST-U)", () => {
     });
   });
 
+  it("what the repository allows of a model's text (row ST-53): its own section, the choices, a later word kept", async () => {
+    const config = sampleConfig();
+    const shape = config.keys.find((k) => k.key === "index.shape_depth");
+    if (shape === undefined) throw new Error("no index.shape_depth in the sample");
+    config.keys.push({ ...shape, key: "understanding.allow", kind: "enum", choices: ["off", "overview"], min: null, max: null, value: "gaps", default: null, origin: "file", line: 7, applies: "at_once" });
+    show(fakeConfigClient([config], () => editResult()));
+    await screen.findByTestId("settings-page");
+    expect(within(screen.getByTestId("settings-agent")).getByText("Text written by a model")).toBeTruthy();
+    const row = keyRow("understanding.allow");
+    expect(within(row).getAllByRole("option").map((o) => o.textContent)).toEqual(["not set", "off", "overview", "gaps"]);
+    expect(within(row).getByTestId("settings-in-use").textContent).toBe("In use: gaps, from graphvein.yaml");
+    expect(within(row).getByText("Applies at once.")).toBeTruthy();
+  });
+
   it("walk depths (T042 rows ST-31, ST-32): origin ladder, this browser's select writes the depth switches' key at once", async () => {
     window.localStorage.setItem(DEPTH_KEYS.chain, "9");
     const config = sampleConfig();

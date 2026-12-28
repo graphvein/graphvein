@@ -64,7 +64,7 @@ type Row struct {
 	Verification string
 }
 
-// Contract is the claim contract in the docs' order: 17 rows plus D.
+// Contract is the claim contract in the docs' order: 19 rows plus D.
 var Contract = []Row{
 	{ID: "CT-P1", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2"}, Forms: PythonSelectForms, Branch: "claimPythonSelect", Unit: "H-B4", Verification: VerificationOracle},
 	{ID: "CT-P2", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2"}, Forms: PythonWriteForms, Branch: "claimPythonWrite", Unit: "H-B4", Verification: VerificationOracle},
@@ -72,6 +72,8 @@ var Contract = []Row{
 	{ID: "CT-P4", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2", "TA-V3c"}, Forms: PythonObjectForms, Branch: "claimPythonObject", Unit: "H-B4", Verification: VerificationMapped},
 	{ID: "CT-P5", Side: SideClaim, Tool: "sql", Assumptions: []string{"TA-V1", "TA-V4"}, Branch: "claimPythonText", Unit: "H-B4", Verification: VerificationOracle},
 	{ID: "CT-P6", Side: SideClaim, Tool: "sqlalchemy", Assumptions: []string{"TA-V2", "TA-V3c"}, Forms: PythonQueryForms, Branch: "claimPythonQuery", Unit: "T101", Verification: VerificationOracle},
+	{ID: "CT-P7", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2", "TA-V3c", "TA-V5"}, Forms: PythonReadObjectForms, Branch: "claimPythonReadObject", Unit: "T203", Verification: VerificationOracle},
+	{ID: "CT-P8", Side: SideClaim, Tool: "sqlmodel", Assumptions: []string{"TA-V2", "TA-V3c"}, Forms: PythonUpdateForms, Branch: "claimPythonUpdate", Unit: "T203", Verification: VerificationOracle},
 	{ID: "CT-R1", Side: SideClaim, Tool: "prisma", Assumptions: []string{"TA-V2", "TA-V3a"}, Forms: PrismaDelegateForms, Branch: "claimPrismaDelegate", Unit: "H-B5", Verification: VerificationMapped},
 	{ID: "CT-R2", Side: SideClaim, Tool: "prisma", Assumptions: []string{"TA-V2", "TA-V3a"}, Forms: PrismaRelationForms, Branch: "claimPrismaRelations", Unit: "H-B5", Verification: VerificationMapped},
 	{ID: "CT-R3", Side: SideClaim, Tool: "sql", Assumptions: []string{"TA-V1", "TA-V3a", "TA-V4"}, Forms: PrismaRawForms, Branch: "claimPrismaRaw", Unit: "H-B5", Verification: VerificationOracle},
@@ -87,7 +89,7 @@ var Contract = []Row{
 }
 
 // Assumptions are the environment assumptions in the docs' order.
-var Assumptions = []string{"TA-V1", "TA-V2", "TA-V3a", "TA-V3b", "TA-V3c", "TA-V4"}
+var Assumptions = []string{"TA-V1", "TA-V2", "TA-V3a", "TA-V3b", "TA-V3c", "TA-V4", "TA-V5"}
 
 // PythonSelectForms are the CT-P1 entity and chain forms.
 var PythonSelectForms = []string{"model class", "M.c", "col(M.c)", "aliased(M)", "func(M.c)", ".label", ".select_from", ".join", ".outerjoin", ".join_from", "M.rel",
@@ -107,6 +109,13 @@ var PythonQueryForms = []string{"<r>.query", "M.query", "model class", "M.c", "a
 	".join", ".outerjoin", "M.rel", ".select_from", ".with_entities", ".options",
 	".all", ".first", ".one", ".one_or_none", ".scalar", ".count", ".get", ".get_or_404", ".first_or_404", ".one_or_404", ".paginate",
 	".update", ".delete"}
+
+// PythonReadObjectForms are the CT-P7 methods, readings and changes.
+var PythonReadObjectForms = []string{"add", "delete", "merge", "refresh", "session.get", "session.exec", "session.scalars", "session.execute", "session.scalar",
+	"query(M)", "M.query", ".first", ".one", ".one_or_none", ".get", ".first_or_404", "for o in", "a function", "o.c = v", "setattr"}
+
+// PythonUpdateForms are the CT-P8 changes.
+var PythonUpdateForms = []string{"o.c = v", "setattr"}
 
 // PrismaDelegateForms are the CT-R1 operations and the dynamic delegate
 // refusal.

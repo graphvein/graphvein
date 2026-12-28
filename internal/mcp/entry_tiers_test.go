@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"os"
-	"path/filepath"
 	"slices"
 	"testing"
 
@@ -12,6 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -25,7 +25,7 @@ func indexTieredEntryFixture(t *testing.T, s store.Store, repo string) string {
 	}
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: repo, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: repo, Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 	summary, err := index.Emit(ctx, root, s, &stream, opt)
 	if err != nil {
 		t.Fatal(err)
@@ -51,7 +51,7 @@ func indexInferredOnlyEntryFixture(t *testing.T, s store.Store, repo string) str
 	}
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: repo, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: repo, Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 	summary, err := index.Emit(ctx, root, s, &stream, opt)
 	if err != nil {
 		t.Fatal(err)
@@ -76,7 +76,7 @@ func checkEntryImpactStep(t *testing.T) {
 	e := newEnvelope("change_impact")
 	text := "The committed program starts: its own startup code and the library's checks at startup run without error."
 	step := impactStep(e, map[string]any{
-		"kind": "exposes_cli_command", "relation": "I17", "provenance": "inferred", "confidence": 0.85,
+		"kind": "exposes_cli_command", "relation": "I17", "provenance": "inferred", "confidence": 0.8,
 		"entry_assumptions": []any{map[string]any{"id": "EA-3", "text": text}},
 	})
 	if step["provenance"] != "inferred" || !slices.Equal(step["assumes"].([]any), []any{"EA-3"}) || !slices.Equal(step["assumption_texts"].([]any), []any{text}) {

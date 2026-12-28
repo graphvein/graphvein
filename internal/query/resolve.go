@@ -6,6 +6,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/decision"
 )
 
 // Match tiers of a target lookup (T030 review). A store lookup by term
@@ -27,12 +28,18 @@ const (
 )
 
 // MatchOf is the tier at which term matches n; "" when it does not match.
+//
+// A decision record matches by its identity only: its name is the title of a
+// text and its qualified name a file's path, so it would stand beside the
+// function or file that the term names.
 func MatchOf(n contract.Node, term string) string {
 	switch {
 	case term == "":
 		return ""
 	case n.Identity == term && IsIdentity(term):
 		return MatchIdentity
+	case n.Kind == decision.KindRecord || n.Kind == decision.KindLeftOut:
+		return ""
 	case n.Name == term || n.QualifiedName == term:
 		return MatchName
 	case !strings.HasSuffix(n.QualifiedName, term):

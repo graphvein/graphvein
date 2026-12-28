@@ -106,6 +106,9 @@ func printPortablePlan(w io.Writer, p storeloc.PortablePlan) {
 	fmt.Fprintf(w, "  from %s\n  to   %s\n", p.FromDir, p.ToDir)
 	fmt.Fprintf(w, "  moved:  settings, workspace list (%s) and stores.yaml\n", plural(p.Entries, "folder"))
 	fmt.Fprintf(w, "  moved:  %s in the default folder (%s)\n", plural(len(p.Moves), "index"), formatSize(p.Bytes))
+	if n := len(p.Pages); n > 0 {
+		fmt.Fprintf(w, "  moved:  %s of repositories that hold their own index\n", plural(n, "overview page"))
+	}
 	for _, s := range p.Stays {
 		fmt.Fprintf(w, "  stays:  the index of %s in a folder you chose (%s)\n", s.Folder, s.Dir())
 	}

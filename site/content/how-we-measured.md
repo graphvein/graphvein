@@ -1,9 +1,8 @@
 # How we measured
 
-We asked Graphvein and two similar tools the same 35 questions about five
-open-source projects, and compared each answer with the source code. We ask
-the same questions for every release. Graphvein v0.4.2, our release before this
-one, is in the tables as a baseline.
+We asked Graphvein v0.4.3 and two similar tools the same 35 questions about
+five open-source projects, and compared each answer with the source code.
+Graphvein v0.4.2, the release before it, is in the tables as a baseline.
 
 ## Results
 

@@ -68,3 +68,12 @@ func SpringPlaceOf(sources map[string][]byte, version string, extra []string) Sp
 
 // SpringFilledTexts are the texts with parts filled in per path.
 var SpringFilledTexts = map[string]string{"SM-V1": springContextPathText, "SM-V7": springOtherProfileText, "SM-V8": springServerText, "SM-V9": springImportText}
+
+// SetSpringShapeTag installs the Spring MVC route shape form hook.
+func SetSpringShapeTag(f func(form string)) { springShapeTagHook = f }
+
+// SpringShapeRow is one row of the Spring MVC route shape contract.
+type SpringShapeRow = springShapeRow
+
+// SpringShapeRows is the contract table.
+func SpringShapeRows() []SpringShapeRow { return springShapeRows }

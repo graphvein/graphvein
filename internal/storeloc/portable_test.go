@@ -140,6 +140,11 @@ func TestPortableRefusals(t *testing.T) {
 	if _, err := f.r.PlanPortable(false); refusalCode(err) != "unchanged" {
 		t.Fatalf("off when not portable: %v", err)
 	}
+	restore := portable.SetExecutableForTest(filepath.Join(t.TempDir(), "node_modules", "@graphvein", "linux-x64", "graphvein"))
+	if _, err := f.r.PlanPortable(true); refusalCode(err) != "portable_unusable" || !strings.Contains(err.Error(), "npm") {
+		t.Fatalf("installed with npm: %v", err)
+	}
+	restore()
 	f.env[workspace.EnvFile] = "x"
 	if _, err := f.r.PlanPortable(true); refusalCode(err) != "set_by_environment" {
 		t.Fatalf("GRAPHVEIN_WORKSPACE_FILE: %v", err)

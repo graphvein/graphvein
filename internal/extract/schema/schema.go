@@ -125,6 +125,10 @@ type migrationSet struct {
 	// platformInserts are the INSERT INTO storage.buckets statements the
 	// set runs (SB-M7, assumption SB-V5), as written, in order.
 	platformInserts []string
+	// functions and buckets are what a Supabase set holds at its end (rows
+	// SB-F1 and SB-S1); nil for other sets and for a set that was not read.
+	functions *functionList
+	buckets   *bucketList
 }
 
 func (set *migrationSet) diagnostic(m *migration, at byteSpan, severity, code, message string) {
@@ -550,6 +554,7 @@ func (set *migrationSet) run() {
 		m := f.m
 		m.analyzed, m.counts, m.extensions = true, map[class]int{}, []string{}
 		s.begin(m)
+		s.functions.path, s.functions.session, s.functions.local, s.functions.begun = nil, nil, false, false
 		tx := newTxTracker(m, len(f.statements), set.marker)
 		if set.tool == toolSupabase {
 			tx = supabaseTracker()
@@ -641,6 +646,12 @@ func (set *migrationSet) run() {
 			// U3: unqualified creations under the session's search_path,
 			// and statements that may move the bookkeeping table.
 			s.placeCreation(&a)
+			if !swapped {
+				// SB-F1, SB-S1: the functions and buckets a Supabase set holds.
+				s.functionStatement(st, a)
+				s.bucketStatement(st)
+				s.storedCode(st, a)
+			}
 			s.bookkeepingStatement(st.tokens)
 			sn := namesOf(a, st.tokens)
 			if a.sequence != nil {
@@ -690,6 +701,7 @@ func (set *migrationSet) run() {
 				// SB-M9 (T024 review): code that writes a relation the
 				// set does not hold.
 				s.rlsForeignCode(inv)
+				s.functionCode(st, a, inv)
 				s.codeEffects(inv)
 			}
 			s.recordRoutine(st.tokens, m.source)
@@ -727,6 +739,8 @@ func (set *migrationSet) run() {
 			set.diagnostic(m, s.at, "warning", "schema_parse_error", f.failure.reason+"; the rest of the file is one opaque region")
 			s.opaque("lexing_failure")
 			if set.tool == toolSupabase {
+				s.functionGap("", "", "the rest of a migration could not be read")
+				s.bucketGap("the rest of a migration could not be read")
 				// SB-M9 (TOP-1 of 2026-11-18): the unread rest may create a
 				// rule or an event trigger.
 				s.rlsEnd()
@@ -737,6 +751,10 @@ func (set *migrationSet) run() {
 		}
 	}
 	s.m, s.at = nil, byteSpan{}
+	if set.tool == toolSupabase {
+		set.functions, set.buckets = &s.functions, &s.buckets
+		set.memberGaps()
+	}
 	if s.failure != nil {
 		// Revision 2 WF8: whether the failing migration and the later ones
 		// were applied is unknown; their sqlx order is still defined.

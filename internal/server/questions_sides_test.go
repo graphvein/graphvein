@@ -124,7 +124,7 @@ func TestQuestionsEnvBaseSides(t *testing.T) {
 			t.Errorf("mixed answer: %q", more)
 		}
 		_, mixed, _ := hs.preview(`{"kind":"env_base","key":"process.env.EVENTS_API","value":"http://localhost:4005"}`)
-		if mixed.Note == nil || !strings.Contains(*mixed.Note, "2 server-side calls: server-side calls are placed by this address's host and port") || !strings.Contains(*mixed.Note, "1 browser call: links use the path") {
+		if mixed.Note == nil || !strings.Contains(*mixed.Note, "2 server-side calls: calls made on a server link only to routes of the service at this host and port") || !strings.Contains(*mixed.Note, "1 browser call: links use the path") {
 			t.Errorf("mixed note: %v", mixed.Note)
 		}
 		// The external outcome is a change in the preview and the gain.

@@ -1,0 +1,2 @@
+# Title
+- Status: {proposed | accepted}

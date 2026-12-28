@@ -10,7 +10,7 @@
     {
       "code": "ts_structure_unread",
       "file": "drizzle.config.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -24,7 +24,7 @@
     {
       "code": "ts_structure_unread",
       "file": "queries.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -38,14 +38,14 @@
     {
       "code": "ts_structure_unread",
       "file": "schema.ts",
-      "message": "4 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=4)",
+      "message": "4 TypeScript or JavaScript declarations or imports are not read (undeclared_package=4)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "unknowns.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
       "severity": "info",
       "type": "diagnostic"
     },

@@ -1,6 +1,6 @@
 # ADR 0119 - Request and response shapes through middleware
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-23
 
 Claim contracts: `docs/contract/claims/route-shape.md` (SM-30 to SM-35),

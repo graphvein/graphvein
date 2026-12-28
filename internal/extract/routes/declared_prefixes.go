@@ -203,13 +203,13 @@ func ApplyDeclaredPrefixes(nodes []contract.Node, prefixes []config.RoutePrefix)
 func DeclaredPrefixReasonText(reason string) string {
 	switch reason {
 	case PrefixNoHop:
-		return "no stored route is below this hop"
+		return "no route is behind this place in the code any more"
 	case PrefixChanged:
-		return "the hop or the code above it changed since the answer"
+		return "the code at this place changed since the answer"
 	case PrefixAmbiguous:
-		return "two hops share this registration, so the key does not name one"
+		return "two places in the code look the same, so the answer does not say which one it is for"
 	case PrefixAddsNothing:
-		return "the hop adds no part Graphvein could not read; only / is accepted"
+		return "the code adds nothing here that Graphvein could not read; only / is accepted"
 	}
 	return reason
 }

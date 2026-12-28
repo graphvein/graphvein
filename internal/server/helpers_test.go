@@ -20,6 +20,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 	"github.com/graphvein/graphvein/internal/store/sqlstore"
@@ -137,7 +138,7 @@ func indexRepository(t *testing.T, root string, s store.Store, repo string) {
 	t.Helper()
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: repo, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: repo, Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 	summary, err := index.Emit(ctx, root, s, &stream, opt)
 	if err != nil {
 		t.Fatal(err)

@@ -73,7 +73,7 @@ func TestBuilder(t *testing.T) {
 		// The inferred tier (EF-13..EF-16): an inferred child of a fact
 		// root, and inferences the builder refuses.
 		site.Span = span(11)
-		inf := entry.Inference{Assumes: []string{"EA-3", "EA-2"}, VersionRead: "github.com/spf13/cobra@v1.10.2", Confidence: 0.85, Evidence: entry.EvidenceChecked, Adjudicated: 146}
+		inf := entry.Inference{Assumes: []string{"EA-3", "EA-2"}, VersionRead: "github.com/spf13/cobra@v1.10.2", Confidence: 0.8, Evidence: entry.EvidenceChecked, Adjudicated: 146}
 		lint := b.Command(entry.Command{Site: site, Inference: inf, Row: "ECB-R1", Framework: "cobra", Program: "tool", Path: []string{"lint"},
 			Runnable: true, Handler: entry.Handler{Kind: entry.HandlerFunction, Identity: "function:cmd/lint.go#runLint"}})
 		if !b.Subcommand(root, lint, "cmd/root.go", span(11)) {
@@ -142,7 +142,7 @@ func TestBuilder(t *testing.T) {
 	var kinds []string
 	for _, e := range edges {
 		inferred := e.Target == "cli_command:cmd/root.go#newRoot.CLI%20lint" && e.Kind != "contains"
-		if inferred != (e.Provenance == "inferred") || inferred && e.Confidence != 0.85 || !inferred && e.Confidence != 1 {
+		if inferred != (e.Provenance == "inferred") || inferred && e.Confidence != 0.8 || !inferred && e.Confidence != 1 {
 			t.Errorf("%s %s: provenance %s confidence %v", e.Kind, e.Target, e.Provenance, e.Confidence)
 		}
 		if err := contract.Validate(e); err != nil {

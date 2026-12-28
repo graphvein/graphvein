@@ -1,0 +1,12 @@
+# DB_PASSWORD=planted-comment-1
+TEST_UTILS_TOKEN=planted.dots.value
+MAIL_PASSWORD="planted words with spaces"
+ADMIN_PASSWORD=1234
+TOKEN_LIMIT=1234
+COOKIE_SECRET=${OTHER_SECRET}
+CERT_KEY=/etc/ssl/private.key
+JWT_EXP=15m
+JWT_AUD=my-app
+LLM_MAX_TOKENS=1000000
+API_KEY_ACME=planted-product-1
+API_KEY_ID=planted-product-2

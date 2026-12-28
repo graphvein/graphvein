@@ -4,11 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"os"
-	"path/filepath"
 	"reflect"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 func TestRouterFallbackAndAdditivity(t *testing.T) {
@@ -26,7 +26,7 @@ function nestedArgument(Home: unknown, guard: unknown, extra: unknown, key: unkn
   configure([{ key: Home, canActivate: [guard], extra, data: target.member } as Type]);
 }
 `)...)
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ function shadowed(appConfig: unknown) { boot(App, appConfig); }
 const route = { path: 'a', loadComponent() { return import('./a'); }, get title() { return 't'; }, [key]() {} };
 const other = { name() {} };
 `)
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(err)
 	}

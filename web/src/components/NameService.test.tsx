@@ -295,7 +295,7 @@ describe("Link calls to a named service (ADR 0121)", () => {
     expect(boxes()).toEqual(["billing:80802 callscart/checkout.js:4 and 1 more false", "mail:80251 callcart/checkout.js:9 false"]);
     expect(screen.queryByTestId("address-answered")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: /billing:8080/ }));
-    expect(screen.getByTestId("address-answered").textContent).toBe("1 call to billing:8080 keeps your answer for BILLING_URL in Help Graphvein read more.");
+    expect(screen.getByTestId("address-answered").textContent).toBe("1 call to billing:8080 keeps your answer for BILLING_URL in Couldn't read.");
     fireEvent.click(screen.getByTestId("name-preview"));
     const effect = await screen.findByTestId("link-effect");
     expect(calls.at(-1)).toEqual(["preview", { folder: "legacy", service: "legacy", addresses: ["billing:8080"] }]);

@@ -497,7 +497,7 @@ func (l *goLinker) markWrappedText(at goAt, h *facts.GoExpr, text, file, site st
 	}
 	l.hopText(at, site, text, text+" (router behind another call or a closure)", span, upFormWrapped)
 	if !l.counted[site+"\x00"+goWrappedRouter] {
-		l.diagnostic(file, "route_mount_unresolved", text+" (router behind another call or a closure; no path is claimed through it)", span)
+		l.diagnostic(file, "route_mount_unresolved", text+" (the router is passed through another function, which Graphvein doesn't follow)", span)
 	}
 	return true
 }
@@ -573,7 +573,7 @@ func (l *goLinker) graphEdges() []goEdge {
 	prefixDiag := func(file, text string, span contract.Span, site string) {
 		if !reported[site] {
 			reported[site] = true
-			l.diagnostic(file, "route_prefix_unresolved", text+" (prefix is not a constant; no path is claimed through it)", span)
+			l.diagnostic(file, "route_prefix_unresolved", text+" (prefix is not a constant)", span)
 		}
 	}
 	var ids []string
@@ -701,7 +701,7 @@ func (l *goLinker) graphEdges() []goEdge {
 		}
 		if c.unproven && e.blocked == "" {
 			e.blocked = "route_mount_unresolved"
-			l.diagnostic(file, "route_mount_unresolved", goArgText(*c.value)+" (a binding of a value no rule proves a router reaches the composition; no path is claimed through it)", c.call.Span)
+			l.diagnostic(file, "route_mount_unresolved", goArgText(*c.value)+" (Graphvein can't tell that this value is a router)", c.call.Span)
 		}
 		if e.unknownOuter && e.unknownPrefix && !syntax {
 			e.outerTail, e.tailKnown = l.outerTail(c.at, c.outer, c.prefix)
@@ -1215,7 +1215,7 @@ func (l *goLinker) innerPath(reg goRegistration, c goChain, bare bool) (string, 
 	case goGorilla:
 		if reg.pattern == "" && !reg.prefixRoute && goMuxUnmatched(c, "") {
 			// GM-R3: mux matches no request.
-			l.refusedWhy[reg.identity] = "an empty path below a prefix that ends with '/' or is not read, or on a root router: mux matches no request, or not provably"
+			l.refusedWhy[reg.identity] = "its path is empty here, so gorilla/mux may send no request to it"
 			return "", false
 		}
 		p := goMuxJoin(c.raw, reg.pattern)

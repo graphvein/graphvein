@@ -32,9 +32,12 @@
 //   --only a,b         only these scenes (a scene's name, a repository's
 //                      name, "hero", "tour")
 //   --repos DIR        look for checkouts in DIR/<name> first (repeatable)
-//   --index-with CMD   put CMD before each index run of a large repository,
-//                      for example "flock /tmp/big.lock"
+//   --index-with CMD   put CMD before each index run and each encoding of a
+//                      clip, for example "flock /tmp/big.lock"
+//   --ports A-B        serve on these ports instead of any free one
 //   --keep-index       reuse the indexes of an earlier run with this binary
+//   --index            check out and index only; the pictures come from a later
+//                      run with --keep-index
 //   --apply            see above; --apply-to DIR applies to another copy of
 //                      the repository instead of this one
 //
@@ -57,17 +60,19 @@ const VIEW = { width: 1440, height: 900 };
 const SCALE = 2;
 
 function arguments_() {
-  const a = { repos: [], only: null, indexWith: '', keepIndex: false, apply: null };
+  const a = { repos: [], only: null, indexWith: [], ports: null, keepIndex: false, index: false, apply: null };
   const v = process.argv.slice(2);
-  const usage = (m) => { console.error(`pictures: ${m}\nusage: node site/tools/pictures.cjs --binary FILE --work DIR [--only a,b] [--repos DIR] [--index-with CMD] [--keep-index] [--apply | --apply-to DIR]`); process.exit(2); };
+  const usage = (m) => { console.error(`pictures: ${m}\nusage: node site/tools/pictures.cjs --binary FILE --work DIR [--only a,b] [--repos DIR] [--index-with CMD] [--ports A-B] [--keep-index] [--index] [--apply | --apply-to DIR]`); process.exit(2); };
   for (let i = 0; i < v.length; i++) {
     const next = () => { if (i + 1 >= v.length) usage(`${v[i]} needs a value`); return v[++i]; };
     if (v[i] === '--binary') a.binary = path.resolve(next());
     else if (v[i] === '--work') a.work = path.resolve(next());
     else if (v[i] === '--repos') a.repos.push(path.resolve(next()));
     else if (v[i] === '--only') a.only = next().split(',');
-    else if (v[i] === '--index-with') a.indexWith = next();
+    else if (v[i] === '--index-with') a.indexWith = next().split(' ');
+    else if (v[i] === '--ports') a.ports = next().split('-').map(Number);
     else if (v[i] === '--keep-index') a.keepIndex = true;
+    else if (v[i] === '--index') a.index = true;
     else if (v[i] === '--apply') a.apply = ROOT;
     else if (v[i] === '--apply-to') a.apply = path.resolve(next());
     else usage(`unknown argument ${v[i]}`);
@@ -129,9 +134,8 @@ function prepare(key) {
     fs.rmSync(path.join(dir, 'graphvein-project.yaml'), { force: true });
     run(args.binary, ['project', 'init', '--name', r.project, '--dir', dir, ...r.members.map((m) => `${m.name}=${path.join(dir, m.name)}`)]);
   }
-  const prefix = r.large && args.indexWith ? args.indexWith.split(' ') : [];
   const index = () => {
-    const argv = [...prefix, args.binary, 'index', ...repository, ...target];
+    const argv = [...args.indexWith, args.binary, 'index', ...repository, ...target];
     return run(argv[0], argv.slice(1), { env: envOf(key) });
   };
   const edit = (f) => { if (f) f({ dir: path.join(dir, r.members[0].name), read: (p) => fs.readFileSync(path.join(dir, r.members[0].name, p), 'utf8'), write: (p, t) => fs.writeFileSync(path.join(dir, r.members[0].name, p), t) }); };
@@ -141,11 +145,36 @@ function prepare(key) {
   if (r.demoEdit) { edit(r.demoEdit); out = index(); }
   const dropped = /dropped: (\d+)/.exec(out);
   if (dropped && dropped[1] !== '0') throw new Error(`${key}: the index dropped ${dropped[1]} records`);
+  if (r.overview) overview(r, target, envOf(key));
   fs.writeFileSync(mark, want);
   return { dir, target, repository };
 }
 
-const freePort = () => new Promise((ok) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+// overview hands in a page an agent wrote earlier, for the package of this
+// index. Its places are found again by their keys, never by their numbers.
+function overview(r, target, env_) {
+  const page = JSON.parse(fs.readFileSync(path.join(__dirname, r.overview), 'utf8'));
+  const text = run(args.binary, ['task', 'show', 'overview', ...target], { env: env_ });
+  const number = /, package ([0-9a-f]{8})\n/.exec(text)[1];
+  const stores = path.join(env.XDG_DATA_HOME, 'graphvein/stores');
+  const handed = fs.readdirSync(stores).map((d) => path.join(stores, d, 'overview-page.json')).filter((f) => fs.existsSync(f))
+    .flatMap((f) => JSON.parse(fs.readFileSync(f, 'utf8')).handed_out).find((h) => h.package === number);
+  const now = new Map(Object.entries(handed.places).map(([n, p]) => [p.key, n]));
+  const ref = (n) => { const at = now.get(page.places[n]); if (!at) throw new Error(`${r.overview}: ${page.places[n]} is not in the package`); return at; };
+  const sections = page.sections.map((s) => ({ id: s.id, statements: s.statements.map((t) => ({ text: t.text, refs: t.refs.map(ref) })) }));
+  const moved = Object.keys(page.places).filter((n) => ref(n) !== n);
+  say(`overview: ${Object.keys(page.places).length} places, ${moved.length} with another number`);
+  const file = path.join(args.work, 'state', r.overview);
+  fs.writeFileSync(file, JSON.stringify({ form: 1, package: number, sections }));
+  run(args.binary, ['task', 'submit', 'overview', ...target, '--file', file, '--agent', 'Codex'], { env: env_ });
+}
+
+const tryPort = (n) => new Promise((ok, fail) => { const s = net.createServer(); s.once('error', fail); s.listen(n, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+async function freePort() {
+  if (!args.ports) return tryPort(0);
+  for (let n = args.ports[0]; n <= args.ports[1]; n++) { const port = await tryPort(n).catch(() => 0); if (port) return port; }
+  throw new Error(`no free port in ${args.ports.join('-')}`);
+}
 
 async function serve(key, p) {
   const port = await freePort();
@@ -232,16 +261,19 @@ class View {
 
 // boxOf is the crop box in source pixels: the union of the elements the
 // scene names, with a margin, inside the window; or the numbers it gives.
-async function boxOf(page, crop, view) {
+async function boxOf(page, crop, view, margin = 10) {
   if (!crop) return null;
   if (!Array.isArray(crop)) return crop;
-  const b = await page.evaluate(([sel, w, h]) => {
+  const b = await page.evaluate(([sel, w, h, m]) => {
     const rs = sel.map((s) => { const e = document.querySelector(s); if (!e) throw new Error(`no element ${s} for the crop box`); return e.getBoundingClientRect(); });
-    const m = 10;
-    const l = Math.max(0, Math.min(...rs.map((r) => r.left)) - m), t = Math.max(0, Math.min(...rs.map((r) => r.top)) - m);
+    // The margin stops at the page's edge: no strip of the sidebar or the top bar.
+    const page_ = document.querySelector('main').getBoundingClientRect();
+    const inside = rs.every((r) => r.left >= page_.left - 1 && r.top >= page_.top - 1);
+    const x0 = inside ? Math.ceil(page_.left) : 0, y0 = inside ? Math.ceil(page_.top) : 0;
+    const l = Math.max(x0, Math.min(...rs.map((r) => r.left)) - m), t = Math.max(y0, Math.min(...rs.map((r) => r.top)) - m);
     const r = Math.min(w, Math.max(...rs.map((x) => x.right)) + m), d = Math.min(h, Math.max(...rs.map((x) => x.bottom)) + m);
     return { l, t, r, d };
-  }, [crop, view.width, view.height]);
+  }, [crop, view.width, view.height, margin]);
   const x = Math.round(b.l * SCALE), y = Math.round(b.t * SCALE);
   return { x, y, w: Math.round(b.r * SCALE) - x, h: Math.round(b.d * SCALE) - y };
 }
@@ -293,7 +325,7 @@ async function shoot(browser, base, s, report) {
       await s.take(v);
       await page.mouse.move(2, 2);
       await v.settle(400);
-      const box = await boxOf(page, typeof s.crop === 'function' ? await s.crop(v) : s.crop, view);
+      const box = await boxOf(page, typeof s.crop === 'function' ? await s.crop(v) : s.crop, view, s.margin);
       const whole = { x: 0, y: 0, w: view.width * SCALE, h: view.height * SCALE };
       const text = await words(page, box || whole);
       const file = s.readme ? path.join('readme', `${s.name}.png`) : `${s.name}-${theme}.png`;
@@ -332,9 +364,46 @@ function mcp(p, calls) {
   });
 }
 
+// terminal runs a command in a terminal and answers its question. The home
+// folder is one of the work folder; the text names it by a made-up path.
+function terminal(p, t) {
+  const home = path.join(args.work, 'home');
+  fs.rmSync(home, { recursive: true, force: true });
+  for (const d of t.terminal.folders) fs.mkdirSync(path.join(home, d), { recursive: true });
+  for (const [f, text] of Object.entries(t.terminal.files || {})) fs.writeFileSync(path.join(home, f), text);
+  // Without these, the program looks for its index in the home folder.
+  const plain = { ...env, HOME: home };
+  delete plain.XDG_DATA_HOME;
+  delete plain.XDG_CONFIG_HOME;
+  fs.mkdirSync(path.join(home, '.local'));
+  fs.symlinkSync(env.XDG_DATA_HOME, path.join(home, '.local/share'));
+  const out = run('python3', ['-c', `import os,pty,sys
+seen = b''
+answered = False
+pid, fd = pty.fork()
+if pid == 0:
+    os.execv(sys.argv[2], sys.argv[2:])
+while True:
+    try:
+        b = os.read(fd, 4096)
+    except OSError:
+        break
+    if not b:
+        break
+    seen += b
+    if not answered and seen.rstrip().endswith(b'[y/N]'):
+        answered = True
+        os.write(fd, sys.argv[1].encode() + b'\\n')
+sys.stdout.write(seen.decode().replace('\\r\\n', '\\n'))`, t.terminal.answer, args.binary, ...t.args], { cwd: p.target[0], env: plain });
+  const text = out.split(p.target[0]).join(`${t.terminal.home}/${path.basename(p.target[0])}`).split(args.binary).join('/usr/local/bin/graphvein').split(home).join(t.terminal.home);
+  if (text.includes(args.work)) throw new Error('the text names the work folder');
+  return text;
+}
+
 const wanted = (repo, name) => !args.only || args.only.includes(repo) || args.only.includes(name);
 
 async function main() {
+  fs.mkdirSync(path.join(args.work, 'state'), { recursive: true });
   const version = run(args.binary, ['version']);
   const commit = /commit: (\S+)/.exec(version)[1];
   for (const d of ['text', 'crops', 'readme']) fs.mkdirSync(path.join(MEDIA, d), { recursive: true });
@@ -347,6 +416,10 @@ async function main() {
   const save = () => fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
   const failed = [];
   for (const s of scenes) if (!s.readme && wanted(s.repository, s.name) && !(s.alt && s.caption && s.expect)) { failed.push(s.name); say(`FAIL ${s.name}: no caption, alt text or expected words in scenes.cjs yet`); }
+  if (args.index) {
+    for (const key of Object.keys(repositories)) if (wanted(key, key)) prepare(key);
+    return;
+  }
   const browser = await chromium.launch();
   for (const key of Object.keys(repositories)) {
     const mine = scenes.filter((s) => s.repository === key && wanted(key, s.name));
@@ -370,7 +443,7 @@ async function main() {
       }
       for (const t of texts) {
         try {
-          const out = t.mcp ? t.text(await mcp(p, t.mcp)) : run(args.binary, t.args, { cwd: p.target[0] });
+          const out = t.terminal ? terminal(p, t) : t.mcp ? t.text(await mcp(p, t.mcp)) : run(args.binary, t.args, { cwd: p.target[0] });
           fs.writeFileSync(path.join(MEDIA, `${t.name}.txt`), out.trimEnd() + '\n');
           const missing = t.expect.filter((w) => !has(out, w));
           report.files[`${t.name}.txt`] = { scene: t.name, missing };
@@ -383,7 +456,8 @@ async function main() {
           const rec = path.join(args.work, 'tour');
           say(`tour ${tour.scenario}`);
           run('node', [path.join(ROOT, 'scripts/hero/record.cjs'), tour.scenario, server.base, rec], { env: process.env });
-          run('bash', [path.join(ROOT, 'scripts/hero/encode.sh'), rec], { env: process.env });
+          const encode = [...args.indexWith, 'bash', path.join(ROOT, 'scripts/hero/encode.sh'), rec];
+          run(encode[0], encode.slice(1), { env: process.env });
           for (const [from, to] of Object.entries(tour.files)) fs.copyFileSync(path.join(rec, from), path.join(MEDIA, to));
           for (const to of Object.values(tour.files)) report.files[to] = { scene: 'tour', missing: [], seconds: JSON.parse(fs.readFileSync(path.join(rec, 'timeline.json'), 'utf8')).seconds };
           say('ok   tour');
@@ -405,7 +479,7 @@ async function main() {
       run('go', ['run', '.', '-preview', '-out', dist], { cwd: path.join(ROOT, 'site'), env: process.env });
       for (const key of [hero.repository, hero.edited]) servers.push(await serve(key, prepare(key)));
       const trace = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/content/home.json'), 'utf8')).trace;
-      const made = await heroClip({ browser, bases: { app: servers[0].base, edit: servers[1].base }, dist, work: path.join(args.work, 'hero'), out: MEDIA, trace, captions: hero.captions });
+      const made = await heroClip({ browser, bases: { app: servers[0].base, edit: servers[1].base }, dist, work: path.join(args.work, 'hero'), out: MEDIA, trace, captions: hero.captions, encodeWith: args.indexWith });
       for (const v of Object.values(made)) for (const f of v.files) report.files[f.file] = { scene: 'hero', missing: [], seconds: v.seconds, size: v.size };
       report.files['hero-poster.png'] = { scene: 'hero', missing: [], size: made['wide-light'].size };
       say('ok   hero');

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/golden"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 const prismaFixtureDir = "../../testdata/fixtures/table-access-prisma"
@@ -30,7 +31,7 @@ func TestUnboundMayAlsoUseGolden(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		copyTree(t, prismaFixtureDir, root)
 		indexInto(t, ctx, s, root, cache)
 		d1 := dump(t, ctx, s, "fixture")

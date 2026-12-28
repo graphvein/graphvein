@@ -63,6 +63,11 @@ const ANCHOR_LINES = 3;
 export interface CodePeekProps {
   /** The canonical identity of the stored node to show. */
   id: string;
+  /** A line of the node's file to show in place of its span; null shows the
+   * file from its start. */
+  line?: number | null | undefined;
+  /** The project member of the node; the selected one when absent. */
+  repository?: string | undefined;
   /** Replaces the HTTP client in tests. */
   client?: SourceClient | undefined;
   /** The finished_at of the index run the surrounding view shows ("none"
@@ -82,6 +87,11 @@ export interface CodePeekProps {
   onClose?: (() => void) | undefined;
   /** The element id of the panel, for aria-controls on what opens it. */
   panelId?: string | undefined;
+  /** Leaves out the header (name, state, path, editor link) for a caller
+   * that shows them itself; warnings about the file stay. */
+  bare?: boolean | undefined;
+  /** The lines of context asked for first (DEFAULT_CONTEXT). */
+  startContext?: number | undefined;
   className?: string | undefined;
 }
 
@@ -100,8 +110,11 @@ function runKey(r: SourceResponse): string {
 export function kindLabel(kind: string): string {
   if (kind === "ipc_call") return "IPC call";
   if (kind === "action_call") return "Action use";
+  if (kind === "rpc_procedure") return "Procedure";
+  if (kind === "rpc_call") return "Procedure call";
   if (kind === "cli_command") return "CLI command";
   if (kind === "mcp_tool") return "MCP tool";
+  if (kind === "db_function") return "Database function";
   const words = kind.replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
@@ -348,7 +361,7 @@ function MoreButton({ dir, onClick, busy }: { dir: "above" | "below"; onClick: (
   );
 }
 
-function CodeLines({ s, onMore, busy, canMore }: { s: SourceView; onMore: (dir: "above" | "below") => void; busy: boolean; canMore: boolean }) {
+function CodeLines({ s, onMore, busy, canMore, bare }: { s: SourceView; onMore: (dir: "above" | "below") => void; busy: boolean; canMore: boolean; bare: boolean }) {
   const first = s.first_line ?? 1;
   const last = first + s.lines.length - 1;
   const total = s.file.line_count;
@@ -359,7 +372,7 @@ function CodeLines({ s, onMore, busy, canMore }: { s: SourceView; onMore: (dir: 
   const moreAbove = canMore && first > 1;
   const moreBelow = canMore && total !== null && last < total;
   return (
-    <div className="rounded-md border bg-code-bg font-mono text-[12px] leading-[19px] [tab-size:4]" data-testid="peek-code">
+    <div className={cn("bg-code-bg font-mono text-[12px] leading-[19px] [tab-size:4]", !bare && "rounded-md border")} data-testid="peek-code">
       {moreAbove && (
         <MoreButton
           dir="above"
@@ -440,12 +453,12 @@ function failureText(err: Error): string {
 
 /** CodePeek shows the source of node id. It keeps its size in every state
  * (loading, failure, no source), so the layout around it does not jump. */
-export function CodePeek({ id, client = httpSourceClient, expectedRun, stale, title, step, reload = 0, onClose, panelId, className }: CodePeekProps) {
-  const [ctx, setCtx] = useState({ id, context: DEFAULT_CONTEXT, dir: null as "above" | "below" | null });
+export function CodePeek({ id, line, repository, client = httpSourceClient, expectedRun, stale, title, step, reload = 0, onClose, panelId, bare = false, startContext = DEFAULT_CONTEXT, className }: CodePeekProps) {
+  const [ctx, setCtx] = useState({ id, context: startContext, dir: null as "above" | "below" | null });
   // A new node starts at the default context (state derived from props).
-  if (ctx.id !== id) setCtx({ id, context: DEFAULT_CONTEXT, dir: null });
-  const context = ctx.id === id ? ctx.context : DEFAULT_CONTEXT;
-  const req = useSource(client, id, context, reload);
+  if (ctx.id !== id) setCtx({ id, context: startContext, dir: null });
+  const context = ctx.id === id ? ctx.context : startContext;
+  const req = useSource(client, id, context, reload, { line, repository });
   // Keep the previous answer of the same node visible while "Show more"
   // loads, so the code does not blink; another node or reload drops it.
   const [held, setHeld] = useState<{ id: string; reload: number; data: SourceResponse } | null>(null);
@@ -483,13 +496,14 @@ export function CodePeek({ id, client = httpSourceClient, expectedRun, stale, ti
   };
 
   const node = shown?.node ?? null;
-  const s = shown?.source ?? null;
+  // A whole file has no line to mark.
+  const s = shown === null ? null : line === null ? { ...shown.source, highlight: null } : shown.source;
   // A CLI command or MCP tool is named as the user types it (T104), never
   // by its node's internal name ("TOOL search_docs").
   const name = title ?? (node !== null ? (entryDisplayName(node) ?? (node.qualified_name || node.name)) : null);
   const hasLines = s !== null && s.lines.length > 0;
   const h = s !== null && HIGHLIGHT_STATES.includes(s.state) ? s.highlight : null;
-  const loc = h !== null ? `${String(h.start_line)}:${String(h.start_column + 1)}` : node?.span !== null && node?.span !== undefined ? String(node.span.start_line) : null;
+  const loc = line !== undefined ? (line === null ? null : String(h?.start_line ?? line)) : h !== null ? `${String(h.start_line)}:${String(h.start_column + 1)}` : node?.span !== null && node?.span !== undefined ? String(node.span.start_line) : null;
   const ideWhy = s === null ? "Loading" : hasLines ? "" : `No source to open: ${emptyState(s).title.toLowerCase()}`;
 
   let content: ReactNode;
@@ -531,7 +545,8 @@ export function CodePeek({ id, client = httpSourceClient, expectedRun, stale, ti
         <CodeLines
           s={s}
           busy={busy}
-          canMore={context < MAX_CONTEXT}
+          bare={bare}
+          canMore={line !== null && context < MAX_CONTEXT}
           onMore={(dir) => {
             setCtx({ id, context: Math.min(MAX_CONTEXT, context + CONTEXT_STEP), dir });
           }}
@@ -562,63 +577,68 @@ export function CodePeek({ id, client = httpSourceClient, expectedRun, stale, ti
       aria-busy={busy}
       className={cn("flex min-h-0 flex-col overflow-hidden bg-card outline-none", className)}
     >
-      <div className="grid flex-none gap-1 border-b px-4 py-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
-          {node !== null && <span className="rounded-md bg-muted px-[7px] text-[12px] leading-5 font-medium text-foreground">{kindLabel(node.kind)}</span>}
-          <h3 className="m-0 min-w-0 font-mono text-[14px] leading-[1.35] font-semibold text-foreground [overflow-wrap:anywhere]">
-            {name ?? <span className="inline-block h-4 w-40 animate-pulse rounded-md bg-accent align-middle" />}
-          </h3>
-          {step !== undefined && <span className="whitespace-nowrap">{step}</span>}
-          {stale === true && (
-            <span className="rounded-[4px] border border-dynamic/45 px-[5px] text-[12px] leading-4 font-semibold text-dynamic" title="The polled status says files changed since the index was built">
-              index stale
-            </span>
-          )}
-          {s !== null && !mismatch && s.file.label.language !== null && (
-            <PrecisionChip
-              state={fileChip(s.file.label)}
-              scope={s.file.label.language}
-              focus={{ language: s.file.label.language }}
-              indexer={shown?.index?.indexer.name ?? null}
-              testId="peek-precision"
-            />
-          )}
-          {shown !== null && !mismatch && (
-            // The file label never covers the calls of a function or
-            // method; the server sends their label beside it (T020 O-S1-5).
-            <PrecisionChip
-              state={scopeChip(shown.code_calls_precision)}
-              scope={familyName("code_calls")}
-              focus={{ column: callsColumn(shown.code_calls_precision) }}
-              testId="peek-calls-precision"
-            />
-          )}
-          <span className="flex-1" />
-          {s !== null && !mismatch && <StateChip state={s.state} />}
-          {onClose !== undefined && (
-            <button
-              type="button"
-              aria-label="Close code peek (Esc)"
-              title="Close (Esc)"
-              className="grid size-7 flex-none place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-              onClick={onClose}
-            >
-              <X aria-hidden="true" className="size-4" />
-            </button>
-          )}
+      {!bare && (
+        <div className="grid flex-none gap-1 border-b px-4 py-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
+            {node !== null && <span className="rounded-md bg-muted px-[7px] text-[12px] leading-5 font-medium text-foreground">{kindLabel(node.kind)}</span>}
+            <h3 className="m-0 min-w-0 font-mono text-[14px] leading-[1.35] font-semibold text-foreground [overflow-wrap:anywhere]">
+              {name ?? <span className="inline-block h-4 w-40 animate-pulse rounded-md bg-accent align-middle" />}
+            </h3>
+            {step !== undefined && <span className="whitespace-nowrap">{step}</span>}
+            {stale === true && (
+              <span className="rounded-[4px] border border-dynamic/45 px-[5px] text-[12px] leading-4 font-semibold text-dynamic" title="The polled status says files changed since the index was built">
+                index stale
+              </span>
+            )}
+            {s !== null && !mismatch && s.file.label.language !== null && (
+              <PrecisionChip
+                state={fileChip(s.file.label)}
+                scope={s.file.label.language}
+                focus={{ language: s.file.label.language }}
+                indexer={shown?.index?.indexer.name ?? null}
+                testId="peek-precision"
+              />
+            )}
+            {shown !== null && !mismatch && (
+              // The file label never covers the calls of a function or
+              // method; the server sends their label beside it (T020 O-S1-5).
+              <PrecisionChip
+                state={scopeChip(shown.code_calls_precision)}
+                scope={familyName("code_calls")}
+                focus={{ column: callsColumn(shown.code_calls_precision) }}
+                testId="peek-calls-precision"
+              />
+            )}
+            <span className="flex-1" />
+            {s !== null && !mismatch && <StateChip state={s.state} />}
+            {onClose !== undefined && (
+              <button
+                type="button"
+                aria-label="Close code peek (Esc)"
+                title="Close (Esc)"
+                className="grid size-7 flex-none place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                onClick={onClose}
+              >
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            )}
+          </div>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <PathLine path={node?.file ?? s?.file.path ?? ""} loc={loc} />
+            <PeekIdeButton node={node} status={shown?.ide ?? null} enabled={s !== null && !mismatch && hasLines} why={ideWhy} />
+          </div>
         </div>
-        <div className="flex min-w-0 items-center gap-2.5">
-          <PathLine path={node?.file ?? s?.file.path ?? ""} loc={loc} />
-          <PeekIdeButton node={node} status={shown?.ide ?? null} enabled={s !== null && !mismatch && hasLines} why={ideWhy} />
-        </div>
-      </div>
+      )}
       {s !== null && !mismatch && <StateBanner s={s} storedLine={node?.span?.start_line ?? null} />}
       <div
         ref={body}
         tabIndex={0}
         role="region"
         aria-label={s !== null && hasLines ? `Source lines ${String(s.first_line ?? 1)} to ${String((s.first_line ?? 1) + s.lines.length - 1)} of ${s.file.path}` : "Source"}
-        className="grid min-h-0 flex-1 content-start gap-2 overflow-auto px-4 pt-2 pb-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className={cn(
+          "grid min-h-0 flex-1 content-start gap-2 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          bare ? cn("rounded-md border bg-code-bg", !hasLines && "p-3") : "px-4 pt-2 pb-2.5",
+        )}
         data-testid="peek-body"
       >
         {content}

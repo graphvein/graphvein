@@ -9,6 +9,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -44,9 +45,13 @@ const (
 	// callee) reads or writes by a stored reads_table / writes_table edge
 	// (chain row CH6), at the accessor's hop and at least 1.
 	roleTable = "table"
+	// roleResource is a function of the Supabase migrations, an edge
+	// function or a storage bucket that a handler-side function calls,
+	// invokes or uses (chain row CH16), at the hop a table would have.
+	roleResource = "resource"
 )
 
-var roleOrder = []string{roleEndpoint, roleHandler, roleCall, roleOwner, roleEnclosing, roleOtherTarget, roleNearMiss, roleNearMissOwner, roleCallee, roleCaller, roleNested, roleTable}
+var roleOrder = []string{roleEndpoint, roleHandler, roleCall, roleOwner, roleEnclosing, roleOtherTarget, roleNearMiss, roleNearMissOwner, roleCallee, roleCaller, roleNested, roleTable, roleResource}
 
 // Caps keep a response drawable; ADR 0045 records the measurements behind
 // them. Order within a cap is file, span start, identity.
@@ -145,6 +150,13 @@ type flowEdge struct {
 	Provenance string              `json:"provenance"`
 	Confidence float64             `json:"confidence"`
 	Evidence   []contract.Evidence `json:"evidence"`
+}
+
+// flowProcedureEdge is a stored calls_procedure edge with the assumptions
+// its call rests on.
+type flowProcedureEdge struct {
+	flowEdge
+	Assumptions []clients.LinkAssumption `json:"assumptions,omitempty"`
 }
 
 // flowRouteEdge is a stored calls_route edge with the match tier of the
@@ -406,6 +418,18 @@ func (b *flowBuilder) build(endpoint contract.Node, handler *contract.Node, expo
 			return err
 		}
 		down1 = distinct(append(callees1, nested1...))
+	}
+	if handler == nil && endpoint.Kind == rpc.KindProcedure {
+		// A procedure written in place calls its functions itself.
+		callees, err := b.expand([]string{endpoint.Identity}, store.Outgoing, roleCallee, 1)
+		if err != nil {
+			return err
+		}
+		nested, err := b.addNested(callees, 1)
+		if err != nil {
+			return err
+		}
+		down1 = distinct(append(callees, nested...))
 	}
 	// Hop 2: callers of the owners and of their enclosing functions, and
 	// the callees of the hop-1 functions (each function is expanded once).
@@ -749,8 +773,16 @@ func (b *flowBuilder) presentEdges(p *presenter) []any {
 			out = append(out, re)
 			continue
 		}
+		if b.t.Name == rpcTransport.Name && e.Kind == b.t.CallEdge {
+			out = append(out, flowProcedureEdge{flowEdge: fe, Assumptions: rpc.Assumptions(b.nodes[e.Source].node.Attributes)})
+			continue
+		}
 		if e.Kind == "reads_table" || e.Kind == "writes_table" {
 			out = append(out, flowTableEdge{flowEdge: fe, Wording: chainAccessWording(b.nodes[e.Source].node, e, false)})
+			continue
+		}
+		if resourceEdgeKinds[e.Kind] != "" {
+			out = append(out, flowTableEdge{flowEdge: fe, Wording: chainWording["CH16"][e.Kind][0]})
 			continue
 		}
 		out = append(out, fe)

@@ -42,11 +42,13 @@ export interface Assumption {
 
 /** changeHash is where a declaration is changed or removed: the service's
  * panel for its address, the Explorer for the code of a service, else the
- * question in "Help Graphvein read more" (row HR-36). */
+ * cause of the Couldn't read page its question stands in (rows HR-36 and
+ * HR-54). */
 export function changeHash(rule: string, text: string): string {
   if (rule === "user_declared_service_folder") return "#/explorer";
   const address = rule === DECLARED_ADDRESS ? declaredIn(text) : null;
-  return address === null ? "#/unread" : explorerNamedHash(address);
+  if (address !== null) return explorerNamedHash(address);
+  return rule.startsWith("user_declared_route_prefix") ? "#/unread?cause=route_paths" : rule.startsWith("user_declared_") ? "#/unread?cause=client_calls" : "#/unread";
 }
 
 /** SHORT is the longest sentence that stands in place of the closed line. */
@@ -192,8 +194,18 @@ export interface SharedLine {
   resting: number;
 }
 
+/** SharedWords are a list's own words for the line, for n items that rest on
+ * something: before stands in front of the only clause, several in front of
+ * "3 assumptions". */
+export interface SharedWords {
+  before: (n: number) => string;
+  several: (n: number) => string;
+  /** The longest sentence that stands in place of the closed line. */
+  longest: number;
+}
+
 /** sharedLine reads a list's items, each with the ids it rests on. */
-export function sharedLine(items: readonly (readonly string[])[], all: readonly Assumption[], noun: Noun): SharedLine | null {
+export function sharedLine(items: readonly (readonly string[])[], all: readonly Assumption[], noun: Noun, words?: SharedWords): SharedLine | null {
   const list = all.map((a) => ({ assumption: a, n: items.filter((ids) => ids.includes(a.id)).length })).filter((x) => x.n > 0);
   const resting = items.filter((ids) => list.some((x) => ids.includes(x.assumption.id))).length;
   // Two that read the same in short, such as one row for two files, are
@@ -204,13 +216,13 @@ export function sharedLine(items: readonly (readonly string[])[], all: readonly 
   const [first] = list;
   if (first === undefined) return null;
   const subject = who(resting, items.length, noun);
-  const text = `${subject.text} ${subject.one ? "rests" : "rest"} on ${counted(list.length, { one: "assumption", many: "assumptions" })}`;
+  const text = `${words !== undefined ? words.several(resting) : `${subject.text} ${subject.one ? "rests" : "rest"} on`} ${counted(list.length, { one: "assumption", many: "assumptions" })}`;
   let only: SharedLine["only"] = null;
   const a = first.assumption;
   if (list.length === 1 && a.isClause && !a.declared) {
     const clause = a.only?.(items.length === 1 ? 1 : resting) ?? a.clause;
-    const before = `${subject.text} ${subject.one ? "assumes" : "assume"} that `;
-    if (before.length + clause.length + 1 <= SHORT) {
+    const before = words !== undefined ? words.before(resting) : `${subject.text} ${subject.one ? "assumes" : "assume"} that `;
+    if (before.length + clause.length + 1 <= (words?.longest ?? SHORT)) {
       const lead = a.lead !== null && clause.startsWith(a.lead) ? a.lead : null;
       only = { before, lead, after: `${lead !== null ? clause.slice(lead.length) : clause}.`, places: a.places };
     }

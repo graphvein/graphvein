@@ -1,0 +1,23 @@
+project_id = "fixture"
+
+[functions.hello]
+verify_jwt = false
+
+[functions.report]
+entrypoint = "./functions/report/main.ts"
+
+[functions.missing]
+verify_jwt = true
+
+[functions.off]
+enabled = false
+
+[storage]
+enabled = true
+
+[storage.buckets.avatars]
+public = true
+
+[storage.buckets.exports]
+public = false
+file_size_limit = "10MiB"

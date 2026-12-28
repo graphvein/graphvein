@@ -455,6 +455,26 @@ serves them on 127.0.0.1 and compares every claimed status, content type,
 required and optional field and parameter, type, enum and closed object
 with real requests and serde_json output.
 
+## Spring MVC
+
+A handler's signature is its declaration: `@RequestParam`, `@PathVariable`,
+`@RequestHeader`, `@CookieValue`, `@RequestBody` and `@RequestPart` give the
+parameters and the body as facts, with what makes them optional. Objects
+bound from the query give one parameter per property, `Pageable` gives
+`page`, `size` and `sort`. JSON fields are read as Jackson finds them: record
+components, getters, setters, public fields, `@JsonProperty`, `@JsonIgnore`,
+and the methods Lombok's annotations write. The status comes from
+`@ResponseStatus` and from the `ResponseEntity` each `return` builds.
+
+What an application changes for every route (a naming strategy, a converter,
+an advice that wraps responses) takes back the claims that rest on Spring's
+defaults, with the file and line. Validation annotations are listed as
+written in the route's attribute `validation`.
+
+Rows `SH-J1` to `SH-J22`:
+[Spring MVC route shape claim contract](../contract/claims/route-shape-spring.md),
+[ADR 0139](../adr/0139-spring-mvc-shapes-and-login-checks.md).
+
 ## FastAPI
 
 The FastAPI and Starlette shape extractor reads rows SH-F1..SH-F39 of the

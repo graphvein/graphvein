@@ -94,7 +94,7 @@
     "items": [
       {
         "name": "TypeScript, JavaScript",
-        "reads": "React, Next.js, Angular, Express, Prisma, Drizzle"
+        "reads": "React, Next.js, Angular, Express, tRPC, Supabase, Prisma, Drizzle"
       },
       {
         "name": "Python",
@@ -110,7 +110,7 @@
       },
       {
         "name": "Java",
-        "reads": "Routes of Spring MVC controllers"
+        "reads": "Spring MVC routes, with request, response and login checks"
       }
     ],
     "more": {
@@ -154,7 +154,7 @@
   },
   "start": {
     "title": "Try it on your own code",
-    "text": "Download it for Windows, macOS or Linux, then run two commands in your repository.",
+    "text": "Install it with npm or download it for Windows, macOS or Linux, then run two commands in your repository.",
     "fine": "Preview release {release-version}.",
     "more": {
       "text": "What works today",
@@ -223,7 +223,7 @@
   ],
   "reads": {
     "title": "What it reads",
-    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript, and the outgoing HTTP calls of Go, Python, Rust and Node.js code, linked between services where the deployment files prove the service or you list its address. Of Java, annotated Spring MVC controllers give routes; Maven, Gradle and Composer files name the other frameworks they declare as found, not read. CLI commands and MCP tools are facts in Go and Rust (some details inferred) and inferred in TypeScript and Python. A frontend-only repository gets the architecture map, call flows and change impact; in a project with its backend, its calls link to the backend's routes. “Not read yet” marks a gap; “—”, a kind of fact the language or file type does not have.",
+    "note": "Structure is Precise in Go, Python, Rust and TypeScript/JavaScript; calls are Best effort in every language. Client calls are read in TypeScript/JavaScript, and the outgoing HTTP calls of Go, Python, Rust and Node.js code, linked between services where the deployment files prove the service or you list its address. Login checks are read for the frameworks under “HTTP routes” except gorilla/mux and Tauri, and for tRPC procedures and Next.js server actions. Of Java, annotated Spring MVC controllers give routes; Maven, Gradle and Composer files name the other frameworks they declare as found, not read. CLI commands and MCP tools are facts in Go and Rust (some details inferred) and inferred in TypeScript and Python. A frontend-only repository gets the architecture map, call flows and change impact; in a project with its backend, its calls link to the backend's routes. “Not read yet” marks a gap; “—”, a kind of fact the language or file type does not have.",
     "columns": [
       "Pages and components",
       "HTTP routes",
@@ -237,9 +237,9 @@
         "note": "",
         "cells": [
           "Angular (components, DI, router, templates), React (components, react-router), Next.js (pages, server actions)",
-          "Express, Next.js",
-          "fetch, axios, Angular HttpClient, AngularJS $http behind nginx, useSWR, hey-api, Orval, Supabase JS, Tauri invoke, Next.js public env values; in Node.js also got, ky, undici, node-fetch, request",
-          "Prisma, Drizzle, Sequelize, TypeORM, Supabase types",
+          "Express, Next.js; tRPC and Effect RPC procedures",
+          "fetch, axios, Angular HttpClient, AngularJS $http behind nginx, useSWR, tRPC, Effect RPC, hey-api, Orval, Supabase JS, Tauri invoke, Next.js public env values; in Node.js also got, ky, undici, node-fetch, request",
+          "Prisma, Drizzle, Sequelize, TypeORM; Supabase types, functions and storage",
           "commander, yargs, MCP SDK (inferred)"
         ],
         "span": ""
@@ -309,7 +309,7 @@
         "note": "structure is Best effort",
         "cells": [
           "not read yet",
-          "Spring MVC (annotated controllers)",
+          "Spring MVC (annotated controllers, with request and response)",
           "found, not read",
           "found, not read",
           "not read yet"
@@ -344,7 +344,7 @@
     "serve_comment": "web UI at http://{serve-address}/",
     "more": "Building and testing need only Go; Node is needed only to change the web UI."
   },
-  "footer": "No cookies, no tracking, no third-party scripts or fonts.",
+  "footer": "No cookies, no tracking, no scripts or fonts from other sites.",
   "show": {
     "bars": true,
     "chart": true,

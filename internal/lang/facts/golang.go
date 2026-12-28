@@ -104,8 +104,10 @@ import "github.com/graphvein/graphvein/internal/contract"
 // cached before are read again; version 33 (T148) keeps the calls of
 // net/http/httptest's server constructors that a binding or a statement
 // holds; version 34 joins them all; version 35 adds the syntax of every
-// call's callee and of the declarations it may name (Calls).
-const GoModelsVersion = 35
+// call's callee and of the declarations it may name (Calls); version 36 keeps
+// the value behind += and the fields of a url.URL literal (GoOutField, row
+// OB-GO4).
+const GoModelsVersion = 36
 
 // GoMaxDepth bounds a reduced Go expression tree, as the TypeScript model
 // payload bounds its trees: deeper nodes are kind unknown.

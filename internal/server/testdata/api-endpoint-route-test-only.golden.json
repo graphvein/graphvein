@@ -12,6 +12,15 @@
       "framework": "express",
       "handler": "function:server/tests/routes.ts#testOnly",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "handler"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [
@@ -158,8 +167,40 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
+  },
+  "login_check": {
+    "assumption_ids": [],
+    "checks": [],
+    "file": "server/tests/routes.ts",
+    "framework": "express",
+    "handler": "function:server/tests/routes.ts#testOnly",
+    "id": "route:server/tests/routes.ts#GET%20%2Ft016d-test-only",
+    "kind": "route",
+    "line": 7,
+    "method": "GET",
+    "off": [],
+    "path": "/t016d-test-only",
+    "path_known": false,
+    "reads": [],
+    "reason_count": 1,
+    "reason_ids": [
+      "r-58b6b52b"
+    ],
+    "reasons": [
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [],
+    "tables_read_complete": false,
+    "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+    "tables_written": [],
+    "tables_written_by_check": [],
+    "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
   },
   "model_tables": [],
   "near_misses": [

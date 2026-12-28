@@ -1,0 +1,444 @@
+{
+  "info": {
+    "description": "Routes registered in this repository's source, as Graphvein extracted them from its index. Graphvein ran no code and read no running server. A parameter, request body, response or security requirement that is absent was not read, which is not the same as none: each operation lists what was not read in x-graphvein.not_read. Routes Graphvein could not place on a path, forms OpenAPI cannot express and conflicting registrations are listed in the root x-graphvein, never guessed.",
+    "title": "fixture routes extracted by Graphvein",
+    "version": "unversioned"
+  },
+  "openapi": "3.1.1",
+  "paths": {
+    "/paints": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "color",
+            "required": true,
+            "schema": {
+              "x-graphvein": {
+                "unknown": "the app converts text to its own types (src/main/java/com/example/custom/WebSettings.java:21)"
+              }
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/custom/PaintController.java",
+                "kind": "fact",
+                "line": 12,
+                "rule": "SH-J2"
+              }
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/custom/PaintController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/custom/PaintController.java#PaintController.find",
+          "handler_expression": null,
+          "line": 11,
+          "not_read": [
+            "header",
+            "cookie",
+            "requestBody",
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/custom/PaintController.java#GET%20%2Fpaints",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/custom/PaintController.java",
+                    "kind": "returned",
+                    "line": 11,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "reason": "the app changes what its handlers return before it is sent (src/main/java/com/example/custom/Envelope.java:14)",
+                    "type": "unknown"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/Envelope.java",
+                        "function": "RequestContextHolder",
+                        "line": 17
+                      }
+                    ],
+                    "text": "Other code of the app may read the request directly"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/Envelope.java",
+                        "function": "RequestContextHolder",
+                        "line": 17
+                      }
+                    ],
+                    "text": "Other code of the app may read the request directly"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/Envelope.java",
+                        "function": "RequestContextHolder",
+                        "line": 17
+                      }
+                    ],
+                    "text": "Other code of the app may read the request directly"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/custom/PaintController.java",
+                  "kind": "fact",
+                  "line": 11,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/Envelope.java",
+                        "function": "RequestContextHolder",
+                        "line": 17
+                      }
+                    ],
+                    "text": "Other code of the app may read the request directly"
+                  },
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/WebSettings.java",
+                        "function": "setDisallowedFields",
+                        "line": 34
+                      }
+                    ],
+                    "text": "The app chooses which fields of Paint a request can set"
+                  }
+                ],
+                "standard": 1,
+                "state": "partial"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/paints"
+        }
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "x-graphvein": {
+                  "unknown": "the app changes request bodies before the handler reads them (src/main/java/com/example/custom/Decoded.java:10)"
+                }
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/custom/PaintController.java",
+                  "kind": "fact",
+                  "line": 17,
+                  "rule": "SH-J7"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/custom/PaintController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/custom/PaintController.java#PaintController.add",
+          "handler_expression": null,
+          "line": 16,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/custom/PaintController.java#POST%20%2Fpaints",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/custom/PaintController.java",
+                    "kind": "returned",
+                    "line": 16,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "null"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/Envelope.java",
+                        "function": "RequestContextHolder",
+                        "line": 17
+                      }
+                    ],
+                    "text": "Other code of the app may read the request directly"
+                  },
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/Decoded.java",
+                        "function": "RequestBodyAdviceAdapter",
+                        "line": 10
+                      }
+                    ],
+                    "text": "The app changes request bodies before the handler reads them"
+                  }
+                ],
+                "standard": 1,
+                "state": "partial"
+              },
+              "cookie": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/Envelope.java",
+                        "function": "RequestContextHolder",
+                        "line": 17
+                      }
+                    ],
+                    "text": "Other code of the app may read the request directly"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/Envelope.java",
+                        "function": "RequestContextHolder",
+                        "line": 17
+                      }
+                    ],
+                    "text": "Other code of the app may read the request directly"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/custom/PaintController.java",
+                  "kind": "fact",
+                  "line": 16,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/custom/Envelope.java",
+                        "function": "RequestContextHolder",
+                        "line": 17
+                      }
+                    ],
+                    "text": "Other code of the app may read the request directly"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/paints"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/custom/PaintController.java#GET%20%2Fpaints"
+          },
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/custom/PaintController.java#POST%20%2Fpaints"
+          }
+        ]
+      }
+    }
+  },
+  "x-graphvein": {
+    "conflicts": [],
+    "contract_version": 1,
+    "counts": {
+      "any_method": 0,
+      "conditional": 0,
+      "conflicts": 0,
+      "may_be_shadowed": 0,
+      "operations": 2,
+      "path_keys": 1,
+      "production_routes": 2,
+      "routes": 2,
+      "set_by_you": 0,
+      "settings_default": 0,
+      "unrepresentable": 0,
+      "unresolved": 0,
+      "with_shape": 2
+    },
+    "excluded_test": {
+      "path_entries": 0,
+      "routes": 0
+    },
+    "generator": "graphvein",
+    "group": "repository",
+    "imported_specs": [],
+    "index": {
+      "extractor": "graphvein EXTRACTOR",
+      "finished_at": "FINISHED",
+      "run": "RUN"
+    },
+    "repository": "fixture",
+    "scope": "production",
+    "shape_errors": 0,
+    "unrepresentable": [],
+    "unresolved": [],
+    "user_values": []
+  }
+}

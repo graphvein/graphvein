@@ -52,8 +52,10 @@ describe("services in the API list (ADR 0116)", () => {
     expect(names[4]?.className).toContain("font-mono");
     expect(names[4]?.getAttribute("title")).toBe("Folder legacy/: service not known");
     expect(names[3]?.getAttribute("title")).toContain("Assumes SI-V7");
-    expect(screen.getAllByRole("option").map((o) => o.getAttribute("aria-label"))).toContain("HTTP GET /health, 2 callers, service cart");
-    expect(screen.getAllByRole("option").map((o) => o.getAttribute("aria-label"))).toContain("HTTP GET /health, no linked caller in production, folder legacy/, service not known");
+    // The name ends with the route's login check (the golden's first route).
+    const login = ", no login check seen";
+    expect(screen.getAllByRole("option").map((o) => o.getAttribute("aria-label"))).toContain(`HTTP GET /health, 2 callers, service cart${login}`);
+    expect(screen.getAllByRole("option").map((o) => o.getAttribute("aria-label"))).toContain(`HTTP GET /health, no linked caller in production, folder legacy/, service not known${login}`);
     // Every row has the same tracks and caller width, markers included.
     const rows = names.map((n) => n.parentElement);
     expect(new Set(rows.map((r) => r?.style.gridTemplateColumns)).size).toBe(1);

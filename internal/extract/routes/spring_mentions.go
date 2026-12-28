@@ -64,7 +64,7 @@ var (
 	springNamed = regexp.MustCompile(`(?i)(\$\{)?(?:(--|-D)["']?|\b)(server[._]servlet[._]context[-_]?path|server[._]context[-_]?path|server[._]servlet[-_]?path|spring[._]mvc[._]servlet[._]path|spring[._]webflux[._]base[-_]?path|` +
 		`spring[._]application[._]json|spring[._]config[._](?:name|location|additional[-_]?location|import)|spring[._]profiles[._](?:active|include|default)|spring[._]cloud[._](?:config|nacos[._]config|consul|zookeeper)[._][a-z0-9._-]+)\b(.*)$`)
 	springNested = regexp.MustCompile(`(?i)^\s*(?:-\s+)?["']?context[-_]?path["']?\s*[:=](.*)$`)
-	springQuick  = regexp.MustCompile(`(?i)context[-_]?path|servlet|base[-_]?path|spring|apollo`)
+	springQuick  = springPattern{regexp.MustCompile(`(?i)context[-_]?path|servlet|base[-_]?path|spring|apollo`), []string{"contextpath", "context-path", "context_path", "servlet", "basepath", "base-path", "base_path", "spring", "apollo"}}
 	springValue  = regexp.MustCompile(`^\s*["']?\s*(?:[:=,]\s*|\s+)?(?:"([^"]*)"|'([^']*)'|([^\s"',;\]}]*))`)
 	springCode   = regexp.MustCompile(`\bcontextPath\s*=|\bsetContextPath\b|\baddPathPrefix\b|ServletWebServerFactory\s*\(\s*"|\bgetMappingForMethod\b`)
 	springReads  = regexp.MustCompile(`getProperty|@Value|getRequiredProperty|containsProperty`)
@@ -107,7 +107,7 @@ func springMentions(sources map[string][]byte, rules testscope.Rules) []springMe
 	sort.Strings(files)
 	for _, file := range files {
 		ext := strings.ToLower(path.Ext(file))
-		if ext == ".java" || springProse[ext] || !springQuick.Match(sources[file]) || testscope.Classify(file, rules) == testscope.Test {
+		if ext == ".java" || springProse[ext] || !springQuick.match(newSpringSearched(sources[file])) || testscope.Classify(file, rules) == testscope.Test {
 			continue
 		}
 		out = append(out, springMentionsIn(file, ext, string(sources[file]))...)

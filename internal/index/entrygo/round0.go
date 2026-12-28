@@ -160,7 +160,7 @@ func Round0(t *testing.T, shard int) {
 			func() {
 				switch tier {
 				case entry.TierInferred:
-					defer entry.SetInferredOverride(0.85)()
+					defer entry.SetInferredOverride(0.8)()
 				case round0Shipped:
 					Shipped = true
 					defer func() { Shipped = false }()

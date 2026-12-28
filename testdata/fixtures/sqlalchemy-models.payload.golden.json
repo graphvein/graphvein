@@ -92,7 +92,7 @@
         "Name": "OptionalKey"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "f2_enum.py": {
     "Classes": [
@@ -289,7 +289,7 @@
         "Name": "Paint"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "f3_single_table.py": {
     "Classes": [
@@ -536,7 +536,7 @@
         "Name": "Engineer"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "f4_float.py": {
     "Classes": [
@@ -625,7 +625,7 @@
         "Name": "Measure"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "f5_flask_names.py": {
     "Classes": [
@@ -1132,7 +1132,7 @@
         "Name": "ConcreteThing"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "f6_flask_legacy.py": {
     "Classes": [
@@ -1582,7 +1582,7 @@
         "Name": "Member"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_c1_type_map.py": {
     "Classes": [
@@ -1847,7 +1847,7 @@
         "Name": "Everything"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_c2_explicit.py": {
     "Classes": [
@@ -2279,7 +2279,7 @@
         "Name": "Typed"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_c2b_mutable.py": {
     "Classes": [
@@ -2440,7 +2440,7 @@
         "Name": "Mutables"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_c3_dialect_nullable.py": {
     "Classes": [
@@ -2930,7 +2930,7 @@
         "Line": 41
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_c6_annotated_fk.py": {
     "Classes": [
@@ -3242,7 +3242,7 @@
         "Name": "Chained"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_c6_foreign_keys.py": {
     "Classes": [
@@ -3541,7 +3541,7 @@
         "Name": "Book"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_k1_naming_assigned.py": {
     "Classes": [
@@ -3704,7 +3704,7 @@
         "Name": "I"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_k2_type_map.py": {
     "Classes": [
@@ -3864,7 +3864,7 @@
         "Name": "Event"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_k4_audited.py": {
     "Classes": [
@@ -4059,7 +4059,7 @@
         "Name": "Visitor"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_k4_generic_repr.py": {
     "Classes": [
@@ -4242,7 +4242,7 @@
         "Name": "Note"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m10_unread.py": {
     "Classes": [
@@ -4731,7 +4731,7 @@
         "Scope": 3
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m4b_polymorphic_load.py": {
     "Classes": [
@@ -5047,7 +5047,7 @@
         "Name": "Cat"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m5_mixins.py": {
     "Classes": [
@@ -5352,7 +5352,7 @@
         "Name": "Tag"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m6_proposed.py": {
     "Classes": [
@@ -5572,7 +5572,7 @@
         "Name": "Invoice"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m7_column_alias.py": {
     "Classes": [
@@ -5855,7 +5855,7 @@
         "Name": "Positional"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m7_core_alias.py": {
     "CoreTables": [
@@ -5954,7 +5954,7 @@
         "Line": 10
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m8_annotated_alias.py": {
     "Aliases": [
@@ -6726,7 +6726,7 @@
         "Name": "Aliased"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m8_closed_annotations.py": {
     "Classes": [
@@ -7068,7 +7068,7 @@
         "Scope": 4
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m8_shared.py": {
     "Aliases": [
@@ -7126,7 +7126,7 @@
         }
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m8_type_statement.py": {
     "Aliases": [
@@ -7364,7 +7364,7 @@
         "Name": "Typed"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_m9_helpers.py": {
     "Classes": [
@@ -7888,7 +7888,7 @@
         "Line": 55
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_p1_alias_later.py": {
     "Classes": [
@@ -7972,7 +7972,7 @@
         "Name": "A"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_p1_attr_index.py": {
     "Classes": [
@@ -8088,7 +8088,7 @@
         "Name": "K"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_p1_attr_unique.py": {
     "Classes": [
@@ -8238,7 +8238,7 @@
         "Name": "K"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_p1_base_later.py": {
     "Classes": [
@@ -8354,7 +8354,7 @@
         "Name": "LaterMixin"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_p1_core_name.py": {
     "CoreTables": [
@@ -8426,7 +8426,7 @@
         "Line": 7
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_p1_dict_middle.py": {
     "Classes": [
@@ -8553,7 +8553,7 @@
         "Name": "K"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_p1_fk_later.py": {
     "Classes": [
@@ -8713,7 +8713,7 @@
         "Name": "K"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_p1_option_keyword.py": {
     "Classes": [
@@ -8808,7 +8808,7 @@
         "Name": "K"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_x1_keyed_columns.py": {
     "Classes": [
@@ -9175,7 +9175,7 @@
         "Name": "Ref"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_x1_partial_index.py": {
     "Classes": [
@@ -9695,7 +9695,7 @@
         "Line": 30
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_x1_table_args.py": {
     "Classes": [
@@ -10077,7 +10077,7 @@
         "Name": "Store"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sa_x1b_dialect_option.py": {
     "Classes": [
@@ -10205,7 +10205,7 @@
         "Name": "Stored"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sc1_core.py": {
     "Classes": [
@@ -10534,7 +10534,7 @@
         "Line": 32
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "sc1_keyed.py": {
     "CoreTables": [
@@ -10705,7 +10705,7 @@
         "Line": 15
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "t1b_postgresql.py": {
     "Classes": [
@@ -10941,7 +10941,7 @@
         "Name": "PgOnly"
       }
     ],
-    "Version": 4
+    "Version": 5
   },
   "t1b_types.py": {
     "Classes": [
@@ -11261,6 +11261,6 @@
         "Name": "Upper"
       }
     ],
-    "Version": 4
+    "Version": 5
   }
 }

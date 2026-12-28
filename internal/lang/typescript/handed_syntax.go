@@ -1,6 +1,8 @@
 package typescript
 
 import (
+	"html"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -162,6 +164,10 @@ func elementChildren(n *parse.Node) bool {
 	return false
 }
 
+// characterReference is a reference such as &amp; or &#101;, which JSX reads in
+// the text of an attribute.
+var characterReference = regexp.MustCompile(`&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);`)
+
 // attributeValue is the value of a JSX attribute: true without one.
 func attributeValue(m *exprMemo, a *parse.Node) facts.RouteExpr {
 	if len(a.Children) < 2 {
@@ -170,11 +176,11 @@ func attributeValue(m *exprMemo, a *parse.Node) facts.RouteExpr {
 	v := a.Children[1]
 	if v.Kind == "string" {
 		text := strings.TrimSpace(v.Text)
-		if len(text) < 2 || strings.ContainsAny(text, "&\n") {
-			// A character reference or a line break is not text as written.
+		if len(text) < 2 || strings.Contains(text, "\n") {
+			// A line break is not text as written.
 			return facts.RouteExpr{Kind: "dynamic"}
 		}
-		return facts.RouteExpr{Kind: "literal", Name: text[1 : len(text)-1], Text: v.Text, Offset: int(v.Start)}
+		return facts.RouteExpr{Kind: "literal", Name: characterReference.ReplaceAllStringFunc(text[1:len(text)-1], html.UnescapeString), Text: v.Text, Offset: int(v.Start)}
 	}
 	if v.Kind == "jsx_expression" {
 		for _, c := range v.Children {

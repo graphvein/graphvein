@@ -1,0 +1,107 @@
+[
+  {
+    "file": "compose.yaml",
+    "id": "compose_identity:compose.yaml#orders",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 2,
+      "link": "vscode://file/{ROOT}/compose.yaml:2:1"
+    },
+    "inferred": 1,
+    "kind": "service",
+    "label": "orders",
+    "line": 2,
+    "records": 2
+  },
+  {
+    "file": "services/orders/store.go",
+    "id": "file:services/orders/store.go#services%2Forders%2Fstore.go",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 1,
+      "link": "vscode://file/{ROOT}/services/orders/store.go:1:1"
+    },
+    "inferred": 1,
+    "kind": "file",
+    "label": "services/orders/store.go",
+    "line": 1,
+    "records": 2
+  },
+  {
+    "file": "packages/web/src/form.ts",
+    "id": "file:packages/web/src/form.ts#packages%2Fweb%2Fsrc%2Fform.ts",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 1,
+      "link": "vscode://file/{ROOT}/packages/web/src/form.ts:1:1"
+    },
+    "inferred": 0,
+    "kind": "file",
+    "label": "packages/web/src/form.ts",
+    "line": 1,
+    "records": 1
+  },
+  {
+    "file": "services/orders/list.go",
+    "id": "file:services/orders/list.go#services%2Forders%2Flist.go",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 1,
+      "link": "vscode://file/{ROOT}/services/orders/list.go:1:1"
+    },
+    "inferred": 0,
+    "kind": "file",
+    "label": "services/orders/list.go",
+    "line": 1,
+    "records": 1
+  },
+  {
+    "file": "services/orders/server.js",
+    "id": "route:services/orders/server.js#GET%20%2Fapi%2Forders",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 3,
+      "link": "vscode://file/{ROOT}/services/orders/server.js:3:1"
+    },
+    "inferred": 1,
+    "kind": "route",
+    "label": "GET /api/orders",
+    "line": 3,
+    "records": 1
+  },
+  {
+    "file": "services/orders/server.js",
+    "id": "route:services/orders/server.js#GET%20%2Fapi%2Forders%2F%3Aid",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 5,
+      "link": "vscode://file/{ROOT}/services/orders/server.js:5:1"
+    },
+    "inferred": 1,
+    "kind": "route",
+    "label": "GET /api/orders/:id",
+    "line": 5,
+    "records": 1
+  },
+  {
+    "file": "services/orders/server.js",
+    "id": "route:services/orders/server.js#POST%20%2Fapi%2Forders",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 4,
+      "link": "vscode://file/{ROOT}/services/orders/server.js:4:1"
+    },
+    "inferred": 1,
+    "kind": "route",
+    "label": "POST /api/orders",
+    "line": 4,
+    "records": 1
+  }
+]

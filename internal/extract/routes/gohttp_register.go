@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/testscope"
@@ -614,7 +615,7 @@ func (l *goLinker) mount(at goAt, c *facts.GoRouteCall, site string, recv goValu
 		return
 	}
 	l.count(file, site, goMountUnproven)
-	l.diagnostic(file, "route_mount_unresolved", goArgText(args[1])+" (mount of a value no rule proves a chi router; no path is claimed through it)", c.Span)
+	l.diagnostic(file, "route_mount_unresolved", goArgText(args[1])+" (Graphvein can't tell that this value is a chi router)", c.Span)
 }
 
 // wrapped reports a value that holds a router object only inside another
@@ -832,9 +833,9 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 		if len(paths) == 0 && l.gateRefused[identity] {
 			// GR-C7: the hop reaches the router, but another pattern
 			// of the mux, a redirect or the closure may take the path.
-			l.diagnostic(reg.file, "route_mount_unresolved", fmt.Sprintf("%s %q (another pattern of the ServeMux, its redirect or the forwarding closure may answer this path; no path is claimed through it)", reg.method, reg.pattern), reg.call.Span)
+			l.diagnostic(reg.file, "route_mount_unresolved", fmt.Sprintf("%s %q (another pattern or redirect of the ServeMux, or the function that forwards to it, may answer this path)", reg.method, reg.pattern), reg.call.Span)
 		} else if why := l.refusedWhy[identity]; len(paths) == 0 && why != "" {
-			l.diagnostic(reg.file, "route_mount_unresolved", fmt.Sprintf("%s %q (%s; no path is claimed through it)", reg.method, reg.pattern, why), reg.call.Span)
+			l.diagnostic(reg.file, "route_mount_unresolved", fmt.Sprintf("%s %q (%s)", reg.method, reg.pattern, why), reg.call.Span)
 		} else if len(paths) == 0 && reg.noPath == "" && !l.explained(g, reg.objects) {
 			l.diagnostic(reg.file, "route_unmounted", fmt.Sprintf("%s %q (no resolved path from a root)", reg.method, reg.pattern), reg.call.Span)
 			unmounted = true
@@ -924,6 +925,17 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 			if len(unknown) > 0 {
 				attrs["group_middleware_unknown"] = unknown
 			}
+		}
+		if reg.framework == goGin || reg.framework == goChi || reg.framework == goNetHTTP {
+			logincheck.Store(attrs, l.safeLoginWay(g, reg, len(paths), unmounted))
+		} else if reg.framework == goEcho {
+			placed := len(paths)
+			if prefixUnread(mounts) {
+				// The routers above are read, only the text of a prefix is
+				// not: what runs before the route does not hang on it.
+				placed = 1
+			}
+			logincheck.Store(attrs, l.safeLoginWay(g, reg, placed, false))
 		}
 		handlerID, _ := attrs["handler"].(string)
 		if shape, built := l.safeShape(reg, handlerID); shape != nil {

@@ -484,6 +484,7 @@ func Compare(ctx context.Context, s store.Store, repository string, b Base, opt 
 	if b.Kind == BaseRef && set.Head.Kind == store.SideCurrent && opt.ExtractorVersion != "" && set.Head.Run.Indexer.Version != opt.ExtractorVersion {
 		return nil, fmt.Errorf("head run %s used %s, this binary %s: %w", set.Head.Run.RunID, set.Head.Run.Indexer.Version, opt.ExtractorVersion, ErrReindexNeeded)
 	}
+	set = joinReplaced(set)
 	cmp.set = set
 	cmp.know = [2]knowledge{newKnowledge(set.Base.Run), newKnowledge(set.Head.Run)}
 	cmp.graph = [2]string{set.Head.Repository, set.Head.Repository}

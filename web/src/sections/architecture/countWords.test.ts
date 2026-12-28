@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { ComponentCounts } from "@/api/architecture";
 import { callChips, wrapperTitle } from "@/sections/architecture/countWords";
 
-const ZERO: ComponentCounts = { files: 1, test_files: 0, manifests: 1, routes: 0, client_calls: 0, ipc_commands: 0, ipc_calls: 0, wrapper_calls: 0, client_wrapper_calls: 0, ipc_wrapper_calls: 0, tables: 0 };
+const ZERO: ComponentCounts = { files: 1, test_files: 0, manifests: 1, routes: 0, client_calls: 0, ipc_commands: 0, ipc_calls: 0, rpc_procedures: 0, rpc_calls: 0, wrapper_calls: 0, client_wrapper_calls: 0, ipc_wrapper_calls: 0, tables: 0 };
 
 describe("callChips", () => {
   it("names the calls through wrappers next to the calls of their kind", () => {

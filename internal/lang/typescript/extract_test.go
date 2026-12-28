@@ -3,16 +3,16 @@ package typescript
 import (
 	"context"
 	"github.com/graphvein/graphvein/internal/contract"
-	"path/filepath"
 	"reflect"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 func TestSemanticIdentityAndShadowing(t *testing.T) {
 	source := []byte("export /* note */ default function() { return 1; }\nfunction target() {}\nexport function caller() { target(); const target = 2; }\n")
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(results, err)
 	}
@@ -30,7 +30,7 @@ func TestSemanticIdentityAndShadowing(t *testing.T) {
 		t.Fatal(diagnostics)
 	}
 	shifted := append([]byte("\n\n"), source...)
-	results, err = parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: shifted}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err = parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: shifted}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(results, err)
 	}
@@ -59,7 +59,7 @@ func TestEmptyImportIsDiagnosed(t *testing.T) {
 func TestRepeatedNamesAndImportedAmbiguity(t *testing.T) {
 	extract := func(file, source string) Facts {
 		t.Helper()
-		results, err := parse.Batch(context.Background(), []parse.Job{{Language: "javascript", Source: []byte(source)}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+		results, err := parse.Batch(context.Background(), []parse.Job{{Language: "javascript", Source: []byte(source)}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 		if err != nil || results[0].Err != nil {
 			t.Fatal(results, err)
 		}
@@ -108,7 +108,7 @@ class Service {
 }
 export const emitted = { save() {} };
 `)
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(results, err)
 	}
@@ -135,7 +135,7 @@ export const emitted = { save() {} };
 
 func TestComputedObjectKeyKeepsCalls(t *testing.T) {
 	source := []byte("function key() {}\nfunction run() { const value = { [key()]: { save() {} } }; }\n")
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(results, err)
 	}

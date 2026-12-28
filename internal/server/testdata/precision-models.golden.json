@@ -1,6 +1,6 @@
 {
   "api_version": 0,
-  "binary_extractor": "extractors-71",
+  "binary_extractor": "extractors-72",
   "default": {
     "covers": "every file label of a language no PL-L row names (all languages but go, python, typescript, tsx, javascript and rust, including java, c_sharp, dart, html, sql, unknown); routes other than Go's `net/http`, chi and gin routes (PL-F10), client calls, CLI commands and MCP tools (fact and inferred), code calls, cross-boundary links, cross-repository links (never precise), Angular, Tauri, OpenAPI, test scope, any external-indexer run",
     "families": [
@@ -81,6 +81,26 @@
           "unit": "nodes"
         },
         "family": "action_calls",
+        "label": "best_effort",
+        "languages": []
+      },
+      {
+        "facts": {
+          "by_language": {},
+          "total": 0,
+          "unit": "nodes"
+        },
+        "family": "rpc_procedures",
+        "label": "best_effort",
+        "languages": []
+      },
+      {
+        "facts": {
+          "by_language": {},
+          "total": 0,
+          "unit": "nodes"
+        },
+        "family": "rpc_calls",
         "label": "best_effort",
         "languages": []
       },
@@ -176,7 +196,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
   },
   "repository": "models",

@@ -223,9 +223,9 @@
   },
   {
     "id": "release-version",
-    "show": "v0.4.3",
+    "show": "v0.4.4",
     "file": "README.md",
-    "quote": "**Preview release (v0.4.3); contributions welcome**"
+    "quote": "**Preview release (v0.4.4); contributions welcome**"
   },
   {
     "id": "go-version",
@@ -261,7 +261,7 @@
     "id": "mcp-python-checked",
     "show": "104",
     "file": "docs/contract/claims/entry-python.md",
-    "quote": "| mcp-python | EA-3 | 104 | 0 | checked | 0.90 |"
+    "quote": "| mcp-python | EA-3 | 104 | 0 | checked | 0.9 |"
   },
   {
     "id": "openwebui-before",
@@ -364,5 +364,203 @@
     "show": "0.3",
     "file": "docs/guide/1-start-here.md",
     "quote": "An assumption that was checked on little real code lowers the number, down to 0.3."
+  },
+  {
+    "id": "dokploy-procedures",
+    "show": "652",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "652 procedures, 1,497 linked calls"
+  },
+  {
+    "id": "dokploy-calls",
+    "show": "1,497",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "652 procedures, 1,497 linked calls"
+  },
+  {
+    "id": "t3code-calls",
+    "show": "643",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| linked calls of Effect RPC procedures | 643 linked calls |"
+  },
+  {
+    "id": "karakeep-procedures",
+    "show": "152",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "152 procedures, 853 linked calls"
+  },
+  {
+    "id": "karakeep-calls",
+    "show": "853",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "152 procedures, 853 linked calls"
+  },
+  {
+    "id": "fastapi-open-writes",
+    "show": "4",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "4 routes write to a table and no login check was seen"
+  },
+  {
+    "id": "db-port",
+    "show": "5432",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "publishes the database on port 5432"
+  },
+  {
+    "id": "seerr-login",
+    "show": "194",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| login checks of routes | 194 of 217 seen"
+  },
+  {
+    "id": "seerr-routes",
+    "show": "217",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| login checks of routes | 194 of 217 seen"
+  },
+  {
+    "id": "wacrm-rpc",
+    "show": "21",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "21 of 22 linked"
+  },
+  {
+    "id": "wacrm-rpc-all",
+    "show": "22",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "21 of 22 linked"
+  },
+  {
+    "id": "wacrm-tables",
+    "show": "372",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "372, against 9 in v0.4.3"
+  },
+  {
+    "id": "wacrm-tables-before",
+    "show": "9",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "372, against 9 in v0.4.3"
+  },
+  {
+    "id": "ruoyi-responses",
+    "show": "132",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "132 of 147"
+  },
+  {
+    "id": "ruoyi-routes",
+    "show": "147",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "132 of 147"
+  },
+  {
+    "id": "ris-records",
+    "show": "25",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "25 records: 21 accepted, 2 proposed, 2 superseded"
+  },
+  {
+    "id": "ris-accepted",
+    "show": "21",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "25 records: 21 accepted, 2 proposed, 2 superseded"
+  },
+  {
+    "id": "ris-proposed",
+    "show": "2",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "25 records: 21 accepted, 2 proposed, 2 superseded"
+  },
+  {
+    "id": "ris-superseded",
+    "show": "2",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "25 records: 21 accepted, 2 proposed, 2 superseded"
+  },
+  {
+    "id": "npm-calls",
+    "show": "67",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "67 after five entries in `clients.wrappers`, 0 before"
+  },
+  {
+    "id": "hoppscotch-files",
+    "show": "397",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "397 files in Vue and Svelte"
+  },
+  {
+    "id": "login-seen",
+    "show": "140",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| Login check \"seen\" | 24 | 140 | 140 |"
+  },
+  {
+    "id": "login-none",
+    "show": "40",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| Login check \"none seen\" | 22 | 40 | 40 |"
+  },
+  {
+    "id": "secret-places",
+    "show": "66",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| Passwords and tokens, second sample: the place holds one | 12 | 66 | 63 |"
+  },
+  {
+    "id": "secret-places-right",
+    "show": "63",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| Passwords and tokens, second sample: the place holds one | 12 | 66 | 63 |"
+  },
+  {
+    "id": "t3code",
+    "show": "T3 Code",
+    "file": "docs/cli/connect.md",
+    "quote": "T3 Code or Google Antigravity"
+  },
+  {
+    "id": "login-unknown",
+    "show": "17 of 20",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| Login check \"not known\": the code it names can decide it | 22 | 20 | 17 |"
+  },
+  {
+    "id": "ports-right",
+    "show": "44",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| Ports that Compose files publish, both samples | 25 | 44 | 44 |"
+  },
+  {
+    "id": "outside-right",
+    "show": "62",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| Outside systems the code calls | 17 | 62 | 62 |"
+  },
+  {
+    "id": "address-not-known",
+    "show": "11 of 20",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "| Calls listed with \"address not known\" | 17 | 20 | 11 |"
+  },
+  {
+    "id": "secret-groups",
+    "show": "53",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "(code, deployment, CI, example, test) | 12 | 66 | 53 |"
+  },
+  {
+    "id": "decisions-right",
+    "show": "105 of 119",
+    "file": "docs/evidence/counts-v0.4.4.md",
+    "quote": "relations and the files they name | 6 | 119 | 105 |"
+  },
+  {
+    "id": "recall-corrected",
+    "show": "v0.4.3",
+    "file": "docs/evidence/link-precision.md",
+    "quote": "extractor version `extractors-71` (v0.4.3)"
   }
 ]

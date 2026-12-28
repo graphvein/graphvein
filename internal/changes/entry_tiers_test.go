@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -51,7 +52,7 @@ func TestEntryTierImpact(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		copyTree(t, "../../testdata/fixtures/entry-manifests", root)
 		indexTieredEntryRevision(t, ctx, s, root, cache, 1)
 		for file, edit := range map[string][2]string{
@@ -114,7 +115,7 @@ func TestEntryReachedGolden(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		copyTree(t, "../../testdata/fixtures/entry-shared", root)
 		index1 := func() {
 			var stream bytes.Buffer

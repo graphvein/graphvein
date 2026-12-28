@@ -360,9 +360,9 @@ func (r *fastapiResolver) helperRegistration(p *facts.PythonFacts, file string, 
 	}
 	switch {
 	case len(bound) == 0:
-		return helperInstance{}, "no call binds it to a read app or router"
+		return helperInstance{}, "no call passes it an app or router that Graphvein reads"
 	case len(bound) > 1:
-		return helperInstance{}, fmt.Sprintf("%d calls bind it: one route per call is not modelled", len(bound))
+		return helperInstance{}, fmt.Sprintf("%d calls pass it, and Graphvein reads this form for one call only", len(bound))
 	}
 	in := bound[0]
 	if in.conditional {

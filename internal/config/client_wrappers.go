@@ -24,16 +24,21 @@ type ClientWrapper struct {
 	URL WrapperArgument `json:"url"`
 	// Method says where the method comes from.
 	Method WrapperMethod `json:"method"`
+	// Prefix is the text the function puts in front of the path, "" for
+	// none: `/api` or `/api/v1` (ADR 0136).
+	Prefix string `json:"prefix,omitempty"`
 	// Line is the entry's line in graphvein.yaml (never part of what an
 	// index records: a comment above it must not change the inputs).
 	Line int `json:"-"`
 }
 
-// WrapperArgument is a call argument by index, or a property of an
-// object-literal argument when Property is not empty.
+// WrapperArgument is a call argument by index, a property of that argument
+// when Property is not empty, or an attribute of a component's element when
+// Attribute is not empty (Argument is then 0).
 type WrapperArgument struct {
-	Argument int    `json:"argument"`
-	Property string `json:"property,omitempty"`
+	Argument  int    `json:"argument"`
+	Property  string `json:"property,omitempty"`
+	Attribute string `json:"attribute,omitempty"`
 }
 
 // WrapperMethod is the method rule of a declaration: a fixed method
@@ -136,8 +141,13 @@ func decodeWrapper(n *yaml.Node) (ClientWrapper, error) {
 			w.URL, err = wrapperArgument(v, "url", true)
 		case "method":
 			w.Method, err = wrapperMethod(v)
+		case "prefix":
+			w.Prefix, err = wrapperString(v, "prefix")
+			if err == nil && (w.Prefix == "/" || !ValidPrefixValue(w.Prefix)) {
+				err = fmt.Errorf("prefix %q is not a path such as /api/v1, without a / at its end", w.Prefix)
+			}
 		default:
-			err = fmt.Errorf("unknown key %s (expected module, function, url, method)", k.Value)
+			err = fmt.Errorf("unknown key %s (expected module, function, url, method, prefix)", k.Value)
 		}
 		if err != nil {
 			return w, err
@@ -147,6 +157,9 @@ func decodeWrapper(n *yaml.Node) (ClientWrapper, error) {
 		if !seen[key] {
 			return w, fmt.Errorf("missing %s", key)
 		}
+	}
+	if a := w.Method.Argument; a != nil && (a.Attribute != "") != (w.URL.Attribute != "") {
+		return w, fmt.Errorf("url and method must both name an attribute of the component, or both an argument of the function")
 	}
 	return w, nil
 }
@@ -177,7 +190,7 @@ func wrapperArgument(v *yaml.Node, key string, bare bool) (WrapperArgument, erro
 		return WrapperArgument{Argument: i}, err
 	}
 	if v.Kind != yaml.MappingNode {
-		return WrapperArgument{}, fmt.Errorf("%s must be an argument index or {argument, property}", key)
+		return WrapperArgument{}, fmt.Errorf("%s must be an argument index, {argument, property} or {attribute}", key)
 	}
 	a := WrapperArgument{}
 	seen := map[string]bool{}
@@ -196,15 +209,23 @@ func wrapperArgument(v *yaml.Node, key string, bare bool) (WrapperArgument, erro
 			if err == nil && !identifierName(a.Property) {
 				err = fmt.Errorf("%s.property %q is not an identifier", key, a.Property)
 			}
+		case "attribute":
+			a.Attribute, err = wrapperString(x, key+".attribute")
+			if err == nil && !identifierName(a.Attribute) {
+				err = fmt.Errorf("%s.attribute %q is not an identifier", key, a.Attribute)
+			}
 		default:
-			err = fmt.Errorf("unknown key %s.%s (expected argument, property)", key, k.Value)
+			err = fmt.Errorf("unknown key %s.%s (expected argument, property, attribute)", key, k.Value)
 		}
 		if err != nil {
 			return a, err
 		}
 	}
-	if !seen["argument"] || !seen["property"] {
-		return a, fmt.Errorf("%s must have both argument and property", key)
+	if seen["attribute"] && len(seen) == 1 {
+		return a, nil
+	}
+	if seen["attribute"] || !seen["argument"] || !seen["property"] {
+		return a, fmt.Errorf("%s must have both argument and property, or attribute alone", key)
 	}
 	return a, nil
 }
@@ -235,17 +256,25 @@ func wrapperMethod(v *yaml.Node) (WrapperMethod, error) {
 			if err == nil && !identifierName(arg.Property) {
 				err = fmt.Errorf("method.property %q is not an identifier", arg.Property)
 			}
+		case "attribute":
+			arg.Attribute, err = wrapperString(x, "method.attribute")
+			if err == nil && !identifierName(arg.Attribute) {
+				err = fmt.Errorf("method.attribute %q is not an identifier", arg.Attribute)
+			}
 		case "default":
 			out.Default, err = methodValue(x, "method.default")
 		default:
-			err = fmt.Errorf("unknown key method.%s (expected argument, property, default)", k.Value)
+			err = fmt.Errorf("unknown key method.%s (expected argument, property, attribute, default)", k.Value)
 		}
 		if err != nil {
 			return out, err
 		}
 	}
-	if !seen["argument"] || !seen["default"] {
-		return out, fmt.Errorf("method must have argument and default (a method, or unknown)")
+	if seen["attribute"] && (seen["argument"] || seen["property"]) {
+		return out, fmt.Errorf("method must name an attribute, or an argument, not both")
+	}
+	if !seen["argument"] && !seen["attribute"] || !seen["default"] {
+		return out, fmt.Errorf("method must have argument or attribute, and default (a method, or unknown)")
 	}
 	out.Argument = &arg
 	return out, nil

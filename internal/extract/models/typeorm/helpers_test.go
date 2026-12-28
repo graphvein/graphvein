@@ -11,6 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 )
 
@@ -54,7 +55,7 @@ func build(t *testing.T, sources map[string][]byte) Input {
 			jobs = append(jobs, parse.Job{Language: lang, Source: s})
 		}
 	}
-	options := parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}
+	options := parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}
 	err := parse.Consume(context.Background(), jobs, options, func(i int, r parse.Result) {
 		if r.Err != nil {
 			t.Errorf("%s: %v", files[i], r.Err)

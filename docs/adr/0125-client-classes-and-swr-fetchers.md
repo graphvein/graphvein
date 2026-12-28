@@ -1,6 +1,6 @@
 # ADR 0125 - Client classes and SWR fetchers
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-24
 
 ## Context

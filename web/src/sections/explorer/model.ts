@@ -478,7 +478,7 @@ export function sectionView(op: DocOperation, key: SectionKey, doc?: Pick<OpenAp
 }
 
 /** AuthLine is one stored auth attribute of the route as written (OG-42):
- * what the code declares, never proof that the route is protected. */
+ * what the code declares; Graphvein doesn't test it. */
 export interface AuthLine {
   attribute: string;
   title: string;

@@ -1,0 +1,346 @@
+{
+  "api_version": 0,
+  "caps": {
+    "depth": 10,
+    "fan_out": 200,
+    "members": 2000
+  },
+  "depth": 6,
+  "direction": "both",
+  "down": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/report/main.ts",
+            "span": {
+              "end_column": 0,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ],
+        "from": "edge_function:supabase/functions/report/main.ts#report",
+        "kind": "runs_module",
+        "row": "CH16",
+        "tier": "fact",
+        "to": "file:supabase/functions/report/main.ts#supabase%2Ffunctions%2Freport%2Fmain.ts",
+        "wording": "runs file"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/report/main.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 9,
+              "start_column": 18,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "edge_function:supabase/functions/report/main.ts#report",
+        "kind": "runs_function",
+        "row": "CH16",
+        "tier": "fact",
+        "to": "function:supabase/functions/_shared/client.ts#reply",
+        "wording": "runs"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/report/main.ts",
+            "span": {
+              "end_column": 37,
+              "end_line": 9,
+              "start_column": 30,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "edge_function:supabase/functions/report/main.ts#report",
+        "kind": "runs_function",
+        "row": "CH16",
+        "tier": "fact",
+        "to": "function:supabase/functions/report/main.ts#build",
+        "wording": "runs"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/report/main.ts",
+            "span": {
+              "end_column": 77,
+              "end_line": 5,
+              "start_column": 25,
+              "start_line": 5
+            }
+          }
+        ],
+        "from": "function:supabase/functions/report/main.ts#build",
+        "kind": "reads_bucket",
+        "row": "CH16",
+        "tier": "inferred 0.6",
+        "to": "storage_bucket:supabase/config.toml#exports",
+        "wording": "reads bucket"
+      }
+    ],
+    "ends": [
+      {
+        "member": "function:supabase/functions/_shared/client.ts#reply",
+        "row": "CH11",
+        "text": "? not modelled: no stored callee; supabase/functions/_shared/client.ts has 1 calls the indexer could not resolve, not followed (this function's calls may be among them)"
+      }
+    ],
+    "hidden_test": 0,
+    "members": 4,
+    "not_followed": {
+      "contains": 2,
+      "imports": 1
+    },
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "edge_function:supabase/functions/report/main.ts#report"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "supabase/functions/report/main.ts",
+            "id": "edge_function:supabase/functions/report/main.ts#report",
+            "kind": "edge_function",
+            "line": 1,
+            "name": "report",
+            "parents": [],
+            "qualified_name": "report",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "file:supabase/functions/report/main.ts#supabase%2Ffunctions%2Freport%2Fmain.ts",
+            "function:supabase/functions/_shared/client.ts#reply",
+            "function:supabase/functions/report/main.ts#build"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "supabase/functions/report/main.ts",
+            "id": "file:supabase/functions/report/main.ts#supabase%2Ffunctions%2Freport%2Fmain.ts",
+            "kind": "file",
+            "line": 1,
+            "name": "main.ts",
+            "parents": [
+              "edge_function:supabase/functions/report/main.ts#report"
+            ],
+            "qualified_name": "supabase/functions/report/main.ts",
+            "row": "CH16",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": ".",
+            "file": "supabase/functions/_shared/client.ts",
+            "id": "function:supabase/functions/_shared/client.ts#reply",
+            "kind": "function",
+            "line": 5,
+            "name": "reply",
+            "parents": [
+              "edge_function:supabase/functions/report/main.ts#report"
+            ],
+            "qualified_name": "reply",
+            "row": "CH16",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": ".",
+            "file": "supabase/functions/report/main.ts",
+            "id": "function:supabase/functions/report/main.ts#build",
+            "kind": "function",
+            "line": 4,
+            "name": "build",
+            "parents": [
+              "edge_function:supabase/functions/report/main.ts#report"
+            ],
+            "qualified_name": "build",
+            "row": "CH16",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 1
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "storage_bucket:supabase/config.toml#exports"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "database": "database:supabase/migrations",
+            "file": "supabase/config.toml",
+            "id": "storage_bucket:supabase/config.toml#exports",
+            "kind": "storage_bucket",
+            "line": 21,
+            "name": "exports",
+            "parents": [
+              "function:supabase/functions/report/main.ts#build"
+            ],
+            "qualified_name": "exports",
+            "row": "CH16",
+            "tier": "inferred 0.6",
+            "tier_step": 2
+          }
+        ],
+        "step": 2
+      }
+    ]
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "map": {
+    "folded": 0,
+    "open_in_flow": false,
+    "per_step": 5,
+    "shown": 6,
+    "steps": 3,
+    "total": 40
+  },
+  "repository": "supabase-calls",
+  "scope": "production",
+  "start": {
+    "id": "edge_function:supabase/functions/report/main.ts#report",
+    "kind": "edge_function",
+    "level": "node"
+  },
+  "up": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/invoke.ts",
+            "span": {
+              "end_column": 117,
+              "end_line": 9,
+              "start_column": 25,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "edge_function:supabase/functions/report/main.ts#report",
+        "kind": "invokes_edge_function",
+        "row": "CH16",
+        "tier": "inferred 0.6",
+        "to": "function:src/invoke.ts#typed",
+        "wording": "invoked by"
+      }
+    ],
+    "ends": [
+      {
+        "member": "function:src/invoke.ts#typed",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      }
+    ],
+    "hidden_test": 0,
+    "members": 1,
+    "not_followed": {
+      "contains": 2
+    },
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "edge_function:supabase/functions/report/main.ts#report"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "supabase/functions/report/main.ts",
+            "id": "edge_function:supabase/functions/report/main.ts#report",
+            "kind": "edge_function",
+            "line": 1,
+            "name": "report",
+            "parents": [],
+            "qualified_name": "report",
+            "row": "",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:src/invoke.ts#typed"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "src/invoke.ts",
+            "id": "function:src/invoke.ts#typed",
+            "kind": "function",
+            "line": 8,
+            "name": "typed",
+            "parents": [
+              "edge_function:supabase/functions/report/main.ts#report"
+            ],
+            "qualified_name": "typed",
+            "row": "CH16",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          }
+        ],
+        "step": 1
+      }
+    ]
+  }
+}

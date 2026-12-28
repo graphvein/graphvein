@@ -183,7 +183,7 @@ func Materialise(ctx context.Context, dir, commit string) (tree *Tree, err error
 	for _, e := range entries {
 		switch {
 		case e.Mode == "120000":
-			tree.Diagnostics = append(tree.Diagnostics, contract.Diagnostic{Type: "diagnostic", File: e.Path, Severity: "warning", Code: "symlink", Message: "symlink is not followed"})
+			tree.Diagnostics = append(tree.Diagnostics, contract.Diagnostic{Type: "diagnostic", File: e.Path, Severity: "warning", Code: "symlink", Message: "symbolic link: not followed"})
 		case e.Type == "commit":
 			tree.Diagnostics = append(tree.Diagnostics, contract.Diagnostic{Type: "diagnostic", File: e.Path, Severity: "warning", Code: "ref_submodule", Message: "submodule is not part of the ref snapshot"})
 		case e.Type == "blob" && (e.Mode == "100644" || e.Mode == "100755"):

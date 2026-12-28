@@ -160,7 +160,11 @@ func goMiddlewareLabel(m goMW) string {
 		return "<inline middleware>"
 	}
 	if len(m.text) > 80 && m.expr.Kind == facts.GoCall && m.expr.Callee != nil {
-		return goArgText(*m.expr.Callee) + "(...)"
+		name := goArgText(*m.expr.Callee)
+		if name == "" {
+			name = goExprText(m.expr.Callee)
+		}
+		return name + "(...)"
 	}
 	return m.text
 }

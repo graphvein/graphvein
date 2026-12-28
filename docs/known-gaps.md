@@ -44,14 +44,19 @@ Each item links to the decision record (ADR) that describes it in full.
 - **Java, C# and Dart are Best effort only.** Files, types, callables and
   some imports are read; calls are not
   ([ADR 0067](adr/0067-java-csharp-dart-best-effort.md)). Of their
-  frameworks only annotated Spring MVC controllers are read.
+  frameworks only annotated Spring MVC controllers and the login checks of
+  Spring Security are read.
 - **Other languages are listed as files only**, with language "unknown":
   no declarations, imports or calls.
-- **Ignored and vendored folders are invisible.** Files in `vendor`,
-  `node_modules`, `dist`, `build`, folders matched by `.gitignore`, and
-  symlinked folders are not read, so imports into them stay unresolved
-  ([ADR 0070](adr/0070-typescript-structure-contract.md),
-  [ADR 0071](adr/0071-rust-structure-contract.md)).
+- **Some folders are left out because of their name.** Files in `vendor`,
+  `node_modules`, `dist`, `target` and a few more are not read, nor are folders
+  matched by `.gitignore` and symlinked folders, so imports into them stay
+  unresolved. A folder named `build` is read when it is source code. Where Git
+  tracks source files in a folder that is left out, "What Graphvein couldn't
+  read" and `graphvein index` name it, and you can bring it in
+  ([folders](config.md#folders-graphvein-leaves-out),
+  [ADR 0144](adr/0144-folders-left-out-by-name.md)). A folder that `.gitignore`
+  excludes is not named.
 - **Code made at build time is not read.** Rust macro output, generated
   Java classes and Go `replace` or `go.work` modules have no nodes; imports
   of them are unresolved or external
@@ -131,7 +136,34 @@ Each item links to the decision record (ADR) that describes it in full.
   middleware files and interception routes are not modelled; they show
   nothing ([ADR 0076](adr/0076-go-http-routers.md),
   [ADR 0077](adr/0077-nextjs-and-supabase.md)).
-- **Other frameworks are found, not read.** fiber, httprouter, Hono, Fastify, NestJS, Koa, tRPC, gRPC, Flask, Django and the
+- **A `tsconfig.json` may extend a package that Graphvein doesn't know.** The
+  configurations of `@tsconfig/*`, `astro`, `expo`, `@vue/tsconfig`,
+  `@docusaurus/tsconfig` and `@react-native/typescript-config` are read at the
+  release the lockfile names. With any other package, or a release newer than the
+  list, imports through path aliases and packages of the repository have no target,
+  and "What Graphvein couldn't read" names the configuration
+  ([ADR 0070](adr/0070-typescript-structure-contract.md)).
+- **tRPC is read with limits.** Procedures built in a loop, by a generic
+  helper or under a computed key are not listed. A call through a typed
+  client is linked by the router type the client names; if its address
+  leads to a server with another router, the link is wrong, and each such
+  link says what it rests on. A plain `fetch("/api/trpc/...")` and
+  the routes of OpenAPI bridges are not linked to procedures. In tRPC 10,
+  nested plain records and `lazy` routers are not read
+  ([ADR 0104](adr/0104-rpc-procedure-nodes.md)).
+- **Effect RPC is read in part.** Clients of `AtomRpc`, procedures whose name the
+  code puts together and groups made from cluster entities or workflows give no
+  procedure and no call. A handler written in place has its file and line but no function of its
+  own, so a call chain goes on only through the functions it calls by name
+  ([ADR 0137](adr/0137-effect-rpc-procedures.md)).
+- **Login checks are read with limits.** The state says what the code shows, not
+  what a request gets: a check in a proxy or a gateway outside the repository is
+  not part of it. gorilla/mux routes, Tauri commands and Effect RPC procedures have
+  none. A tRPC check that a library or an unread helper makes leaves the
+  procedure not known, with the line that causes it. Callers through gRPC, queues or a
+  service mesh are not listed among a route's callers
+  ([ADR 0131](adr/0131-login-checks-per-route.md)).
+- **Other frameworks are found, not read.** fiber, httprouter, Hono, Fastify, NestJS, Koa, gRPC, Flask, Django and the
   other frameworks of a closed table give no route, procedure or table.
   When a manifest (`package.json`, `pyproject.toml`, `requirements*.txt`,
   `go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle(.kts)`,
@@ -241,6 +273,19 @@ Each item links to the decision record (ADR) that describes it in full.
   that returns request functions. An object is read only where no use of it may
   change what is read ([client calls](extract/clients.md),
   [ADR 0128](adr/0128-paths-handed-to-functions-and-components.md)).
+- **A function that returns a request function is read where both are called
+  at once.** `api('/v1')('/users')` is read. With `const v1 = api('/v1')`, the
+  later `v1('/users')` is not, and the request inside `api` is listed as not
+  read ([client calls](extract/clients.md)).
+- **Passwords and tokens are found by listed forms.** The section Security
+  lists private keys, tokens in a form one service gives them, addresses with a
+  password, and fixed values given to a name that says secret. Each is inferred from its
+  name or format, so a place may hold something else. It does not find
+  a password without such a name, one put together from pieces, one in SQL or
+  XML, or a value in code that is itself a word such as `password`. The answer says which files were read in part or not at all. Compose files are read
+  one by one, those named by `include` and `extends` too: an override, a profile
+  and a firewall are not taken into account
+  ([ADR 0142](adr/0142-places-of-passwords-and-published-ports.md)).
 - **Documentation examples are a path rule.** A client call in a root
   `docs/` or `doc/` folder, a Docusaurus `versioned_docs/version-*` folder
   or a root `website/docs/` folder is a documentation example and is left
@@ -266,6 +311,12 @@ Each item links to the decision record (ADR) that describes it in full.
   parent, an imported BOM or a build script computes are unknown
   ([build files](lang/java-builds.md),
   [ADR 0117](adr/0117-maven-and-gradle-build-files.md)).
+- Shapes of Spring MVC routes
+  ([contract](contract/claims/route-shape-spring.md)): the answers of
+  exception handlers, `ResponseStatusException`, annotations a parameter
+  inherits from an interface, and JSON forms such as `@JsonUnwrapped`,
+  `@JsonTypeInfo` and naming strategies are not read; the section or type says
+  so.
 - **The service of a route comes from Compose files only.** A service owns
   the routes of the folder it is built from. Kubernetes manifests,
   Procfiles and folder names name no service, and a service built from the
@@ -363,7 +414,11 @@ Each item links to the decision record (ADR) that describes it in full.
   to another URL, gives calls the source does not support. Every such call
   and link says it rests on the declaration. A function that forwards to
   a declared wrapper is not a wrapper itself and needs its own declaration
-  ([ADR 0097](adr/0097-user-declared-client-wrappers.md)).
+  ([ADR 0097](adr/0097-user-declared-client-wrappers.md)). The text in front
+  of the path (`prefix`) holds for every call: a function that sends some calls
+  to `/api/v1` and others to `/api/v2` cannot be declared. Neither can a
+  function that a hook returns or a React context holds
+  ([ADR 0136](adr/0136-declared-helpers-prefix-property-attribute.md)).
 - **Outgoing calls of server code are read in the listed libraries
   only.** Go `net/http` and `httputil` reverse proxies, Python
   `requests`, `httpx`, `aiohttp` and `urllib`, Rust `reqwest`, `ureq` and
@@ -422,15 +477,21 @@ Each item links to the decision record (ADR) that describes it in full.
   text. The source view shows your own files and hides what it recognises.
   Replace a credential that is written in source code rather than rely on
   the masking.
-- **A declaration is taken on your word.** An answer given in "Help
-  Graphvein read more" (a route prefix, an environment base, a service or
+- **A declaration is taken on your word.** An answer given on the page "What
+  Graphvein couldn't read" (a route prefix, an environment base, a service or
   external base, a request helper) is a statement, not a proof: what it
   changes is inferred, names the declaration and is labelled "declared by
   you". A declaration whose code moved applies to nothing and is listed
-  first. The panel shows on a single repository, not in project mode
+  first. The questions show on a single repository, not in project mode
   ([ADR 0108](adr/0108-help-graphvein-read-more.md)).
-- **Supabase**: `.rpc`, storage, auth and realtime calls are not modelled
-  ([ADR 0077](adr/0077-nextjs-and-supabase.md)).
+- **Supabase**: auth and realtime calls are not modelled
+  ([ADR 0077](adr/0077-nextjs-and-supabase.md)). `rpc`, edge function and storage
+  calls are linked where the name is a literal or constant and the client is
+  proven. A client that is handed on as a parameter, a class field or the result
+  of a hook is followed to its creation. One that comes from a React context, a
+  callback or a method's parameter is not: the function, edge function or bucket
+  then lists the call as a possible use. The tables an SQL function uses are not read
+  ([ADR 0130](adr/0130-supabase-functions-edge-functions-storage.md)).
 - **The generated OpenAPI document leaves things out.** Routes behind
   unproven mounts are listed under `x-graphvein.unresolved`, not in
   `paths`. A missing `security` entry means "not read", but generic tools
@@ -508,7 +569,10 @@ Each item links to the decision record (ADR) that describes it in full.
   Supabase JS client. Queries of Diesel, GORM, Sequelize and TypeORM, SQL
   sent through a database driver and repository helpers that take the table
   as a parameter are not linked, and what triggers, views and database
-  functions touch is not known ([table access](extract/table-access.md)).
+  functions touch is not known. In Python, a write of an object that was
+  passed to another function first, came from a function without a return
+  annotation or is saved by a commit in another function is not linked
+  ([table access](extract/table-access.md)).
 - **ORM versions are assumed.** Model facts follow the pinned versions of
   each tool; the assumption is shown on every table. Column order and
   generated constraint names are never claimed
@@ -584,6 +648,13 @@ Each item links to the decision record (ADR) that describes it in full.
   indexed as a project (`graphvein index --project`), which indexes each
   member on its own ([ADR 0094](adr/0094-default-soft-memory-limit.md),
   [ADR 0075](adr/0075-multi-repository-projects.md)).
+
+- **Decision records are read from known folders only.** Graphvein reads ADRs,
+  RFCs and proposals in folders such as `docs/adr`, `docs/decisions` and
+  `docs/rfcs`, in Markdown and AsciiDoc. Records in other folders, in a wiki or
+  in an issue tracker show up as nothing. A status without one agreed meaning
+  is shown as the file writes it
+  ([ADR 0138](adr/0138-decision-records.md)).
 
 ## Workspace and settings
 

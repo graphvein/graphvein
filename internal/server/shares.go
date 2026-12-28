@@ -5,6 +5,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/traverse"
 )
@@ -169,6 +170,19 @@ func sharesPass(rd *reader, t transport, endpoint contract.Node, depth int, scop
 	if err != nil {
 		return nil, false, err
 	}
+	if t.Name == rpcTransport.Name {
+		// A procedure written in place reaches functions by its own calls.
+		own, err := rd.edges([]string{endpoint.Identity}, "calls", store.Outgoing)
+		if err != nil {
+			return nil, false, err
+		}
+		for _, e := range own {
+			if e.Source == endpoint.Identity {
+				e.Source, e.Target = e.Target, e.Source
+				handlers = append(handlers, e)
+			}
+		}
+	}
 	down := map[string]sharePath{}
 	var frontier []string
 	for _, e := range handlers {
@@ -245,6 +259,16 @@ func sharesPass(rd *reader, t transport, endpoint contract.Node, depth int, scop
 		if err != nil {
 			return nil, false, err
 		}
+		calls, err := rd.edges(current, "calls", store.Incoming)
+		if err != nil {
+			return nil, false, err
+		}
+		for _, e := range calls {
+			if kind, _, _, err := contract.ParseIdentity(e.Source); err == nil && kind == rpc.KindProcedure {
+				e.Kind, e.Source, e.Target = rpc.EdgeExposes, e.Target, e.Source
+				exposes = append(exposes, e)
+			}
+		}
 		for _, e := range exposes {
 			st, ok := up[e.Source]
 			if !ok || !usable(e) || e.Target == endpoint.Identity {
@@ -266,10 +290,6 @@ func sharesPass(rd *reader, t transport, endpoint contract.Node, depth int, scop
 				best[e.ID] = e
 			}
 			others = append(others, e.Target)
-		}
-		calls, err := rd.edges(current, "calls", store.Incoming)
-		if err != nil {
-			return nil, false, err
 		}
 		for _, e := range calls {
 			st, ok := up[e.Target]

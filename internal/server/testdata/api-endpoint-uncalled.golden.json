@@ -12,6 +12,10 @@
       "framework": "express",
       "handler": null,
       "handler_inline": true,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [
@@ -212,8 +216,61 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
+  },
+  "login_check": {
+    "assumption_ids": [],
+    "checks": [],
+    "file": "user/server.js",
+    "framework": "express",
+    "front": {
+      "asked_by": [],
+      "callers": [],
+      "confidence": 0.3,
+      "gateways": [
+        {
+          "file": "web/default.conf",
+          "kind": "open",
+          "line": 3,
+          "path": "/api/user/history/{id}",
+          "refuses": false,
+          "text": "web/default.conf:3 forwards /api/user/history/{id} to this route without a login check."
+        }
+      ],
+      "line": "web/default.conf:3 forwards to it without a login check",
+      "only_behind_checks": false,
+      "other_calls": [],
+      "port": {
+        "file": "docker-compose.yml",
+        "service": "user",
+        "state": "none"
+      },
+      "text": [
+        "web/default.conf:3 forwards /api/user/history/{id} to this route without a login check.",
+        "docker-compose.yml publishes no port of user."
+      ],
+      "unplaced": 0
+    },
+    "handler": "",
+    "id": "route:user/server.js#GET%20%2Fhistory%2F%3Aid",
+    "kind": "route",
+    "line": 7,
+    "method": "GET",
+    "off": [],
+    "path": "/history/{id}",
+    "path_known": true,
+    "reads": [],
+    "reason_count": 0,
+    "reason_ids": [],
+    "reasons": [],
+    "state": "none_seen",
+    "steps": [],
+    "tables_read_complete": false,
+    "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+    "tables_written": [],
+    "tables_written_by_check": [],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
   },
   "model_tables": [],
   "near_misses": [],

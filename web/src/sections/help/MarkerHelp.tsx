@@ -7,9 +7,9 @@
 
 import type { ReactNode } from "react";
 
-import { KindChip } from "@/components/markers/Markers";
 import { ENTRY_CALLERS_TEXT } from "@/sections/api/entryParts";
 import { ABSENT_GLYPH, MARKER_ORDER, MARKERS, NOT_STATED, type MarkerDef } from "@/lib/markers";
+import { cn } from "@/lib/utils";
 import { CHANGE_GLYPHS } from "@/sections/changes/chips";
 import type { Block } from "@/sections/help/markdown";
 
@@ -34,7 +34,7 @@ export interface MarkerHelpRow {
 export function markerHelpRows(): MarkerHelpRow[] {
   const rows: MarkerHelpRow[] = MARKER_ORDER.map((k) => {
     const d: MarkerDef = MARKERS[k];
-    return { key: k, glyph: d.chip ? <KindChip kind={k} /> : <d.Icon aria-hidden="true" className="size-4" />, plain: d.plain, term: d.term, full: d.full, lists: d.lists };
+    return { key: k, glyph: <d.Icon aria-hidden="true" className={cn("size-4", d.colour)} />, plain: d.plain, term: d.term, full: d.full, lists: d.lists };
   });
   rows.push({ key: "absent", glyph: <span className="font-mono">{ABSENT_GLYPH}</span>, plain: "none: the source states no value", term: "none", full: "A value the source states as none (a column without a default). Never drawn like an unknown value.", lists: "Schema columns" });
   for (const g of CHANGE_GLYPHS) rows.push({ key: `change:${g.change}`, glyph: <span className="font-mono font-bold">{g.sign}</span>, plain: g.word, term: g.change, full: `${g.word}: the item's change between the two indexes compared (diff colours; the word is in the tooltip).`, lists: "Changes" });

@@ -142,3 +142,7 @@ func matchSegments(patterns, parts []string) bool {
 	ok, _ := path.Match(patterns[0], parts[0])
 	return ok && matchSegments(patterns[1:], parts[1:])
 }
+
+// ClassifyFolder is Classify for a file directly in the folder whose own
+// name says nothing: the scope of a folder no single file stands for.
+func ClassifyFolder(folder string, rules Rules) Scope { return Classify(folder+"/_", rules) }

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 	"github.com/graphvein/graphvein/internal/secretmask/planted"
 	"github.com/graphvein/graphvein/internal/store"
@@ -32,7 +33,7 @@ func TestPayloadRowHoldsNoSecret(t *testing.T) {
 			t.Fatal("cli.py holds no planted value")
 		}
 		s, repository := open()
-		opt := Options{Repository: repository, Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := Options{Repository: repository, Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 		if _, err := Emit(ctx, root, s, io.Discard, opt); err != nil {
 			t.Fatal(err)
 		}

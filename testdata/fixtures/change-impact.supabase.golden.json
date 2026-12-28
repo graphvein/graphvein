@@ -1,0 +1,2655 @@
+{
+  "base": "previous",
+  "hidden_tests": 0,
+  "impacts": [
+    {
+      "impact": {
+        "caps": [
+          "depth"
+        ],
+        "depth": 3,
+        "entry_points": [
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "route",
+            "node": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+            "provenance": "inferred",
+            "wording": "handled by the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/hello/index.ts#hello",
+            "provenance": "inferred",
+            "wording": "runs the changed code"
+          }
+        ],
+        "paths": [
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:apps/web/lib/load.ts#load",
+            "provenance": "inferred",
+            "relation": "I25",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "apps/web/lib/load.ts",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 9,
+                      "start_column": 9,
+                      "start_line": 9
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:apps/web/lib/load.ts#load",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              }
+            ],
+            "wording": "calls this database function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:src/kept.ts#viaKept",
+            "provenance": "inferred",
+            "relation": "I25",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/kept.ts",
+                    "span": {
+                      "end_column": 47,
+                      "end_line": 27,
+                      "start_column": 9,
+                      "start_line": 27
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:src/kept.ts#viaKept",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              }
+            ],
+            "wording": "calls this database function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:src/rpc.ts#literal",
+            "provenance": "inferred",
+            "relation": "I25",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/rpc.ts",
+                    "span": {
+                      "end_column": 44,
+                      "end_line": 7,
+                      "start_column": 9,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:src/rpc.ts#literal",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              }
+            ],
+            "wording": "calls this database function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:src/rpc.ts#moduleConst",
+            "provenance": "inferred",
+            "relation": "I25",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/rpc.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 11,
+                      "start_column": 9,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:src/rpc.ts#moduleConst",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              }
+            ],
+            "wording": "calls this database function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:supabase/functions/hello/index.ts#handler",
+            "provenance": "inferred",
+            "relation": "I25",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 60,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:supabase/functions/hello/index.ts#handler",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              }
+            ],
+            "wording": "calls this database function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/hello/index.ts#hello",
+            "provenance": "inferred",
+            "relation": "I24",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 60,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:supabase/functions/hello/index.ts#handler",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              }
+            ],
+            "wording": "runs the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "file",
+            "node": "file:supabase/functions/hello/index.ts#supabase%2Ffunctions%2Fhello%2Findex.ts",
+            "provenance": "inferred",
+            "relation": "I15",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 60,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:supabase/functions/hello/index.ts#handler",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 18,
+                      "end_line": 11,
+                      "start_column": 11,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "passes_function",
+                "provenance": "fact",
+                "relation": "I15",
+                "removed": false,
+                "source": "file:supabase/functions/hello/index.ts#supabase%2Ffunctions%2Fhello%2Findex.ts",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              }
+            ],
+            "wording": "passes this as callback, call not modelled"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:apps/web/app/api/total/route.ts#GET",
+            "provenance": "inferred",
+            "relation": "I1",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "apps/web/lib/load.ts",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 9,
+                      "start_column": 9,
+                      "start_line": 9
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:apps/web/lib/load.ts#load",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "span": {
+                      "end_column": 31,
+                      "end_line": 4,
+                      "start_column": 25,
+                      "start_line": 4
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:apps/web/app/api/total/route.ts#GET",
+                "target": "function:apps/web/lib/load.ts#load",
+                "via": null
+              }
+            ],
+            "wording": "calls the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "file",
+            "node": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 60,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:supabase/functions/hello/index.ts#handler",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/mapped/index.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 6,
+                      "start_column": 8,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "function",
+            "node": "function:src/invoke.ts#anyMethod",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 60,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:supabase/functions/hello/index.ts#handler",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/invoke.ts",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 22,
+                      "start_column": 9,
+                      "start_line": 22
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:src/invoke.ts#anyMethod",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "function",
+            "node": "function:src/invoke.ts#plain",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 60,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:supabase/functions/hello/index.ts#handler",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/invoke.ts",
+                    "span": {
+                      "end_column": 68,
+                      "end_line": 5,
+                      "start_column": 9,
+                      "start_line": 5
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:src/invoke.ts#plain",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "route",
+            "node": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+            "provenance": "inferred",
+            "relation": "I4",
+            "route_paths": [
+              {
+                "scope": null,
+                "template": "/api/total",
+                "trailing_slash": false
+              }
+            ],
+            "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "apps/web/lib/load.ts",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 9,
+                      "start_column": 9,
+                      "start_line": 9
+                    }
+                  }
+                ],
+                "kind": "calls_db_function",
+                "provenance": "inferred",
+                "relation": "I25",
+                "removed": false,
+                "source": "function:apps/web/lib/load.ts#load",
+                "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "span": {
+                      "end_column": 31,
+                      "end_line": 4,
+                      "start_column": 25,
+                      "start_line": 4
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:apps/web/app/api/total/route.ts#GET",
+                "target": "function:apps/web/lib/load.ts#load",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 6,
+                      "start_column": 0,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "exposes_route",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:apps/web/app/api/total/route.ts#GET",
+                "target": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+                "via": null
+              }
+            ],
+            "wording": "handled by the changed code"
+          }
+        ],
+        "seeds": [
+          "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29"
+        ],
+        "table_uses": [],
+        "unknowns": {
+          "blind_spots": [],
+          "gap_nodes": [],
+          "near_misses": [],
+          "not_extracted": [
+            {
+              "nodes": [],
+              "relation": "I11"
+            }
+          ],
+          "untraversed": {
+            "alters": 1,
+            "contains": 8
+          }
+        }
+      },
+      "seed": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29"
+    },
+    {
+      "impact": {
+        "caps": [],
+        "depth": 3,
+        "entry_points": [
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "route",
+            "node": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+            "provenance": "inferred",
+            "wording": "handled by the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/mapped/index.ts#mapped",
+            "provenance": "inferred",
+            "wording": "runs the changed code"
+          }
+        ],
+        "paths": [
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "file",
+            "node": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "edge_function:supabase/functions/hello/index.ts#hello",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/mapped/index.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 6,
+                      "start_column": 8,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:apps/web/lib/load.ts#load",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "edge_function:supabase/functions/hello/index.ts#hello",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "apps/web/lib/load.ts",
+                    "span": {
+                      "end_column": 59,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:apps/web/lib/load.ts#load",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:src/invoke.ts#anyMethod",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "edge_function:supabase/functions/hello/index.ts#hello",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/invoke.ts",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 22,
+                      "start_column": 9,
+                      "start_line": 22
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:src/invoke.ts#anyMethod",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:src/invoke.ts#plain",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "edge_function:supabase/functions/hello/index.ts#hello",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/invoke.ts",
+                    "span": {
+                      "end_column": 68,
+                      "end_line": 5,
+                      "start_column": 9,
+                      "start_line": 5
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:src/invoke.ts#plain",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/mapped/index.ts#mapped",
+            "provenance": "inferred",
+            "relation": "I24",
+            "seed": "edge_function:supabase/functions/hello/index.ts#hello",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/mapped/index.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 6,
+                      "start_column": 8,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/mapped/index.ts",
+                    "span": {
+                      "end_column": 0,
+                      "end_line": 9,
+                      "start_column": 0,
+                      "start_line": 1
+                    }
+                  }
+                ],
+                "kind": "runs_module",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/mapped/index.ts#mapped",
+                "target": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+                "via": null
+              }
+            ],
+            "wording": "runs the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:apps/web/app/api/total/route.ts#GET",
+            "provenance": "inferred",
+            "relation": "I1",
+            "seed": "edge_function:supabase/functions/hello/index.ts#hello",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "apps/web/lib/load.ts",
+                    "span": {
+                      "end_column": 59,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:apps/web/lib/load.ts#load",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "span": {
+                      "end_column": 31,
+                      "end_line": 4,
+                      "start_column": 25,
+                      "start_line": 4
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:apps/web/app/api/total/route.ts#GET",
+                "target": "function:apps/web/lib/load.ts#load",
+                "via": null
+              }
+            ],
+            "wording": "calls the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "route",
+            "node": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+            "provenance": "inferred",
+            "relation": "I4",
+            "route_paths": [
+              {
+                "scope": null,
+                "template": "/api/total",
+                "trailing_slash": false
+              }
+            ],
+            "seed": "edge_function:supabase/functions/hello/index.ts#hello",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "apps/web/lib/load.ts",
+                    "span": {
+                      "end_column": 59,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:apps/web/lib/load.ts#load",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "span": {
+                      "end_column": 31,
+                      "end_line": 4,
+                      "start_column": 25,
+                      "start_line": 4
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:apps/web/app/api/total/route.ts#GET",
+                "target": "function:apps/web/lib/load.ts#load",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "span": {
+                      "end_column": 1,
+                      "end_line": 6,
+                      "start_column": 0,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "exposes_route",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:apps/web/app/api/total/route.ts#GET",
+                "target": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+                "via": null
+              }
+            ],
+            "wording": "handled by the changed code"
+          }
+        ],
+        "seeds": [
+          "edge_function:supabase/functions/hello/index.ts#hello"
+        ],
+        "table_uses": [],
+        "unknowns": {
+          "blind_spots": [],
+          "gap_nodes": [],
+          "near_misses": [],
+          "not_extracted": [
+            {
+              "nodes": [],
+              "relation": "I11"
+            }
+          ],
+          "untraversed": {
+            "contains": 6
+          }
+        }
+      },
+      "seed": "edge_function:supabase/functions/hello/index.ts#hello"
+    },
+    {
+      "impact": {
+        "caps": [],
+        "depth": 3,
+        "entry_points": [
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/report/main.ts#report",
+            "provenance": "inferred",
+            "wording": "runs the changed code"
+          }
+        ],
+        "paths": [
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:supabase/functions/report/main.ts#build",
+            "provenance": "inferred",
+            "relation": "I23",
+            "seed": "storage_bucket:supabase/config.toml#exports",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/report/main.ts",
+                    "span": {
+                      "end_column": 77,
+                      "end_line": 5,
+                      "start_column": 25,
+                      "start_line": 5
+                    }
+                  }
+                ],
+                "kind": "reads_bucket",
+                "provenance": "inferred",
+                "relation": "I23",
+                "removed": false,
+                "source": "function:supabase/functions/report/main.ts#build",
+                "target": "storage_bucket:supabase/config.toml#exports",
+                "via": null
+              }
+            ],
+            "wording": "reads this storage bucket"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/report/main.ts#report",
+            "provenance": "inferred",
+            "relation": "I24",
+            "seed": "storage_bucket:supabase/config.toml#exports",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/report/main.ts",
+                    "span": {
+                      "end_column": 77,
+                      "end_line": 5,
+                      "start_column": 25,
+                      "start_line": 5
+                    }
+                  }
+                ],
+                "kind": "reads_bucket",
+                "provenance": "inferred",
+                "relation": "I23",
+                "removed": false,
+                "source": "function:supabase/functions/report/main.ts#build",
+                "target": "storage_bucket:supabase/config.toml#exports",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/report/main.ts",
+                    "span": {
+                      "end_column": 37,
+                      "end_line": 9,
+                      "start_column": 30,
+                      "start_line": 9
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/report/main.ts#report",
+                "target": "function:supabase/functions/report/main.ts#build",
+                "via": null
+              }
+            ],
+            "wording": "runs the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "function",
+            "node": "function:src/invoke.ts#typed",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "storage_bucket:supabase/config.toml#exports",
+            "steps": [
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/report/main.ts",
+                    "span": {
+                      "end_column": 77,
+                      "end_line": 5,
+                      "start_column": 25,
+                      "start_line": 5
+                    }
+                  }
+                ],
+                "kind": "reads_bucket",
+                "provenance": "inferred",
+                "relation": "I23",
+                "removed": false,
+                "source": "function:supabase/functions/report/main.ts#build",
+                "target": "storage_bucket:supabase/config.toml#exports",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/report/main.ts",
+                    "span": {
+                      "end_column": 37,
+                      "end_line": 9,
+                      "start_column": 30,
+                      "start_line": 9
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/report/main.ts#report",
+                "target": "function:supabase/functions/report/main.ts#build",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/invoke.ts",
+                    "span": {
+                      "end_column": 117,
+                      "end_line": 9,
+                      "start_column": 25,
+                      "start_line": 9
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:src/invoke.ts#typed",
+                "target": "edge_function:supabase/functions/report/main.ts#report",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          }
+        ],
+        "seeds": [
+          "storage_bucket:supabase/config.toml#exports"
+        ],
+        "table_uses": [],
+        "unknowns": {
+          "blind_spots": [],
+          "gap_nodes": [],
+          "near_misses": [],
+          "not_extracted": [
+            {
+              "nodes": [],
+              "relation": "I11"
+            }
+          ],
+          "untraversed": {
+            "contains": 3
+          }
+        }
+      },
+      "seed": "storage_bucket:supabase/config.toml#exports"
+    },
+    {
+      "impact": {
+        "caps": [
+          "depth"
+        ],
+        "depth": 3,
+        "entry_points": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/hello/index.ts#hello",
+            "provenance": "fact",
+            "wording": "runs the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/mapped/index.ts#mapped",
+            "provenance": "inferred",
+            "wording": "runs the changed code"
+          }
+        ],
+        "paths": [
+          {
+            "claim": "depends on",
+            "confidence": 1,
+            "distance": 1,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/hello/index.ts#hello",
+            "provenance": "fact",
+            "relation": "I24",
+            "seed": "function:supabase/functions/hello/index.ts#handler",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              }
+            ],
+            "wording": "runs the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": null,
+            "distance": 1,
+            "kind": "file",
+            "node": "file:supabase/functions/hello/index.ts#supabase%2Ffunctions%2Fhello%2Findex.ts",
+            "provenance": "inferred",
+            "relation": "I15",
+            "seed": "function:supabase/functions/hello/index.ts#handler",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 18,
+                      "end_line": 11,
+                      "start_column": 11,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "passes_function",
+                "provenance": "fact",
+                "relation": "I15",
+                "removed": false,
+                "source": "file:supabase/functions/hello/index.ts#supabase%2Ffunctions%2Fhello%2Findex.ts",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              }
+            ],
+            "wording": "passes this as callback, call not modelled"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "file",
+            "node": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "function:supabase/functions/hello/index.ts#handler",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/mapped/index.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 6,
+                      "start_column": 8,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:apps/web/lib/load.ts#load",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "function:supabase/functions/hello/index.ts#handler",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "apps/web/lib/load.ts",
+                    "span": {
+                      "end_column": 59,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:apps/web/lib/load.ts#load",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:src/invoke.ts#anyMethod",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "function:supabase/functions/hello/index.ts#handler",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/invoke.ts",
+                    "span": {
+                      "end_column": 55,
+                      "end_line": 22,
+                      "start_column": 9,
+                      "start_line": 22
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:src/invoke.ts#anyMethod",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 2,
+            "kind": "function",
+            "node": "function:src/invoke.ts#plain",
+            "provenance": "inferred",
+            "relation": "I22",
+            "seed": "function:supabase/functions/hello/index.ts#handler",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "src/invoke.ts",
+                    "span": {
+                      "end_column": 68,
+                      "end_line": 5,
+                      "start_column": 9,
+                      "start_line": 5
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:src/invoke.ts#plain",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              }
+            ],
+            "wording": "invokes this edge function"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "edge_function",
+            "node": "edge_function:supabase/functions/mapped/index.ts#mapped",
+            "provenance": "inferred",
+            "relation": "I24",
+            "seed": "function:supabase/functions/hello/index.ts#handler",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/mapped/index.ts",
+                    "span": {
+                      "end_column": 42,
+                      "end_line": 6,
+                      "start_column": 8,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/mapped/index.ts",
+                    "span": {
+                      "end_column": 0,
+                      "end_line": 9,
+                      "start_column": 0,
+                      "start_line": 1
+                    }
+                  }
+                ],
+                "kind": "runs_module",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/mapped/index.ts#mapped",
+                "target": "file:supabase/functions/mapped/index.ts#supabase%2Ffunctions%2Fmapped%2Findex.ts",
+                "via": null
+              }
+            ],
+            "wording": "runs the changed code"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.6,
+            "distance": 3,
+            "kind": "function",
+            "node": "function:apps/web/app/api/total/route.ts#GET",
+            "provenance": "inferred",
+            "relation": "I1",
+            "seed": "function:supabase/functions/hello/index.ts#handler",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "supabase/functions/hello/index.ts",
+                    "span": {
+                      "end_column": 19,
+                      "end_line": 11,
+                      "start_column": 0,
+                      "start_line": 11
+                    }
+                  }
+                ],
+                "kind": "runs_function",
+                "provenance": "fact",
+                "relation": "I24",
+                "removed": false,
+                "source": "edge_function:supabase/functions/hello/index.ts#hello",
+                "target": "function:supabase/functions/hello/index.ts#handler",
+                "via": null
+              },
+              {
+                "confidence": 0.6,
+                "evidence": [
+                  {
+                    "file": "apps/web/lib/load.ts",
+                    "span": {
+                      "end_column": 59,
+                      "end_line": 7,
+                      "start_column": 25,
+                      "start_line": 7
+                    }
+                  }
+                ],
+                "kind": "invokes_edge_function",
+                "provenance": "inferred",
+                "relation": "I22",
+                "removed": false,
+                "source": "function:apps/web/lib/load.ts#load",
+                "target": "edge_function:supabase/functions/hello/index.ts#hello",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "span": {
+                      "end_column": 31,
+                      "end_line": 4,
+                      "start_column": 25,
+                      "start_line": 4
+                    }
+                  }
+                ],
+                "kind": "calls",
+                "provenance": "fact",
+                "relation": "I1",
+                "removed": false,
+                "source": "function:apps/web/app/api/total/route.ts#GET",
+                "target": "function:apps/web/lib/load.ts#load",
+                "via": null
+              }
+            ],
+            "wording": "calls the changed code"
+          }
+        ],
+        "seeds": [
+          "function:supabase/functions/hello/index.ts#handler"
+        ],
+        "table_uses": [],
+        "unknowns": {
+          "blind_spots": [],
+          "gap_nodes": [],
+          "near_misses": [],
+          "not_extracted": [
+            {
+              "nodes": [],
+              "relation": "I11"
+            }
+          ],
+          "untraversed": {
+            "contains": 5
+          }
+        }
+      },
+      "seed": "function:supabase/functions/hello/index.ts#handler"
+    }
+  ],
+  "items": [
+    {
+      "after": {
+        "fields": {
+          "confidence": 0.6,
+          "provenance": "inferred"
+        },
+        "file": "src/storage.ts",
+        "span": {
+          "end_column": 70,
+          "end_line": 19,
+          "start_column": 9,
+          "start_line": 19
+        }
+      },
+      "before": null,
+      "cause": "code",
+      "change": "added",
+      "confidence": 0.6,
+      "fields": [],
+      "group": "supabase",
+      "hints": [],
+      "id": "edge:[\"reads_bucket\",\"function:src/storage.ts#configured\",\"storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars\"]",
+      "identity": "[\"reads_bucket\",\"function:src/storage.ts#configured\",\"storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars\"]",
+      "impact_count": null,
+      "kind": "reads_bucket",
+      "labels": [],
+      "name": "function:src/storage.ts#configured -\u003e storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars",
+      "provenance": "inferred",
+      "reason": null,
+      "record": "edge",
+      "row": "C24",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "a",
+              "type": "int4",
+              "variadic": false
+            },
+            {
+              "default": false,
+              "name": "b",
+              "type": "int4",
+              "variadic": false
+            }
+          ],
+          "definition_hash": "sha256:831ff4cc9604aaa7a93ba3e12020d5d78ccb5771b5409e52ea411bdae3266b70",
+          "language": "sql",
+          "name": "add",
+          "returns": "int",
+          "schema": "public",
+          "security": "invoker",
+          "uncertain": false
+        },
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "span": {
+          "end_column": 56,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "before": {
+        "fields": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "a",
+              "type": "int4",
+              "variadic": false
+            },
+            {
+              "default": false,
+              "name": "b",
+              "type": "int4",
+              "variadic": false
+            }
+          ],
+          "definition_hash": "sha256:f3b126edd7132fc23b0bbad2e428792b4a2b938621537173bba287533817ff6e",
+          "language": "sql",
+          "name": "add",
+          "returns": "int",
+          "schema": "public",
+          "security": "invoker",
+          "uncertain": false
+        },
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "span": {
+          "end_column": 52,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:831ff4cc9604aaa7a93ba3e12020d5d78ccb5771b5409e52ea411bdae3266b70",
+          "before": "sha256:f3b126edd7132fc23b0bbad2e428792b4a2b938621537173bba287533817ff6e",
+          "change": "changed",
+          "name": "definition_hash"
+        }
+      ],
+      "group": "supabase",
+      "hints": [],
+      "id": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+      "identity": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+      "impact_count": 12,
+      "kind": "db_function",
+      "labels": [],
+      "name": "public.add(integer,integer)",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C24",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:8b3300e20e01d6c60b7dd8db7b446807f195f1c3ec861f6a963708c552573f3f",
+          "enabled": null,
+          "entry": "supabase/functions/hello/index.ts",
+          "entry_unresolved": false,
+          "name": "hello",
+          "verify_jwt": false
+        },
+        "file": "supabase/functions/hello/index.ts",
+        "span": {
+          "end_column": 0,
+          "end_line": 12,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:51ebd7f931927c0e193ebbc00d8fc4c1823500440fd74db0d8c608bcd18a4d0e",
+          "enabled": null,
+          "entry": "supabase/functions/hello/index.ts",
+          "entry_unresolved": false,
+          "name": "hello",
+          "verify_jwt": false
+        },
+        "file": "supabase/functions/hello/index.ts",
+        "span": {
+          "end_column": 0,
+          "end_line": 12,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:8b3300e20e01d6c60b7dd8db7b446807f195f1c3ec861f6a963708c552573f3f",
+          "before": "sha256:51ebd7f931927c0e193ebbc00d8fc4c1823500440fd74db0d8c608bcd18a4d0e",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "supabase",
+      "hints": [],
+      "id": "edge_function:supabase/functions/hello/index.ts#hello",
+      "identity": "edge_function:supabase/functions/hello/index.ts#hello",
+      "impact_count": 7,
+      "kind": "edge_function",
+      "labels": [],
+      "name": "hello",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C24",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "declared_in": [
+            "config"
+          ],
+          "name": "exports",
+          "public": true
+        },
+        "file": "supabase/config.toml",
+        "span": {
+          "end_column": 25,
+          "end_line": 23,
+          "start_column": 0,
+          "start_line": 21
+        }
+      },
+      "before": {
+        "fields": {
+          "declared_in": [
+            "config"
+          ],
+          "name": "exports",
+          "public": false
+        },
+        "file": "supabase/config.toml",
+        "span": {
+          "end_column": 25,
+          "end_line": 23,
+          "start_column": 0,
+          "start_line": 21
+        }
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": true,
+          "before": false,
+          "change": "changed",
+          "name": "public"
+        }
+      ],
+      "group": "supabase",
+      "hints": [],
+      "id": "storage_bucket:supabase/config.toml#exports",
+      "identity": "storage_bucket:supabase/config.toml#exports",
+      "impact_count": 3,
+      "kind": "storage_bucket",
+      "labels": [],
+      "name": "exports",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C24",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": null,
+      "before": {
+        "fields": {
+          "confidence": 0.6,
+          "provenance": "inferred"
+        },
+        "file": "src/storage.ts",
+        "span": {
+          "end_column": 70,
+          "end_line": 19,
+          "start_column": 9,
+          "start_line": 19
+        }
+      },
+      "cause": "code",
+      "change": "removed",
+      "confidence": 0.6,
+      "fields": [],
+      "group": "supabase",
+      "hints": [],
+      "id": "edge:[\"reads_bucket\",\"function:src/storage.ts#configured\",\"storage_bucket:supabase/config.toml#exports\"]",
+      "identity": "[\"reads_bucket\",\"function:src/storage.ts#configured\",\"storage_bucket:supabase/config.toml#exports\"]",
+      "impact_count": null,
+      "kind": "reads_bucket",
+      "labels": [],
+      "name": "function:src/storage.ts#configured -\u003e storage_bucket:supabase/config.toml#exports",
+      "provenance": "inferred",
+      "reason": null,
+      "record": "edge",
+      "row": "C24",
+      "test": false,
+      "wording": "no_longer_in_index"
+    },
+    {
+      "after": {
+        "fields": {
+          "applied": null,
+          "content_hash": "sha256:c141260c4d7e7e96f414da66e972e41b60f79bb4b22a173e2687a31ef7446be3",
+          "order": 2
+        },
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "span": {
+          "end_column": 0,
+          "end_line": 33,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "before": {
+        "fields": {
+          "applied": null,
+          "content_hash": "sha256:765c38051ffb280b2f6cccc72338daffad7b0d731212c7ad38d48e87114680f5",
+          "order": 2
+        },
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "span": {
+          "end_column": 0,
+          "end_line": 33,
+          "start_column": 0,
+          "start_line": 1
+        }
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:c141260c4d7e7e96f414da66e972e41b60f79bb4b22a173e2687a31ef7446be3",
+          "before": "sha256:765c38051ffb280b2f6cccc72338daffad7b0d731212c7ad38d48e87114680f5",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "migrations",
+      "hints": [],
+      "id": "migration:supabase/migrations/20240102000000_changes.sql#migration",
+      "identity": "migration:supabase/migrations/20240102000000_changes.sql#migration",
+      "impact_count": null,
+      "kind": "migration",
+      "labels": [
+        "edited"
+      ],
+      "name": "migration",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C10",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {},
+        "file": "src/storage.ts",
+        "span": {
+          "end_column": 1,
+          "end_line": 20,
+          "start_column": 0,
+          "start_line": 18
+        }
+      },
+      "before": {
+        "fields": {},
+        "file": "src/storage.ts",
+        "span": {
+          "end_column": 1,
+          "end_line": 20,
+          "start_column": 0,
+          "start_line": 18
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "code",
+      "hints": [],
+      "id": "function:src/storage.ts#configured",
+      "identity": "function:src/storage.ts#configured",
+      "impact_count": null,
+      "kind": "function",
+      "labels": [],
+      "name": "configured",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C2",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {},
+        "file": "supabase/functions/hello/index.ts",
+        "span": {
+          "end_column": 1,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 6
+        }
+      },
+      "before": {
+        "fields": {},
+        "file": "supabase/functions/hello/index.ts",
+        "span": {
+          "end_column": 1,
+          "end_line": 9,
+          "start_column": 0,
+          "start_line": 6
+        }
+      },
+      "cause": "code",
+      "change": "body_changed",
+      "confidence": null,
+      "fields": [],
+      "group": "code",
+      "hints": [],
+      "id": "function:supabase/functions/hello/index.ts#handler",
+      "identity": "function:supabase/functions/hello/index.ts#handler",
+      "impact_count": 8,
+      "kind": "function",
+      "labels": [],
+      "name": "handler",
+      "provenance": null,
+      "reason": null,
+      "record": "node",
+      "row": "C2",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:a75bf99cf7e27054256368cd86752ea70ebe3fb6813576e89f4059a1dd152733",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "src/storage.ts"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:5869d4e78ffea4790eddb800f5c3b8f5ab3f4b9fafa11660d949093c1a595c97",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "src/storage.ts"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:a75bf99cf7e27054256368cd86752ea70ebe3fb6813576e89f4059a1dd152733",
+          "before": "sha256:5869d4e78ffea4790eddb800f5c3b8f5ab3f4b9fafa11660d949093c1a595c97",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:src/storage.ts",
+      "identity": "src/storage.ts",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "src/storage.ts",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:7ac9f1e67fc829f190790e6bf13bc9daa2c2f9d645e559bade1b4e9ade767145",
+          "language": "toml",
+          "precision": "best_effort"
+        },
+        "file": "supabase/config.toml"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:c8a0e8e8b9920c8d34af232bffcebdcb88221da76c39b92a683e27f34a2f7611",
+          "language": "toml",
+          "precision": "best_effort"
+        },
+        "file": "supabase/config.toml"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:7ac9f1e67fc829f190790e6bf13bc9daa2c2f9d645e559bade1b4e9ade767145",
+          "before": "sha256:c8a0e8e8b9920c8d34af232bffcebdcb88221da76c39b92a683e27f34a2f7611",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:supabase/config.toml",
+      "identity": "supabase/config.toml",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "supabase/config.toml",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:8b3300e20e01d6c60b7dd8db7b446807f195f1c3ec861f6a963708c552573f3f",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "supabase/functions/hello/index.ts"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:51ebd7f931927c0e193ebbc00d8fc4c1823500440fd74db0d8c608bcd18a4d0e",
+          "language": "typescript",
+          "precision": "precise"
+        },
+        "file": "supabase/functions/hello/index.ts"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:8b3300e20e01d6c60b7dd8db7b446807f195f1c3ec861f6a963708c552573f3f",
+          "before": "sha256:51ebd7f931927c0e193ebbc00d8fc4c1823500440fd74db0d8c608bcd18a4d0e",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:supabase/functions/hello/index.ts",
+      "identity": "supabase/functions/hello/index.ts",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "supabase/functions/hello/index.ts",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    },
+    {
+      "after": {
+        "fields": {
+          "content_hash": "sha256:c141260c4d7e7e96f414da66e972e41b60f79bb4b22a173e2687a31ef7446be3",
+          "language": "sql",
+          "precision": "best_effort"
+        },
+        "file": "supabase/migrations/20240102000000_changes.sql"
+      },
+      "before": {
+        "fields": {
+          "content_hash": "sha256:765c38051ffb280b2f6cccc72338daffad7b0d731212c7ad38d48e87114680f5",
+          "language": "sql",
+          "precision": "best_effort"
+        },
+        "file": "supabase/migrations/20240102000000_changes.sql"
+      },
+      "cause": "code",
+      "change": "changed",
+      "confidence": null,
+      "fields": [
+        {
+          "after": "sha256:c141260c4d7e7e96f414da66e972e41b60f79bb4b22a173e2687a31ef7446be3",
+          "before": "sha256:765c38051ffb280b2f6cccc72338daffad7b0d731212c7ad38d48e87114680f5",
+          "change": "changed",
+          "name": "content_hash"
+        }
+      ],
+      "group": "files",
+      "hints": [],
+      "id": "file:supabase/migrations/20240102000000_changes.sql",
+      "identity": "supabase/migrations/20240102000000_changes.sql",
+      "impact_count": null,
+      "kind": "file",
+      "labels": [],
+      "name": "supabase/migrations/20240102000000_changes.sql",
+      "provenance": null,
+      "reason": null,
+      "record": "file",
+      "row": "C1",
+      "test": false,
+      "wording": null
+    }
+  ],
+  "repository": "fixture",
+  "summary": {
+    "base": {
+      "dirty": null,
+      "extractor": {
+        "name": "graphvein",
+        "version": "extractors-72"
+      },
+      "finished_at": "\u003ctime-1\u003e",
+      "gaps": [],
+      "gaps_truncated": false,
+      "kind": "run",
+      "partial": false,
+      "partial_reasons": [],
+      "repository": "fixture",
+      "run": "\u003crun-1\u003e"
+    },
+    "contract_version": "T019-r11",
+    "extractor_changed": false,
+    "extractor_recheck": null,
+    "file_metadata_only": 0,
+    "groups": [
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "routes",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "client_calls",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "api_operations",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "ipc",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "server_actions",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "rpc_procedures",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "cli_commands",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "mcp_tools",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 5
+        },
+        "changes": {
+          "added": 1,
+          "changed": 3,
+          "removed": 1
+        },
+        "context": 0,
+        "group": "supabase",
+        "hidden_tests": 0,
+        "items": 5,
+        "kinds": {
+          "db_function": 1,
+          "edge_function": 1,
+          "reads_bucket": 2,
+          "storage_bucket": 1
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "migration_tables",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "model_tables",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 1
+        },
+        "changes": {
+          "changed": 1
+        },
+        "context": 0,
+        "group": "migrations",
+        "hidden_tests": 0,
+        "items": 1,
+        "kinds": {
+          "migration": 1
+        },
+        "moves": 1,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 2
+        },
+        "changes": {
+          "body_changed": 2
+        },
+        "context": 0,
+        "group": "code",
+        "hidden_tests": 0,
+        "items": 2,
+        "kinds": {
+          "function": 2
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "angular",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "react",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "architecture",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {
+          "code": 4
+        },
+        "changes": {
+          "changed": 4
+        },
+        "context": 4,
+        "group": "files",
+        "hidden_tests": 0,
+        "items": 4,
+        "kinds": {
+          "file": 4
+        },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "gaps",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "other",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 1,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "unclassified",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      }
+    ],
+    "head": {
+      "dirty": null,
+      "extractor": {
+        "name": "graphvein",
+        "version": "extractors-72"
+      },
+      "finished_at": "\u003ctime-2\u003e",
+      "gaps": [],
+      "gaps_truncated": false,
+      "kind": "current",
+      "partial": false,
+      "partial_reasons": [],
+      "repository": "fixture",
+      "run": "\u003crun-2\u003e"
+    },
+    "head_commit_differs": false,
+    "locations": 0,
+    "not_extracted": [
+      "architecture"
+    ],
+    "partial": false,
+    "total": 12
+  }
+}

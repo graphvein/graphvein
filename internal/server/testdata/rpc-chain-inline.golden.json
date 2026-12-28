@@ -1,0 +1,756 @@
+{
+  "api_version": 0,
+  "caps": {
+    "depth": 10,
+    "fan_out": 200,
+    "members": 2000
+  },
+  "depth": 6,
+  "direction": "both",
+  "down": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/server/routers/post.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 9,
+              "start_column": 35,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+        "kind": "calls",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "function:src/server/services.ts#loadPosts",
+        "wording": "calls"
+      }
+    ],
+    "ends": [],
+    "hidden_test": 0,
+    "members": 1,
+    "not_followed": {},
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+          ]
+        },
+        "members": [
+          {
+            "command": "article.all",
+            "component": ".",
+            "file": "src/server/routers/post.ts",
+            "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+            "kind": "rpc_procedure",
+            "line": 9,
+            "name": "PROCEDURE all",
+            "parents": [],
+            "qualified_name": "postRouter.PROCEDURE all",
+            "row": "",
+            "status": "rooted",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:src/server/services.ts#loadPosts"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "src/server/services.ts",
+            "id": "function:src/server/services.ts#loadPosts",
+            "kind": "function",
+            "line": 1,
+            "name": "loadPosts",
+            "parents": [
+              "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+            ],
+            "qualified_name": "loadPosts",
+            "row": "CH15",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "map": {
+    "folded": 2,
+    "open_in_flow": true,
+    "per_step": 5,
+    "shown": 13,
+    "steps": 3,
+    "total": 40
+  },
+  "repository": "rpc",
+  "scope": "production",
+  "start": {
+    "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+    "kind": "rpc_procedure",
+    "level": "node"
+  },
+  "up": {
+    "caps": [],
+    "edges": [
+      {
+        "assumptions": [
+          {
+            "id": "trpc_type_router",
+            "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/hooks.tsx",
+            "span": {
+              "end_column": 37,
+              "end_line": 5,
+              "start_column": 14,
+              "start_line": 5
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "inferred 0.6",
+        "to": "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.all.useQuery",
+        "wording": "called by"
+      },
+      {
+        "assumptions": [
+          {
+            "id": "trpc_type_router",
+            "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/hooks.tsx",
+            "span": {
+              "end_column": 50,
+              "end_line": 33,
+              "start_column": 38,
+              "start_line": 33
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "inferred 0.6",
+        "to": "rpc_call:src/client/hooks.tsx#Posts.RPC%20t.post.all",
+        "wording": "called by"
+      },
+      {
+        "assumptions": [
+          {
+            "id": "trpc_type_router",
+            "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/options.tsx",
+            "span": {
+              "end_column": 51,
+              "end_line": 25,
+              "start_column": 23,
+              "start_line": 25
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "inferred 0.6",
+        "to": "rpc_call:src/client/options.tsx#Panel.RPC%20trpc.post.all.queryOptions",
+        "wording": "called by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/server-helpers.ts",
+            "span": {
+              "end_column": 30,
+              "end_line": 19,
+              "start_column": 7,
+              "start_line": 19
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.all.prefetch",
+        "wording": "called by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/server-helpers.ts",
+            "span": {
+              "end_column": 35,
+              "end_line": 9,
+              "start_column": 8,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "rpc_call:src/client/server-helpers.ts#pageProps.RPC%20helpers.post.all.prefetch",
+        "wording": "called by"
+      },
+      {
+        "assumptions": [
+          {
+            "id": "trpc_type_router",
+            "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/vanilla.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 10,
+              "start_column": 8,
+              "start_line": 10
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "inferred 0.6",
+        "to": "rpc_call:src/client/vanilla.ts#run.RPC%20client.post.all.query",
+        "wording": "called by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/server/calls.ts",
+            "span": {
+              "end_column": 28,
+              "end_line": 8,
+              "start_column": 8,
+              "start_line": 8
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "rpc_call:src/server/calls.ts#nightly.RPC%20caller.article.all",
+        "wording": "called by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/hooks.tsx",
+            "span": {
+              "end_column": 37,
+              "end_line": 5,
+              "start_column": 14,
+              "start_line": 5
+            }
+          }
+        ],
+        "from": "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.all.useQuery",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/client/hooks.tsx#Posts",
+        "wording": "made in"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/hooks.tsx",
+            "span": {
+              "end_column": 50,
+              "end_line": 33,
+              "start_column": 38,
+              "start_line": 33
+            }
+          }
+        ],
+        "from": "rpc_call:src/client/hooks.tsx#Posts.RPC%20t.post.all",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/client/hooks.tsx#Posts",
+        "wording": "made in"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/options.tsx",
+            "span": {
+              "end_column": 51,
+              "end_line": 25,
+              "start_column": 23,
+              "start_line": 25
+            }
+          }
+        ],
+        "from": "rpc_call:src/client/options.tsx#Panel.RPC%20trpc.post.all.queryOptions",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/client/options.tsx#Panel",
+        "wording": "made in"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/server-helpers.ts",
+            "span": {
+              "end_column": 30,
+              "end_line": 19,
+              "start_column": 7,
+              "start_line": 19
+            }
+          }
+        ],
+        "from": "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.all.prefetch",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/client/server-helpers.ts#page",
+        "wording": "made in"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/server-helpers.ts",
+            "span": {
+              "end_column": 35,
+              "end_line": 9,
+              "start_column": 8,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "rpc_call:src/client/server-helpers.ts#pageProps.RPC%20helpers.post.all.prefetch",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/client/server-helpers.ts#pageProps",
+        "wording": "made in"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client/vanilla.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 10,
+              "start_column": 8,
+              "start_line": 10
+            }
+          }
+        ],
+        "from": "rpc_call:src/client/vanilla.ts#run.RPC%20client.post.all.query",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/client/vanilla.ts#run",
+        "wording": "made in"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/server/calls.ts",
+            "span": {
+              "end_column": 28,
+              "end_line": 8,
+              "start_column": 8,
+              "start_line": 8
+            }
+          }
+        ],
+        "from": "rpc_call:src/server/calls.ts#nightly.RPC%20caller.article.all",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/server/calls.ts#nightly",
+        "wording": "made in"
+      }
+    ],
+    "ends": [
+      {
+        "member": "function:src/client/hooks.tsx#Posts",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      },
+      {
+        "member": "function:src/client/options.tsx#Panel",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      },
+      {
+        "member": "function:src/client/server-helpers.ts#page",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      },
+      {
+        "member": "function:src/client/server-helpers.ts#pageProps",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      },
+      {
+        "member": "function:src/client/vanilla.ts#run",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      },
+      {
+        "member": "function:src/server/calls.ts#nightly",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      }
+    ],
+    "hidden_test": 1,
+    "members": 13,
+    "not_followed": {
+      "contains": 7
+    },
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+          ]
+        },
+        "members": [
+          {
+            "command": "article.all",
+            "component": ".",
+            "file": "src/server/routers/post.ts",
+            "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+            "kind": "rpc_procedure",
+            "line": 9,
+            "name": "PROCEDURE all",
+            "parents": [],
+            "qualified_name": "postRouter.PROCEDURE all",
+            "row": "",
+            "status": "rooted",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 1,
+        "map": {
+          "folded": 2,
+          "shown": [
+            "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.all.prefetch",
+            "rpc_call:src/client/server-helpers.ts#pageProps.RPC%20helpers.post.all.prefetch",
+            "rpc_call:src/server/calls.ts#nightly.RPC%20caller.article.all",
+            "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.all.useQuery",
+            "rpc_call:src/client/hooks.tsx#Posts.RPC%20t.post.all"
+          ]
+        },
+        "members": [
+          {
+            "command": "post.all",
+            "component": ".",
+            "file": "src/client/server-helpers.ts",
+            "id": "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.all.prefetch",
+            "kind": "rpc_call",
+            "line": 19,
+            "name": "RPC rsc.post.all.prefetch",
+            "parents": [
+              "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+            ],
+            "qualified_name": "page.RPC rsc.post.all.prefetch",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "command": "post.all",
+            "component": ".",
+            "file": "src/client/server-helpers.ts",
+            "id": "rpc_call:src/client/server-helpers.ts#pageProps.RPC%20helpers.post.all.prefetch",
+            "kind": "rpc_call",
+            "line": 9,
+            "name": "RPC helpers.post.all.prefetch",
+            "parents": [
+              "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+            ],
+            "qualified_name": "pageProps.RPC helpers.post.all.prefetch",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "command": "article.all",
+            "component": ".",
+            "file": "src/server/calls.ts",
+            "id": "rpc_call:src/server/calls.ts#nightly.RPC%20caller.article.all",
+            "kind": "rpc_call",
+            "line": 8,
+            "name": "RPC caller.article.all",
+            "parents": [
+              "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+            ],
+            "qualified_name": "nightly.RPC caller.article.all",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "command": "post.all",
+            "component": ".",
+            "file": "src/client/hooks.tsx",
+            "id": "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.all.useQuery",
+            "kind": "rpc_call",
+            "line": 5,
+            "name": "RPC api.post.all.useQuery",
+            "parents": [
+              "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+            ],
+            "qualified_name": "Posts.RPC api.post.all.useQuery",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          },
+          {
+            "command": "post.all",
+            "component": ".",
+            "file": "src/client/hooks.tsx",
+            "id": "rpc_call:src/client/hooks.tsx#Posts.RPC%20t.post.all",
+            "kind": "rpc_call",
+            "line": 33,
+            "name": "RPC t.post.all",
+            "parents": [
+              "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+            ],
+            "qualified_name": "Posts.RPC t.post.all",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          },
+          {
+            "command": "post.all",
+            "component": ".",
+            "file": "src/client/options.tsx",
+            "id": "rpc_call:src/client/options.tsx#Panel.RPC%20trpc.post.all.queryOptions",
+            "kind": "rpc_call",
+            "line": 25,
+            "name": "RPC trpc.post.all.queryOptions",
+            "parents": [
+              "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+            ],
+            "qualified_name": "Panel.RPC trpc.post.all.queryOptions",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          },
+          {
+            "command": "post.all",
+            "component": ".",
+            "file": "src/client/vanilla.ts",
+            "id": "rpc_call:src/client/vanilla.ts#run.RPC%20client.post.all.query",
+            "kind": "rpc_call",
+            "line": 10,
+            "name": "RPC client.post.all.query",
+            "parents": [
+              "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all"
+            ],
+            "qualified_name": "run.RPC client.post.all.query",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          }
+        ],
+        "step": 1
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:src/client/server-helpers.ts#page",
+            "function:src/client/server-helpers.ts#pageProps",
+            "function:src/server/calls.ts#nightly",
+            "function:src/client/hooks.tsx#Posts",
+            "function:src/client/options.tsx#Panel",
+            "function:src/client/vanilla.ts#run"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "src/client/server-helpers.ts",
+            "id": "function:src/client/server-helpers.ts#page",
+            "kind": "function",
+            "line": 17,
+            "name": "page",
+            "parents": [
+              "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.all.prefetch"
+            ],
+            "qualified_name": "page",
+            "row": "CH2",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": ".",
+            "file": "src/client/server-helpers.ts",
+            "id": "function:src/client/server-helpers.ts#pageProps",
+            "kind": "function",
+            "line": 7,
+            "name": "pageProps",
+            "parents": [
+              "rpc_call:src/client/server-helpers.ts#pageProps.RPC%20helpers.post.all.prefetch"
+            ],
+            "qualified_name": "pageProps",
+            "row": "CH2",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": ".",
+            "file": "src/server/calls.ts",
+            "id": "function:src/server/calls.ts#nightly",
+            "kind": "function",
+            "line": 5,
+            "name": "nightly",
+            "parents": [
+              "rpc_call:src/server/calls.ts#nightly.RPC%20caller.article.all"
+            ],
+            "qualified_name": "nightly",
+            "row": "CH2",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": ".",
+            "file": "src/client/hooks.tsx",
+            "id": "function:src/client/hooks.tsx#Posts",
+            "kind": "function",
+            "line": 3,
+            "name": "Posts",
+            "parents": [
+              "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.all.useQuery",
+              "rpc_call:src/client/hooks.tsx#Posts.RPC%20t.post.all"
+            ],
+            "qualified_name": "Posts",
+            "row": "CH2",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          },
+          {
+            "component": ".",
+            "file": "src/client/options.tsx",
+            "id": "function:src/client/options.tsx#Panel",
+            "kind": "function",
+            "line": 22,
+            "name": "Panel",
+            "parents": [
+              "rpc_call:src/client/options.tsx#Panel.RPC%20trpc.post.all.queryOptions"
+            ],
+            "qualified_name": "Panel",
+            "row": "CH2",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          },
+          {
+            "component": ".",
+            "file": "src/client/vanilla.ts",
+            "id": "function:src/client/vanilla.ts#run",
+            "kind": "function",
+            "line": 9,
+            "name": "run",
+            "parents": [
+              "rpc_call:src/client/vanilla.ts#run.RPC%20client.post.all.query"
+            ],
+            "qualified_name": "run",
+            "row": "CH2",
+            "tier": "inferred 0.6",
+            "tier_step": 1
+          }
+        ],
+        "step": 2
+      }
+    ]
+  }
+}

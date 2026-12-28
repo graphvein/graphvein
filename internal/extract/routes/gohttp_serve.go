@@ -446,7 +446,7 @@ func (l *goLinker) stripped(at goAt, span contract.Span, call, p *facts.GoExpr, 
 			if name == "" {
 				name = goExprText(p)
 			}
-			l.diagnostic(at.rec.file, "route_prefix_unresolved", goExprText(call.Callee)+"("+name+", ...) ("+reason+"; no path is claimed through it)", span)
+			l.diagnostic(at.rec.file, "route_prefix_unresolved", goExprText(call.Callee)+"("+name+", ...) ("+reason+")", span)
 		}
 		return st
 	}

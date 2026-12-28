@@ -165,7 +165,7 @@ func TestUserWrappers(t *testing.T) {
 		}
 	}
 	for _, row := range clients.UserWrapperRows {
-		if tags[row] == 0 {
+		if tags[row] == 0 && !slices.Contains(userHelperRows, row) {
 			t.Errorf("the fixture reaches no %s branch", row)
 		}
 	}

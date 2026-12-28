@@ -263,7 +263,7 @@ func TestIDEEndpoint(t *testing.T) {
 		config string
 		want   repositoryEntry
 	}{
-		{"version: 1\nide: cursor\n", repositoryEntry{Available: true, Editor: strp("cursor"), Label: strp("Open in Cursor"), Source: ideSourceRepository}},
+		{"version: 1\nide: cursor\n", repositoryEntry{Available: true, Editor: strp("cursor"), Label: strp("Open in Grok Build"), Source: ideSourceRepository}},
 		{"version: 1\nide: {link_template: 'x://{rel_path}'}\n", repositoryEntry{Available: true, Custom: true, Source: ideSourceRepository}},
 		{"version: 1\nide: {link_template: 'x://{rel_path}', label: Open in X}\n", repositoryEntry{Available: true, Label: strp("Open in X"), Custom: true, Source: ideSourceRepository}},
 	} {

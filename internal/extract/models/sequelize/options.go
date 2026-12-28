@@ -11,6 +11,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // Options are the instance options the claim rows read (SQ-K1): the
@@ -253,7 +254,7 @@ func (d *discovery) requiredOptions(file string, e *typescript.ModelExpr) (*type
 	if path.Ext(target) == ".json" {
 		t, err := jsonExpr(d.in.Sources[target])
 		if err != nil {
-			return nil, "", fmt.Sprintf("the options file %s does not parse as JSON: %v", target, err)
+			return nil, "", fmt.Sprintf("the options file %s does not parse as JSON: %v", target, secretclass.ParseError(err))
 		}
 		table = t
 	} else {
@@ -512,7 +513,7 @@ func (d *discovery) spreadKeys(obj *typescript.ModelExpr, en *typescript.ModelEn
 		}
 		var tree any
 		if err := json.Unmarshal(stripJSONComments(src), &tree); err != nil {
-			return nil, "", fmt.Sprintf("the options object spreads %s, and %s does not parse as JSON: %v", p, f, err)
+			return nil, "", fmt.Sprintf("the options object spreads %s, and %s does not parse as JSON: %v", p, f, secretclass.ParseError(err))
 		}
 		node := tree
 		for _, s := range segments {

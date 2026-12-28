@@ -80,7 +80,7 @@ func TestSharedGroupsAreBounded(t *testing.T) {
 					panic("the run reads paths, not commands")
 				}
 			})()
-			defer entry.SetInferredOverride(0.85)()
+			defer entry.SetInferredOverride(0.8)()
 			entryTierFixed = true
 			defer func() { entryTierFixed = false }()
 			nodes, _, diags := entryGoRecordsAt(t, root)

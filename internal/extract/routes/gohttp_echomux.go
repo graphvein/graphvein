@@ -1392,7 +1392,7 @@ func (l *goLinker) precedence(g *goGraph, allPaths [][]goPathEntry) {
 						continue
 					}
 					if a.op != nil {
-						refuse(b, goRouteReplaced, "a later or unordered registration of this echo router with an unknown pattern or method may replace it")
+						refuse(b, goRouteReplaced, "another route of this echo router, whose path or method Graphvein can't read, may replace it")
 					} else {
 						refuse(b, goRouteReplaced, "another registration of the same method and path on this echo router may replace it")
 					}
@@ -1444,15 +1444,15 @@ func (l *goLinker) precedence(g *goGraph, allPaths [][]goPathEntry) {
 					}
 					l.uncertain(b.reg, a.reg, name)
 				case a.op != nil:
-					refuse(b, goRouteShadowed, "an earlier route of this mux router that claims nothing (an unknown path or method, no handler, a router, a matcher or a not-found handler) may match its requests")
+					refuse(b, goRouteShadowed, "an earlier route of this router that Graphvein can't read in full may answer its requests")
 				case a.reg.noPath != "":
-					refuse(b, goRouteShadowed, "an earlier route of this mux router with another matcher or a template it does not read may match its requests")
+					refuse(b, goRouteShadowed, "an earlier route of this router with a condition or path that Graphvein can't read may answer its requests")
 				case order == -1 && cover == goCoverYes && goCoversMethod(a.reg.method, b.reg.method):
-					refuse(b, goRouteShadowed, "an earlier route of this mux router matches every request of it")
+					refuse(b, goRouteShadowed, "an earlier route of this router answers all its requests")
 				case order == -1 && cover == goCoverYes:
-					refuse(b, goRouteShadowed, "an earlier route of this mux router matches its path for an overlapping method")
+					refuse(b, goRouteShadowed, "an earlier route of this router answers this path for one of its methods")
 				default:
-					refuse(b, goRouteShadowed, "an earlier route of this mux router may match its requests (order or cover not known)")
+					refuse(b, goRouteShadowed, "an earlier route of this router may answer its requests")
 				}
 			}
 		}
@@ -1565,7 +1565,7 @@ func (l *goLinker) echoMuxTemplateRefusal(reg goRegistration, raw string) {
 	if !ok {
 		l.count(reg.file, reg.site, form)
 		if l.refusedWhy[reg.identity] == "" {
-			l.refusedWhy[reg.identity] = fmt.Sprintf("the composed path %q is not read (%s)", raw, form)
+			l.refusedWhy[reg.identity] = fmt.Sprintf("Graphvein doesn't read its full path %q (%s)", raw, form)
 		}
 	}
 }

@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/graphvein/graphvein/internal/secretclass"
+
 	"go.yaml.in/yaml/v3"
 )
 
@@ -84,7 +86,7 @@ func ComposeServices(file string, source []byte) ([]ServiceSpec, error) {
 		if errors.Is(err, io.EOF) {
 			return nil, nil
 		}
-		return nil, fmt.Errorf("YAML refused: %w", err)
+		return nil, fmt.Errorf("YAML refused: %w", secretclass.ParseError(err))
 	}
 	var extra yaml.Node
 	if err := dec.Decode(&extra); !errors.Is(err, io.EOF) {

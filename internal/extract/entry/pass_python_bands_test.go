@@ -68,7 +68,7 @@ func checkInferredTable(t *testing.T, section string, table []entry.InferredFami
 		if !ok {
 			t.Errorf("%s %s: the row is withheld by the rule", f.Family, f.Set)
 		}
-		if want := strconv.FormatFloat(c, 'f', 2, 64); len(r) < 6 || r[4] != band || r[5] != want {
+		if want := strconv.FormatFloat(c, 'f', 1, 64); len(r) < 6 || r[4] != band || r[5] != want {
 			t.Errorf("%s %s: %v in the claim file, %q %q by the rule", f.Family, f.Set, r, band, want)
 		}
 	}
@@ -101,7 +101,7 @@ func checkInferredAdjudication(t *testing.T, sectionOf func(*testing.T, string) 
 		}
 		f := entry.InferredFamily{Family: r[0], Set: r[1], Adjudicated: n, Wrong: n - correct}
 		if c, band, ok := f.Band(); ok && held == 0 {
-			want[1], want[2] = band, strconv.FormatFloat(c, 'f', 2, 64)
+			want[1], want[2] = band, strconv.FormatFloat(c, 'f', 1, 64)
 			admitted[k] = f
 		}
 		if !slices.Equal(r[5:8], want) {

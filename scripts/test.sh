@@ -20,3 +20,4 @@ go test -tags graphveinprofile ./cmd/profile ./internal/store/sqlstore "$@"
 (cd site && go vet ./... && go test ./... "$@")
 # After go test, so the host build reuses the compiled packages.
 bash scripts/test-release.sh
+bash scripts/test-npm.sh

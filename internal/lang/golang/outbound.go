@@ -561,6 +561,9 @@ func (c *outCapture) assign(a *ast.AssignStmt) {
 	values := make([]facts.GoOutExpr, len(a.Lhs))
 	for i := range a.Lhs {
 		switch {
+		case a.Tok == token.ADD_ASSIGN && len(a.Rhs) == 1:
+			left, right := c.reduce(a.Lhs[0], 1), c.reduce(a.Rhs[0], 1)
+			values[i] = facts.GoOutExpr{Kind: facts.GoOutAdd, Left: &left, Right: &right}
 		case a.Tok != token.DEFINE && a.Tok != token.ASSIGN:
 			values[i] = facts.GoOutExpr{Kind: facts.GoOutOther, Text: a.Tok.String()}
 		case len(a.Rhs) == len(a.Lhs):
@@ -965,12 +968,36 @@ func (c *outCapture) reduce(e ast.Expr, depth int) facts.GoOutExpr {
 		return facts.GoOutExpr{Kind: facts.GoOutStar, X: sub(x.X)}
 	case *ast.CompositeLit:
 		if x.Type != nil {
-			return facts.GoOutExpr{Kind: facts.GoOutComposite, X: sub(x.Type)}
+			out := facts.GoOutExpr{Kind: facts.GoOutComposite, X: sub(x.Type)}
+			if t, ok := x.Type.(*ast.SelectorExpr); ok && t.Sel.Name == "URL" {
+				for _, el := range x.Elts {
+					out.Args = append(out.Args, c.urlField(el, depth))
+				}
+			}
+			return out
 		}
 	case *ast.FuncLit:
 		return facts.GoOutExpr{Kind: facts.GoOutFuncLit}
 	}
 	return facts.GoOutExpr{Kind: facts.GoOutOther, Text: c.compact(e)}
+}
+
+// urlField is one element of a url.URL literal (GoOutField).
+func (c *outCapture) urlField(e ast.Expr, depth int) facts.GoOutExpr {
+	out := facts.GoOutExpr{Kind: facts.GoOutField}
+	kv, ok := e.(*ast.KeyValueExpr)
+	if !ok {
+		return out
+	}
+	if key, ok := kv.Key.(*ast.Ident); ok {
+		out.Name = key.Name
+	}
+	switch out.Name {
+	case "Scheme", "Host", "Path":
+		v := c.reduce(kv.Value, depth+1)
+		out.X = &v
+	}
+	return out
 }
 
 func (c *outCapture) span(n ast.Node) contract.Span {

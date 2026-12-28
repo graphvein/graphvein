@@ -44,7 +44,7 @@ function overlay() {
     [data-testid="sidebar-versions"] > span { visibility: hidden; }
     #hero-caption { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
       z-index: 2147483646; pointer-events: none; padding: 10px 22px; border-radius: 10px;
-      background: rgba(23, 18, 58, 0.88); color: #fff; font: 600 24px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: rgba(16, 35, 63, 0.9); color: #fff; font: 600 24px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       letter-spacing: -0.01em; white-space: nowrap; opacity: 0; transition: opacity 250ms ease; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
     #hero-caption.on { opacity: 1; }
     #hero-pointer { position: fixed; left: 0; top: 0; z-index: 2147483647; pointer-events: none;

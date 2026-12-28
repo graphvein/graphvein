@@ -1,0 +1,256 @@
+{
+  "diagnostics": [
+    {
+      "code": "unresolved_calls",
+      "file": "src/calls.ts",
+      "message": "4 calls could not be resolved without a type checker (external=0, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/calls.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/calls.ts#src%2Fcalls.ts",
+      "target": "function:src/calls.ts#call",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/calls.ts",
+          "span": {
+            "end_column": 53,
+            "end_line": 1,
+            "start_column": 0,
+            "start_line": 1
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:src/calls.ts#src%2Fcalls.ts",
+      "target": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "type": "edge"
+    }
+  ],
+  "files": null,
+  "nodes": [
+    {
+      "attributes": {
+        "ecosystem": "npm",
+        "name": "@supabase/supabase-js"
+      },
+      "content_hash": "sha256:42e78c2c133bc374ba3f9bb667754d5bb99101319a6a8e7271eddaf28a62c5de",
+      "file": ".",
+      "identity": "external:.#npm%3A%40supabase%2Fsupabase-js",
+      "kind": "external",
+      "level": 1,
+      "name": "@supabase/supabase-js",
+      "qualified_name": "npm:@supabase/supabase-js",
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "best_effort",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 0,
+        "unresolved_unknown_call_sites": []
+      },
+      "content_hash": "sha256:939e2481c9480bf0614d5625633e50b74014fb7d3c9b8a789ebebc6f9a1cbf4e",
+      "file": "package.json",
+      "identity": "file:package.json#package.json",
+      "kind": "file",
+      "level": 3,
+      "name": "package.json",
+      "qualified_name": "package.json",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 0,
+        "unresolved_calls_unknown": 4,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:src/calls.ts#call",
+            "name": "rpc",
+            "span": {
+              "end_column": 27,
+              "end_line": 6,
+              "start_column": 8,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "function:src/calls.ts#call",
+            "name": "invoke",
+            "span": {
+              "end_column": 42,
+              "end_line": 7,
+              "start_column": 8,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "function:src/calls.ts#call",
+            "name": "list",
+            "span": {
+              "end_column": 48,
+              "end_line": 8,
+              "start_column": 9,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": "function:src/calls.ts#call",
+            "name": "from",
+            "span": {
+              "end_column": 41,
+              "end_line": 8,
+              "start_column": 9,
+              "start_line": 8
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:dd364cbc122e04b6226534b1c28eea76923b1f289390f16ba58e52e06a9c19d9",
+      "file": "src/calls.ts",
+      "identity": "file:src/calls.ts#src%2Fcalls.ts",
+      "kind": "file",
+      "level": 3,
+      "name": "calls.ts",
+      "qualified_name": "src/calls.ts",
+      "span": {
+        "end_column": 0,
+        "end_line": 10,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [],
+            "kind": "db_function",
+            "line": 6,
+            "name": "public.add",
+            "reason": "no_schema_source: the repository has no Supabase migrations, functions or config.toml",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 27,
+              "end_line": 6,
+              "start_column": 8,
+              "start_line": 6
+            }
+          },
+          {
+            "candidates": [],
+            "kind": "edge_function",
+            "line": 7,
+            "name": "hello",
+            "reason": "no_schema_source: the repository has no Supabase migrations, functions or config.toml",
+            "row": "SB-E2",
+            "span": {
+              "end_column": 42,
+              "end_line": 7,
+              "start_column": 8,
+              "start_line": 7
+            }
+          },
+          {
+            "candidates": [],
+            "kind": "storage_bucket",
+            "line": 8,
+            "name": "avatars",
+            "reason": "no_schema_source: the repository has no Supabase migrations, functions or config.toml",
+            "row": "SB-S2",
+            "span": {
+              "end_column": 48,
+              "end_line": 8,
+              "start_column": 9,
+              "start_line": 8
+            }
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 6,
+            "partial": false,
+            "reason": "statement_not_traced: rpc public.add",
+            "row": "D",
+            "span": {
+              "end_column": 27,
+              "end_line": 6,
+              "start_column": 8,
+              "start_line": 6
+            },
+            "tool": "supabase"
+          }
+        ]
+      },
+      "content_hash": "sha256:0945ea577bd4fa400cb4f2f56a15b6930bf3bcf8a8a1f97867c659846af4a784",
+      "file": "src/calls.ts",
+      "identity": "function:src/calls.ts#call",
+      "kind": "function",
+      "level": 4,
+      "name": "call",
+      "qualified_name": "call",
+      "span": {
+        "end_column": 1,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 5
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "dependencies": [
+          "@supabase/supabase-js"
+        ],
+        "directory": ".",
+        "ecosystem": "npm",
+        "name": "supabase-calls-none"
+      },
+      "content_hash": "sha256:939e2481c9480bf0614d5625633e50b74014fb7d3c9b8a789ebebc6f9a1cbf4e",
+      "file": "package.json",
+      "identity": "package:package.json#supabase-calls-none",
+      "kind": "package",
+      "level": 2,
+      "name": "supabase-calls-none",
+      "qualified_name": "supabase-calls-none",
+      "span": {
+        "end_column": 0,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    }
+  ]
+}

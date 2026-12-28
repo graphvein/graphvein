@@ -1,0 +1,42 @@
+{
+  "GET /unknown/hello": {
+    "reasons": [
+      {
+        "cause": "function",
+        "file": "src/main/java/com/example/library/LibraryConfig.java",
+        "function": "class:src/main/java/com/example/library/LibraryConfig.java#LibraryConfig",
+        "line": 10,
+        "name": "LibraryConfig",
+        "place": "server",
+        "text": "LibraryConfig (src/main/java/com/example/library/LibraryConfig.java:10) may refuse a request without a login. Graphvein couldn't read its code to the end."
+      },
+      {
+        "cause": "library",
+        "detail": "cn.dev33",
+        "file": "pom.xml",
+        "name": "sa-token-spring-boot3-starter",
+        "place": "server",
+        "text": "sa-token-spring-boot3-starter (pom.xml) is from the package cn.dev33. Graphvein doesn't know whether it refuses a request without a login."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/library/LibraryConfig.java",
+        "defined_line": 10,
+        "file": "src/main/java/com/example/library/LibraryConfig.java",
+        "function": "class:src/main/java/com/example/library/LibraryConfig.java#LibraryConfig",
+        "line": 10,
+        "name": "LibraryConfig",
+        "place": "server"
+      },
+      {
+        "file": "pom.xml",
+        "line": 0,
+        "name": "sa-token-spring-boot3-starter",
+        "place": "server"
+      }
+    ],
+    "version": 1
+  }
+}

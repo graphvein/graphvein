@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 )
 
@@ -124,7 +125,7 @@ func drizzleCapture(t *testing.T, root string) (map[string]*ModelSyntax, map[str
 	}
 	payloads := map[string]*ModelSyntax{}
 	gates := map[string][]string{}
-	options := parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}
+	options := parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}
 	err = parse.Consume(context.Background(), jobs, options, func(i int, result parse.Result) {
 		if result.Err != nil {
 			t.Errorf("%s: %v", files[i].Record.Path, result.Err)

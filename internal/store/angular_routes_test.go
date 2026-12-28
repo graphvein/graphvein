@@ -5,7 +5,6 @@ import (
 	"context"
 	"database/sql"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -14,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -27,7 +27,7 @@ func TestAngularRoutesRoundTrip(t *testing.T) {
 			if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/angular-routes")); err != nil {
 				t.Fatal(err)
 			}
-			opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-01T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+			opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-01T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 			var first []byte
 			for run := 0; run < 2; run++ {
 				var stream bytes.Buffer

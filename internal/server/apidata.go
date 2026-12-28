@@ -2,12 +2,14 @@ package server
 
 import (
 	"encoding/json"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/routeservice"
 )
 
@@ -62,6 +64,12 @@ var (
 		HandlerAttr: "handler", FrameworkAttr: "framework",
 		Known: setOf("linked"),
 	}
+	// rpcTransport is the remote procedures of every framework (ADR
+	// 0104): the attributes framework and transport say which.
+	rpcTransport = transport{
+		Name: rpc.Transport, EndpointKind: rpc.KindProcedure, CallKind: rpc.KindCall, CallEdge: rpc.EdgeCalls, ExposeEdge: rpc.EdgeExposes,
+		HandlerAttr: "handler", FrameworkAttr: "framework", Known: setOf(rpc.Statuses...),
+	}
 	// cliTransport and mcpTransport are the CLI commands and MCP tools of
 	// T104 (ADR 0103, rows EF-20 and EF-21): no call kind, callers not
 	// modelled.
@@ -74,7 +82,7 @@ var (
 		NoCalls: true, HandlerAttr: "handler_identity", FrameworkAttr: "library", Known: setOf(),
 	}
 	// transports is the fixed response order.
-	transports = []transport{httpTransport, tauriTransport, actionTransport, cliTransport, mcpTransport}
+	transports = []transport{httpTransport, tauriTransport, actionTransport, rpcTransport, cliTransport, mcpTransport}
 )
 
 // transportNames are the transport names in response order, for messages.
@@ -622,6 +630,9 @@ func routeFlags(n contract.Node, withheld map[routepaths.RouteSite]bool) []strin
 	}
 	if testPaths {
 		flags = append(flags, "test_paths")
+		if n.Attributes["scope"] != scopeTest && !slices.ContainsFunc(append(slices.Clone(paths), storedPrefixEntries(n)...), func(p map[string]any) bool { return p["scope"] != scopeTest }) {
+			flags = append(flags, "test_paths_only")
+		}
 	}
 	inline := boolAttr(n.Attributes, "handler_inline")
 	if inline {

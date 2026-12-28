@@ -16,8 +16,10 @@ package changes
 // I17..I20) and Revision 10 (T104 tiers, design record D2: C19 and C21
 // compare the tier, its assumptions and the release read, fold their
 // contains edges as other classified rows do, and an inferred I17..I19
-// step says "may" and carries its assumptions).
-const ContractVersion = "T019-r10"
+// step says "may" and carries its assumptions) and Revision 11 (remote
+// procedures, ADR 0104, row C23 and relation I21; what a Supabase project has
+// besides tables, ADR 0130, row C24 and relations I22..I25).
+const ContractVersion = "T019-r11"
 
 // Row is one row of the claim contract: a cross-cutting rule (G), a change
 // row (C) or the default branch (D). The table is data so that
@@ -40,7 +42,7 @@ var Rows = []Row{
 	{"G6", "", "consistency: a comparison is bound to its head run"},
 	{"G7", "", "test scope follows the Include tests switch; hidden counts shown"},
 	{"G8", "", "wording: no longer in the index; deleted only where a head tree proves it"},
-	{"G9", "", "entry points reached: every route, Tauri command, server action, CLI command and MCP tool an impact reaches, in one list ordered by kind"},
+	{"G9", "", "entry points reached: every route, Tauri command, server action, remote procedure, edge function, CLI command and MCP tool an impact reaches, in one list ordered by kind"},
 	{"C1", GroupFiles, "file record"},
 	{"C2", GroupCode, "code symbol nodes, and their reads_table / writes_table edges (Revision 4)"},
 	{"C3", GroupRoutes, "route node; its exposes_route and uses_model edges"},
@@ -56,13 +58,15 @@ var Rows = []Row{
 	{"C13", GroupArchitecture, "architecture: L1 components and their edges (not extracted yet)"},
 	{"C14", "", "move hint (inferred) between one removed and one added node"},
 	{"C15", GroupGaps, "knowledge gaps per file"},
-	{"C16", GroupOther, "external, api_spec nodes; imports, contains, calls edges; passes_function edges not from a react-router route; a file node's reads_table / writes_table edges"},
+	{"C16", GroupOther, "external, api_spec, decision_record, decision_left_out nodes; record_replaces, record_amends, record_names edges; imports, contains, calls edges; passes_function edges not from a react-router route; a file node's reads_table / writes_table edges"},
 	{"C17", GroupReact, "react-router ui_route; React renders edges, routes_to and passes_function edges from a react-router route"},
 	{"C18", GroupServerActions, "server_action and action_call nodes, exposes_action and calls_action edges"},
 	{"C19", GroupCLI, "cli_command node"},
 	{"C20", GroupCLI, "exposes_cli_command and has_subcommand edges"},
 	{"C21", GroupMCP, "mcp_tool node"},
 	{"C22", GroupMCP, "exposes_tool edges"},
+	{"C23", GroupProcedures, "rpc_procedure and rpc_call nodes, exposes_procedure and calls_procedure edges"},
+	{"C24", GroupSupabase, "db_function, edge_function and storage_bucket nodes; calls_db_function, invokes_edge_function, reads_bucket, writes_bucket, runs_function and runs_module edges"},
 	{"D", GroupUnclassified, "any record whose kind no row lists, or whose payload does not decode"},
 }
 
@@ -106,6 +110,16 @@ var Relations = []Relation{
 	{"I18", "handled by the changed code"},
 	{"I19", "has this subcommand"},
 	{"I20", "invoked from outside the repository: callers not modelled"},
+	// I21 (ADR 0104) follows calls_procedure from a changed remote
+	// procedure to its calls.
+	{"I21", "calls this procedure"},
+	// I22..I25 (ADR 0130): the callers of a function of the migrations, of
+	// an edge function and the users of a storage bucket, and the edge
+	// function that runs a changed function.
+	{"I22", "invokes this edge function"},
+	{"I23", "reads or writes this storage bucket"},
+	{"I24", "runs the changed code"},
+	{"I25", "calls this database function"},
 	{"ID", "not followed"},
 }
 
@@ -130,6 +144,8 @@ var edgeWordings = map[string]string{
 	"loads_children":  "loads this",
 	"uses_pipe":       "uses this",
 	"uses_template":   "uses this",
+	"reads_bucket":    "reads this storage bucket",
+	"writes_bucket":   "writes this storage bucket",
 }
 
 // Groups of items, in their listing order.
@@ -139,8 +155,10 @@ const (
 	GroupAPI             = "api_operations"
 	GroupIPC             = "ipc"
 	GroupServerActions   = "server_actions"
+	GroupProcedures      = "rpc_procedures"
 	GroupCLI             = "cli_commands"
 	GroupMCP             = "mcp_tools"
+	GroupSupabase        = "supabase"
 	GroupMigrationTables = "migration_tables"
 	GroupModelTables     = "model_tables"
 	GroupMigrations      = "migrations"
@@ -156,7 +174,7 @@ const (
 
 // GroupOrder is the stable order of groups in summaries and item pages.
 var GroupOrder = []string{
-	GroupRoutes, GroupClientCalls, GroupAPI, GroupIPC, GroupServerActions, GroupCLI, GroupMCP, GroupMigrationTables,
+	GroupRoutes, GroupClientCalls, GroupAPI, GroupIPC, GroupServerActions, GroupProcedures, GroupCLI, GroupMCP, GroupSupabase, GroupMigrationTables,
 	GroupModelTables, GroupMigrations, GroupCode, GroupAngular,
 	GroupReact, GroupArchitecture, GroupFiles, GroupGaps, GroupOther, GroupUnclassified,
 }

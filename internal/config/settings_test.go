@@ -255,6 +255,7 @@ func TestSettingValues(t *testing.T) {
 		"architecture.hide":             {nil, OriginNotSet, 0},
 		"ui.impact_depth":               {DefaultImpactDepth, OriginBuiltin, 0},
 		"ui.chain_depth":                {DefaultChainDepth, OriginBuiltin, 0},
+		"understanding.allow":           {nil, OriginNotSet, 0},
 	}
 	if len(values) != len(settingKeys) {
 		t.Fatalf("%d values for %d keys", len(values), len(settingKeys))
@@ -281,6 +282,18 @@ func TestSettingValues(t *testing.T) {
 	values, _, _ = SettingValues([]byte("version: 1\nclients:\n  base_paths:\n    web: /api\n    .: ''\n"))
 	if !reflect.DeepEqual(values[3].Value, []MapEntry{{"web", "/api"}, {".", ""}}) {
 		t.Errorf("map value: %+v", values[3].Value)
+	}
+	// Some editors write off as false; a value of a later part stays as it is.
+	for written, want := range map[string]string{"off": "off", "false": "off", "overview": "overview", "gaps": "gaps"} {
+		data := []byte("version: 1\nunderstanding:\n  allow: " + written + "\n")
+		c, err := Parse(File, data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		values, _, _ = SettingValues(data)
+		if v := values[len(values)-1]; v.Key.Key != UnderstandingAllowKey || v.Value != want || v.Value != c.Understanding.Allow || v.Line != 3 {
+			t.Errorf("allow: %s is read as %+v, the decoder says %q", written, v, c.Understanding.Allow)
+		}
 	}
 }
 

@@ -1,0 +1,3231 @@
+{
+  "axum GET /none/closure": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "TraceLayer::new_for_http()"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "axum GET /none/item/{id}": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "TraceLayer::new_for_http()"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "axum GET /none/layer": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "TraceLayer::new_for_http()",
+      "optional_check"
+    ],
+    "why": "optional_check (rustapp/src/main.rs:58) reads the login and lets a request without one through."
+  },
+  "axum GET /none/maybe": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "TraceLayer::new_for_http()",
+      "MaybeUser"
+    ],
+    "why": "MaybeUser (rustapp/src/main.rs:17) reads the login and lets a request without one through."
+  },
+  "axum GET /none/open": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "TraceLayer::new_for_http()"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "axum GET /none/option": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "TraceLayer::new_for_http()",
+      "Option\u003cAuthUser\u003e"
+    ],
+    "why": "Option\u003cAuthUser\u003e (rustapp/src/main.rs:21) reads the login and lets a request without one through."
+  },
+  "axum GET /seen/extractor": {
+    "checks": [
+      "AuthUser rustapp/src/main.rs:13 dependency LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "TraceLayer::new_for_http()",
+      "AuthUser"
+    ],
+    "why": ""
+  },
+  "axum GET /seen/handler": {
+    "checks": [
+      "in_handler rustapp/src/main.rs:26 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "TraceLayer::new_for_http()",
+      "in_handler"
+    ],
+    "why": ""
+  },
+  "axum GET /seen/layer": {
+    "checks": [
+      "check rustapp/src/main.rs:55 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "TraceLayer::new_for_http()",
+      "check"
+    ],
+    "why": ""
+  },
+  "axum GET /seen/match": {
+    "checks": [
+      "matched rustapp/src/main.rs:31 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "TraceLayer::new_for_http()",
+      "matched"
+    ],
+    "why": ""
+  },
+  "axum GET /unknown/closure": {
+    "checks": null,
+    "reasons": [
+      "handler: Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+    ],
+    "state": "not_known",
+    "steps": [
+      "TraceLayer::new_for_http()"
+    ],
+    "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+  },
+  "axum GET /unknown/forbidden/{id}": {
+    "checks": null,
+    "reasons": [
+      "credential: forbidden (rustapp/src/main.rs:44) may answer 403. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "TraceLayer::new_for_http()",
+      "forbidden"
+    ],
+    "why": "forbidden (rustapp/src/main.rs:44) may answer 403. Graphvein couldn't read whether it looks for a login."
+  },
+  "chi GET /inner": {
+    "checks": [
+      "requireUser chiapp/app.go:312 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "requireUser"
+    ],
+    "why": ""
+  },
+  "chi GET /none/open": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "middleware.RequestID",
+      "readUser"
+    ],
+    "why": "readUser (chiapp/app.go:272) reads the login and lets a request without one through."
+  },
+  "chi GET /seen/auto-login": {
+    "checks": [
+      "autoLogin chiapp/app.go:277 route LC-3 401",
+      "  assuming LC-V8: AutoLoginUser is empty (0.3)"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "autoLogin"
+    ],
+    "why": ""
+  },
+  "chi GET /seen/below": {
+    "checks": [
+      "requireUser chiapp/app.go:290 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "requireUser"
+    ],
+    "why": ""
+  },
+  "chi GET /seen/group": {
+    "checks": [
+      "requireUser chiapp/app.go:285 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "requireUser"
+    ],
+    "why": ""
+  },
+  "chi GET /seen/page": {
+    "checks": [
+      "toLogin chiapp/app.go:283 route LC-3 redirect to /login"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "toLogin"
+    ],
+    "why": ""
+  },
+  "chi GET /seen/recovered": {
+    "checks": [
+      "recovered chiapp/app.go:279 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "recovered"
+    ],
+    "why": ""
+  },
+  "chi GET /seen/with": {
+    "checks": [
+      "requireUser chiapp/app.go:274 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "requireUser"
+    ],
+    "why": ""
+  },
+  "chi GET /seen/zero": {
+    "checks": [
+      "withToken chiapp/app.go:298 route LC-3 401"
+    ],
+    "reasons": [
+      "condition: requireUser (chiapp/app.go:295) runs only if login."
+    ],
+    "state": "seen",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "withToken",
+      "requireUser"
+    ],
+    "why": ""
+  },
+  "chi GET /unknown/condition": {
+    "checks": null,
+    "reasons": [
+      "condition: requireUser (chiapp/app.go:295) runs only if login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "requireUser"
+    ],
+    "why": "requireUser (chiapp/app.go:295) runs only if login."
+  },
+  "chi GET /unknown/filled": {
+    "checks": null,
+    "reasons": [
+      "some_cases: filled (chiapp/app.go:301) refuses a request without a login in some cases. Graphvein couldn't read in which.",
+      "condition: requireUser (chiapp/app.go:295) runs only if login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "filled",
+      "requireUser"
+    ],
+    "why": "filled (chiapp/app.go:301) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "chi GET /unknown/gate": {
+    "checks": null,
+    "reasons": [
+      "function: gated (chiapp/app.go:275) may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "gated"
+    ],
+    "why": "gated (chiapp/app.go:275) may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "chi GET /unknown/guest-login": {
+    "checks": null,
+    "reasons": [
+      "some_cases: guestLogin (chiapp/app.go:278) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "guestLogin"
+    ],
+    "why": "guestLogin (chiapp/app.go:278) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "chi GET /unknown/method": {
+    "checks": null,
+    "reasons": [
+      "some_cases: loaded (chiapp/app.go:299) refuses a request without a login in some cases. Graphvein couldn't read in which.",
+      "condition: requireUser (chiapp/app.go:295) runs only if login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "loaded",
+      "requireUser"
+    ],
+    "why": "loaded (chiapp/app.go:299) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "chi GET /unknown/passed": {
+    "checks": null,
+    "reasons": [
+      "status: loose (chiapp/app.go:282) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "loose"
+    ],
+    "why": "loose (chiapp/app.go:282) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "chi GET /unknown/pointer": {
+    "checks": null,
+    "reasons": [
+      "some_cases: pointed (chiapp/app.go:300) refuses a request without a login in some cases. Graphvein couldn't read in which.",
+      "condition: requireUser (chiapp/app.go:295) runs only if login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "pointed",
+      "requireUser"
+    ],
+    "why": "pointed (chiapp/app.go:300) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "chi GET /unknown/private": {
+    "checks": null,
+    "reasons": [
+      "library: Line 250 calls auth.Require, which is from the package acme/auth. Graphvein doesn't know whether it refuses a request without a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "auth.Require"
+    ],
+    "why": "Line 250 calls auth.Require, which is from the package acme/auth. Graphvein doesn't know whether it refuses a request without a login."
+  },
+  "chi GET /unknown/remote": {
+    "checks": null,
+    "reasons": [
+      "other_service: remote (chiapp/app.go:276) asks http://users:8000/verify and refuses when the answer isn't 200."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "remote"
+    ],
+    "why": "remote (chiapp/app.go:276) asks http://users:8000/verify and refuses when the answer isn't 200."
+  },
+  "chi GET /unknown/swallowed": {
+    "checks": null,
+    "reasons": [
+      "status: swallowed (chiapp/app.go:280) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.RequestID",
+      "readUser",
+      "swallowed"
+    ],
+    "why": "swallowed (chiapp/app.go:280) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "echo GET /a": {
+    "checks": [
+      "login echoapp/app.go:111 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "login"
+    ],
+    "why": ""
+  },
+  "echo GET /a@2": {
+    "checks": null,
+    "reasons": [
+      "condition: login (echoapp/app.go:123) runs only under a condition, so it may not run for this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "login"
+    ],
+    "why": "login (echoapp/app.go:123) runs only under a condition, so it may not run for this route."
+  },
+  "echo GET /a@3": {
+    "checks": [
+      "login echoapp/app.go:127 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "login"
+    ],
+    "why": ""
+  },
+  "echo GET /b": {
+    "checks": [
+      "login echoapp/app.go:111 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "login"
+    ],
+    "why": ""
+  },
+  "echo GET /none/before": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "echo GET /none/below": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "echo GET /none/loaded": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "load"
+    ],
+    "why": "load (echoapp/app.go:102) reads the login and lets a request without one through."
+  },
+  "echo GET /none/open": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "echo GET /seen/after": {
+    "checks": [
+      "login echoapp/app.go:118 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "login"
+    ],
+    "why": ""
+  },
+  "echo GET /seen/basic": {
+    "checks": [
+      "middleware.BasicAuth(check) echoapp/app.go:104 route LC-18 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "middleware.BasicAuth(check)"
+    ],
+    "why": ""
+  },
+  "echo GET /seen/below": {
+    "checks": [
+      "login echoapp/app.go:132 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "login"
+    ],
+    "why": ""
+  },
+  "echo GET /seen/handler": {
+    "checks": [
+      "own echoapp/app.go:83 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "own"
+    ],
+    "why": ""
+  },
+  "echo GET /seen/route": {
+    "checks": [
+      "login echoapp/app.go:103 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "login"
+    ],
+    "why": ""
+  },
+  "echo GET /seen/stored": {
+    "checks": [
+      "stored echoapp/app.go:106 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "load",
+      "stored"
+    ],
+    "why": ""
+  },
+  "echo GET /unknown/below": {
+    "checks": null,
+    "reasons": [
+      "status: guest (echoapp/app.go:133) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "guest"
+    ],
+    "why": "guest (echoapp/app.go:133) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "echo GET /unknown/key": {
+    "checks": null,
+    "reasons": [
+      "library: middleware.KeyAuth(checkKey) (echoapp/app.go:108) is from the package github.com/labstack/echo/v4/middleware. Graphvein doesn't know whether it refuses a request without a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "middleware.KeyAuth(checkKey)"
+    ],
+    "why": "middleware.KeyAuth(checkKey) (echoapp/app.go:108) is from the package github.com/labstack/echo/v4/middleware. Graphvein doesn't know whether it refuses a request without a login."
+  },
+  "echo GET /unknown/status": {
+    "checks": null,
+    "reasons": [
+      "status: silent (echoapp/app.go:107) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "silent"
+    ],
+    "why": "silent (echoapp/app.go:107) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "echo POST /unknown/body": {
+    "checks": null,
+    "reasons": [
+      "credential: body (echoapp/app.go:89) may answer 403. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "middleware.Logger()",
+      "slow",
+      "body"
+    ],
+    "why": "body (echoapp/app.go:89) may answer 403. Graphvein couldn't read whether it looks for a login."
+  },
+  "express ANY *": {
+    "checks": [
+      "requireAuth expressall/server.js:23 handler LC-3 401"
+    ],
+    "reasons": [
+      "path: requireAuth (expressall/server.js:118) runs only for some paths. Graphvein couldn't read whether this route is one of them.",
+      "path: requireAuth (expressall/server.js:121) runs only for some paths. Graphvein couldn't read whether this route is one of them.",
+      "path: requireAuth (expressall/server.js:86) runs only for some paths. Graphvein couldn't read whether this route is one of them.",
+      "path: requireAuth (expressall/server.js:34) runs only for some paths. Graphvein couldn't read whether this route is one of them.",
+      "receives_app: attach (expressall/server.js:112) receives the app and may add a login check that Graphvein didn't see."
+    ],
+    "state": "seen",
+    "steps": [
+      "requireAuth",
+      "requireAuth",
+      "requireAuth",
+      "requireAuth",
+      "attach",
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express ANY /seen/below/*": {
+    "checks": [
+      "requireAuth expressall/server.js:23 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express GET /beside": {
+    "checks": [
+      "requireAuth expressall/server.js:86 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express GET /list": {
+    "checks": [
+      "requireAuth expressall/server.js:86 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express GET /none/before-all": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "express GET /none/catch": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": "The function at expressall/server.js:42 reads the login and lets a request without one through."
+  },
+  "express GET /none/caught-ip": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "attachIp"
+    ],
+    "why": "attachIp (expressall/server.js:149) reads the login and lets a request without one through."
+  },
+  "express GET /none/given/x": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "express GET /none/logged": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": "The function at expressall/server.js:70 reads the login and lets a request without one through."
+  },
+  "express GET /none/open": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "helmet()",
+      "express.json()"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "express GET /none/optional": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "optionalLogin"
+    ],
+    "why": "optionalLogin (express/server.js:22) reads the login and lets a request without one through."
+  },
+  "express GET /none/session": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "readUser"
+    ],
+    "why": "readUser (express/server.js:32) reads the login and lets a request without one through."
+  },
+  "express GET /none/shared/x": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "note"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "express GET /none/then": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": "The function at expressall/server.js:46 reads the login and lets a request without one through."
+  },
+  "express GET /none/word/:name": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "express GET /none/word/first": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "express GET /none/wrapped": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "asyncRun(optionalLogin)"
+    ],
+    "why": "asyncRun(optionalLogin) (express/server.js:25) reads the login and lets a request without one through."
+  },
+  "express GET /none/wrapped-handler": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "helmet()",
+      "express.json()"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "express GET /seen/:part/x": {
+    "checks": [
+      "requireAuth expressall/server.js:120 route LC-3 401"
+    ],
+    "reasons": [
+      "path: requireAuth (expressall/server.js:118) runs only for some paths. Graphvein couldn't read whether this route is one of them.",
+      "path: requireAuth (expressall/server.js:86) runs only for some paths. Graphvein couldn't read whether this route is one of them.",
+      "path: requireAuth (expressall/server.js:34) runs only for some paths. Graphvein couldn't read whether this route is one of them."
+    ],
+    "state": "seen",
+    "steps": [
+      "requireAuth",
+      "requireAuth",
+      "requireAuth",
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express GET /seen/added/x": {
+    "checks": [
+      "requireAuth expressall/server.js:34 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express GET /seen/after-all": {
+    "checks": [
+      "requireAuth expressall/server.js:154 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express GET /seen/below/x": {
+    "checks": [
+      "requireAuth expressall/server.js:118 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express GET /seen/callback": {
+    "checks": [
+      "verified express/server.js:29 route LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "verified"
+    ],
+    "why": ""
+  },
+  "express GET /seen/catch": {
+    "checks": [
+      "\u003cinline handler\u003e expressall/server.js:53 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": ""
+  },
+  "express GET /seen/catch-next": {
+    "checks": [
+      "\u003cinline handler\u003e expressall/server.js:58 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "\u003cinline handler\u003e"
+    ],
+    "why": ""
+  },
+  "express GET /seen/handler": {
+    "checks": [
+      "\u003cinline handler\u003e express/server.js:35 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "\u003cinline handler\u003e"
+    ],
+    "why": ""
+  },
+  "express GET /seen/next-error": {
+    "checks": [
+      "passing express/server.js:28 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "passing"
+    ],
+    "why": ""
+  },
+  "express GET /seen/param/:team": {
+    "checks": [
+      "\u003cinline middleware\u003e expressall/server.js:76 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "\u003cinline middleware\u003e"
+    ],
+    "why": ""
+  },
+  "express GET /seen/passport": {
+    "checks": [
+      "passport.authenticate(\"jwt\",{session:false}) express/server.js:46 route LC-18 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "passport.authenticate(\"jwt\",{session:false})"
+    ],
+    "why": ""
+  },
+  "express GET /seen/role": {
+    "checks": [
+      "role(\"admin\") express/server.js:33 route LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "role(\"admin\")"
+    ],
+    "why": ""
+  },
+  "express GET /seen/route": {
+    "checks": [
+      "requireLogin express/server.js:23 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "requireLogin"
+    ],
+    "why": ""
+  },
+  "express GET /seen/router": {
+    "checks": [
+      "requireAuth expressall/server.js:154 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express GET /seen/session": {
+    "checks": [
+      "needsUser express/server.js:31 route LC-3 403",
+      "  assuming LC-V6: settings.apiKey is not empty (0.3)"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "readUser",
+      "needsUser"
+    ],
+    "why": ""
+  },
+  "express GET /seen/throws": {
+    "checks": [
+      "throwing express/server.js:27 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "throwing"
+    ],
+    "why": ""
+  },
+  "express GET /seen/user": {
+    "checks": [
+      "needsUser express/server.js:30 route LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "needsUser"
+    ],
+    "why": ""
+  },
+  "express GET /seen/wrapped": {
+    "checks": [
+      "asyncRun(requireLogin) express/server.js:24 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "asyncRun(requireLogin)"
+    ],
+    "why": ""
+  },
+  "express GET /served": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "express GET /unknown/:kind/list": {
+    "checks": [
+      "requireAuth expressall/server.js:23 handler LC-3 401"
+    ],
+    "reasons": [
+      "receives_app: attach (expressall/server.js:112) receives the app and may add a login check that Graphvein didn't see."
+    ],
+    "state": "seen",
+    "steps": [
+      "attach",
+      "requireAuth"
+    ],
+    "why": ""
+  },
+  "express GET /unknown/axios": {
+    "checks": null,
+    "reasons": [
+      "other_service: byAxios (expresshub/server.js:25) asks {USERS}/verify and refuses when the answer isn't a success."
+    ],
+    "state": "not_known",
+    "steps": [
+      "byAxios"
+    ],
+    "why": "byAxios (expresshub/server.js:25) asks {USERS}/verify and refuses when the answer isn't a success."
+  },
+  "express GET /unknown/catch": {
+    "checks": null,
+    "reasons": [
+      "function: Line 61 calls audit, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "audit"
+    ],
+    "why": "Line 61 calls audit, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "express GET /unknown/configured": {
+    "checks": null,
+    "reasons": [
+      "some_cases: The function at express/server.js:41 refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "\u003cinline handler\u003e"
+    ],
+    "why": "The function at express/server.js:41 refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "express GET /unknown/fetch": {
+    "checks": null,
+    "reasons": [
+      "other_service: byFetch (expresshub/server.js:24) asks {USERS}/verify and refuses when the answer isn't a success."
+    ],
+    "state": "not_known",
+    "steps": [
+      "byFetch"
+    ],
+    "why": "byFetch (expresshub/server.js:24) asks {USERS}/verify and refuses when the answer isn't a success."
+  },
+  "express GET /unknown/given/x": {
+    "checks": null,
+    "reasons": [
+      "receives_app: attach (expressall/server.js:112) receives the app and may add a login check that Graphvein didn't see."
+    ],
+    "state": "not_known",
+    "steps": [
+      "attach"
+    ],
+    "why": "attach (expressall/server.js:112) receives the app and may add a login check that Graphvein didn't see."
+  },
+  "express GET /unknown/library": {
+    "checks": null,
+    "reasons": [
+      "library: limits({max:3}) (express/server.js:48) is from the package some-limits. Graphvein doesn't know whether it refuses a request without a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "limits({max:3})"
+    ],
+    "why": "limits({max:3}) (express/server.js:48) is from the package some-limits. Graphvein doesn't know whether it refuses a request without a login."
+  },
+  "express GET /unknown/part/:what": {
+    "checks": null,
+    "reasons": [
+      "path: requireAuth (expressall/server.js:121) runs only for some paths. Graphvein couldn't read whether this route is one of them."
+    ],
+    "state": "not_known",
+    "steps": [
+      "requireAuth"
+    ],
+    "why": "requireAuth (expressall/server.js:121) runs only for some paths. Graphvein couldn't read whether this route is one of them."
+  },
+  "express GET /unknown/plain-ip": {
+    "checks": null,
+    "reasons": [
+      "library: getClientIp (expressall/server.js:136) is from the package request-ip. Graphvein doesn't know whether it refuses a request without a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "plainIp",
+      "getClientIp"
+    ],
+    "why": "getClientIp (expressall/server.js:136) is from the package request-ip. Graphvein doesn't know whether it refuses a request without a login."
+  },
+  "express GET /unknown/provider": {
+    "checks": null,
+    "reasons": [
+      "credential: passport.authenticate(\"google\") (express/server.js:47) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "passport.authenticate(\"google\")"
+    ],
+    "why": "passport.authenticate(\"google\") (express/server.js:47) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "express GET /unknown/refused-ip": {
+    "checks": null,
+    "reasons": [
+      "credential: refusedIp (expressall/server.js:151) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "refusedIp"
+    ],
+    "why": "refusedIp (expressall/server.js:151) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "express GET /unknown/verify": {
+    "checks": null,
+    "reasons": [
+      "library: Line 67 calls verify, which is from the package company-auth. Graphvein doesn't know whether it refuses a request without a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "verify"
+    ],
+    "why": "Line 67 calls verify, which is from the package company-auth. Graphvein doesn't know whether it refuses a request without a login."
+  },
+  "express POST /unknown/login": {
+    "checks": null,
+    "reasons": [
+      "credential: The function at express/server.js:49 may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "helmet()",
+      "express.json()",
+      "\u003cinline handler\u003e"
+    ],
+    "why": "The function at express/server.js:49 may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "fastapi GET /a": {
+    "checks": [
+      "current_user pyapp/main.py:118 router LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "current_user"
+    ],
+    "why": ""
+  },
+  "fastapi GET /needs": {
+    "checks": [
+      "needs(\"editor\") pyapp/classes.py:64 route LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "needs(\"editor\")"
+    ],
+    "why": ""
+  },
+  "fastapi GET /none/caught-base": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "caught_base"
+    ],
+    "why": "caught_base (pyforms/main.py:117) reads the login and lets a request without one through."
+  },
+  "fastapi GET /none/caught-lookup": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "caught_lookup"
+    ],
+    "why": "caught_lookup (pyforms/main.py:132) reads the login and lets a request without one through."
+  },
+  "fastapi GET /none/caught-starlette": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "caught_starlette"
+    ],
+    "why": "caught_starlette (pyforms/main.py:127) reads the login and lets a request without one through."
+  },
+  "fastapi GET /none/guest": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "signs_in_guests"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "fastapi GET /none/open": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "database"
+    ],
+    "why": "TokenWatch (pyapp/main.py:42) reads the login and lets a request without one through."
+  },
+  "fastapi GET /none/optional": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "maybe_user",
+      "optional"
+    ],
+    "why": "TokenWatch (pyapp/main.py:42) reads the login and lets a request without one through."
+  },
+  "fastapi GET /none/print": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "by_print"
+    ],
+    "why": "by_print (pyforms/main.py:147) reads the login and lets a request without one through."
+  },
+  "fastapi GET /none/proxy": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "f"
+    ],
+    "why": "f (pyhub/main.py:75) reads the login and lets a request without one through."
+  },
+  "fastapi GET /none/public": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "fastapi GET /none/pyreturn/empty": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "empty"
+    ],
+    "why": "empty (pyreturn/main.py:75) reads the login and lets a request without one through."
+  },
+  "fastapi GET /none/pyreturn/nothing": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "is_false"
+    ],
+    "why": "is_false (pyreturn/main.py:67) reads the login and lets a request without one through."
+  },
+  "fastapi GET /none/star": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "language"
+    ],
+    "why": "TokenWatch (pyapp/main.py:42) reads the login and lets a request without one through."
+  },
+  "fastapi GET /notes": {
+    "checks": null,
+    "reasons": [
+      "function: Notes (pyapp/classes.py:41) may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "Notes"
+    ],
+    "why": "Notes (pyapp/classes.py:41) may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "fastapi GET /offers": {
+    "checks": null,
+    "reasons": [
+      "function: Offers (pyapp/classes.py:32) may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "maybe_user",
+      "database",
+      "Offers"
+    ],
+    "why": "Offers (pyapp/classes.py:32) may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "fastapi GET /orders": {
+    "checks": [
+      "current_user pyapp/base/classes.py:24 dependency LC-9 401"
+    ],
+    "reasons": [
+      "function: Orders (pyapp/classes.py:23) may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "current_user",
+      "database",
+      "Orders"
+    ],
+    "why": ""
+  },
+  "fastapi GET /reports": {
+    "checks": null,
+    "reasons": [
+      "function: Reports (pyapp/classes.py:50) may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "Reports"
+    ],
+    "why": "Reports (pyapp/classes.py:50) may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "fastapi GET /seen/admin": {
+    "checks": [
+      "admin pyapp/main.py:67 route LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "admin"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/asgi": {
+    "checks": [
+      "TokenGate asgiapp/main.py:24 app LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "TokenGate"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/caught-other": {
+    "checks": [
+      "caught_other pyforms/main.py:122 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "caught_other"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/compared": {
+    "checks": [
+      "compared pyforms/main.py:157 dependency LC-8 401 or 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "compared"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/handed": {
+    "checks": [
+      "handed pyforms/main.py:162 dependency LC-8 401 or 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "handed"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/handler": {
+    "checks": [
+      "in_handler pyapp/main.py:99 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "in_handler"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/header": {
+    "checks": [
+      "from_header pyapp/main.py:78 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "from_header"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/inner": {
+    "checks": [
+      "need_login pytwo/guard.py:14 app LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "need_login"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/needs": {
+    "checks": [
+      "Needs(\"editor\") pyapp/main.py:93 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "Needs(\"editor\")"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/pyreturn/flag": {
+    "checks": [
+      "flag pyreturn/main.py:60 handler LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "flag"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/pyreturn/response": {
+    "checks": [
+      "response pyreturn/main.py:44 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "response"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/pyreturn/tuple": {
+    "checks": [
+      "two pyreturn/main.py:52 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "two"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/remote-guarded": {
+    "checks": [
+      "remote_guarded pyhub/main.py:70 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "remote_guarded"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/request": {
+    "checks": [
+      "from_request pyapp/main.py:83 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "from_request"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/role": {
+    "checks": [
+      "role(\"editor\") pyapp/main.py:88 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "role(\"editor\")"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/strict": {
+    "checks": [
+      "strict_user pyapp/main.py:73 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "strict_user"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/thread": {
+    "checks": [
+      "in_thread pyforms/main.py:172 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "in_thread"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/two-admin": {
+    "checks": [
+      "need_login pytwo/guard.py:14 app LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "need_login"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/used-later": {
+    "checks": [
+      "used_later pyforms/main.py:167 dependency LC-8 401 or 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "used_later"
+    ],
+    "why": ""
+  },
+  "fastapi GET /seen/user": {
+    "checks": [
+      "current_user pyapp/main.py:63 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "current_user"
+    ],
+    "why": ""
+  },
+  "fastapi GET /session": {
+    "checks": [
+      "session_user pyapp/classes.py:60 dependency LC-8 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "session_user"
+    ],
+    "why": ""
+  },
+  "fastapi GET /unknown/asgi/raw": {
+    "checks": null,
+    "reasons": [
+      "credential: RawGate (asgiraw/main.py:21) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "RawGate"
+    ],
+    "why": "RawGate (asgiraw/main.py:21) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "fastapi GET /unknown/body": {
+    "checks": null,
+    "reasons": [
+      "other_service: remote_body (pyhub/main.py:65) asks {USERS_URL}/check and decides by the answer."
+    ],
+    "state": "not_known",
+    "steps": [
+      "remote_body"
+    ],
+    "why": "remote_body (pyhub/main.py:65) asks {USERS_URL}/check and decides by the answer."
+  },
+  "fastapi GET /unknown/condition": {
+    "checks": null,
+    "reasons": [
+      "condition: need_login (pytwo/guard.py:19) runs only under a condition, so it may not run for this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "need_login"
+    ],
+    "why": "need_login (pytwo/guard.py:19) runs only under a condition, so it may not run for this route."
+  },
+  "fastapi GET /unknown/deny": {
+    "checks": null,
+    "reasons": [
+      "function: company_errors.deny (pyforms/main.py:64) may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "by_deny",
+      "company_errors.deny"
+    ],
+    "why": "company_errors.deny (pyforms/main.py:64) may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "fastapi GET /unknown/fixed": {
+    "checks": null,
+    "reasons": [
+      "other_service: remote_fixed (pyhub/main.py:55) asks http://users:8000/verify and refuses when the answer isn't a success."
+    ],
+    "state": "not_known",
+    "steps": [
+      "remote_fixed"
+    ],
+    "why": "remote_fixed (pyhub/main.py:55) asks http://users:8000/verify and refuses when the answer isn't a success."
+  },
+  "fastapi GET /unknown/logged": {
+    "checks": null,
+    "reasons": [
+      "presence: logged (pyforms/main.py:152) only looks whether a credential is there, not whether it is valid."
+    ],
+    "state": "not_known",
+    "steps": [
+      "logged"
+    ],
+    "why": "logged (pyforms/main.py:152) only looks whether a credential is there, not whether it is valid."
+  },
+  "fastapi GET /unknown/package": {
+    "checks": null,
+    "reasons": [
+      "function: company_auth.verify (pyforms/main.py:59) may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "by_package",
+      "company_auth.verify"
+    ],
+    "why": "company_auth.verify (pyforms/main.py:59) may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "fastapi GET /unknown/presence": {
+    "checks": null,
+    "reasons": [
+      "presence: api_key (pyapp/main.py:107) only looks whether a credential is there, not whether it is valid."
+    ],
+    "state": "not_known",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "api_key"
+    ],
+    "why": "api_key (pyapp/main.py:107) only looks whether a credential is there, not whether it is valid."
+  },
+  "fastapi GET /unknown/pyreturn/changed": {
+    "checks": null,
+    "reasons": [
+      "some_cases: changed (pyreturn/main.py:84) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "changed"
+    ],
+    "why": "changed (pyreturn/main.py:84) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "fastapi GET /unknown/raises": {
+    "checks": null,
+    "reasons": [
+      "other_service: remote_raises (pyhub/main.py:60) asks {USERS_URL}/verify and refuses when the answer isn't a success."
+    ],
+    "state": "not_known",
+    "steps": [
+      "remote_raises"
+    ],
+    "why": "remote_raises (pyhub/main.py:60) asks {USERS_URL}/verify and refuses when the answer isn't a success."
+  },
+  "fastapi GET /unknown/remote": {
+    "checks": null,
+    "reasons": [
+      "other_service: remote_login (pyhub/main.py:50) asks {USERS_URL}/verify and refuses when the answer isn't 200."
+    ],
+    "state": "not_known",
+    "steps": [
+      "remote_login"
+    ],
+    "why": "remote_login (pyhub/main.py:50) asks {USERS_URL}/verify and refuses when the answer isn't 200."
+  },
+  "fastapi GET /unknown/replaced": {
+    "checks": null,
+    "reasons": [
+      "override: replaced_user (pyforms/main.py:177) is replaced at pyforms/main.py:113. Graphvein doesn't know whether that applies to this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "replaced_user"
+    ],
+    "why": "replaced_user (pyforms/main.py:177) is replaced at pyforms/main.py:113. Graphvein doesn't know whether that applies to this route."
+  },
+  "fastapi POST /unknown/login": {
+    "checks": null,
+    "reasons": [
+      "credential: login (pyapp/main.py:112) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "CORSMiddleware",
+      "SizeLimit",
+      "TokenWatch",
+      "timing",
+      "login"
+    ],
+    "why": "login (pyapp/main.py:112) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "gin GET /a": {
+    "checks": [
+      "a.Require ginapp/app.go:127 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Require"
+    ],
+    "why": ""
+  },
+  "gin GET /a@2": {
+    "checks": null,
+    "reasons": [
+      "condition: a.Require (ginapp/app.go:131) runs only if on."
+    ],
+    "state": "not_known",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Require"
+    ],
+    "why": "a.Require (ginapp/app.go:131) runs only if on."
+  },
+  "gin GET /b": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "gin GET /c": {
+    "checks": [
+      "a.Require ginapp/app.go:138 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Require"
+    ],
+    "why": ""
+  },
+  "gin GET /none/filled": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "gin GET /none/https": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "https"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "gin GET /none/loose": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Token(false)"
+    ],
+    "why": "a.Token(false) (ginapp/app.go:112) reads the login and lets a request without one through."
+  },
+  "gin GET /none/open": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "gin GET /none/optional": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Optional"
+    ],
+    "why": "a.Optional (ginapp/app.go:111) reads the login and lets a request without one through."
+  },
+  "gin GET /none/registered-before": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID"
+    ],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "gin GET /seen/basic": {
+    "checks": [
+      "gin.BasicAuth(gin.Accounts{\"a\":\"{redacted}\"}) ginapp/app.go:115 route LC-18 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "gin.BasicAuth(gin.Accounts{\"a\":\"{redacted}\"})"
+    ],
+    "why": ""
+  },
+  "gin GET /seen/handler": {
+    "checks": [
+      "Auth.inHandler ginapp/app.go:164 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "Auth.inHandler"
+    ],
+    "why": ""
+  },
+  "gin GET /seen/registered-after": {
+    "checks": [
+      "a.Require ginapp/app.go:138 router LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Require"
+    ],
+    "why": ""
+  },
+  "gin GET /seen/route": {
+    "checks": [
+      "a.Require ginapp/app.go:114 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Require"
+    ],
+    "why": ""
+  },
+  "gin GET /seen/stored": {
+    "checks": [
+      "RequireStored ginapp/app.go:116 route LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "RequireStored"
+    ],
+    "why": ""
+  },
+  "gin GET /seen/strict": {
+    "checks": [
+      "a.Token(true) ginapp/app.go:113 route LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Token(true)"
+    ],
+    "why": ""
+  },
+  "gin GET /unknown/argument": {
+    "checks": null,
+    "reasons": [
+      "some_cases: a.Token(on) (ginapp/app.go:118) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Token(on)"
+    ],
+    "why": "a.Token(on) (ginapp/app.go:118) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "gin GET /unknown/cron": {
+    "checks": null,
+    "reasons": [
+      "credential: a.Cron (ginapp/app.go:119) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "a.Cron"
+    ],
+    "why": "a.Cron (ginapp/app.go:119) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "gin GET /unknown/late": {
+    "checks": null,
+    "reasons": [
+      "some_cases: Auth.lateCheck (ginapp/app.go:183) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "Auth.lateCheck"
+    ],
+    "why": "Auth.lateCheck (ginapp/app.go:183) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "gin GET /unknown/link": {
+    "checks": null,
+    "reasons": [
+      "credential: confirm (ginapp/app.go:172) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "confirm"
+    ],
+    "why": "confirm (ginapp/app.go:172) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "gin GET /unknown/origin": {
+    "checks": null,
+    "reasons": [
+      "credential: SameOrigin (ginapp/app.go:120) may answer 403. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "SameOrigin"
+    ],
+    "why": "SameOrigin (ginapp/app.go:120) may answer 403. Graphvein couldn't read whether it looks for a login."
+  },
+  "gin GET /unknown/portal": {
+    "checks": null,
+    "reasons": [
+      "status: portal (ginapp/app.go:125) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "portal"
+    ],
+    "why": "portal (ginapp/app.go:125) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "gin POST /unknown/login": {
+    "checks": null,
+    "reasons": [
+      "credential: Auth.login (ginapp/app.go:192) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "gin.Logger()",
+      "requestID",
+      "Auth.login"
+    ],
+    "why": "Auth.login (ginapp/app.go:192) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "net/http GET /none/goreturn/ignored": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "ignored"
+    ],
+    "why": "ignored (goreturn/app.go:89) reads the login and lets a request without one through."
+  },
+  "net/http GET /none/live": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "net/http GET /seen/goreturn/answered": {
+    "checks": [
+      "answered goreturn/app.go:55 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "answered"
+    ],
+    "why": ""
+  },
+  "net/http GET /seen/goreturn/failed": {
+    "checks": [
+      "failed goreturn/app.go:80 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "failed"
+    ],
+    "why": ""
+  },
+  "net/http GET /seen/goreturn/flag": {
+    "checks": [
+      "flag goreturn/app.go:63 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "flag"
+    ],
+    "why": ""
+  },
+  "net/http GET /seen/goreturn/pointer": {
+    "checks": [
+      "pointer goreturn/app.go:72 handler LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "pointer"
+    ],
+    "why": ""
+  },
+  "net/http GET /seen/method": {
+    "checks": [
+      "byMethod muxapp/app.go:132 server LC-3 401"
+    ],
+    "reasons": [
+      "mount: Graphvein found no place that serves this route's router. A login check there isn't listed."
+    ],
+    "state": "seen",
+    "steps": [
+      "byMethod"
+    ],
+    "why": ""
+  },
+  "net/http GET /seen/mux/items": {
+    "checks": [
+      "g.byPassword muxapp/app.go:115 server LC-3 401"
+    ],
+    "reasons": [
+      "mount: Graphvein found no place that serves this route's router. A login check there isn't listed."
+    ],
+    "state": "seen",
+    "steps": [
+      "g.byKey",
+      "g.byPassword"
+    ],
+    "why": ""
+  },
+  "net/http GET /unknown/goreturn/changed": {
+    "checks": null,
+    "reasons": [
+      "some_cases: changed (goreturn/app.go:95) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "changed"
+    ],
+    "why": "changed (goreturn/app.go:95) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "net/http GET /unknown/goreturn/filled": {
+    "checks": null,
+    "reasons": [
+      "some_cases: filled (goreturn/app.go:105) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "filled"
+    ],
+    "why": "filled (goreturn/app.go:105) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "net/http GET /unknown/leaked": {
+    "checks": null,
+    "reasons": [
+      "mount: Graphvein found no place that serves this route's router. A login check there isn't listed."
+    ],
+    "state": "not_known",
+    "steps": null,
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "net/http POST /seen/mux/items": {
+    "checks": [
+      "g.byPassword muxapp/app.go:115 server LC-3 401"
+    ],
+    "reasons": [
+      "mount: Graphvein found no place that serves this route's router. A login check there isn't listed."
+    ],
+    "state": "seen",
+    "steps": [
+      "g.byKey",
+      "g.byPassword"
+    ],
+    "why": ""
+  },
+  "net/http POST /unknown/method": {
+    "checks": null,
+    "reasons": [
+      "mount: Graphvein found no place that serves this route's router. A login check there isn't listed.",
+      "credential: byMethod (muxapp/app.go:132) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "byMethod"
+    ],
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "nextjs GET /api/none/checkout": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "nextjs GET /api/none/emptyheader": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/none/emptyheader/route.ts:1) reads the login and lets a request without one through."
+  },
+  "nextjs GET /api/none/guest": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/none/guest/route.ts:3) reads the login and lets a request without one through."
+  },
+  "nextjs GET /api/none/ignored": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/none/ignored/route.ts:4) reads the login and lets a request without one through."
+  },
+  "nextjs GET /api/none/items": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "nextjs GET /api/none/nullflag": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/none/nullflag/route.ts:4) reads the login and lets a request without one through."
+  },
+  "nextjs GET /api/none/otherclass": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/none/otherclass/route.ts:5) reads the login and lets a request without one through."
+  },
+  "nextjs GET /api/none/session": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextapp/app/api/none/session/route.ts:3) reads the login and lets a request without one through."
+  },
+  "nextjs GET /api/none/skipped": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "parseRequest"
+    ],
+    "why": "Line 4 calls parseRequest with skipAuth: true, which turns its login check off."
+  },
+  "nextjs GET /api/none/turnedoff": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "sealedUser"
+    ],
+    "why": "Line 4 calls sealedUser with open: true, which turns its login check off."
+  },
+  "nextjs GET /api/none/undefinedheader": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/none/undefinedheader/route.ts:2) reads the login and lets a request without one through."
+  },
+  "nextjs GET /api/seen/all": {
+    "checks": [
+      "nextedge/middleware.ts nextedge/middleware.ts:3 file LC-3 redirect to /login"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "nextedge/middleware.ts"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/assigned": {
+    "checks": [
+      "GET nextreturn/app/api/seen/assigned/route.ts:5 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/collected": {
+    "checks": [
+      "GET nextreturn/app/api/seen/collected/route.ts:3 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/early": {
+    "checks": [
+      "nextlate/middleware.ts nextlate/middleware.ts:4 file LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "nextlate/middleware.ts"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/flag": {
+    "checks": [
+      "GET nextreturn/app/api/seen/flag/route.ts:4 handler LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/helper": {
+    "checks": [
+      "GET nextapp/app/api/seen/helper/route.ts:4 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/instance": {
+    "checks": [
+      "GET nextreturn/app/api/seen/instance/route.ts:5 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/kept": {
+    "checks": [
+      "GET nextglobal/app/api/seen/kept/route.ts:4 handler LC-3 401",
+      "  assuming LC-V10: loginAuth in nextglobal/lib/auth.ts is the object that the program uses (0.3)"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/keptobject": {
+    "checks": [
+      "GET nextglobal/app/api/seen/keptobject/route.ts:4 handler LC-3 401",
+      "  assuming LC-V10: loginAuth in nextglobal/lib/auth.ts is the object that the program uses (0.3)"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/keptshort": {
+    "checks": [
+      "GET nextglobal/app/api/seen/keptshort/route.ts:4 handler LC-3 401",
+      "  assuming LC-V10: loginShort in nextglobal/lib/auth.ts is the object that the program uses (0.3)"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/keptways": {
+    "checks": [
+      "GET nextglobal/app/api/seen/keptways/route.ts:4 handler LC-3 401",
+      "  assuming LC-V10: loginWays in nextglobal/lib/ways.ts is the object that the program uses (0.3)"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/members": {
+    "checks": [
+      "GET nextreturn/app/api/seen/members/route.ts:4 handler LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/sealed": {
+    "checks": [
+      "GET nextreturn/app/api/seen/sealed/route.ts:6 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/session": {
+    "checks": [
+      "GET nextapp/app/api/seen/session/route.ts:5 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/strictflag": {
+    "checks": [
+      "GET nextreturn/app/api/seen/strictflag/route.ts:4 handler LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/thrown": {
+    "checks": [
+      "GET nextreturn/app/api/seen/thrown/route.ts:5 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/together": {
+    "checks": [
+      "GET nextreturn/app/api/seen/together/route.ts:4 handler LC-3 403"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/tuple": {
+    "checks": [
+      "GET nextreturn/app/api/seen/tuple/route.ts:4 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/typeof": {
+    "checks": [
+      "GET nextreturn/app/api/seen/typeof/route.ts:4 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/seen/union": {
+    "checks": [
+      "GET nextreturn/app/api/seen/union/route.ts:4 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "GET"
+    ],
+    "why": ""
+  },
+  "nextjs GET /api/trpc/{trpc}": {
+    "checks": null,
+    "reasons": [
+      "procedures: Line 6 calls fetchRequestHandler, which hands the request to tRPC procedures. Each procedure is listed with its own login check."
+    ],
+    "state": "not_known",
+    "steps": [
+      "fetchRequestHandler"
+    ],
+    "why": "Line 6 calls fetchRequestHandler, which hands the request to tRPC procedures. Each procedure is listed with its own login check."
+  },
+  "nextjs GET /api/unknown/changed": {
+    "checks": null,
+    "reasons": [
+      "function: Line 6 calls allowGuests, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "allowGuests"
+    ],
+    "why": "Line 6 calls allowGuests, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "nextjs GET /api/unknown/copied": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/copied/route.ts:4) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/unknown/copied/route.ts:4) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs GET /api/unknown/counted": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/counted/route.ts:4) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/unknown/counted/route.ts:4) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs GET /api/unknown/cron": {
+    "checks": null,
+    "reasons": [
+      "credential: GET (nextapp/app/api/unknown/cron/route.ts:1) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextapp/app/api/unknown/cron/route.ts:1) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "nextjs GET /api/unknown/handed": {
+    "checks": null,
+    "reasons": [
+      "credential: GET (nextglobal/app/api/unknown/handed/route.ts:4) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextglobal/app/api/unknown/handed/route.ts:4) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "nextjs GET /api/unknown/keptopen": {
+    "checks": null,
+    "reasons": [
+      "function: loginAuth (nextglobal/lib/auth.ts:13) may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "loginAuth"
+    ],
+    "why": "loginAuth (nextglobal/lib/auth.ts:13) may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "nextjs GET /api/unknown/labelled": {
+    "checks": null,
+    "reasons": [
+      "function: Line 5 calls wayIn, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "wayIn"
+    ],
+    "why": "Line 5 calls wayIn, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "nextjs GET /api/unknown/listed": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/listed/route.ts:7) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/unknown/listed/route.ts:7) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs GET /api/unknown/lookup": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/lookup/route.ts:5) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/unknown/lookup/route.ts:5) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs GET /api/unknown/orassign": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/orassign/route.ts:4) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/unknown/orassign/route.ts:4) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs GET /api/unknown/prefetch": {
+    "checks": null,
+    "reasons": [
+      "condition: nextmaybe/middleware.ts (nextmaybe/middleware.ts:3) runs only under a condition, so it may not run for this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "nextmaybe/middleware.ts"
+    ],
+    "why": "nextmaybe/middleware.ts (nextmaybe/middleware.ts:3) runs only under a condition, so it may not run for this route."
+  },
+  "nextjs GET /api/unknown/profile": {
+    "checks": null,
+    "reasons": [
+      "status: GET (nextapp/app/api/unknown/profile/route.ts:3) may refuse a request without a login. Its answer is only decided while the program runs."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextapp/app/api/unknown/profile/route.ts:3) may refuse a request without a login. Its answer is only decided while the program runs."
+  },
+  "nextjs GET /api/unknown/reassigned": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/reassigned/route.ts:4) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/unknown/reassigned/route.ts:4) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs GET /api/unknown/samevalue": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/samevalue/route.ts:3) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/unknown/samevalue/route.ts:3) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs GET /api/unknown/some": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextapp/app/api/unknown/some/route.ts:6) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextapp/app/api/unknown/some/route.ts:6) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs GET /api/unknown/textof": {
+    "checks": null,
+    "reasons": [
+      "some_cases: GET (nextreturn/app/api/unknown/textof/route.ts:3) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextreturn/app/api/unknown/textof/route.ts:3) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "nextjs GET /api/unknown/twice": {
+    "checks": null,
+    "reasons": [
+      "credential: GET (nextglobal/app/api/unknown/twice/route.ts:4) may answer 401. Graphvein couldn't read whether it looks for a login."
+    ],
+    "state": "not_known",
+    "steps": [
+      "GET"
+    ],
+    "why": "GET (nextglobal/app/api/unknown/twice/route.ts:4) may answer 401. Graphvein couldn't read whether it looks for a login."
+  },
+  "nextjs POST /api/seen/schema": {
+    "checks": [
+      "POST nextapp/app/api/seen/schema/route.ts:5 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "POST"
+    ],
+    "why": ""
+  },
+  "nextjs POST /api/trpc/{trpc}": {
+    "checks": null,
+    "reasons": [
+      "procedures: Line 6 calls fetchRequestHandler, which hands the request to tRPC procedures. Each procedure is listed with its own login check."
+    ],
+    "state": "not_known",
+    "steps": [
+      "fetchRequestHandler"
+    ],
+    "why": "Line 6 calls fetchRequestHandler, which hands the request to tRPC procedures. Each procedure is listed with its own login check."
+  },
+  "nextjs POST /api/unknown/late": {
+    "checks": null,
+    "reasons": [
+      "after_write: POST (nextapp/app/api/unknown/late/route.ts:8) refuses a request without a login, but only after prisma.order.create at line 7."
+    ],
+    "state": "not_known",
+    "steps": [
+      "POST"
+    ],
+    "why": "POST (nextapp/app/api/unknown/late/route.ts:8) refuses a request without a login, but only after prisma.order.create at line 7."
+  },
+  "nextjs POST /api/unknown/posted": {
+    "checks": null,
+    "reasons": [
+      "after_write: POST (nextapp/app/api/unknown/posted/route.ts:5) refuses a request without a login, but only after fetch at line 4."
+    ],
+    "state": "not_known",
+    "steps": [
+      "POST"
+    ],
+    "why": "POST (nextapp/app/api/unknown/posted/route.ts:5) refuses a request without a login, but only after fetch at line 4."
+  },
+  "nextjs_pages ANY /api/none/allowed": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "nextjs_pages ANY /api/seen/answered": {
+    "checks": [
+      "handler nextpages/pages/api/seen/answered.ts:6 handler LC-3 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "handler"
+    ],
+    "why": ""
+  },
+  "nextjs_pages ANY /api/trpc/{trpc}": {
+    "checks": null,
+    "reasons": [
+      "procedures: createNextApiHandler (trpcpages/pages/api/trpc/[trpc].ts:5) hands the request to tRPC procedures. Each procedure is listed with its own login check."
+    ],
+    "state": "not_known",
+    "steps": [
+      "createNextApiHandler"
+    ],
+    "why": "createNextApiHandler (trpcpages/pages/api/trpc/[trpc].ts:5) hands the request to tRPC procedures. Each procedure is listed with its own login check."
+  },
+  "server action ACTION answered": {
+    "checks": null,
+    "reasons": [
+      "after_write: answered (actionsapp/app/orders/unknown.ts:18) refuses a request without a login, but only after the action has read or written data."
+    ],
+    "state": "not_known",
+    "steps": [
+      "answered"
+    ],
+    "why": "answered (actionsapp/app/orders/unknown.ts:18) refuses a request without a login, but only after the action has read or written data."
+  },
+  "server action ACTION broken": {
+    "checks": null,
+    "reasons": [
+      "status: broken (actionsapp/app/orders/unknown.ts:30) stops a request without a login with an error, because it reads a value of the user, and there is none."
+    ],
+    "state": "not_known",
+    "steps": [
+      "broken"
+    ],
+    "why": "broken (actionsapp/app/orders/unknown.ts:30) stops a request without a login with an error, because it reads a value of the user, and there is none."
+  },
+  "server action ACTION handed": {
+    "checks": null,
+    "reasons": [
+      "function: Line 37 calls track, which may refuse a request without a login. Graphvein couldn't read its code to the end.",
+      "function: Line 38 calls store.createOrder, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "track",
+      "store.createOrder"
+    ],
+    "why": "Line 37 calls track, which may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "server action ACTION late": {
+    "checks": null,
+    "reasons": [
+      "after_write: late (actionsapp/app/orders/unknown.ts:8) refuses a request without a login, but only after the action has read or written data."
+    ],
+    "state": "not_known",
+    "steps": [
+      "late"
+    ],
+    "why": "late (actionsapp/app/orders/unknown.ts:8) refuses a request without a login, but only after the action has read or written data."
+  },
+  "server action ACTION noneInline": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "server action ACTION open": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": null,
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "server action ACTION optional": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "optional"
+    ],
+    "why": "optional (actionsapp/app/orders/none.ts:11) reads the login and lets a request without one through."
+  },
+  "server action ACTION redirecting": {
+    "checks": [
+      "redirecting actionsapp/app/orders/seen.ts:25 handler LC-28 redirect to /login"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "redirecting"
+    ],
+    "why": ""
+  },
+  "server action ACTION rename": {
+    "checks": null,
+    "reasons": [
+      "path: actionsedge/middleware.ts (actionsedge/middleware.ts:3) runs only for some paths. Graphvein couldn't read whether this route is one of them."
+    ],
+    "state": "not_known",
+    "steps": [
+      "actionsedge/middleware.ts"
+    ],
+    "why": "actionsedge/middleware.ts (actionsedge/middleware.ts:3) runs only for some paths. Graphvein couldn't read whether this route is one of them."
+  },
+  "server action ACTION returning": {
+    "checks": [
+      "returning actionsapp/app/orders/seen.ts:16 handler LC-28 a result without reading or writing data"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "returning"
+    ],
+    "why": ""
+  },
+  "server action ACTION seenInline": {
+    "checks": [
+      "Page.seenInline actionsapp/app/orders/page.tsx:9 handler LC-28 redirect to /login"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "Page.seenInline"
+    ],
+    "why": ""
+  },
+  "server action ACTION throwing": {
+    "checks": [
+      "throwing actionsapp/app/orders/seen.ts:8 handler LC-28 an error"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "throwing"
+    ],
+    "why": ""
+  },
+  "server action ACTION whoami": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "whoami"
+    ],
+    "why": "whoami (actionsapp/app/orders/none.ts:19) reads the login and lets a request without one through."
+  },
+  "server action ACTION wrapped": {
+    "checks": [
+      "validatedAction actionsapp/lib/session.ts:30 handler LC-28 an error"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "validatedAction"
+    ],
+    "why": ""
+  },
+  "trpc trpcapp/server/routers/none.ts none.greeting": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "handler",
+      "createContext",
+      "timing",
+      "named",
+      "the handler"
+    ],
+    "why": "createContext (trpcapp/app/api/trpc/[trpc]/route.ts:10) reads the login and lets a request without one through."
+  },
+  "trpc trpcapp/server/routers/none.ts none.limited": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "handler",
+      "createContext",
+      "limitedProcedure"
+    ],
+    "why": "createContext (trpcapp/app/api/trpc/[trpc]/route.ts:10) reads the login and lets a request without one through."
+  },
+  "trpc trpcapp/server/routers/none.ts none.open": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "handler",
+      "createContext",
+      "timing"
+    ],
+    "why": "createContext (trpcapp/app/api/trpc/[trpc]/route.ts:10) reads the login and lets a request without one through."
+  },
+  "trpc trpcapp/server/routers/seen.ts seen.admin": {
+    "checks": [
+      "enforceUserIsAuthed trpcapp/server/trpc.ts:20 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "handler",
+      "createContext",
+      "timing",
+      "enforceUserIsAuthed",
+      "adminProcedure"
+    ],
+    "why": ""
+  },
+  "trpc trpcapp/server/routers/seen.ts seen.builder": {
+    "checks": [
+      "enforceUserIsAuthed trpcapp/server/trpc.ts:20 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "handler",
+      "createContext",
+      "timing",
+      "enforceUserIsAuthed"
+    ],
+    "why": ""
+  },
+  "trpc trpcapp/server/routers/seen.ts seen.factory": {
+    "checks": [
+      "enforceUserIsAuthed trpcapp/server/trpc.ts:20 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "handler",
+      "createContext",
+      "timing",
+      "enforceUserIsAuthed",
+      "\u003cinline middleware\u003e"
+    ],
+    "why": ""
+  },
+  "trpc trpcapp/server/routers/seen.ts seen.resolver": {
+    "checks": [
+      "the handler trpcapp/server/routers/seen.ts:10 handler LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "handler",
+      "createContext",
+      "timing",
+      "the handler"
+    ],
+    "why": ""
+  },
+  "trpc trpcapp/server/routers/unknown.ts unknown.library": {
+    "checks": null,
+    "reasons": [
+      "function: audit (trpcapp/server/routers/unknown.ts:7) may refuse a request without a login. Graphvein couldn't read its code to the end."
+    ],
+    "state": "not_known",
+    "steps": [
+      "handler",
+      "createContext",
+      "timing",
+      "audit"
+    ],
+    "why": "audit (trpcapp/server/routers/unknown.ts:7) may refuse a request without a login. Graphvein couldn't read its code to the end."
+  },
+  "trpc trpcapp/server/routers/unknown.ts unknown.night": {
+    "checks": null,
+    "reasons": [
+      "some_cases: nightProcedure (trpcapp/server/trpc.ts:46) refuses a request without a login in some cases. Graphvein couldn't read in which."
+    ],
+    "state": "not_known",
+    "steps": [
+      "handler",
+      "createContext",
+      "nightProcedure"
+    ],
+    "why": "nightProcedure (trpcapp/server/trpc.ts:46) refuses a request without a login in some cases. Graphvein couldn't read in which."
+  },
+  "trpc trpcexpress/server.ts unknown.alone": {
+    "checks": null,
+    "reasons": [
+      "mount: Graphvein found no place that serves this route's router. A login check there isn't listed."
+    ],
+    "state": "not_known",
+    "steps": null,
+    "why": "Graphvein found no place that serves this route's router. A login check there isn't listed."
+  },
+  "trpc trpcexpress/server.ts unknown.open": {
+    "checks": null,
+    "reasons": [
+      "unread: Graphvein couldn't read all code that runs before this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "createContext"
+    ],
+    "why": "Graphvein couldn't read all code that runs before this route."
+  },
+  "trpc trpcexpress/server.ts unknown.stored": {
+    "checks": null,
+    "reasons": [
+      "unread: Graphvein couldn't read all code that runs before this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "createContext",
+      "signedIn",
+      "the handler"
+    ],
+    "why": "Graphvein couldn't read all code that runs before this route."
+  },
+  "trpc trpcfront/server.ts seen.header": {
+    "checks": [
+      "signedIn trpcfront/server.ts:8 router LC-13 401"
+    ],
+    "reasons": [
+      "unread: Graphvein couldn't read all code that runs before this route."
+    ],
+    "state": "seen",
+    "steps": [
+      "createContext",
+      "signedIn"
+    ],
+    "why": ""
+  },
+  "trpc trpcfront/server.ts unknown.behind": {
+    "checks": null,
+    "reasons": [
+      "unread: Graphvein couldn't read all code that runs before this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "createContext",
+      "known",
+      "the handler"
+    ],
+    "why": "Graphvein couldn't read all code that runs before this route."
+  },
+  "trpc trpcfront/server.ts unknown.inside": {
+    "checks": null,
+    "reasons": [
+      "unread: Graphvein couldn't read all code that runs before this route."
+    ],
+    "state": "not_known",
+    "steps": [
+      "createContext"
+    ],
+    "why": "Graphvein couldn't read all code that runs before this route."
+  },
+  "trpc trpcpages/server/root.ts none.health": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "createContext"
+    ],
+    "why": "createContext (trpcpages/server/trpc.ts:7) reads the login and lets a request without one through."
+  },
+  "trpc trpcpages/server/root.ts seen.export": {
+    "checks": [
+      "isAuthed trpcpages/server/trpc.ts:15 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "createContext",
+      "isAuthed",
+      "hasPlan"
+    ],
+    "why": ""
+  },
+  "trpc trpcpages/server/root.ts seen.list": {
+    "checks": [
+      "isAuthed trpcpages/server/trpc.ts:15 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "createContext",
+      "isAuthed"
+    ],
+    "why": ""
+  },
+  "trpc trpcserver/server.ts none.ping": {
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "steps": [
+      "cors()",
+      "createContext"
+    ],
+    "why": "createContext (trpcserver/server.ts:7) reads the login and lets a request without one through."
+  },
+  "trpc trpcserver/server.ts seen.joined": {
+    "checks": [
+      "signedIn trpcserver/server.ts:14 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "cors()",
+      "createContext",
+      "signedIn"
+    ],
+    "why": ""
+  },
+  "trpc trpcserver/server.ts seen.me": {
+    "checks": [
+      "signedIn trpcserver/server.ts:14 router LC-13 401"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "steps": [
+      "cors()",
+      "createContext",
+      "signedIn"
+    ],
+    "why": ""
+  }
+}

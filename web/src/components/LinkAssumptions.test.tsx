@@ -17,7 +17,7 @@ describe("LinkAssumptions", () => {
     expect(screen.getByTestId("assumption-line").textContent).toBe("1 of 2 links rests on 1 assumption · Show");
     fireEvent.click(screen.getByTestId("assumptions-toggle"));
     expect(screen.getByTestId("assumption-item").textContent).toBe(`${WRAPPER.text}. change or remove`);
-    expect(screen.getByTestId("declared-change").getAttribute("href")).toBe("#/unread");
+    expect(screen.getByTestId("declared-change").getAttribute("href")).toBe("#/unread?cause=client_calls");
   });
 
   it("leads from an address you gave to its service's panel (ADR 0121)", () => {
@@ -27,7 +27,8 @@ describe("LinkAssumptions", () => {
     expect(screen.getByTestId("assumption-item").textContent).toBe(`${text}. change or remove`);
     expect(screen.getByTestId("declared-change").getAttribute("href")).toBe("#/explorer?named=user%3A8080");
     expect(changeHash("user_declared_service_address", `Assumption: ${text.replace("user:8080", "[fd00::1]:80")}`)).toBe("#/explorer?named=%5Bfd00%3A%3A1%5D%3A80");
-    expect(changeHash("user_declared_env_base", text)).toBe("#/unread");
+    expect(changeHash("user_declared_env_base", text)).toBe("#/unread?cause=client_calls");
+    expect(changeHash("user_declared_route_prefix_shadowing", text)).toBe("#/unread?cause=route_paths");
     expect(assumption({ id: "user_declared_service_folder", text: "the code in user/ runs as the service user, as you declared in graphvein.yaml" })).toMatchObject({ declared: true, change: "#/explorer" });
   });
 

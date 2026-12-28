@@ -77,7 +77,7 @@ func Round0(t *testing.T, shard int) {
 		case entry.TierFact:
 			restore = entry.SetFactOnly()
 		case entry.TierInferred:
-			restore = entry.SetInferredOverride(0.85)
+			restore = entry.SetInferredOverride(0.8)
 		default:
 			pyr0.Shipped = true
 			restore = func() { pyr0.Shipped = false }

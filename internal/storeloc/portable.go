@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
+	"strings"
 
 	"github.com/graphvein/graphvein/internal/portable"
 	"github.com/graphvein/graphvein/internal/store"
@@ -25,12 +27,20 @@ type PortableFiles struct {
 
 // IndexMove is one index a portable switch copies: the store of Folder
 // (empty when its folder.txt names none) from From to To (index.db
-// files), Size bytes of index.db and -wal.
+// files) with its overview page, Size bytes of index.db, -wal and the page.
 type IndexMove struct {
 	Folder string
 	From   string
 	To     string
 	Size   int64
+}
+
+// pages is the store folder that keeps the page files of the move.
+func (m IndexMove) pages() string {
+	if filepath.Base(m.From) == StoreFile {
+		return filepath.Dir(m.From)
+	}
+	return m.From
 }
 
 // PortablePlan is a checked switch of portable mode (ADR 0093 revision
@@ -58,6 +68,9 @@ type PortablePlan struct {
 	// where they are.
 	Moves []IndexMove
 	Stays []Store
+	// Pages are the store folders that keep an overview page and no index:
+	// the index is inside its repository. To is the new store folder.
+	Pages []IndexMove
 	// Bytes is what the moves need; Free the space left where they go,
 	// -1 when it cannot be read.
 	Bytes int64
@@ -108,6 +121,9 @@ func (r *Resolver) PlanPortable(on bool) (PortablePlan, error) {
 			return PortablePlan{}, refuse("unchanged", "this copy is portable already: its data folder is %s", st.Dir)
 		}
 		return PortablePlan{}, refuse("unchanged", "this copy is not portable: there is no %s beside the program", st.Dir)
+	}
+	if on && strings.Contains(filepath.ToSlash(st.Dir), "/node_modules/") {
+		return PortablePlan{}, refuse("portable_unusable", "this Graphvein was installed with npm, and an update deletes everything in its folder; use the archive of a release for a portable copy")
 	}
 	if r.DataDir == "" {
 		return PortablePlan{}, refuse("no_platform_folder", "no per-user data folder is known on this system")
@@ -169,7 +185,19 @@ func (r *Resolver) PlanPortable(on bool) (PortablePlan, error) {
 	for _, n := range names {
 		storeDir := filepath.Join(plan.From.StoresDir, n.Name())
 		index := filepath.Join(storeDir, StoreFile)
-		if !n.IsDir() || !fileExists(index) {
+		if !n.IsDir() {
+			continue
+		}
+		if !fileExists(index) {
+			owner, err := readOwner(storeDir)
+			if size := pageBytes(storeDir); err == nil && owner != "" && size > 0 {
+				m := IndexMove{Folder: owner, From: storeDir, To: filepath.Join(plan.To.StoresDir, KeyIn(plan.To.StoresDir, owner)), Size: size}
+				if len(pageFiles(m.To)) > 0 {
+					return PortablePlan{}, refuse("page_exists", "%s holds an overview page already; Graphvein never overwrites one", m.To)
+				}
+				plan.Pages = append(plan.Pages, m)
+				plan.Bytes += size
+			}
 			continue
 		}
 		owner, err := readOwner(storeDir)
@@ -180,7 +208,7 @@ func (r *Resolver) PlanPortable(on bool) (PortablePlan, error) {
 		if owner != "" {
 			key = KeyIn(plan.To.StoresDir, owner)
 		}
-		m := IndexMove{Folder: owner, From: index, To: filepath.Join(plan.To.StoresDir, key, StoreFile), Size: fileSize(index) + fileSize(index+"-wal")}
+		m := IndexMove{Folder: owner, From: index, To: filepath.Join(plan.To.StoresDir, key, StoreFile), Size: fileSize(index) + fileSize(index+"-wal") + pageBytes(storeDir)}
 		if _, err := os.Stat(filepath.Dir(m.To)); err == nil {
 			return PortablePlan{}, refuse("index_exists", "%s exists already; Graphvein never overwrites an index", filepath.Dir(m.To))
 		}
@@ -222,7 +250,7 @@ func existingDir(p string) string {
 // Same reports whether two plans name the same switch: the same
 // direction, folders and index files.
 func (p PortablePlan) Same(o PortablePlan) bool {
-	if p.On != o.On || p.FromDir != o.FromDir || p.ToDir != o.ToDir || p.From != o.From || p.To != o.To || len(p.Moves) != len(o.Moves) {
+	if p.On != o.On || p.FromDir != o.FromDir || p.ToDir != o.ToDir || p.From != o.From || p.To != o.To || len(p.Moves) != len(o.Moves) || !slices.Equal(p.Pages, o.Pages) {
 		return false
 	}
 	for i := range p.Moves {
@@ -283,6 +311,16 @@ func (r *Resolver) SwitchPortable(ctx context.Context, plan PortablePlan, opt Mo
 			return PortableResult{}, fmt.Errorf("taking the index lock (%s): %w", sqlite.LockPath(m.From), err)
 		}
 		unlocks = append(unlocks, func() { lease.Release(); locker.Close() })
+	}
+	names := map[string][]string{} // the page files of each old store folder
+	for _, m := range slices.Concat(plan.Moves, plan.Pages) {
+		dir := m.pages()
+		names[dir] = pageFiles(dir)
+		unlockPages, err := lockPages(dir, names[dir])
+		if err != nil {
+			return PortableResult{}, err
+		}
+		unlocks = append(unlocks, unlockPages)
 	}
 	// Where the new files are written before the switch: on, inside
 	// graphvein-data.partial; off, at their final places.
@@ -382,6 +420,28 @@ func (r *Resolver) SwitchPortable(ctx context.Context, plan PortablePlan, opt Mo
 			return fail(fmt.Errorf("putting the copy in place at %s: %w", at(m.To), err))
 		}
 		created = append(created, at(m.To))
+		pages, err := copyPages(m.pages(), dir, names[m.pages()])
+		created = append(created, pages...)
+		if err != nil {
+			return fail(err)
+		}
+	}
+	for _, m := range plan.Pages {
+		dir := at(m.To)
+		if err := mkdir(dir); err != nil {
+			return fail(err)
+		}
+		if owner := filepath.Join(dir, FolderFile); !fileExists(owner) {
+			if err := os.WriteFile(owner, []byte(portable.Stored(ownerBase(m.To), m.Folder)+"\n"), 0o600); err != nil {
+				return fail(fmt.Errorf("writing %s: %w", owner, err))
+			}
+			created = append(created, owner)
+		}
+		pages, err := copyPages(m.From, dir, names[m.From])
+		created = append(created, pages...)
+		if err != nil {
+			return fail(err)
+		}
 	}
 	if err := hook("copied"); err != nil {
 		return fail(err)
@@ -456,8 +516,15 @@ func (r *Resolver) SwitchPortable(ctx context.Context, plan PortablePlan, opt Mo
 			}
 		}
 		for _, m := range plan.Moves {
+			_, left := removePages(m.pages(), names[m.pages()], func() {})
+			res.Remaining = append(res.Remaining, left...)
 			os.Remove(sqlite.LockPath(m.From) + "-journal")
 			os.Remove(filepath.Dir(m.From)) // only when empty
+		}
+		for _, m := range plan.Pages {
+			_, left := removePages(m.From, names[m.From], func() {})
+			res.Remaining = append(res.Remaining, left...)
+			removeEmptyStoreDir(Location{Origin: OriginDefault, Path: filepath.Join(m.From, StoreFile)})
 		}
 		return res, nil
 	}

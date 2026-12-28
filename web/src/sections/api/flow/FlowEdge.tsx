@@ -30,7 +30,7 @@ export const TIER_STYLE: Record<Tier, TierStyle> = {
   exact: { width: 1.7, color: "edge", dash: null, arrow: "filled", tone: "normal" },
   suffix: { width: 1, color: "muted-foreground", dash: null, arrow: "filled", tone: "muted" },
   call: { width: 1.3, color: "edge", dash: null, arrow: "filled", tone: "muted" },
-  access: { width: 1.8, color: "brand", dash: null, arrow: "filled", tone: "normal" },
+  access: { width: 1.8, color: "sql-bar", dash: null, arrow: "filled", tone: "normal" },
   contains: { width: 1, color: "never-bar", dash: null, arrow: "dot", tone: "muted" },
   candidate: { width: 1.5, color: "other-bar", dash: "5 4", arrow: "open", tone: "candidate" },
   other: { width: 1.3, color: "never", dash: null, arrow: "open", tone: "normal" },

@@ -1,0 +1,191 @@
+{
+  "api_version": 0,
+  "caller_assumptions": [
+    {
+      "id": "effect_rpc_tag",
+      "rule": "effect_rpc_tag",
+      "text": "The group Jobs in src/open.ts is built when the code runs. The link assumes that it contains jobs.run, the only procedure with this name in the repository."
+    }
+  ],
+  "callers": [
+    {
+      "assumes": [
+        "effect_rpc_tag"
+      ],
+      "edges": [
+        {
+          "confidence": 0.6,
+          "kind": "calls_procedure",
+          "provenance": "inferred"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The group Jobs in src/open.ts is built when the code runs. The link assumes that it contains jobs.run, the only procedure with this name in the repository."
+          ],
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "jobs.run",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:b28ccf0a4ba4187158005144ff1cb804d097e0c4254670e647eab9a9855a1bf7",
+        "file": "src/open.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 14,
+          "exact": true,
+          "line": 24,
+          "link": "vscode://file/{ROOT}/src/open.ts:24:14"
+        },
+        "identity": "rpc_call:src/open.ts#callOpen.RPC%20client%5BMETHODS.jobsRun%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[METHODS.jobsRun]",
+        "qualified_name": "callOpen.RPC client[METHODS.jobsRun]",
+        "source_root": ".",
+        "span": {
+          "end_column": 50,
+          "end_line": 24,
+          "start_column": 13,
+          "start_line": 24
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/open.ts#callOpen",
+        "kind": "function",
+        "qualified_name": "callOpen"
+      },
+      "reasons": []
+    }
+  ],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": true,
+  "endpoint": {
+    "attributes": {
+      "assumes": [
+        "effect_rpc_tag"
+      ],
+      "assumption_texts": [
+        "The group Jobs in src/open.ts is built when the code runs. The link assumes that it contains jobs.run, the only procedure with this name in the repository."
+      ],
+      "framework": "effect-rpc",
+      "handler": null,
+      "handler_file": "src/open.ts",
+      "handler_inline": true,
+      "handler_line": 14,
+      "path": "jobs.run",
+      "paths": [],
+      "procedure_type": "request",
+      "status": "unrooted",
+      "transport": "effect-rpc"
+    },
+    "content_hash": "sha256:e97c32d1928406634aeefeac70bcd251edd5956a38da82fce53a3e5e72cf3a9a",
+    "file": "src/open.ts",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 17,
+      "exact": true,
+      "line": 6,
+      "link": "vscode://file/{ROOT}/src/open.ts:6:17"
+    },
+    "identity": "rpc_procedure:src/open.ts#PROCEDURE%20jobs.run",
+    "kind": "rpc_procedure",
+    "level": 4,
+    "name": "PROCEDURE jobs.run",
+    "qualified_name": "PROCEDURE jobs.run",
+    "span": {
+      "end_column": 78,
+      "end_line": 6,
+      "start_column": 16,
+      "start_line": 6
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": null,
+    "expression": null,
+    "node": null,
+    "place": {
+      "file": "src/open.ts",
+      "line": 14
+    },
+    "state": "inline"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "login_check": {
+    "assumption_ids": [],
+    "checks": [],
+    "file": "src/open.ts",
+    "framework": "effect-rpc",
+    "handler": "",
+    "id": "rpc_procedure:src/open.ts#PROCEDURE%20jobs.run",
+    "kind": "rpc_procedure",
+    "line": 6,
+    "method": "request",
+    "off": [],
+    "path": "jobs.run",
+    "path_known": false,
+    "reads": [],
+    "reason_count": 1,
+    "reason_ids": [
+      "r-aca82161"
+    ],
+    "reasons": [
+      {
+        "cause": "framework",
+        "detail": "Effect RPC",
+        "text": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+      }
+    ],
+    "state": "not_known",
+    "steps": [],
+    "tables_read_complete": false,
+    "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+    "tables_written": [],
+    "tables_written_by_check": [],
+    "why": "Graphvein doesn't read the login checks of Effect RPC procedures yet."
+  },
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": null,
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "repository": "rpc",
+  "root": null,
+  "scope": "production",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "transport": "rpc"
+}

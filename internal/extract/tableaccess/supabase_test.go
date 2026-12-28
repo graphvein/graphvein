@@ -108,13 +108,20 @@ func TestSupabaseContract(t *testing.T) {
 
 // TestSupabaseTags is the tag half: the link pass over the Supabase
 // fixture reaches every row of SupabaseContract and each of its forms, and
-// tags nothing outside it; each oracle-labelled row reaches all its forms
+// tags nothing outside it (supabase_calls.go's rows have their own test);
+// each oracle-labelled row reaches all its forms
 // there (the fixture is the postgrest-js oracle's).
 func TestSupabaseTags(t *testing.T) {
 	tags := modeltest.NewTags()
-	in := loadRoot(t, supabaseFixtureRoot)
-	in.Tag = tags.Tag
-	Link(in)
+	for _, root := range []string{supabaseFixtureRoot, supabaseEdgeRoot} {
+		in := loadRoot(t, root)
+		in.Tag = func(tag string) {
+			if !supabaseCallTag(tag) {
+				tags.Tag(tag)
+			}
+		}
+		Link(in)
+	}
 	branches := map[string]string{}
 	forms := map[string][]string{}
 	for _, r := range SupabaseContract {

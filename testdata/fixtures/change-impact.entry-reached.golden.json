@@ -26,7 +26,7 @@
               }
             ],
             "claim": "may depend on",
-            "confidence": 0.85,
+            "confidence": 0.8,
             "distance": 2,
             "kind": "cli_command",
             "label": "docs-tool docs find",
@@ -208,7 +208,7 @@
           },
           {
             "claim": "may depend on",
-            "confidence": 0.85,
+            "confidence": 0.8,
             "distance": 2,
             "kind": "cli_command",
             "label": "docs-tool docs find",
@@ -240,7 +240,7 @@
                 "via": null
               },
               {
-                "confidence": 0.85,
+                "confidence": 0.8,
                 "entry_assumptions": [
                   {
                     "id": "EA-3",
@@ -991,7 +991,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -1002,7 +1002,7 @@
       "repository": "fixture",
       "run": "\u003crun-1\u003e"
     },
-    "contract_version": "T019-r10",
+    "contract_version": "T019-r11",
     "extractor_changed": false,
     "extractor_recheck": null,
     "file_metadata_only": 0,
@@ -1063,6 +1063,17 @@
         "other_changes": 0
       },
       {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "rpc_procedures",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
         "causes": {
           "code": 4
         },
@@ -1093,6 +1104,17 @@
         "kinds": {
           "mcp_tool": 1
         },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "supabase",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
         "moves": 0,
         "other_changes": 0
       },
@@ -1234,7 +1256,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],

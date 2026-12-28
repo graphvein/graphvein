@@ -35,9 +35,11 @@ import {
   type Transport,
   type TransportSummary,
 } from "@/api/endpoints";
+import type { ExportClient } from "@/api/export";
 import { httpFlowClient, type FlowClient } from "@/api/flow";
 import { httpSourceClient, type SourceClient } from "@/api/source";
 import { CodePeek } from "@/components/CodePeek";
+import { ExportButton } from "@/components/export/ExportButton";
 import { API_AREAS, NotReadLines, notReadFrameworks } from "@/components/NotReadLine";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MIN_TOP, VerticalSplit } from "@/components/VerticalSplit";
@@ -54,16 +56,21 @@ import { useFlow } from "@/hooks/useFlow";
 import { useLabelStyle } from "@/hooks/useLabels";
 import type { StatusView } from "@/hooks/useStatus";
 import { cn } from "@/lib/utils";
+import { counted } from "@/lib/words";
 import { replaceHash, useHash } from "@/router";
 import { PEEK_PANEL_ID } from "@/sections/api/CallersTable";
 import { CoverageCards } from "@/sections/api/CoverageCards";
 import { noneFound, noneFoundSentence, type CoverageActions } from "@/sections/api/coverage";
 import { EndpointDetailView, peekTargets } from "@/sections/api/EndpointDetail";
-import { EndpointList, endpointLabel } from "@/sections/api/EndpointList";
+import { EndpointList, endpointLabel, matchesFilter } from "@/sections/api/EndpointList";
 import { FlowControls } from "@/sections/api/flow/FlowControls";
 import { buildGraph, flowPeek, type FlowPeek, type GraphOptions } from "@/sections/api/flow/graph";
 import { FILTER_TIERS } from "@/sections/api/flow/tiers";
 import { GapSheet } from "@/sections/api/GapSheet";
+import { keepsLogin, NO_LOGIN_FILTER } from "@/sections/api/login/loginFilter";
+import { nounOf } from "@/sections/api/login/loginText";
+import { NOT_ASSUMED } from "@/sections/api/login/LoginControls";
+import { httpLoginClient, type LoginClient } from "@/api/loginCheck";
 import { LinkDifferences, hasDifferences } from "@/sections/api/LinkDifferences";
 import { FLOW_PEEK_CLOSED, apiHash, isEntryFilter, parseApiParams, type ApiParams, type DetailTab, type GapCategory } from "@/sections/api/params";
 import { MIN_SPLIT_WIDTH, SplitPane } from "@/sections/api/SplitPane";
@@ -270,6 +277,10 @@ export interface ApiSectionProps {
   architectureClient?: ArchitectureClient | undefined;
   /** Replaces the CLI and MCP detail client (EntryView) in tests. */
   entryClient?: EntryClient | undefined;
+  /** Replaces the login check client (marks) in tests. */
+  loginClient?: LoginClient | undefined;
+  /** Replaces the export client in tests. */
+  exportClient?: ExportClient | undefined;
 }
 
 /** PEEK_HEIGHT_KEY is the localStorage key of the code peek height. */
@@ -320,7 +331,7 @@ function findPeekRow(box: HTMLElement | null, id: string): HTMLElement | null {
 }
 
 /** ApiSection renders the API section of the shell. */
-export function ApiSection({ status, client = httpClient, sourceClient = httpSourceClient, flowClient = httpFlowClient, architectureClient = httpArchitectureClient, entryClient }: ApiSectionProps) {
+export function ApiSection({ status, client = httpClient, sourceClient = httpSourceClient, flowClient = httpFlowClient, architectureClient = httpArchitectureClient, entryClient, loginClient = httpLoginClient, exportClient }: ApiSectionProps) {
   const hash = useHash();
   const params = useMemo(() => parseApiParams(hash), [hash]);
   const update = (patch: Partial<ApiParams>) => {
@@ -577,6 +588,11 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
     };
   }, [peekId, flowOpen]);
 
+  // What the login checks rest on: the rows of the list don't say it, so it
+  // is asked for once per answer of the list that has a check.
+  const withCheck = data?.transports.some((t) => t.endpoints.some((r) => r.login_check?.state === "seen")) === true;
+  const assumedRequest = useApiRequest(withCheck ? JSON.stringify(["login-assumed", dataRun, reload]) : null, (signal) => loginClient.assumed({ signal }));
+  const assumed = assumedRequest.state.kind === "ok" ? assumedRequest.state.data : assumedRequest.state.kind === "failed" ? "failed" : NOT_ASSUMED;
   const [railOpen, setRailOpen] = useState(false);
   const [coverageOpen, setCoverageOpen] = useCoverageOpen();
   // The width of the list/detail area: narrower than the split's two
@@ -703,7 +719,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
         shares={
           <SharesCodeSection
             shares={d.shares_code}
-            self={d.transport === "http" ? "route" : d.transport === "server_action" ? "action" : "command"}
+            self={d.transport === "http" ? "route" : d.transport === "server_action" ? "action" : d.transport === "rpc" ? "procedure" : "command"}
             depth={chainDepth}
             raised={raisedFor === callSel}
             onMore={() => {
@@ -711,7 +727,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
             }}
             onOpen={(id) => {
               const kind = id.slice(0, id.indexOf(":"));
-              const transport = kind === "cli_command" ? "cli" : kind === "mcp_tool" ? "mcp" : params.transport;
+              const transport = kind === "cli_command" ? "cli" : kind === "mcp_tool" ? "mcp" : kind === "rpc_procedure" && params.transport !== "all" ? "rpc" : params.transport;
               update({ sel: id, transport, node: null, edge: null, peek: null });
             }}
           />
@@ -719,6 +735,8 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
         onIncludeDocs={() => {
           update({ docs: true });
         }}
+        onLoginChanged={reloadAll}
+        loginClient={loginClient}
         openGap={(category) => {
           update({ gap: { transport: d.transport, category } });
         }}
@@ -832,7 +850,12 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
         )}
         {!flowOpen && (
           <>
-            <SummaryStrip transports={shown} scope={data.scope} actions={actions} open={coverageOpen} onOpen={setCoverageOpen} filtered={service !== null} />
+            <SummaryStrip transports={shown} scope={data.scope} actions={actions} open={coverageOpen} onOpen={setCoverageOpen} filtered={service !== null} login={{
+              active: params.login.state === "none_seen" && params.login.behind !== true,
+              onToggle: () => {
+                update({ login: params.login.state === "none_seen" && params.login.behind !== true ? NO_LOGIN_FILTER : { state: "none_seen", leaveOpen: false } });
+              },
+            }} />
             {coverageOpen && service === null && (
               <CoverageCards transports={shown} repository={data.repository} scope={data.scope} actions={actions} collapsed={peekOpen} id={COVERAGE_PANEL_ID} />
             )}
@@ -877,6 +900,13 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
                 scope={data.scope}
                 query={query}
                 onQuery={setQuery}
+                login={{
+                  assumed,
+                  filter: params.login,
+                  onFilter: (login) => {
+                    update({ login });
+                  },
+                }}
                 selected={params.sel}
                 onSelect={(id) => {
                   setNotice(null);
@@ -959,6 +989,11 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
     );
   }
 
+  // The file has the callable entries; commands and tools have no callers.
+  const listed = data?.transports.flatMap((t) => t.endpoints) ?? [];
+  const kept = shown.flatMap((t) => t.endpoints).filter((r) => matchesFilter(r, query) && keepsLogin(r, params.login));
+  const nounFor = (rows: readonly EndpointRow[]) => nounOf(rows.map((r) => r.id));
+
   return (
     <section aria-labelledby="api-title" className="flex min-h-0 flex-1 flex-col gap-3">
       <Toolbar
@@ -995,6 +1030,20 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
         roots={rootOptions(shown)}
         finishedAt={data?.index?.finished_at ?? null}
         scope={data?.scope ?? scope}
+        exports={
+          entryTab === null &&
+          listed.length > 0 && (
+            <ExportButton
+              workbook="routes"
+              title="Export routes and their callers"
+              all={`All ${counted(listed.length, nounFor(listed))}`}
+              shown={kept.length === listed.length ? null : { label: `The ${counted(kept.length, nounFor(kept))} shown`, rows: { routes: kept.map((r) => r.id) } }}
+              tests={params.tests}
+              docs={params.docs}
+              client={exportClient}
+            />
+          )
+        }
       />
       <FreshnessBanner status={status} />
       {notice !== null && (

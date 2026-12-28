@@ -36,6 +36,16 @@ func TestClientWrappersConfig(t *testing.T) {
 		"{module: a.ts, function: f, url: {argument: 0}, method: GET}",
 		"{module: a.ts, function: f, url: {argument: 0, property: 'a-b'}, method: GET}",
 		"{module: a.ts, function: f, url: 0, method: 'GET POST'}",
+		"{module: a.ts, function: f, url: 0, method: GET, prefix: api}",
+		"{module: a.ts, function: f, url: 0, method: GET, prefix: /}",
+		"{module: a.ts, function: f, url: 0, method: GET, prefix: /api/}",
+		"{module: a.ts, function: f, url: 0, method: GET, prefix: 'https://x.org/api'}",
+		"{module: a.ts, function: f, url: {attribute: 'data-to'}, method: GET}",
+		"{module: a.ts, function: f, url: {attribute: to, argument: 0}, method: GET}",
+		"{module: a.ts, function: f, url: {attribute: to}, method: {argument: 0, default: GET}}",
+		"{module: a.ts, function: f, url: 0, method: {attribute: verb, default: GET}}",
+		"{module: a.ts, function: f, url: {attribute: to}, method: {attribute: verb, argument: 0, default: GET}}",
+		"{module: a.ts, function: f, url: {attribute: to}, method: {attribute: verb}}",
 		"{module: a.ts, function: f, url: 0, method: CONNECT}",
 		"{module: a.ts, function: f, url: 0, method: trace}",
 		"{module: a.ts, function: f, url: 0, method: 1}",
@@ -127,6 +137,30 @@ func TestWrappersIndexInput(t *testing.T) {
 		}
 		if WrappersChanged(tc.before, tc.after) != (tc.state == IndexSettingsChanged) {
 			t.Errorf("%s: WrappersChanged disagrees", tc.name)
+		}
+	}
+}
+
+// TestClientWrapperForms: the forms of ADR 0136 load, and the writer writes
+// each back as it was read.
+func TestClientWrapperForms(t *testing.T) {
+	for _, want := range []ClientWrapper{
+		{Module: "a.ts", Function: "default", URL: WrapperArgument{Argument: 0, Property: "path"}, Method: WrapperMethod{Fixed: "GET"}, Prefix: "/api/v1"},
+		{Module: "a.tsx", Function: "Field", URL: WrapperArgument{Attribute: "apiPath"}, Method: WrapperMethod{Argument: &WrapperArgument{Attribute: "verb"}, Default: "POST"}, Prefix: "/api"},
+		{Module: "a.ts", Function: "f", URL: WrapperArgument{Argument: 1}, Method: WrapperMethod{Argument: &WrapperArgument{Argument: 0, Property: "method"}, Default: "GET"}},
+	} {
+		text, err := SetClientWrapper([]byte("version: 1\n"), want)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err := Parse(File, text)
+		if err != nil || len(c.Clients.Wrappers) != 1 || len(c.Clients.WrapperProblems) != 0 {
+			t.Fatalf("%v %+v\n%s", err, c.Clients, text)
+		}
+		got := c.Clients.Wrappers[0]
+		got.Line = 0
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("read %+v, want %+v\n%s", got, want, text)
 		}
 	}
 }

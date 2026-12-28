@@ -25,8 +25,14 @@ import "github.com/graphvein/graphvein/internal/contract"
 // Iterable, Jumps), so a loop over a known array can be unrolled, and a
 // lite record's object literals with their keys; version 8 marks the
 // statements outside the closed list of startup forms (TSEntryFunc.Shapes,
-// rows TSS-*) (claim file entry-typescript.md, section "Payload").
-const TSEntryVersion = 8
+// rows TSS-*) (claim file entry-typescript.md, section "Payload"); version
+// 9 adds the tRPC payload beside it (Facts.TRPC, ADR 0104); version 10 adds
+// to it type aliases, inner type names and asserted object literals; version 11 the
+// Effect RPC payload (RouteFacts.Effect, ADR 0137); version 12 adds to these
+// two the functions of an object that may make a procedure builder, routers
+// named by a function's return type, and lists of procedures, and keeps the
+// Effect payload of files that import the library through the repository.
+const TSEntryVersion = 12
 
 // TSMaxDepth bounds a reduced expression tree of the entry payload: deeper
 // nodes are kind unknown, as the Go and model payloads bound theirs.

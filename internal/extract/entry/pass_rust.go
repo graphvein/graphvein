@@ -38,8 +38,8 @@ func init() {
 // kftray, rust-docs-mcp-server, llmfit, crates.io, vibe-kanban and zoxide,
 // all correct, judged against the source at the pinned commits; batch 02's
 // 28 rmcp claims are fact-tier records, counted in no set): clap EA-3 31
-// and EA-5 32 are checked (0.85), clap EA-1 27 and rmcp EA-2 6 limited
-// (0.60); clap EA-2 (4), rmcp EA-3 (3) and every other set stay unchecked
+// and EA-5 32 are checked (0.9), clap EA-1 27 and rmcp EA-2 6 limited
+// (0.6); clap EA-2 (4), rmcp EA-3 (3) and every other set stay unchecked
 // (0.3).
 var RustInferred = []InferredFamily{
 	{Family: "clap", Set: "EA-1", Adjudicated: 27}, {Family: "clap", Set: "EA-2", Adjudicated: 4}, {Family: "clap", Set: "EA-3", Adjudicated: 31},

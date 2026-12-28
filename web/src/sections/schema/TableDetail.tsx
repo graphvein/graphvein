@@ -12,6 +12,7 @@ import { useState, type ReactNode } from "react";
 import type { IdeLink, IdeStatus } from "@/api/endpoints";
 import type { JSONObject } from "@/api/endpoints";
 import { attrInt, attrStringList, rawText, readClaims, readLink, stringsOrNull, type Claim, type OpaqueSite, type Overlap, type SchemaGroup, type SchemaTable, type TableDetail as Detail } from "@/api/schema";
+import { PeekPopover } from "@/components/PeekPopover";
 import { EditorLink } from "@/components/EditorLink";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEditor } from "@/hooks/useEditor";
@@ -839,6 +840,7 @@ export function TableDetailView({ table, group, detail, names, changed, multiSet
           )}
           <ChangedMark show={changed.has(table.node.file)} />
           <span className="flex-1" />
+          <PeekPopover id={table.node.identity} of={tableName(table.node)} />
           <IdeOpen ide={detail?.table.ide ?? null} status={detail?.ide ?? null} testId="table-ide" place={table.node.identity} />
           {onClose !== undefined && (
             <button type="button" className={OUTLINE_BUTTON} onClick={onClose} aria-label="Close the table panel" title="Close (Esc)" aria-keyshortcuts="Escape" data-testid="panel-close">

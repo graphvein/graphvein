@@ -1,0 +1,640 @@
+{
+  "GET /built/seen/plain": {
+    "checks": [
+      {
+        "answers": [
+          "401"
+        ],
+        "confidence": 1,
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 54,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.below",
+        "line": 57,
+        "name": "FormsConfig.below",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 54,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.below",
+        "line": 57,
+        "name": "FormsConfig.below",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /built/unknown/based": {
+    "reasons": [
+      {
+        "cause": "rules",
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.below",
+        "line": 58,
+        "name": "FormsConfig.below",
+        "place": "rules",
+        "text": "FormsConfig.below (src/main/java/com/example/forms/FormsConfig.java:58) holds rules that are only decided while the program runs."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 54,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.below",
+        "line": 58,
+        "name": "FormsConfig.below",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /none/first/x": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 90,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /none/hello": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 90,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /pages/none/bye": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 48,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 44,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.pages",
+        "line": 48,
+        "name": "FormsConfig.pages",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /pages/none/login-error": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 47,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 44,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.pages",
+        "line": 47,
+        "name": "FormsConfig.pages",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /pages/none/signin": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 47,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 44,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.pages",
+        "line": 47,
+        "name": "FormsConfig.pages",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /pages/seen/other": {
+    "checks": [
+      {
+        "answers": [
+          "redirect to /pages/none/signin"
+        ],
+        "confidence": 1,
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 44,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.pages",
+        "line": 46,
+        "name": "FormsConfig.pages",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 44,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.pages",
+        "line": 46,
+        "name": "FormsConfig.pages",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /seen/configurer/x": {
+    "checks": [
+      {
+        "answers": [
+          "401"
+        ],
+        "confidence": 1,
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 83,
+        "file": "src/main/java/com/example/forms/Rules.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.extended",
+        "line": 9,
+        "name": "FormsConfig.extended",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 83,
+        "file": "src/main/java/com/example/forms/Rules.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.extended",
+        "line": 9,
+        "name": "FormsConfig.extended",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /seen/interface/other": {
+    "checks": [
+      {
+        "confidence": 1,
+        "file": "src/main/java/com/example/forms/Closed.java",
+        "further_checks": [
+          {
+            "file": "src/main/java/com/example/forms/Closed.java",
+            "line": 8,
+            "text": "hasRole('ADMIN')"
+          }
+        ],
+        "line": 8,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "rule": "LC-15"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/forms/Closed.java",
+        "line": 8,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /seen/method/package": {
+    "checks": [
+      {
+        "confidence": 1,
+        "file": "src/main/java/com/example/forms/ProxyController.java",
+        "further_checks": [
+          {
+            "file": "src/main/java/com/example/forms/ProxyController.java",
+            "line": 28,
+            "text": "hasRole('ADMIN')"
+          }
+        ],
+        "line": 28,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "rule": "LC-15"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/forms/ProxyController.java",
+        "line": 28,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /seen/roles/closed": {
+    "checks": [
+      {
+        "confidence": 1,
+        "file": "src/main/java/com/example/forms/RolesController.java",
+        "further_checks": [
+          {
+            "file": "src/main/java/com/example/forms/RolesController.java",
+            "line": 9,
+            "text": "\"ADMIN\""
+          }
+        ],
+        "line": 9,
+        "name": "@RolesAllowed",
+        "place": "annotation",
+        "rule": "LC-15"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/forms/RolesController.java",
+        "line": 9,
+        "name": "@RolesAllowed",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /seen/second/x": {
+    "checks": [
+      {
+        "answers": [
+          "401"
+        ],
+        "confidence": 1,
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 67,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.twice",
+        "line": 69,
+        "name": "FormsConfig.twice",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 67,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.twice",
+        "line": 69,
+        "name": "FormsConfig.twice",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/early/x": {
+    "reasons": [
+      {
+        "cause": "rules",
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.early",
+        "line": 36,
+        "name": "FormsConfig.early",
+        "place": "rules",
+        "text": "FormsConfig.early (src/main/java/com/example/forms/FormsConfig.java:36) holds rules that are only decided while the program runs."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 32,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.early",
+        "line": 36,
+        "name": "FormsConfig.early",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/either/x": {
+    "reasons": [
+      {
+        "cause": "rules",
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.either",
+        "line": 78,
+        "name": "FormsConfig.either",
+        "place": "rules",
+        "text": "FormsConfig.either (src/main/java/com/example/forms/FormsConfig.java:78) holds rules that are only decided while the program runs."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 76,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.either",
+        "line": 78,
+        "name": "FormsConfig.either",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/interface/open": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 90,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "function",
+        "file": "src/main/java/com/example/forms/Open.java",
+        "line": 8,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "text": "@PreAuthorize (src/main/java/com/example/forms/Open.java:8) may refuse a request without a login. Graphvein couldn't read its code to the end."
+      },
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/forms/Open.java",
+        "line": 8,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/method/final": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 90,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "condition",
+        "detail": "Spring weaves it into the class, because last is final",
+        "file": "src/main/java/com/example/forms/ProxyController.java",
+        "line": 16,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "text": "@PreAuthorize (src/main/java/com/example/forms/ProxyController.java:16) runs only if Spring weaves it into the class, because last is final."
+      },
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/forms/ProxyController.java",
+        "line": 16,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/method/private": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 90,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "condition",
+        "detail": "Spring weaves it into the class, because closed is private",
+        "file": "src/main/java/com/example/forms/ProxyController.java",
+        "line": 10,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "text": "@PreAuthorize (src/main/java/com/example/forms/ProxyController.java:10) runs only if Spring weaves it into the class, because closed is private."
+      },
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/forms/ProxyController.java",
+        "line": 10,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/method/static": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 90,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "condition",
+        "detail": "Spring weaves it into the class, because shared is static",
+        "file": "src/main/java/com/example/forms/ProxyController.java",
+        "line": 22,
+        "name": "@PreAuthorize",
+        "place": "annotation",
+        "text": "@PreAuthorize (src/main/java/com/example/forms/ProxyController.java:22) runs only if Spring weaves it into the class, because shared is static."
+      },
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/forms/ProxyController.java",
+        "line": 22,
+        "name": "@PreAuthorize",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/roles/open": {
+    "opened": {
+      "file": "src/main/java/com/example/forms/FormsConfig.java",
+      "line": 90,
+      "text": "permitAll()"
+    },
+    "reasons": [
+      {
+        "cause": "handler",
+        "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/forms/FormsConfig.java",
+        "defined_line": 89,
+        "file": "src/main/java/com/example/forms/FormsConfig.java",
+        "function": "method:src/main/java/com/example/forms/FormsConfig.java#FormsConfig.open",
+        "line": 90,
+        "name": "FormsConfig.open",
+        "place": "rules"
+      },
+      {
+        "file": "src/main/java/com/example/forms/RolesController.java",
+        "line": 12,
+        "name": "@PermitAll",
+        "place": "annotation"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/strict/x": {
+    "reasons": [
+      {
+        "cause": "condition",
+        "detail": "the app loads Strict",
+        "file": "src/main/java/com/example/elsewhere/Strict.java",
+        "function": "method:src/main/java/com/example/elsewhere/Strict.java#Strict.strict",
+        "line": 15,
+        "name": "Strict.strict",
+        "place": "rules",
+        "text": "Strict.strict (src/main/java/com/example/elsewhere/Strict.java:15) runs only if the app loads Strict."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/elsewhere/Strict.java",
+        "defined_line": 14,
+        "file": "src/main/java/com/example/elsewhere/Strict.java",
+        "function": "method:src/main/java/com/example/elsewhere/Strict.java#Strict.strict",
+        "line": 15,
+        "name": "Strict.strict",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  }
+}

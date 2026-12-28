@@ -59,6 +59,7 @@ var litKinds = map[string]string{"string": "str", "concatenated_string": "str", 
 type identifierAt struct {
 	node  *parse.Node
 	scope int
+	owner string
 }
 
 // annotated is one annotated parameter of a function scope.
@@ -79,6 +80,8 @@ type queryCapture struct {
 	candidates []queryCandidate
 	params     []annotated
 	names      []identifierAt
+	saves      []savedCall
+	returns    []returned
 }
 
 func newQueryCapture(imports []facts.Import) *queryCapture {
@@ -132,6 +135,7 @@ func chainLinks(n *parse.Node) []*parse.Node {
 // call examines a call the walk reaches. A call that is a link of an outer
 // chain was examined with that chain.
 func (q *queryCapture) call(n *parse.Node, scope int, owner string) {
+	q.save(n, scope)
 	if q.links[n] {
 		return
 	}
@@ -171,8 +175,8 @@ func (q *queryCapture) statementLink(n *parse.Node) bool {
 }
 
 // identifier records a name the walk reaches, for the uses of held queries.
-func (q *queryCapture) identifier(n *parse.Node, scope int) {
-	q.names = append(q.names, identifierAt{n, scope})
+func (q *queryCapture) identifier(n *parse.Node, scope int, owner string) {
+	q.names = append(q.names, identifierAt{n, scope, owner})
 }
 
 // legacyChain reports a chain on a legacy query (CT-P6): its first link is
@@ -443,9 +447,10 @@ func queryNames(e facts.PythonModelExpr, names map[string]bool) {
 	}
 }
 
-// finish returns the chains and annotations of a file in gate G1 or GQ, or
-// nil and false for any other file.
-func (q *queryCapture) finish(root *parse.Node, g1 bool, scopes []facts.PythonScope) ([]facts.PythonModelQuery, []facts.PythonModelAnnotations, []facts.PythonModelUse, bool) {
+// finish adds the chains, their objects and annotations of a file in gate G1
+// or GQ to its payload m (nil when the file has none so far), and returns m
+// as it is for any other file.
+func (q *queryCapture) finish(root *parse.Node, g1 bool, scopes []facts.PythonScope, m *facts.PythonModels) *facts.PythonModels {
 	// Gate GQ: a session method whose receiver is session-named, or is a
 	// parameter of an enclosing function annotated with a session-named type
 	// (db: DbSession, db: AsyncSession).
@@ -468,7 +473,7 @@ func (q *queryCapture) finish(root *parse.Node, g1 bool, scopes []facts.PythonSc
 		}
 	}
 	if !g1 && !gq {
-		return nil, nil, nil, false
+		return m
 	}
 	parents := parentsOf(root)
 	for i := range q.candidates {
@@ -476,22 +481,31 @@ func (q *queryCapture) finish(root *parse.Node, g1 bool, scopes []facts.PythonSc
 		c.query.PythonModelContext = contextOf(c.node, parents)
 		c.query.Shadowed = lambdaParameters(c.node, parents)
 	}
+	updates := q.objects(parents, scopes)
 	uses := q.uses(parents, scopes)
 	var queries []facts.PythonModelQuery
 	wanted := map[int]map[string]bool{} // function scope -> parameter names named by a chain in it or below
-	for _, c := range q.candidates {
-		queries = append(queries, c.query)
-		for s := c.query.Scope; s > 0 && s < len(scopes); s = scopes[s].Parent {
+	want := func(scope int, names map[string]bool) {
+		for s := scope; s > 0 && s < len(scopes); s = scopes[s].Parent {
 			if scopes[s].Class {
 				continue
 			}
 			if wanted[s] == nil {
 				wanted[s] = map[string]bool{}
 			}
-			for name := range c.names {
+			for name := range names {
 				wanted[s][name] = true
 			}
 		}
+	}
+	for _, c := range q.candidates {
+		queries = append(queries, c.query)
+		want(c.query.Scope, c.names)
+	}
+	for _, u := range updates {
+		names := map[string]bool{}
+		sourceNames(u.Object.Sources, names)
+		want(u.Scope, names)
 	}
 	byScope := map[int]map[string]facts.PythonModelExpr{}
 	for _, p := range q.params {
@@ -508,5 +522,9 @@ func (q *queryCapture) finish(root *parse.Node, g1 bool, scopes []facts.PythonSc
 		annotations = append(annotations, facts.PythonModelAnnotations{Scope: scope, Parameters: params})
 	}
 	sort.Slice(annotations, func(i, j int) bool { return annotations[i].Scope < annotations[j].Scope })
-	return queries, annotations, uses, true
+	if m == nil {
+		m = &facts.PythonModels{Version: facts.PythonModelsVersion}
+	}
+	m.Queries, m.Annotations, m.Uses, m.Updates, m.Returns = queries, annotations, uses, updates, q.returnAnnotations()
+	return m
 }

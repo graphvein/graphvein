@@ -327,7 +327,7 @@ although only the entry point passes read them.
 
 ## Revision 2 (2026-12-23): validating a record costs less
 
-**Status of this revision:** Proposed
+**Status of this revision:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 ### Context
 
@@ -342,7 +342,9 @@ half of a re-index's CPU time.
 - The checks and their messages do not change. One decoding now serves the
   duplicate-key check, the record type and the schema, and a record that is
   still a Go value is not decoded into one again (`contract.Encode`, which
-  also returns the wire form its caller needs next).
+  also returns the wire form its caller needs next). Its schema is checked on that
+  value (`wellFormed`), which only accepts: a record it does not accept is judged
+  by the schema, with the same message.
 - The facts of the files, and the linked nodes and edges, are validated on
   up to GOMAXPROCS goroutines; the results are applied in file and record
   order.
@@ -357,7 +359,7 @@ half of a re-index's CPU time.
 
 ## Revision 3 (2026-12-24): the Python entry point payload in its own row
 
-**Status of this revision:** Proposed
+**Status of this revision:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 ### Context
 

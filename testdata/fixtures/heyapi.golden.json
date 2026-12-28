@@ -1844,6 +1844,7 @@
             "conditional": true,
             "match": null,
             "origin": null,
+            "own_server": true,
             "resolution": "literal",
             "status": "ambiguous",
             "template": "/t012c/hey-items"
@@ -1887,6 +1888,7 @@
             "conditional": true,
             "match": null,
             "origin": null,
+            "own_server": true,
             "resolution": "literal",
             "status": "ambiguous",
             "template": "/t012c/hey-items"
@@ -3725,6 +3727,10 @@
         "framework": "fastapi",
         "handler": "function:backend.py#item",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -3996,6 +4002,10 @@
         "framework": "fastapi",
         "handler": "function:backend.py#old_item",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -4267,6 +4277,10 @@
         "framework": "fastapi",
         "handler": "function:backend.py#per_call",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -4418,6 +4432,10 @@
         "framework": "fastapi",
         "handler": "function:backend.py#preserved",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -4569,6 +4587,10 @@
         "framework": "fastapi",
         "handler": "function:backend.py#slash",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/python"
@@ -253,6 +254,28 @@ func spanLine(e facts.RouteExpr) int {
 	return e.Span().StartLine
 }
 
+// appsOf lists the applications each path goes through; the paths that only
+// a test serves are left out for a route of the program.
+func (r *fastapiResolver) appsOf(paths []pathEntry, scope testscope.Scope) []map[string]bool {
+	var out []map[string]bool
+	for _, p := range paths {
+		if p.Scope == testscope.Test && scope != testscope.Test {
+			continue
+		}
+		set := map[string]bool{}
+		for _, step := range p.via {
+			if o := r.objects[step.object]; o.kind == "app" {
+				set[o.key] = true
+				if o.baseKey != "" {
+					set[o.baseKey] = true
+				}
+			}
+		}
+		out = append(out, set)
+	}
+	return out
+}
+
 func keyword(e facts.RouteExpr, name string) (facts.RouteExpr, bool) {
 	var unpack *facts.RouteExpr
 	for _, kw := range e.Keywords() {
@@ -420,7 +443,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 					fpTag("FP-1/helper")
 					contexts = []helperInstance{in}
 				} else {
-					unreadReason = fmt.Sprintf("receiver %s is a parameter of the enclosing function; %s", param, reason)
+					unreadReason = fmt.Sprintf("%s is a parameter of the function around it; %s", param, reason)
 				}
 			}
 			if syntax.Call.Method == "include_router" || syntax.Call.Method == "mount" {
@@ -502,7 +525,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 						reason := unreadReason
 						if reason == "" {
 							fpTag("FP-2/receiver")
-							reason = fmt.Sprintf("receiver %s is not a read FastAPI app or router", facts.CompactPython(c.Receiver.Text))
+							reason = fmt.Sprintf("Graphvein can't tell that %s is a FastAPI app or router", facts.CompactPython(c.Receiver.Text))
 						} else {
 							fpTag("FP-2/parameter")
 						}
@@ -513,7 +536,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 				if websocketMethod(c.Method) {
 					// Row FP-3: contract v1 stores HTTP routes only.
 					fpTag("FP-3/websocket")
-					diagnostic(file, codeRegistrationUnread, "info", fmt.Sprintf("%s (a websocket route: routes are HTTP routes in contract v1)", registrationText(syntax)), c.Span)
+					diagnostic(file, codeRegistrationUnread, "info", fmt.Sprintf("%s (a WebSocket route; Graphvein lists HTTP routes only)", registrationText(syntax)), c.Span)
 					continue
 				}
 				if c.Method != "mount" && c.Method != "include_router" {
@@ -705,6 +728,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 	mountsAbove := fastapiHopsAbove(unknownMounts, relative, paths, mounts)
 	security := newSecurityLinker(files, modules)
 	shapes := newFastAPIShapes(files, modules, security, shapeDepth)
+	login := newPyLogin(files, modules, security, &r, rules)
 	for _, where := range r.unpackedApps {
 		shapes.unpackedApp(where)
 	}
@@ -747,7 +771,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 			// Row FP-1: a router factory's router is copied per
 			// instance; a helper's registration on it is not read.
 			fpTag("FP-2/parameter")
-			diagnostic(file, codeRegistrationUnread, "info", fmt.Sprintf("%s (receiver %s is a parameter of the enclosing function; the bound router is a router factory's, copied per instance)", registrationText(syntax), facts.CompactPython(c.Receiver.Text)), c.Span)
+			diagnostic(file, codeRegistrationUnread, "info", fmt.Sprintf("%s (%s is a parameter of the function around it; it is a router that another function makes anew for each call)", registrationText(syntax), facts.CompactPython(c.Receiver.Text)), c.Span)
 			continue
 		}
 		for _, key := range copies {
@@ -892,6 +916,13 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 				return !entries[i].TrailingSlash && entries[j].TrailingSlash
 			})
 			attrs["paths"] = entries
+			check, failed := login.safe(pyLoginRoute{
+				file: file, span: c.Span, scope: c.Scope, receiver: c.Receiver, chains: objectDeps, own: ownDeps, handler: handler,
+				mounted: len(entries) > 0, apps: r.appsOf(registrationPaths, registrationScope)})
+			if failed {
+				diagnostic(file, "fastapi_routes_failed", "warning", registrationText(syntax)+" (login check)", c.Span)
+			}
+			logincheck.Store(attrs, check)
 			var withheld []shadowedPath
 			for _, t := range sortedStringKeys(shadowed) {
 				kept := false
