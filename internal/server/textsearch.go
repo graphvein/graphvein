@@ -83,7 +83,8 @@ type TextQuery struct {
 	Context int
 	// Offset and Limit select the matching lines returned.
 	Offset, Limit int
-	// Budget replaces TextSearchBudget when positive.
+	// Budget replaces TextSearchBudget unless it is 0. A negative one is used
+	// up: no file is searched, and every one is counted as not reached.
 	Budget time.Duration
 	// DotFoldersLast lists the files in folders whose name starts with a
 	// dot (.github) after the others; both parts stay in path order.
@@ -511,7 +512,7 @@ func searchText(ctx context.Context, h *apiHandler, pattern textPattern, q TextQ
 			return files[i] < files[j]
 		})
 		budget := q.Budget
-		if budget <= 0 {
+		if budget == 0 {
 			budget = TextSearchBudget
 		}
 		limited, cancel := context.WithDeadline(ctx, started.Add(budget))

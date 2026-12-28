@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -256,7 +257,12 @@ func TestExportPlanted(t *testing.T) {
 
 // TestExportCells checks the last look at every text (row XL-4).
 func TestExportCells(t *testing.T) {
-	root := filepath.Join(t.TempDir(), "shop")
+	// Not a temporary folder: on Windows that lies in the user's own folder,
+	// which is always left out.
+	root := "/srv/work/shop"
+	if runtime.GOOS == "windows" {
+		root = `D:\work\shop`
+	}
 	clean := cellCleaner(root)
 	for in, want := range map[string]string{
 		"see " + root + "/a.ts, line 3":              "see " + leftOutPath + ", line 3",

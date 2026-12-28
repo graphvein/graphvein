@@ -118,6 +118,10 @@ GATE = {"F-hash", "F-size", "D-claimed-in-rejected-file", "D-missing", "D-extra"
         "I-span-unmatched", "I-claimed-in-rejected-file", "I-relative-beyond-top"}
 
 
+# The built-in modules CPython has on Linux and macOS only (row PS-I8).
+UNIX_ONLY = {"posix", "pwd"}
+
+
 def is_gate(cls):
     return cls in GATE or cls.startswith("D-span-")
 
@@ -1485,6 +1489,16 @@ class Oracle:
 
     # ---- imports
 
+    def assumes_unix(self, f, line):
+        """Whether an import of f on this line rests on row PS-I8's assumption
+        (the program runs on Linux or macOS)."""
+        for n in self.snap.nodes.values():
+            if n["kind"] == "file" and n.get("file") == f:
+                for a in (n.get("attributes") or {}).get("edge_assumptions") or []:
+                    if a["id"] == "PS-I8" and line in a["lines"]:
+                        return True
+        return False
+
     def graphvein_imports(self):
         """(importer, span tuple) -> set of targets ("file:<path>" or
         "external:<name>")."""
@@ -1723,7 +1737,10 @@ class Oracle:
                         cls = "I-wrong-edge"
                     self.rec("import", cls, f, span=list(span), target=t, why=omitted.get(t) or undecided.get(t), stmt=stmt, notes=notes)
                 for t in sorted(gext - eext - set(optional)):
-                    self.rec("import", "I-external-differs", f, span=list(span), graphvein=t, oracle=sorted(eext), why=omitted.get(t), stmt=stmt, notes=notes)
+                    # Row PS-I8 names the assumption that the program runs on
+                    # Linux or macOS. This Python runs on Windows.
+                    unix = sys.platform == "win32" and t.rpartition(":")[2] in UNIX_ONLY and self.assumes_unix(f, sl)
+                    self.rec("import", "O-assumes_unix" if unix else "I-external-differs", f, span=list(span), graphvein=t, oracle=sorted(eext), why=omitted.get(t), stmt=stmt, notes=notes)
                 for t in sorted(efiles - gfiles):
                     self.rec("import", "I-missing-edge", f, span=list(span), target=t, stmt=stmt, notes=notes)
                 for t in sorted(eext - gext):

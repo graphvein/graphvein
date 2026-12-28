@@ -117,17 +117,21 @@ func TestFailureDoesNotStopNextFile(t *testing.T) {
 	if err != nil || results[0].Err == nil || results[1].Err != nil || results[1].Root == nil {
 		t.Fatal(results, err)
 	}
-	// A malformed internal adapter handle exercises the panic boundary and retirement.
+	// A panic while a grammar is set up exercises the panic boundary and retirement.
+	// It is no memory fault, which would stop Go itself on some Windows processors
+	// (golang/go#81238).
 	e, err := getEngine(context.Background(), filepath.Join(t.TempDir(), "panic-cache"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	w := worker{nil, map[string]*instance{}}
+	w := worker{e, map[string]*instance{}}
+	compileHook = func(string) { panic("injected") }
+	t.Cleanup(func() { compileHook = nil })
 	_, _, err = w.parse(context.Background(), 0, "javascript", []byte("function f() {}"))
-	if err == nil || len(w.instances) != 0 {
+	if err == nil || !strings.Contains(err.Error(), "parser panic: injected") || len(w.instances) != 0 {
 		t.Fatal("panic was not isolated", err)
 	}
-	w.engine = e
+	compileHook = nil
 	root, _, err := w.parse(context.Background(), 0, "javascript", []byte("function healthy() {}"))
 	if err != nil || root == nil {
 		t.Fatal("worker did not recover", err)

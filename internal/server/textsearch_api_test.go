@@ -244,9 +244,9 @@ func TestSearchTextLimits(t *testing.T) {
 		}
 		// The time is up before the search starts: every file is counted as
 		// not reached, and nothing is said to be without a match.
-		opt.textBudget = time.Nanosecond
+		opt.textBudget = -time.Hour
 		r = textGet(t, opt, "q=needle")
-		if r.Searched+r.NotReached+r.NotRead != r.PathFiles || r.NotReached == 0 || r.TimeLimitSeconds != 10 {
+		if r.NotReached != r.PathFiles || r.PathFiles == 0 || r.TimeLimitSeconds != 10 {
 			t.Errorf("without time %+v", r.textReach)
 		}
 	})
@@ -362,7 +362,7 @@ func TestSearchTextProject(t *testing.T) {
 		}
 		// One budget for all members.
 		short := opt
-		short.textBudget = time.Nanosecond
+		short.textBudget = -time.Hour
 		if r := textGet(t, short, "q=needle"); r.NotReached == 0 || r.Members[1].NotReached != r.Members[1].PathFiles {
 			t.Errorf("without time %+v", r.Members)
 		}

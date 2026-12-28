@@ -315,14 +315,16 @@ func searchTexts(ctx context.Context, members []Options, req textRequest) (searc
 	}
 	budget := TextSearchBudget
 	for _, m := range members {
-		if m.textBudget > 0 {
+		if m.textBudget != 0 {
 			budget = m.textBudget
 		}
 	}
 	out.TimeLimitSeconds = int(TextSearchBudget / time.Second)
 	deadline := time.Now().Add(budget)
 	for _, m := range members {
-		q.Budget = max(time.Nanosecond, time.Until(deadline))
+		if q.Budget = time.Until(deadline); q.Budget == 0 {
+			q.Budget = -1
+		}
 		doc, byScope, files, err := searchTextMember(ctx, m, pattern, q, req.editor)
 		if err != nil {
 			return out, err
