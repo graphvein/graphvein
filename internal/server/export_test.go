@@ -21,6 +21,7 @@ import (
 	"github.com/graphvein/graphvein/internal/export"
 	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/golden"
+	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -278,6 +279,13 @@ func TestExportCells(t *testing.T) {
 	} {
 		if got := clean(export.Column{}, in); got != want {
 			t.Errorf("%q gives %q, want %q", in, got, want)
+		}
+	}
+	// A folder whose name looks like a token, as it is and as the index holds it.
+	hashed := filepath.Join(root, "lhh6k5f533nfshpqxfwsbm7r0000gn", "shop")
+	for _, folder := range []string{hashed, filepath.ToSlash(hashed), secretclass.StoredText(hashed)} {
+		if got, want := cellCleaner(hashed)(export.Column{}, "Keep it in "+folder+"/data now"), "Keep it in "+leftOutPath+" now"; got != want {
+			t.Errorf("%q gives %q, want %q", folder, got, want)
 		}
 	}
 	if got := clean(export.Column{Exact: true}, "/home/settings"); got != "/home/settings" {

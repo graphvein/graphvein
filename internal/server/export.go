@@ -517,16 +517,29 @@ func cellCleaner(root string) func(export.Column, string) string {
 			own = append(own, dir, filepath.ToSlash(dir))
 		}
 	}
+	// A folder name that looks like a token (macOS names its temporary folders
+	// so) is masked already in what the index holds.
+	for _, dir := range own {
+		if masked := secretclass.StoredText(dir); masked != dir {
+			own = append(own, masked)
+		}
+	}
+	cutOwn := func(s string) string {
+		for _, dir := range own {
+			s = cutFolders(s, folderPlaces(s, dir))
+		}
+		return s
+	}
 	return func(c export.Column, s string) string {
+		if !c.Exact {
+			s = cutOwn(s) // before a mask changes a part of the path
+		}
 		s = secretclass.MaskTokens(secretclass.MaskCalls(secretclass.MaskPair(s)))
 		s = editorLink.ReplaceAllString(s, leftOutLink)
 		if c.Exact {
 			return s
 		}
-		for _, dir := range own {
-			s = cutFolders(s, folderPlaces(s, dir))
-		}
-		return cutFolders(s, homeFolder.FindAllStringIndex(s, -1))
+		return cutFolders(cutOwn(s), homeFolder.FindAllStringIndex(s, -1))
 	}
 }
 
