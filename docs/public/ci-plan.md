@@ -72,7 +72,9 @@ already tested is not re-run. Implemented:
    `GRAPHVEIN_REQUIRE_POSTGRES=1`, the Python structure oracle, the web
    check when web inputs change, build and smoke tests. Its name and the
    names `main (windows-2025)` and `main (macos-15)` stay as they are: they
-   are required checks.
+   are required checks. The repository variable `MACOS_RUNNER`
+   (`macos-15-intel`) moves the macOS job to another runner when GitHub is
+   short of Apple silicon ones; the check keeps its name.
 3. **Public tree check.** `.github/workflows/public-tree.yml`, job
    `public-tree`, without `paths-ignore` (it must run on documentation-only
    changes too), on `pull_request`, `push` to `main` and dispatch, in the

@@ -83,7 +83,9 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON((github.repository == 'graphvein/graphvein' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '["windows-2025","macos-15"]' || '["windows-2025"]') }}
-    runs-on: ${{ matrix.os }}
+    # GitHub is at times short of Apple silicon runners. The repository variable
+    # MACOS_RUNNER then names another one (macos-15-intel); the check keeps its name.
+    runs-on: ${{ matrix.os == 'macos-15' && vars.MACOS_RUNNER || matrix.os }}
     defaults:
       run:
         shell: bash
