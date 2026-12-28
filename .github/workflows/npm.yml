@@ -14,10 +14,19 @@ name: npm
 # second publishes what the first made and holds the right (id-token).
 #
 # A run that failed can be run again: a version npm already has is skipped.
+# That repeats the scripts of the release's tag. When the fault is in them, the
+# maintainer starts this workflow by hand on main, with the tag: the packages are
+# made from the same archives, checked in the same way, by the scripts of main.
+# The environment "npm" allows tags only; it has to allow main for such a run.
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of a published release whose packages are not on npm yet, for example v0.1.0
+        required: true
 
 concurrency:
   group: npm
@@ -28,7 +37,7 @@ permissions:
 
 jobs:
   pack:
-    if: github.repository == 'graphvein/graphvein'
+    if: github.repository == 'graphvein/graphvein' && (github.event_name == 'release' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     permissions:
       contents: read      # the release's archives
@@ -37,17 +46,20 @@ jobs:
       run:
         shell: bash
     env:
-      TAG: ${{ github.event.release.tag_name }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    outputs:
+      prerelease: ${{ steps.archives.outputs.prerelease }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.event.release.tag_name || github.sha }}
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: false
       - name: Download and check the release's archives
+        id: archives
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -55,6 +67,12 @@ jobs:
             echo "::error::$TAG is not a release version"
             exit 1
           fi
+          state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"')
+          if [ "${state% *}" != false ]; then
+            echo "::error::the release $TAG is not published"
+            exit 1
+          fi
+          echo "prerelease=${state#* }" >> "$GITHUB_OUTPUT"
           mkdir dist
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist
           (cd dist && sha256sum -c SHA256SUMS)
@@ -90,7 +108,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.event.release.tag_name || github.sha }}
           persist-credentials: false
       # Node 24.22.2 brings npm 11.19.1; trusted publishing needs 11.5.1.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -104,5 +122,5 @@ jobs:
       # install in between would find no program.
       - name: Publish
         env:
-          NPM_PRERELEASE: ${{ github.event.release.prerelease }}
+          NPM_PRERELEASE: ${{ needs.pack.outputs.prerelease }}
         run: bash scripts/npm-publish.sh npm-packages packages.txt

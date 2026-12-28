@@ -28,7 +28,7 @@ filter cannot depend on the repository):
 | `grammars.yml` (Grammar assets) | push to `main` or pull request that changes its build inputs, manual dispatch |
 | `dependency-review.yml` | pull request to `main` |
 | `release.yml` (Release) | push of a `v*` tag, manual dispatch on a `v*` tag (release) or on a branch (dry run) |
-| `npm.yml` (npm) | a GitHub release is published (never its draft): publishes the npm packages (ADR 0129) |
+| `npm.yml` (npm) | a GitHub release is published (never its draft): publishes the npm packages (ADR 0129); manual dispatch on `main` with the tag of a published release whose packages are not on npm yet |
 | `tag.yml` (Tag release) | manual dispatch only: creates a `v*` tag on a commit of `main` and dispatches `release.yml` on it |
 | `codeql-triage.yml` (Code scanning triage) | manual dispatch only: lists the open code scanning alerts (of the default branch, or of one pull request), or dismisses those matching the reviewed list `.github/codeql-dismissals.json` (rule, exact path, reason, comment); alerts without an entry stay open |
 | `dependabot-triage.yml` (Dependabot triage) | daily schedule (close mode) and manual dispatch (list mode by default): closes, with one comment of reviewed reasons, the Dependabot pull requests that change only the pinned directories of `.github/dependabot-pinned.json`; every other pull request stays open |

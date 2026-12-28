@@ -56,7 +56,9 @@ settings file.
   first, `graphvein` when npm shows them all. A repeated run skips what npm has.
   A pre-release gets the tag `next`, and a version older than npm's latest one
   gets `vMAJOR.MINOR-latest`. The job that checks and packs has no right to
-  publish; only the job that runs `npm publish` holds `id-token`.
+  publish; only the job that runs `npm publish` holds `id-token`. When the
+  scripts of a release's tag fail, the maintainer starts the workflow by hand on
+  `main` with the tag; it uses the same archives and the same checks.
 - A Graphvein installed with npm refuses portable mode: an update deletes the
   program's folder and everything in it.
 
