@@ -59,7 +59,27 @@ mkdir "$tmp/project" "$tmp/npx" "$tmp/bare"
 (cd "$tmp/project" && npm install --prefix . graphvein >/dev/null)
 mkdir "$tmp/archive"
 if [ "$goos" = windows ]; then
-  unzip -q "$tmp/dist/graphvein-$version-$goos-$goarch.zip" -d "$tmp/archive"
+  # Not every Windows has unzip, and Git Bash's tar reads no zip files.
+  cat > "$tmp/unpack.go" <<'GO'
+package main
+
+import (
+	"archive/zip"
+	"log"
+	"os"
+)
+
+func main() {
+	r, err := zip.OpenReader(os.Args[1])
+	if err == nil {
+		err = os.CopyFS(os.Args[2], r)
+	}
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+GO
+  go run "$tmp/unpack.go" "$tmp/dist/graphvein-$version-$goos-$goarch.zip" "$tmp/archive"
 else
   tar -xzf "$tmp/dist/graphvein-$version-$goos-$goarch.tar.gz" -C "$tmp/archive"
 fi
