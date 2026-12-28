@@ -11,6 +11,7 @@ import type { WorkspaceEntry as FullEntry } from "@/api/workspace";
 export type WorkspaceEntry = Pick<FullEntry, "id" | "kind" | "name" | "path" | "state">;
 import { formatCount } from "@/lib/count";
 import { apiHash, parseApiParams } from "@/sections/api/params";
+import { decisionsHash, withoutNumber } from "@/sections/decisions/model";
 import { explorerRouteHash } from "@/sections/explorer/params";
 import { DEFAULT_SCHEMA_PARAMS, schemaHash } from "@/sections/schema/params";
 
@@ -21,6 +22,7 @@ export const KIND_LABEL: Record<SearchKind, string> = {
   table: "Tables",
   symbol: "Symbols",
   file: "Files",
+  decision: "Decisions",
 };
 
 /** KIND_SECTION says where a kind opens, for the group heading. */
@@ -30,6 +32,7 @@ export const KIND_SECTION: Record<SearchKind, string> = {
   table: "Schema section",
   symbol: "opens in the editor",
   file: "opens in the editor",
+  decision: "Decisions section",
 };
 
 /** Filter is the kind chip: every kind, or one. */
@@ -181,20 +184,35 @@ export const NO_OPERATION_LINE = "No source line for an Explorer operation: Ente
  * row is not opened silently somewhere else (T040 review). */
 export const NO_ROUTE_EDITOR_LINK = "No editor link for this route: Enter opens it in the API section";
 export const NO_TABLE_EDITOR_LINK = "No editor link for this table: Enter opens it in the Schema section";
+export const NO_DECISION_EDITOR_LINK = "No editor link for this record: Enter opens it in the Decisions section";
+
+/** SCHEMA_OBJECT_KINDS are the symbols the Schema section lists. */
+const SCHEMA_OBJECT_KINDS = ["db_function", "edge_function", "storage_bucket"];
 
 /** targetOf says where a row opens: routes in the API section,
- * operations in the Explorer, tables in the Schema section, files and
+ * and remote procedures too, operations in the Explorer, tables and what else a Supabase
+ * project has in the Schema section,
+ * decision records in the Decisions section, files and
  * symbols in the editor (the server-built link). editor forces the
  * editor for any row with a link (Ctrl+Enter); a row without one says
  * why and is not opened somewhere else. */
 export function targetOf(row: JumpRow, editor = false): Target {
   if (row.type === "workspace") return { kind: "workspace", id: row.entry.id };
   const it = row.item;
+  // A remote procedure has a page of its own in the API section.
+  if (!editor && it.node_kind === "rpc_procedure" && it.id !== null) {
+    return { kind: "hash", hash: apiHash({ ...parseApiParams(""), sel: it.id }), repository: it.repository };
+  }
+  // What a Supabase project has besides tables opens in the Schema section.
+  if (!editor && it.kind === "symbol" && it.id !== null && it.node_kind !== null && SCHEMA_OBJECT_KINDS.includes(it.node_kind)) {
+    return { kind: "hash", hash: schemaHash({ ...DEFAULT_SCHEMA_PARAMS, sel: it.id }), repository: it.repository };
+  }
   if (editor || it.kind === "symbol" || it.kind === "file") {
     if (it.ide !== null) return { kind: "editor", link: it.ide.link, repository: it.repository };
     if (it.kind === "symbol" || it.kind === "file") return { kind: "none", reason: NO_EDITOR_LINK };
     if (it.kind === "operation") return { kind: "none", reason: NO_OPERATION_LINE };
     if (it.kind === "route") return { kind: "none", reason: NO_ROUTE_EDITOR_LINK };
+    if (it.kind === "decision") return { kind: "none", reason: NO_DECISION_EDITOR_LINK };
     return { kind: "none", reason: NO_TABLE_EDITOR_LINK };
   }
   if (it.id === null) return { kind: "none", reason: "No stored node to open" };
@@ -207,8 +225,57 @@ export function targetOf(row: JumpRow, editor = false): Target {
       return { kind: "hash", hash: explorerRouteHash(it.id), repository: it.repository };
     case "table":
       return { kind: "hash", hash: schemaHash({ ...DEFAULT_SCHEMA_PARAMS, sel: it.id }), repository: it.repository };
+    case "decision":
+      return { kind: "hash", hash: decisionsHash({ sel: it.file }), repository: it.repository };
     default:
       return { kind: "none", reason: NO_EDITOR_LINK };
+  }
+}
+
+/** PanelRow is what the side panel shows for a row: the node the source
+ * endpoint is asked with and the line. */
+export interface PanelRow {
+  repository: string;
+  id: string;
+  file: string;
+  line: number | null;
+}
+
+/** shownLabel is a row's text: a record's title without its number, which
+ * the row shows in its own place, as the Decisions section does. */
+export function shownLabel(it: SearchItem): string {
+  return it.kind === "decision" ? withoutNumber(it.label, it.number) : it.label;
+}
+
+/** panelRow is the place in a file a row names; null for a workspace entry,
+ * a result without a stored node, and a member whose files are not here
+ * (away). */
+export function panelRow(row: JumpRow | undefined, away: readonly string[]): PanelRow | null {
+  if (row?.type !== "item") return null;
+  const it = row.item;
+  if (it.id === null || it.file === "" || it.file === "." || away.includes(it.repository)) return null;
+  return { repository: it.repository, id: it.id, file: it.file, line: it.kind === "file" ? null : it.line };
+}
+
+/** PANEL_KEY keeps in this browser whether the side panel is open. */
+export const PANEL_KEY = "graphvein.jump.panel.v1";
+
+/** readPanel says whether the side panel was left open. */
+export function readPanel(): boolean {
+  try {
+    return window.localStorage.getItem(PANEL_KEY) === "open";
+  } catch {
+    return false;
+  }
+}
+
+/** writePanel keeps the choice; a failure only loses it. */
+export function writePanel(open: boolean): void {
+  try {
+    if (open) window.localStorage.setItem(PANEL_KEY, "open");
+    else window.localStorage.removeItem(PANEL_KEY);
+  } catch {
+    // Not kept: the panel starts closed the next time.
   }
 }
 

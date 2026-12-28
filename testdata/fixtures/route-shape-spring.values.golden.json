@@ -1,0 +1,1171 @@
+{
+  "GET /color": {
+    "Shape": {
+      "body": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 46,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": "application/json",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 46,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "enum": [
+                "RED",
+                "BLUE"
+              ],
+              "type": "enum"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": [
+      {
+        "file": "src/main/java/com/example/values/ValuesController.java",
+        "kind": "returned",
+        "line": 46,
+        "model": "enum:src/main/java/com/example/values/Color.java#Color",
+        "name": "Color",
+        "rule": "SH-J20",
+        "section": "responses",
+        "status": "200"
+      }
+    ],
+    "Validation": null
+  },
+  "GET /employee": {
+    "Shape": {
+      "body": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [
+        {
+          "name": "Employee",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "src/main/java/com/example/values/Employee.java",
+            "kind": "returned",
+            "line": 4,
+            "rule": "SH-J12"
+          },
+          "schema": {
+            "additional": "unknown",
+            "fields": [
+              {
+                "name": "full_name",
+                "presence": "unknown",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              {
+                "name": "note",
+                "presence": "unknown",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 36,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": "application/json",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 36,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "ref": "Employee",
+              "type": "ref"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": [
+      {
+        "file": "src/main/java/com/example/values/ValuesController.java",
+        "kind": "returned",
+        "line": 36,
+        "model": "class:src/main/java/com/example/values/Employee.java#Employee",
+        "name": "Employee",
+        "rule": "SH-J20",
+        "section": "responses",
+        "status": "200"
+      }
+    ],
+    "Validation": null
+  },
+  "GET /filter": {
+    "Shape": {
+      "body": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 56,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 56,
+          "rule": "SH-J2"
+        },
+        "items": [
+          {
+            "access": "declared",
+            "name": "q",
+            "presence": "unknown",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/Filter.java",
+              "kind": "fact",
+              "line": 13,
+              "rule": "SH-J4"
+            },
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "state": "complete"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 56,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "type": "string"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": null,
+    "Validation": [
+      {
+        "annotations": [
+          "@NotBlank"
+        ],
+        "file": "src/main/java/com/example/values/Filter.java",
+        "line": 13,
+        "name": "q",
+        "section": "query"
+      }
+    ]
+  },
+  "GET /later": {
+    "Shape": {
+      "body": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 66,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 66,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "reason": "@ResponseStatus with a reason sends Spring's error answer",
+              "type": "unknown"
+            },
+            "status": "202"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": null,
+    "Validation": null
+  },
+  "GET /object": {
+    "Shape": {
+      "body": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 21,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 21,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "reason": "Object holds any value",
+              "type": "unknown"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": null,
+    "Validation": null
+  },
+  "GET /pin": {
+    "Shape": {
+      "body": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [
+        {
+          "name": "Pin",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "src/main/java/com/example/values/Pin.java",
+            "kind": "returned",
+            "line": 3,
+            "rule": "SH-J12"
+          },
+          "schema": {
+            "additional": "unknown",
+            "fields": [
+              {
+                "name": "digits",
+                "presence": "unknown",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 61,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": "application/json",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 61,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "ref": "Pin",
+              "type": "ref"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": [
+      {
+        "file": "src/main/java/com/example/values/ValuesController.java",
+        "kind": "returned",
+        "line": 61,
+        "model": "class:src/main/java/com/example/values/Pin.java#Pin",
+        "name": "Pin",
+        "rule": "SH-J20",
+        "section": "responses",
+        "status": "200"
+      }
+    ],
+    "Validation": null
+  },
+  "GET /produces": {
+    "Shape": {
+      "body": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 31,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": "application/json",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 31,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "reason": "Object holds any value",
+              "type": "unknown"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": null,
+    "Validation": null
+  },
+  "GET /raw": {
+    "Shape": {
+      "body": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 26,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 28,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "reason": "the code doesn't name the type",
+              "type": "unknown"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": null,
+    "Validation": null
+  },
+  "GET /wild": {
+    "Shape": {
+      "body": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 16,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 18,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "reason": "the code doesn't name the type",
+              "type": "unknown"
+            },
+            "status": "400"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": null,
+    "Validation": null
+  },
+  "POST /color": {
+    "Shape": {
+      "body": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 41,
+          "rule": "SH-J7"
+        },
+        "items": [
+          {
+            "content_type": "application/json",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "fact",
+              "line": 42,
+              "rule": "SH-J7"
+            },
+            "schema": {
+              "reason": "an annotation on of changes how Color is read",
+              "type": "unknown"
+            }
+          }
+        ],
+        "state": "complete"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 41,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 41,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "type": "string"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": [
+      {
+        "file": "src/main/java/com/example/values/ValuesController.java",
+        "kind": "fact",
+        "line": 42,
+        "model": "enum:src/main/java/com/example/values/Color.java#Color",
+        "name": "Color",
+        "rule": "SH-J7",
+        "section": "body"
+      }
+    ],
+    "Validation": null
+  },
+  "POST /person": {
+    "Shape": {
+      "body": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 72,
+          "rule": "SH-J7"
+        },
+        "items": [
+          {
+            "content_type": "application/json",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "fact",
+              "line": 73,
+              "rule": "SH-J7"
+            },
+            "schema": {
+              "ref": "Signup",
+              "type": "ref"
+            }
+          }
+        ],
+        "state": "complete"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [
+        {
+          "name": "Signup",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "src/main/java/com/example/values/Signup.java",
+            "kind": "fact",
+            "line": 6,
+            "rule": "SH-J12"
+          },
+          "schema": {
+            "additional": "allowed",
+            "fields": [
+              {
+                "name": "full_name",
+                "presence": "unknown",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 72,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 72,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "type": "string"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": [
+      {
+        "file": "src/main/java/com/example/values/ValuesController.java",
+        "kind": "fact",
+        "line": 73,
+        "model": "record:src/main/java/com/example/values/Signup.java#Signup",
+        "name": "Signup",
+        "rule": "SH-J7",
+        "section": "body"
+      }
+    ],
+    "Validation": [
+      {
+        "annotations": [
+          "@NotBlank"
+        ],
+        "file": "src/main/java/com/example/values/Signup.java",
+        "line": 6,
+        "name": "full_name",
+        "section": "body"
+      }
+    ]
+  },
+  "POST /tag": {
+    "Shape": {
+      "body": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 51,
+          "rule": "SH-J7"
+        },
+        "items": [
+          {
+            "content_type": "application/json",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "fact",
+              "line": 52,
+              "rule": "SH-J7"
+            },
+            "schema": {
+              "reason": "an annotation on Tag changes how Tag is read",
+              "type": "unknown"
+            }
+          }
+        ],
+        "state": "complete"
+      },
+      "cookie": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "kind": "fact",
+          "line": 51,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "items": [],
+        "reason": "None used in the handler. Code that runs before it may still read some.",
+        "state": "none_found"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/values/ValuesController.java",
+              "kind": "returned",
+              "line": 51,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "type": "string"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": [
+      {
+        "file": "src/main/java/com/example/values/ValuesController.java",
+        "kind": "fact",
+        "line": 52,
+        "model": "record:src/main/java/com/example/values/Tag.java#Tag",
+        "name": "Tag",
+        "rule": "SH-J7",
+        "section": "body"
+      }
+    ],
+    "Validation": null
+  }
+}

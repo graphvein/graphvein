@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/projectlink"
 	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/store"
@@ -97,7 +98,7 @@ func TestProjectImpactGolden(t *testing.T) {
 		}
 		defer s.Close()
 		root := copyProjectImpactFixture(t)
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		project, err := config.LoadProject(root)
 		if err != nil {
 			t.Fatal(err)

@@ -278,3 +278,17 @@ Delegated review, 2026-11-04. Records: the T016k task records (internal).
 ## Review notes (delegated review, 2026-11-25)
 
 Revision 1 accepted after the final CI gate of 2026-11-25 (CI runs 45627357238, 45632313364 and 45638139948 (the last green on Linux, Postgres and Windows; postgres log 0 FAIL, 291 /postgres PASS)): first-click chooser through one shared EditorLink (enforcing test, Jump-to included), short_note and status icons, ide_status per project link. Developer-requested; verified by tests and screenshots.
+
+## Revision 2: Cursor is named Grok Build (2026-12-27)
+
+**Status of this revision:** Proposed
+
+**Context.** Cursor was renamed to Grok Build on 2026-11-30: the maker's announcement (forum.cursor.com topic 179623) says "Cursor becomes the Grok Build desktop app" and that the IDE works as before, and cursor.com carries the notice "Cursor is now Grok Build". A staff answer of 2026-12-10 (topic 180404) says it is the same app, updated in place. Staff answers of 2026-12-21 and 2026-12-23 (topics 180881 and 181284) still use `cursor://` links and the `cursor` command. No answer after the rename repeats that `cursor://file/...` opens a local file; the last one is from 2026-07-19 (topic 166093).
+
+**Options considered.** (a) A second preset `grok-build` beside `cursor`: two rows for one program with one link. (b) Rename the preset and accept `cursor` as an old name: every saved browser choice and `graphvein.yaml` needs a translation, and an older Graphvein refuses the new name. (c) Rename only what users read. Chosen.
+
+**Decision.** The label is "Open in Grok Build", and the tooltips read "Grok Build"; the rows of the picker and of the chooser read "Grok Build (formerly Cursor)". The preset name `cursor`, the link template and the status `partly_verified` stay. The note says that the link was confirmed before the rename.
+
+**Consequences.** Saved choices, `graphvein.yaml` files and installations that are still named Cursor work as before. `GET /api/v0/ide` changes the label and the note of one preset.
+
+**Known gaps.** The logo is still Cursor's 2D cube: cursor.com/brand offers no Grok Build logo, and the terms of a new one were not read. The link was not tried on Grok Build.

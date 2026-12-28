@@ -1,0 +1,4 @@
+{{- if .Values.enabled }}
+environment:
+  - POSTGRES_PASSWORD=planted-chart-2
+{{- end }}

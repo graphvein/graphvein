@@ -208,6 +208,8 @@ const (
 	CallGoWrapper         = "go_wrapper"
 	CallSingleHostProxy   = "httputil.NewSingleHostReverseProxy"
 	FormatSprintf         = "fmt.Sprintf"
+	FormatGoAppend        = "+="
+	FormatURLString       = "url.URL.String"
 	TypeHTTPClient        = "http.Client"
 )
 
@@ -220,7 +222,7 @@ var GoVerbs = []string{"Get", "Head", "Post", "PostForm"}
 
 // Formats lists the modelled string formatting calls (rows OB-GO4,
 // OB-RS5).
-var Formats = []string{FormatSprintf, FormatRustFormat, FormatRustConcat}
+var Formats = []string{FormatSprintf, FormatGoAppend, FormatURLString, FormatRustFormat, FormatRustConcat}
 
 // Types lists the receiver types a row proves (rows OB-GO3, OB-RS2,
 // OB-RS3).
@@ -233,7 +235,7 @@ var GoRows = []Row{
 	{"OB-GO1", VersionFirst, []string{"library:" + LibraryNetHTTP, "call:" + CallHTTPVerb}},
 	{"OB-GO2", VersionFirst, []string{"call:" + CallHTTPNewRequest, "call:" + CallHTTPNewRequestCtx, "call:" + CallClientDo}},
 	{"OB-GO3", VersionFirst, []string{"call:" + CallClientVerb, "type:" + TypeHTTPClient}},
-	{"OB-GO4", VersionFirst, []string{"format:" + FormatSprintf, "join:" + JoinNetURL}},
+	{"OB-GO4", VersionFirst, []string{"format:" + FormatSprintf, "format:" + FormatGoAppend, "format:" + FormatURLString, "join:" + JoinNetURL}},
 	{"OB-GO5", VersionFirst, []string{"call:" + CallGoWrapper}},
 	{"OB-GO6", VersionFirst, []string{"library:" + LibraryHTTPUtil, "call:" + CallSingleHostProxy, "join:" + JoinHTTPUtil}},
 }
@@ -679,7 +681,7 @@ var ProjectRows = []ProjectRow{
 
 // Attributes are the client_call attributes this contract adds (additive
 // under contract v1; open attribute maps).
-var Attributes = []string{"language", "base_env", "base_env_default", "authority", "authority_host", "authority_host_env", "authority_port", "service_identity", "unplaced_reason", "external_host", "suggested_target", "branch", "helper", "client_expression", "gateway_route", "declared_base", "declared_env_base", "declared_service", "declared_request_helper", "server_side", "base_join"}
+var Attributes = []string{"language", "base_env", "base_env_default", "authority", "authority_host", "authority_host_env", "authority_port", "service_identity", "unplaced_reason", "external_host", "suggested_target", "branch", "helper", "client_expression", "gateway_route", "declared_base", "declared_env_base", "declared_service", "declared_request_helper", "server_side", "segment_starts", "base_join"}
 
 // Authority values of the attribute authority (rows OB-A1, OB-A3, OB-A5).
 const (

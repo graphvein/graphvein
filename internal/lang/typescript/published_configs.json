@@ -1,0 +1,162 @@
+{
+ "@docusaurus/tsconfig": [
+  {"from": "3.0.0", "to": "3.5.2", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "jsx": "preserve", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "paths": {"@site/*": ["./*"]}}}}},
+  {"from": "3.6.0", "to": "3.10.2", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "jsx": "preserve", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "paths": {"@site/*": ["./*"]}, "target": "ES2022"}}}}
+ ],
+ "@react-native/typescript-config": [
+  {"from": "0.73.0", "to": "0.73.0", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-native", "module": "commonjs", "moduleResolution": "nodenext", "noEmit": true, "resolveJsonModule": true, "target": "esnext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "0.73.1", "to": "0.74.0", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "customConditions": ["react-native"], "jsx": "react-native", "module": "es2015", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "resolvePackageJsonImports": false, "target": "esnext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "0.74.1", "to": "0.77.3", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "customConditions": ["react-native"], "jsx": "react-native", "module": "es2015", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "resolvePackageJsonImports": false, "target": "esnext"}, "exclude": ["**/Pods/**"]}}},
+  {"from": "0.78.0", "to": "0.82.1", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "customConditions": ["react-native"], "jsx": "react-native", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "resolvePackageJsonImports": false, "target": "esnext"}, "exclude": ["**/Pods/**"]}}},
+  {"from": "0.83.0", "to": "0.86.3", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "customConditions": ["react-native"], "jsx": "react-native", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "resolvePackageJsonImports": false, "target": "esnext"}, "exclude": ["**/Pods/**"]}, "tsconfig.strict.json": {"compilerOptions": {"customConditions": ["react-native-strict-api", "react-native"]}, "extends": "./tsconfig.json"}}, "names": {}},
+  {"from": "0.87.0", "to": "0.89.0", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "customConditions": ["react-native"], "jsx": "react-native", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "resolvePackageJsonImports": false, "target": "esnext"}, "exclude": ["**/Pods/**"]}}, "names": {}}
+ ],
+ "@tsconfig/bun": [
+  {"from": "1.0.0", "to": "1.0.0", "files": {"tsconfig.json": {"compilerOptions": {"jsx": "react-jsx", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "target": "ESNext"}}}},
+  {"from": "1.0.1", "to": "1.0.3", "files": {"tsconfig.json": {"compilerOptions": {"jsx": "react-jsx", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "target": "esnext"}}}},
+  {"from": "1.0.4", "to": "1.0.7", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-jsx", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "target": "ESNext"}}}},
+  {"from": "1.0.8", "to": "1.0.12", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-jsx", "module": "Preserve", "moduleResolution": "bundler", "noEmit": true, "target": "ESNext"}}}}
+ ],
+ "@tsconfig/create-react-app": [
+  {"from": "1.0.0", "to": "1.0.1", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-jsx", "module": "esnext", "moduleResolution": "node", "noEmit": true, "resolveJsonModule": true, "target": "es5"}, "include": ["src"]}}},
+  {"from": "1.0.2", "to": "1.0.2", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-jsx", "module": "esnext", "moduleResolution": "node", "noEmit": true, "resolveJsonModule": true, "target": "es5"}}}},
+  {"from": "1.0.3", "to": "1.0.3", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-jsx", "module": "esnext", "moduleResolution": "node", "noEmit": true, "resolveJsonModule": true, "target": "es2015"}}}},
+  {"from": "2.0.0", "to": "2.0.12", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-jsx", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "es2015"}}}}
+ ],
+ "@tsconfig/cypress": [
+  {"from": "1.0.0", "to": "1.0.6", "files": {"tsconfig.json": {"compilerOptions": {"target": "es5"}}}}
+ ],
+ "@tsconfig/docusaurus": [
+  {"from": "1.0.0", "to": "1.0.3", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react", "noEmit": true}}}},
+  {"from": "1.0.4", "to": "1.0.6", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "jsx": "react", "noEmit": true, "paths": {"@site/*": ["./*"]}}}}},
+  {"from": "1.0.7", "to": "1.0.7", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "jsx": "react", "moduleResolution": "Node16", "noEmit": true, "paths": {"@site/*": ["./*"]}}}}},
+  {"from": "2.0.0", "to": "2.0.10", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "jsx": "react", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "paths": {"@site/*": ["./*"]}}}}}
+ ],
+ "@tsconfig/esm": [
+  {"from": "1.0.0", "to": "1.0.3", "files": {"tsconfig.json": {"compilerOptions": {"module": "es2022"}}}},
+  {"from": "1.0.4", "to": "1.0.5", "files": {"tsconfig.json": {"compilerOptions": {"module": "es2022", "moduleResolution": "bundler"}}}}
+ ],
+ "@tsconfig/next": [
+  {"from": "1.0.0", "to": "1.0.4", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "preserve", "module": "esnext", "moduleResolution": "node", "noEmit": true, "resolveJsonModule": true, "target": "es5"}}}},
+  {"from": "1.0.5", "to": "1.0.5", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "preserve", "module": "esnext", "moduleResolution": "node", "noEmit": true, "resolveJsonModule": true, "target": "es5"}, "exclude": ["node_modules"], "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"]}}},
+  {"from": "2.0.0", "to": "2.0.7", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "preserve", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true}, "exclude": ["node_modules"], "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"]}}}
+ ],
+ "@tsconfig/node-lts": [
+  {"from": "18.12.1", "to": "18.12.1", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "moduleResolution": "node", "target": "es2022"}}}},
+  {"from": "18.12.2", "to": "18.12.2", "files": {"tsconfig.json": {"compilerOptions": {"module": "Node16", "moduleResolution": "node", "target": "es2022"}}}},
+  {"from": "18.12.3", "to": "18.12.3", "files": {"tsconfig.json": {"compilerOptions": {"module": "Node16", "moduleResolution": "node16", "target": "es2022"}}}},
+  {"from": "18.12.4", "to": "22.0.1", "files": {"tsconfig.json": {"compilerOptions": {"module": "node16", "moduleResolution": "node16", "target": "es2022"}}}},
+  {"from": "22.0.2", "to": "22.0.4", "files": {"tsconfig.json": {"compilerOptions": {"module": "nodenext", "moduleResolution": "node16", "target": "es2022"}}}},
+  {"from": "24.0.0", "to": "24.0.1", "files": {"tsconfig.json": {"compilerOptions": {"module": "nodenext", "moduleResolution": "node16", "target": "es2024"}}}},
+  {"from": "26.0.0", "to": "26.0.1", "files": {"tsconfig.json": {"compilerOptions": {"module": "nodenext", "target": "es2025"}}}}
+ ],
+ "@tsconfig/node14": [
+  {"from": "1.0.0", "to": "1.0.1", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "target": "es2020"}}}},
+  {"from": "1.0.2", "to": "1.0.3", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "moduleResolution": "node", "target": "es2020"}}}},
+  {"from": "14.1.0", "to": "14.1.10", "files": {"tsconfig.json": {"compilerOptions": {"module": "node16", "moduleResolution": "node16", "target": "es2020"}}}}
+ ],
+ "@tsconfig/node16": [
+  {"from": "1.0.0", "to": "1.0.0", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "target": "es2021"}}}},
+  {"from": "1.0.1", "to": "1.0.1", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "target": "es2020"}}}},
+  {"from": "1.0.2", "to": "1.0.2", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "target": "es2021"}}}},
+  {"from": "1.0.3", "to": "1.0.3", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "moduleResolution": "node", "target": "es2021"}}}},
+  {"from": "1.0.4", "to": "1.0.4", "files": {"tsconfig.json": {"compilerOptions": {"module": "Node16", "moduleResolution": "node", "target": "es2021"}}}},
+  {"from": "16.1.0", "to": "16.1.0", "files": {"tsconfig.json": {"compilerOptions": {"module": "Node16", "moduleResolution": "node16", "target": "es2021"}}}},
+  {"from": "16.1.1", "to": "16.1.10", "files": {"tsconfig.json": {"compilerOptions": {"module": "node16", "moduleResolution": "node16", "target": "es2021"}}}}
+ ],
+ "@tsconfig/node18": [
+  {"from": "1.0.0", "to": "1.0.0", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "target": "es2022"}}}},
+  {"from": "1.0.1", "to": "2.0.0", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "moduleResolution": "node", "target": "es2022"}}}},
+  {"from": "2.0.1", "to": "2.0.1", "files": {"tsconfig.json": {"compilerOptions": {"module": "Node16", "moduleResolution": "node", "target": "es2022"}}}},
+  {"from": "18.2.0", "to": "18.2.0", "files": {"tsconfig.json": {"compilerOptions": {"module": "Node16", "moduleResolution": "node16", "target": "es2022"}}}},
+  {"from": "18.2.1", "to": "18.2.8", "files": {"tsconfig.json": {"compilerOptions": {"module": "node16", "moduleResolution": "node16", "target": "es2022"}}}}
+ ],
+ "@tsconfig/node20": [
+  {"from": "1.0.0", "to": "1.0.0", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "moduleResolution": "node", "target": "es2022"}}}},
+  {"from": "1.0.1", "to": "1.0.1", "files": {"tsconfig.json": {"compilerOptions": {"module": "Node16", "moduleResolution": "node", "target": "es2022"}}}},
+  {"from": "1.0.2", "to": "20.1.1", "files": {"tsconfig.json": {"compilerOptions": {"module": "Node16", "moduleResolution": "node16", "target": "es2022"}}}},
+  {"from": "20.1.2", "to": "20.1.4", "files": {"tsconfig.json": {"compilerOptions": {"module": "node16", "moduleResolution": "node16", "target": "es2022"}}}},
+  {"from": "20.1.5", "to": "20.1.11", "files": {"tsconfig.json": {"compilerOptions": {"module": "nodenext", "moduleResolution": "node16", "target": "es2022"}}}}
+ ],
+ "@tsconfig/node22": [
+  {"from": "22.0.0", "to": "22.0.0", "files": {"tsconfig.json": {"compilerOptions": {"module": "node16", "moduleResolution": "node16", "target": "es2022"}}}},
+  {"from": "22.0.1", "to": "22.0.8", "files": {"tsconfig.json": {"compilerOptions": {"module": "nodenext", "moduleResolution": "node16", "target": "es2022"}}}}
+ ],
+ "@tsconfig/node24": [
+  {"from": "24.0.0", "to": "24.0.6", "files": {"tsconfig.json": {"compilerOptions": {"module": "nodenext", "moduleResolution": "node16", "target": "es2024"}}}}
+ ],
+ "@tsconfig/node26": [
+  {"from": "26.0.0", "to": "26.0.2", "files": {"tsconfig.json": {"compilerOptions": {"module": "nodenext", "target": "es2025"}}}}
+ ],
+ "@tsconfig/nuxt": [
+  {"from": "1.0.0", "to": "1.0.0", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "module": "ESNext", "moduleResolution": "Node", "noEmit": true, "paths": {"@/*": ["./*"], "~/*": ["./*"]}, "target": "ES2018"}, "exclude": ["node_modules"]}}},
+  {"from": "1.0.1", "to": "1.0.1", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "module": "ESNext", "moduleResolution": "Node", "noEmit": true, "paths": {"@/*": ["./*"], "~/*": ["./*"]}, "target": "ES2018"}, "exclude": ["node_modules", ".nuxt", "dist"]}}},
+  {"from": "2.0.0", "to": "2.0.0", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "paths": {"@/*": ["./*"], "~/*": ["./*"]}, "target": "ES2018"}, "exclude": ["node_modules", ".nuxt", "dist"]}}},
+  {"from": "2.0.1", "to": "2.0.1", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "paths": {"@/*": ["./*"], "~/*": ["./*"]}, "target": "ESNext"}, "exclude": ["node_modules", ".nuxt", "dist"]}}},
+  {"from": "2.0.2", "to": "2.0.6", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "paths": {"@/*": ["./*"], "~/*": ["./*"]}, "target": "esnext"}, "exclude": ["node_modules", ".nuxt", "dist"]}}}
+ ],
+ "@tsconfig/react-native": [
+  {"from": "1.0.0", "to": "1.0.2", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": "./", "jsx": "react-native", "module": "commonjs", "moduleResolution": "node", "noEmit": true, "target": "esnext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "1.0.3", "to": "1.0.3", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-native", "module": "commonjs", "moduleResolution": "node", "noEmit": true, "target": "esnext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "1.0.4", "to": "3.0.0", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-native", "module": "commonjs", "moduleResolution": "node", "noEmit": true, "resolveJsonModule": true, "target": "esnext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "3.0.1", "to": "3.0.1", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-native", "module": "commonjs", "moduleResolution": "nodenext", "noEmit": true, "resolveJsonModule": true, "target": "esnext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "3.0.2", "to": "3.0.2", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-native", "module": "commonjs", "moduleResolution": "node", "noEmit": true, "resolveJsonModule": true, "target": "esnext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "3.0.3", "to": "3.0.10", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "jsx": "react-native", "module": "commonjs", "moduleResolution": "node", "noEmit": true, "resolveJsonModule": true, "target": "esnext"}}}}
+ ],
+ "@tsconfig/recommended": [
+  {"from": "1.0.0", "to": "1.0.2", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "target": "ES2015"}}}},
+  {"from": "1.0.3", "to": "1.0.3", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "target": "es2015"}}}},
+  {"from": "1.0.4", "to": "1.0.14", "files": {"tsconfig.json": {"compilerOptions": {"module": "commonjs", "target": "es2016"}}}}
+ ],
+ "@tsconfig/remix": [
+  {"from": "1.0.0", "to": "1.0.1", "files": {"tsconfig.json": {"compilerOptions": {"baseUrl": ".", "jsx": "react-jsx", "moduleResolution": "node", "noEmit": true, "paths": {"~/*": ["./app/*"]}, "resolveJsonModule": true, "target": "ES2019"}}}},
+  {"from": "1.0.2", "to": "1.0.4", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "jsx": "react-jsx", "moduleResolution": "node", "noEmit": true, "paths": {"~/*": ["./app/*"]}, "resolveJsonModule": true, "target": "ES2019"}}}},
+  {"from": "2.0.0", "to": "2.0.0", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "jsx": "react-jsx", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "paths": {"~/*": ["./app/*"]}, "resolveJsonModule": true, "target": "ES2019"}}}},
+  {"from": "2.0.1", "to": "2.0.8", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": true, "baseUrl": ".", "jsx": "react-jsx", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "paths": {"~/*": ["./app/*"]}, "resolveJsonModule": true, "target": "es2019"}}}}
+ ],
+ "@tsconfig/strictest": [
+  {"from": "1.0.0", "to": "2.0.6", "files": {"tsconfig.json": {"compilerOptions": {"checkJs": true}}}},
+  {"from": "2.0.7", "to": "2.0.9", "files": {"tsconfig.json": {"compilerOptions": {}}}}
+ ],
+ "@tsconfig/svelte": [
+  {"from": "1.0.0", "to": "1.0.1", "files": {"tsconfig.json": {"compilerOptions": {"moduleResolution": "node", "target": "es2017"}, "exclude": ["node_modules/*", "__sapper__/*", "public/*"], "include": ["src/**/*"]}}},
+  {"from": "1.0.2", "to": "4.0.1", "files": {"tsconfig.json": {"compilerOptions": {"moduleResolution": "node", "target": "es2017"}}}},
+  {"from": "5.0.0", "to": "5.0.9", "files": {"tsconfig.json": {"compilerOptions": {"module": "esnext", "moduleResolution": "bundler", "target": "es2017"}}}}
+ ],
+ "@tsconfig/vite-react": [
+  {"from": "1.0.0", "to": "1.0.0", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": false, "jsx": "react", "module": "ESNext", "moduleResolution": "Node", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}}},
+  {"from": "1.0.1", "to": "1.0.1", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": false, "jsx": "react-jsx", "module": "ESNext", "moduleResolution": "Node", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}}},
+  {"from": "2.0.0", "to": "2.0.0", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": false, "jsx": "react-jsx", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}}},
+  {"from": "2.0.1", "to": "2.0.1", "files": {"tsconfig.json": {"compilerOptions": {"allowJs": false, "jsx": "react-jsx", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "esnext"}}}},
+  {"from": "3.0.0", "to": "3.0.2", "files": {"tsconfig.json": {"compilerOptions": {"jsx": "react-jsx", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ES2020"}}}},
+  {"from": "3.4.0", "to": "3.4.0", "files": {"tsconfig.json": {"compilerOptions": {"jsx": "react-jsx", "module": "ESNext", "moduleResolution": "Bundler", "noEmit": true, "target": "ES2020"}}}},
+  {"from": "6.3.5", "to": "6.3.6", "files": {"tsconfig.json": {"compilerOptions": {"jsx": "react-jsx", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "target": "ES2020"}}}},
+  {"from": "7.0.0", "to": "7.0.2", "files": {"tsconfig.json": {"compilerOptions": {"jsx": "react-jsx", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "target": "ES2022"}}}},
+  {"from": "8.0.6", "to": "8.1.2", "files": {"tsconfig.json": {"compilerOptions": {"jsx": "react-jsx", "module": "esnext", "moduleResolution": "bundler", "noEmit": true, "target": "es2023"}}}}
+ ],
+ "@vue/tsconfig": [
+  {"from": "0.1.0", "to": "0.1.3", "files": {"tsconfig.json": {"compilerOptions": {"jsx": "preserve", "module": "ESNext", "moduleResolution": "Node", "resolveJsonModule": true, "target": "ESNext"}}, "tsconfig.node.json": {"compilerOptions": {}, "extends": "./tsconfig.json"}, "tsconfig.web.json": {"compilerOptions": {}, "extends": "./tsconfig.json"}}},
+  {"from": "0.2.0", "to": "0.2.0", "files": {"tsconfig.dom.json": {"compilerOptions": {}}, "tsconfig.json": {"compilerOptions": {"jsx": "preserve", "module": "ESNext", "moduleResolution": "bundler", "resolveJsonModule": true, "target": "ESNext"}}}},
+  {"from": "0.3.0", "to": "0.3.0", "files": {"tsconfig.dom.json": {"compilerOptions": {}, "extends": "./tsconfig.json"}, "tsconfig.json": {"compilerOptions": {"jsx": "preserve", "module": "ESNext", "moduleResolution": "bundler", "resolveJsonModule": true, "target": "ESNext"}}}},
+  {"from": "0.3.1", "to": "0.3.1", "files": {"tsconfig.dom.json": {"compilerOptions": {}, "extends": "./tsconfig.json"}, "tsconfig.json": {"compilerOptions": {"jsx": "preserve", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}}},
+  {"from": "0.3.2", "to": "0.4.0", "files": {"tsconfig.dom.json": {"compilerOptions": {}, "extends": "./tsconfig.json"}, "tsconfig.json": {"compilerOptions": {"jsx": "preserve", "module": "ESNext", "moduleResolution": "bundler", "resolveJsonModule": true, "target": "ESNext"}}}},
+  {"from": "0.5.0", "to": "0.5.0", "files": {"tsconfig.dom.json": {"compilerOptions": {}, "extends": "./tsconfig.json"}, "tsconfig.json": {"compilerOptions": {"jsx": "preserve", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "outDir": "./node_modules/.cache/vue-tsbuildinfo", "resolveJsonModule": true, "target": "ESNext"}}, "tsconfig.lib.json": {"compilerOptions": {"declaration": true, "emitDeclarationOnly": true, "noEmit": false, "outDir": "./dist/"}}}},
+  {"from": "0.5.1", "to": "0.5.1", "files": {"tsconfig.dom.json": {"compilerOptions": {}, "extends": "./tsconfig.json"}, "tsconfig.json": {"compilerOptions": {"jsx": "preserve", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}, "tsconfig.lib.json": {"compilerOptions": {"declaration": true, "emitDeclarationOnly": true, "noEmit": false}}}},
+  {"from": "0.6.0", "to": "0.7.0", "files": {"tsconfig.dom.json": {"compilerOptions": {}, "extends": "./tsconfig.json"}, "tsconfig.json": {"compilerOptions": {"jsx": "preserve", "module": "ESNext", "moduleResolution": "Bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}, "tsconfig.lib.json": {"compilerOptions": {"declaration": true, "emitDeclarationOnly": true, "noEmit": false}}}},
+  {"from": "0.8.0", "to": "0.9.1", "files": {"tsconfig.dom.json": {"compilerOptions": {}, "extends": "./tsconfig.json"}, "tsconfig.json": {"compilerOptions": {"jsx": "preserve", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}, "tsconfig.lib.json": {"compilerOptions": {"declaration": true, "emitDeclarationOnly": true, "noEmit": false}}}}
+ ],
+ "astro": [
+  {"from": "3.0.0", "to": "4.4.15", "files": {"tsconfigs/base.json": {"compilerOptions": {"allowJs": true, "module": "ESNext", "moduleResolution": "Bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}, "tsconfigs/strict.json": {"compilerOptions": {}, "extends": "./base.json"}, "tsconfigs/strictest.json": {"compilerOptions": {"allowJs": false}, "extends": "./strict.json"}}, "names": {"tsconfigs/base": "tsconfigs/base.json", "tsconfigs/strict": "tsconfigs/strict.json", "tsconfigs/strictest": "tsconfigs/strictest.json"}},
+  {"from": "4.5.0", "to": "4.6.4", "files": {"tsconfigs/base.json": {"compilerOptions": {"allowJs": true, "jsx": "preserve", "module": "ESNext", "moduleResolution": "Bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}, "tsconfigs/strict.json": {"compilerOptions": {}, "extends": "./base.json"}, "tsconfigs/strictest.json": {"compilerOptions": {"allowJs": false}, "extends": "./strict.json"}}, "names": {"tsconfigs/base": "tsconfigs/base.json", "tsconfigs/strict": "tsconfigs/strict.json", "tsconfigs/strictest": "tsconfigs/strictest.json"}},
+  {"from": "4.7.0", "to": "4.16.19", "files": {"tsconfigs/base.json": {"compilerOptions": {"allowJs": true, "jsx": "preserve", "module": "ESNext", "moduleResolution": "Bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}}, "tsconfigs/strict.json": {"compilerOptions": {}, "extends": "./base.json"}, "tsconfigs/strictest.json": {"compilerOptions": {}, "extends": "./strict.json"}}, "names": {"tsconfigs/base": "tsconfigs/base.json", "tsconfigs/strict": "tsconfigs/strict.json", "tsconfigs/strictest": "tsconfigs/strictest.json"}},
+  {"from": "5.0.0", "to": "7.5.1", "files": {"tsconfigs/base.json": {"compilerOptions": {"allowJs": true, "jsx": "preserve", "module": "ESNext", "moduleResolution": "Bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}, "exclude": ["${configDir}/dist"], "include": ["${configDir}/.astro/types.d.ts", "${configDir}/**/*"]}, "tsconfigs/strict.json": {"compilerOptions": {}, "extends": "./base.json"}, "tsconfigs/strictest.json": {"compilerOptions": {}, "extends": "./strict.json"}}, "names": {"tsconfigs/base": "tsconfigs/base.json", "tsconfigs/strict": "tsconfigs/strict.json", "tsconfigs/strictest": "tsconfigs/strictest.json"}}
+ ],
+ "expo": [
+  {"from": "49.0.0", "to": "53.0.1", "files": {"tsconfig.base.json": {"compilerOptions": {"allowJs": true, "jsx": "react-native", "moduleResolution": "node", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "53.0.2", "to": "53.0.8", "files": {"tsconfig.base.json": {"compilerOptions": {"allowJs": true, "jsx": "react-native", "module": "preserve", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "53.0.9", "to": "54.0.9", "files": {"tsconfig.base.json": {"compilerOptions": {"allowJs": true, "customConditions": ["react-native"], "jsx": "react-native", "module": "preserve", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}, "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js"]}}},
+  {"from": "54.0.10", "to": "55.0.32", "files": {"tsconfig.base.json": {"compilerOptions": {"allowJs": true, "customConditions": ["react-native"], "jsx": "react-native", "module": "preserve", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}, "exclude": ["${configDir}/node_modules", "${configDir}/babel.config.js", "${configDir}/metro.config.js", "${configDir}/jest.config.js", "${configDir}/android", "${configDir}/ios"]}}},
+  {"from": "56.0.0", "to": "57.0.34", "files": {"tsconfig.base.json": {"compilerOptions": {"allowJs": true, "customConditions": ["react-native"], "jsx": "react-jsx", "module": "preserve", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}, "exclude": ["${configDir}/node_modules", "${configDir}/babel.config.js", "${configDir}/metro.config.js", "${configDir}/jest.config.js", "${configDir}/android", "${configDir}/ios"]}}},
+  {"from": "58.0.0", "to": "59.0.1", "files": {"tsconfig.base.json": {"compilerOptions": {"allowJs": true, "customConditions": ["react-native"], "jsx": "react-jsx", "module": "preserve", "moduleResolution": "bundler", "noEmit": true, "resolveJsonModule": true, "target": "ESNext"}, "exclude": ["${configDir}/node_modules", "${configDir}/babel.config.js", "${configDir}/metro.config.js", "${configDir}/jest.config.js", "${configDir}/android", "${configDir}/ios"]}}, "names": {"tsconfig.base.json": "tsconfig.base.json", "tsconfig.base": "tsconfig.base.json"}}
+ ]
+}

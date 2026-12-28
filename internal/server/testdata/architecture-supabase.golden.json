@@ -1,0 +1,561 @@
+{
+  "api_version": 0,
+  "components": [
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 18,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": ".",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": ".",
+      "kinds": [
+        "package"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "package.json",
+          "name": "supabase-calls",
+          "package": "package:package.json#supabase-calls",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "supabase-calls",
+      "reason": null,
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 4,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "apps/gaps",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "apps/gaps",
+      "kinds": [
+        "package"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "apps/gaps/package.json",
+          "name": "gaps",
+          "package": "package:apps/gaps/package.json#gaps",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "gaps",
+      "reason": null,
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 3,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 1,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "apps/web",
+      "frameworks": [
+        "nextjs"
+      ],
+      "hidden_by": null,
+      "id": "apps/web",
+      "kinds": [
+        "server"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "apps/web/package.json",
+          "name": "web",
+          "package": "package:apps/web/package.json#web",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "web",
+      "reason": null,
+      "rows": [
+        "CK1"
+      ],
+      "state": "read",
+      "visibility": "shown"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 4,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "several",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "several",
+      "kinds": [
+        "package"
+      ],
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "several/package.json",
+          "name": "several",
+          "package": "package:several/package.json#several",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "several",
+      "reason": null,
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    }
+  ],
+  "databases": [
+    {
+      "accessors": [
+        {
+          "builds": 0,
+          "component": ".",
+          "link": "sql:.-\u003edatabase:apps/gaps/supabase/migrations",
+          "may_also_use": 33,
+          "reads": 0,
+          "writes": 0
+        },
+        {
+          "builds": 0,
+          "component": "apps/gaps",
+          "link": "sql:apps/gaps-\u003edatabase:apps/gaps/supabase/migrations",
+          "may_also_use": 2,
+          "reads": 0,
+          "writes": 0
+        },
+        {
+          "builds": 0,
+          "component": "apps/web",
+          "link": "sql:apps/web-\u003edatabase:apps/gaps/supabase/migrations",
+          "may_also_use": 1,
+          "reads": 0,
+          "writes": 0
+        }
+      ],
+      "engine": {
+        "rows": [
+          "AE1"
+        ],
+        "source": "proven: migration dialect",
+        "state": "proven",
+        "value": "PostgreSQL"
+      },
+      "evidence": [],
+      "functions": 1,
+      "id": "database:apps/gaps/supabase/migrations",
+      "set": "apps/gaps/supabase/migrations",
+      "tables": 0,
+      "tool": "supabase"
+    },
+    {
+      "accessors": [
+        {
+          "bucket_uses": 15,
+          "builds": 0,
+          "calls": 20,
+          "component": ".",
+          "link": "sql:.-\u003edatabase:supabase/migrations",
+          "may_also_use": 33,
+          "reads": 0,
+          "writes": 0
+        },
+        {
+          "builds": 0,
+          "component": "apps/gaps",
+          "link": "sql:apps/gaps-\u003edatabase:supabase/migrations",
+          "may_also_use": 2,
+          "reads": 0,
+          "writes": 0
+        },
+        {
+          "bucket_uses": 1,
+          "builds": 0,
+          "calls": 1,
+          "component": "apps/web",
+          "link": "sql:apps/web-\u003edatabase:supabase/migrations",
+          "may_also_use": 1,
+          "reads": 0,
+          "writes": 0
+        }
+      ],
+      "buckets": 3,
+      "engine": {
+        "rows": [
+          "AE1"
+        ],
+        "source": "proven: migration dialect",
+        "state": "proven",
+        "value": "PostgreSQL"
+      },
+      "evidence": [],
+      "functions": 17,
+      "id": "database:supabase/migrations",
+      "set": "supabase/migrations",
+      "tables": 0,
+      "tool": "supabase"
+    }
+  ],
+  "documents": [],
+  "frameworks_not_read": {
+    "complete": true,
+    "frameworks": [],
+    "known": true,
+    "read_in_part": [],
+    "reason": null
+  },
+  "ghosts": [],
+  "hidden": {
+    "configured_components": 0,
+    "docs_components": 0,
+    "test_components": 0,
+    "test_edges": {}
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "libraries": {
+    "components": [
+      ".",
+      "apps/gaps",
+      "several"
+    ],
+    "links_in": 0,
+    "links_out": 0
+  },
+  "links": [
+    {
+      "back_count": 0,
+      "by_kind": {
+        "invokes_edge_function": 1
+      },
+      "cells": {
+        "auth": {
+          "rows": [
+            "AAD"
+          ],
+          "source": "unknown: checks inside the function are not read",
+          "state": "unknown",
+          "value": "auth ?"
+        },
+        "protocol": {
+          "rows": [
+            "AP7"
+          ],
+          "source": "proven: invokes_edge_function (a request to /functions/v1/\u003cname\u003e of the Supabase project)",
+          "state": "proven",
+          "value": "edge function"
+        },
+        "tls": {
+          "rows": [
+            "ATD"
+          ],
+          "source": "unknown: transport security comes from deployment; no deploy config proves this hop",
+          "state": "unknown",
+          "value": "TLS ?"
+        }
+      },
+      "count": 1,
+      "family": "edge_function",
+      "id": "edge_function:apps/web-\u003e.",
+      "members": [
+        {
+          "method": null,
+          "path": "hello",
+          "source": "function:apps/web/lib/load.ts#load",
+          "target": "edge_function:supabase/functions/hello/index.ts#hello",
+          "tier": "inferred 0.6"
+        }
+      ],
+      "methods": [],
+      "origins": [],
+      "row": "CE11",
+      "source": "apps/web",
+      "target": ".",
+      "tiers": {
+        "inferred 0.6": 1
+      },
+      "weakest": "inferred 0.6"
+    },
+    {
+      "back_count": 0,
+      "by_kind": {
+        "calls_db_function": 20
+      },
+      "cells": {
+        "auth": {
+          "rows": [
+            "AAD"
+          ],
+          "source": "unknown: database credentials are not read",
+          "state": "unknown",
+          "value": "auth ?"
+        },
+        "protocol": {
+          "rows": [
+            "AP3"
+          ],
+          "source": "proven: schema set tool",
+          "state": "proven",
+          "value": "SQL via supabase"
+        },
+        "tls": {
+          "rows": [
+            "ATD"
+          ],
+          "source": "unknown: transport security comes from deployment; no deploy config proves this hop",
+          "state": "unknown",
+          "value": "TLS ?"
+        }
+      },
+      "count": 20,
+      "family": "sql",
+      "id": "sql:.-\u003edatabase:supabase/migrations",
+      "members": [],
+      "methods": [],
+      "origins": [],
+      "row": "CE3",
+      "source": ".",
+      "target": "database:supabase/migrations",
+      "tiers": {
+        "inferred 0.6": 20
+      },
+      "weakest": "inferred 0.6"
+    },
+    {
+      "back_count": 0,
+      "by_kind": {
+        "calls_db_function": 1
+      },
+      "cells": {
+        "auth": {
+          "rows": [
+            "AAD"
+          ],
+          "source": "unknown: database credentials are not read",
+          "state": "unknown",
+          "value": "auth ?"
+        },
+        "protocol": {
+          "rows": [
+            "AP3"
+          ],
+          "source": "proven: schema set tool",
+          "state": "proven",
+          "value": "SQL via supabase"
+        },
+        "tls": {
+          "rows": [
+            "ATD"
+          ],
+          "source": "unknown: transport security comes from deployment; no deploy config proves this hop",
+          "state": "unknown",
+          "value": "TLS ?"
+        }
+      },
+      "count": 1,
+      "family": "sql",
+      "id": "sql:apps/web-\u003edatabase:supabase/migrations",
+      "members": [],
+      "methods": [],
+      "origins": [],
+      "row": "CE3",
+      "source": "apps/web",
+      "target": "database:supabase/migrations",
+      "tiers": {
+        "inferred 0.6": 1
+      },
+      "weakest": "inferred 0.6"
+    }
+  ],
+  "manifests": "read",
+  "not_drawn": {
+    "alters": 5,
+    "calls": 4,
+    "imports": 7,
+    "invokes_edge_function": 6,
+    "passes_function": 1
+  },
+  "not_proven": [
+    {
+      "component": ".",
+      "count": 33,
+      "database": "database:apps/gaps/supabase/migrations",
+      "kind": "may_also_use",
+      "row": "CE3",
+      "text": "may also use database:apps/gaps/supabase/migrations: 33 sites not bound to a table"
+    },
+    {
+      "component": "apps/gaps",
+      "count": 2,
+      "database": "database:apps/gaps/supabase/migrations",
+      "kind": "may_also_use",
+      "row": "CE3",
+      "text": "may also use database:apps/gaps/supabase/migrations: 2 sites not bound to a table"
+    },
+    {
+      "component": "apps/web",
+      "count": 1,
+      "database": "database:apps/gaps/supabase/migrations",
+      "kind": "may_also_use",
+      "row": "CE3",
+      "text": "may also use database:apps/gaps/supabase/migrations: 1 site not bound to a table"
+    },
+    {
+      "component": ".",
+      "count": 33,
+      "database": "database:supabase/migrations",
+      "kind": "may_also_use",
+      "row": "CE3",
+      "text": "may also use database:supabase/migrations: 33 sites not bound to a table"
+    },
+    {
+      "component": "apps/gaps",
+      "count": 2,
+      "database": "database:supabase/migrations",
+      "kind": "may_also_use",
+      "row": "CE3",
+      "text": "may also use database:supabase/migrations: 2 sites not bound to a table"
+    },
+    {
+      "component": "apps/web",
+      "count": 1,
+      "database": "database:supabase/migrations",
+      "kind": "may_also_use",
+      "row": "CE3",
+      "text": "may also use database:supabase/migrations: 1 site not bound to a table"
+    }
+  ],
+  "notice": null,
+  "repository": "supabase-calls",
+  "scope": "production",
+  "stubs": [
+    {
+      "component": ".",
+      "packages": 2,
+      "protocol": {
+        "rows": [
+          "APD"
+        ],
+        "source": "unknown: not modelled",
+        "state": "unknown",
+        "value": "protocol ?"
+      },
+      "row": "CE6",
+      "text": "imports 2 external packages"
+    },
+    {
+      "component": "apps/gaps",
+      "packages": 1,
+      "protocol": {
+        "rows": [
+          "APD"
+        ],
+        "source": "unknown: not modelled",
+        "state": "unknown",
+        "value": "protocol ?"
+      },
+      "row": "CE6",
+      "text": "imports 1 external package"
+    },
+    {
+      "component": "apps/web",
+      "packages": 1,
+      "protocol": {
+        "rows": [
+          "APD"
+        ],
+        "source": "unknown: not modelled",
+        "state": "unknown",
+        "value": "protocol ?"
+      },
+      "row": "CE6",
+      "text": "imports 1 external package"
+    },
+    {
+      "component": "several",
+      "packages": 1,
+      "protocol": {
+        "rows": [
+          "APD"
+        ],
+        "source": "unknown: not modelled",
+        "state": "unknown",
+        "value": "protocol ?"
+      },
+      "row": "CE6",
+      "text": "imports 1 external package"
+    }
+  ]
+}

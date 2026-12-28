@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -80,8 +81,17 @@ func TestTypeScriptStructureContract(t *testing.T) {
 	}
 	t.Cleanup(func() { s.Close() })
 	var stream bytes.Buffer
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-17T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-17T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	if _, err := index.Emit(ctx, copyFixture(t), s, &stream, opt); err != nil {
+		t.Fatal(err)
+	}
+	// Row TS-C4 has a fixture of its own.
+	published := t.TempDir()
+	if err := os.CopyFS(published, os.DirFS(publishedFixture)); err != nil {
+		t.Fatal(err)
+	}
+	opt.Repository = "published"
+	if _, err := index.Emit(ctx, published, s, &stream, opt); err != nil {
 		t.Fatal(err)
 	}
 	for _, row := range typescript.StructureRows {

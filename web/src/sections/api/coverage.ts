@@ -51,6 +51,7 @@ const LOOKS_FOR: Record<Transport, string> = {
   http: "routes of the supported web frameworks and client calls such as fetch or axios",
   tauri_ipc: "#[tauri::command] functions and invoke calls",
   server_action: '"use server" functions and the places that use them',
+  rpc: "procedures of tRPC routers and Effect RPC groups, and the calls of their clients",
 };
 
 /** WHAT names a transport's endpoints and calls in one phrase, without
@@ -60,6 +61,7 @@ const WHAT: Record<Transport, string> = {
   http: "HTTP routes or client calls",
   tauri_ipc: "Tauri IPC commands or invoke sites",
   server_action: "server actions or action uses",
+  rpc: "remote procedures or their calls",
 };
 
 /** filesWhere is where "none found" holds: the indexed files, or in
@@ -75,7 +77,10 @@ export function filesWhere(scope: string): string {
  * Include tests also counts test files; a page without that control (the
  * Overview) leaves it out. */
 export function noneFoundSentence(transports: readonly Transport[], scope: string, testsHint = true): string {
-  const parts = transports.map((t) => WHAT[t]);
+  // Remote procedures are named only where they are asked for alone: the
+  // sentence is about what most repositories may have.
+  const named = transports.length > 1 ? transports.filter((t) => t !== "rpc") : transports;
+  const parts = named.map((t) => WHAT[t]);
   const list = parts.length <= 1 ? (parts[0] ?? "") : `${parts.slice(0, -1).join(", ")} or ${parts.at(-1) ?? ""}`;
   const tests = testsHint && scope === "production" ? "; Include tests also counts test files" : "";
   return `No ${list} found ${filesWhere(scope)}${tests}.`;

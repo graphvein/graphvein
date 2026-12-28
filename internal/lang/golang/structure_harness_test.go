@@ -9,6 +9,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 )
 
@@ -99,7 +100,7 @@ func runStructure(t *testing.T, root string) *structureRun {
 			jobs = append(jobs, parse.Job{Language: "go", Source: f.Source})
 		}
 	}
-	options := parse.Options{Workers: 4, CacheDir: filepath.Join(t.TempDir(), "cache")}
+	options := parse.Options{Workers: 4, CacheDir: parsetest.CacheDir(t)}
 	err = parse.Consume(context.Background(), jobs, options, func(i int, r parse.Result) {
 		if r.Err != nil {
 			t.Errorf("parsing %s: %v", run.goFiles[i], r.Err)

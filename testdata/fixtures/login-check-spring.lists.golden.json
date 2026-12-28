@@ -1,0 +1,182 @@
+{
+  "GET /assumed/seen/default": {
+    "checks": [
+      {
+        "answers": [
+          "403"
+        ],
+        "assumptions": [
+          {
+            "id": "LC-V9",
+            "text": "the app runs with the value of secure.ignored.urls in src/main/resources/application.yml"
+          },
+          {
+            "id": "LC-V9",
+            "text": "the app runs with the value of app.open in src/main/resources/application.yml"
+          },
+          {
+            "id": "LC-V9",
+            "text": "the app runs with the value of app.closed in src/main/java/com/example/lists/ListsConfig.java, its default"
+          }
+        ],
+        "confidence": 0.3,
+        "defined_file": "src/main/java/com/example/lists/ListsConfig.java",
+        "defined_line": 32,
+        "file": "src/main/java/com/example/lists/ListsConfig.java",
+        "function": "method:src/main/java/com/example/lists/ListsConfig.java#ListsConfig.listed",
+        "line": 38,
+        "name": "ListsConfig.listed",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/lists/ListsConfig.java",
+        "defined_line": 32,
+        "file": "src/main/java/com/example/lists/ListsConfig.java",
+        "function": "method:src/main/java/com/example/lists/ListsConfig.java#ListsConfig.listed",
+        "line": 38,
+        "name": "ListsConfig.listed",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /assumed/seen/other": {
+    "checks": [
+      {
+        "answers": [
+          "403"
+        ],
+        "assumptions": [
+          {
+            "id": "LC-V9",
+            "text": "the app runs with the value of secure.ignored.urls in src/main/resources/application.yml"
+          },
+          {
+            "id": "LC-V9",
+            "text": "the app runs with the value of app.open in src/main/resources/application.yml"
+          },
+          {
+            "id": "LC-V9",
+            "text": "the app runs with the value of app.closed in src/main/java/com/example/lists/ListsConfig.java, its default"
+          },
+          {
+            "id": "LC-V1",
+            "text": "Decider.check refuses a request without a signed-in user"
+          }
+        ],
+        "confidence": 0.3,
+        "defined_file": "src/main/java/com/example/lists/ListsConfig.java",
+        "defined_line": 32,
+        "file": "src/main/java/com/example/lists/ListsConfig.java",
+        "function": "method:src/main/java/com/example/lists/ListsConfig.java#ListsConfig.listed",
+        "line": 41,
+        "name": "ListsConfig.listed",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/lists/ListsConfig.java",
+        "defined_line": 32,
+        "file": "src/main/java/com/example/lists/ListsConfig.java",
+        "function": "method:src/main/java/com/example/lists/ListsConfig.java#ListsConfig.listed",
+        "line": 41,
+        "name": "ListsConfig.listed",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /none/listed/x": {
+    "opened": {
+      "file": "src/main/resources/application.yml",
+      "line": 4,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/lists/ListsConfig.java",
+        "defined_line": 32,
+        "file": "src/main/resources/application.yml",
+        "function": "method:src/main/java/com/example/lists/ListsConfig.java#ListsConfig.listed",
+        "line": 4,
+        "name": "ListsConfig.listed",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /none/one": {
+    "opened": {
+      "file": "src/main/resources/application.yml",
+      "line": 5,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/lists/ListsConfig.java",
+        "defined_line": 32,
+        "file": "src/main/resources/application.yml",
+        "function": "method:src/main/java/com/example/lists/ListsConfig.java#ListsConfig.listed",
+        "line": 5,
+        "name": "ListsConfig.listed",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /none/value": {
+    "opened": {
+      "file": "src/main/resources/application.yml",
+      "line": 7,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/lists/ListsConfig.java",
+        "defined_line": 32,
+        "file": "src/main/resources/application.yml",
+        "function": "method:src/main/java/com/example/lists/ListsConfig.java#ListsConfig.listed",
+        "line": 7,
+        "name": "ListsConfig.listed",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /unknown/late/x": {
+    "reasons": [
+      {
+        "cause": "rules",
+        "file": "src/main/java/com/example/lists/ListsConfig.java",
+        "function": "method:src/main/java/com/example/lists/ListsConfig.java#ListsConfig.unlisted",
+        "line": 51,
+        "name": "ListsConfig.unlisted",
+        "place": "rules",
+        "text": "ListsConfig.unlisted (src/main/java/com/example/lists/ListsConfig.java:51) holds rules that are only decided while the program runs."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/lists/ListsConfig.java",
+        "defined_line": 48,
+        "file": "src/main/java/com/example/lists/ListsConfig.java",
+        "function": "method:src/main/java/com/example/lists/ListsConfig.java#ListsConfig.unlisted",
+        "line": 51,
+        "name": "ListsConfig.unlisted",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  }
+}

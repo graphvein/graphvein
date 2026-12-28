@@ -47,8 +47,53 @@ func shownValue(value string) bool {
 	return false
 }
 
-// translations finds the files that hold the words of a user interface.
-var translations = regexp.MustCompile(`(?i)(?:^|/)(?:messages?|locales?|i18n|lang|langs|languages?|translations?)/|(?:^|/)[a-z]{2}(?:[-_][A-Za-z]{2,4})?\.(?:json|ya?ml)$`)
+// translationFolder finds the folders that hold nothing but the words of a
+// user interface.
+var translationFolder = regexp.MustCompile(`(?i)(?:^|/)(?:locales?|i18n|translations?)/`)
+
+// wordFolder finds folders that hold such words or code: a chat has a module
+// messages, a compiler a package lang. Only a file named after a language
+// counts there.
+var wordFolder = regexp.MustCompile(`(?i)(?:^|/)(?:messages?|langs?|languages?)/`)
+
+// languageFile finds a file named after a language: de.json, pt-BR.yml, and
+// in a wordFolder also de.ts or de.properties.
+var languageFile = regexp.MustCompile(`^(?:.*/)?([A-Za-z]{2})(?:[-_][A-Za-z]{2,4})?\.(json|ya?ml|[cm]?[jt]s|php|py|properties|po)$`)
+
+// languages are the two-letter codes of ISO 639-1. Other names of two letters
+// are no languages (ci.yml, db.yml, qa.yml), so their files are read as
+// configuration.
+var languages = func() map[string]bool {
+	out := map[string]bool{}
+	for _, code := range strings.Fields(`aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs
+		ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv
+		ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku
+		kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny
+		oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv
+		sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu`) {
+		out[code] = true
+	}
+	return out
+}()
+
+// translation says whether a file holds the words of a user interface, whose
+// lines name passwords without holding one. A file in a folder with a leading
+// dot (.github, .circleci) never does.
+func translation(file string) bool {
+	if translationFolder.MatchString(file) {
+		return true
+	}
+	m := languageFile.FindStringSubmatch(file)
+	if m == nil || !languages[strings.ToLower(m[1])] || strings.HasPrefix(file, ".") || strings.Contains(file, "/.") {
+		return false
+	}
+	return m[2] == "json" || m[2] == "yaml" || m[2] == "yml" || wordFolder.MatchString(file)
+}
+
+// variableLine is a line of a YAML file that gives a name in the form of an
+// environment variable a value (DB_PASSWORD: x). A file named after a language
+// can still be a deployment file, and translations are not named like this.
+var variableLine = regexp.MustCompile(`^\s*(?:-\s+)?["']?[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+["']?\s*:`)
 
 // secretDefault finds the default of a parameter, option or column whose
 // name stands earlier on the line.
@@ -117,7 +162,7 @@ func HideLinesAt(file string, lines []string, at []int) []string {
 // hideLines walks lines 1 to to, which it reads to know where the block of
 // a key starts and ends, and gives the masked text of each line wanted.
 func hideLines(file string, lines []string, to int, wanted func(i int) bool, give func(i int, text string)) {
-	config, words := configFile.MatchString(file), translations.MatchString(file)
+	config, words := configFile.MatchString(file), translation(file)
 	pem, certificate := false, false
 	// A header alone, as code that writes or checks one holds it, starts no
 	// block.
@@ -142,7 +187,7 @@ func hideLines(file string, lines []string, to int, wanted func(i int) bool, giv
 				give(i, line)
 			case pem && !ends && !begins:
 				give(i, hideSpans(line, []span{{len(line) - len(strings.TrimLeft(line, " \t")), len(line)}}))
-			case words:
+			case words && !(config && variableLine.MatchString(line)):
 				give(i, hideLine(line, false))
 			case config:
 				give(i, HideLine(hideConfig(line)))
@@ -502,3 +547,17 @@ func looksRandom(s string) bool {
 
 // hexOnly is a text of hexadecimal characters alone, or behind a name.
 var hexOnly = regexp.MustCompile(`^(?:[A-Za-z0-9_-]+[-_:=])?(?:sha[0-9]+:)?(?:[0-9a-f]+|[0-9A-F]+)$`)
+
+// GivenName reports a name whose literal is a credential, as the source view
+// decides: a secret word, unless the name says something about the secret
+// (token_type, passwordField). The security facts (package secretplaces) read
+// names by the same rule.
+func GivenName(name string) bool { return shownSecretName(name) }
+
+// OrdinaryText reports a value of a form no credential in code has: the name
+// of a secret, a property, a version, a path or a word of another script.
+func OrdinaryText(value string) bool { return shownValue(value) }
+
+// RandomText reports a text that is not made of words (SEC-4, or a long
+// hexadecimal text).
+func RandomText(value string) bool { return looksSecret(value) }

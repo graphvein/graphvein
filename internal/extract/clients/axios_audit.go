@@ -496,8 +496,8 @@ func scriptBlocks(src string, astro bool) ([][2]int, string) {
 	return blocks, string(outside)
 }
 
-var auditName = filePattern{regexp.MustCompile(`\b(defaults|interceptors)\b`)}
-var computedName = filePattern{regexp.MustCompile(`\[\s*(['"` + "`" + `])(defaults|interceptors)['"` + "`" + `]\s*\]`)}
+var auditName = filePattern{re: regexp.MustCompile(`\b(defaults|interceptors)\b`), sign: holding("defaults", "interceptors")}
+var computedName = filePattern{re: regexp.MustCompile(`\[\s*(['"` + "`" + `])(defaults|interceptors)['"` + "`" + `]\s*\]`), sign: holding("defaults", "interceptors")}
 
 // textFinding is an occurrence of auditJS that is not admitted.
 type textFinding struct {

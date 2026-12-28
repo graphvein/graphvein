@@ -57,6 +57,16 @@ var goEscapeText = map[string]string{
 	goEscapeDiscard:         "router built by a call whose value is discarded",
 }
 
+// goEscapeWords says an escape in the words of the page "What Graphvein
+// couldn't read". The hop's text keeps the words above: it is the key a
+// declared prefix of graphvein.yaml names the hop by.
+var goEscapeWords = strings.NewReplacer(
+	", which no rule reads it through", ", which Graphvein doesn't follow",
+	", which no rule reads", ", which Graphvein doesn't follow",
+	", whose calls no rule reads", ", whose calls Graphvein doesn't follow",
+	"router returned where no rule reads the return", "router returned to code that Graphvein doesn't follow",
+)
+
 // goEscapeDiscard is the link-side form of a factory call whose value is
 // discarded.
 const goEscapeDiscard = "discard"
@@ -477,7 +487,7 @@ func (l *goLinker) moduleCallEsc(at goAt, span contract.Span, e *facts.GoExpr, r
 				for _, id := range v.objects {
 					l.objects[id].escapes = append(l.objects[id].escapes, site+"/strip")
 				}
-				l.diagnostic(at.rec.file, "route_prefix_unresolved", goArgText(*prefix)+" (prefix is not a constant; no path is claimed through it)", span)
+				l.diagnostic(at.rec.file, "route_prefix_unresolved", goArgText(*prefix)+" (prefix is not a constant)", span)
 				return
 			}
 		}
@@ -617,7 +627,7 @@ func (l *goLinker) escapeObjects(at goAt, span contract.Span, ids []string, text
 		text = ctx.detail + ": " + text
 	}
 	if !l.counted[site+"\x00"+goEscapedRouter] {
-		l.diagnostic(at.rec.file, "route_mount_unresolved", text+" ("+why+"; no path is claimed through it)", span)
+		l.diagnostic(at.rec.file, "route_mount_unresolved", text+" ("+goEscapeWords.Replace(why)+")", span)
 	}
 	l.hopText(at, site, text, text+" ("+why+")", span, upFormEscaped)
 	l.count(at.rec.file, site, goEscapedRouter)

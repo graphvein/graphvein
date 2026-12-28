@@ -69,6 +69,10 @@ var claimRows = []claimRow{
 	{"MC-55", "a name of a few nodes"},
 	{"MC-56", "places in the code as targets"},
 	{"MC-57", "short overview and unresolved"},
+	{"MC-58", "decisions"},
+	{"MC-59", "unresolved: folders left out"},
+	{"MC-60", "security"},
+	{"MC-61", "unresolved: what could not be read"},
 	{"MC-D", "default"},
 }
 

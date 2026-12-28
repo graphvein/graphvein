@@ -75,8 +75,8 @@ describe("GapSheet helpers", () => {
   it("searches owner, file, expression and reason text", () => {
     expect(searchItems(items, "methodunknown").map((i) => i.title)).toEqual(["methodUnknown"]);
     expect(searchItems(items, "TOOLS/CHECK").map((i) => i.file)).toEqual(["tools/check.ts"]);
-    expect(searchItems(items, "not evaluated").length).toBeGreaterThan(0);
-    expect(searchItems(items, "base url is not resolved").map((i) => i.title)).toEqual(["remoteUnmatched"]);
+    expect(searchItems(items, "read this url").length).toBeGreaterThan(0);
+    expect(searchItems(items, "start of this url").map((i) => i.title)).toEqual(["remoteUnmatched"]);
   });
   it("groups by primary reason, directory, root or nothing, largest first", () => {
     const byReason = groupItems(items, "reason");
@@ -92,7 +92,7 @@ describe("GapSheet helpers", () => {
     expect(text).toBe(
       "| file:line | status | reason |\n|---|---|---|\n" +
         "| tools/check.ts:2 | unmatched | No route with a known full path matches this method and path |\n" +
-        "| web/src/client.ts:3 | wrapper | Inner request of a wrapper; the wrapper's call sites are listed as calls |\n",
+        "| web/src/client.ts:3 | wrapper | This request is inside a helper function; each call of the helper is listed on its own |\n",
     );
     const first = items[0];
     if (first === undefined) throw new Error("fixture changed");

@@ -1,0 +1,6 @@
+{
+  "name": "@fixture/published",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "dependencies": { "@supabase/supabase-js": "2.48.1" }
+}

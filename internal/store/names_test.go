@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/migrations"
 	"github.com/graphvein/graphvein/internal/store/sqlstore"
@@ -249,7 +250,7 @@ func fixtureRepositories(t *testing.T, s store.Store) []string {
 			}
 		}
 		var stream bytes.Buffer
-		if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: language, Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+		if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: language, Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}); err != nil {
 			t.Fatal(err)
 		}
 		if err := ingest.Stream(ctx, &stream, s); err != nil {

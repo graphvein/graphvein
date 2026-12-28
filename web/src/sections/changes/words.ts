@@ -30,8 +30,10 @@ export const GROUP_LABEL: Record<string, string> = {
   api_operations: "API operations",
   ipc: "IPC commands",
   server_actions: "Server actions",
+  rpc_procedures: "Procedures",
   cli_commands: "CLI commands",
   mcp_tools: "MCP tools",
+  supabase: "Supabase functions and storage",
   migration_tables: "Migration tables",
   model_tables: "Model tables",
   migrations: "Migrations",
@@ -57,8 +59,10 @@ export const GROUP_ROWS: Record<string, string> = {
   api_operations: "C6",
   ipc: "C7",
   server_actions: "C18",
+  rpc_procedures: "C23",
   cli_commands: "C19 C20",
   mcp_tools: "C21 C22",
+  supabase: "C24",
   migration_tables: "C8 C9",
   model_tables: "C11",
   migrations: "C10",
@@ -534,7 +538,7 @@ export function changeTotals(groups: readonly GroupCount[]): [string, number][] 
 /** SEED_ROWS are the rows whose node items start a traversal (T019 "Impact
  * relation rows": C2 to C13, C16 to C19 and C21; the CLI command and MCP
  * tool rows C19 and C21 since T104). */
-const SEED_ROWS = new Set(["C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C16", "C17", "C18", "C19", "C21"]);
+const SEED_ROWS = new Set(["C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C16", "C17", "C18", "C19", "C21", "C23", "C24"]);
 
 export function isSeed(item: Pick<ChangeItem, "record" | "row">): boolean {
   return item.record === "node" && SEED_ROWS.has(item.row);

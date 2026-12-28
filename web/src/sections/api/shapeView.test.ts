@@ -6,7 +6,7 @@ import golden from "../../../../internal/server/testdata/route-shape.golden.json
 
 import { parseRouteShape, type RouteShape, type ShapeProvenance } from "@/api/routeShape";
 import { SECTION_KEYS } from "@/sections/explorer/model";
-import { depthCapChains, routeShapeViews, shapeSchemeReads, type RouteFacts } from "@/sections/api/shapeView";
+import { depthCapChains, routeShapeViews, shapeSchemeReads, shapeSummary, type RouteFacts } from "@/sections/api/shapeView";
 
 function shape(): RouteShape {
   const s = parseRouteShape(structuredClone(golden), "shape");
@@ -111,5 +111,32 @@ describe("depthCapChains (T029, OX-40)", () => {
   it("lists the chains cut at the depth limit", () => {
     expect(depthCapChains(shape()).map((c) => c.at?.function)).toEqual(["e"]);
     expect(depthCapChains(null)).toEqual([]);
+  });
+});
+
+describe("shapeSummary (OX-40)", () => {
+  it("counts what the sections count and says when one was not read to its end", () => {
+    const v = routeShapeViews(shape(), facts);
+    const statuses = new Set(v.responses.items.map((i) => i.name)).size;
+    const names = [...v.path.items, ...v.query.items, ...v.header.items, ...v.cookie.items].filter((i) => i.readBy === undefined).length;
+    expect(shapeSummary(v)).toEqual({ text: `${String(names)} parameters, ${String(statuses)} responses`, incomplete: true });
+  });
+
+  it("without a stored shape it is not read, never empty", () => {
+    expect(shapeSummary(routeShapeViews(null, facts))).toEqual({ text: "not read", incomplete: true });
+  });
+
+  it("read to the end and empty is nothing found; one of each has its own word", () => {
+    const v = routeShapeViews(null, facts);
+    for (const k of SECTION_KEYS) v[k] = { ...v[k], status: { kind: "complete", evidence: null } as never };
+    expect(shapeSummary(v)).toEqual({ text: "nothing found", incomplete: false });
+    const item = routeShapeViews(shape(), facts).path.items[0];
+    if (item === undefined) throw new Error("no item");
+    v.path = { ...v.path, items: [item] };
+    v.body = { ...v.body, items: [item] };
+    v.responses = { ...v.responses, items: [{ ...item, name: "200" }, { ...item, name: "200" }] };
+    // A header that a security scheme reads is no parameter of the route.
+    v.header = { ...v.header, items: [{ ...item, readBy: "apiKey" }] };
+    expect(shapeSummary(v).text).toBe("1 parameter, body, 1 response");
   });
 });

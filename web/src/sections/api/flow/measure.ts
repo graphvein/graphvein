@@ -189,7 +189,7 @@ export interface CardLayout {
 function isQualifiedTitle(n: GraphNode): boolean {
   if (n.node === null) return false;
   if (n.members.length > 1) return true;
-  return !["client_call", "ipc_call", "action_call", "route", "ipc_command", "server_action", "file"].includes(n.node.kind);
+  return !["client_call", "ipc_call", "action_call", "rpc_call", "route", "ipc_command", "server_action", "rpc_procedure", "file"].includes(n.node.kind);
 }
 
 // Per cap, the layouts already measured (a card is measured at a few caps

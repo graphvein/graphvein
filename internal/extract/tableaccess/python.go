@@ -241,23 +241,33 @@ func linkPythonFile(in Input, file string, f facts.Facts, models map[string]mode
 	l := pythonFile{in: in, file: file, facts: f, models: models, groups: groups}
 	l.executedLocal = l.localExecutions()
 	var spans []contract.Span
-	for _, q := range f.Python.Models.Queries {
-		s, statement, ok := l.site(q)
-		if !ok {
-			continue
-		}
+	finish := func(s *site) {
 		if s.tool == "sqlmodel" {
 			s.tool = unresolvedTool(f, models)
 			if s.unknown != nil {
 				s.unknown.Tool = s.tool
 			}
 		}
-		finishModelSite(&s, models)
+		finishModelSite(s, models)
+	}
+	for _, q := range f.Python.Models.Queries {
+		s, statement, ok := l.site(q)
+		if !ok {
+			continue
+		}
+		finish(&s)
 		if statement {
 			spans = append(spans, q.Span)
 			spans = append(spans, l.executedLocal[q.Span]...)
 		}
 		a.sites = append(a.sites, s)
+	}
+	l.legacy, l.shadowed = false, nil
+	for _, u := range f.Python.Models.Updates {
+		if s, ok := l.claimPythonUpdate(u); ok {
+			finish(&s)
+			a.sites = append(a.sites, s)
+		}
 	}
 	return spans
 }
@@ -464,6 +474,11 @@ func (l pythonFile) site(q facts.PythonModelQuery) (site, bool, bool) {
 		s, ok := l.claimPythonGet(q, last, fact)
 		return s, false, ok
 	}
+	if q.Object != nil {
+		if s, ok := l.claimPythonReadObject(q, method, op.op, op.write, fact); ok {
+			return s, false, true
+		}
+	}
 	return l.claimPythonObject(q, last, method, op.op, op.write, fact), false, true
 }
 
@@ -653,6 +668,16 @@ func (l pythonFile) claimPythonObject(q facts.PythonModelQuery, call facts.Pytho
 	var proven []modelTable
 	for _, o := range objects {
 		t, ok := l.objectClass(q.Scope, o)
+		if q.Object != nil {
+			// Every value the local may hold here.
+			st := objectState{}
+			t, ok = same(q.Object.Sources, &st, func(e facts.PythonModelExpr, st *objectState) (modelTable, bool) {
+				return l.sourceClass(q.Scope, e, st)
+			})
+			if !ok {
+				t, ok = l.declaredObject(q)
+			}
+		}
 		if !ok {
 			// One unproven object leaves the site unproven: claim none.
 			s.refuse(ReasonObjectClass, false, nil)

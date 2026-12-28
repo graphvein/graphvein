@@ -1,0 +1,45 @@
+=== npx -y graphvein connect claude-code "D:\src\shop"
+Connect Claude Code to D:\src\shop.
+
+Install Graphvein first:
+
+  npm install -g graphvein
+  graphvein connect claude-code "D:\src\shop"
+
+On Windows, not every agent can start Graphvein through npx.
+=== npx -y graphvein connect codex "D:\src\shop"
+Connect Codex to D:\src\shop.
+
+Install Graphvein first:
+
+  npm install -g graphvein
+  graphvein connect codex "D:\src\shop"
+
+On Windows, not every agent can start Graphvein through npx.
+=== npx -y graphvein connect opencode "D:\src\shop"
+Connect OpenCode to D:\src\shop.
+
+Install Graphvein first:
+
+  npm install -g graphvein
+  graphvein connect opencode "D:\src\shop"
+
+On Windows, not every agent can start Graphvein through npx.
+=== npx -y graphvein connect t3-code "D:\src\shop"
+Connect T3 Code to D:\src\shop.
+
+Install Graphvein first:
+
+  npm install -g graphvein
+  graphvein connect t3-code "D:\src\shop"
+
+On Windows, not every agent can start Graphvein through npx.
+=== npx -y graphvein connect antigravity "D:\src\shop"
+Connect Google Antigravity to D:\src\shop.
+
+Install Graphvein first:
+
+  npm install -g graphvein
+  graphvein connect antigravity "D:\src\shop"
+
+On Windows, not every agent can start Graphvein through npx.

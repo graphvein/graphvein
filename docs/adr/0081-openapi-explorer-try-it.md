@@ -890,7 +890,7 @@ becomes `T019-r8`.
 
 ## Documents and addresses per service
 
-**Status:** Proposed (2026-12-23)
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 Revises "One document per repository", `servers` and the environments of
 this ADR for a repository whose routes belong to several services; the

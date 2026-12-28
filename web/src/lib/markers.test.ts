@@ -2,7 +2,7 @@
 // counts and words, and that every component reads its markers from it.
 import { describe, expect, it } from "vitest";
 
-import { countWords, hitText, legendText, markerColumns, markerCounts, MARKER_ORDER, MARKERS, NOT_STATED, type MarkerDef, type MarkerKind } from "@/lib/markers";
+import { countWords, hitText, legendText, markerColumns, markerCounts, MARKER_ORDER, MARKERS, NOT_STATED, type MarkerKind } from "@/lib/markers";
 
 // Vite reads the sources as text at test time (no Node file API).
 const SOURCES = import.meta.glob<string>(["/src/**/*.ts", "/src/**/*.tsx", "!/src/**/*.test.ts", "!/src/**/*.test.tsx"], { query: "?raw", import: "default", eager: true });
@@ -23,21 +23,9 @@ describe("marker table (T117 A')", () => {
     const inferred = MARKER_ORDER.filter((k) => MARKERS[k].tone === "inferred").sort();
     // "declared by you" is inferred: what rests on a declaration holds only
     // if the answer is right (ADR 0108).
-    expect(inferred).toEqual(["assumption", "declared", "inferred_link", "may_share", "path_assumed", "refined"]);
+    expect(inferred).toEqual(["assumption", "declared", "inferred_link", "login_assumed", "login_declared", "may_share", "path_assumed", "refined"]);
     // Conditional is neutral (developer decision 2026-12-13).
     expect(MARKERS.conditional.tone).toBe("neutral");
-  });
-
-  it("gives each Help question kind its own chip colour, never amber", () => {
-    const help = MARKER_ORDER.filter((k) => k.startsWith("help_"));
-    const colours = help.map((k) => {
-      const d: MarkerDef = MARKERS[k];
-      expect(d.word, k).toBeTruthy();
-      expect(d.chip, k).toMatch(/dark:text-/);
-      expect(d.chip, k).not.toMatch(/amber|yellow|orange/);
-      return /bg-([a-z]+)-50/.exec(d.chip ?? "")?.[1];
-    });
-    expect(new Set(colours).size).toBe(help.length);
   });
 
   it("draws handler not confirmed as a link with a question mark, apart from inferred", () => {
@@ -90,8 +78,7 @@ describe("marker table (T117 A')", () => {
         "/src/sections/api/ProjectCallers.tsx",
         "/src/sections/api/SharesCode.tsx",
         "/src/sections/explorer/PathValues.tsx",
-        "/src/sections/unread/UnreadSection.tsx",
-        "/src/sections/unread/HelpPanel.tsx",
+        "/src/sections/unread/Questions.tsx",
       ].sort(),
     );
     // The API route list no longer hides an icon until hover (T117: the

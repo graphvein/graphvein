@@ -2,6 +2,7 @@ package server
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -232,6 +233,16 @@ func TestRouteSortAndFlags(t *testing.T) {
 		"paths": []any{map[string]any{"conditional": true}, map[string]any{"scope": "test"}}})
 	if got := routeFlags(route, nil); !reflect.DeepEqual(got, []string{"conditional", "handler_unresolved", "test_paths"}) {
 		t.Fatalf("route flags %v", got)
+	}
+	// Code outside tests registers it, and only tests were seen to mount it. A
+	// path whose prefix the code does not fix is a mount outside tests too.
+	mounted := map[string]any{"handler_inline": true, "paths": []any{map[string]any{"scope": "test"}}}
+	if got := routeFlags(n("route", "r", "a.ts", mounted), nil); !reflect.DeepEqual(got, []string{"handler_inline", "test_paths", "test_paths_only"}) {
+		t.Fatalf("flags of a route that only tests mount %v", got)
+	}
+	mounted["unresolved_prefix_paths"] = []any{map[string]any{"suffix": "/a"}}
+	if got := routeFlags(n("route", "r", "a.ts", mounted), nil); slices.Contains(got, "test_paths_only") {
+		t.Fatalf("flags of a route with a mount outside tests %v", got)
 	}
 	inline := n("route", "r", "a.ts", map[string]any{"handler_inline": true, "paths": []any{}})
 	if got := routeFlags(inline, nil); !reflect.DeepEqual(got, []string{"handler_inline", "unmounted"}) {

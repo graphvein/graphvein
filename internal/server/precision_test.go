@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/precision"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -27,7 +28,7 @@ func indexMismatched(t *testing.T, root string, s store.Store, repo string) {
 	t.Helper()
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: repo, ExtractorVersion: "extractors-0", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: repo, ExtractorVersion: "extractors-0", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 	if _, err := index.Emit(ctx, root, s, &stream, opt); err != nil {
 		t.Fatal(err)
 	}
@@ -335,7 +336,7 @@ func indexStream(t *testing.T, root string, s store.Store, repo, version, produc
 	t.Helper()
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: repo, ExtractorVersion: version, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: repo, ExtractorVersion: version, Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 	if _, err := index.Emit(ctx, root, s, &stream, opt); err != nil {
 		t.Fatal(err)
 	}

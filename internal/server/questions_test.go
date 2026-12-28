@@ -309,7 +309,7 @@ func TestQuestionsPreview(t *testing.T) {
 			t.Errorf("a typed value the index knows is its preset: %+v", typed)
 		}
 		_, other, _ := hs.preview(`{"kind":"route_prefix","key":"` + helpHop + `","value":"/v9"}`)
-		if other.Source != "other" || other.InIndex || other.Note == nil || !strings.Contains(*other.Note, "not found in the index") || other.Text == nil {
+		if other.Source != "other" || other.InIndex || other.Note == nil || !strings.Contains(*other.Note, "the index does not suggest this value") || other.Text == nil {
 			t.Errorf("unknown value %+v", other)
 		}
 		_, bad, _ := hs.preview(`{"kind":"route_prefix","key":"` + helpHop + `","value":"/api/"}`)

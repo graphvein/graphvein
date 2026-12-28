@@ -1,0 +1,37 @@
+services:
+  gateway:
+    build: ./gateway
+    ports: ["8000:8000"]
+    environment:
+      USERS_URL: http://users:8000
+      AUTH_URL: http://auth:8000
+      ORDERS_URL: http://orders:8000
+      STOCK_URL: http://stock:8000
+  web:
+    build: ./web
+    ports: ["3000:3000"]
+    environment:
+      USERS_URL: http://users:8000
+      ORDERS_URL: http://orders:8000
+  edge:
+    build: ./edge
+    ports: ["8080:8080"]
+    environment:
+      USERS_URL: http://users:8000
+  users:
+    build: ./users
+    environment:
+      AUTH_URL: http://auth:8000
+      GATEWAY_URL: http://gateway:8000
+  auth:
+    build: ./auth
+  orders:
+    build: ./orders
+    ports: ["8001:8000"]
+  stock:
+    build: ./stock
+    ports: ["${STOCK_PORT}:8000"]
+  worker:
+    build: ./worker
+    environment:
+      ORDERS_URL: http://orders:8000

@@ -250,6 +250,18 @@ function (`<owner>` is the enclosing emitted owner's qualified name,
 inline function, the JSX attribute or the call. Example:
 `server_action:app/(login)/actions.ts#ACTION%20signIn`.
 
+### Remote procedures
+
+`rpc_procedure:<file>#<owner>.PROCEDURE <path>` (level 4; ADR 0104) names one
+procedure: `<owner>` is the const its router literal is bound to (else the
+declaration around the literal, none at file level) and `<path>` the keys
+from that literal to the procedure, joined by dots; a procedure declared
+outside a router is `PROCEDURE <const name>`. `rpc_call:<file>#<owner>.RPC
+<callee>` names one call: `<owner>` is the nearest emitted owner, `<callee>`
+the called expression without white space. Repeated names in a file get `@2`,
+`@3` in source order. Span and hash cover the property or declaration, or the
+call. Example: `rpc_procedure:src/server/post.ts#postRouter.PROCEDURE%20byId`.
+
 ### CLI commands and MCP tools
 
 `cli_command:<file>#<owner>.CLI <path>` (level 4; ADR 0103, T104) names

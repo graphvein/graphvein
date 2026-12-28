@@ -287,8 +287,9 @@ const (
 // the condition of an if block in a class body; version 2 entries miss once.
 // Version 4 (ADR 0110 Revision 4) adds Aliases, Helpers and the legacy query
 // chains of Queries (session.query(...), User.query); version 3 entries miss
-// once.
-const PythonModelsVersion = 4
+// once. Version 5 (ADR 0110 Revision 5) adds the objects of session calls:
+// PythonModelQuery.Object, Updates and Returns; version 4 entries miss once.
+const PythonModelsVersion = 5
 
 // PythonModels is the model syntax that model linking (T018c2) and
 // code-to-table linking (T018h) read, captured only in files that import
@@ -324,6 +325,14 @@ type PythonModels struct {
 	// Uses holds every use of a local name that holds a captured chain
 	// (version 4), in source order: what later code does with a query.
 	Uses []PythonModelUse `json:",omitempty"`
+	// Updates holds the objects read through a session that a function
+	// changes before it commits or flushes, without a session call on them
+	// (version 5), in source order.
+	Updates []PythonModelUpdate `json:",omitempty"`
+	// Returns holds the return annotations that can name a class, of the
+	// functions that are no generator and have no decorator but
+	// staticmethod or classmethod (version 5), sorted by scope index.
+	Returns []PythonModelReturn `json:",omitempty"`
 	// Annotations holds, per function scope, the annotations of the
 	// parameters a query chain names, sorted by scope index.
 	Annotations []PythonModelAnnotations `json:",omitempty"`
@@ -417,6 +426,63 @@ type PythonModelQuery struct {
 	// Shadowed are the parameters of the lambdas around the chain: such a
 	// name is the parameter, not what the scope binds.
 	Shadowed []string `json:",omitempty"`
+	// Object describes the object of <r>.add(o), .delete(o), .merge(o) and
+	// .refresh(o) when o is a local name of a function (version 5).
+	Object *PythonModelObject `json:",omitempty"`
+}
+
+// PythonModelObject is what a function did with a local name up to one
+// place: the values the name may hold there, one per assignment that can
+// reach it. A source has the kinds of a reduced expression and four more:
+// held (a local, its own sources in Args), await, either (the two sides of a
+// conditional expression) and each (one element of Args[0], a loop
+// variable). A bare name is the function's parameter; "other" is a value
+// that is not followed.
+type PythonModelObject struct {
+	Sources []PythonModelExpr
+	// Changed are the attributes written on the object before.
+	Changed []PythonModelChange `json:",omitempty"`
+	// Given names the first function or place the object was handed to that
+	// may change or keep it.
+	Given string `json:",omitempty"`
+}
+
+// PythonModelChange is one written attribute; "*" for setattr(o, name,
+// value) and o.sqlmodel_update(...).
+type PythonModelChange struct {
+	Attribute string
+	Span      contract.Span
+}
+
+// PythonModelUpdate is a local whose object a function changes and then
+// saves: Saved are the receivers of the commit() and flush() calls after the
+// change, and of the <r>.begin() blocks around it.
+type PythonModelUpdate struct {
+	Name   string
+	Scope  int
+	Owner  string
+	Object PythonModelObject
+	Saved  []string
+}
+
+// PythonModelReturn is one function's return annotation. Scope is the
+// function's own scope.
+type PythonModelReturn struct {
+	Scope int
+	Async bool `json:",omitempty"`
+	Type  PythonModelExpr
+}
+
+func (o *PythonModelObject) valid() bool {
+	if o == nil {
+		return true
+	}
+	for _, c := range o.Changed {
+		if c.Attribute == "" || c.Span.StartLine <= 0 {
+			return false
+		}
+	}
+	return validModelExprs(o.Sources)
 }
 
 // PythonModelQueryAttribute is one assignment to an attribute named query or
@@ -535,7 +601,8 @@ type PythonModelExpr struct {
 	// expression, an attribute of a call's result or a subscript of an
 	// expression, its operands in Args) or other. A chain on a statement or
 	// legacy query (version 4) also has kind operator (its operands in
-	// Args) and compare (== or != in Name, the two sides in Args).
+	// Args) and compare (== or != in Name, the two sides in Args). The
+	// sources of an object have four kinds of their own (PythonModelObject).
 	Kind string
 	// Name is the dotted name (name), the dotted callee (call) or the
 	// subscript base (subscript).
@@ -564,7 +631,7 @@ type PythonModelKeyword struct {
 
 var (
 	pythonModelMemberKinds = map[string]bool{"annotated": true, "assign": true, "method": true, "class": true, "other": true}
-	pythonModelExprKinds   = map[string]bool{"name": true, "literal": true, "call": true, "subscript": true, "union": true, "tuple": true, "list": true, "dict": true, "lambda": true, "fstring": true, "format": true, "operator": true, "compare": true, "other": true}
+	pythonModelExprKinds   = map[string]bool{"name": true, "literal": true, "call": true, "subscript": true, "union": true, "tuple": true, "list": true, "dict": true, "lambda": true, "fstring": true, "format": true, "operator": true, "compare": true, "held": true, "await": true, "either": true, "each": true, "other": true}
 	pythonModelUses        = map[string]bool{"assign": true, "return": true, "iterate": true, "argument": true, "attribute": true, "statement": true, "other": true}
 	pythonModelLitKinds    = map[string]bool{"str": true, "int": true, "float": true, "bool": true, "none": true, "ellipsis": true, "bytes": true}
 	pythonModelSiteKinds   = map[string]bool{"append_column": true, "append_constraint": true, "append_foreign_key": true, "set_add": true, "attribute_assign": true, "constraint_call": true, "ddl_hook": true}
@@ -604,7 +671,7 @@ func (m *PythonModels) Valid() bool {
 		}
 	}
 	for _, q := range m.Queries {
-		if q.Span.StartLine <= 0 || q.Span.EndLine < q.Span.StartLine || q.Scope < 0 || q.Owner == "" || q.Expression.Kind != "call" && q.Expression.Kind != "name" || !q.Expression.valid() {
+		if q.Span.StartLine <= 0 || q.Span.EndLine < q.Span.StartLine || q.Scope < 0 || q.Owner == "" || q.Expression.Kind != "call" && q.Expression.Kind != "name" || !q.Expression.valid() || !q.Object.valid() {
 			return false
 		}
 	}
@@ -631,6 +698,16 @@ func (m *PythonModels) Valid() bool {
 			if p.Name == "" || p.Default != nil && !p.Default.valid() {
 				return false
 			}
+		}
+	}
+	for _, u := range m.Updates {
+		if u.Name == "" || u.Scope <= 0 || u.Owner == "" || len(u.Saved) == 0 || len(u.Object.Changed) == 0 || !u.Object.valid() {
+			return false
+		}
+	}
+	for i, r := range m.Returns {
+		if r.Scope <= 0 || i > 0 && m.Returns[i-1].Scope >= r.Scope || !r.Type.valid() {
+			return false
 		}
 	}
 	for i, a := range m.Annotations {
@@ -682,6 +759,16 @@ func (p *PythonFacts) ModelsValid() bool {
 	}
 	for _, u := range p.Models.Uses {
 		if u.Scope >= len(p.Scopes) {
+			return false
+		}
+	}
+	for _, u := range p.Models.Updates {
+		if u.Scope >= len(p.Scopes) {
+			return false
+		}
+	}
+	for _, r := range p.Models.Returns {
+		if r.Scope >= len(p.Scopes) {
 			return false
 		}
 	}

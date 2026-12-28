@@ -36,6 +36,20 @@
       "type": "diagnostic"
     },
     {
+      "code": "python_structure_unread",
+      "file": "app/loaded.py",
+      "message": "4 Python declarations or imports are outside the structural claim contract and claim nothing (dotted_parent_packages=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/loaded.py",
+      "message": "166 calls could not be resolved without a type checker (external=21, unknown=145)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "app/models.py",
       "message": "10 calls could not be resolved without a type checker (external=10, unknown=0)",
@@ -156,6 +170,243 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 32,
+            "end_line": 135,
+            "start_column": 15,
+            "start_line": 135
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#create_first",
+      "target": "class:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 32,
+            "end_line": 148,
+            "start_column": 15,
+            "start_line": 148
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#create_or_change",
+      "target": "class:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 42,
+            "start_column": 14,
+            "start_line": 42
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#get_delete",
+      "target": "class:app/loaded.py#NotFound",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 29,
+            "start_column": 14,
+            "start_line": 29
+          }
+        },
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 31,
+            "start_column": 14,
+            "start_line": 31
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#get_update",
+      "target": "class:app/loaded.py#NotFound",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 238,
+            "start_column": 15,
+            "start_line": 238
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#parameter_set_again",
+      "target": "function:app/loaded.py#log",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 13,
+            "end_line": 303,
+            "start_column": 4,
+            "start_line": 303
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_handed_out",
+      "target": "function:app/loaded.py#log",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 10,
+            "end_line": 358,
+            "start_column": 4,
+            "start_line": 358
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_nested",
+      "target": "function:app/loaded.py#refused_nested.swap",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 36,
+            "end_line": 334,
+            "start_column": 11,
+            "start_line": 334
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_not_annotated",
+      "target": "function:app/loaded.py#log",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 33,
+            "end_line": 192,
+            "start_column": 11,
+            "start_line": 192
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#returned_change",
+      "target": "method:app/loaded.py#Items.find",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 32,
+            "end_line": 186,
+            "start_column": 11,
+            "start_line": 186
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#returned_delete",
+      "target": "function:app/loaded.py#find_item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 19,
+            "end_line": 199,
+            "start_column": 12,
+            "start_line": 199
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#returned_method",
+      "target": "class:app/loaded.py#Items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 33,
+            "end_line": 180,
+            "start_column": 15,
+            "start_line": 180
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:app/loaded.py#Items.remove",
+      "target": "method:app/loaded.py#Items.load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "app/crud.py",
           "span": {
             "end_column": 30,
@@ -188,6 +439,63 @@
       "provenance": "fact",
       "source": "class:app/crud.py#Repository",
       "target": "method:app/crud.py#Repository.find",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 41,
+            "end_line": 174,
+            "start_column": 4,
+            "start_line": 172
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:app/loaded.py#Items",
+      "target": "method:app/loaded.py#Items.find",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 39,
+            "end_line": 177,
+            "start_column": 4,
+            "start_line": 176
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:app/loaded.py#Items",
+      "target": "method:app/loaded.py#Items.load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 182,
+            "start_column": 4,
+            "start_line": 179
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "class:app/loaded.py#Items",
+      "target": "method:app/loaded.py#Items.remove",
       "type": "edge"
     },
     {
@@ -612,6 +920,842 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 182,
+            "start_column": 0,
+            "start_line": 171
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "class:app/loaded.py#Items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 8,
+            "end_line": 16,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "class:app/loaded.py#NotFound",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 211,
+            "start_column": 0,
+            "start_line": 208
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#commit_change",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 224,
+            "start_column": 0,
+            "start_line": 221
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#commit_loop",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 19,
+            "end_line": 218,
+            "start_column": 0,
+            "start_line": 214
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#commit_setattr",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 230,
+            "start_column": 0,
+            "start_line": 227
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#commit_update",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 15,
+            "end_line": 142,
+            "start_column": 0,
+            "start_line": 131
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#create_first",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 151,
+            "start_column": 0,
+            "start_line": 145
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#create_or_change",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 58,
+            "start_column": 0,
+            "start_line": 53
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#exec_first",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 81,
+            "start_column": 0,
+            "start_line": 77
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#exec_loop",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 88,
+            "start_column": 0,
+            "start_line": 84
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#exec_loop_direct",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 66,
+            "start_column": 0,
+            "start_line": 61
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#exec_one_statement",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 74,
+            "start_column": 0,
+            "start_line": 69
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#exec_result",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 109,
+            "start_column": 0,
+            "start_line": 104
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#execute_scalar_one",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 116,
+            "start_column": 0,
+            "start_line": 112
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#execute_scalars",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 37,
+            "end_line": 168,
+            "start_column": 0,
+            "start_line": 167
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#find_item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 44,
+            "start_column": 0,
+            "start_line": 39
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#get_delete",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 50,
+            "start_column": 0,
+            "start_line": 47
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#get_one_delete",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 15,
+            "end_line": 36,
+            "start_column": 0,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#get_update",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 16,
+            "end_line": 20,
+            "start_column": 0,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#log",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 240,
+            "start_column": 0,
+            "start_line": 236
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#parameter_set_again",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 128,
+            "start_column": 0,
+            "start_line": 122
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#read_twice",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 315,
+            "start_column": 0,
+            "start_line": 308
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_change_in_other_branch",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 324,
+            "start_column": 0,
+            "start_line": 318
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_change_of_another",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 12,
+            "end_line": 272,
+            "start_column": 0,
+            "start_line": 267
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_columns",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 12,
+            "end_line": 298,
+            "start_column": 0,
+            "start_line": 292
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_exec_sqlalchemy_select",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 305,
+            "start_column": 0,
+            "start_line": 301
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_handed_out",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 369,
+            "start_column": 0,
+            "start_line": 363
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_match",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 360,
+            "start_column": 0,
+            "start_line": 351
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_nested",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 336,
+            "start_column": 0,
+            "start_line": 333
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_not_annotated",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 342,
+            "start_column": 0,
+            "start_line": 339
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_not_saved",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 18,
+            "end_line": 348,
+            "start_column": 0,
+            "start_line": 345
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_other_session",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 249,
+            "start_column": 0,
+            "start_line": 246
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_parameter_of_another_class",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 12,
+            "end_line": 289,
+            "start_column": 0,
+            "start_line": 283
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_rows",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 264,
+            "start_column": 0,
+            "start_line": 259
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_two_classes",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 12,
+            "end_line": 280,
+            "start_column": 0,
+            "start_line": 275
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_two_entities",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 256,
+            "start_column": 0,
+            "start_line": 252
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_unchanged",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 330,
+            "start_column": 0,
+            "start_line": 327
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#refused_unpacked",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 195,
+            "start_column": 0,
+            "start_line": 191
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#returned_change",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 188,
+            "start_column": 0,
+            "start_line": 185
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#returned_delete",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 202,
+            "start_column": 0,
+            "start_line": 198
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#returned_method",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 101,
+            "start_column": 0,
+            "start_line": 97
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#scalar",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 94,
+            "start_column": 0,
+            "start_line": 91
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#scalars_first",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 161,
+            "start_column": 0,
+            "start_line": 154
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "function:app/loaded.py#set_again",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "app/models.py",
           "span": {
             "end_column": 72,
@@ -701,6 +1845,25 @@
       "provenance": "fact",
       "source": "file:tests/test_crud.py#tests%2Ftest_crud.py",
       "target": "function:tests/test_crud.py#test_list_users",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 35,
+            "end_line": 356,
+            "start_column": 4,
+            "start_line": 354
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_nested",
+      "target": "function:app/loaded.py#refused_nested.swap",
       "type": "edge"
     },
     {
@@ -1177,6 +2340,118 @@
       "kind": "imports",
       "provenance": "fact",
       "source": "file:app/gq.py#app%2Fgq.py",
+      "target": "file:app/models.py#app%2Fmodels.py",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 23,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "external:.#pypi%3Asqlalchemy",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 36,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        },
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 36,
+            "end_line": 10,
+            "start_column": 0,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "external:.#pypi%3Asqlmodel",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 27,
+            "end_line": 7,
+            "start_column": 0,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
+      "target": "external:.#python-stdlib%3Atyping",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 51,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 12
+          }
+        },
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 51,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 12
+          }
+        },
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 51,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 12
+          }
+        },
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 51,
+            "end_line": 12,
+            "start_column": 0,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "imports",
+      "provenance": "fact",
+      "source": "file:app/loaded.py#app%2Floaded.py",
       "target": "file:app/models.py#app%2Fmodels.py",
       "type": "edge"
     },
@@ -1815,6 +3090,831 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 209,
+            "start_column": 11,
+            "start_line": 209
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#commit_change",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 41,
+            "end_line": 222,
+            "start_column": 29,
+            "start_line": 222
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#commit_loop",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 215,
+            "start_column": 11,
+            "start_line": 215
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#commit_setattr",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 36,
+            "end_line": 228,
+            "start_column": 24,
+            "start_line": 228
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#commit_update",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 46,
+            "end_line": 133,
+            "start_column": 11,
+            "start_line": 133
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#create_first",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 46,
+            "end_line": 146,
+            "start_column": 11,
+            "start_line": 146
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#create_or_change",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 56,
+            "end_line": 54,
+            "start_column": 24,
+            "start_line": 54
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_first",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 37,
+            "end_line": 78,
+            "start_column": 25,
+            "start_line": 78
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_loop",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 41,
+            "end_line": 85,
+            "start_column": 29,
+            "start_line": 85
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_loop_direct",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 28,
+            "end_line": 62,
+            "start_column": 16,
+            "start_line": 62
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_one_statement",
+      "target": "table:app/models.py#User",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 67,
+            "end_line": 70,
+            "start_column": 26,
+            "start_line": 70
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_result",
+      "target": "table:app/models.py#User",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 64,
+            "end_line": 105,
+            "start_column": 29,
+            "start_line": 105
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#execute_scalar_one",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 42,
+            "end_line": 113,
+            "start_column": 27,
+            "start_line": 113
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#execute_scalars",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 37,
+            "end_line": 168,
+            "start_column": 11,
+            "start_line": 168
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#find_item",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 40,
+            "start_column": 11,
+            "start_line": 40
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#get_delete",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 35,
+            "end_line": 48,
+            "start_column": 11,
+            "start_line": 48
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#get_one_delete",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 27,
+            "start_column": 11,
+            "start_line": 27
+          }
+        },
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 25,
+            "end_line": 35,
+            "start_column": 4,
+            "start_line": 35
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#get_update",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 35,
+            "end_line": 124,
+            "start_column": 15,
+            "start_line": 124
+          }
+        },
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 40,
+            "end_line": 126,
+            "start_column": 28,
+            "start_line": 126
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#read_twice",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 309,
+            "start_column": 11,
+            "start_line": 309
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_change_in_other_branch",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 319,
+            "start_column": 11,
+            "start_line": 319
+          }
+        },
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 322,
+            "start_column": 11,
+            "start_line": 322
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_change_of_another",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 50,
+            "end_line": 268,
+            "start_column": 23,
+            "start_line": 268
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_columns",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 38,
+            "end_line": 294,
+            "start_column": 23,
+            "start_line": 294
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_exec_sqlalchemy_select",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 302,
+            "start_column": 11,
+            "start_line": 302
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_handed_out",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 364,
+            "start_column": 11,
+            "start_line": 364
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_match",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 365,
+            "start_column": 11,
+            "start_line": 365
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_match",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 352,
+            "start_column": 11,
+            "start_line": 352
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_nested",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 35,
+            "end_line": 356,
+            "start_column": 15,
+            "start_line": 356
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_nested.swap",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 35,
+            "end_line": 334,
+            "start_column": 15,
+            "start_line": 334
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_not_annotated",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 341,
+            "start_column": 11,
+            "start_line": 341
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_not_saved",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 346,
+            "start_column": 11,
+            "start_line": 346
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_other_session",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 35,
+            "end_line": 248,
+            "start_column": 15,
+            "start_line": 248
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_parameter_of_another_class",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 41,
+            "end_line": 285,
+            "start_column": 26,
+            "start_line": 285
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_rows",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 30,
+            "end_line": 260,
+            "start_column": 10,
+            "start_line": 260
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_two_classes",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 34,
+            "end_line": 262,
+            "start_column": 14,
+            "start_line": 262
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_two_classes",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 41,
+            "end_line": 276,
+            "start_column": 23,
+            "start_line": 276
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_two_entities",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 41,
+            "end_line": 276,
+            "start_column": 23,
+            "start_line": 276
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_two_entities",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 254,
+            "start_column": 11,
+            "start_line": 254
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_unchanged",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 34,
+            "end_line": 328,
+            "start_column": 14,
+            "start_line": 328
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#refused_unpacked",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 59,
+            "end_line": 98,
+            "start_column": 26,
+            "start_line": 98
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#scalar",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 62,
+            "end_line": 92,
+            "start_column": 27,
+            "start_line": 92
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#scalars_first",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 30,
+            "end_line": 156,
+            "start_column": 10,
+            "start_line": 156
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#set_again",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 30,
+            "end_line": 158,
+            "start_column": 10,
+            "start_line": 158
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#set_again",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "tests/test_crud.py",
           "span": {
             "end_column": 36,
@@ -1846,6 +3946,44 @@
       "kind": "reads_table",
       "provenance": "inferred",
       "source": "method:app/crud.py#Repository.find",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 41,
+            "end_line": 174,
+            "start_column": 15,
+            "start_line": 174
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "method:app/loaded.py#Items.find",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 39,
+            "end_line": 177,
+            "start_column": 15,
+            "start_line": 177
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "fact",
+      "source": "method:app/loaded.py#Items.load",
       "target": "table:app/models.py#Item",
       "type": "edge"
     },
@@ -2110,6 +4248,509 @@
       "source": "function:app/gq.py#create_user",
       "target": "table:app/models.py#User",
       "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 210,
+            "start_column": 4,
+            "start_line": 210
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#commit_change",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 27,
+            "end_line": 223,
+            "start_column": 8,
+            "start_line": 223
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#commit_loop",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 33,
+            "end_line": 217,
+            "start_column": 8,
+            "start_line": 217
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#commit_setattr",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 30,
+            "end_line": 229,
+            "start_column": 4,
+            "start_line": 229
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#commit_update",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 25,
+            "end_line": 136,
+            "start_column": 8,
+            "start_line": 136
+          }
+        },
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 21,
+            "end_line": 140,
+            "start_column": 4,
+            "start_line": 140
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#create_first",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 21,
+            "end_line": 150,
+            "start_column": 4,
+            "start_line": 150
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#create_or_change",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 25,
+            "end_line": 57,
+            "start_column": 8,
+            "start_line": 57
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_first",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 28,
+            "end_line": 80,
+            "start_column": 8,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_loop",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 25,
+            "end_line": 87,
+            "start_column": 8,
+            "start_line": 87
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_loop_direct",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 65,
+            "start_column": 4,
+            "start_line": 65
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_one_statement",
+      "target": "table:app/models.py#User",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 23,
+            "end_line": 73,
+            "start_column": 4,
+            "start_line": 73
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#exec_result",
+      "target": "table:app/models.py#User",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 21,
+            "end_line": 108,
+            "start_column": 4,
+            "start_line": 108
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#execute_scalar_one",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 21,
+            "end_line": 115,
+            "start_column": 4,
+            "start_line": 115
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#execute_scalars",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 43,
+            "start_column": 4,
+            "start_line": 43
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#get_delete",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 49,
+            "start_column": 4,
+            "start_line": 49
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#get_one_delete",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 21,
+            "end_line": 33,
+            "start_column": 4,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#get_update",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 21,
+            "end_line": 239,
+            "start_column": 4,
+            "start_line": 239
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#parameter_set_again",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 127,
+            "start_column": 4,
+            "start_line": 127
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#read_twice",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 21,
+            "end_line": 194,
+            "start_column": 4,
+            "start_line": 194
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "inferred",
+      "source": "function:app/loaded.py#returned_change",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 187,
+            "start_column": 4,
+            "start_line": 187
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "inferred",
+      "source": "function:app/loaded.py#returned_delete",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 201,
+            "start_column": 4,
+            "start_line": 201
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "inferred",
+      "source": "function:app/loaded.py#returned_method",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 21,
+            "end_line": 100,
+            "start_column": 4,
+            "start_line": 100
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#scalar",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 24,
+            "end_line": 93,
+            "start_column": 4,
+            "start_line": 93
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#scalars_first",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 23,
+            "end_line": 157,
+            "start_column": 4,
+            "start_line": 157
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#set_again",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 20,
+            "end_line": 160,
+            "start_column": 4,
+            "start_line": 160
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "fact",
+      "source": "function:app/loaded.py#set_again",
+      "target": "table:app/models.py#Team",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "app/loaded.py",
+          "span": {
+            "end_column": 28,
+            "end_line": 181,
+            "start_column": 8,
+            "start_line": 181
+          }
+        }
+      ],
+      "kind": "writes_table",
+      "provenance": "inferred",
+      "source": "method:app/loaded.py#Items.remove",
+      "target": "table:app/models.py#Item",
+      "type": "edge"
     }
   ],
   "files": null,
@@ -2128,6 +4769,40 @@
         "end_line": 69,
         "start_column": 0,
         "start_line": 64
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:5d573ec70679b3aa17b8e22cc8b91614262e154008ad1d7b5c30ca54bc17e371",
+      "file": "app/loaded.py",
+      "identity": "class:app/loaded.py#Items",
+      "kind": "class",
+      "level": 4,
+      "name": "Items",
+      "qualified_name": "Items",
+      "span": {
+        "end_column": 24,
+        "end_line": 182,
+        "start_column": 0,
+        "start_line": 171
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:f65580cf1013dc44f11eda81f8a898db6faa00a92d697dacfbeacb5fe3fe5f93",
+      "file": "app/loaded.py",
+      "identity": "class:app/loaded.py#NotFound",
+      "kind": "class",
+      "level": 4,
+      "name": "NotFound",
+      "qualified_name": "NotFound",
+      "span": {
+        "end_column": 8,
+        "end_line": 16,
+        "start_column": 0,
+        "start_line": 15
       },
       "type": "node"
     },
@@ -3740,7 +6415,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:aad738257b284e8e38244f2ac0623e11dbbeb320eba8a4013961092de6011bca",
+      "content_hash": "sha256:b1d62bbae40f685ff21cb1f21ba27c6a5461b1da56f385c0c1ef35f18ea30104",
       "file": "README.md",
       "identity": "file:README.md#README.md",
       "kind": "file",
@@ -3749,7 +6424,7 @@
       "qualified_name": "README.md",
       "span": {
         "end_column": 0,
-        "end_line": 20,
+        "end_line": 24,
         "start_column": 0,
         "start_line": 1
       },
@@ -4691,6 +7366,1479 @@
       "span": {
         "end_column": 0,
         "end_line": 8,
+        "start_column": 0,
+        "start_line": 1
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "precision": "precise",
+        "unresolved_calls_external": 21,
+        "unresolved_calls_unknown": 145,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "function:app/loaded.py#get_update",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 27,
+              "start_column": 11,
+              "start_line": 27
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_update",
+            "name": "sqlmodel_update",
+            "span": {
+              "end_column": 43,
+              "end_line": 32,
+              "start_column": 4,
+              "start_line": 32
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_update",
+            "name": "model_dump",
+            "span": {
+              "end_column": 42,
+              "end_line": 32,
+              "start_column": 25,
+              "start_line": 32
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_update",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 33,
+              "start_column": 4,
+              "start_line": 33
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_update",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 34,
+              "start_column": 4,
+              "start_line": 34
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_update",
+            "name": "refresh",
+            "span": {
+              "end_column": 25,
+              "end_line": 35,
+              "start_column": 4,
+              "start_line": 35
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_delete",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 40,
+              "start_column": 11,
+              "start_line": 40
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_delete",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 43,
+              "start_column": 4,
+              "start_line": 43
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_delete",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 44,
+              "start_column": 4,
+              "start_line": 44
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_one_delete",
+            "name": "get_one",
+            "span": {
+              "end_column": 35,
+              "end_line": 48,
+              "start_column": 11,
+              "start_line": 48
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_one_delete",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 49,
+              "start_column": 4,
+              "start_line": 49
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#get_one_delete",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 50,
+              "start_column": 4,
+              "start_line": 50
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_first",
+            "name": "first",
+            "span": {
+              "end_column": 65,
+              "end_line": 54,
+              "start_column": 11,
+              "start_line": 54
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_first",
+            "name": "exec",
+            "span": {
+              "end_column": 57,
+              "end_line": 54,
+              "start_column": 11,
+              "start_line": 54
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_first",
+            "name": "where",
+            "span": {
+              "end_column": 56,
+              "end_line": 54,
+              "start_column": 24,
+              "start_line": 54
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_first",
+            "name": "add",
+            "span": {
+              "end_column": 25,
+              "end_line": 57,
+              "start_column": 8,
+              "start_line": 57
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_first",
+            "name": "commit",
+            "span": {
+              "end_column": 24,
+              "end_line": 58,
+              "start_column": 8,
+              "start_line": 58
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_one_statement",
+            "name": "where",
+            "span": {
+              "end_column": 45,
+              "end_line": 63,
+              "start_column": 16,
+              "start_line": 63
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_one_statement",
+            "name": "one",
+            "span": {
+              "end_column": 40,
+              "end_line": 64,
+              "start_column": 11,
+              "start_line": 64
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_one_statement",
+            "name": "exec",
+            "span": {
+              "end_column": 34,
+              "end_line": 64,
+              "start_column": 11,
+              "start_line": 64
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_one_statement",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 65,
+              "start_column": 4,
+              "start_line": 65
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_one_statement",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 66,
+              "start_column": 4,
+              "start_line": 66
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_result",
+            "name": "exec",
+            "span": {
+              "end_column": 68,
+              "end_line": 70,
+              "start_column": 13,
+              "start_line": 70
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_result",
+            "name": "limit",
+            "span": {
+              "end_column": 67,
+              "end_line": 70,
+              "start_column": 26,
+              "start_line": 70
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_result",
+            "name": "where",
+            "span": {
+              "end_column": 58,
+              "end_line": 70,
+              "start_column": 26,
+              "start_line": 70
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_result",
+            "name": "one_or_none",
+            "span": {
+              "end_column": 31,
+              "end_line": 71,
+              "start_column": 11,
+              "start_line": 71
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_result",
+            "name": "merge",
+            "span": {
+              "end_column": 23,
+              "end_line": 73,
+              "start_column": 4,
+              "start_line": 73
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_result",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 74,
+              "start_column": 4,
+              "start_line": 74
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_loop",
+            "name": "all",
+            "span": {
+              "end_column": 44,
+              "end_line": 78,
+              "start_column": 12,
+              "start_line": 78
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_loop",
+            "name": "exec",
+            "span": {
+              "end_column": 38,
+              "end_line": 78,
+              "start_column": 12,
+              "start_line": 78
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_loop",
+            "name": "delete",
+            "span": {
+              "end_column": 28,
+              "end_line": 80,
+              "start_column": 8,
+              "start_line": 80
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_loop",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 81,
+              "start_column": 4,
+              "start_line": 81
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_loop_direct",
+            "name": "exec",
+            "span": {
+              "end_column": 42,
+              "end_line": 85,
+              "start_column": 16,
+              "start_line": 85
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_loop_direct",
+            "name": "add",
+            "span": {
+              "end_column": 25,
+              "end_line": 87,
+              "start_column": 8,
+              "start_line": 87
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#exec_loop_direct",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 88,
+              "start_column": 4,
+              "start_line": 88
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#scalars_first",
+            "name": "first",
+            "span": {
+              "end_column": 71,
+              "end_line": 92,
+              "start_column": 11,
+              "start_line": 92
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#scalars_first",
+            "name": "scalars",
+            "span": {
+              "end_column": 63,
+              "end_line": 92,
+              "start_column": 11,
+              "start_line": 92
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#scalars_first",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 93,
+              "start_column": 4,
+              "start_line": 93
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#scalars_first",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 94,
+              "start_column": 4,
+              "start_line": 94
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#scalar",
+            "name": "scalar",
+            "span": {
+              "end_column": 60,
+              "end_line": 98,
+              "start_column": 11,
+              "start_line": 98
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#scalar",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 100,
+              "start_column": 4,
+              "start_line": 100
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#scalar",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 101,
+              "start_column": 4,
+              "start_line": 101
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#execute_scalar_one",
+            "name": "execute",
+            "span": {
+              "end_column": 65,
+              "end_line": 105,
+              "start_column": 13,
+              "start_line": 105
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#execute_scalar_one",
+            "name": "scalar_one_or_none",
+            "span": {
+              "end_column": 38,
+              "end_line": 106,
+              "start_column": 11,
+              "start_line": 106
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#execute_scalar_one",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 108,
+              "start_column": 4,
+              "start_line": 108
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#execute_scalar_one",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 109,
+              "start_column": 4,
+              "start_line": 109
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#execute_scalars",
+            "name": "first",
+            "span": {
+              "end_column": 61,
+              "end_line": 113,
+              "start_column": 11,
+              "start_line": 113
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#execute_scalars",
+            "name": "scalars",
+            "span": {
+              "end_column": 53,
+              "end_line": 113,
+              "start_column": 11,
+              "start_line": 113
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#execute_scalars",
+            "name": "execute",
+            "span": {
+              "end_column": 43,
+              "end_line": 113,
+              "start_column": 11,
+              "start_line": 113
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#execute_scalars",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 115,
+              "start_column": 4,
+              "start_line": 115
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#execute_scalars",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 116,
+              "start_column": 4,
+              "start_line": 116
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#read_twice",
+            "name": "get",
+            "span": {
+              "end_column": 35,
+              "end_line": 124,
+              "start_column": 15,
+              "start_line": 124
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#read_twice",
+            "name": "first",
+            "span": {
+              "end_column": 49,
+              "end_line": 126,
+              "start_column": 15,
+              "start_line": 126
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#read_twice",
+            "name": "exec",
+            "span": {
+              "end_column": 41,
+              "end_line": 126,
+              "start_column": 15,
+              "start_line": 126
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#read_twice",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 127,
+              "start_column": 4,
+              "start_line": 127
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#read_twice",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 128,
+              "start_column": 4,
+              "start_line": 128
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#create_first",
+            "name": "get",
+            "span": {
+              "end_column": 46,
+              "end_line": 133,
+              "start_column": 11,
+              "start_line": 133
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#create_first",
+            "name": "add",
+            "span": {
+              "end_column": 25,
+              "end_line": 136,
+              "start_column": 8,
+              "start_line": 136
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#create_first",
+            "name": "commit",
+            "span": {
+              "end_column": 24,
+              "end_line": 137,
+              "start_column": 8,
+              "start_line": 137
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#create_first",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 140,
+              "start_column": 4,
+              "start_line": 140
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#create_first",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 141,
+              "start_column": 4,
+              "start_line": 141
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#create_or_change",
+            "name": "get",
+            "span": {
+              "end_column": 46,
+              "end_line": 146,
+              "start_column": 11,
+              "start_line": 146
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#create_or_change",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 150,
+              "start_column": 4,
+              "start_line": 150
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#create_or_change",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 151,
+              "start_column": 4,
+              "start_line": 151
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#set_again",
+            "name": "get",
+            "span": {
+              "end_column": 30,
+              "end_line": 156,
+              "start_column": 10,
+              "start_line": 156
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#set_again",
+            "name": "delete",
+            "span": {
+              "end_column": 23,
+              "end_line": 157,
+              "start_column": 4,
+              "start_line": 157
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#set_again",
+            "name": "get",
+            "span": {
+              "end_column": 30,
+              "end_line": 158,
+              "start_column": 10,
+              "start_line": 158
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#set_again",
+            "name": "add",
+            "span": {
+              "end_column": 20,
+              "end_line": 160,
+              "start_column": 4,
+              "start_line": 160
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#set_again",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 161,
+              "start_column": 4,
+              "start_line": 161
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#find_item",
+            "name": "get",
+            "span": {
+              "end_column": 37,
+              "end_line": 168,
+              "start_column": 11,
+              "start_line": 168
+            }
+          },
+          {
+            "caller": "method:app/loaded.py#Items.find",
+            "name": "get",
+            "span": {
+              "end_column": 41,
+              "end_line": 174,
+              "start_column": 15,
+              "start_line": 174
+            }
+          },
+          {
+            "caller": "method:app/loaded.py#Items.load",
+            "name": "get_one",
+            "span": {
+              "end_column": 39,
+              "end_line": 177,
+              "start_column": 15,
+              "start_line": 177
+            }
+          },
+          {
+            "caller": "method:app/loaded.py#Items.remove",
+            "name": "delete",
+            "span": {
+              "end_column": 28,
+              "end_line": 181,
+              "start_column": 8,
+              "start_line": 181
+            }
+          },
+          {
+            "caller": "method:app/loaded.py#Items.remove",
+            "name": "commit",
+            "span": {
+              "end_column": 24,
+              "end_line": 182,
+              "start_column": 8,
+              "start_line": 182
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#returned_delete",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 187,
+              "start_column": 4,
+              "start_line": 187
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#returned_delete",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 188,
+              "start_column": 4,
+              "start_line": 188
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#returned_change",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 194,
+              "start_column": 4,
+              "start_line": 194
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#returned_change",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 195,
+              "start_column": 4,
+              "start_line": 195
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#returned_method",
+            "name": "load",
+            "span": {
+              "end_column": 30,
+              "end_line": 200,
+              "start_column": 11,
+              "start_line": 200
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#returned_method",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 201,
+              "start_column": 4,
+              "start_line": 201
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#returned_method",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 202,
+              "start_column": 4,
+              "start_line": 202
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_change",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 209,
+              "start_column": 11,
+              "start_line": 209
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_change",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 211,
+              "start_column": 4,
+              "start_line": 211
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_setattr",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 215,
+              "start_column": 11,
+              "start_line": 215
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_setattr",
+            "name": "items",
+            "span": {
+              "end_column": 48,
+              "end_line": 216,
+              "start_column": 22,
+              "start_line": 216
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_setattr",
+            "name": "flush",
+            "span": {
+              "end_column": 19,
+              "end_line": 218,
+              "start_column": 4,
+              "start_line": 218
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_loop",
+            "name": "all",
+            "span": {
+              "end_column": 48,
+              "end_line": 222,
+              "start_column": 16,
+              "start_line": 222
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_loop",
+            "name": "exec",
+            "span": {
+              "end_column": 42,
+              "end_line": 222,
+              "start_column": 16,
+              "start_line": 222
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_loop",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 224,
+              "start_column": 4,
+              "start_line": 224
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_update",
+            "name": "one",
+            "span": {
+              "end_column": 43,
+              "end_line": 228,
+              "start_column": 11,
+              "start_line": 228
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_update",
+            "name": "exec",
+            "span": {
+              "end_column": 37,
+              "end_line": 228,
+              "start_column": 11,
+              "start_line": 228
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_update",
+            "name": "sqlmodel_update",
+            "span": {
+              "end_column": 30,
+              "end_line": 229,
+              "start_column": 4,
+              "start_line": 229
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#commit_update",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 230,
+              "start_column": 4,
+              "start_line": 230
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#parameter_set_again",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 239,
+              "start_column": 4,
+              "start_line": 239
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#parameter_set_again",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 240,
+              "start_column": 4,
+              "start_line": 240
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_parameter_of_another_class",
+            "name": "get",
+            "span": {
+              "end_column": 35,
+              "end_line": 248,
+              "start_column": 15,
+              "start_line": 248
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_parameter_of_another_class",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 249,
+              "start_column": 4,
+              "start_line": 249
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_unchanged",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 254,
+              "start_column": 11,
+              "start_line": 254
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_unchanged",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 255,
+              "start_column": 4,
+              "start_line": 255
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_unchanged",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 256,
+              "start_column": 4,
+              "start_line": 256
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_two_classes",
+            "name": "get",
+            "span": {
+              "end_column": 30,
+              "end_line": 260,
+              "start_column": 10,
+              "start_line": 260
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_two_classes",
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 262,
+              "start_column": 14,
+              "start_line": 262
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_two_classes",
+            "name": "delete",
+            "span": {
+              "end_column": 23,
+              "end_line": 263,
+              "start_column": 4,
+              "start_line": 263
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_two_classes",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 264,
+              "start_column": 4,
+              "start_line": 264
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_columns",
+            "name": "first",
+            "span": {
+              "end_column": 59,
+              "end_line": 268,
+              "start_column": 10,
+              "start_line": 268
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_columns",
+            "name": "exec",
+            "span": {
+              "end_column": 51,
+              "end_line": 268,
+              "start_column": 10,
+              "start_line": 268
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_columns",
+            "name": "delete",
+            "span": {
+              "end_column": 27,
+              "end_line": 270,
+              "start_column": 8,
+              "start_line": 270
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_two_entities",
+            "name": "first",
+            "span": {
+              "end_column": 50,
+              "end_line": 276,
+              "start_column": 10,
+              "start_line": 276
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_two_entities",
+            "name": "exec",
+            "span": {
+              "end_column": 42,
+              "end_line": 276,
+              "start_column": 10,
+              "start_line": 276
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_two_entities",
+            "name": "delete",
+            "span": {
+              "end_column": 27,
+              "end_line": 278,
+              "start_column": 8,
+              "start_line": 278
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_rows",
+            "name": "first",
+            "span": {
+              "end_column": 50,
+              "end_line": 285,
+              "start_column": 10,
+              "start_line": 285
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_rows",
+            "name": "execute",
+            "span": {
+              "end_column": 42,
+              "end_line": 285,
+              "start_column": 10,
+              "start_line": 285
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_rows",
+            "name": "delete",
+            "span": {
+              "end_column": 27,
+              "end_line": 287,
+              "start_column": 8,
+              "start_line": 287
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_exec_sqlalchemy_select",
+            "name": "first",
+            "span": {
+              "end_column": 47,
+              "end_line": 294,
+              "start_column": 10,
+              "start_line": 294
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_exec_sqlalchemy_select",
+            "name": "exec",
+            "span": {
+              "end_column": 39,
+              "end_line": 294,
+              "start_column": 10,
+              "start_line": 294
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_exec_sqlalchemy_select",
+            "name": "delete",
+            "span": {
+              "end_column": 27,
+              "end_line": 296,
+              "start_column": 8,
+              "start_line": 296
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_handed_out",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 302,
+              "start_column": 11,
+              "start_line": 302
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_handed_out",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 304,
+              "start_column": 4,
+              "start_line": 304
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_handed_out",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 305,
+              "start_column": 4,
+              "start_line": 305
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_change_in_other_branch",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 309,
+              "start_column": 11,
+              "start_line": 309
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_change_in_other_branch",
+            "name": "rollback",
+            "span": {
+              "end_column": 26,
+              "end_line": 312,
+              "start_column": 8,
+              "start_line": 312
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_change_in_other_branch",
+            "name": "add",
+            "span": {
+              "end_column": 25,
+              "end_line": 314,
+              "start_column": 8,
+              "start_line": 314
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_change_in_other_branch",
+            "name": "commit",
+            "span": {
+              "end_column": 24,
+              "end_line": 315,
+              "start_column": 8,
+              "start_line": 315
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_change_of_another",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 319,
+              "start_column": 11,
+              "start_line": 319
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_change_of_another",
+            "name": "rollback",
+            "span": {
+              "end_column": 22,
+              "end_line": 321,
+              "start_column": 4,
+              "start_line": 321
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_change_of_another",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 322,
+              "start_column": 11,
+              "start_line": 322
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_change_of_another",
+            "name": "add",
+            "span": {
+              "end_column": 21,
+              "end_line": 323,
+              "start_column": 4,
+              "start_line": 323
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_change_of_another",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 324,
+              "start_column": 4,
+              "start_line": 324
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_unpacked",
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 328,
+              "start_column": 14,
+              "start_line": 328
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_unpacked",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 329,
+              "start_column": 4,
+              "start_line": 329
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_unpacked",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 330,
+              "start_column": 4,
+              "start_line": 330
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_not_annotated",
+            "name": "get",
+            "span": {
+              "end_column": 35,
+              "end_line": 334,
+              "start_column": 15,
+              "start_line": 334
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_not_annotated",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 335,
+              "start_column": 4,
+              "start_line": 335
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_not_annotated",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 336,
+              "start_column": 4,
+              "start_line": 336
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_not_saved",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 341,
+              "start_column": 11,
+              "start_line": 341
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_other_session",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 346,
+              "start_column": 11,
+              "start_line": 346
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_other_session",
+            "name": "commit",
+            "span": {
+              "end_column": 18,
+              "end_line": 348,
+              "start_column": 4,
+              "start_line": 348
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_nested",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 352,
+              "start_column": 11,
+              "start_line": 352
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_nested.swap",
+            "name": "get",
+            "span": {
+              "end_column": 35,
+              "end_line": 356,
+              "start_column": 15,
+              "start_line": 356
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_nested",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 359,
+              "start_column": 4,
+              "start_line": 359
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_nested",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 360,
+              "start_column": 4,
+              "start_line": 360
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_match",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 364,
+              "start_column": 11,
+              "start_line": 364
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_match",
+            "name": "get",
+            "span": {
+              "end_column": 31,
+              "end_line": 365,
+              "start_column": 11,
+              "start_line": 365
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_match",
+            "name": "delete",
+            "span": {
+              "end_column": 24,
+              "end_line": 368,
+              "start_column": 4,
+              "start_line": 368
+            }
+          },
+          {
+            "caller": "function:app/loaded.py#refused_match",
+            "name": "commit",
+            "span": {
+              "end_column": 20,
+              "end_line": 369,
+              "start_column": 4,
+              "start_line": 369
+            }
+          }
+        ]
+      },
+      "content_hash": "sha256:ee0f7a0a09f51d7b88b44103222764ea1cd8f12ece6637b78ded7872aaacd22b",
+      "file": "app/loaded.py",
+      "identity": "file:app/loaded.py#app%2Floaded.py",
+      "kind": "file",
+      "level": 3,
+      "name": "loaded.py",
+      "qualified_name": "app/loaded.py",
+      "span": {
+        "end_column": 0,
+        "end_line": 370,
         "start_column": 0,
         "start_line": 1
       },
@@ -5866,6 +10014,1997 @@
           {
             "kind": "reads_table",
             "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P8"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:dc3192ae350139eaff6677817e3b05d25b757357efafcfa9548d79139b6ece77",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#commit_change",
+      "kind": "function",
+      "level": 4,
+      "name": "commit_change",
+      "qualified_name": "commit_change",
+      "span": {
+        "end_column": 20,
+        "end_line": 211,
+        "start_column": 0,
+        "start_line": 208
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P8"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:b638bf88d2fb2da518bcf7d15c18d6456888dfa2fc288fa1985eb81fa84557b4",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#commit_loop",
+      "kind": "function",
+      "level": 4,
+      "name": "commit_loop",
+      "qualified_name": "commit_loop",
+      "span": {
+        "end_column": 20,
+        "end_line": 224,
+        "start_column": 0,
+        "start_line": 221
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P8"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:e6860a443e95964cfcdb62b7d0c02c47ed623575c16bc9be888c29cde5e12aa8",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#commit_setattr",
+      "kind": "function",
+      "level": 4,
+      "name": "commit_setattr",
+      "qualified_name": "commit_setattr",
+      "span": {
+        "end_column": 19,
+        "end_line": 218,
+        "start_column": 0,
+        "start_line": 214
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P8"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:a0bd607bae0c32c240bdd030a3ef6ebafcb159bcd4df602cb8cf97f0389a7df9",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#commit_update",
+      "kind": "function",
+      "level": 4,
+      "name": "commit_update",
+      "qualified_name": "commit_update",
+      "span": {
+        "end_column": 20,
+        "end_line": 230,
+        "start_column": 0,
+        "start_line": 227
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "add",
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P4",
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ]
+      },
+      "content_hash": "sha256:b84877162656fdc9442d4db477461b9a8edd4958b4e80b58fed8cc0ff07fa29e",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#create_first",
+      "kind": "function",
+      "level": 4,
+      "name": "create_first",
+      "qualified_name": "create_first",
+      "span": {
+        "end_column": 15,
+        "end_line": 142,
+        "start_column": 0,
+        "start_line": 131
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "add"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:fa1cae5ee64688ab44066924f7e07e2314733dac0dfbccffdc36c7bba4c09582",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#create_or_change",
+      "kind": "function",
+      "level": 4,
+      "name": "create_or_change",
+      "qualified_name": "create_or_change",
+      "span": {
+        "end_column": 20,
+        "end_line": 151,
+        "start_column": 0,
+        "start_line": 145
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:0d764c54f10fca6cb152bdb3f92e770c592a7e0e324f78600c37c497203b145e",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#exec_first",
+      "kind": "function",
+      "level": 4,
+      "name": "exec_first",
+      "qualified_name": "exec_first",
+      "span": {
+        "end_column": 24,
+        "end_line": 58,
+        "start_column": 0,
+        "start_line": 53
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:3195fb6d35d047e7936c73e3ac918bf69ae1222e2ab3d70586018e34d6252d42",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#exec_loop",
+      "kind": "function",
+      "level": 4,
+      "name": "exec_loop",
+      "qualified_name": "exec_loop",
+      "span": {
+        "end_column": 20,
+        "end_line": 81,
+        "start_column": 0,
+        "start_line": 77
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:fb18652dce10d4ff0fcb70bec730e5f85c3fcff36fd50efacb42895a2f5ebc4b",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#exec_loop_direct",
+      "kind": "function",
+      "level": 4,
+      "name": "exec_loop_direct",
+      "qualified_name": "exec_loop_direct",
+      "span": {
+        "end_column": 20,
+        "end_line": 88,
+        "start_column": 0,
+        "start_line": 84
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#User",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#User",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 64,
+            "partial": false,
+            "reason": "statement_not_traced",
+            "row": "D",
+            "span": {
+              "end_column": 34,
+              "end_line": 64,
+              "start_column": 11,
+              "start_line": 64
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:b67ba34388683ce5a43dc43ce36106b0a545ab5ba7785e55d1dbeeb48c2bcf56",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#exec_one_statement",
+      "kind": "function",
+      "level": 4,
+      "name": "exec_one_statement",
+      "qualified_name": "exec_one_statement",
+      "span": {
+        "end_column": 20,
+        "end_line": 66,
+        "start_column": 0,
+        "start_line": 61
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#User",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#User",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:21d44a35b48118bafd8f35413aa0181660ca50a28a3bfd384d06721a86db9948",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#exec_result",
+      "kind": "function",
+      "level": 4,
+      "name": "exec_result",
+      "qualified_name": "exec_result",
+      "span": {
+        "end_column": 20,
+        "end_line": 74,
+        "start_column": 0,
+        "start_line": 69
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:6a571e3dce64182ac266e30cd648b34195804f905ab06f456c108154b1d743d8",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#execute_scalar_one",
+      "kind": "function",
+      "level": 4,
+      "name": "execute_scalar_one",
+      "qualified_name": "execute_scalar_one",
+      "span": {
+        "end_column": 20,
+        "end_line": 109,
+        "start_column": 0,
+        "start_line": 104
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:7e6c81cc5ff9c7a9a10c192ebac2e101d3a3207dab99a8f2b268b84cb913130d",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#execute_scalars",
+      "kind": "function",
+      "level": 4,
+      "name": "execute_scalars",
+      "qualified_name": "execute_scalars",
+      "span": {
+        "end_column": 20,
+        "end_line": 116,
+        "start_column": 0,
+        "start_line": 112
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ]
+      },
+      "content_hash": "sha256:e69028b58f14f85b163234f8c8f5b6fb4ba770012164dc17fdaa71640058f9de",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#find_item",
+      "kind": "function",
+      "level": 4,
+      "name": "find_item",
+      "qualified_name": "find_item",
+      "span": {
+        "end_column": 37,
+        "end_line": 168,
+        "start_column": 0,
+        "start_line": 167
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:29e7bd97814b083f047931ec8a0f442259fa05adf6650004e577b9dad199ee23",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#get_delete",
+      "kind": "function",
+      "level": 4,
+      "name": "get_delete",
+      "qualified_name": "get_delete",
+      "span": {
+        "end_column": 20,
+        "end_line": 44,
+        "start_column": 0,
+        "start_line": 39
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:cefc9806714d816e682af03879699f8f7c2f1ff725b0fdff9f615577db20a7b2",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#get_one_delete",
+      "kind": "function",
+      "level": 4,
+      "name": "get_one_delete",
+      "qualified_name": "get_one_delete",
+      "span": {
+        "end_column": 20,
+        "end_line": 50,
+        "start_column": 0,
+        "start_line": 47
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get",
+              "refresh"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3",
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:ebd1234b3eb5e537ea1ec8d67269149c0c06869db052580e9da913f7dcb8d180",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#get_update",
+      "kind": "function",
+      "level": 4,
+      "name": "get_update",
+      "qualified_name": "get_update",
+      "span": {
+        "end_column": 15,
+        "end_line": 36,
+        "start_column": 0,
+        "start_line": 26
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:91122eec5fcae9ac40af84b88e8c211b2741c76224fdce1812ab13823a89098b",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#log",
+      "kind": "function",
+      "level": 4,
+      "name": "log",
+      "qualified_name": "log",
+      "span": {
+        "end_column": 16,
+        "end_line": 20,
+        "start_column": 0,
+        "start_line": 19
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "writes_table",
+            "operations": [
+              "add"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P4"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ]
+      },
+      "content_hash": "sha256:7dd82b08a197bc583107dd32927eb8ecd80a0a4d888a281b88cf2bfe749ef8c1",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#parameter_set_again",
+      "kind": "function",
+      "level": 4,
+      "name": "parameter_set_again",
+      "qualified_name": "parameter_set_again",
+      "span": {
+        "end_column": 20,
+        "end_line": 240,
+        "start_column": 0,
+        "start_line": 236
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get",
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1",
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:9414ee2cd7b5535c339833cb58cc1b838ac085e4e45773a7950cfe5057a93ec0",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#read_twice",
+      "kind": "function",
+      "level": 4,
+      "name": "read_twice",
+      "qualified_name": "read_twice",
+      "span": {
+        "end_column": 20,
+        "end_line": 128,
+        "start_column": 0,
+        "start_line": 122
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": [
+              "table:app/models.py#Item"
+            ],
+            "line": 314,
+            "partial": false,
+            "reason": "object_class_unproven: no change to a column of the object was seen before add()",
+            "row": "CT-P7",
+            "span": {
+              "end_column": 25,
+              "end_line": 314,
+              "start_column": 8,
+              "start_line": 314
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:3b85fc0a86f2c68f50b656ef5661b11f8d2313eb07637b65b2d315150d154a9e",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_change_in_other_branch",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_change_in_other_branch",
+      "qualified_name": "refused_change_in_other_branch",
+      "span": {
+        "end_column": 24,
+        "end_line": 315,
+        "start_column": 0,
+        "start_line": 308
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": [
+              "table:app/models.py#Item"
+            ],
+            "line": 323,
+            "partial": false,
+            "reason": "object_class_unproven: no change to a column of the object was seen before add()",
+            "row": "CT-P7",
+            "span": {
+              "end_column": 21,
+              "end_line": 323,
+              "start_column": 4,
+              "start_line": 323
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:2cc811138efe98130eb0099ecf84ac9d5dc8b7c3eaa8128e6ec5fbff8d36abf4",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_change_of_another",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_change_of_another",
+      "qualified_name": "refused_change_of_another",
+      "span": {
+        "end_column": 20,
+        "end_line": 324,
+        "start_column": 0,
+        "start_line": 318
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 270,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 27,
+              "end_line": 270,
+              "start_column": 8,
+              "start_line": 270
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:60077e122792cd6b064bbdf17318bc7de98c2d49f90253091bd0081c36b3acd0",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_columns",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_columns",
+      "qualified_name": "refused_columns",
+      "span": {
+        "end_column": 12,
+        "end_line": 272,
+        "start_column": 0,
+        "start_line": 267
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 296,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 27,
+              "end_line": 296,
+              "start_column": 8,
+              "start_line": 296
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:e1ecf72c18d8bdec66b4497ac9b8705ae5c4bee61d3729454add0fbd68f75bbd",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_exec_sqlalchemy_select",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_exec_sqlalchemy_select",
+      "qualified_name": "refused_exec_sqlalchemy_select",
+      "span": {
+        "end_column": 12,
+        "end_line": 298,
+        "start_column": 0,
+        "start_line": 292
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": [
+              "table:app/models.py#Item"
+            ],
+            "line": 304,
+            "partial": false,
+            "reason": "object_class_unproven: the object is given to log() before delete()",
+            "row": "CT-P7",
+            "span": {
+              "end_column": 24,
+              "end_line": 304,
+              "start_column": 4,
+              "start_line": 304
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:f74ec5a053b01e1f9ba8e38969e75cbc3cab27ffacad2f37de69a089b954a900",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_handed_out",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_handed_out",
+      "qualified_name": "refused_handed_out",
+      "span": {
+        "end_column": 20,
+        "end_line": 305,
+        "start_column": 0,
+        "start_line": 301
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 368,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 24,
+              "end_line": 368,
+              "start_column": 4,
+              "start_line": 368
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:19e569db7e5a23d92c383e470231cc598e3c4b36ffc0ccf108920b50bc844186",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_match",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_match",
+      "qualified_name": "refused_match",
+      "span": {
+        "end_column": 20,
+        "end_line": 369,
+        "start_column": 0,
+        "start_line": 363
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 359,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 24,
+              "end_line": 359,
+              "start_column": 4,
+              "start_line": 359
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:35d56b894aa1a0ecdb98de9c3de8edd49f4b40e4254180e2cc5c12a9910d08b9",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_nested",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_nested",
+      "qualified_name": "refused_nested",
+      "span": {
+        "end_column": 20,
+        "end_line": 360,
+        "start_column": 0,
+        "start_line": 351
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ]
+      },
+      "content_hash": "sha256:d13e76e9236ac93d530f18ad313fc21897cff35f7a94a4b513e393b7ce4c38db",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_nested.swap",
+      "kind": "function",
+      "level": 4,
+      "name": "swap",
+      "qualified_name": "refused_nested.swap",
+      "span": {
+        "end_column": 35,
+        "end_line": 356,
+        "start_column": 4,
+        "start_line": 354
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 335,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 24,
+              "end_line": 335,
+              "start_column": 4,
+              "start_line": 335
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:1d8993972690b280b48107c226bb0b9ea62c43d93dae1770a5ae275ec814fc54",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_not_annotated",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_not_annotated",
+      "qualified_name": "refused_not_annotated",
+      "span": {
+        "end_column": 20,
+        "end_line": 336,
+        "start_column": 0,
+        "start_line": 333
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ]
+      },
+      "content_hash": "sha256:364042067eb2e8a4f761489718b9384694684c871ee06967cb331d6faf5b8e7b",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_not_saved",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_not_saved",
+      "qualified_name": "refused_not_saved",
+      "span": {
+        "end_column": 24,
+        "end_line": 342,
+        "start_column": 0,
+        "start_line": 339
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ]
+      },
+      "content_hash": "sha256:f692465a45038a741f4ea06243e78c2fbcfb4635fd393845f6d4db86759ff4c1",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_other_session",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_other_session",
+      "qualified_name": "refused_other_session",
+      "span": {
+        "end_column": 18,
+        "end_line": 348,
+        "start_column": 0,
+        "start_line": 345
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 249,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 24,
+              "end_line": 249,
+              "start_column": 4,
+              "start_line": 249
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:0dd494d17cc6183a5b0dd9c4f7469a7ec398463c69812f08fc71da27c65dbf9a",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_parameter_of_another_class",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_parameter_of_another_class",
+      "qualified_name": "refused_parameter_of_another_class",
+      "span": {
+        "end_column": 24,
+        "end_line": 249,
+        "start_column": 0,
+        "start_line": 246
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 287,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 27,
+              "end_line": 287,
+              "start_column": 8,
+              "start_line": 287
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:ffb664dad3ce645270d325567c2cc117288af8c000785db95045381c163ab770",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_rows",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_rows",
+      "qualified_name": "refused_rows",
+      "span": {
+        "end_column": 12,
+        "end_line": 289,
+        "start_column": 0,
+        "start_line": 283
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 263,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 23,
+              "end_line": 263,
+              "start_column": 4,
+              "start_line": 263
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:221cc0ace7260803d7e79e723122154fc54b7d4177931348d21fab63264c9cf8",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_two_classes",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_two_classes",
+      "qualified_name": "refused_two_classes",
+      "span": {
+        "end_column": 20,
+        "end_line": 264,
+        "start_column": 0,
+        "start_line": 259
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 278,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 27,
+              "end_line": 278,
+              "start_column": 8,
+              "start_line": 278
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:78d6c32ef02fcc0725ba8d82233d9164d701e3bdb3e378655dadbd6bf6213f90",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_two_entities",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_two_entities",
+      "qualified_name": "refused_two_entities",
+      "span": {
+        "end_column": 12,
+        "end_line": 280,
+        "start_column": 0,
+        "start_line": 275
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": [
+              "table:app/models.py#Item"
+            ],
+            "line": 255,
+            "partial": false,
+            "reason": "object_class_unproven: no change to a column of the object was seen before add()",
+            "row": "CT-P7",
+            "span": {
+              "end_column": 21,
+              "end_line": 255,
+              "start_column": 4,
+              "start_line": 255
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:06437c64cc540c96b98e442264bbdd5b35d308b0b5a82a9cbb58c8e417aed4d2",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_unchanged",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_unchanged",
+      "qualified_name": "refused_unchanged",
+      "span": {
+        "end_column": 20,
+        "end_line": 256,
+        "start_column": 0,
+        "start_line": 252
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ],
+        "table_access_unknown": [
+          {
+            "candidates": null,
+            "line": 329,
+            "partial": false,
+            "reason": "object_class_unproven",
+            "row": "CT-P4",
+            "span": {
+              "end_column": 24,
+              "end_line": 329,
+              "start_column": 4,
+              "start_line": 329
+            },
+            "tool": "sqlmodel"
+          }
+        ]
+      },
+      "content_hash": "sha256:5544ae2a5f6f190d816def86bb9c69143078d799588b267f845225a1131a3e10",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#refused_unpacked",
+      "kind": "function",
+      "level": 4,
+      "name": "refused_unpacked",
+      "qualified_name": "refused_unpacked",
+      "span": {
+        "end_column": 20,
+        "end_line": 330,
+        "start_column": 0,
+        "start_line": 327
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "assumes": [
+              "TA-V5"
+            ],
+            "kind": "writes_table",
+            "operations": [
+              "add"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:9db7de15c5efef8331bbfcc03fbd9391e3e34e8b2b47013ec0a43cee22c89609",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#returned_change",
+      "kind": "function",
+      "level": 4,
+      "name": "returned_change",
+      "qualified_name": "returned_change",
+      "span": {
+        "end_column": 20,
+        "end_line": 195,
+        "start_column": 0,
+        "start_line": 191
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "assumes": [
+              "TA-V5"
+            ],
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:5bbf5ac26d50fd94811d6a8a15057c5dc1f66de751b2f7ffb49b49c5893c94ae",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#returned_delete",
+      "kind": "function",
+      "level": 4,
+      "name": "returned_delete",
+      "qualified_name": "returned_delete",
+      "span": {
+        "end_column": 20,
+        "end_line": 188,
+        "start_column": 0,
+        "start_line": 185
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "assumes": [
+              "TA-V5"
+            ],
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:45924f2acca5379ab7bc9dc06ad9f6a03cebac751e11db45c2aada8961568af9",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#returned_method",
+      "kind": "function",
+      "level": 4,
+      "name": "returned_method",
+      "qualified_name": "returned_method",
+      "span": {
+        "end_column": 20,
+        "end_line": 202,
+        "start_column": 0,
+        "start_line": 198
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:62c841bbd0a50f32da5a9a9259e0d395d2380d646b89995cddfde95bd7f2ce2f",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#scalar",
+      "kind": "function",
+      "level": 4,
+      "name": "scalar",
+      "qualified_name": "scalar",
+      "span": {
+        "end_column": 20,
+        "end_line": 101,
+        "start_column": 0,
+        "start_line": 97
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P1"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:7c3b14978fabceb8f7509c079ee37a496e6dcbf78affd275bfab4304a7eb0a78",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#scalars_first",
+      "kind": "function",
+      "level": 4,
+      "name": "scalars_first",
+      "qualified_name": "scalars_first",
+      "span": {
+        "end_column": 20,
+        "end_line": 94,
+        "start_column": 0,
+        "start_line": 91
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          },
+          {
+            "kind": "writes_table",
+            "operations": [
+              "update"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Team",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:893ec9d86b0f17cf56f40c86126286406840aa777c8a394dced2931d54387795",
+      "file": "app/loaded.py",
+      "identity": "function:app/loaded.py#set_again",
+      "kind": "function",
+      "level": 4,
+      "name": "set_again",
+      "qualified_name": "set_again",
+      "span": {
+        "end_column": 20,
+        "end_line": 161,
+        "start_column": 0,
+        "start_line": 154
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
               "select"
             ],
             "role": "executes",
@@ -5943,6 +12082,111 @@
         "end_line": 69,
         "start_column": 4,
         "start_line": 68
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "decorators": [
+          "staticmethod"
+        ],
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ]
+      },
+      "content_hash": "sha256:93aec9f9a71c71f19718ee1830a49534d102e70fef30a45a30c67b68eff33da5",
+      "file": "app/loaded.py",
+      "identity": "method:app/loaded.py#Items.find",
+      "kind": "method",
+      "level": 4,
+      "name": "find",
+      "qualified_name": "Items.find",
+      "span": {
+        "end_column": 41,
+        "end_line": 174,
+        "start_column": 4,
+        "start_line": 172
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "kind": "reads_table",
+            "operations": [
+              "get"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P3"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "mapped"
+          }
+        ]
+      },
+      "content_hash": "sha256:f703d56de4d762c2cb6851fcc507704d7531fdb4ae8c339fc32ae7dd1f3b208d",
+      "file": "app/loaded.py",
+      "identity": "method:app/loaded.py#Items.load",
+      "kind": "method",
+      "level": 4,
+      "name": "load",
+      "qualified_name": "Items.load",
+      "span": {
+        "end_column": 39,
+        "end_line": 177,
+        "start_column": 4,
+        "start_line": 176
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "table_access": [
+          {
+            "assumes": [
+              "TA-V5"
+            ],
+            "kind": "writes_table",
+            "operations": [
+              "delete"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-P7"
+            ],
+            "target": "table:app/models.py#Item",
+            "tool": "sqlmodel",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:dd95f4d94c0035be52aab0eeb742f6bd21bbefc80272c4b7973471296b3b99b8",
+      "file": "app/loaded.py",
+      "identity": "method:app/loaded.py#Items.remove",
+      "kind": "method",
+      "level": 4,
+      "name": "remove",
+      "qualified_name": "Items.remove",
+      "span": {
+        "end_column": 24,
+        "end_line": 182,
+        "start_column": 4,
+        "start_line": 179
       },
       "type": "node"
     },

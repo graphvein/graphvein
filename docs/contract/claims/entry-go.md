@@ -553,7 +553,7 @@ and assumption set, all adjudicated claims correct,
 - 0 to 4: band `unchecked`, a fixed confidence of 0.3; label "not yet
   checked on real code" (none) or "checked on N claims" (1 to 4).
 
-Every confidence is rounded down to a multiple of 0.05. A set with an
+Every confidence is rounded to one decimal. A set with an
 adjudicated wrong claim whose assumption held is withheld (no inferred
 records) until fixed. A record naming several sets takes the lowest
 confidence and the weakest band (`evidence`, with the `adjudicated`
@@ -569,18 +569,18 @@ fixtures and round 0 only.
 
 | family | set | adjudicated | wrong | evidence | confidence |
 |---|---|---|---|---|---|
-| cobra | EA-2 | 0 | 0 | unchecked | 0.30 |
-| cobra | EA-3 | 4 | 0 | unchecked | 0.30 |
-| cobra | EA-5 | 146 | 0 | checked | 0.90 |
-| cobra | EA-6 | 19 | 0 | limited | 0.60 |
-| go-sdk | EA-2 | 0 | 0 | unchecked | 0.30 |
-| go-sdk | EA-3 | 13 | 0 | limited | 0.60 |
-| go-sdk | EA-4 | 6 | 0 | limited | 0.60 |
-| go-sdk | EA-5 | 2 | 0 | unchecked | 0.30 |
-| mcp-go | EA-2 | 0 | 0 | unchecked | 0.30 |
-| mcp-go | EA-3 | 148 | 0 | checked | 0.90 |
-| mcp-go | EA-4 | 170 | 0 | checked | 0.90 |
-| mcp-go | EA-5 | 36 | 0 | checked | 0.90 |
+| cobra | EA-2 | 0 | 0 | unchecked | 0.3 |
+| cobra | EA-3 | 4 | 0 | unchecked | 0.3 |
+| cobra | EA-5 | 146 | 0 | checked | 0.9 |
+| cobra | EA-6 | 19 | 0 | limited | 0.6 |
+| go-sdk | EA-2 | 0 | 0 | unchecked | 0.3 |
+| go-sdk | EA-3 | 13 | 0 | limited | 0.6 |
+| go-sdk | EA-4 | 6 | 0 | limited | 0.6 |
+| go-sdk | EA-5 | 2 | 0 | unchecked | 0.3 |
+| mcp-go | EA-2 | 0 | 0 | unchecked | 0.3 |
+| mcp-go | EA-3 | 148 | 0 | checked | 0.9 |
+| mcp-go | EA-4 | 170 | 0 | checked | 0.9 |
+| mcp-go | EA-5 | 36 | 0 | checked | 0.9 |
 
 ### Inferred tier adjudication
 
@@ -633,23 +633,23 @@ EA-3 (github-mcp-server's two roots) no longer name EA-3: since T104
 GF7 their handlers are refused in both tiers (`os.Args[1:]` passed to
 `ParseFlags`) and their refinements state `runnable` under EA-6 only; they
 were re-adjudicated for the claim emitted now, which leaves cobra's EA-3
-with 4 records (`unchecked`, 0.30), the band every terraform-mcp-server
+with 4 records (`unchecked`, 0.3), the band every terraform-mcp-server
 refinement takes.
 
 | family | set | adjudicated | correct | wrong, assumption held | Wilson lower bound | evidence | confidence | corpora |
 |---|---|---|---|---|---|---|---|---|
-| cobra | EA-2 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| cobra | EA-3 | 4 | 4 | 0 | 0.5101 | unchecked | 0.30 | hashicorp/terraform-mcp-server |
-| cobra | EA-5 | 146 | 146 | 0 | 0.9744 | checked | 0.90 | Tencent/WeKnora, cli/cli, github/github-mcp-server, usememos/memos |
-| cobra | EA-6 | 19 | 19 | 0 | 0.8318 | limited | 0.60 | github/github-mcp-server, hashicorp/terraform-mcp-server, usememos/memos |
-| go-sdk | EA-2 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| go-sdk | EA-3 | 13 | 13 | 0 | 0.7719 | limited | 0.60 | Tencent/WeKnora, github/gh-aw, kagent-dev/kagent |
-| go-sdk | EA-4 | 6 | 6 | 0 | 0.6097 | limited | 0.60 | kagent-dev/kagent |
-| go-sdk | EA-5 | 2 | 2 | 0 | 0.3424 | unchecked | 0.30 | kagent-dev/kagent |
-| mcp-go | EA-2 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| mcp-go | EA-3 | 148 | 148 | 0 | 0.9747 | checked | 0.90 | oisee/vibing-steampunk |
-| mcp-go | EA-4 | 170 | 170 | 0 | 0.9779 | checked | 0.90 | korotovsky/slack-mcp-server, oisee/vibing-steampunk |
-| mcp-go | EA-5 | 36 | 36 | 0 | 0.9036 | checked | 0.90 | razorpay/slashdocs |
+| cobra | EA-2 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| cobra | EA-3 | 4 | 4 | 0 | 0.5101 | unchecked | 0.3 | hashicorp/terraform-mcp-server |
+| cobra | EA-5 | 146 | 146 | 0 | 0.9744 | checked | 0.9 | Tencent/WeKnora, cli/cli, github/github-mcp-server, usememos/memos |
+| cobra | EA-6 | 19 | 19 | 0 | 0.8318 | limited | 0.6 | github/github-mcp-server, hashicorp/terraform-mcp-server, usememos/memos |
+| go-sdk | EA-2 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| go-sdk | EA-3 | 13 | 13 | 0 | 0.7719 | limited | 0.6 | Tencent/WeKnora, github/gh-aw, kagent-dev/kagent |
+| go-sdk | EA-4 | 6 | 6 | 0 | 0.6097 | limited | 0.6 | kagent-dev/kagent |
+| go-sdk | EA-5 | 2 | 2 | 0 | 0.3424 | unchecked | 0.3 | kagent-dev/kagent |
+| mcp-go | EA-2 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| mcp-go | EA-3 | 148 | 148 | 0 | 0.9747 | checked | 0.9 | oisee/vibing-steampunk |
+| mcp-go | EA-4 | 170 | 170 | 0 | 0.9779 | checked | 0.9 | korotovsky/slack-mcp-server, oisee/vibing-steampunk |
+| mcp-go | EA-5 | 36 | 36 | 0 | 0.9036 | checked | 0.9 | razorpay/slashdocs |
 
 ### Inferred tier families
 

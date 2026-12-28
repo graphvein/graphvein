@@ -29,9 +29,9 @@ describe("presentIde", () => {
   });
 
   it("carries the caveat of a preset that is not verified on the button", () => {
-    const cursor = presentIde(status({ label: "Open in Cursor", editor: "cursor", source: "request" }), { ...VS, link: "cursor://file/r/a.ts:2:20" }, editorState({ choice: "cursor" }));
+    const cursor = presentIde(status({ label: "Open in Grok Build", editor: "cursor", source: "request" }), { ...VS, link: "cursor://file/r/a.ts:2:20" }, editorState({ choice: "cursor" }));
     expect(cursor.caveat).toBe("warn");
-    expect(cursor.name).toMatch(/^Open in Cursor, your choice in this browser \(partly verified: cursor:\/\/file is confirmed/);
+    expect(cursor.name).toMatch(/^Open in Grok Build, your choice in this browser \(partly verified: Grok Build is the new name of Cursor; cursor:\/\/file links were confirmed/);
     const idea = presentIde(status({ label: "Open in IntelliJ IDEA", editor: "jetbrains", source: "request" }), VS, editorState({ choice: "jetbrains" }));
     expect(idea.caveat).toBe("info");
     expect(idea.name).toMatch(/^Open in IntelliJ IDEA, your choice in this browser \(limited: macOS only, IntelliJ IDEA only; where a tab precedes the node/);
@@ -68,7 +68,7 @@ describe("presentIde", () => {
 
   it("says a Cursor column unit is assumed, not that the file changed", () => {
     const link: IdeLink = { ...VS, link: "cursor://file/r/a.ts:2:20", exact: false, caveat: "column_unit_assumed" };
-    const v = presentIde(status({ label: "Open in Cursor", editor: "cursor", source: "request" }), link, editorState({ choice: "cursor" }));
+    const v = presentIde(status({ label: "Open in Grok Build", editor: "cursor", source: "request" }), link, editorState({ choice: "cursor" }));
     expect(v.title).not.toContain("the file changed");
     expect(v.name).toMatch(/; column unit assumed from VS Code\)$/);
     expect(v.caveat).toBe("warn");

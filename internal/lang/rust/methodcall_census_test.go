@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // TestRustMethodCallCensus counts the receiver forms of Rust method calls
@@ -36,7 +37,7 @@ func TestRustMethodCallCensus(t *testing.T) {
 			}
 			jobs = append(jobs, parse.Job{Language: "rust", Source: src})
 		}
-		results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+		results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 		if err != nil {
 			t.Fatal(err)
 		}

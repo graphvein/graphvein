@@ -29,6 +29,7 @@ var httpBlocked = setOf("Get", "Head", "Post", "PostForm", "DefaultClient",
 
 // syscallFiles may import syscall or golang.org/x/sys, with the reason.
 var syscallFiles = map[string]string{
+	"internal/connect/owner_unix.go":      "reads a settings file's owner and link count (Stat_t); graphvein connect leaves another user's file alone (ADR 0129)",
 	"cmd/profile/memory_windows.go":       "process memory and CPU queries for the developer profiler",
 	"internal/workspace/lock_unix.go":     "flock(2) on the workspace registry's lock file (ADR 0087), no network",
 	"internal/workspace/lock_windows.go":  "LockFileEx on the workspace registry's lock file (ADR 0087), no network",
@@ -48,6 +49,7 @@ var execPackages = map[string]string{
 	"internal/gitref":        "runs local git rev-parse, merge-base, ls-tree and cat-file with transports disabled (ADR 0056)",
 	"cmd/profile":            "developer profiler runs graphvein and reg.exe",
 	"internal/desktop":       "opens graphvein's own loopback URL with the system URL handler (rundll32, open, xdg-open); no network",
+	"internal/connect":       "graphvein connect only: asks opencode for its version, and after the user's yes runs claude mcp add or remove (ADR 0129); those programs are outside network controls",
 	"scripts/notices":        "licence notice generator runs go list with GOPROXY=off (ADR 0080); not linked into the binary",
 }
 

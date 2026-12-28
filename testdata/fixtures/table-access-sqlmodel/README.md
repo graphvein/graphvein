@@ -16,4 +16,8 @@ nothing, `"user"` claims the table) and `write_predicates` (R5-C3: a model
 in a write's predicate the payload keeps is `site_partial`; one inside a
 comparison is the documented gap).
 
+`app/loaded.py` holds rows CT-P7 and CT-P8 (T203): objects that a session read
+or a function returned, one function per form and refusal, which
+`scripts/oracle/sql_tables_loaded.sh` runs.
+
 No ignore files and no ignored paths: nothing needs an inert name.

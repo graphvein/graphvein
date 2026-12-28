@@ -1,0 +1,759 @@
+{
+  "api_version": 0,
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "login_checks": {
+    "assumptions": [],
+    "reasons": [
+      {
+        "id": "r-d415726d",
+        "reason": {
+          "cause": "mount",
+          "text": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+        },
+        "routes": 26
+      },
+      {
+        "id": "r-07b6b85a",
+        "reason": {
+          "cause": "status",
+          "file": "src/server/trpc.ts",
+          "line": 13,
+          "name": "protectedProcedure",
+          "place": "router",
+          "text": "protectedProcedure (src/server/trpc.ts:13) may refuse a request without a login. Its answer is only decided while the program runs."
+        },
+        "routes": 6
+      },
+      {
+        "id": "r-58b6b52b",
+        "reason": {
+          "cause": "handler",
+          "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+        },
+        "routes": 5
+      },
+      {
+        "id": "r-3d52fa5e",
+        "reason": {
+          "cause": "unread",
+          "text": "Graphvein couldn't read all code that runs before this procedure."
+        },
+        "routes": 3
+      }
+    ]
+  },
+  "repository": "rpc",
+  "root": null,
+  "scope": "production",
+  "transports": [
+    {
+      "callers_precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "calls": {
+        "by_status": {
+          "client_unproven": 1,
+          "dynamic": 1,
+          "linked": 49,
+          "type_mismatch": 1,
+          "unmatched": 2
+        },
+        "edges_from_unlinked": 0,
+        "linked_without_edge": 0,
+        "total": 54,
+        "unknown_scope": 0
+      },
+      "calls_modelled": true,
+      "endpoint_count": 27,
+      "endpoints": [
+        {
+          "caller_count": 7,
+          "file": "src/server/routers/post.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+          "line": 9,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE all",
+          "path": "article.all",
+          "paths": [
+            "article.all",
+            "post.all"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/server/routers/post.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20audited",
+          "line": 16,
+          "login_check": {
+            "reason_id": "r-07b6b85a",
+            "state": "not_known",
+            "why": "protectedProcedure (src/server/trpc.ts:13) may refuse a request without a login. Its answer is only decided while the program runs."
+          },
+          "name": "PROCEDURE audited",
+          "path": "article.audited",
+          "paths": [
+            "article.audited",
+            "post.audited"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 5,
+          "file": "src/server/routers/post.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20byId",
+          "line": 10,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE byId",
+          "path": "article.byId",
+          "paths": [
+            "article.byId",
+            "post.byId"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 2,
+          "file": "src/server/routers/post.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20comments.list",
+          "line": 25,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE comments.list",
+          "path": "article.comments.list",
+          "paths": [
+            "article.comments.list",
+            "post.comments.list"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/post.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20comments.votes.up",
+          "line": 27,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE comments.votes.up",
+          "path": "article.comments.votes.up",
+          "paths": [
+            "article.comments.votes.up",
+            "post.comments.votes.up"
+          ],
+          "procedure_type": "mutation",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 3,
+          "file": "src/server/routers/post.ts",
+          "flags": [],
+          "framework": "trpc",
+          "handler": "function:src/server/routers/post.ts#countPosts",
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+          "line": 17,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
+          "name": "PROCEDURE count",
+          "path": "article.count",
+          "paths": [
+            "article.count",
+            "post.count"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 4,
+          "file": "src/server/routers/post.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20create",
+          "line": 13,
+          "login_check": {
+            "reason_id": "r-07b6b85a",
+            "state": "not_known",
+            "why": "protectedProcedure (src/server/trpc.ts:13) may refuse a request without a login. Its answer is only decided while the program runs."
+          },
+          "name": "PROCEDURE create",
+          "path": "article.create",
+          "paths": [
+            "article.create",
+            "post.create"
+          ],
+          "procedure_type": "mutation",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/post.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20drafts.list",
+          "line": 32,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE drafts.list",
+          "path": "article.drafts.list",
+          "paths": [
+            "article.drafts.list",
+            "post.drafts.list"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/server/routers/post.ts",
+          "flags": [],
+          "framework": "trpc",
+          "handler": "function:src/server/services.ts#healthCheck",
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20health",
+          "line": 18,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
+          "name": "PROCEDURE health",
+          "path": "article.health",
+          "paths": [
+            "article.health",
+            "post.health"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 2,
+          "file": "src/server/routers/post.ts",
+          "flags": [],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20onAdd",
+          "line": 19,
+          "login_check": {
+            "reason_id": "r-07b6b85a",
+            "state": "not_known",
+            "why": "protectedProcedure (src/server/trpc.ts:13) may refuse a request without a login. Its answer is only decided while the program runs."
+          },
+          "name": "PROCEDURE onAdd",
+          "path": "article.onAdd",
+          "paths": [
+            "article.onAdd",
+            "post.onAdd"
+          ],
+          "procedure_type": "subscription",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/post.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20with-dash",
+          "line": 22,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE with-dash",
+          "path": "article.with-dash",
+          "paths": [
+            "article.with-dash",
+            "post.with-dash"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/server/serve.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/serve.ts#internalRouter.PROCEDURE%20flush",
+          "line": 7,
+          "login_check": {
+            "reason_id": "r-3d52fa5e",
+            "state": "not_known",
+            "why": "Graphvein couldn't read all code that runs before this procedure."
+          },
+          "name": "PROCEDURE flush",
+          "path": "flush",
+          "paths": [
+            "flush"
+          ],
+          "procedure_type": "mutation",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/server/routers/reports.ts",
+          "flags": [
+            "unrooted",
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/reports.ts#unusedRouter.PROCEDURE%20never",
+          "line": 8,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE never",
+          "path": "never",
+          "paths": [],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "unrooted"
+        },
+        {
+          "caller_count": 5,
+          "file": "src/server/root.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/root.ts#baseRouter.PROCEDURE%20ping",
+          "line": 10,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE ping",
+          "path": "ping",
+          "paths": [
+            "ping"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/reports.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/reports.ts#reportsRouter.PROCEDURE%20daily",
+          "line": 4,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE daily",
+          "path": "reports.daily",
+          "paths": [
+            "reports.daily"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/slow.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/slow.ts#slowRouter.PROCEDURE%20run",
+          "line": 4,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE run",
+          "path": "slow.run",
+          "paths": [
+            "slow.run"
+          ],
+          "procedure_type": "mutation",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 3,
+          "file": "src/server/routers/factory.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/factory.ts#createStatsRouter.PROCEDURE%20total",
+          "line": 6,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE total",
+          "path": "stats.total",
+          "paths": [
+            "stats.total"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/tag.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20add",
+          "line": 13,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE add",
+          "path": "tag.add",
+          "paths": [
+            "tag.add"
+          ],
+          "procedure_type": "mutation",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/tag.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20list",
+          "line": 5,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE list",
+          "path": "tag.groups.list",
+          "paths": [
+            "tag.groups.list",
+            "tag.list"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/tag.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20groups.one",
+          "line": 7,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE groups.one",
+          "path": "tag.groups.one",
+          "paths": [
+            "tag.groups.one"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/tag.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20one",
+          "line": 28,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE one",
+          "path": "tag.one",
+          "paths": [
+            "tag.one"
+          ],
+          "procedure_type": "mutation",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/tag.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20posts",
+          "line": 30,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
+          "name": "PROCEDURE posts",
+          "path": "tag.posts",
+          "paths": [
+            "tag.posts"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 1,
+          "file": "src/server/routers/tag.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20related",
+          "line": 31,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
+          "name": "PROCEDURE related",
+          "path": "tag.related",
+          "paths": [
+            "tag.related"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 0,
+          "file": "src/server/routers/tag.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20remove",
+          "line": 14,
+          "login_check": {
+            "reason_id": "r-07b6b85a",
+            "state": "not_known",
+            "why": "protectedProcedure (src/server/trpc.ts:13) may refuse a request without a login. Its answer is only decided while the program runs."
+          },
+          "name": "PROCEDURE remove",
+          "path": "tag.remove",
+          "paths": [
+            "tag.remove"
+          ],
+          "procedure_type": "mutation",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 3,
+          "file": "src/server/routers/user.procedure.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20guest",
+          "line": 12,
+          "login_check": {
+            "reason_id": "r-d415726d",
+            "state": "not_known",
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+          },
+          "name": "PROCEDURE guest",
+          "path": "user.guest",
+          "paths": [
+            "user.guest"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 2,
+          "file": "src/server/routers/user.procedure.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20me",
+          "line": 4,
+          "login_check": {
+            "reason_id": "r-07b6b85a",
+            "state": "not_known",
+            "why": "protectedProcedure (src/server/trpc.ts:13) may refuse a request without a login. Its answer is only decided while the program runs."
+          },
+          "name": "PROCEDURE me",
+          "path": "user.me",
+          "paths": [
+            "user.me"
+          ],
+          "procedure_type": "query",
+          "scope": null,
+          "status": "rooted"
+        },
+        {
+          "caller_count": 2,
+          "file": "src/server/routers/user.procedure.ts",
+          "flags": [
+            "handler_inline"
+          ],
+          "framework": "trpc",
+          "handler": null,
+          "id": "rpc_procedure:src/server/routers/user.procedure.ts#PROCEDURE%20renameProcedure",
+          "line": 6,
+          "login_check": {
+            "reason_id": "r-07b6b85a",
+            "state": "not_known",
+            "why": "protectedProcedure (src/server/trpc.ts:13) may refuse a request without a login. Its answer is only decided while the program runs."
+          },
+          "name": "PROCEDURE renameProcedure",
+          "path": "user.rename",
+          "paths": [
+            "user.rename"
+          ],
+          "procedure_type": "mutation",
+          "scope": null,
+          "status": "rooted"
+        }
+      ],
+      "frameworks": [
+        "trpc"
+      ],
+      "never_called": 5,
+      "openapi": null,
+      "precision": {
+        "label": "best_effort",
+        "reason": "default_branch",
+        "row": "D"
+      },
+      "roots": [
+        {
+          "by_status": {
+            "client_unproven": 1,
+            "dynamic": 1,
+            "linked": 49,
+            "type_mismatch": 1,
+            "unmatched": 2
+          },
+          "manifest": "package.json",
+          "root": ".",
+          "total": 54
+        }
+      ],
+      "transport": "rpc"
+    }
+  ]
+}

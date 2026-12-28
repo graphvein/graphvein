@@ -2,6 +2,7 @@
 //   #/api?transport=&tests=1&root=<root>&sel=<id>&gap=<transport>:<category>
 //        &tab=overview|callers|flow&hops=1&nm=0&tiers=<tier,...>&node=<id>&edge=<id>
 //        &peek=<identity>|0&back=<architecture hash>
+//        &login=none_seen|not_known|seen|declared&open=0&callers=checked
 // hops, nm, tiers, node and edge belong to the Flow tab (defaults: 2 hops,
 // near misses on, every tier shown, nothing selected). peek (T016i D4) is
 // the open code peek: on the Overview and Callers tabs the peeked node's
@@ -11,6 +12,8 @@
 // back with replaceHash, so reloading or sharing the URL restores the view.
 
 import { CATEGORY_ORDER, type Category } from "@/api/categories";
+import { LOGIN_STATES } from "@/api/loginCheck";
+import { NO_LOGIN_FILTER, type LoginFilter } from "@/sections/api/login/loginFilter";
 import { isTransport as isKnownTransport, type EntryTransport, type Transport } from "@/api/endpoints";
 import { parseHashQuery } from "@/router";
 import { FILTER_TIERS, type FilterTier } from "@/sections/api/flow/tiers";
@@ -77,6 +80,9 @@ export interface ApiParams {
    * then starts at the downstream side with the Tables column in view and
    * links back. Cleared when the endpoint or the tab changes. */
   back: string | null;
+  /** The endpoint list's login check filter (ADR 0131); open=0 leaves the
+   * routes opened on purpose out of none_seen. */
+  login: LoginFilter;
 }
 
 /** isArchitectureHash accepts only the Architecture section's own hashes
@@ -105,6 +111,7 @@ export const DEFAULT_PARAMS: ApiParams = {
   edge: null,
   peek: null,
   back: null,
+  login: NO_LOGIN_FILTER,
 };
 
 function isTransport(v: string): v is Transport {
@@ -145,6 +152,12 @@ export function parseTiers(value: string | null): FilterTier[] {
   return out.length === 0 ? [...FILTER_TIERS] : out;
 }
 
+function parseLogin(q: URLSearchParams): LoginFilter {
+  const state = LOGIN_STATES.find((s) => s === q.get("login")) ?? null;
+  const behind = state === "none_seen" && q.get("callers") === "checked";
+  return { state, leaveOpen: state === "none_seen" && !behind && q.get("open") === "0", ...(behind ? { behind } : {}) };
+}
+
 /** parseApiParams reads the section state from a location hash. */
 export function parseApiParams(hash: string): ApiParams {
   const q = parseHashQuery(hash);
@@ -166,6 +179,7 @@ export function parseApiParams(hash: string): ApiParams {
     edge: q.get("edge") || null,
     peek: q.get("peek") || null,
     back: isArchitectureHash(q.get("back")) ? q.get("back") : null,
+    login: parseLogin(q),
   };
 }
 
@@ -195,6 +209,9 @@ export function apiHash(p: ApiParams): string {
   if (p.edge !== null) q.set("edge", p.edge);
   if (p.peek !== null) q.set("peek", p.peek);
   if (p.back !== null) q.set("back", p.back);
+  if (p.login.state !== null) q.set("login", p.login.state);
+  if (p.login.leaveOpen) q.set("open", "0");
+  if (p.login.behind === true) q.set("callers", "checked");
   const s = q.toString();
   return s === "" ? "#/api" : `#/api?${s}`;
 }

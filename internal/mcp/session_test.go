@@ -19,6 +19,7 @@ import (
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/golden"
 	"github.com/graphvein/graphvein/internal/projectlink"
+	"github.com/graphvein/graphvein/internal/scan/scantest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -204,6 +205,62 @@ func TestSessionGoldens(t *testing.T) {
 			{"link_changes", args()},
 		})
 		golden.Check(t, filepath.Join("testdata", "session-api.golden.json"), single)
+
+		// Decision records (MC-58, ADR 0138).
+		droot := t.TempDir()
+		if err := os.CopyFS(droot, os.DirFS("../decision/testdata/records")); err != nil {
+			t.Fatal(err)
+		}
+		indexRepository(t, droot, w, "decisions")
+		decisionSession := runSession(t, Options{Root: droot, Repository: "decisions", Store: s, Version: "test", Now: fixedNow, FreshnessReuse: time.Hour}, droot, []toolCall{
+			{"decisions", args()},
+			{"decisions", args("limit", 2, "cursor", "2")},
+			{"decisions", args("status", "accepted")},
+			{"decisions", args("names", "services/orders/store.go")},
+			{"decisions", args("names", "GET /api/orders/:id")},
+			{"decisions", args("folder", "docs/adr", "status", "proposed")},
+			{"decisions", args("record", "docs/adr/0001-keep-orders-in-postgres.md")},
+			{"decisions", args("record", "docs/adr/0002-send-mail-from-a-queue.md")},
+			{"decisions", args("record", "docs/adr/README.md")},
+			{"decisions", args("record", "docs/adr/0001-keep-orders-in-postgres.md", "status", "accepted")},
+			{"decisions", args("status", "done")},
+			{"decisions", args("left_out", true, "limit", 2)},
+			{"decisions", args("left_out", true, "status", "accepted")},
+		})
+		golden.Check(t, filepath.Join("testdata", "session-decisions.golden.json"), decisionSession)
+
+		// Folders left out because of their name (MC-59, ADR 0144).
+		lroot := scantest.Checkout(t, "../../testdata/fixtures/left-out-folders")
+		indexRepository(t, lroot, w, "left-out")
+		leftOutSession := runSession(t, Options{Root: lroot, Repository: "left-out", Store: s, Version: "test", Now: fixedNow, FreshnessReuse: time.Hour}, lroot, []toolCall{
+			{"unresolved", args()},
+			{"unresolved", args("file", "static/")},
+		})
+		golden.Check(t, filepath.Join("testdata", "session-left-out.golden.json"), leftOutSession)
+		// The security overview (MC-60, ADR 0142).
+		sroot := t.TempDir()
+		if err := os.CopyFS(sroot, os.DirFS("../../testdata/fixtures/security-overview")); err != nil {
+			t.Fatal(err)
+		}
+		for from, to := range map[string]string{"_compose.yml": "compose.yml", "_env": ".env", "_Dockerfile": "Dockerfile", "_github": ".github", "stack/_compose.yml": "stack/compose.yml"} {
+			if err := os.Rename(filepath.Join(sroot, from), filepath.Join(sroot, to)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		indexRepository(t, sroot, w, "security")
+		securitySession := runSession(t, Options{Root: sroot, Repository: "security", Store: s, Version: "test", Now: fixedNow, FreshnessReuse: time.Hour}, sroot, []toolCall{
+			{"security", args()},
+			{"security", args("kind", "passwords", "limit", 5)},
+			{"security", args("kind", "passwords", "limit", 1, "cursor", "5", "detail", "full")},
+			{"security", args("kind", "ports", "limit", 4)},
+			{"security", args("kind", "login_checks")},
+			{"security", args("kind", "login_checks", "state", "all", "limit", 1, "detail", "full")},
+			{"security", args("kind", "secrets")},
+			{"security", args("state", "seen")},
+			{"security", args("kind", "login_checks", "state", "open")},
+			{"security", args("kind", "login_checks", "tests", true)},
+		})
+		golden.Check(t, filepath.Join("testdata", "session-security.golden.json"), securitySession)
 
 		// T104 EF: CLI commands and MCP tools (MC-34..MC-37) on the entry
 		// point fixture's synthetic records, served as a merged language

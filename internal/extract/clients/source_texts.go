@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 )
@@ -38,7 +39,45 @@ func reading(kind, text string) {
 
 // filePattern is an expression looked for in whole files. Its matches are
 // read through in, which keeps them for the link.
-type filePattern struct{ re *regexp.Regexp }
+type filePattern struct {
+	re *regexp.Regexp
+	// sign, when set, is a cheap look for what every match of re holds: a
+	// text without it is not searched.
+	sign func(code string) bool
+}
+
+// holding is the sign of an expression whose every match holds one of the
+// words.
+func holding(words ...string) func(string) bool {
+	return func(code string) bool {
+		for _, w := range words {
+			if strings.Contains(code, w) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
+// called is the sign of an expression whose every match holds one of the
+// words, any white space and an opening parenthesis.
+func called(words ...string) func(string) bool {
+	return func(code string) bool {
+		for _, w := range words {
+			for rest := code; ; {
+				_, after, ok := strings.Cut(rest, w)
+				if !ok {
+					break
+				}
+				if strings.HasPrefix(strings.TrimLeft(after, " \t\n\f\r"), "(") {
+					return true
+				}
+				rest = after
+			}
+		}
+		return false
+	}
+}
 
 type stripping struct {
 	text string
@@ -50,6 +89,9 @@ type foundKey struct{ re, code string }
 // in returns the submatch indexes of every match in code; the result is
 // shared and must not be changed.
 func (p filePattern) in(t *sourceTexts, code string) [][]int {
+	if p.sign != nil && !p.sign(code) {
+		return nil
+	}
 	if t != nil {
 		if list, ok := t.found[foundKey{p.re.String(), code}]; ok {
 			return list

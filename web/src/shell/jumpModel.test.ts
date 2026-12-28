@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parseSearch, SEARCH_KINDS, searchPath, type SearchAnswer, type SearchItem, type SearchKind } from "@/api/search";
-import { addRecent, buildGroups, chipOrder, parseRecent, RECENT_MAX, recentForIndex, recentKey, servedIndex, flatRows, highlight, matchWorkspace, move, nextGroup, NO_EDITOR_LINK, NO_OPERATION_LINE, NO_ROUTE_EDITOR_LINK, NO_TABLE_EDITOR_LINK, noResultText, targetOf, type JumpRow, type WorkspaceEntry } from "@/shell/jumpModel";
+import { addRecent, buildGroups, chipOrder, parseRecent, RECENT_MAX, recentForIndex, recentKey, servedIndex, flatRows, highlight, matchWorkspace, move, nextGroup, NO_DECISION_EDITOR_LINK, NO_EDITOR_LINK, NO_OPERATION_LINE, NO_ROUTE_EDITOR_LINK, NO_TABLE_EDITOR_LINK, noResultText, shownLabel, targetOf, type JumpRow, type WorkspaceEntry } from "@/shell/jumpModel";
 
 function item(kind: SearchKind, label: string, extra: Partial<SearchItem> = {}): SearchItem {
   return {
@@ -22,6 +22,7 @@ function item(kind: SearchKind, label: string, extra: Partial<SearchItem> = {}):
     qualified_name: null,
     source: null,
     language: null,
+    number: null,
     ...extra,
   };
 }
@@ -93,6 +94,7 @@ describe("jump-to model", () => {
     const ide = { link: "vscode://file/x:3:1", line: 3, column: 1, exact: true, line_only: false, caveat: null };
     const row = (it: SearchItem): JumpRow => ({ type: "item", key: "k", item: it });
     expect(targetOf(row(item("route", "/a", { id: "route:a#GET%20%2Fa", test: true })))).toEqual({ kind: "hash", hash: "#/api?tests=1&sel=route%3Aa%23GET%2520%252Fa", repository: "app" });
+    expect(targetOf(row(item("symbol", "post.byId", { id: "rpc_procedure:a#PROCEDURE%20byId", node_kind: "rpc_procedure" })))).toEqual({ kind: "hash", hash: "#/api?sel=rpc_procedure%3Aa%23PROCEDURE%2520byId", repository: "app" });
     expect(targetOf(row(item("operation", "/a", { id: "route:a" })))).toEqual({ kind: "hash", hash: "#/explorer?route=route%3Aa", repository: "app" });
     expect(targetOf(row(item("table", "users", { id: "table:m#users" })))).toEqual({ kind: "hash", hash: "#/schema?sel=table%3Am%23users", repository: "app" });
     expect(targetOf(row(item("symbol", "f", { ide })))).toEqual({ kind: "editor", link: ide.link, repository: "app" });
@@ -105,6 +107,16 @@ describe("jump-to model", () => {
     expect(targetOf(row(item("route", "/a", { id: "route:a" })), true)).toEqual({ kind: "none", reason: NO_ROUTE_EDITOR_LINK });
     expect(targetOf(row(item("table", "users", { id: "table:m#users" })), true)).toEqual({ kind: "none", reason: NO_TABLE_EDITOR_LINK });
     expect(targetOf({ type: "workspace", key: "w", entry: WS[0] as WorkspaceEntry })).toEqual({ kind: "workspace", id: "shop~1" });
+  });
+
+  it("opens a decision record in its section and shows its number once", () => {
+    const record = item("decision", "ADR 0042: Send mail from a queue", { id: "decision_record:docs/adr/0042-mail.md", file: "docs/adr/0042-mail.md", number: "0042" });
+    const row: JumpRow = { type: "item", key: "k", item: record };
+    expect(targetOf(row)).toEqual({ kind: "hash", hash: "#/decisions?sel=docs%2Fadr%2F0042-mail.md", repository: "app" });
+    expect(targetOf(row, true)).toEqual({ kind: "none", reason: NO_DECISION_EDITOR_LINK });
+    expect(shownLabel(record)).toBe("Send mail from a queue");
+    expect(shownLabel({ ...record, number: null })).toBe(record.label);
+    expect(shownLabel(item("file", "ADR 0042: x", { number: "0042" }))).toBe("ADR 0042: x");
   });
 
   it("highlights the first folded match only", () => {

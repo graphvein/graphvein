@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/python"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // modelClaimRows maps every claim-contract row (T018c1's rows and T018c2's
@@ -92,7 +93,7 @@ func parseAll(t *testing.T, sources map[string]string) (map[string]facts.Facts, 
 	for i, f := range paths {
 		jobs[i] = parse.Job{Language: "python", Source: raw[f]}
 	}
-	err := parse.Consume(context.Background(), jobs, parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}, func(i int, r parse.Result) {
+	err := parse.Consume(context.Background(), jobs, parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}, func(i int, r parse.Result) {
 		if r.Err != nil || r.Root == nil {
 			t.Fatalf("%s: %v", paths[i], r.Err)
 		}

@@ -53,7 +53,8 @@ func TestNoCredentialInAnyTool(t *testing.T) {
 		for _, tl := range tools {
 			ask(tl.name, map[string]any{})
 			for _, args := range []map[string]any{{"limit": 500}, {"limit": 500, "scope": "all"}, {"limit": 500, "scope": "all", "detail": "full"}, {"limit": 500, "detail": "full"}, {"term": "https", "limit": 500}, {"term": "users"},
-				{"transport": "cli"}, {"transport": "cli", "tier": "inferred"}, {"transport": "mcp"}, {"transport": "mcp", "tier": "inferred"}, {"target": "users"}, {"target": "accounts"}, {"target": "GET /api/items"}} {
+				{"transport": "cli"}, {"transport": "cli", "tier": "inferred"}, {"transport": "mcp"}, {"transport": "mcp", "tier": "inferred"}, {"target": "users"}, {"target": "accounts"}, {"target": "GET /api/items"},
+				{"kind": "passwords", "tests": true, "limit": 500, "detail": "full"}, {"kind": "ports", "limit": 500, "detail": "full"}, {"kind": "login_checks", "state": "all", "limit": 500, "detail": "full"}} {
 				ask(tl.name, args)
 			}
 		}

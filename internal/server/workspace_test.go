@@ -771,13 +771,13 @@ func TestWorkspaceCacheBounds(t *testing.T) {
 	c := newAnswerCache(ih, budget)
 	c.limit = 200
 	for i := 0; i < 5; i++ {
-		c.put(fmt.Sprintf("k%d", i), "fp", 0, http.Header{}, make([]byte, 60))
+		c.put(fmt.Sprintf("k%d", i), "fp", 0, http.Header{}, make([]byte, 60), nil)
 	}
 	if c.size > 200 || len(c.entries) != 3 || c.entries["k0"] != nil || c.entries["k4"] == nil || budget.total != c.size {
 		t.Fatalf("index limit: size %d entries %d budget %d", c.size, len(c.entries), budget.total)
 	}
 	other := newAnswerCache(ih, budget)
-	other.put("o", "fp", 0, http.Header{}, make([]byte, 100))
+	other.put("o", "fp", 0, http.Header{}, make([]byte, 100), nil)
 	if budget.total > budget.limit || other.entries["o"] != nil {
 		t.Fatalf("total limit: budget %d, other cached %v", budget.total, other.entries["o"] != nil)
 	}
@@ -786,7 +786,7 @@ func TestWorkspaceCacheBounds(t *testing.T) {
 		t.Fatalf("after invalidate: budget %d size %d", budget.total, c.size)
 	}
 	// An answer computed before an invalidation is not stored after it.
-	c.put("late", "fp", 0, http.Header{}, []byte("x"))
+	c.put("late", "fp", 0, http.Header{}, []byte("x"), nil)
 	if c.entries["late"] != nil {
 		t.Fatal("an answer of an old generation was stored")
 	}

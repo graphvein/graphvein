@@ -1,6 +1,6 @@
 # ADR 0128 - Paths handed to a function, a hook or a component
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-25
 
 ## Context

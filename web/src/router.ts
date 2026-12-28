@@ -23,6 +23,11 @@ export const SECTIONS: readonly Section[] = [
   { id: "explorer", label: "Explorer", available: true },
   { id: "architecture", label: "Architecture", available: true },
   { id: "schema", label: "Schema", available: true },
+  // What the code and the deployment files declare about security (T167).
+  { id: "security", label: "Security", available: true },
+  // The decision records of the repository (T170): what was decided. Review
+  // is the place for what is still to be decided.
+  { id: "decisions", label: "Decisions", available: true },
   { id: "changes", label: "Changes", available: true },
   // "What Graphvein couldn't read" (T040): before Review, no count tag
   // (a total would add routes, calls and files).

@@ -1983,7 +1983,7 @@
           "diagnostic": "route_unmounted",
           "expression": "relayed",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -2000,7 +2000,7 @@
           "diagnostic": "route_unmounted",
           "expression": "lonely",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       }
     ],

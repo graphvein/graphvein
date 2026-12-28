@@ -12,7 +12,15 @@ import (
 // argumentNames are the annotations besides the mapping ones whose
 // arguments are kept: the packages an application scans and the property
 // files it adds.
-var argumentNames = map[string]bool{"SpringBootApplication": true, "ComponentScan": true, "PropertySource": true}
+var argumentNames = map[string]bool{"SpringBootApplication": true, "ComponentScan": true, "PropertySource": true,
+	// What a request or response holds (docs/contract/claims/route-shape-spring.md).
+	"RequestParam": true, "PathVariable": true, "RequestHeader": true, "CookieValue": true, "RequestPart": true, "RequestBody": true, "ModelAttribute": true, "ResponseStatus": true,
+	"JsonProperty": true, "JsonIgnore": true, "JsonIgnoreProperties": true, "JsonInclude": true, "JsonFormat": true, "JsonGetter": true, "JsonSetter": true,
+	"Getter": true, "Setter": true, "Accessors": true,
+	// Who may call a route (docs/contract/claims/login-checks.md).
+	"PreAuthorize": true, "Secured": true, "RolesAllowed": true, "Order": true, "Profile": true, "EnableMethodSecurity": true, "EnableGlobalMethodSecurity": true,
+	"Component": true, "Service": true, "Repository": true, "Configuration": true,
+	"Min": true, "Max": true, "DecimalMin": true, "DecimalMax": true, "Size": true, "Length": true, "Range": true, "Pattern": true, "Digits": true}
 
 // constantTypes are the field types a constant that is part of a path can
 // have (JLS 15.29), floating-point ones left out.
@@ -52,7 +60,7 @@ func springFacts(source []byte, root *parse.Node, identities map[*parse.Node]str
 		r.typeDeclaration(c, "", false, out)
 	}
 	r.findHooks(root, false)
-	out.Hooks = r.hooks
+	out.Hooks, out.Security = r.hooks, r.security
 	return out
 }
 
@@ -60,6 +68,7 @@ type springReader struct {
 	source     []byte
 	identities map[*parse.Node]string
 	hooks      []facts.JavaHook
+	security   []facts.JavaSecurity
 }
 
 func (r *springReader) hook(name, value string, n *parse.Node) {
@@ -197,6 +206,7 @@ func (r *springReader) typeDeclaration(n *parse.Node, owner string, inInterface 
 	t := facts.JavaType{Path: facts.Join(owner, name), Kind: tk[0], Node: r.identities[n], Abstract: hasModifier(m, "abstract"), Span: facts.Span(n.Fields["name"])}
 	t.Inner = owner != "" && !inInterface && t.Kind == "class" && !hasModifier(m, "static")
 	t.Annotations = r.annotations(m)
+	r.shapeOfType(n, m, &t)
 	for _, c := range n.Children {
 		switch c.Kind {
 		case "superclass", "super_interfaces", "extends_interfaces":
@@ -253,6 +263,7 @@ func (r *springReader) typeName(n *parse.Node) string {
 func (r *springReader) body(body *parse.Node, t *facts.JavaType, out *facts.JavaFacts) {
 	isInterface := t.Kind == "interface" || t.Kind == "annotation"
 	for _, c := range body.Children {
+		r.member(c, t, isInterface)
 		switch c.Kind {
 		case "enum_body_declarations":
 			r.body(c, t, out)
@@ -266,7 +277,7 @@ func (r *springReader) body(body *parse.Node, t *facts.JavaType, out *facts.Java
 				}
 				name := facts.Text(d.Fields["name"])
 				value := d.Fields["value"]
-				if constant && value != nil && d.Fields["dimensions"] == nil && constantTypes[str] {
+				if constant && value != nil && d.Fields["dimensions"] == nil && (constantTypes[str] || str == "String[]") {
 					t.Constants = append(t.Constants, facts.JavaConstant{Name: name, Type: strings.TrimPrefix(str, "java.lang."), Value: r.expr(value, 0)})
 				} else if name != "" {
 					t.Fields = append(t.Fields, name)
@@ -274,6 +285,7 @@ func (r *springReader) body(body *parse.Node, t *facts.JavaType, out *facts.Java
 			}
 		case "method_declaration":
 			r.method(c, t)
+			r.configures(c, t)
 		default:
 			r.typeDeclaration(c, t.Path, isInterface, out)
 		}
@@ -294,10 +306,20 @@ func (r *springReader) method(n *parse.Node, t *facts.JavaType) {
 	if override && !mapping && !objectMethods[name] {
 		t.Overrides++
 	}
-	if !keep || name == "" {
+	parameters := r.parameters(n.Fields["parameters"])
+	bound := false
+	for _, p := range parameters {
+		bound = bound || len(p.Annotations) > 0
+	}
+	if !keep && !bound || name == "" {
 		return
 	}
 	out := facts.JavaMethod{Name: name, Node: r.identities[n], Static: hasModifier(m, "static"), Annotations: list, Returns: r.typeName(n.Fields["type"]), ReturnArg: r.typeArgument(n.Fields["type"])}
+	for _, word := range []string{"static", "private", "final"} {
+		if out.Closed == "" && hasModifier(m, word) {
+			out.Closed = word
+		}
+	}
 	if n.Fields["dimensions"] != nil || n.Fields["type"] != nil && n.Fields["type"].Kind == "array_type" {
 		out.Returns, out.ReturnArg = "[]", ""
 	}
@@ -310,6 +332,9 @@ func (r *springReader) method(n *parse.Node, t *facts.JavaType) {
 				out.Params = append(out.Params, name)
 			}
 		}
+	}
+	if mapping || bound {
+		r.handler(n, parameters, &out)
 	}
 	t.Methods = append(t.Methods, out)
 }
@@ -429,6 +454,10 @@ func (r *springReader) expr(n *parse.Node, depth int) facts.JavaExpr {
 		if list := children(); len(list) == 1 {
 			return r.expr(list[0], depth+1)
 		}
+	case "array_creation_expression":
+		if v := n.Fields["value"]; v != nil {
+			return r.expr(v, depth+1)
+		}
 	case "binary_expression":
 		left, right := n.Fields["left"], n.Fields["right"]
 		if left != nil && right != nil && facts.Text(n.Fields["operator"]) == "+" || left != nil && right != nil && len(n.Tokens) == 1 && n.Tokens[0] == "+" {
@@ -438,7 +467,7 @@ func (r *springReader) expr(n *parse.Node, depth int) facts.JavaExpr {
 			}
 			return facts.JavaExpr{Kind: facts.JavaConcat, Items: items}
 		}
-	case "element_value_array_initializer":
+	case "element_value_array_initializer", "array_initializer":
 		out := facts.JavaExpr{Kind: facts.JavaArray}
 		for _, c := range children() {
 			out.Items = append(out.Items, r.expr(c, depth+1))

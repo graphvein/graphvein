@@ -249,7 +249,7 @@ func Run(t *testing.T, shard int) {
 				var diags []contract.Diagnostic
 				func() {
 					if tier == entry.TierInferred {
-						defer entry.SetInferredOverride(0.85)()
+						defer entry.SetInferredOverride(0.8)()
 					}
 					nodes, _, diags = tsr0.RecordsAt(t, root)
 				}()

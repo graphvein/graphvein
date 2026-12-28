@@ -190,7 +190,7 @@ export function CoverageTable({ data, focus }: { data: PrecisionResponse; focus:
                   const n = c.facts?.by_language[r.language] ?? 0;
                   const hl = c.key === focus.column;
                   return n > 0 ? (
-                    <td key={c.key} className={cn(TD, "tabular-nums", hl && "bg-brand-soft/55", c.precise && "font-semibold text-brand-text")} data-cell={`${r.language}:${c.key}`}>
+                    <td key={c.key} className={cn(TD, "tabular-nums", hl && "bg-brand-soft/55", c.precise && "font-semibold text-precise")} data-cell={`${r.language}:${c.key}`}>
                       {formatCount(n)}
                     </td>
                   ) : (

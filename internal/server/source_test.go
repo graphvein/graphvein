@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -443,6 +444,48 @@ func TestSourceWindow(t *testing.T) {
 	})
 }
 
+// TestSourcePages: from reads a file page by page, by the node of the file or
+// of a declaration in it.
+func TestSourcePages(t *testing.T) {
+	backends(t, func(t *testing.T, w, s store.Store) {
+		root := peekRoot(t, w)
+		opt := testOptions(root, s)
+		const file = "file:long.ts#long.ts"
+		b := getSource(t, opt, file, "&from=1")
+		if *b.Source.FirstLine != 1 || len(b.Source.Lines) != MaxSourceLines || b.Source.Truncated || *b.Source.File.LineCount != 452 || *b.Source.Highlight != (highlight{1, 0, 400, 6}) {
+			t.Errorf("first page: %d, %d lines, %+v", *b.Source.FirstLine, len(b.Source.Lines), b.Source.Highlight)
+		}
+		b = getSource(t, opt, file, "&from=401")
+		if *b.Source.FirstLine != 401 || len(b.Source.Lines) != 52 || b.Source.Lines[51] != "}" || *b.Source.Highlight != (highlight{401, 0, 452, 1}) {
+			t.Errorf("last page: %d, %d lines, %+v", *b.Source.FirstLine, len(b.Source.Lines), b.Source.Highlight)
+		}
+		// Past the end (the file got shorter): its last lines.
+		if b = getSource(t, opt, file, "&from=9000"); *b.Source.FirstLine != 53 || len(b.Source.Lines) != MaxSourceLines {
+			t.Errorf("past the end: %d, %d lines", *b.Source.FirstLine, len(b.Source.Lines))
+		}
+		// A page without a line of the span has no highlight.
+		if b = getSource(t, opt, "function:tail.ts#tailTarget", "&from=1"); b.Source.Highlight == nil || b.Source.Highlight.StartLine != 21 {
+			t.Errorf("span on the page: %+v", b.Source.Highlight)
+		}
+		if b = getSource(t, opt, "function:exact.ts#exactTarget", "&from=10"); b.Source.Highlight != nil || b.Source.State != sourceExact {
+			t.Errorf("span before the page: %+v", b.Source.Highlight)
+		}
+		if b = getSource(t, opt, "function:exact.ts#exactTarget", "&mark=FETCH&context=0"); !jsonEqual(b.Source.Marks, []sourceMark{{2, [][2]int{{9, 14}}}}) {
+			t.Errorf("marks %+v", b.Source.Marks)
+		}
+		if b = getSource(t, opt, "function:exact.ts#exactTarget", "&mark=FETCH&case=1"); b.Source.Marks != nil {
+			t.Errorf("marks with case %+v", b.Source.Marks)
+		}
+		// Changed since the index: the page is shown, no highlight.
+		if err := os.WriteFile(filepath.Join(root, "exact.ts"), []byte("// other\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if b = getSource(t, opt, "function:exact.ts#exactTarget", "&from=1"); b.Source.State != sourceChanged || b.Source.Highlight != nil || len(b.Source.Lines) != 1 {
+			t.Errorf("changed: %+v", b.Source)
+		}
+	})
+}
+
 func TestSourceParameters(t *testing.T) {
 	opt := handlerOptions(t)
 	id := "&id=" + url.QueryEscape("function:a.ts#f")
@@ -464,12 +507,78 @@ func TestSourceParameters(t *testing.T) {
 		{"context=0" + id, 404},
 		{"context=50" + id, 404},
 		{"context=050" + id, 404},
+		{"from=0" + id, 400},
+		{"from=-1" + id, 400},
+		{"from=x" + id, 400},
+		{"from=" + id, 400},
+		{"from=1&context=8" + id, 400},
+		{"mark=" + id, 400},
+		{"line=0" + id, 400},
+		{"line=" + id, 400},
+		{"line=1&line=2" + id, 400},
+		{"line=2" + id, 404},
+		{"mark=(&regexp=1" + id, 400},
+		{"case=1" + id, 400},
+		{"mark=a&case=2" + id, 400},
+		{"from=1&mark=a&case=1" + id, 404},
 		{"unknown=1" + id, 404},
 	} {
 		rec := get(t, opt, http.MethodGet, "/api/v0/source?"+tc.query, nil)
 		want := map[int]string{400: "bad_request", 404: "not_found"}[tc.status]
 		if rec.Code != tc.status || errorCode(t, rec) != want {
 			t.Errorf("%s: status %d %s, want %d", tc.query, rec.Code, rec.Body.String(), tc.status)
+		}
+	}
+}
+
+// TestSourceLine shows one line of a stored file in place of the node's span:
+// also of a stored file without a node, never of any other file.
+func TestSourceLine(t *testing.T) {
+	backends(t, func(t *testing.T, w, s store.Store) {
+		root := peekRoot(t, w)
+		opt := testOptions(root, s)
+		id := func(file string) string {
+			out, err := contract.Identity("file", file, file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return out
+		}
+		b := getSource(t, opt, id("exact.ts"), "&line=2&context=1")
+		if b.Source.State != sourceExact || *b.Source.FirstLine != 1 || len(b.Source.Lines) != 3 || !reflect.DeepEqual(b.Source.Highlight, &highlight{2, 2, 2, 21}) || b.Node.IDE == nil || b.Node.IDE.Line != 2 {
+			t.Errorf("line 2: %+v, link %+v", b.Source, b.Node.IDE)
+		}
+		if rec := get(t, opt, http.MethodGet, "/api/v0/source?line=999&id="+url.QueryEscape(id("exact.ts")), nil); rec.Code != http.StatusBadRequest {
+			t.Errorf("a line past the end: %d", rec.Code)
+		}
+		if err := os.WriteFile(filepath.Join(root, "exact.ts"), []byte("// new\nexport const a = 1;\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if b = getSource(t, opt, id("exact.ts"), "&line=2&context=1"); b.Source.State != sourceChanged || b.Source.Reason != nil || b.Source.Highlight != nil || len(b.Source.Lines) == 0 {
+			t.Errorf("a changed file: %+v", b.Source)
+		}
+		if b = getSource(t, opt, id("exact.ts"), "&line=20"); b.Source.State != sourceChanged || b.Source.Reason == nil || *b.Source.Reason != reasonOutOfRange {
+			t.Errorf("a line the changed file no longer has: %+v", b.Source)
+		}
+		if err := os.WriteFile(filepath.Join(root, "new.ts"), []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		for _, file := range []string{"new.ts", ".git/config"} {
+			if rec := get(t, opt, http.MethodGet, "/api/v0/source?line=1&id="+url.QueryEscape(id(file)), nil); rec.Code != http.StatusNotFound {
+				t.Errorf("%s is not stored and is served: %d", file, rec.Code)
+			}
+		}
+	})
+}
+
+func TestStoredFileNode(t *testing.T) {
+	hashes := map[string]string{"graphvein.yaml": "sha256:1"}
+	if n, ok := storedFileNode("file:graphvein.yaml#graphvein.yaml", hashes); !ok || n.File != "graphvein.yaml" {
+		t.Errorf("a stored file without a node: %+v %v", n, ok)
+	}
+	for _, id := range []string{"file:other.yaml#other.yaml", "file:graphvein.yaml#x", "function:graphvein.yaml#graphvein.yaml", "nope"} {
+		if _, ok := storedFileNode(id, hashes); ok {
+			t.Errorf("%s names a stored file", id)
 		}
 	}
 }
@@ -560,7 +669,7 @@ func TestTextMatchOverlap(t *testing.T) {
 	n := contract.Node{File: "a.ts", Span: &span, ContentHash: contract.ContentHash([]byte("aba"))}
 	hashes := map[string]string{"a.ts": contract.ContentHash([]byte("indexed before the edit"))}
 	files := &confinedReader{root: root, hashes: hashes, reads: map[string]fileRead{}}
-	got := sourceOf(n, hashes, files, 3)
+	got := sourceOf(n, hashes, files, sourceWindow{around: 3})
 	if got.State != sourceChanged || got.Reason == nil || *got.Reason != reasonNotUnique || got.Highlight != nil {
 		t.Fatalf("state %s, reason %v, highlight %+v", got.State, got.Reason, got.Highlight)
 	}

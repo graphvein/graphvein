@@ -12,6 +12,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/indexrun"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -105,7 +106,7 @@ func TestRemovedFileWording(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		writeFiles(t, root, map[string]string{
 			"keep.ts": "export function keep() {\n  return 1;\n}\n",
 			"gone.ts": "export function gone() {\n  return 2;\n}\n",
@@ -163,7 +164,7 @@ func TestRefMergeBaseFromIndexedCommit(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		writeFiles(t, root, map[string]string{"a.ts": "export function a() {\n  return 1;\n}\n"})
 		git(t, root, "init", "-q", "-b", "master")
 		git(t, root, "add", "-A")

@@ -14,7 +14,7 @@ DC-F1, DCD), implemented by `internal/extract/deploy` (`Contract`).
 `DefaultFileNames` and `DefaultOverrideFileNames`) for the server's row
 CD4. Every file is read on its own: compose files are never merged
 (`compose.yml` and `compose.override.yml` are two sets of facts),
-`extends` and `include` are not followed, and nothing runs. Mapping
+A file that `include` or `extends` names is read as one more file, and nothing runs. Mapping
 services to components, ingress TLS and database engines are server
 computations (rows CD1, CD3, AT2, AE2 in `internal/server/architecture*.go`).
 
@@ -39,7 +39,8 @@ Attributes (values as written, `null` when absent):
 | `build_context` | the context resolved against the compose file's directory, repository-relative; absent when interpolated, absolute, remote (URL, `git@`) or outside the repository; `.` when `build` gives no context (the specification's default, per file) |
 | `build_dockerfile` | `dockerfile` resolved against `build_context`; absent when not written (the context's default `Dockerfile` is not assumed), interpolated, absolute or unresolvable. `dockerfile_inline` is not read |
 | `depends_on` | names, short (list) or long (mapping) form |
-| `ports` | short entries `{as_written, interpolated}`, long entries `{target, published, protocol, interpolated}` |
+| `ports` | short entries `{as_written, interpolated, line}`, long entries `{target, published, protocol, host_ip, interpolated, line}`; a member of a long entry is absent when it is not written |
+| `network_mode` | as written; absent when not written |
 | `environment_urls` | DC-S2 entries `{name, scheme, host, interpolated}` |
 | `traefik_routers` | DC-T1 entries `{router, rule, entrypoints, tls, tls_enabled, tls_certresolver, interpolated}`; `tls_enabled` is the `tls` value parsed as a boolean (`strconv.ParseBool`), else null |
 | `traefik_enable`, `traefik_enabled` | Review fix: the `traefik.enable` label as written and parsed as a boolean (`strconv.ParseBool`, as Traefik's label decoder), null when absent or not parsed |
@@ -60,7 +61,8 @@ written) and `interpolated`.
 
 - **DC-S1** `compose.yml`, `compose.yaml`, `docker-compose*.yml`/`.yaml`,
   `compose.*.yml`/`.yaml`, and (T096) a `.yml`/`.yaml` file a committed
-  compose command names with `-f`/`--file` (below), with a `services`
+  compose command names with `-f`/`--file` (below) or another Compose file
+  names under `include` or `extends`, with a `services`
   mapping: one node per service.
   YAML anchors and merge keys (`<<`) are resolved. Refused, with one
   `deploy_compose_unread` info diagnostic and no node from the file: YAML
@@ -104,7 +106,7 @@ written) and `interpolated`.
 - **DCD** (the unknown branch) everything else: nginx, CDK, Kubernetes,
   Helm, Traefik static configuration files, `.env` (beyond DC-S1's
   `COMPOSE_FILE` line) and `env_file`,
-  `extends`, `include`, compose files under other names that no command names
+  compose files under other names that no command, `include` or `extends` names
   (`dev.docker-compose.yml`, `podman-compose.yml`), merges across files.
 
 ## Compose file names (T096)

@@ -109,6 +109,10 @@
       "form": "async_function",
       "framework": "nextjs",
       "handler": "function:next/app/actions.ts#t016dSave",
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "shape": {
         "version": 2
       },
@@ -318,8 +322,33 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
+  },
+  "login_check": {
+    "assumption_ids": [],
+    "checks": [],
+    "file": "next/app/actions.ts",
+    "framework": "nextjs",
+    "handler": "function:next/app/actions.ts#t016dSave",
+    "id": "server_action:next/app/actions.ts#ACTION%20t016dSave",
+    "kind": "server_action",
+    "line": 5,
+    "method": "",
+    "off": [],
+    "path": "t016dSave",
+    "path_known": true,
+    "reads": [],
+    "reason_count": 0,
+    "reason_ids": [],
+    "reasons": [],
+    "state": "none_seen",
+    "steps": [],
+    "tables_read_complete": false,
+    "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+    "tables_written": [],
+    "tables_written_by_check": [],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
   },
   "near_misses": [],
   "near_misses_incomplete": 0,

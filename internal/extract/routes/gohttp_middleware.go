@@ -6,6 +6,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/testscope"
 )
 
 // Router-level middleware of gin and chi routes (task T029, row
@@ -89,7 +90,9 @@ const maxGoMWChains = 64
 func (l *goLinker) recordUse(at goAt, e *facts.GoExpr, recv goValue) {
 	g := &l.groupMW
 	span := l.callSpan(at, e)
-	key := fmt.Sprintf("%s:%d:%d:%d:%d", at.rec.file, span.StartLine, span.StartColumn, span.EndLine, span.EndColumn)
+	// Two Use calls of one chain (`g.Use(a).Use(b).GET(...)`) stand at one
+	// place: their depth in the chain tells them apart.
+	key := fmt.Sprintf("%s:%d:%d:%d:%d:%d", at.rec.file, span.StartLine, span.StartColumn, span.EndLine, span.EndColumn, chainDepth(e))
 	if g.seen == nil {
 		g.seen = map[string]bool{}
 	}
@@ -102,6 +105,16 @@ func (l *goLinker) recordUse(at goAt, e *facts.GoExpr, recv goValue) {
 		u.mw = append(u.mw, goMW{expr: &e.Args[i], text: goArgText(e.Args[i]), file: at.rec.file, span: span, at: at})
 	}
 	g.uses = append(g.uses, u)
+}
+
+// chainDepth is the number of calls a method chain holds before e.
+func chainDepth(e *facts.GoExpr) int {
+	n := 0
+	for e != nil && e.Callee != nil {
+		e = e.Callee.Object
+		n++
+	}
+	return n
 }
 
 // recordGroupArgs keeps the middleware arguments of a gin Group (after
@@ -170,6 +183,23 @@ func placeBefore(rec *goRecord, span contract.Span, p goPoint) string {
 type goMWPath struct {
 	entries []goMW
 	unknown []goMWUnknown
+	// test marks a chain that test code builds.
+	test bool
+}
+
+// productionPaths leaves out the chains that only tests build, unless they
+// are all there is.
+func productionPaths(paths []goMWPath) []goMWPath {
+	var out []goMWPath
+	for _, p := range paths {
+		if !p.test {
+			out = append(out, p)
+		}
+	}
+	if len(out) == 0 {
+		return paths
+	}
+	return out
 }
 
 // routeMiddleware computes a registration's router-level middleware: the
@@ -204,6 +234,7 @@ func (l *goLinker) routeMiddleware(g *goGraph, reg *goRegistration) ([]map[strin
 		}
 		return nil, nil
 	}
+	paths = productionPaths(paths)
 	// Entries every chain states are facts, in the first chain's order;
 	// the others are unknown (some chains only).
 	key := func(m goMW) string {
@@ -271,7 +302,12 @@ func (l *goLinker) groupMWRoute(reg *goRegistration, rm goRouteMW) {
 func unknownAttrs(list []goMWUnknown) []map[string]any {
 	var out []map[string]any
 	for _, u := range list {
-		out = append(out, map[string]any{"reason": u.reason, "expression": u.expression, "file": u.file, "span": u.span})
+		m := map[string]any{"reason": u.reason, "expression": u.expression, "file": u.file, "span": u.span}
+		if u.reason == goNotMounted {
+			// It names no middleware, as Express's entry of the same form.
+			delete(m, "expression")
+		}
+		out = append(out, m)
 	}
 	return out
 }
@@ -332,10 +368,11 @@ func (l *goLinker) withChain(id string) []goMW {
 }
 
 // mwPaths walks from obj, at p, up to the roots: each chain's middleware,
-// outermost first. lead reports that obj is the registration's object or a
+// outermost first. A router that nothing serves, or whose mount is not
+// read, ends the chain with an unknown entry. lead reports that obj is the registration's object or a
 // With above it whose middleware the route attribute already lists. ok is
 // false when the chain budget ran out.
-func (l *goLinker) mwPaths(g *goGraph, obj, from string, p goPoint, lead bool, onPath map[string]bool, budget *int) ([]goMWPath, bool) {
+func (l *goLinker) mwPaths(g *goGraph, obj, from string, p goPoint, lead bool, onPath map[string]bool, budget *int) (out []goMWPath, ok bool) {
 	if onPath[obj] {
 		return nil, true
 	}
@@ -351,8 +388,15 @@ func (l *goLinker) mwPaths(g *goGraph, obj, from string, p goPoint, lead bool, o
 	if !(lead && o.kind == "with") {
 		own = l.groupMW.args[obj]
 	}
-	var out []goMWPath
-	ok := true
+	inTest := func(file string) bool { return testscope.Classify(file, l.rules) == testscope.Test }
+	if inTest(o.file) {
+		defer func() {
+			for i := range out {
+				out[i].test = true
+			}
+		}()
+	}
+	ok = true
 	isRoot := false
 	for _, r := range g.roots {
 		if r == obj {
@@ -387,10 +431,12 @@ func (l *goLinker) mwPaths(g *goGraph, obj, from string, p goPoint, lead bool, o
 		*budget -= len(out)
 		return out, *budget >= 0
 	}
+	above := false
 	for _, e := range g.in[obj] {
-		if e.blocked != "" {
+		if !attaches(e) {
 			continue
 		}
+		above = true
 		for _, up := range l.edgePoints(e, obj) {
 			parentLead := lead && o.kind == "with" && e.kind == "same" && l.objects[e.parent] != nil && l.objects[e.parent].kind == "with" && o.parent == e.parent
 			ps, fine := l.mwPaths(g, e.parent, obj, up.point, parentLead, onPath, budget)
@@ -399,14 +445,40 @@ func (l *goLinker) mwPaths(g *goGraph, obj, from string, p goPoint, lead bool, o
 			}
 			for _, pp := range ps {
 				unk := append(append([]goMWUnknown(nil), pp.unknown...), up.unknown...)
-				out = append(out, goMWPath{entries: concatMW(pp.entries, own, here.entries), unknown: append(unk, here.unknown...)})
+				out = append(out, goMWPath{entries: concatMW(pp.entries, own, here.entries), unknown: append(unk, here.unknown...), test: pp.test || up.point.rec != nil && inTest(up.point.rec.file)})
 			}
 			if *budget < 0 {
 				return out, false
 			}
 		}
 	}
+	if !above {
+		// The router's own middleware runs wherever it is served; what
+		// stands above it is not known.
+		tagShape("SH-S18/unmounted")
+		span := o.span
+		switch c, found := l.groupMW.ctors[obj]; {
+		case found:
+			span = c.span
+		case span.StartLine == 0:
+			span = p.span
+		}
+		out = append(out, goMWPath{entries: concatMW(own, here.entries), unknown: append([]goMWUnknown{{reason: goNotMounted, file: o.file, span: span}}, here.unknown...)})
+		*budget--
+		return out, *budget >= 0
+	}
 	return out, ok
+}
+
+// goNotMounted is the unknown entry's reason for a route whose router no
+// served router is found above (row SH-S18, form unmounted).
+const goNotMounted = "not mounted from a proven app: middleware of the routers above is not read"
+
+// attaches reports an edge whose parent's middleware runs before the
+// child's routes. A prefix that is not read, or that no path is claimed
+// through, does not change what runs.
+func attaches(e goEdge) bool {
+	return e.blocked == "" || e.blocked == "route_prefix_unresolved" || e.blocked == goRegexpParam
 }
 
 func concatMW(lists ...[]goMW) []goMW {

@@ -366,6 +366,7 @@ type goLinker struct {
 	// echoPres are the echo Pre calls on proven echo objects (GE-C3);
 	// pathMW are the path middleware modes of each route they affect.
 	echoPres []goEchoPre
+	echoMW   goEchoMW
 	pathMW   map[string][]string
 	// precedenceRefused are the echo and mux routes GE-C2 or GM-C2 took
 	// every path of, unknown-prefix entries included.
@@ -574,6 +575,15 @@ func (l *goLinker) diagnostic(file, code, expression string, span contract.Span)
 	l.diagnostics = append(l.diagnostics, contract.Diagnostic{Type: "diagnostic", File: file, Code: code, Severity: severity, Message: fmt.Sprintf("%s at %d:%d-%d:%d", expression, span.StartLine, span.StartColumn, span.EndLine, span.EndColumn)})
 }
 
+// goUnreadText counts the places of a file with Go router code that is not
+// read.
+func goUnreadText(total int) string {
+	if total == 1 {
+		return "Go router code is not read in 1 place"
+	}
+	return fmt.Sprintf("Go router code is not read in %d places", total)
+}
+
 // goUnreadDiagnostic reports a file's D forms: one info diagnostic with
 // the total and the count per form, sorted by form.
 func goUnreadDiagnostic(file string, unread map[string]int) []contract.Diagnostic {
@@ -591,7 +601,7 @@ func goUnreadDiagnostic(file string, unread map[string]int) []contract.Diagnosti
 	for i, form := range forms {
 		parts[i] = fmt.Sprintf("%s=%d", form, unread[form])
 	}
-	return []contract.Diagnostic{{Type: "diagnostic", File: file, Severity: "info", Code: "go_routes_unread", Message: fmt.Sprintf("%d Go router forms are outside the route claim contract and claim nothing (%s)", total, strings.Join(parts, ", "))}}
+	return []contract.Diagnostic{{Type: "diagnostic", File: file, Severity: "info", Code: "go_routes_unread", Message: fmt.Sprintf("%s (%s)", goUnreadText(total), strings.Join(parts, ", "))}}
 }
 
 // goPackage is golang.Package, cached per directory.

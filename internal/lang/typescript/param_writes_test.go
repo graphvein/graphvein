@@ -3,7 +3,6 @@ package typescript
 import (
 	"context"
 	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -11,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // TestPWContract keeps the parameter-write claim contract table of
@@ -139,7 +139,7 @@ func TestParameterWriteForms(t *testing.T) {
 	}
 	for _, c := range cases {
 		src := []byte("function f(p, q = (p, 1)) { " + c.body + "; return p }\n")
-		results, err := parse.Batch(context.Background(), []parse.Job{{Language: c.language, Source: src}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+		results, err := parse.Batch(context.Background(), []parse.Job{{Language: c.language, Source: src}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 		if err != nil || results[0].Err != nil {
 			t.Fatal(err, results[0].Err)
 		}

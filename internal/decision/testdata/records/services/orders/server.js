@@ -1,0 +1,6 @@
+const express = require('express')
+const app = express()
+app.get('/api/orders', (req, res) => res.json([]))
+app.post('/api/orders', (req, res) => res.sendStatus(201))
+app.get('/api/orders/:id', (req, res) => res.json({}))
+app.listen(3000)

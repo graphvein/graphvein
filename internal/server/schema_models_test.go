@@ -211,7 +211,7 @@ func TestModelTableList(t *testing.T) {
 		{"not claimed", []contract.Diagnostic{diag(codeModelNotClaimed, "b.py:3: class X")}, nil, both, "may_be_incomplete", []string{"model_not_claimed"}},
 		// T018f Revision 2 (B1): a .py file the index did not read, or a
 		// scanner gap that may hide one, may define tables.
-		{"python too large", []contract.Diagnostic{diag("file_too_large", "file exceeds 10 byte parsing limit")}, nil, both, "may_be_incomplete", []string{"python_unread"}},
+		{"python too large", []contract.Diagnostic{diag("file_too_large", "the file is larger than 10 bytes, the limit for reading a file")}, nil, both, "may_be_incomplete", []string{"python_unread"}},
 		{"python parse failed", []contract.Diagnostic{diag("parse_failed", "parsing b.py: x")}, nil, both, "may_be_incomplete", []string{"python_unread"}},
 		{"python extract failed", []contract.Diagnostic{diag("extract_failed", "x")}, nil, both, "may_be_incomplete", []string{"python_unread"}},
 		{"python not read by scanner", nil, []contract.Diagnostic{{File: "c.py", Code: "file_read"}}, both, "may_be_incomplete", []string{"python_unread"}},

@@ -1,0 +1,593 @@
+{
+  "q=%28insert+into%7Cupdate%29+orders%5Cb\u0026regexp=1\u0026path=services%2F%2A%2A%2F%2A.ts": {
+    "api_version": 0,
+    "by_scope": {
+      "documentation": {
+        "files": 0,
+        "lines": 0
+      },
+      "generated": {
+        "files": 0,
+        "lines": 0
+      },
+      "production": {
+        "files": 1,
+        "lines": 2
+      },
+      "test": {
+        "files": 0,
+        "lines": 0
+      }
+    },
+    "files": [
+      {
+        "changed": false,
+        "file": "services/orders/src/store.ts",
+        "id": "file:services/orders/src/store.ts#services%2Forders%2Fsrc%2Fstore.ts",
+        "lines": 2,
+        "matches": [
+          {
+            "ide": {
+              "column": 17,
+              "exact": true,
+              "line": 2,
+              "link": "vscode://file/{ROOT}/services/orders/src/store.ts:2:17"
+            },
+            "in": {
+              "id": "function:services/orders/src/store.ts#save",
+              "kind": "function",
+              "method": null,
+              "name": "save",
+              "path": null,
+              "test": false
+            },
+            "line": 2,
+            "ranges": [
+              [
+                14,
+                32
+              ]
+            ],
+            "text": "return query('INSERT INTO orders (id) VALUES ($1)', order.id);"
+          },
+          {
+            "ide": {
+              "column": 17,
+              "exact": true,
+              "line": 6,
+              "link": "vscode://file/{ROOT}/services/orders/src/store.ts:6:17"
+            },
+            "in": {
+              "id": "function:services/orders/src/store.ts#settle",
+              "kind": "function",
+              "method": null,
+              "name": "settle",
+              "path": null,
+              "test": false
+            },
+            "line": 6,
+            "ranges": [
+              [
+                14,
+                27
+              ]
+            ],
+            "text": "return query(\"UPDATE orders SET state = 'settled' WHERE id = $1\", order.id);"
+          }
+        ],
+        "repository": "fixture",
+        "scope": "production"
+      }
+    ],
+    "limit": 100,
+    "long_lines": 0,
+    "members": [
+      {
+        "checkout": true,
+        "ide": {
+          "available": true,
+          "editor": "vscode",
+          "error": null,
+          "label": "Open in VS Code",
+          "source": "builtin"
+        },
+        "indexed": true,
+        "long_lines": 0,
+        "not_reached": 0,
+        "not_read": 0,
+        "path_files": 4,
+        "repository": "fixture",
+        "searched": 4,
+        "total": {
+          "files": 1,
+          "lines": 2
+        }
+      }
+    ],
+    "not_reached": 0,
+    "not_read": 0,
+    "offset": 0,
+    "path_files": 4,
+    "project": null,
+    "query": "(insert into|update) orders\\b",
+    "scope": "production",
+    "searched": 4,
+    "time_limit_seconds": 10,
+    "total": {
+      "files": 1,
+      "lines": 2
+    }
+  },
+  "q=ORDERS.CREATED\u0026case=1": {
+    "api_version": 0,
+    "by_scope": {
+      "documentation": {
+        "files": 0,
+        "lines": 0
+      },
+      "generated": {
+        "files": 0,
+        "lines": 0
+      },
+      "production": {
+        "files": 0,
+        "lines": 0
+      },
+      "test": {
+        "files": 0,
+        "lines": 0
+      }
+    },
+    "files": [],
+    "limit": 100,
+    "long_lines": 0,
+    "members": [
+      {
+        "checkout": true,
+        "ide": {
+          "available": true,
+          "editor": "vscode",
+          "error": null,
+          "label": "Open in VS Code",
+          "source": "builtin"
+        },
+        "indexed": true,
+        "long_lines": 0,
+        "not_reached": 0,
+        "not_read": 0,
+        "path_files": 10,
+        "repository": "fixture",
+        "searched": 10,
+        "total": {
+          "files": 0,
+          "lines": 0
+        }
+      }
+    ],
+    "not_reached": 0,
+    "not_read": 0,
+    "offset": 0,
+    "path_files": 10,
+    "project": null,
+    "query": "ORDERS.CREATED",
+    "scope": "production",
+    "searched": 10,
+    "time_limit_seconds": 10,
+    "total": {
+      "files": 0,
+      "lines": 0
+    }
+  },
+  "q=orders\u0026path=nowhere": {
+    "api_version": 0,
+    "by_scope": {
+      "documentation": {
+        "files": 0,
+        "lines": 0
+      },
+      "generated": {
+        "files": 0,
+        "lines": 0
+      },
+      "production": {
+        "files": 0,
+        "lines": 0
+      },
+      "test": {
+        "files": 0,
+        "lines": 0
+      }
+    },
+    "files": [],
+    "limit": 100,
+    "long_lines": 0,
+    "members": [
+      {
+        "checkout": true,
+        "ide": {
+          "available": true,
+          "editor": "vscode",
+          "error": null,
+          "label": "Open in VS Code",
+          "source": "builtin"
+        },
+        "indexed": true,
+        "long_lines": 0,
+        "not_reached": 0,
+        "not_read": 0,
+        "path_files": 0,
+        "repository": "fixture",
+        "searched": 0,
+        "total": {
+          "files": 0,
+          "lines": 0
+        }
+      }
+    ],
+    "not_reached": 0,
+    "not_read": 0,
+    "offset": 0,
+    "path_files": 0,
+    "project": null,
+    "query": "orders",
+    "scope": "production",
+    "searched": 0,
+    "time_limit_seconds": 10,
+    "total": {
+      "files": 0,
+      "lines": 0
+    }
+  },
+  "q=orders.created": {
+    "api_version": 0,
+    "by_scope": {
+      "documentation": {
+        "files": 2,
+        "lines": 2
+      },
+      "generated": {
+        "files": 1,
+        "lines": 1
+      },
+      "production": {
+        "files": 2,
+        "lines": 3
+      },
+      "test": {
+        "files": 1,
+        "lines": 2
+      }
+    },
+    "files": [
+      {
+        "changed": false,
+        "file": "services/mailer/worker.py",
+        "id": "file:services/mailer/worker.py#services%2Fmailer%2Fworker.py",
+        "lines": 1,
+        "matches": [
+          {
+            "ide": {
+              "column": 14,
+              "exact": true,
+              "line": 3,
+              "link": "vscode://file/{ROOT}/services/mailer/worker.py:3:14"
+            },
+            "in": {
+              "id": "constant:services/mailer/worker.py#SUBSCRIBE",
+              "kind": "constant",
+              "method": null,
+              "name": "SUBSCRIBE",
+              "path": null,
+              "test": false
+            },
+            "line": 3,
+            "ranges": [
+              [
+                13,
+                27
+              ]
+            ],
+            "text": "SUBSCRIBE = \"orders.created\""
+          }
+        ],
+        "repository": "fixture",
+        "scope": "production"
+      },
+      {
+        "changed": false,
+        "file": "services/orders/src/app.ts",
+        "id": "file:services/orders/src/app.ts#services%2Forders%2Fsrc%2Fapp.ts",
+        "lines": 2,
+        "matches": [
+          {
+            "ide": {
+              "column": 44,
+              "exact": true,
+              "line": 7,
+              "link": "vscode://file/{ROOT}/services/orders/src/app.ts:7:44"
+            },
+            "in": null,
+            "line": 7,
+            "ranges": [
+              [
+                43,
+                57
+              ]
+            ],
+            "text": "const TOPIC = process.env.ORDERS_TOPIC ?? 'orders.created';"
+          },
+          {
+            "ide": {
+              "column": 12,
+              "exact": true,
+              "line": 11,
+              "link": "vscode://file/{ROOT}/services/orders/src/app.ts:11:12"
+            },
+            "in": {
+              "id": "route:services/orders/src/app.ts#POST%20%2Forders",
+              "kind": "route",
+              "method": "POST",
+              "name": "POST /orders",
+              "path": "/orders",
+              "test": false
+            },
+            "line": 11,
+            "ranges": [
+              [
+                9,
+                23
+              ]
+            ],
+            "text": "publish('orders.created', req.body);"
+          }
+        ],
+        "repository": "fixture",
+        "scope": "production"
+      }
+    ],
+    "limit": 100,
+    "long_lines": 0,
+    "members": [
+      {
+        "checkout": true,
+        "ide": {
+          "available": true,
+          "editor": "vscode",
+          "error": null,
+          "label": "Open in VS Code",
+          "source": "builtin"
+        },
+        "indexed": true,
+        "long_lines": 0,
+        "not_reached": 0,
+        "not_read": 0,
+        "path_files": 10,
+        "repository": "fixture",
+        "searched": 10,
+        "total": {
+          "files": 2,
+          "lines": 3
+        }
+      }
+    ],
+    "not_reached": 0,
+    "not_read": 0,
+    "offset": 0,
+    "path_files": 10,
+    "project": null,
+    "query": "orders.created",
+    "scope": "production",
+    "searched": 10,
+    "time_limit_seconds": 10,
+    "total": {
+      "files": 2,
+      "lines": 3
+    }
+  },
+  "q=orders.created\u0026scope=all\u0026limit=3\u0026offset=2\u0026editor=zed": {
+    "api_version": 0,
+    "by_scope": {
+      "documentation": {
+        "files": 2,
+        "lines": 2
+      },
+      "generated": {
+        "files": 1,
+        "lines": 1
+      },
+      "production": {
+        "files": 2,
+        "lines": 3
+      },
+      "test": {
+        "files": 1,
+        "lines": 2
+      }
+    },
+    "files": [
+      {
+        "changed": false,
+        "file": "services/mailer/worker.py",
+        "id": "file:services/mailer/worker.py#services%2Fmailer%2Fworker.py",
+        "lines": 1,
+        "matches": [
+          {
+            "ide": {
+              "column": 14,
+              "exact": true,
+              "line": 3,
+              "link": "zed://file/{ROOT}/services/mailer/worker.py:3:14"
+            },
+            "in": {
+              "id": "constant:services/mailer/worker.py#SUBSCRIBE",
+              "kind": "constant",
+              "method": null,
+              "name": "SUBSCRIBE",
+              "path": null,
+              "test": false
+            },
+            "line": 3,
+            "ranges": [
+              [
+                13,
+                27
+              ]
+            ],
+            "text": "SUBSCRIBE = \"orders.created\""
+          }
+        ],
+        "repository": "fixture",
+        "scope": "production"
+      },
+      {
+        "changed": false,
+        "file": "services/orders/src/app.ts",
+        "id": "file:services/orders/src/app.ts#services%2Forders%2Fsrc%2Fapp.ts",
+        "lines": 2,
+        "matches": [
+          {
+            "ide": {
+              "column": 44,
+              "exact": true,
+              "line": 7,
+              "link": "zed://file/{ROOT}/services/orders/src/app.ts:7:44"
+            },
+            "in": null,
+            "line": 7,
+            "ranges": [
+              [
+                43,
+                57
+              ]
+            ],
+            "text": "const TOPIC = process.env.ORDERS_TOPIC ?? 'orders.created';"
+          },
+          {
+            "ide": {
+              "column": 12,
+              "exact": true,
+              "line": 11,
+              "link": "zed://file/{ROOT}/services/orders/src/app.ts:11:12"
+            },
+            "in": {
+              "id": "route:services/orders/src/app.ts#POST%20%2Forders",
+              "kind": "route",
+              "method": "POST",
+              "name": "POST /orders",
+              "path": "/orders",
+              "test": false
+            },
+            "line": 11,
+            "ranges": [
+              [
+                9,
+                23
+              ]
+            ],
+            "text": "publish('orders.created', req.body);"
+          }
+        ],
+        "repository": "fixture",
+        "scope": "production"
+      }
+    ],
+    "limit": 3,
+    "long_lines": 0,
+    "members": [
+      {
+        "checkout": true,
+        "ide": {
+          "available": true,
+          "editor": "zed",
+          "error": null,
+          "label": "Open in Zed",
+          "source": "request"
+        },
+        "indexed": true,
+        "long_lines": 0,
+        "not_reached": 0,
+        "not_read": 0,
+        "path_files": 10,
+        "repository": "fixture",
+        "searched": 10,
+        "total": {
+          "files": 6,
+          "lines": 8
+        }
+      }
+    ],
+    "not_reached": 0,
+    "not_read": 0,
+    "offset": 2,
+    "path_files": 10,
+    "project": null,
+    "query": "orders.created",
+    "scope": "all",
+    "searched": 10,
+    "time_limit_seconds": 10,
+    "total": {
+      "files": 6,
+      "lines": 8
+    }
+  },
+  "q=orders.deleted": {
+    "api_version": 0,
+    "by_scope": {
+      "documentation": {
+        "files": 0,
+        "lines": 0
+      },
+      "generated": {
+        "files": 0,
+        "lines": 0
+      },
+      "production": {
+        "files": 0,
+        "lines": 0
+      },
+      "test": {
+        "files": 0,
+        "lines": 0
+      }
+    },
+    "files": [],
+    "limit": 100,
+    "long_lines": 0,
+    "members": [
+      {
+        "checkout": true,
+        "ide": {
+          "available": true,
+          "editor": "vscode",
+          "error": null,
+          "label": "Open in VS Code",
+          "source": "builtin"
+        },
+        "indexed": true,
+        "long_lines": 0,
+        "not_reached": 0,
+        "not_read": 0,
+        "path_files": 10,
+        "repository": "fixture",
+        "searched": 10,
+        "total": {
+          "files": 0,
+          "lines": 0
+        }
+      }
+    ],
+    "not_reached": 0,
+    "not_read": 0,
+    "offset": 0,
+    "path_files": 10,
+    "project": null,
+    "query": "orders.deleted",
+    "scope": "production",
+    "searched": 10,
+    "time_limit_seconds": 10,
+    "total": {
+      "files": 0,
+      "lines": 0
+    }
+  }
+}

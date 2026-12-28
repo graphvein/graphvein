@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
   },
   "repository": "scope",
@@ -75,6 +75,10 @@
           "framework": "express",
           "id": "route:docs/server/index.js#GET%20%2Fdocuments%2F%3Aid",
           "line": 12,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /documents/:id",
           "path": "/documents/{id}",
@@ -128,6 +132,10 @@
           "framework": "express",
           "id": "route:api/server.js#GET%20%2Fexport",
           "line": 20,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /export",
           "path": "/export",
@@ -178,6 +186,11 @@
           "framework": "express",
           "id": "route:api/server.js#GET%20%2Fflows%2F%3Aid",
           "line": 17,
+          "login_check": {
+            "front": "called by 1 route of docs without a login check",
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /flows/:id",
           "path": "/flows/{id}",
@@ -228,6 +241,10 @@
           "framework": "express",
           "id": "route:api/server.js#DELETE%20%2Fflows%2F%3Aid",
           "line": 18,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "DELETE",
           "name": "DELETE /flows/:id",
           "path": "/flows/{id}",
@@ -278,6 +295,10 @@
           "framework": "express",
           "id": "route:api/server.js#GET%20%2Fhealth",
           "line": 19,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /health",
           "path": "/health",
@@ -328,6 +349,10 @@
           "framework": "express",
           "id": "route:doc/tools/preview.js#GET%20%2Fpreview",
           "line": 12,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /preview",
           "path": "/preview",

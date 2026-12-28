@@ -3,12 +3,12 @@ package clientsnotread
 import (
 	"context"
 	"path"
-	"path/filepath"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // input parses every script of sources and fills the pass's input.
@@ -25,7 +25,7 @@ func input(t *testing.T, sources map[string]string) Input {
 			jobs = append(jobs, parse.Job{Language: l, Source: []byte(s)})
 		}
 	}
-	err := parse.Consume(context.Background(), jobs, parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}, func(i int, r parse.Result) {
+	err := parse.Consume(context.Background(), jobs, parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}, func(i int, r parse.Result) {
 		if r.Err != nil {
 			t.Errorf("%s: %v", files[i], r.Err)
 			return

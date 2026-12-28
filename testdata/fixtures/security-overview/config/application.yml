@@ -1,0 +1,6 @@
+app:
+  # Trap: a reference whose name holds a dash, without a default.
+  client-secret: ${my-app.client-secret}
+  api-secret: ${my-app.api-secret:planted-spring-3}
+tokens:
+  planted-secret-key: planted-user-2

@@ -28,12 +28,12 @@ func readCompose(file string, source []byte) ([]contract.Node, error) {
 			tag("DCD/empty")
 			return nil, nil
 		}
-		return nil, fmt.Errorf("YAML refused: %w", err)
+		return nil, fmt.Errorf("YAML refused: %w", secretclass.ParseError(err))
 	}
 	var extra yaml.Node
 	if err := dec.Decode(&extra); !errors.Is(err, io.EOF) {
 		if err != nil {
-			return nil, fmt.Errorf("YAML refused: %w", err)
+			return nil, fmt.Errorf("YAML refused: %w", secretclass.ParseError(err))
 		}
 		return nil, errors.New("several YAML documents")
 	}
@@ -49,14 +49,15 @@ func readCompose(file string, source []byte) ([]contract.Node, error) {
 		return nil, err
 	}
 	var services *yaml.Node
+	bound := false
 	var after []int // lines of the top-level keys, to bound service spans
 	for _, p := range top {
 		after = append(after, p.key.Line)
 		switch p.key.Value {
 		case "services":
 			services = p.value
-		case "include":
-			tag("DCD/include")
+		case "networks":
+			bound = bindsAddress(p.value)
 		}
 	}
 	if services == nil || isNull(services) {
@@ -83,9 +84,46 @@ func readCompose(file string, source []byte) ([]contract.Node, error) {
 		if err != nil {
 			return nil, fmt.Errorf("service %q: %w", p.key.Value, err)
 		}
+		if bound {
+			tag("DC-S1/network_address")
+			n.Attributes["network_address"] = true
+		}
 		nodes = append(nodes, n)
 	}
 	return nodes, nil
+}
+
+// bindingOption is the option of a bridge network that names the address its
+// containers' ports are opened on when an entry names none.
+const bindingOption = "com.docker.network.bridge.host_binding_ipv4"
+
+// bindsAddress reports a network of the file that sets bindingOption. Which
+// service is on it is not followed.
+func bindsAddress(networks *yaml.Node) bool {
+	member := func(n *yaml.Node, key string) *yaml.Node {
+		if n = resolve(n); n == nil || n.Kind != yaml.MappingNode {
+			return nil
+		}
+		fields, err := pairs(n)
+		if err != nil {
+			return nil
+		}
+		for _, f := range fields {
+			if f.key.Value == key {
+				return f.value
+			}
+		}
+		return nil
+	}
+	if networks = resolve(networks); networks == nil || networks.Kind != yaml.MappingNode {
+		return false
+	}
+	for i := 1; i < len(networks.Content); i += 2 {
+		if options := member(networks.Content[i], "driver_opts"); options != nil && member(options, bindingOption) != nil {
+			return true
+		}
+	}
+	return false
 }
 
 // service builds one deploy_service node.
@@ -138,6 +176,11 @@ func service(file string, p pair, lines []string, bounds []int) (contract.Node, 
 			}
 			tag("DC-S1/ports")
 			attrs["ports"] = ports
+		case "network_mode":
+			if s, ok := scalar(f.value); ok {
+				tag("DC-S1/network_mode")
+				attrs["network_mode"] = s
+			}
 		case "environment":
 			env, err := keyValues(f.value)
 			if err != nil {
@@ -153,8 +196,6 @@ func service(file string, p pair, lines []string, bounds []int) (contract.Node, 
 			attrs["traefik_enable"], attrs["traefik_enabled"] = traefikEnable(labels)
 		case "command":
 			command = f.value
-		case "extends":
-			tag("DCD/extends")
 		}
 	}
 	if name, _ := attrs["image_name"].(string); traefikImage(name) {
@@ -302,7 +343,8 @@ func dependsOn(value *yaml.Node) ([]string, error) {
 }
 
 // portList reads `ports`: short entries as written, long entries by their
-// target, published and protocol keys.
+// target, published, protocol and host_ip keys, each with its line. ReadPort
+// (ports.go) says what an entry publishes.
 func portList(value *yaml.Node) ([]any, error) {
 	out := []any{}
 	if isNull(value) {
@@ -314,7 +356,7 @@ func portList(value *yaml.Node) ([]any, error) {
 	for _, item := range value.Content {
 		item = resolve(item)
 		if s, ok := scalar(item); ok {
-			entry := map[string]any{"as_written": s, "interpolated": interpolated(s)}
+			entry := map[string]any{"as_written": s, "interpolated": interpolated(s), "line": item.Line}
 			out = append(out, entry)
 			continue
 		}
@@ -325,11 +367,11 @@ func portList(value *yaml.Node) ([]any, error) {
 		if err != nil {
 			return nil, err
 		}
-		entry := map[string]any{}
+		entry := map[string]any{"line": item.Line}
 		written := false
 		for _, f := range fields {
 			switch f.key.Value {
-			case "target", "published", "protocol":
+			case "target", "published", "protocol", "host_ip":
 				if s, ok := scalar(f.value); ok {
 					entry[f.key.Value] = s
 					written = written || interpolated(s)

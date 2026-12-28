@@ -14,7 +14,7 @@ copy the directory to a temporary repository and restore the real names:
 | `_compose.yml` | `compose.yml` | DC-S1 (image with tag and digest, build with context and Dockerfile, long `depends_on`, short and long ports, an interpolated image), DC-S2 (URL with a password, interpolated hosts, a password with a raw `/`, a `|` after the port, plain secrets: none stored), DC-T1, DC-T2 and an other argument (DCD) |
 | `_compose.deploy.yml` | `compose.deploy.yml` | per-file reading: `build` string form, mapping-form labels with `tls: true` (DC-T1), an interpolated `tls`, a middleware label (DCD), an interpolated router name |
 | `_compose.override.yml` | `compose.override.yml` | the directory's default override: a service with neither build nor image (server row CD4, Compose's default merge; the oracle checks the discovery and merge) |
-| `ops/_docker-compose.yaml` | `ops/docker-compose.yaml` | anchors and a merge key, `include` and `extends` (DCD), contexts that are relative, outside the repository, remote and interpolated |
+| `ops/_docker-compose.yaml` | `ops/docker-compose.yaml` | anchors and a merge key, `include` and `extends` of files that are not there (SO-23), contexts that are relative, outside the repository, remote and interpolated |
 | `_docker-compose.broken.yml` | `docker-compose.broken.yml` | unknown anchor: refused |
 | `_compose.dup.yml` | `compose.dup.yml` | duplicate key: refused |
 | `_compose.empty.yml` | `compose.empty.yml` | no `services`: DCD |

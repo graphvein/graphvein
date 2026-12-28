@@ -2,13 +2,13 @@ package python
 
 import (
 	"context"
-	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 func syntaxFiles(t *testing.T, sources map[string]string) (map[string]facts.Facts, map[string][]byte) {
@@ -27,7 +27,7 @@ func syntaxFiles(t *testing.T, sources map[string]string) (map[string]facts.Fact
 	for _, file := range paths {
 		jobs = append(jobs, parse.Job{Language: "python", Source: raw[file]})
 	}
-	err := parse.Consume(context.Background(), jobs, parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}, func(i int, r parse.Result) {
+	err := parse.Consume(context.Background(), jobs, parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}, func(i int, r parse.Result) {
 		if r.Err != nil || r.SyntaxError {
 			t.Fatalf("%s: %v syntax=%v", paths[i], r.Err, r.SyntaxError)
 		}

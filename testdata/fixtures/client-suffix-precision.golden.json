@@ -680,6 +680,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "ANY",
         "middleware": [],
         "paths": [
@@ -773,6 +777,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "ANY",
         "middleware": [],
         "paths": [
@@ -866,6 +874,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -978,6 +990,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [

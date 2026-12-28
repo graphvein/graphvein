@@ -258,6 +258,8 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 	// Gate SG: route shape syntax (T029 SH-F, docs/extract/route-shape.md);
 	// handler registrations in every file.
 	shape := newShapeCapture(p, out.Imports)
+	login := newLoginCapture(out.Imports)
+	login.constants(root)
 	queries := newQueryCapture(out.Imports)
 	// Gates OG and OL: outbound HTTP call syntax (ADR 0107).
 	outbound := newOutboundCapture(out.Imports)
@@ -283,6 +285,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 				decorated[def.Start] = true
 			}
 			id, _ := ownerFor(def)
+			login.decorated(n, scope, conditional || exits[scope])
 			for _, c := range n.Children {
 				if c.Kind == "decorator" {
 					if def != nil {
@@ -311,6 +314,9 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			}
 			if class {
 				shape.class(n, child)
+				if scope == 0 {
+					login.class(n, classDecorators[n.Start], child)
+				}
 				p.Scopes[child].Conditional = conditional
 			}
 			b := facts.PythonBinding{Identity: id, Stable: !conditional, Guarded: guardedAt(n.Start), ClassScope: child, Value: facts.RouteExpr{Kind: n.Kind, Name: q}, End: int(n.End)}
@@ -364,6 +370,12 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			} else {
 				walk(n.Fields["body"], child, id, q, false, modelCtx{cond: true, owner: symbol})
 				shape.function(n, child)
+				queries.function(n, child, classDecorators[n.Start])
+				class := ""
+				if p.Scopes[scope].Class {
+					class = p.Scopes[scope].Name
+				}
+				login.function(n, child, class, decoratorNames(classDecorators[n.Start]))
 				if models != nil && scope == 0 && !conditional && !decorated[n.Start] {
 					models.helper(n, child)
 				}
@@ -424,6 +436,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			}
 			queries.target(n.Fields["left"])
 			shape.assign(n, scope)
+			login.override(n, scope)
 			outbound.assign(n, scope, conditional, scope > 0 && !p.Scopes[scope].Class && p.Scopes[p.Scopes[scope].Parent].Class)
 		case "augmented_assignment", "named_expression", "for_statement", "for_in_clause":
 			left := n.Fields["left"]
@@ -479,6 +492,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 			}
 			markRoutesList(n, routesLists)
 			shape.call(n, scope)
+			login.global(n, scope, conditional || lazy > 0 || exits[scope])
 			if models != nil {
 				models.call(n, scope, mctx)
 			}
@@ -495,7 +509,7 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 				}
 			}
 		case "identifier":
-			queries.identifier(n, scope)
+			queries.identifier(n, scope, mctx.owner)
 		case "attribute":
 			queries.attribute(n, scope, mctx.owner)
 		case "return_statement", "raise_statement":
@@ -568,17 +582,11 @@ func extractSyntax(file string, source []byte, root *parse.Node, out *facts.Fact
 		p.Models = models.finish()
 	}
 	p.Shape = shape.finish()
+	out.Login = login.finish()
 	p.Outbound = outbound.finish()
 	// Gate AG: Alembic revision syntax (T101, ADR 0111).
 	p.Alembic = captureAlembic(root, out.Imports)
-	if found, annotations, uses, ok := queries.finish(root, models != nil, p.Scopes); ok {
-		if p.Models == nil {
-			p.Models = &facts.PythonModels{Version: facts.PythonModelsVersion}
-		}
-		p.Models.Queries = found
-		p.Models.Annotations = annotations
-		p.Models.Uses = uses
-	}
+	p.Models = queries.finish(root, models != nil, p.Scopes, p.Models)
 	out.Python = p
 }
 

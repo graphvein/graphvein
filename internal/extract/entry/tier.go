@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math"
 	"sync/atomic"
+
+	"github.com/graphvein/graphvein/internal/contract"
 )
 
 // InferredFamily is one row of a family's inferred tier table (design
@@ -18,6 +20,11 @@ import (
 // carries the lowest confidence and the weakest band of those rows. A
 // later adjudication changes only these numbers; the pass reads them
 // through Band.
+//
+// Adjudicated counts by what the assumption says (row EF-17): every judged
+// claim for a general pattern; for one named thing (a variable, a setting, a
+// file, a package) the different things for which it was confirmed, however
+// many claims rest on each.
 type InferredFamily struct {
 	Family string
 	// Set is the assumption id (EA-n) the row covers for the family.
@@ -95,7 +102,7 @@ func EvidenceLabel(evidence string, adjudicated int) string {
 // until fixed). 30 or more adjudicated claims: "checked", the lower bound
 // of the 95% Wilson interval of the correct share capped at 0.9; 5 to 29:
 // "limited", the bound capped at 0.6; fewer: "unchecked", 0.3. The
-// confidence is rounded down to a multiple of 0.05.
+// confidence is rounded to one decimal.
 func (f InferredFamily) Band() (float64, string, bool) {
 	if f.Wrong != 0 || f.Adjudicated < 0 {
 		return 0, "", false
@@ -110,9 +117,7 @@ func (f InferredFamily) Band() (float64, string, bool) {
 	default:
 		c, band = uncheckedFixed, EvidenceUnchecked
 	}
-	// Round down to 0.05; the epsilon keeps an exact multiple from
-	// dropping a step through floating-point error.
-	c = math.Floor(c*20+1e-9) / 20
+	c = contract.RoundConfidence(c)
 	if c <= 0 {
 		return 0, "", false
 	}

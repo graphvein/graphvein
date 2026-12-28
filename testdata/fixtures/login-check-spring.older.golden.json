@@ -1,0 +1,164 @@
+{
+  "GET /old/below/{name}": {
+    "checks": [
+      {
+        "answers": [
+          "401"
+        ],
+        "confidence": 1,
+        "defined_file": "src/main/java/com/example/older/OldConfig.java",
+        "defined_line": 17,
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28HttpSecurity%29",
+        "line": 23,
+        "name": "OldConfig.configure",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/older/OldConfig.java",
+        "defined_line": 17,
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28HttpSecurity%29",
+        "line": 23,
+        "name": "OldConfig.configure",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /old/exact": {
+    "reasons": [
+      {
+        "cause": "path",
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28HttpSecurity%29",
+        "line": 17,
+        "name": "OldConfig.configure",
+        "place": "rules",
+        "text": "OldConfig.configure (src/main/java/com/example/older/OldConfig.java:17) runs only for some paths. Graphvein couldn't read whether this route is one of them."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/older/OldConfig.java",
+        "defined_line": 17,
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28HttpSecurity%29",
+        "line": 17,
+        "name": "OldConfig.configure",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /old/expression/": {
+    "state": "none_seen",
+    "version": 1
+  },
+  "GET /old/ignored": {
+    "opened": {
+      "file": "src/main/java/com/example/older/OldConfig.java",
+      "line": 13,
+      "text": "ignoring()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/older/OldConfig.java",
+        "defined_line": 12,
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28WebSecurity%29",
+        "line": 13,
+        "name": "OldConfig.configure",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /old/ip": {
+    "reasons": [
+      {
+        "cause": "credential",
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28HttpSecurity%29",
+        "line": 24,
+        "name": "OldConfig.configure",
+        "place": "rules",
+        "text": "OldConfig.configure (src/main/java/com/example/older/OldConfig.java:24) may refuse a request. Graphvein couldn't read whether it looks for a login."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/older/OldConfig.java",
+        "defined_line": 17,
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28HttpSecurity%29",
+        "line": 24,
+        "name": "OldConfig.configure",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /old/open/{name}": {
+    "opened": {
+      "file": "src/main/java/com/example/older/OldConfig.java",
+      "line": 21,
+      "text": "permitAll()"
+    },
+    "state": "none_seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/older/OldConfig.java",
+        "defined_line": 17,
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28HttpSecurity%29",
+        "line": 21,
+        "name": "OldConfig.configure",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  },
+  "GET /old/unlisted": {
+    "state": "none_seen",
+    "version": 1
+  },
+  "POST /old/open/{name}": {
+    "checks": [
+      {
+        "answers": [
+          "401"
+        ],
+        "confidence": 1,
+        "defined_file": "src/main/java/com/example/older/OldConfig.java",
+        "defined_line": 17,
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28HttpSecurity%29",
+        "line": 23,
+        "name": "OldConfig.configure",
+        "place": "rules",
+        "rule": "LC-14"
+      }
+    ],
+    "state": "seen",
+    "steps": [
+      {
+        "defined_file": "src/main/java/com/example/older/OldConfig.java",
+        "defined_line": 17,
+        "file": "src/main/java/com/example/older/OldConfig.java",
+        "function": "method:src/main/java/com/example/older/OldConfig.java#OldConfig.configure%40overload%28HttpSecurity%29",
+        "line": 23,
+        "name": "OldConfig.configure",
+        "place": "rules"
+      }
+    ],
+    "version": 1
+  }
+}

@@ -15,6 +15,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -48,7 +49,7 @@ func TestIdentityRoundTrip(t *testing.T) {
 	backends(t, func(t *testing.T, s store.Store, _ *sql.DB) {
 		ctx := context.Background()
 		root := restoreIdentityFixture(t)
-		opt := index.Options{Repository: "identity", GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := index.Options{Repository: "identity", GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 		var first []byte
 		for run := 0; run < 2; run++ {
 			var stream bytes.Buffer

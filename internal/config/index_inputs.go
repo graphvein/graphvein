@@ -115,6 +115,9 @@ func IndexInputsOf(data []byte) (IndexInputs, error) {
 		if exclude := canonicalList(c.DocsExclude); len(exclude) > 0 {
 			in.values[DocsExcludeInputKey] = exclude
 		}
+		if folders := canonicalList(acceptedFolderNames(c.AcceptedFolders)); len(folders) > 0 {
+			in.values[AcceptedFoldersKey] = folders
+		}
 	}
 	return in, nil
 }

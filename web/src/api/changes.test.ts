@@ -12,7 +12,7 @@ const CASES = Object.keys(CHANGE_GOLDENS) as ChangeCase[];
 describe("change guards on the goldens", () => {
   it.each(CASES)("%s: summary, every item and every named impact parse", (c) => {
     const s = summaryOf(c);
-    expect(s.summary.groups.map((g) => g.group)).toEqual(["routes", "client_calls", "api_operations", "ipc", "server_actions", "cli_commands", "mcp_tools", "migration_tables", "model_tables", "migrations", "code", "angular", "react", "architecture", "files", "gaps", "other", "unclassified"]);
+    expect(s.summary.groups.map((g) => g.group)).toEqual(["routes", "client_calls", "api_operations", "ipc", "server_actions", "rpc_procedures", "cli_commands", "mcp_tools", "supabase", "migration_tables", "model_tables", "migrations", "code", "angular", "react", "architecture", "files", "gaps", "other", "unclassified"]);
     const items = itemsOf(c, { base: "previous", tests: true, limit: 500 });
     expect(items.items.length).toBe(rawItems(c).length);
     // The summary's group counts equal the items listed per group.

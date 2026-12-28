@@ -11,6 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/rust"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // load extracts the Rust files of a source map and builds the module
@@ -28,7 +29,7 @@ func load(t *testing.T, sources map[string]string) (map[string]facts.Facts, *rus
 	for _, p := range paths {
 		jobs = append(jobs, parse.Job{Language: "rust", Source: []byte(sources[p])})
 	}
-	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}

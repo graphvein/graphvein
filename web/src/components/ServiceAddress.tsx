@@ -98,14 +98,14 @@ export function AddressField({
   );
 }
 
-/** AnsweredNote says which calls an answer in "Help Graphvein read more"
+/** AnsweredNote says which calls an answer on the Couldn't read page
  * decides instead of an address. */
 export function AnsweredNote({ answered }: { answered: readonly AnsweredBase[] }) {
   return answered.map((a) => (
     <p key={`${a.base} ${a.address}`} className="m-0 text-[12.5px] text-muted-foreground" data-testid="address-answered">
       {callsText(a.calls)} to {a.address} {a.calls === 1 ? "keeps" : "keep"} your answer for <span className="font-mono text-[12px]">{a.base}</span> in{" "}
-      <a href="#/unread" className="underline underline-offset-[3px]">
-        Help Graphvein read more
+      <a href="#/unread?cause=client_calls" className="underline underline-offset-[3px]">
+        Couldn&apos;t read
       </a>
       .
     </p>

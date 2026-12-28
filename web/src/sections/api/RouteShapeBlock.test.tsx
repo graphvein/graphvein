@@ -130,19 +130,25 @@ describe("EndpointDetailView: Request and response (T029)", () => {
   it("shows the block in an HTTP route's Overview with the Explorer link", async () => {
     const d = detailGolden("api-endpoint-route");
     render(<EndpointDetailView detail={d} summary={undefined} openGap={() => undefined} tab="overview" />);
+    const line = screen.getByTestId("shape-line");
+    expect(line.textContent).toMatch(/^Request and response(\d+ parameters?, )?(body, )?\d+ responses?$|not read|nothing found/);
+    expect(screen.queryByTestId("route-shape")).toBeNull();
+    fireEvent.click(line);
     expect(await screen.findByTestId("route-shape")).toBeTruthy();
     expect(screen.getByTestId("open-in-explorer").getAttribute("href")).toBe(`#/explorer?route=${encodeURIComponent(d.endpoint.identity)}`);
   });
 
   it("is not shown for a Tauri command", () => {
     render(<EndpointDetailView detail={detailGolden("api-endpoint-command")} summary={undefined} openGap={() => undefined} tab="overview" />);
-    expect(screen.queryByTestId("open-in-explorer")).toBeNull();
+    expect(screen.queryByTestId("shape-section")).toBeNull();
   });
 
   it("names the member in project mode", async () => {
     const d = detailGolden("api-endpoint-route");
     d.project = { callers: [], possible_callers: [], declaration_conflicts: [] } as unknown as NonNullable<typeof d.project>;
     render(<EndpointDetailView detail={d} summary={undefined} openGap={() => undefined} tab="overview" />);
+    expect(screen.getByTestId("shape-rest").textContent).toMatch(new RegExp(`^in ${d.repository} · `));
+    fireEvent.click(screen.getByTestId("shape-line"));
     await screen.findByTestId("route-shape");
     expect(screen.getByText(`in ${d.repository}`)).toBeTruthy();
   });

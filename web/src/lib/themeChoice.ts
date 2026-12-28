@@ -11,6 +11,10 @@
 // "dark"), which tokens.css and Tailwind's dark: variant read. public/
 // theme.js sets it before the first paint from the same key (the page's
 // CSP allows no inline script); startThemeSync keeps it in step afterwards.
+//
+// The colour preset (ADR 0141) is a second choice of the same kind: key
+// graphvein.preset.v1 holds its id, an absent key or an unknown value means
+// the default, and data-preset on the root element carries it.
 
 /** ThemeChoice is what this browser chose. */
 export type ThemeChoice = "system" | "light" | "dark";
@@ -29,6 +33,24 @@ export const THEME_CHOICES: readonly { id: ThemeChoice; label: string }[] = [
  * it too). */
 export const THEME_KEY = "graphvein.theme.v1";
 
+/** PresetId names a colour preset: its rules in styles/tokens.css. */
+export type PresetId = "ink" | "paper" | "forest" | "indigo";
+
+/** PRESETS in the order Settings shows them; the first is the default. */
+export const PRESETS: readonly { id: PresetId; label: string }[] = [
+  { id: "ink", label: "Ink" },
+  { id: "paper", label: "Paper" },
+  { id: "forest", label: "Forest" },
+  { id: "indigo", label: "Indigo" },
+];
+
+/** DEFAULT_PRESET is what a browser without a choice shows. */
+export const DEFAULT_PRESET: PresetId = "ink";
+
+/** PRESET_KEY is the localStorage key of the preset (public/theme.js reads
+ * it too). */
+export const PRESET_KEY = "graphvein.preset.v1";
+
 /** DARK_QUERY is the operating system's dark setting. */
 export const DARK_QUERY = "(prefers-color-scheme: dark)";
 
@@ -39,8 +61,9 @@ export interface StoredTheme {
   saved: boolean;
 }
 
-/** The in-memory choice for a page whose storage is blocked. */
+/** The in-memory choices for a page whose storage is blocked. */
 let memory: ThemeChoice = "system";
+let presetMemory: PresetId = DEFAULT_PRESET;
 
 /** parseTheme reads a stored value: only "light" and "dark" count. */
 export function parseTheme(value: unknown): ThemeChoice {
@@ -78,6 +101,42 @@ export function writeTheme(choice: ThemeChoice): boolean {
   }
 }
 
+/** StoredPreset is the preset this browser uses; saved is false when
+ * storage is blocked. */
+export interface StoredPreset {
+  preset: PresetId;
+  saved: boolean;
+}
+
+/** parsePreset reads a stored value: an unknown one is the default. */
+export function parsePreset(value: unknown): PresetId {
+  return PRESETS.find((p) => p.id === value)?.id ?? DEFAULT_PRESET;
+}
+
+/** readPreset reads this browser's colour preset. */
+export function readPreset(): StoredPreset {
+  try {
+    return { preset: parsePreset(window.localStorage.getItem(PRESET_KEY)), saved: true };
+  } catch {
+    return { preset: presetMemory, saved: false };
+  }
+}
+
+/** writePreset stores a preset, the default included, so a choice stays
+ * when a later version has another default. It returns false when storage
+ * is blocked; the choice then lasts for this page. */
+export function writePreset(preset: PresetId): boolean {
+  presetMemory = preset;
+  try {
+    window.localStorage.setItem(PRESET_KEY, preset);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    changed();
+  }
+}
+
 /** systemTheme is the operating system's setting now (light where the
  * media query is unavailable). */
 export function systemTheme(): AppliedTheme {
@@ -89,13 +148,13 @@ export function appliedTheme(choice: ThemeChoice): AppliedTheme {
   return choice === "system" ? systemTheme() : choice;
 }
 
-/** subscribeTheme calls onChange when this page writes a choice, another
+/** subscribeTheme calls onChange when this page writes either choice, another
  * tab of this origin changes it (the storage event) or the operating
  * system's setting changes. It returns the unsubscribe function. */
 export function subscribeTheme(onChange: () => void): () => void {
   const onStorage = (e: StorageEvent) => {
     // A null key means the whole storage was cleared.
-    if (e.key === null || e.key === THEME_KEY) onChange();
+    if (e.key === null || e.key === THEME_KEY || e.key === PRESET_KEY) onChange();
   };
   const media = typeof window.matchMedia === "function" ? window.matchMedia(DARK_QUERY) : null;
   listeners.add(onChange);
@@ -108,10 +167,11 @@ export function subscribeTheme(onChange: () => void): () => void {
   };
 }
 
-/** applyTheme sets the root element's data-theme to the applied theme of
- * the stored choice. */
+/** applyTheme sets the root element's data-theme and data-preset to the
+ * stored choices. */
 export function applyTheme(): void {
   document.documentElement.dataset.theme = appliedTheme(readTheme().choice);
+  document.documentElement.dataset.preset = readPreset().preset;
 }
 
 /** startThemeSync applies the theme now and after every change; it

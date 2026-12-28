@@ -35,11 +35,12 @@ const TRANSPORT_CLASS: Record<Transport, string> = {
   http: "bg-http-soft text-http",
   tauri_ipc: "bg-ipc-soft text-ipc",
   server_action: "bg-action-soft text-action",
+  rpc: "bg-action-soft text-action",
 };
 
 /** TRANSPORT_BAR is the accent colour of a transport (card tops, group
  * header edges, swatches). */
-export const TRANSPORT_BAR: Record<Transport, string> = { http: "bg-http-bar", tauri_ipc: "bg-ipc-bar", server_action: "bg-action-bar" };
+export const TRANSPORT_BAR: Record<Transport, string> = { http: "bg-http-bar", tauri_ipc: "bg-ipc-bar", server_action: "bg-action-bar", rpc: "bg-action-bar" };
 
 /** ENTRY_LABEL, ENTRY_BAR and ENTRY_CLASS are the CLI and MCP tools
  * transports' tab label, accent and badge colours (T104, row EF-100). */
@@ -71,9 +72,9 @@ export type Tone = "linked" | "across" | "unmatched" | "dynamic" | "wrapper" | "
 
 export const TONE_CLASS: Record<Tone, string> = {
   linked: "bg-linked-soft text-linked",
-  // Linked across repositories (project scope): the brand colour, apart
+  // Linked across repositories (project scope): a colour of its own, apart
   // from "linked" inside the repository.
-  across: "bg-brand-soft text-brand-text",
+  across: "bg-across-soft text-across",
   unmatched: "bg-unmatched-soft text-unmatched",
   dynamic: "bg-dynamic-soft text-dynamic",
   // Wrapper is never told by colour alone: a dashed border marks it.
@@ -84,7 +85,7 @@ export const TONE_CLASS: Record<Tone, string> = {
 
 export const BAR_CLASS: Record<Tone, string> = {
   linked: "bg-linked-bar",
-  across: "bg-brand",
+  across: "bg-across-bar",
   unmatched: "bg-unmatched-bar",
   dynamic: "bg-dynamic-bar",
   wrapper: "bg-wrapper-bar",
@@ -320,12 +321,13 @@ export function callExpression(node: PresentedNode): string {
     const u = attr(node, "url_expression");
     return typeof u === "string" ? u : node.name;
   }
+  if (node.name.startsWith("RPC ")) return node.name.slice("RPC ".length);
   return node.name.startsWith("INVOKE ") ? node.name.slice("INVOKE ".length) : node.name;
 }
 
 /** callMethod is the HTTP method or the invoke form of a call. */
 export function callMethod(node: PresentedNode): string | null {
-  const v = node.kind === "client_call" ? attr(node, "method") : attr(node, "form");
+  const v = node.kind === "client_call" || node.kind === "rpc_call" ? attr(node, "method") : attr(node, "form");
   return typeof v === "string" ? v : null;
 }
 

@@ -62,6 +62,25 @@ linked caller found."
 |---|---|---|
 | UC-T1 | %s helper functions that send requests could not be followed and may reach it. | a helper of row UC-H1, UC-H2 or UC-H4 whose method fits has an address that is not known |
 
+## A verdict of several routes
+
+A list says each verdict once. For one route it is the sentence above; for more:
+
+| Verdict | Sentence |
+|---|---|
+| `possible_callers` | No linked caller found. Some calls that Graphvein couldn't follow may reach them. |
+| `clients_not_read` | No linked caller found. The repository also uses HTTP clients that Graphvein doesn't read; they may reach them. |
+| `clients_not_read`, with helpers | No linked caller found. The repository also uses HTTP clients that Graphvein doesn't read, and helper functions it couldn't follow; they may reach them. |
+| `address_not_known` | No caller found among the calls whose path is known. The address of some other calls is not known. |
+| `not_checked` | No linked caller found. This index does not record the client code that is not read. Index again to see whether a caller was missed. |
+| `no_caller` | No caller found among the client calls Graphvein reads. |
+| `linked_in_another_root` | No linked caller in this source root. Callers are linked in another source root of this repository. |
+
+Helpers add to `address_not_known` and `not_checked`: "Some helper functions that
+Graphvein couldn't follow may reach them." Where they are the only addresses not
+known, that sentence follows "No linked caller found." alone. In an exported file
+each row has the sentence of one route.
+
 ## Reasons of a possible caller
 
 Listed by how much of the path matches, at most 20 per route, with the full

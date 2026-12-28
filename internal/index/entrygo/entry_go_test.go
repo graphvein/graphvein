@@ -74,7 +74,7 @@ func TestEntryGoFixtures(t *testing.T) {
 			}
 			golden.Check(t, "../../../testdata/fixtures/"+fixture+".golden.json", entryLines(nodes, edges, diags))
 			func() {
-				defer entry.SetInferredOverride(0.85)()
+				defer entry.SetInferredOverride(0.8)()
 				inodes, iedges, idiags := entryGoRecords(t, fixture)
 				if idiags, diags := withoutUnread(idiags), withoutUnread(diags); len(idiags) != len(diags) {
 					t.Errorf("%s: the inferred tier has %d diagnostics, the fact tier %d", fixture, len(idiags), len(diags))

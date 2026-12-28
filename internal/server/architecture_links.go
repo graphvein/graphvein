@@ -10,6 +10,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -20,13 +21,13 @@ import (
 // stored edge.
 
 // linkRows are the component-link rows in table order.
-var linkRows = []archRow{{ID: "CE1"}, {ID: "CE2"}, {ID: "CE3"}, {ID: "CE4"}, {ID: "CE5"}, {ID: "CE6"}, {ID: "CE7"}, {ID: "CE8"}, {ID: "CE9"}, {ID: "CED"}}
+var linkRows = []archRow{{ID: "CE1"}, {ID: "CE2"}, {ID: "CE3"}, {ID: "CE4"}, {ID: "CE5"}, {ID: "CE6"}, {ID: "CE7"}, {ID: "CE8"}, {ID: "CE9"}, {ID: "CE10"}, {ID: "CE11"}, {ID: "CED"}}
 
 // annotationRows are the annotation rows in table order. Pending rows read
 // facts a later implementation step adds; until then their cells stay on the
 // default branch (AAD, ATD, AED) with its reason.
 var annotationRows = []archRow{
-	{ID: "AP1"}, {ID: "AP2"}, {ID: "AP3"}, {ID: "AP4"}, {ID: "AP5"}, {ID: "APD"},
+	{ID: "AP1"}, {ID: "AP2"}, {ID: "AP3"}, {ID: "AP4"}, {ID: "AP5"}, {ID: "AP6"}, {ID: "AP7"}, {ID: "APD"},
 	{ID: "AA1"}, {ID: "AA2"}, {ID: "AA3"}, {ID: "AA4"}, {ID: "AA5"}, {ID: "AA6"}, {ID: "AAD"},
 	{ID: "AT1"}, {ID: "AT2"}, {ID: "AT3"}, {ID: "ATD"},
 	{ID: "AE1"}, {ID: "AE2"}, {ID: "AE3"}, {ID: "AED"},
@@ -34,13 +35,20 @@ var annotationRows = []archRow{
 
 // Link families.
 const (
-	familyHTTP      = "http"
-	familyIPC       = "tauri_ipc"
+	familyHTTP = "http"
+	familyIPC  = "tauri_ipc"
+	// familyRPC is a remote procedure of any framework (ADR 0104, row
+	// CE10).
+	familyRPC       = "rpc"
 	familySQL       = "sql"
 	familyInProcess = "in_process"
 	// familyServerAction is a Next.js server action reached from another
 	// component (row CE7): a POST to the page that renders the action.
 	familyServerAction = "server_action"
+	// familyEdgeFunction is a Supabase edge function invoked from another
+	// component (row CE11): an HTTPS request to the project's
+	// /functions/v1/<name>.
+	familyEdgeFunction = "edge_function"
 )
 
 // Cell states. A cell is "proven" only for a proven source; "as_written",
@@ -138,14 +146,20 @@ type archLink struct {
 	// serverCalls marks a CE7 link with a direct call not proven to cross
 	// the client boundary (it may run in process on the server).
 	serverCalls bool
+	// frameworks are the frameworks of a CE10 link's procedures.
+	frameworks []string
 }
 
 // archDatabase is one database card per schema set (CE3).
 type archDatabase struct {
-	ID        string          `json:"id"`
-	Set       string          `json:"set"`
-	Tool      *string         `json:"tool"`
-	Tables    int             `json:"tables"`
+	ID     string  `json:"id"`
+	Set    string  `json:"set"`
+	Tool   *string `json:"tool"`
+	Tables int     `json:"tables"`
+	// Functions and Buckets are the functions and storage buckets of a
+	// Supabase project's set; absent without any.
+	Functions int             `json:"functions,omitempty"`
+	Buckets   int             `json:"buckets,omitempty"`
 	Engine    archCell        `json:"engine"`
 	Evidence  []string        `json:"evidence"`
 	Accessors []archAccessors `json:"accessors"`
@@ -161,7 +175,12 @@ type archAccessors struct {
 	// role builds (a query builder's entry): worded "builds a query on"
 	// as on the chain (CH6) and the Flow tab, and not counted
 	// in Reads or Writes.
-	Builds     int `json:"builds"`
+	Builds int `json:"builds"`
+	// Calls are the calls_db_function edges into the set's functions and
+	// BucketUses the reads_bucket and writes_bucket edges into its buckets
+	// (ADR 0130); absent without any.
+	Calls      int `json:"calls,omitempty"`
+	BucketUses int `json:"bucket_uses,omitempty"`
 	MayAlsoUse int `json:"may_also_use"`
 }
 
@@ -209,7 +228,7 @@ type archGraph struct {
 var unlinkedStatuses = map[string]bool{"dynamic": true, "unmatched": true, "ambiguous": true, "test_only": true, "unplaced": true}
 
 func unlinkedStatus(n contract.Node) bool {
-	if n.Kind == "ipc_call" {
+	if n.Kind == "ipc_call" || n.Kind == rpc.KindCall {
 		// A wrapper's forwarding call is no request of its own in either
 		// family: its requests are the wrapper's call sites.
 		return statusOf(n) != "linked" && statusOf(n) != "wrapper"
@@ -243,7 +262,7 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 		testEdges: map[string]int{}, notDrawn: map[string]int{}, notProven: []archNotProven{}}
 	links := map[string]*archLink{}
 	nodes := map[string]contract.Node{}
-	for _, kind := range []string{"route", "client_call", "ipc_command", "ipc_call", "table"} {
+	for _, kind := range []string{"route", "client_call", "ipc_command", "ipc_call", rpc.KindProcedure, rpc.KindCall, "table"} {
 		for _, n := range m.nodesByKind[kind] {
 			nodes[n.Identity] = n
 		}
@@ -279,9 +298,9 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 	if err != nil {
 		return nil, err
 	}
-	// CE1 and CE2: calls_route and invokes_command.
+	// CE1, CE2 and CE10: calls_route, invokes_command and calls_procedure.
 	linkedCalls := map[string]bool{}
-	for _, f := range []struct{ kind, family, row string }{{"calls_route", familyHTTP, "CE1"}, {"invokes_command", familyIPC, "CE2"}} {
+	for _, f := range []struct{ kind, family, row string }{{"calls_route", familyHTTP, "CE1"}, {"invokes_command", familyIPC, "CE2"}, {rpc.EdgeCalls, familyRPC, "CE10"}} {
 		edges, err := rd.s.EdgesOfKind(rd.ctx, rd.repo, f.kind)
 		if err != nil {
 			return nil, fmt.Errorf("reading %s edges: %w", f.kind, err)
@@ -312,6 +331,11 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 					member.Method, member.Path = stringAttr(target, "method"), stringAttr(target, "pattern")
 					member.FullPath = routePath(target, scope)
 					member.PrefixPath = prefixPath(target, scope)
+				} else if f.family == familyRPC {
+					member.Method, member.Path = stringAttr(target, "procedure_type"), stringAttr(target, "path")
+					if framework := stringAttr(target, "framework"); framework != nil {
+						l.frameworks = append(l.frameworks, rpc.Label(*framework))
+					}
 				} else {
 					member.Path = stringAttr(target, "command")
 				}
@@ -321,6 +345,8 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 			}
 			if call, ok := nodes[e.Source]; ok && f.family == familyHTTP {
 				member.Assumptions = linkAssumptions(call, e.Target)
+			} else if ok && f.family == familyRPC {
+				member.Assumptions = rpc.Assumptions(call.Attributes)
 			}
 			l.Members = append(l.Members, member)
 			if call, ok := nodes[e.Source]; ok {
@@ -341,6 +367,11 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 	if err := actionLinks(rd, m, g, link, addTier, testSource, scope); err != nil {
 		return nil, err
 	}
+	// CE11: invokes_edge_function from code in A to a Supabase edge function
+	// whose entry file is in B.
+	if err := edgeFunctionLinks(rd, m, g, link, addTier, testSource, scope); err != nil {
+		return nil, err
+	}
 	// CE1/CE2 ghosts: unlinked calls per component, never a link.
 	ghosts := map[string]*archGhost{}
 	// In project mode (CE8) a call the pass links into another member is
@@ -348,13 +379,15 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 	// repository's own count of calls without a link.
 	across, alone := map[string]int{}, map[string]int{}
 	acrossTo := map[string][]string{}
-	for _, kind := range []string{"client_call", "ipc_call"} {
+	for _, kind := range []string{"client_call", "ipc_call", rpc.KindCall} {
 		family, row := familyHTTP, "CE1"
 		if kind == "ipc_call" {
 			family, row = familyIPC, "CE2"
+		} else if kind == rpc.KindCall {
+			family, row = familyRPC, "CE10"
 		}
 		for _, n := range m.nodesByKind[kind] {
-			if !unlinkedStatus(n) || linkedCalls[n.Identity] && kind == "ipc_call" {
+			if !unlinkedStatus(n) || linkedCalls[n.Identity] && kind != "client_call" {
 				continue
 			}
 			if scope == scopeProduction && testSource(n.Identity) {
@@ -556,6 +589,51 @@ func actionLinks(rd *reader, m *archModel, g *archGraph, link func(family, row, 
 			if action := stringAttr(n, "action"); action != nil {
 				name = *action
 			}
+			member.Path = &name
+		}
+		l.Members = append(l.Members, member)
+	}
+	return nil
+}
+
+// edgeFunctionLinks is row CE11: one link per component pair, members named
+// by the edge function.
+func edgeFunctionLinks(rd *reader, m *archModel, g *archGraph, link func(family, row, source, target string) *archLink, addTier func(*archLink, contract.Edge) string, testSource func(string) bool, scope string) error {
+	edges, err := rd.s.EdgesOfKind(rd.ctx, rd.repo, "invokes_edge_function")
+	if err != nil {
+		return fmt.Errorf("reading invokes_edge_function edges: %w", err)
+	}
+	if len(edges) == 0 {
+		return nil
+	}
+	functions, err := rd.nodes("edge_function")
+	if err != nil {
+		return err
+	}
+	names := map[string]string{}
+	for _, n := range functions {
+		names[n.Identity] = n.Name
+	}
+	for _, e := range edges {
+		a, b := m.componentOf(e.Source), m.componentOf(e.Target)
+		if a == "" || b == "" {
+			continue
+		}
+		if a == b {
+			tagRow("CED/inside")
+			g.notDrawn[e.Kind]++
+			continue
+		}
+		if scope == scopeProduction && testSource(e.Source) {
+			g.testEdges[familyEdgeFunction]++
+			continue
+		}
+		tagRow("CE11")
+		l := link(familyEdgeFunction, "CE11", a, b)
+		l.Count++
+		l.ByKind[e.Kind]++
+		member := archMember{Source: e.Source, Target: e.Target, Tier: addTier(l, e)}
+		if name, ok := names[e.Target]; ok {
 			member.Path = &name
 		}
 		l.Members = append(l.Members, member)
@@ -781,6 +859,33 @@ func sqlLinks(rd *reader, m *archModel, g *archGraph, links map[string]*archLink
 			dialectFrom[*set] = append(dialectFrom[*set], from)
 		}
 	}
+	// The functions and buckets of a Supabase set belong to its card.
+	for _, kind := range []string{"db_function", "storage_bucket"} {
+		list, err := rd.nodes(kind)
+		if err != nil {
+			return err
+		}
+		for _, n := range list {
+			set := stringAttr(n, "set")
+			if set == nil || *set == "" {
+				continue
+			}
+			nodes[n.Identity] = n
+			card, ok := cards[*set]
+			if !ok {
+				card = &archDatabase{ID: "database:" + *set, Set: *set, Tool: stringAttr(n, "tool"), Evidence: []string{}, Accessors: []archAccessors{}}
+				cards[*set] = card
+			}
+			if kind == "storage_bucket" {
+				card.Buckets++
+				continue
+			}
+			card.Functions++
+			if d := stringAttr(n, "dialect"); d != nil && card.Tables == 0 {
+				dialects[*set], dialectFrom[*set] = append(dialects[*set], *d), append(dialectFrom[*set], "migration")
+			}
+		}
+	}
 	tableSet := func(id string) string {
 		if t, ok := nodes[id]; ok {
 			if set := stringAttr(t, "set"); set != nil {
@@ -817,7 +922,7 @@ func sqlLinks(rd *reader, m *archModel, g *archGraph, links map[string]*archLink
 			}
 		}
 	}
-	for _, kind := range []string{"reads_table", "writes_table"} {
+	for _, kind := range []string{"reads_table", "writes_table", "calls_db_function", "reads_bucket", "writes_bucket"} {
 		edges, err := rd.s.EdgesOfKind(rd.ctx, rd.repo, kind)
 		if err != nil {
 			return fmt.Errorf("reading %s edges: %w", kind, err)
@@ -825,6 +930,14 @@ func sqlLinks(rd *reader, m *archModel, g *archGraph, links map[string]*archLink
 		for _, e := range edges {
 			c, set := m.componentOf(e.Source), tableSet(e.Target)
 			if c == "" || set == "" {
+				continue
+			}
+			if kind == "reads_bucket" || kind == "writes_bucket" {
+				// Storage is no SQL: the card counts the use, no link is drawn.
+				if scope != scopeProduction || !testSource(e.Source) {
+					tagRow("CE3/buckets")
+					accessor(c, set).BucketUses++
+				}
 				continue
 			}
 			if scope == scopeProduction && testSource(e.Source) {
@@ -849,6 +962,9 @@ func sqlLinks(rd *reader, m *archModel, g *archGraph, links map[string]*archLink
 			case builds[[3]string{e.Source, e.Target, kind}]:
 				tagRow("CE3/builds")
 				a.Builds++
+			case kind == "calls_db_function":
+				tagRow("CE3/calls")
+				a.Calls++
 			case kind == "reads_table":
 				a.Reads++
 			default:
@@ -969,7 +1085,11 @@ func engineCell(m *archModel, card *archDatabase, dialects, from []string) (arch
 	}
 	evidence = distinct(evidence)
 	ds := distinct(dialects)
-	if len(ds) == 1 && ds[0] == "postgres" && len(dialects) == card.Tables {
+	records := card.Tables
+	if records == 0 {
+		records = card.Functions
+	}
+	if len(ds) == 1 && ds[0] == "postgres" && len(dialects) == records {
 		tagRow("AE1")
 		return archCell{Value: "PostgreSQL", State: cellProven, Source: "proven: " + dialectSource(from), Rows: []string{"AE1"}}, evidence
 	}
@@ -1014,6 +1134,19 @@ func annotate(l *archLink, documented *documentation, nodes map[string]contract.
 		l.Cells.Auth = archCell{Value: "auth ?", State: cellUnknown, Source: "unknown: capabilities not read", Rows: []string{"AAD"}}
 		tagRow("AT1")
 		l.Cells.TLS = archCell{Value: "n/a, in-app", State: cellNotApplicable, Source: "in-app IPC", Rows: []string{"AT1"}}
+	case familyRPC:
+		// AP6: the framework names the protocol; the address the client
+		// calls and the checks inside a procedure are not read.
+		tagRow("AP6")
+		value := "RPC"
+		if names := distinct(l.frameworks); len(names) == 1 {
+			value = names[0]
+		}
+		l.Cells.Protocol = archCell{Value: value, State: cellProven, Source: "proven: calls_procedure", Rows: []string{"AP6"}}
+		tagRow("AAD/rpc")
+		l.Cells.Auth = archCell{Value: "auth ?", State: cellUnknown, Source: "unknown: checks inside a procedure are not read", Rows: []string{"AAD"}}
+		tagRow("ATD")
+		l.Cells.TLS = archCell{Value: "TLS ?", State: cellUnknown, Source: "unknown: transport security comes from deployment; no deploy config proves this hop", Rows: []string{"ATD"}}
 	case familySQL:
 		tagRow("AP3")
 		value := "SQL"
@@ -1040,6 +1173,13 @@ func annotate(l *archLink, documented *documentation, nodes map[string]contract.
 		l.Cells.Protocol = archCell{Value: "server action", State: cellProven, Source: source, Rows: []string{"AP5"}}
 		tagRow("AAD/server-action")
 		l.Cells.Auth = archCell{Value: "auth ?", State: cellUnknown, Source: "unknown: a server action is reachable by a POST to its page; checks inside the action are not read", Rows: []string{"AAD"}}
+		tagRow("ATD")
+		l.Cells.TLS = archCell{Value: "TLS ?", State: cellUnknown, Source: "unknown: transport security comes from deployment; no deploy config proves this hop", Rows: []string{"ATD"}}
+	case familyEdgeFunction:
+		tagRow("AP7")
+		l.Cells.Protocol = archCell{Value: "edge function", State: cellProven, Source: "proven: invokes_edge_function (a request to /functions/v1/<name> of the Supabase project)", Rows: []string{"AP7"}}
+		tagRow("AAD/edge-function")
+		l.Cells.Auth = archCell{Value: "auth ?", State: cellUnknown, Source: "unknown: checks inside the function are not read", Rows: []string{"AAD"}}
 		tagRow("ATD")
 		l.Cells.TLS = archCell{Value: "TLS ?", State: cellUnknown, Source: "unknown: transport security comes from deployment; no deploy config proves this hop", Rows: []string{"ATD"}}
 	case familyInProcess:

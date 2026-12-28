@@ -250,5 +250,53 @@
     "path": "testdata/fixtures/service-addresses/shop/server.js",
     "reason": "used in tests",
     "comment": "Used in tests: fixture input, indexed and never executed; the calls to another service by host and port, one with a route parameter in its path, are what the service address tests expect (ADR 0121)."
+  },
+  {
+    "rule": "js/missing-rate-limiting",
+    "path": "testdata/fixtures/login-checks/express/server.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: a form of the login check tests on this repository's own code. No product code uses it, and it handles no real users."
+  },
+  {
+    "rule": "js/missing-rate-limiting",
+    "path": "testdata/fixtures/login-checks/expressall/server.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: a form of the login check tests on this repository's own code. No product code uses it, and it handles no real users."
+  },
+  {
+    "rule": "js/request-forgery",
+    "path": "testdata/fixtures/security-outside/src/calls.ts",
+    "reason": "used in tests",
+    "comment": "Used in tests: fixture input, indexed and never executed; a call to an address given as a parameter is what the outside systems tests expect (ADR 0142)."
+  },
+  {
+    "rule": "js/incomplete-multi-character-sanitization",
+    "path": "web/src/lib/recordText.ts",
+    "reason": "false positive",
+    "comment": "False positive: the parser returns typed text pieces, no HTML; RecordText.tsx draws them as React text, which escapes them. Removing comments hides template notes and is no protection."
+  },
+  {
+    "rule": "js/bad-tag-filter",
+    "path": "web/src/lib/recordText.ts",
+    "reason": "false positive",
+    "comment": "False positive: comments over several lines are handled by the lines around the expression, and the text is never used as HTML (RecordText.tsx draws it as React text)."
+  },
+  {
+    "rule": "go/unsafe-quoting",
+    "path": "internal/extract/entry/pass_typescript_lib.go",
+    "reason": "false positive",
+    "comment": "False positive: the quoted name is part of a message that says what a command line library would report. The text is only shown; nothing parses or runs it."
+  },
+  {
+    "rule": "go/unsafe-quoting",
+    "path": "internal/extract/entry/pass_typescript_pmconfig.go",
+    "reason": "false positive",
+    "comment": "False positive: the quoted scope is compared with a key read from a package manager's settings file. The text goes nowhere else."
+  },
+  {
+    "rule": "go/regex/missing-regexp-anchor",
+    "path": "internal/extract/secretplaces/values.go",
+    "reason": "false positive",
+    "comment": "False positive: the patterns find Slack and Discord webhook addresses anywhere in a text, to report where a token stands. They decide about no host and no request."
   }
 ]

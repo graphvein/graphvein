@@ -1327,6 +1327,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1439,6 +1443,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1551,6 +1559,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1646,6 +1658,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1758,6 +1774,30 @@
         "framework": "express",
         "handler": "function:fallback.ts#fallback",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "path",
+              "file": "fallback.ts",
+              "line": 4,
+              "name": "fallback",
+              "place": "router"
+            },
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "fallback.ts",
+              "line": 4,
+              "name": "fallback",
+              "place": "router"
+            }
+          ],
+          "version": 1
+        },
         "method": "ANY",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -1864,6 +1904,15 @@
         "framework": "express",
         "handler": "function:fallback.ts#fallback",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [

@@ -275,7 +275,11 @@ type discovery struct {
 	in        Input
 	files     []string
 	manifests []string
-	diags     []contract.Diagnostic
+	// owners caches owner per file, owned the files of packageFiles per
+	// package directory. Both are filled once files and manifests are set.
+	owners map[string]string
+	owned  map[string][]string
+	diags  []contract.Diagnostic
 	// registered caches the registerAs calls per package directory.
 	registered map[string]map[string][]registration
 	// reaches caches the import reach of root module files (TO-K4).
@@ -388,28 +392,36 @@ func underNodeModules(p string) bool {
 // owner is the directory of the nearest package.json above file, "." when
 // none.
 func (d *discovery) owner(file string) string {
+	if dir, ok := d.owners[file]; ok {
+		return dir
+	}
 	best, n := ".", 0
 	for _, m := range d.manifests {
 		if dir := path.Dir(m); dir != "." && strings.HasPrefix(file, dir+"/") && len(dir) > n {
 			best, n = dir, len(dir)
 		}
 	}
+	if d.owners == nil {
+		d.owners = map[string]string{}
+	}
+	d.owners[file] = best
 	return best
 }
 
 // packageFiles are the TypeScript and JavaScript files the package owns
-// (not under node_modules), sorted.
+// (not under node_modules), sorted. The callers only read the list.
 func (d *discovery) packageFiles(p *Package) []string {
-	var out []string
-	for _, f := range d.files {
-		if _, ok := d.in.TypeScript[f]; !ok || underNodeModules(f) || !scriptFile(f) {
-			continue
-		}
-		if d.owner(f) == p.Dir {
-			out = append(out, f)
+	if d.owned == nil {
+		d.owned = map[string][]string{}
+		for _, f := range d.files {
+			if _, ok := d.in.TypeScript[f]; !ok || underNodeModules(f) || !scriptFile(f) {
+				continue
+			}
+			dir := d.owner(f)
+			d.owned[dir] = append(d.owned[dir], f)
 		}
 	}
-	return out
+	return d.owned[p.Dir]
 }
 
 func scriptFile(f string) bool {

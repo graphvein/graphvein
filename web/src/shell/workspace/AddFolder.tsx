@@ -713,7 +713,7 @@ export function FirstRunCard({ helpHref = null, choose = false }: { helpHref?: s
     <div className="grid flex-1 place-items-center p-6" data-testid="first-run">
       <section className="grid w-[min(560px,100%)] gap-4 rounded-xl border bg-card p-6 shadow-sm">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-lg bg-[linear-gradient(135deg,hsl(245_70%_58%),hsl(270_70%_60%))] text-white">
+          <span className="grid size-10 place-items-center rounded-[8px] bg-logo text-white">
             <FolderPlus aria-hidden="true" className="size-5" />
           </span>
           <h1 className="m-0 text-xl font-semibold">{choose ? "Choose an index or add a folder" : "Add a folder"}</h1>

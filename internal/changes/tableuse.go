@@ -6,6 +6,7 @@ import (
 	"sort"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/tableaccess"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -21,31 +22,11 @@ import (
 // tableAccessKinds are the edge kinds of T018h's code-to-table links.
 var tableAccessKinds = map[string]bool{"reads_table": true, "writes_table": true}
 
-// accessModelTools are the model tools some code-to-table row covers
-// (CT-P SQLModel/SQLAlchemy, CT-R Prisma, CT-Z Drizzle, and the Supabase
-// rows SB-T1 to SB-T4 over Supabase's generated types, T024c3). Model
-// groups of other tools (Sequelize, Diesel, GORM, TypeORM) have no rows
-// yet.
-var accessModelTools = map[string]bool{"sqlmodel": true, "prisma": true, "drizzle": true, "supabase_types": true}
-
 // AccessCovered reports whether a code-to-table row covers the source of a
-// table (Revision 4, item 3), so that a missing edge means no use was
-// found rather than that uses are not extracted. It is the one coverage
-// rule: change impact's I8 and the MCP table tool (T030 review) both
-// answer "users not extracted" for a table it refuses, never zero uses. Migration tables are
-// sqlx's (the only migration tool the schema extractor reads); rows CT-S1
-// and CT-S2 resolve against a package's Postgres sets only, so SQLite and
-// MySQL sets are not covered. A model table is covered when its tool is.
-func AccessCovered(table *contract.Node) bool {
-	if table == nil || table.Kind != "table" {
-		return false
-	}
-	if table.Attributes["source"] == "model" {
-		tool, _ := table.Attributes["tool"].(string)
-		return accessModelTools[tool]
-	}
-	return table.Attributes["dialect"] == "postgres"
-}
+// table (Revision 4, item 3): change impact's I8 and the MCP table tool (T030
+// review) both answer "users not extracted" for a table it refuses, never zero
+// uses.
+func AccessCovered(table *contract.Node) bool { return tableaccess.Covered(table) }
 
 // TableAccess is an I8 step's entry from the owner node's table_access
 // attribute: how the owner uses the table and how far the form is proven.
@@ -316,9 +297,16 @@ func accessUnknownSymbolKinds() []string {
 type UnknownUses struct {
 	named   map[string][]UnknownUse
 	unbound []UnknownUse
+	owners  map[string]int
 }
 
-func newUnknownUses() *UnknownUses { return &UnknownUses{named: map[string][]UnknownUse{}} }
+func newUnknownUses() *UnknownUses {
+	return &UnknownUses{named: map[string][]UnknownUse{}, owners: map[string]int{}}
+}
+
+// By is how many entries the code symbol or file with this identity has: the
+// uses of tables in it whose table is not known.
+func (u *UnknownUses) By(owner string) int { return u.owners[owner] }
 
 // clone copies u, so a cached file index is never changed by the symbol
 // nodes added to it.
@@ -328,6 +316,9 @@ func (u *UnknownUses) clone() *UnknownUses {
 		out.named[table] = append([]UnknownUse(nil), list...)
 	}
 	out.unbound = append([]UnknownUse(nil), u.unbound...)
+	for owner, n := range u.owners {
+		out.owners[owner] = n
+	}
 	return out
 }
 
@@ -335,6 +326,9 @@ func (u *UnknownUses) clone() *UnknownUses {
 // name, or once as unbound when the candidates are null.
 func (u *UnknownUses) add(n *contract.Node) {
 	list, _ := n.Attributes["table_access_unknown"].([]any)
+	if len(list) > 0 {
+		u.owners[n.Identity] = len(list)
+	}
 	for _, raw := range list {
 		m, _ := raw.(map[string]any)
 		e := UnknownUse{Owner: n.Identity, Provenance: "inferred"}

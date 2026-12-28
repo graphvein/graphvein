@@ -11,7 +11,7 @@ import (
 // InferredConfidence is the confidence the synthetic inferred edges carry
 // (a family's real value comes from its adjudicated sample, design
 // record D3; the views only read it).
-const InferredConfidence = 0.85
+const InferredConfidence = 0.8
 
 // RefinedConfidence is the confidence of the synthetic refinements (row
 // EF-18) and of their inferred handler edge.

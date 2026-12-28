@@ -29,6 +29,7 @@ type pageData struct {
 	Feature     *featurePageView
 	Map         *mapView                 // /features/
 	Text        map[string]template.HTML // named blocks of the small pages
+	ConnectURL  string                   // the page of graphvein connect
 }
 
 type homeView struct {
@@ -644,10 +645,13 @@ func (s *site) renderSmallPages() error {
 	}
 	desc := "Build Graphvein from source; release binaries come with the first release."
 	if s.c.Config.PublicRepository {
-		desc = "Download Graphvein for Windows, macOS and Linux, check the download, or build it from source."
+		desc = "Install Graphvein with npm, download it for Windows, macOS and Linux, or build it from source."
 	}
 	d := s.base("Download · Graphvein", desc, "/download/", "download")
 	d.Home = &homeView{Install: install}
+	if pg, ok := s.pages["docs/cli/connect.md"]; ok {
+		d.ConnectURL = pg.URL
+	}
 	if err := s.put("/download/", "download", d); err != nil {
 		return err
 	}

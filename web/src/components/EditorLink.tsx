@@ -105,16 +105,22 @@ export interface EditorLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorEle
   /** False for a link the browser's choice does not build (the Changes
    * section's head link): it opens directly and never asks. */
   follows?: boolean;
+  /** Where focus goes when the chooser closes, for a link inside a view
+   * whose keys belong to another element (Jump-to's search box). Absent:
+   * the link. */
+  returnFocus?: () => void;
   children?: ReactNode;
 }
 
 /** EditorLink is an anchor to the editor with the shared tooltip and the
  * first-click chooser. */
-export function EditorLink({ href, place, label, detail, follows = true, onClick, children, ...rest }: EditorLinkProps) {
+export function EditorLink({ href, place, label, detail, follows = true, returnFocus, onClick, children, ...rest }: EditorLinkProps) {
   const state = useEditor();
   const choosing = follows && chooserNeeded(state);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLAnchorElement>(null);
+  // A modal dialog covers everything outside it: the chooser opens inside.
+  const [dialog, setDialog] = useState<HTMLElement | null>(null);
   const waiting = useSyncExternalStore(subscribePending, readPending);
 
   // The pick's link, rebuilt for the picked editor, opens once it is here.
@@ -136,6 +142,7 @@ export function EditorLink({ href, place, label, detail, follows = true, onClick
     onClick?.(e);
     if (!choosing || e.defaultPrevented) return;
     e.preventDefault();
+    setDialog(ref.current?.closest<HTMLElement>("dialog") ?? null);
     setOpen(true);
   };
 
@@ -171,12 +178,14 @@ export function EditorLink({ href, place, label, detail, follows = true, onClick
       {open && (
         <EditorChooserContent
           state={state}
+          container={dialog}
           onPick={pick}
           onClose={() => {
             setOpen(false);
           }}
           returnFocus={() => {
-            ref.current?.focus();
+            if (returnFocus !== undefined) returnFocus();
+            else ref.current?.focus();
           }}
         />
       )}
@@ -189,10 +198,10 @@ export function EditorLink({ href, place, label, detail, follows = true, onClick
  * opens one (Jump-to): the presets, the remember checkbox and "More in
  * Settings". onPick gets the editor and whether to remember it; onClose
  * closes it without a pick; returnFocus puts focus back where it was. */
-export function EditorChooserContent({ state, onPick, onClose, returnFocus }: { state: EditorState; onPick: (editor: string, remember: boolean) => void; onClose: () => void; returnFocus: () => void }) {
+export function EditorChooserContent({ state, container = null, onPick, onClose, returnFocus }: { state: EditorState; container?: HTMLElement | null; onPick: (editor: string, remember: boolean) => void; onClose: () => void; returnFocus: () => void }) {
   const content = useRef<HTMLDivElement>(null);
   return (
-    <Popover.Portal>
+    <Popover.Portal container={container}>
       <Popover.Content
         ref={content}
         side="bottom"

@@ -20,9 +20,9 @@ const NextBasePathUnresolved = "nextjs_base_path_unresolved"
 
 // PrefixReasonText words each prefix reason for a reader, by code.
 var PrefixReasonText = map[string]string{
-	"route_prefix_unresolved": "a prefix on the way to the route is not a constant (for example read from configuration)",
-	"route_mount_unresolved":  "the router is reached through a mount Graphvein does not prove",
-	NextBasePathUnresolved:    "the Next.js basePath is not read as a literal",
+	"route_prefix_unresolved": "the code puts a path in front of this route that Graphvein can't read, for example one from configuration",
+	"route_mount_unresolved":  "Graphvein can't follow how the router of this route is mounted",
+	NextBasePathUnresolved:    "Graphvein can't read the basePath in the Next.js configuration",
 }
 
 // PrefixSettingText says why a path's prefix is not known when the code puts

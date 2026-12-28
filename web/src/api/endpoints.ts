@@ -8,6 +8,7 @@
 
 import { parseOwner as parseServiceOwner, parseServiceCounts, type ServiceCount, type ServiceOwner } from "@/api/services";
 import { ApiError, fetchJSON } from "@/api/client";
+import { parseLoginBrief, parseLoginCheck, type LoginBrief, type LoginCheck } from "@/api/loginCheck";
 import { parseRouteModelTables, type RouteModelTable } from "@/api/modelTables";
 import { parseCallProject, parseProjectEndpoint, type CallProject, type ProjectEndpoint } from "@/api/project";
 import { parseBeforeHandler, parseRouteShape, parseRouteShapeSummary, type BeforeHandler, type RouteShape, type RouteShapeSummary } from "@/api/routeShape";
@@ -15,15 +16,16 @@ import { parseShapeDifferences, type ShapeDifferences } from "@/api/shapeDiffere
 import { API_VERSION } from "@/api/status";
 import { parseUncalled, type Uncalled } from "@/api/uncalled";
 
-/** The three transports, fixed by node kind on the server: HTTP routes,
- * Tauri IPC commands and Next.js server actions (T024b). */
-export type Transport = "http" | "tauri_ipc" | "server_action";
+/** The call transports, fixed by node kind on the server: HTTP routes,
+ * Tauri IPC commands, Next.js server actions (T024b) and the remote
+ * procedures of every framework (ADR 0104). */
+export type Transport = "http" | "tauri_ipc" | "server_action" | "rpc";
 
-export const TRANSPORTS: readonly Transport[] = ["http", "tauri_ipc", "server_action"];
+export const TRANSPORTS: readonly Transport[] = ["http", "tauri_ipc", "server_action", "rpc"];
 
 /** isTransport reports a transport name this UI knows. */
 export function isTransport(value: string): value is Transport {
-  return value === "http" || value === "tauri_ipc" || value === "server_action";
+  return value === "http" || value === "tauri_ipc" || value === "server_action" || value === "rpc";
 }
 
 /** EntryTransport is a transport whose callers are not modelled (T104,
@@ -180,6 +182,9 @@ interface EndpointRowBase {
   /** The key of the service or folder the row belongs to (ADR 0116);
    * absent while the routes are not split by service. */
   service?: string;
+  /** ADR 0131: the login check, your marks applied; absent where the server
+   * reads none (Tauri commands, server actions, an older server). */
+  login_check?: LoginBrief;
 }
 
 /** RoutePrefixUnknown is the path a route row shows when the route has no
@@ -235,7 +240,20 @@ export interface ActionEndpointRow extends EndpointRowBase {
   handler: string | null;
 }
 
-export type EndpointRow = HttpEndpointRow | TauriEndpointRow | ActionEndpointRow;
+/** ProcedureEndpointRow is one remote procedure (ADR 0104): path is what a
+ * client calls it by; framework names its framework ("trpc"). */
+export interface ProcedureEndpointRow extends EndpointRowBase {
+  transport: "rpc";
+  path: string | null;
+  paths: string[];
+  /** query, mutation or subscription. */
+  procedure_type: string | null;
+  /** rooted, or unrooted when nothing that serves it was found. */
+  status: string | null;
+  handler: string | null;
+}
+
+export type EndpointRow = HttpEndpointRow | TauriEndpointRow | ActionEndpointRow | ProcedureEndpointRow;
 
 export interface TransportSummary {
   transport: Transport;
@@ -602,11 +620,29 @@ export interface HandlerInfo {
   expression: string | null;
   node: PresentedNode | null;
   edge: EdgeRef | null;
+  /** place is where a procedure's function stands that has no node of its
+   * own and is written apart from the procedure (Effect RPC). */
+  place?: { file: string; line: number } | null;
 }
 
 export interface OperationLink {
   node: PresentedNode;
   edge: EdgeRef;
+}
+
+/** RouteOutside is a call to an outside system that a route leads to. */
+export interface RouteOutside {
+  host: string;
+  file: string;
+  line: number;
+  method: string;
+  path: string;
+  encryption: string;
+  /** What it rests on; null for a fact. */
+  why: string | null;
+  /** The stored call. */
+  id: string | null;
+  ide: IdeLink | null;
 }
 
 export interface EndpointDetail {
@@ -652,6 +688,10 @@ export interface EndpointDetail {
   /** The service the endpoint's file belongs to, or its folder (ADR
    * 0116); absent while the routes are not split by service. */
   service?: ServiceOwner;
+  /** ADR 0131: the login check with its evidence; absent like the row's. */
+  login_check?: LoginCheck;
+  /** The calls to outside systems that the route leads to. */
+  outside_systems?: RouteOutside[];
   /** That owner while the routes are not split by service but lie in
    * several application folders: shown only to offer naming it. */
   nameableService?: ServiceOwner;
@@ -946,6 +986,7 @@ function parseRow(value: unknown, t: Transport, path: string): EndpointRow {
       obj.documentation_caller_count === undefined || obj.documentation_caller_count === null ? null : count(obj, "documentation_caller_count", path),
     flags: strings(obj.flags, `${path}.flags`),
     ...(obj.service === undefined ? {} : { service: str(obj, "service", path) }),
+    ...(obj.login_check === undefined || obj.login_check === null ? {} : { login_check: parseLoginBrief(obj.login_check, `${path}.login_check`) }),
   };
   if (t === "http") {
     return {
@@ -967,6 +1008,17 @@ function parseRow(value: unknown, t: Transport, path: string): EndpointRow {
       action: strOrNull(obj, "action", path),
       action_scope: strOrNull(obj, "action_scope", path),
       form: strOrNull(obj, "form", path),
+      handler: strOrNull(obj, "handler", path),
+    };
+  }
+  if (t === "rpc") {
+    return {
+      ...base,
+      transport: "rpc",
+      path: strOrNull(obj, "path", path),
+      paths: strings(obj.paths, `${path}.paths`),
+      procedure_type: strOrNull(obj, "procedure_type", path),
+      status: strOrNull(obj, "status", path),
       handler: strOrNull(obj, "handler", path),
     };
   }
@@ -1278,6 +1330,13 @@ export function parseIdeStatus(value: unknown, path: string): IdeStatus {
   };
 }
 
+/** parseHandlerPlace reads where a handler without a node of its own stands. */
+function parseHandlerPlace(value: unknown, path: string): { file: string; line: number } | null {
+  if (value === undefined) return null;
+  const obj = object(value, path);
+  return { file: str(obj, "file", path), line: count(obj, "line", path) };
+}
+
 /** parseEndpointDetail checks a D3 body. */
 export function parseEndpointDetail(value: unknown): EndpointDetail {
   const p = "endpoint";
@@ -1310,6 +1369,7 @@ export function parseEndpointDetail(value: unknown): EndpointDetail {
       expression: strOrNull(h, "expression", `${p}.handler`),
       node: h.node === null ? null : parseNode(h.node, `${p}.handler.node`),
       edge: h.edge === null ? null : parseEdge(h.edge, `${p}.handler.edge`),
+      place: parseHandlerPlace(h.place, `${p}.handler.place`),
     },
     openapi,
     callers: array(obj.callers, `${p}.callers`).map((c, i) => {
@@ -1348,6 +1408,26 @@ export function parseEndpointDetail(value: unknown): EndpointDetail {
     shape_error: obj.shape_error === undefined ? null : strOrNull(obj, "shape_error", p),
     ...(obj.service === undefined || obj.service === null ? {} : { service: parseServiceOwner(obj.service, `${p}.service`) }),
     ...(obj.nameable_service === undefined || obj.nameable_service === null ? {} : { nameableService: parseServiceOwner(obj.nameable_service, `${p}.nameable_service`) }),
+    ...(obj.login_check === undefined || obj.login_check === null ? {} : { login_check: parseLoginCheck(obj.login_check, `${p}.login_check`) }),
+    ...(obj.outside_systems === undefined || obj.outside_systems === null
+      ? {}
+      : {
+          outside_systems: array(obj.outside_systems, `${p}.outside_systems`).map((x, i) => {
+            const q = `${p}.outside_systems[${String(i)}]`;
+            const o = object(x, q);
+            return {
+              host: str(o, "host", q),
+              file: str(o, "file", q),
+              line: count(o, "line", q),
+              method: typeof o.method === "string" ? o.method : "",
+              path: typeof o.path === "string" ? o.path : "",
+              encryption: typeof o.encryption === "string" ? o.encryption : "not_known",
+              why: o.provenance === "inferred" ? (typeof o.why === "string" ? o.why : "") : null,
+              id: typeof o.id === "string" ? o.id : null,
+              ide: parseIde(o.ide, `${q}.ide`),
+            };
+          }),
+        }),
     shape_links: parseShapeLinks(obj.shape_links, `${p}.shape_links`),
     model_tables: parseRouteModelTables(obj.model_tables, `${p}.model_tables`),
     path_withheld: obj.path_withheld === true,

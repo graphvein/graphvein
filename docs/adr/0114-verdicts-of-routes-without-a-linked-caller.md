@@ -1,6 +1,6 @@
 # ADR 0114 - Verdicts of routes without a linked caller
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-22
 
 Claim contract: `docs/contract/claims/uncalled-routes.md`.

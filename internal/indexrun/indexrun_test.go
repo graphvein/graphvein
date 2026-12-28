@@ -16,6 +16,7 @@ import (
 	"github.com/graphvein/graphvein/internal/egress"
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/postgres"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
@@ -128,7 +129,7 @@ func (h *harness) options() Options {
 		Lease:       h.lease,
 		OpenStore:   h.rs.open,
 		SnapshotDir: h.rs.dir,
-		Parser:      parse.Options{Workers: 1, CacheDir: filepath.Join(h.t.TempDir(), "cache")},
+		Parser:      parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(h.t)},
 		Progress:    func(p Progress) { h.events = append(h.events, p) },
 	}
 }

@@ -11,7 +11,7 @@ import { WorkspaceProvider, type WorkspaceState } from "@/shell/workspace/Worksp
 import { fakeWorkspaceClient, rawEntry, workspaceDoc } from "@/test/workspaceFixtures";
 
 function item(kind: SearchKind, label: string, id: string): SearchItem {
-  return { kind, repository: "app", id, label, tier: "prefix", match_key: "name", file: "src/a.ts", line: 1, ide: null, method: kind === "route" ? "GET" : null, path: null, prefix_unknown: null, test: false, node_kind: kind === "symbol" ? "function" : null, qualified_name: null, source: null, language: null };
+  return { kind, repository: "app", id, label, tier: "prefix", match_key: "name", file: "src/a.ts", line: 1, ide: null, method: kind === "route" ? "GET" : null, path: null, prefix_unknown: null, test: false, node_kind: kind === "symbol" ? "function" : null, qualified_name: null, source: null, language: null, number: null };
 }
 
 function answer(q: string, groups: [SearchKind, SearchItem[]][]): SearchAnswer {
@@ -42,6 +42,31 @@ describe("JumpToDialog", () => {
     expect(isJumpShortcut({ ...base, key: "k", ctrlKey: true, shiftKey: true })).toBe(false);
   });
 
+  it("scrolls to a row the keyboard selects, never to one the pointer selects", async () => {
+    const scroll = vi.fn();
+    const before = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: scroll });
+    try {
+      render(<JumpToDialog served="app" open onOpenChange={() => undefined} searchFetcher={(p) => Promise.resolve(answer(p.q, [["symbol", ["a", "b", "c"].map((n) => item("symbol", n, `function:a#${n}`))]]))} />);
+      const input = screen.getByTestId("jump-input");
+      fireEvent.change(input, { target: { value: "x" } });
+      const chosen = (n: number) => screen.queryAllByTestId("jump-row")[n]?.getAttribute("aria-selected");
+      await waitFor(() => {
+        expect(chosen(0)).toBe("true");
+      });
+      scroll.mockClear();
+      fireEvent.mouseMove(screen.getAllByTestId("jump-row")[2] as HTMLElement);
+      expect(chosen(2)).toBe("true");
+      expect(scroll).not.toHaveBeenCalled();
+      fireEvent.keyDown(input, { key: "ArrowUp" });
+      expect(chosen(1)).toBe("true");
+      expect(scroll).toHaveBeenCalled();
+    } finally {
+      if (before === undefined) Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+      else Object.defineProperty(HTMLElement.prototype, "scrollIntoView", before);
+    }
+  });
+
   it("groups results by kind and moves through them with the keyboard", async () => {
     const fetcher = vi.fn<SearchFetcher>((p) => Promise.resolve(answer(p.q, [["route", [item("route", "/items", "route:a#GET%20%2Fitems"), item("route", "/items/{id}", "route:a#GET%20%2Fitems%2F%7Bid%7D")]], ["symbol", [item("symbol", "listItems", "function:a#listItems")]]])));
     render(<JumpToDialog served="app" open onOpenChange={() => undefined} searchFetcher={fetcher} />);
@@ -55,7 +80,7 @@ describe("JumpToDialog", () => {
     const groups = screen.getByTestId("jump-list").querySelectorAll('[role="group"]');
     expect([...groups].map((g) => g.getAttribute("aria-label"))).toEqual(["Routes", "Symbols"]);
     // The chips keep the fixed kind order with their totals.
-    expect(screen.getAllByTestId("jump-chip").map((c) => c.textContent)).toEqual(["All3", "Routes2", "Explorer operations0", "Tables0", "Symbols1", "Files0"]);
+    expect(screen.getAllByTestId("jump-chip").map((c) => c.textContent)).toEqual(["All3", "Routes2", "Explorer operations0", "Tables0", "Symbols1", "Decisions0", "Files0"]);
     const rows = () => screen.getAllByTestId("jump-row");
     expect(rows()[0]?.getAttribute("aria-selected")).toBe("true");
     fireEvent.keyDown(input, { key: "ArrowDown" });
@@ -63,7 +88,12 @@ describe("JumpToDialog", () => {
     expect(input.getAttribute("aria-activedescendant")).toBe(rows()[1]?.id);
     fireEvent.keyDown(input, { key: "Tab" });
     expect(rows()[2]?.getAttribute("aria-selected")).toBe("true");
+    // The last row searches the text of the files; the list ends there.
     fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(screen.getByTestId("jump-search-files").getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByTestId("jump-search-files").textContent).toContain("Search in all files for “items”");
+    fireEvent.keyDown(input, { key: "ArrowUp" });
     expect(rows()[2]?.getAttribute("aria-selected")).toBe("true");
     // A symbol without an editor link says so instead of opening.
     fireEvent.keyDown(input, { key: "Enter" });

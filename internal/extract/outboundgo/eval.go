@@ -30,6 +30,9 @@ type evaluator struct {
 	// joined and sprinted mark a value built by url.JoinPath or
 	// fmt.Sprintf.
 	joined, sprinted bool
+	// appended and assembled mark a value that later += extend, and one a
+	// url.URL literal spells (url_parts.go).
+	appended, assembled bool
 	// visiting holds the locals and names being evaluated (no cycles).
 	visiting map[string]bool
 	// line is the line of the call being read: a local's default flow
@@ -105,6 +108,9 @@ func (ev *evaluator) local(s scope, e facts.GoOutExpr) []segment {
 	}
 	ev.visiting[key] = true
 	defer delete(ev.visiting, key)
+	if v, ok := ev.extended(s, e, l); ok {
+		return v
+	}
 	if arms, line, ok := branchStores(l, ev.line); ok {
 		if k, chosen := ev.choice[key]; chosen {
 			ev.evaluated = true
@@ -289,6 +295,8 @@ func (ev *evaluator) call(s scope, e facts.GoOutExpr) ([]segment, bool) {
 		return ev.sprintf(s, e)
 	case pkgPath == "net/url" && name == "JoinPath" && e.Result == 0 && len(e.Args) >= 1 && !e.Ellipsis:
 		return ev.joinPath(s, e)
+	case e.X != nil && e.X.Kind == facts.GoOutSelect && e.X.Name == "String" && e.X.X != nil && e.Result == 0 && len(e.Args) == 0:
+		return ev.urlString(s, *e.X.X)
 	}
 	return nil, false
 }

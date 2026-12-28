@@ -1,6 +1,6 @@
 # ADR 0123 - Paths with double slashes and dot segments
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-24
 
 Claim contracts: `docs/contract/claims/outbound-http.md` (OB-A10, OB-A11),

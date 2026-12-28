@@ -189,6 +189,15 @@ describe("Changes: item pane", () => {
 });
 
 describe("Changes: impact panel", () => {
+  it("shows the number of the impact below beside the tab as soon as that impact is shown", async () => {
+    const { client } = fake();
+    show(`#/changes?group=model_tables&tab=impact&sel=${encodeURIComponent("column:models/app/models.py#Hero.age")}`, client);
+    const total = await screen.findByTestId("impact-total");
+    const n = /reaches ([\d,]+) place/.exec(total.textContent)?.[1];
+    expect(n).toBeDefined();
+    expect(screen.getByRole("tab", { name: /^Impact/ }).textContent).toBe(`Impact${n ?? ""}`);
+  });
+
   it("I8 from a model column: wording, verification, assumptions, column use and the lower bound", async () => {
     const { client } = fake();
     show(`#/changes?group=model_tables&tab=impact&sel=${encodeURIComponent("column:models/app/models.py#Hero.age")}`, client);
@@ -205,7 +214,7 @@ describe("Changes: impact panel", () => {
     // T019b part 2: the assumption's text from the served catalogue, in the
     // row's marker and in the line above.
     await waitFor(() => {
-      expect(mark("assumption").map((m) => m.getAttribute("aria-label"))).toContain("Assumes: This object is a SQLAlchemy session or connection, as its name suggests.");
+      expect(mark("assumption").map((m) => m.getAttribute("aria-label"))).toContain("Assumes: The object that the function calls is a SQLAlchemy session or connection, as its name suggests.");
     });
     expect(within(body).getByTestId("assumption-line").textContent).toMatch(/^1 of \d+ paths rests on 1 assumption · Show$/);
     expect(within(body).getByTestId("column-use").textContent).toMatch(/^(These|\d+) functions use the table\. Graphvein doesn't know whether they use the column age\.$/);
@@ -560,7 +569,7 @@ describe("Changes: technical labels (T025b)", () => {
     show(`#/changes?group=model_tables&tab=impact&sel=${encodeURIComponent("column:models/app/models.py#Hero.age")}`, client);
     const body = await screen.findByTestId("impact-body");
     await waitFor(() => {
-      expect([...body.querySelectorAll('[data-marker="assumption"]')].map((m) => m.getAttribute("aria-label"))).toContain("Assumes: TA-V3c: SQLAlchemy receiver. This object is a SQLAlchemy session or connection, as its name suggests.");
+      expect([...body.querySelectorAll('[data-marker="assumption"]')].map((m) => m.getAttribute("aria-label"))).toContain("Assumes: TA-V3c: SQLAlchemy receiver. The object that the function calls is a SQLAlchemy session or connection, as its name suggests.");
     });
   });
 });

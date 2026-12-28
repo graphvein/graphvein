@@ -1,14 +1,13 @@
 # ADR 0112 - Client URL recall, wave 2
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-20
 
 This ADR records the T125 families DO (destructured options fetch
 wrappers) and NE (Next.js public env values). It supersedes ADR 0100,
 whose design NE builds with the changes below. The DO and NE sections
-were accepted (delegated review, 2026-12-21). The later section
-"Wrapper objects, URL builders and document bases" is a revision that is
-proposed and not yet reviewed.
+were accepted first (delegated review, 2026-12-21; v0.4.2), the later
+section "Wrapper objects, URL builders and document bases" with v0.4.3.
 
 The assumption texts NE-V1 and NE-V2 were approved by the developer on
 2026-12-20.

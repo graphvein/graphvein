@@ -10,7 +10,7 @@
     {
       "code": "deploy_compose_unread",
       "file": "docker-compose.broken.yml",
-      "message": "docker-compose.broken.yml: YAML refused: yaml: unknown anchor 'missing' referenced; no deploy facts from this file (row DC-S1)",
+      "message": "docker-compose.broken.yml: YAML refused: yaml: unknown anchor (text left out) referenced; no deploy facts from this file (row DC-S1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -198,7 +198,8 @@
         "ports": [
           {
             "as_written": "9229:9229",
-            "interpolated": false
+            "interpolated": false,
+            "line": 6
           }
         ],
         "service": "api",
@@ -263,7 +264,8 @@
         "ports": [
           {
             "as_written": "8000:8000",
-            "interpolated": false
+            "interpolated": false,
+            "line": 49
           }
         ],
         "service": "api",
@@ -344,10 +346,12 @@
         "ports": [
           {
             "as_written": "80:80",
-            "interpolated": false
+            "interpolated": false,
+            "line": 17
           },
           {
             "interpolated": true,
+            "line": 18,
             "protocol": "tcp",
             "published": "${HTTPS_PORT:-443}",
             "target": "443"
@@ -785,7 +789,8 @@
         "ports": [
           {
             "as_written": "${WORKER_PORT}:9000",
-            "interpolated": true
+            "interpolated": true,
+            "line": 17
           }
         ],
         "service": "worker",

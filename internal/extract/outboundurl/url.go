@@ -20,6 +20,9 @@ type Info struct {
 	// Trailing marks a path ending in a slash.
 	Template *string
 	Trailing bool
+	// Starts are the written starts of segments that are not fully read
+	// (`/bot%s/send`): the template holds such a segment as {}.
+	Starts []SegmentStart
 	// Join is how the client joins Template to an environment or other
 	// base (row OB-A11), set by the pass; "" is text side by side.
 	Join string
@@ -38,6 +41,13 @@ type Info struct {
 	// Withheld marks a literal authority with user information: the call
 	// keeps no origin and no path.
 	Withheld bool
+}
+
+// SegmentStart is the text such a segment starts with; FromEnd counts segments
+// from the path's last one (0), as the client pass stores them.
+type SegmentStart struct {
+	FromEnd int    `json:"from_end"`
+	Start   string `json:"start"`
 }
 
 // Classify reads evaluated segments as the OB-A rows do.
@@ -134,6 +144,9 @@ func composed(scheme string, segs []Segment, envText func(Segment) string) Info 
 			continue
 		}
 		if s.Kind != SegLiteral {
+			if hostEnv == nil {
+				fail.AuthHost = loopbackBefore(auth, segs[i+1:])
+			}
 			return fail
 		}
 		if j := strings.IndexAny(s.Text, "/?#"); j >= 0 {
@@ -170,6 +183,17 @@ func composed(scheme string, segs []Segment, envText func(Segment) string) Info 
 	return u
 }
 
+// loopbackBefore is the host of an authority that names the program's own
+// machine and whose port is not read (`http://localhost:%d/x`), "" for any
+// other: what follows the port must end the authority.
+func loopbackBefore(auth string, rest []Segment) string {
+	host, ok := strings.CutSuffix(strings.ToLower(auth), ":")
+	if !ok || !outbound.LoopbackHost(strings.Trim(host, "[]")) || len(rest) > 0 && (rest[0].Kind != SegLiteral || strings.IndexAny(rest[0].Text, "/?#") != 0) {
+		return ""
+	}
+	return host
+}
+
 // SetDefault records an environment read's default when the classifier
 // shows it (outbound.Shown); a withheld default is not kept at all.
 func (u *Info) SetDefault(s Segment) {
@@ -202,24 +226,31 @@ func (u *Info) SetPath(segs []Segment) bool {
 		return false
 	}
 	var parts []string
-	part := ""
+	part, start := "", ""
 	dynamic := false
 	slash := false
 	started := false
 	flush := func() {
 		switch {
 		case dynamic:
+			if start != "" && !strings.ContainsAny(start, "{}") {
+				// FromEnd holds the index until the length is known.
+				u.Starts = append(u.Starts, SegmentStart{FromEnd: len(parts), Start: start})
+			}
 			parts = append(parts, "{}")
 		case part != "" || started:
 			parts = append(parts, part)
 		}
 		started = true
-		part, dynamic = "", false
+		part, start, dynamic = "", "", false
 	}
 	stop := false
 	for _, s := range segs {
 		if s.Kind != SegLiteral {
 			slash = false
+			if !dynamic {
+				start = part
+			}
 			dynamic = true
 			continue
 		}
@@ -247,6 +278,9 @@ func (u *Info) SetPath(segs []Segment) bool {
 	}
 	if part != "" || dynamic {
 		flush()
+	}
+	for i := range u.Starts {
+		u.Starts[i].FromEnd = len(parts) - 1 - u.Starts[i].FromEnd
 	}
 	t := "/" + strings.Join(parts, "/")
 	u.Template = &t

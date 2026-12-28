@@ -34,7 +34,10 @@ func TestInlineFailureIsolation(t *testing.T) {
 				consume(0, parse.Result{Err: context.DeadlineExceeded})
 				root := &parse.Node{Kind: "document"}
 				if failure == "panic" {
-					consume(0, parse.Result{})
+					// An element that ends behind the source. A missing root would
+					// panic too, but through a memory fault, which stops Go itself
+					// on some Windows processors (golang/go#81238).
+					consume(0, parse.Result{Root: &parse.Node{Kind: "document", Children: []*parse.Node{{Kind: "element", End: 99, Children: []*parse.Node{{Kind: "start_tag"}}}}}})
 				}
 				consume(1, parse.Result{Root: root})
 				return nil
@@ -44,7 +47,7 @@ func TestInlineFailureIsolation(t *testing.T) {
 			}
 			in := syntax["host.ts"].Inline
 			captured := syntax["host.ts"]
-			if in[0].Reason == "" || in[1].Facts == nil || !in[1].Facts.Valid() || !fresh["host.ts"] || captured.Valid() {
+			if in[0].Reason != map[string]string{"deadline": "parse_failed", "panic": "extract_failed"}[failure] || in[1].Facts == nil || !in[1].Facts.Valid() || !fresh["host.ts"] || captured.Valid() {
 				t.Fatal(in, fresh)
 			}
 		})

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AppearanceSection } from "@/sections/settings/AppearanceSection";
-import { readTheme, THEME_KEY, writeTheme } from "@/lib/themeChoice";
+import { PRESET_KEY, readTheme, THEME_KEY, writePreset, writeTheme } from "@/lib/themeChoice";
 import { nextChoice, ThemeButton } from "@/shell/ThemeButton";
 
 describe("ThemeButton", () => {
@@ -13,6 +13,7 @@ describe("ThemeButton", () => {
   afterEach(() => {
     act(() => {
       writeTheme("system");
+      writePreset("ink");
     });
     vi.unstubAllGlobals();
   });
@@ -52,5 +53,24 @@ describe("ThemeButton", () => {
     expect(screen.getByTestId("theme-system").getAttribute("aria-checked")).toBe("false");
     fireEvent.click(screen.getByTestId("theme-system"));
     expect(screen.getByTestId("theme-in-use").textContent).toBe("In use: Dark (from the operating system)");
+  });
+
+  it("chooses a colour preset by click and by arrow key, and leaves the theme alone", () => {
+    render(<AppearanceSection />);
+    expect(screen.getByTestId("preset-in-use").textContent).toBe("In use: Ink (the default)");
+    expect(window.localStorage.getItem(PRESET_KEY)).toBeNull();
+    fireEvent.click(screen.getByTestId("preset-forest"));
+    expect(screen.getByTestId("preset-in-use").textContent).toBe("In use: Forest");
+    expect(window.localStorage.getItem(PRESET_KEY)).toBe("forest");
+    expect(window.localStorage.getItem(THEME_KEY)).toBeNull();
+    fireEvent.keyDown(screen.getByTestId("preset-forest"), { key: "ArrowRight" });
+    expect(screen.getByTestId("preset-indigo").getAttribute("aria-checked")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByTestId("preset-indigo"));
+    fireEvent.keyDown(screen.getByTestId("preset-indigo"), { key: "ArrowRight" });
+    expect(screen.getByTestId("preset-ink").getAttribute("aria-checked")).toBe("true");
+    // Every preview wears its own preset in the theme that is applied.
+    const preview = screen.getByTestId("preset-paper").querySelector("[data-preset]");
+    expect(preview?.getAttribute("data-preset")).toBe("paper");
+    expect(preview?.getAttribute("data-theme")).toBe("dark");
   });
 });

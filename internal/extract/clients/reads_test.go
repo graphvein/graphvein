@@ -12,6 +12,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -62,7 +63,7 @@ func TestLinkReadsFilesOnce(t *testing.T) {
 	}
 	defer s.Close()
 	var stream bytes.Buffer
-	if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", GeneratedAt: "2026-11-18T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+	if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", GeneratedAt: "2026-11-18T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}); err != nil {
 		t.Fatal(err)
 	}
 	// Two files of one content would be told apart by nothing here.
@@ -124,7 +125,7 @@ func TestLinkReadsNoUnparsedFile(t *testing.T) {
 	defer s.Close()
 	emit := func(limit int64) string {
 		var stream bytes.Buffer
-		if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", GeneratedAt: "2026-11-18T00:00:00Z", MaxFileSize: limit, Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+		if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", GeneratedAt: "2026-11-18T00:00:00Z", MaxFileSize: limit, Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}); err != nil {
 			t.Fatal(err)
 		}
 		return stream.String()

@@ -352,7 +352,7 @@ wrapper local (row OB-GO5).
 
 ## Revision 4 (routes that accept every path, across programs)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 A route path without a literal segment (`/`, `/{id}`, a catch-all) accepts
 any request, so matching it says nothing about which server a call is

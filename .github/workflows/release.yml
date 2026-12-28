@@ -13,8 +13,9 @@ name: Release
 # target per job (the targets of `go run ./scripts/release -list`) with
 # scripts/release-archives.sh; `release` collects the archives, writes
 # SHA256SUMS over them (`go run ./scripts/release -sums`), smoke-tests the
-# Linux binary, attests the archives and creates the draft. The release
-# notes come from docs/releases/<tag>.md, which must exist on the tag,
+# Linux binary, makes the npm packages from the archives (scripts/npm; an
+# artifact to try, npm.yml publishes them), attests the archives and creates
+# the draft. The release notes come from docs/releases/<tag>.md, which must exist on the tag,
 # unwrapped for the release body by scripts/releasenotes.
 #
 # A release starts from a pushed tag, or from a manual dispatch on a tag
@@ -153,7 +154,7 @@ jobs:
       - name: Download modules
         run: go mod download
       - name: Vet and test
-        run: bash scripts/test.sh -timeout 60m
+        run: bash scripts/test.sh -timeout 30m
 
   # One target per job, in parallel. Each archive has the same bytes as
   # from one job building all six: the same Go toolchain, -trimpath, the
@@ -249,6 +250,19 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
+      # The npm packages, from the same archives. Here they are only kept to
+      # try them; npm.yml makes them again from the published release.
+      - name: npm packages
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: go run ./scripts/npm -version "$VERSION" -archives dist -out npm-packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-packages-${{ needs.prepare.outputs.version }}
+          path: npm-packages/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
       # GitHub keeps every line break of a release body, so the wrapped
       # notes file is passed with its paragraphs and list items joined, its
       # comments removed and without its title (scripts/releasenotes).

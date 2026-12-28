@@ -16,6 +16,15 @@ const shortFormatter = new Intl.DateTimeFormat(undefined, {
   minute: "2-digit",
 });
 
+// The day as the overview page's sentence writes it: "27 Dec 2026".
+const dayFormatter = new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "short", day: "numeric" });
+
+/** formatDay is the local day of an RFC 3339 time, for a sentence. */
+export function formatDay(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : dayFormatter.format(date);
+}
+
 /** formatTime shows an RFC 3339 time in the browser's locale and time zone,
  * with seconds (for "checked at"). An unparsable value is shown as is. */
 export function formatTime(value: string | Date): string {

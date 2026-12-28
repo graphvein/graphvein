@@ -16,6 +16,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -31,7 +32,7 @@ func TestParseFailedCounts(t *testing.T) {
 		restore := parse.HoldParseUntilDeadline()
 		t.Cleanup(restore)
 		var stream bytes.Buffer
-		summary, err := index.Emit(context.Background(), root, w, &stream, index.Options{Repository: "fixture", Parser: parse.Options{Workers: 2, Timeout: 5 * time.Millisecond, CacheDir: filepath.Join(t.TempDir(), "cache")}})
+		summary, err := index.Emit(context.Background(), root, w, &stream, index.Options{Repository: "fixture", Parser: parse.Options{Workers: 2, Timeout: 5 * time.Millisecond, CacheDir: parsetest.CacheDir(t)}})
 		restore()
 		if err != nil {
 			t.Fatal(err)
@@ -81,7 +82,7 @@ func TestProjectParseFailed(t *testing.T) {
 		restore := parse.HoldParseUntilDeadline()
 		t.Cleanup(restore)
 		var stream bytes.Buffer
-		summary, err := index.Emit(context.Background(), filepath.Join(root, "frontend"), w, &stream, index.Options{Repository: "frontend", Parser: parse.Options{Workers: 2, Timeout: 5 * time.Millisecond, CacheDir: filepath.Join(t.TempDir(), "cache")}})
+		summary, err := index.Emit(context.Background(), filepath.Join(root, "frontend"), w, &stream, index.Options{Repository: "frontend", Parser: parse.Options{Workers: 2, Timeout: 5 * time.Millisecond, CacheDir: parsetest.CacheDir(t)}})
 		restore()
 		if err != nil {
 			t.Fatal(err)

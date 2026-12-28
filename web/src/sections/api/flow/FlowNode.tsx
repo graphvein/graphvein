@@ -112,7 +112,8 @@ export function FlowCard({ data, width, height }: NodeProps<CardNode>) {
   const selected = a.selectedNode === c.id;
   const ipc = c.node?.kind === "ipc_command";
   const action = c.node?.kind === "server_action";
-  const endpoint = c.node?.kind === "route" || ipc || action;
+  const procedure = c.node?.kind === "rpc_procedure";
+  const endpoint = c.node?.kind === "route" || ipc || action || procedure;
   const chipList = chips(c);
   const shown = cardLayout(c, data.cap);
   if (c.type === "state") {

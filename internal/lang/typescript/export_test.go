@@ -43,3 +43,31 @@ var RequireRows, RequireUnreadForms = func() []struct{ ID, Claim string } {
 // SetRequireTagHook installs (or, with nil, removes) the hook every branch
 // of the require rows reports its row to.
 func SetRequireTagHook(hook func(row string)) { requireTagHook = hook }
+
+// PublishedConfigProblems lists what is wrong with published_configs.json, by
+// package: releases out of order or overlapping, a name without its file.
+func PublishedConfigProblems() map[string][]string {
+	out := map[string][]string{}
+	for name, releases := range publishedConfigs() {
+		last := [3]int{-1}
+		for _, p := range releases {
+			from, a := releaseNumbers(p.From)
+			to, b := releaseNumbers(p.To)
+			if !a || !b || !notAfter(from, to) || notAfter(from, last) {
+				out[name] = append(out[name], "releases "+p.From+" to "+p.To+" are out of order")
+			}
+			last = to
+			for file, data := range p.Files {
+				if _, err := readConfigRaw(file, data); err != nil {
+					out[name] = append(out[name], file+": "+err.Error())
+				}
+			}
+			for _, file := range p.Names {
+				if p.Files[file] == nil {
+					out[name] = append(out[name], "no file "+file)
+				}
+			}
+		}
+	}
+	return out
+}

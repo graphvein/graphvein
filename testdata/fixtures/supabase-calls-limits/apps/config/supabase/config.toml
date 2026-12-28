@@ -1,0 +1,6 @@
+project_id = "config"
+
+[functions.moved]
+entrypoint = "./edge/moved.ts"
+
+[storage

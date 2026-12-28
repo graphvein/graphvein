@@ -4,6 +4,10 @@
       "framework": "chi",
       "handler": "function:api/api.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -124,6 +128,10 @@
       "framework": "chi",
       "handler": "function:api/api.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -244,6 +252,10 @@
       "framework": "chi",
       "handler": "function:api/api.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [
@@ -331,6 +343,10 @@
       "framework": "chi",
       "handler": "function:api/api.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -449,8 +465,32 @@
   {
     "attributes": {
       "framework": "gin",
+      "group_middleware": [
+        {
+          "file": "api/api.go",
+          "name": "gin.Recovery()",
+          "span": {
+            "end_column": 23,
+            "end_line": 53,
+            "start_column": 1,
+            "start_line": 53
+          }
+        }
+      ],
       "handler": "function:api/api.go#g",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "steps": [
+          {
+            "file": "api/api.go",
+            "line": 53,
+            "name": "gin.Recovery()",
+            "place": "router"
+          }
+        ],
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -571,6 +611,10 @@
       "framework": "gin",
       "handler": "function:api/api.go#g",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -682,6 +726,10 @@
       "framework": "chi",
       "handler": "function:api/api.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [
         "auth"
@@ -802,6 +850,10 @@
       "framework": "echo",
       "handler": "function:api/api.go#e",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -864,6 +916,10 @@
       "framework": "gin",
       "handler": "function:api/api.go#g",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -982,6 +1038,10 @@
       "framework": "echo",
       "handler": "function:api/api.go#e",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "POST",
       "middleware": [],
       "paths": [],
@@ -1046,6 +1106,10 @@
       "framework": "chi",
       "handler": "function:api/api.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "POST",
       "middleware": [],
       "paths": [],
@@ -1167,6 +1231,15 @@
       "framework": "net/http",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "ANY",
       "middleware": [],
       "paths": [],
@@ -1909,6 +1982,18 @@
   {
     "attributes": {
       "framework": "gorilla/mux",
+      "group_middleware_unknown": [
+        {
+          "file": "cases/cases.go",
+          "reason": "not mounted from a proven app: middleware of the routers above is not read",
+          "span": {
+            "end_column": 38,
+            "end_line": 216,
+            "start_column": 1,
+            "start_line": 216
+          }
+        }
+      ],
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
       "method": "ANY",
@@ -2031,6 +2116,18 @@
       "handler": null,
       "handler_expression": "named(cfg.BaseURL)",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          },
+          {
+            "cause": "handler"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "ANY",
       "middleware": [],
       "paths": [],
@@ -2097,6 +2194,18 @@
       "handler": null,
       "handler_expression": "named(cfg.Second)",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          },
+          {
+            "cause": "handler"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "ANY",
       "middleware": [],
       "paths": [],
@@ -2336,6 +2445,15 @@
       "framework": "net/http",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -2456,6 +2574,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -2574,8 +2696,29 @@
   {
     "attributes": {
       "framework": "chi",
+      "group_middleware_unknown": [
+        {
+          "file": "cases/cases.go",
+          "reason": "not mounted from a proven app: middleware of the routers above is not read",
+          "span": {
+            "end_column": 1,
+            "end_line": 43,
+            "start_column": 1,
+            "start_line": 43
+          }
+        }
+      ],
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -2660,6 +2803,15 @@
       "framework": "net/http",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -2778,8 +2930,29 @@
   {
     "attributes": {
       "framework": "chi",
+      "group_middleware_unknown": [
+        {
+          "file": "cases/cases.go",
+          "reason": "not mounted from a proven app: middleware of the routers above is not read",
+          "span": {
+            "end_column": 1,
+            "end_line": 22,
+            "start_column": 1,
+            "start_line": 22
+          }
+        }
+      ],
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -2896,8 +3069,29 @@
   {
     "attributes": {
       "framework": "chi",
+      "group_middleware_unknown": [
+        {
+          "file": "cases/cases.go",
+          "reason": "not mounted from a proven app: middleware of the routers above is not read",
+          "span": {
+            "end_column": 1,
+            "end_line": 36,
+            "start_column": 1,
+            "start_line": 36
+          }
+        }
+      ],
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -3157,8 +3351,29 @@
   {
     "attributes": {
       "framework": "chi",
+      "group_middleware_unknown": [
+        {
+          "file": "cases/cases.go",
+          "reason": "not mounted from a proven app: middleware of the routers above is not read",
+          "span": {
+            "end_column": 1,
+            "end_line": 29,
+            "start_column": 1,
+            "start_line": 29
+          }
+        }
+      ],
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -3397,6 +3612,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -3491,6 +3710,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -3583,8 +3806,29 @@
   {
     "attributes": {
       "framework": "chi",
+      "group_middleware_unknown": [
+        {
+          "file": "cases/cases.go",
+          "reason": "not mounted from a proven app: middleware of the routers above is not read",
+          "span": {
+            "end_column": 1,
+            "end_line": 119,
+            "start_column": 1,
+            "start_line": 119
+          }
+        }
+      ],
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -3679,6 +3923,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -3773,6 +4021,10 @@
       "framework": "gin",
       "handler": "function:cases/cases.go#g",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -4011,6 +4263,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -4127,6 +4383,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -4221,6 +4481,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -4315,6 +4579,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -4410,6 +4678,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -4505,6 +4777,10 @@
       "framework": "chi",
       "handler": "function:cases/cases.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -4956,6 +5232,15 @@
       "framework": "net/http",
       "handler": "function:cmd/jobs/main.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -5072,6 +5357,18 @@
   {
     "attributes": {
       "framework": "gorilla/mux",
+      "group_middleware_unknown": [
+        {
+          "file": "portal/portal.go",
+          "reason": "not mounted from a proven app: middleware of the routers above is not read",
+          "span": {
+            "end_column": 38,
+            "end_line": 60,
+            "start_column": 1,
+            "start_line": 60
+          }
+        }
+      ],
       "handler": "function:portal/portal.go#h",
       "handler_inline": false,
       "method": "ANY",
@@ -5187,6 +5484,15 @@
       "framework": "net/http",
       "handler": "function:portal/portal.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -5308,6 +5614,15 @@
       "framework": "net/http",
       "handler": "function:portal/portal.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -5429,6 +5744,10 @@
       "framework": "net/http",
       "handler": "function:portal/portal.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [
@@ -5514,6 +5833,18 @@
   {
     "attributes": {
       "framework": "gorilla/mux",
+      "group_middleware_unknown": [
+        {
+          "file": "portal/portal.go",
+          "reason": "not mounted from a proven app: middleware of the routers above is not read",
+          "span": {
+            "end_column": 48,
+            "end_line": 53,
+            "start_column": 1,
+            "start_line": 53
+          }
+        }
+      ],
       "handler": "function:portal/portal.go#h",
       "handler_inline": false,
       "method": "GET",
@@ -5756,6 +6087,15 @@
       "framework": "net/http",
       "handler": "function:shop/shop.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "ANY",
       "middleware": [],
       "paths": [],
@@ -5995,6 +6335,15 @@
       "framework": "net/http",
       "handler": "function:shop/shop.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -6317,6 +6666,15 @@
       "framework": "net/http",
       "handler": "function:shop/shop.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -6556,6 +6914,15 @@
       "framework": "net/http",
       "handler": "function:shop/shop.go#h",
       "handler_inline": false,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
       "method": "POST",
       "middleware": [],
       "paths": [],

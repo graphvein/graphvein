@@ -23,6 +23,8 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/outboundlink"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/helpkind"
+	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/openapi"
 	"github.com/graphvein/graphvein/internal/routeservice"
 	"github.com/graphvein/graphvein/internal/secretclass"
@@ -31,7 +33,7 @@ import (
 
 // This file serves GET /api/v0/questions, the "Help Graphvein read more"
 // panel of the couldn't-read page (ADR 0108, claim contract
-// docs/contract/claims/help-read-more.md, rows HR-1..HR-35 and HR-D):
+// docs/contract/claims/help-read-more.md, rows HR-1..HR-50 and HR-D):
 // the unknowns with a deterministic answer, each with its evidence, the
 // answer presets Graphvein found while indexing, an example built from
 // this repository's data, its gain and the declaration already written;
@@ -80,9 +82,9 @@ var helpRows = []helpRow{
 	{"HR-21", "environment base: presets and use", "TestQuestionsFixture"},
 	{"HR-22", "environment base: declaration", "TestDeclaredPrefixesAndEnvBases"},
 	{"HR-23", "environment base: origins", "TestQuestionsPreview"},
-	{"HR-24", "client wrapper: detection", "TestQuestionsWrapper"},
-	{"HR-25", "client wrapper: presets", "TestQuestionsWrapper"},
-	{"HR-26", "client wrapper: preview", "TestQuestionsWrapper"},
+	{"HR-24", "client wrapper: detection", "TestQuestionsHelpers"},
+	{"HR-25", "client wrapper: presets", "TestQuestionsHelpers"},
+	{"HR-26", "client wrapper: preview", "TestQuestionsHelpers"},
 	{"HR-27", "unplaced outbound: detection", "TestQuestionsUnplaced"},
 	{"HR-28", "unplaced outbound: declaration", "TestQuestionsUnplaced"},
 	{"HR-29", "leave out folder: detection", "TestQuestionsFixture"},
@@ -104,6 +106,14 @@ var helpRows = []helpRow{
 	{"HR-45", "preview and re-link", "TestQuestionsServerSideBases"},
 	{"HR-46", "removing what placed nothing", "TestQuestionsDeclaredNotPlaced"},
 	{"HR-47", "unplaced outbound: a service you named", "TestQuestionsNamedService"},
+	{"HR-48", "add a helper: the list", "TestQuestionsHelpers"},
+	{"HR-49", "add a helper: the question", "TestQuestionsHelpers"},
+	{"HR-50", "add a helper: no claim", "TestQuestionsHelpers"},
+	{"HR-51", "decision folder: detection", "TestQuestionsDecisionFolder"},
+	{"HR-52", "decision folder: declaration", "TestQuestionsDecisionFolder"},
+	{"HR-53", "read a folder", "TestQuestionsIncludeFolder"},
+	{"HR-54", "questions by cause", "TestQuestionCauses"},
+	{"HR-55", "one answer is enough", "TestQuestionCauses"},
 	{"HR-D", "default", "TestHelpContractTable"},
 }
 
@@ -124,9 +134,20 @@ type questionsResponse struct {
 	Questions    unreadList[helpkind.Question] `json:"questions"`
 	Environments environmentsDoc               `json:"environments"`
 	Stale        unreadList[helpkind.Question] `json:"stale"`
-	ConfigHash   string                        `json:"config_hash"`
-	IgnoreHash   string                        `json:"ignore_hash"`
-	Settings     *indexSettingsDoc             `json:"settings"`
+	// Causes groups the questions by the cause of the page they help with
+	// (row HR-54).
+	Causes     []questionCause   `json:"causes"`
+	ConfigHash string            `json:"config_hash"`
+	IgnoreHash string            `json:"ignore_hash"`
+	Settings   *indexSettingsDoc `json:"settings"`
+	// Helpers says that the repository has TypeScript or JavaScript files,
+	// whose functions "Add a helper" lists (row HR-48).
+	Helpers bool `json:"helpers"`
+	// Places are the places the questions name, by "file:line" (or the file
+	// alone), and FolderFiles the first files Git tracks in each folder that
+	// was left out, by the question's key.
+	Places      map[string]placeDoc `json:"places"`
+	FolderFiles map[string][]string `json:"folder_files"`
 }
 
 type kindDoc struct {
@@ -149,8 +170,9 @@ type indexSettingsDoc struct {
 }
 
 type questionsRequest struct {
-	limit int
-	kind  string
+	limit  int
+	kind   string
+	editor *editorChoice
 }
 
 func parseQuestions(q url.Values) (questionsRequest, error) {
@@ -172,7 +194,9 @@ func parseQuestions(q url.Values) (questionsRequest, error) {
 		}
 		out.kind = v
 	}
-	return out, nil
+	var err error
+	out.editor, err = editorParam(q)
+	return out, err
 }
 
 // questionsHandler answers GET /api/v0/questions.
@@ -205,6 +229,14 @@ type helpData struct {
 	// wrappers holds each wrapper question's function, request and
 	// parameters, for its preview.
 	wrappers map[string]wrapperInfo
+	// offers are the requests followed from a function's parameter, and
+	// requestAt the stored calls by place (questions_follow.go).
+	offers    map[string]helperOffer
+	requestAt map[helperSite]contract.Node
+	// notAsked are the functions no one answer describes (row HR-24).
+	notAsked map[string]bool
+	// named are the entries of clients.wrappers by the function they name.
+	named map[string][]config.ClientWrapper
 	// ignoreText is the root .graphveinignore (nil: none).
 	ignoreText []byte
 	// unplaced are the unplaced questions' groups by key, for their
@@ -240,6 +272,15 @@ type helpData struct {
 	// before the server-side filter (row HR-42), for a merged question
 	// whose outbound answer a value would replace.
 	envPresets map[string][]helpkind.Preset
+	// below are the routes below each hop, by the hop's key.
+	below map[string][]string
+	// includable are the folders the questions of the kind include_folder
+	// ask about, by the question's key.
+	includable map[string]leftOutFolder
+	// syntax and records are the kept syntax of the files read for a
+	// question about a function, and the stored files by path (storedFacts).
+	syntax  map[string]*typescript.Facts
+	records map[string]contract.File
 }
 
 // serviceChoice is one "this base is our service X" preset: the
@@ -331,9 +372,13 @@ func (d *helpData) loadServices(opt Options, rd *reader) error {
 	return nil
 }
 
+// wrapperInfo is what a client wrapper question's answers write: the file and
+// the exported name, and the entry of clients.wrappers for each preset.
 type wrapperInfo struct {
-	fn, call contract.Node
-	params   []string
+	module, function string
+	answers          map[string]config.ClientWrapper
+	// view is the function as it was read, nil when only its text was.
+	view *helperView
 }
 
 func computeQuestions(ctx context.Context, opt Options, req questionsRequest) (questionsResponse, error) {
@@ -348,7 +393,7 @@ func computeQuestions(ctx context.Context, opt Options, req questionsRequest) (q
 }
 
 func emptyQuestions(opt Options, limit int) questionsResponse {
-	return questionsResponse{Repository: opt.Repository, Kinds: []kindDoc{}, Gain: map[string]int{helpkind.UnitReadsMore: 0, helpkind.UnitLeftOut: 0},
+	return questionsResponse{Repository: opt.Repository, Kinds: []kindDoc{}, Gain: map[string]int{helpkind.UnitReadsMore: 0, helpkind.UnitLeftOut: 0, helpkind.UnitFilesRead: 0}, Causes: []questionCause{}, Places: map[string]placeDoc{}, FolderFiles: map[string][]string{},
 		Questions: listOf[helpkind.Question](nil, limit), Stale: listOf[helpkind.Question](nil, limit),
 		Environments: environmentsDoc{Files: []helpkind.EnvFileDoc{}, Rows: []helpkind.EnvRow{}, Use: "production"}}
 }
@@ -463,6 +508,7 @@ func readQuestions(ctx context.Context, opt Options, rd *reader, runs []store.Ru
 		out.ConfigError = &msg
 	}
 	out.ConfigHash = editHash(d.cfgText)
+	out.Helpers = !opt.noCheckout && slices.ContainsFunc(d.files, func(f contract.File) bool { return scriptLanguage(f.Language) })
 	if !opt.noCheckout {
 		ignore, err := readEditFile(ignoreFilePath(opt))
 		if err != nil {
@@ -487,6 +533,16 @@ func readQuestions(ctx context.Context, opt Options, rd *reader, runs []store.Ru
 		return nil, err
 	}
 	list = append(list, ignored...)
+	folders, err := d.decisionFolderQuestions(rd)
+	if err != nil {
+		return nil, err
+	}
+	list = append(list, folders...)
+	include, err := d.includeQuestions(opt, rd, out.Index)
+	if err != nil {
+		return nil, err
+	}
+	list = append(list, include...)
 	d.previewGains(list)
 	helpkind.Rank(list)
 	var open, stale []helpkind.Question
@@ -502,10 +558,21 @@ func readQuestions(ctx context.Context, opt Options, rd *reader, runs []store.Ru
 			out.Gain[q.Gain.Unit] += q.Gain.Total
 		}
 	}
+	out.Causes = d.questionCauses(open, waitingCauses(out.Settings, open))
 	out.Kinds = kindDocs(list)
 	out.Questions = listOf(open, req.limit)
 	out.Stale = listOf(stale, req.limit)
 	out.Environments = d.environments()
+	places := (&apiHandler{opt: opt}).placeFinder(d.hashes, req.editor)
+	out.Places = questionPlaces(places, out.Questions.Items)
+	if out.FolderFiles, err = d.folderFiles(ctx, opt); err != nil {
+		return nil, err
+	}
+	for _, files := range out.FolderFiles {
+		for _, f := range files {
+			out.Places[f] = places.at(f, nil)
+		}
+	}
 	return out, nil
 }
 
@@ -584,6 +651,7 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 		return nil
 	}
 	below := hopRoutes(d.routes)
+	d.below = below
 	routeByID := map[string]contract.Node{}
 	for _, r := range d.routes {
 		routeByID[r.Identity] = r
@@ -604,7 +672,7 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 		}
 		q := helpkind.Question{Kind: helpkind.RoutePrefix, Key: m.Key, Records: m.Routes, Presets: []helpkind.Preset{}, Hidden: []helpkind.Hidden{}, Notes: []string{}, DependsOn: []string{}}
 		q.Evidence = []helpkind.Evidence{{File: m.File, Line: intPtr(m.Line), Text: m.Hop}}
-		hop := shortHop(m.Hop)
+		hop := hopCode(m.Hop)
 		q.Question = fmt.Sprintf("What prefix does `%s` (%s:%d) add in front of its %d %s?", hop, m.File, m.Line, m.Routes, pluralWord(m.Routes, "route", "routes"))
 		if m.Covers == openapi.MountCoversRoot && m.Setting == "" {
 			// Something above the hop is not read either (row HR-15).
@@ -682,7 +750,7 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 			q.Presets = []helpkind.Preset{{ID: "yes", Value: "/", Label: "Yes: it adds no prefix", Source: "choice", Evidence: []helpkind.Evidence{}}}
 		}
 		if m.ShadowingNotChecked {
-			q.Notes = append(q.Notes, "Graphvein cannot check the routers beside this hop without its prefix: links through a declared prefix also assume no other pattern answers first.")
+			q.Notes = append(q.Notes, shadowingNote)
 		}
 		q.Gain = helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: "route_prefix.v1", Total: m.Routes + links, Parts: map[string]int{"routes_placed": m.Routes, "links_changed": links}}
 		if p, ok := declared[m.Key]; ok {
@@ -709,7 +777,7 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 			continue
 		}
 		reason := routepaths.DeclaredPrefixReasonText(routepaths.PrefixNoHop)
-		question := "This declared prefix applies to nothing: " + reason + "."
+		question := "You said which path stands in front of the routes at `" + hopWords(p.Hop) + "`."
 		for _, m := range d.doc.Mounts {
 			if slices.ContainsFunc(m.Replaces, func(r openapi.MountReplaced) bool { return r.Key == p.Hop }) {
 				reason = strings.TrimSuffix(replacedNote(m), ".")
@@ -722,7 +790,7 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 			Answer: helpkind.Answer{Form: "path", Hint: "Remove this declaration: nothing uses it."}, Gain: helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: "route_prefix.v1", Parts: map[string]int{}},
 			Declared: &helpkind.Declared{Value: p.Value, Line: p.Line, Reason: &reason}})
 	}
-	return out
+	return d.withoutSettled(out)
 }
 
 // earlierAnswer is the answer of an older hop, as the hop that replaces it
@@ -1112,8 +1180,8 @@ func (d *helpData) envBaseQuestions() []helpkind.Question {
 			}
 			continue
 		}
-		reason := "no stored call has this base expression"
-		out = append(out, helpkind.Question{Kind: helpkind.EnvBase, Key: b.Expression, Question: "This declared base applies to nothing: " + reason + ".",
+		reason := "no call builds its address on it any more"
+		out = append(out, helpkind.Question{Kind: helpkind.EnvBase, Key: b.Expression, Question: "You said where `" + b.Expression + "` points.",
 			Evidence: []helpkind.Evidence{{File: config.File, Line: intPtr(b.Line), Text: "clients.env_bases"}}, Presets: []helpkind.Preset{}, Hidden: []helpkind.Hidden{}, Notes: []string{}, DependsOn: []string{},
 			Answer: helpkind.Answer{Form: "base", Hint: "Remove this declaration: nothing uses it."}, Gain: helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: "env_base.v1", Parts: map[string]int{}},
 			Declared: &helpkind.Declared{Value: b.UsedValue(), Line: b.Line, Reason: &reason}})
@@ -1458,9 +1526,6 @@ func (d *helpData) wrapperQuestions(rd *reader) ([]helpkind.Question, error) {
 			candidates = append(candidates, c)
 		}
 	}
-	if len(candidates) == 0 {
-		return nil, nil
-	}
 	ids := make([]string, 0, len(candidates))
 	for _, c := range candidates {
 		ids = append(ids, c.Identity)
@@ -1506,9 +1571,52 @@ func (d *helpData) wrapperQuestions(rd *reader) ([]helpkind.Question, error) {
 	asked := map[string]bool{}
 	var out []helpkind.Question
 	done := map[string]bool{}
+	// named are the entries by the function they resolve to: one may name it
+	// through a re-export or by another of its names (row UD-C3).
+	d.named = map[string][]config.ClientWrapper{}
+	for _, w := range d.cfg.Clients.Wrappers {
+		if id := d.declaredIdentity(rd, w.Module, w.Function, helperSteps); id != "" {
+			d.named[id] = append(d.named[id], w)
+		}
+	}
+	answered := func(q *helpkind.Question) {
+		info := d.wrappers[q.Key]
+		k := info.module + "\x00" + info.function
+		w, ok := declared[k]
+		if entries := d.named[q.Key]; len(entries) > 0 && !ok {
+			w, ok = entries[0], true
+			k = w.Module + "\x00" + w.Function
+		}
+		if ok && !asked[k] {
+			for _, o := range d.named[q.Key] {
+				asked[o.Module+"\x00"+o.Function] = true
+			}
+			asked[k] = true
+			q.Declared = wrapperDeclared(w, declaredCalls[k])
+		}
+		if entries := d.named[q.Key]; len(entries) > 1 {
+			q.Declared.Used = false
+			q.Declared.Reason = strPtr(entriesDiffer(entries))
+		}
+		for _, p := range d.cfg.Clients.WrapperProblems {
+			if p.Duplicate && q.Declared == nil && strings.HasPrefix(p.Message, info.function+" in "+info.module+" ") {
+				q.Declared = &helpkind.Declared{Value: "more than one entry", Line: p.Line, Reason: strPtr(p.Message)}
+			}
+		}
+	}
+	partial, err := d.partialHelpers(rd)
+	if err != nil {
+		return nil, err
+	}
+	for _, v := range partial {
+		done[v.fn.Identity] = true
+		q := d.helperQuestion(v)
+		answered(&q)
+		out = append(out, q)
+	}
 	for _, c := range candidates {
 		owner, ok := owners[c.Identity]
-		if !ok || done[owner.Source] {
+		if !ok || done[owner.Source] || d.notAsked[owner.Source] {
 			continue
 		}
 		fn, ok := fns[owner.Source]
@@ -1518,6 +1626,15 @@ func (d *helpData) wrapperQuestions(rd *reader) ([]helpkind.Question, error) {
 		done[owner.Source] = true
 		urlName, _ := c.Attributes["url_expression"].(string)
 		params, read := d.parameters(fn)
+		if f := d.storedFacts(rd, fn.File); f != nil && len(f.Routes.Parameters[fn.Identity]) > 0 {
+			if returnsRequest(f.Routes, fn.Identity) {
+				continue
+			}
+			params, read = nil, true
+			for _, p := range f.Routes.Parameters[fn.Identity] {
+				params = append(params, p.Name)
+			}
+		}
 		if read && !contains(params, urlName) {
 			// Row HR-24: the URL is a local value, not something the
 			// function is given; there is nothing to declare.
@@ -1526,7 +1643,13 @@ func (d *helpData) wrapperQuestions(rd *reader) ([]helpkind.Question, error) {
 		if d.wrappers == nil {
 			d.wrappers = map[string]wrapperInfo{}
 		}
-		d.wrappers[fn.Identity] = wrapperInfo{fn, c, params}
+		info := wrapperInfo{module: fn.File, function: fn.Name, answers: map[string]config.ClientWrapper{}}
+		if f := d.storedFacts(rd, fn.File); f != nil {
+			if name := exportName(f, fn); name != "" {
+				info.function = name
+			}
+		}
+		d.wrappers[fn.Identity] = info
 		q := helpkind.Question{Kind: helpkind.ClientWrapper, Key: fn.Identity, Presets: []helpkind.Preset{}, Hidden: []helpkind.Hidden{}, Notes: []string{}, DependsOn: []string{}}
 		n := len(sites[fn.Identity])
 		q.Records = n
@@ -1539,7 +1662,9 @@ func (d *helpData) wrapperQuestions(rd *reader) ([]helpkind.Question, error) {
 			}
 			ev := []helpkind.Evidence{{File: fn.File, Line: lineOf(fn), Text: "parameter " + p}, {File: c.File, Line: lineOf(c), Text: c.Name}}
 			for _, m := range wrapperMethodChoices(params, i, read2) {
-				q.Presets = append(q.Presets, helpkind.Preset{ID: "argument:" + strconv.Itoa(i) + ":" + m.id, Value: strconv.Itoa(i), Label: fmt.Sprintf("Yes: the URL is argument %d (%s); method: %s", i+1, p, m.words), Source: "parameter", Count: n, Evidence: ev})
+				id := "argument:" + strconv.Itoa(i) + ":" + m.id
+				info.answers[id] = config.ClientWrapper{Module: info.module, Function: info.function, URL: config.WrapperArgument{Argument: i}, Method: m.method}
+				q.Presets = append(q.Presets, helpkind.Preset{ID: id, Value: strconv.Itoa(i), Label: fmt.Sprintf("Yes: the URL is argument %d (%s); method: %s", i+1, p, m.words), Source: "parameter", Count: n, Evidence: ev})
 			}
 		}
 		q.Presets = append(q.Presets, helpkind.Preset{ID: "no", Value: "no", Label: "No: it does not send the request itself", Source: "choice", Evidence: []helpkind.Evidence{}})
@@ -1547,7 +1672,8 @@ func (d *helpData) wrapperQuestions(rd *reader) ([]helpkind.Question, error) {
 			q.Notes = append(q.Notes, "Its parameters could not be read from the indexed file (it changed since the index): re-index to answer.")
 		}
 		q.Answer = helpkind.Answer{Form: "argument", Other: false, Hint: "Choose the argument that carries the URL, or no.",
-			More: "A yes is written to graphvein.yaml clients.wrappers (the function, the URL argument and the method); at the next index run each call of the function is read as a request to the URL it passes."}
+			More:   "A yes is written to graphvein.yaml clients.wrappers (the function, the URL argument and the method); at the next index run each call of the function is read as a request to the URL it passes.",
+			Prefix: &helpkind.PrefixAnswer{Hint: prefixHint}}
 		for _, p := range q.Presets {
 			if p.Source == "parameter" {
 				i, _ := strconv.Atoi(p.Value)
@@ -1563,10 +1689,7 @@ func (d *helpData) wrapperQuestions(rd *reader) ([]helpkind.Question, error) {
 			q.Evidence = append(q.Evidence, helpkind.Evidence{File: s.File, Line: s.Line, Text: "called here"})
 		}
 		q.Gain = helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: "client_wrapper.v1", Total: n, Parts: map[string]int{"calls_added": n}}
-		if w, ok := declared[fn.File+"\x00"+fn.Name]; ok {
-			asked[fn.File+"\x00"+fn.Name] = true
-			q.Declared = wrapperDeclared(w, declaredCalls[fn.File+"\x00"+fn.Name])
-		}
+		answered(&q)
 		out = append(out, q)
 	}
 	// Declarations of functions that are no candidate: kept visible, so
@@ -1576,6 +1699,19 @@ func (d *helpData) wrapperQuestions(rd *reader) ([]helpkind.Question, error) {
 		if asked[k] {
 			continue
 		}
+		known, err := d.declaredHelper(rd, w)
+		if err != nil {
+			return nil, err
+		}
+		if known != nil {
+			answered(known)
+			out = append(out, *known)
+			continue
+		}
+		if d.wrappers == nil {
+			d.wrappers = map[string]wrapperInfo{}
+		}
+		d.wrappers["function:"+w.Module+"#"+w.Function] = wrapperInfo{module: w.Module, function: w.Function}
 		out = append(out, helpkind.Question{Kind: helpkind.ClientWrapper, Key: "function:" + w.Module + "#" + w.Function, Question: fmt.Sprintf("%s (%s) is declared an HTTP client wrapper.", w.Function, w.Module),
 			Evidence: []helpkind.Evidence{{File: config.File, Line: intPtr(w.Line), Text: "clients.wrappers"}}, Records: declaredCalls[k], Presets: []helpkind.Preset{}, Hidden: []helpkind.Hidden{}, Notes: []string{}, DependsOn: []string{},
 			Answer: helpkind.Answer{Form: "argument"}, Gain: helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: "client_wrapper.v1", Parts: map[string]int{"calls_added": declaredCalls[k]}},
@@ -1584,22 +1720,105 @@ func (d *helpData) wrapperQuestions(rd *reader) ([]helpkind.Question, error) {
 	return out, nil
 }
 
+// entriesDiffer says that several entries name one function.
+func entriesDiffer(entries []config.ClientWrapper) string {
+	var places []string
+	for _, w := range entries {
+		places = append(places, fmt.Sprintf("line %d (%s in %s)", w.Line, w.Function, w.Module))
+	}
+	return "the entries at " + strings.Join(places, " and ") + " name the same function; keep one"
+}
+
+// declaredIdentity is the function an entry names, followed through
+// re-exports; "" when the kept syntax does not say.
+func (d *helpData) declaredIdentity(rd *reader, module, name string, steps int) string {
+	f := d.storedFacts(rd, module)
+	if f == nil || steps == 0 {
+		return ""
+	}
+	id := f.Exports[name]
+	if local := f.Routes.Exports[name]; id == "" && local != "" {
+		id = "local:" + local
+	}
+	local, isLocal := strings.CutPrefix(id, "local:")
+	if id != "" && !isLocal {
+		return id
+	}
+	if isLocal {
+		if own := facts.ID("function", module, local); len(f.Routes.Parameters[own]) > 0 {
+			return own
+		}
+		for _, imp := range f.Imports {
+			if from, ok := imp.Bindings[local]; ok {
+				return d.declaredIdentity(rd, d.moduleFile(module, imp.Module), from, steps-1)
+			}
+		}
+		return ""
+	}
+	for _, e := range f.ExportClauses {
+		if e.Module != "" && !e.TypeOnly && !e.Namespace && (e.Star || e.Alias == name) {
+			from := e.Name
+			if e.Star {
+				from = name
+			}
+			if id := d.declaredIdentity(rd, d.moduleFile(module, e.Module), from, steps-1); id != "" {
+				return id
+			}
+		}
+	}
+	return ""
+}
+
+// moduleFile is the indexed file a relative import names, "" for any other.
+func (d *helpData) moduleFile(from, specifier string) string {
+	if !strings.HasPrefix(specifier, ".") {
+		return ""
+	}
+	base := path.Join(path.Dir(from), specifier)
+	stem := strings.TrimSuffix(strings.TrimSuffix(base, ".js"), ".jsx")
+	for _, name := range []string{base, stem + ".ts", stem + ".tsx", base + ".ts", base + ".tsx", base + ".js", base + ".jsx", base + ".mjs", base + "/index.ts", base + "/index.tsx", base + "/index.js", base + "/index.jsx"} {
+		if _, ok := d.hashes[name]; ok {
+			return name
+		}
+	}
+	return ""
+}
+
 // wrapperDeclared words a clients.wrappers entry as the answer it is.
 func wrapperDeclared(w config.ClientWrapper, calls int) *helpkind.Declared {
-	v := fmt.Sprintf("the URL is argument %d", w.URL.Argument+1)
+	v := "the URL is " + argumentWords(w.URL)
+	if w.Prefix != "" {
+		v += ", behind " + w.Prefix
+	}
 	switch {
+	case w.Method.Argument != nil && w.Method.Argument.Property == "":
+		v += fmt.Sprintf("; method: %s, %s when absent", argumentWords(*w.Method.Argument), w.Method.Default)
 	case w.Method.Argument != nil:
 		v += fmt.Sprintf("; method: the %s property of argument %d, %s when absent", w.Method.Argument.Property, w.Method.Argument.Argument+1, w.Method.Default)
 	default:
 		v += "; method: " + w.Method.Fixed
 	}
-	d := &helpkind.Declared{Value: v, Line: w.Line, Used: true}
+	d := &helpkind.Declared{Value: v, Line: w.Line, Used: true, Prefix: w.Prefix}
 	if calls == 0 {
 		reason := "no stored call rests on it yet (re-index, or the function is not found)"
 		d.Reason = &reason
 	}
 	return d
 }
+
+// argumentWords names what an entry of clients.wrappers reads of a call.
+func argumentWords(a config.WrapperArgument) string {
+	switch {
+	case a.Attribute != "":
+		return "the attribute " + a.Attribute
+	case a.Property != "":
+		return fmt.Sprintf("the property %s of argument %d", a.Property, a.Argument+1)
+	}
+	return fmt.Sprintf("argument %d", a.Argument+1)
+}
+
+// prefixHint asks for the text in front of the path (row HR-25).
+const prefixHint = "Enter the text the function puts in front of the path, for example /api/v1. Leave it empty if there is none."
 
 func derefLine(l *int) int {
 	if l == nil {
@@ -2012,7 +2231,7 @@ func effectOfChoices(value string, g *unplacedGroup, routes []contract.Node, sit
 		for _, c := range g.calls {
 			out.items = append(out.items, item(c, linkState{Status: "declared", Assumes: []string{outbound.AssumeDeclaredService}}))
 		}
-		out.notRun = append(out.notRun, "which routes the calls link to: a project member's routes are matched by the project link pass")
+		out.notRun = append(out.notRun, "which routes of the other project member the calls link to; Graphvein finds them when it links the project again")
 	case config.ValidServiceValue(value):
 		// Rows HR-38, HR-42: the service is placed by the identity layer
 		// (row SI-D3, Model.DeclaredService) and each call is linked by the
@@ -2052,7 +2271,7 @@ func effectOfChoices(value string, g *unplacedGroup, routes []contract.Node, sit
 		for _, c := range g.calls {
 			out.items = append(out.items, item(c, linkState{Status: "read as sent", Assumes: []string{outbound.AssumeDeclaredHelper}}))
 		}
-		out.notRun = append(out.notRun, "where each request then goes: its base is placed by the service identity rows at the next index run")
+		out.notRun = append(out.notRun, "which service each request goes to; Graphvein finds it when you index again")
 	case value == "yes" && g.facts.reason == unplacedParameter:
 		m := 0
 		if sites != nil {
@@ -2062,7 +2281,7 @@ func effectOfChoices(value string, g *unplacedGroup, routes []contract.Node, sit
 		for _, c := range g.calls {
 			out.items = append(out.items, item(c, linkState{Status: "wrapper", Assumes: []string{outbound.AssumeDeclaredHelper}}))
 		}
-		out.notRun = append(out.notRun, "how many call sites bind the URL argument and where their URLs go: counted from the stored calls of the function, exact after the next index run")
+		out.notRun = append(out.notRun, "the exact number of calls that pass a URL, and where they go; both are known when you index again")
 	}
 	return out
 }
@@ -2465,10 +2684,20 @@ func (d *helpData) ignoreQuestions(rd *reader) ([]helpkind.Question, error) {
 		names = append(names, f)
 	}
 	sort.Strings(names)
+	var asked []string
+	for _, l := range strings.Split(string(d.ignoreText), "\n") {
+		if f := includeLine(l); f != "" {
+			asked = append(asked, f)
+		}
+	}
 	var out []helpkind.Question
 	for _, f := range names {
 		if linked[f] {
 			// Row HR-30: a folder whose calls link is read on purpose.
+			continue
+		}
+		if slices.ContainsFunc(asked, func(a string) bool { return a == f || strings.HasPrefix(f, a+"/") || strings.HasPrefix(a, f+"/") }) {
+			// So is one the user asked to read (row HR-53).
 			continue
 		}
 		files := make([]string, 0, len(folders[f]))
@@ -2488,7 +2717,7 @@ func (d *helpData) ignoreQuestions(rd *reader) ([]helpkind.Question, error) {
 			records += len(nodes)
 		}
 		q := helpkind.Question{Kind: helpkind.IgnoreFolder, Key: f + "/", Records: records, Presets: []helpkind.Preset{}, Hidden: []helpkind.Hidden{}, Notes: []string{}, DependsOn: []string{}}
-		q.Question = fmt.Sprintf("Should Graphvein leave out `%s/`? Its %d %s look like %s.", f, len(files), pluralWord(len(files), "file", "files"), why[f])
+		q.Question = fmt.Sprintf("Should Graphvein leave out `%s/`? Its %d %s like %s.", f, len(files), pluralWord(len(files), "file looks", "files look"), why[f])
 		for i, p := range files {
 			if i < 3 {
 				q.Evidence = append(q.Evidence, helpkind.Evidence{File: p, Text: "indexed file"})

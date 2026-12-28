@@ -1,6 +1,9 @@
 package gateway
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
 
 // The directives of a location with proxy_pass, and of the server and http
 // blocks around it, that keep an ordinary request on its way to the
@@ -39,6 +42,8 @@ var (
 		proxy_ssl_certificate proxy_ssl_certificate_key proxy_ssl_ciphers proxy_ssl_conf_command proxy_ssl_crl proxy_ssl_name proxy_ssl_password_file proxy_ssl_protocols
 		proxy_ssl_server_name proxy_ssl_session_reuse proxy_ssl_trusted_certificate proxy_ssl_verify proxy_ssl_verify_depth`)
 	forwardLocation = names(`proxy_pass`)
+	// forwardInternal joins them for a location that auth_request asks.
+	forwardInternal = names(`internal`)
 	// A try_files of the server block serves only what no location matches.
 	forwardServer = names(`listen server_name try_files http2 http2_max_concurrent_streams http2_chunk_size http2_body_preread_size http3 http3_hq http3_max_concurrent_streams quic_retry quic_gso
 		ssl_certificate ssl_certificate_key ssl_protocols ssl_ciphers ssl_prefer_server_ciphers ssl_session_cache ssl_session_timeout ssl_session_tickets ssl_session_ticket_key
@@ -68,6 +73,9 @@ func forwards(d *ngDirective, block map[string]bool) bool {
 type NginxCheck struct {
 	Config string `json:"config"`
 	URI    string `json:"uri,omitempty"`
+	// ErrorPage is the file and line of an error_page for 401 or 403: nginx
+	// then answers a refused request with that page.
+	ErrorPage string `json:"error_page,omitempty"`
 }
 
 // loginDirective reports a login directive of the forms row NG-19 reads:
@@ -114,11 +122,111 @@ func (r *ngReader) checks(levels ...[]*ngDirective) []NginxCheck {
 				if name == "auth_request" {
 					c.URI = d.args[0]
 				}
+				c.ErrorPage = r.errorPage(levels)
 				out = append(out, c)
 			}
 		}
 	}
 	return out
+}
+
+// errorPage is the first error_page of the levels that names 401 or 403.
+func (r *ngReader) errorPage(levels [][]*ngDirective) string {
+	for _, level := range levels {
+		for _, d := range level {
+			if d.name != "error_page" {
+				continue
+			}
+			for _, a := range d.args {
+				if a == "401" || a == "403" {
+					return r.cite(d)
+				}
+			}
+		}
+	}
+	return ""
+}
+
+func slicesHas(ds []*ngDirective, name string) bool {
+	for _, d := range ds {
+		if d.name == name {
+			return true
+		}
+	}
+	return false
+}
+
+// loginHeader matches the headers that carry a login.
+var loginHeader = regexp.MustCompile(`(?i)(auth|token|api[-_]?key|[-_]key$|secret|session|cookie|credential)`)
+
+// ownLogin is a header of a login that a location gives another value than
+// the request's own, or keeps back. nginx takes the proxy_set_header lines of
+// the innermost level that has one.
+func ownLogin(levels ...[]*ngDirective) string {
+	set := false
+	for _, level := range levels {
+		if set {
+			break
+		}
+		for _, d := range level {
+			if d.name != "proxy_set_header" || len(d.args) != 2 {
+				continue
+			}
+			set = true
+			own := "$http_" + strings.ReplaceAll(strings.ToLower(d.args[0]), "-", "_")
+			if loginHeader.MatchString(d.args[0]) && d.args[1] != own {
+				return d.args[0]
+			}
+		}
+	}
+	for _, level := range levels {
+		for _, d := range level {
+			if d.name == "proxy_pass_request_headers" {
+				if len(d.args) == 1 && d.args[0] == "off" {
+					return "all headers"
+				}
+				return ""
+			}
+		}
+	}
+	return ""
+}
+
+// Forwarded answers where the server at i sends a request for a path, with
+// the login checks of its location.
+func (c *NginxConfig) Forwarded(i int, path string) (Result, []NginxCheck) {
+	if i < 0 || i >= len(c.Servers) {
+		return notRead("NG-17", "no server"), nil
+	}
+	s := c.Servers[i]
+	if s.Unread != "" {
+		return notRead(s.UnreadRow, s.Unread), nil
+	}
+	res := c.location(s, path)
+	return res, res.checks
+}
+
+// Asked answers where auth_request sends its question: the address uri of
+// the same server, also in a location for nginx's own requests. own is
+// NginxLocation.OwnLogin.
+func (c *NginxConfig) Asked(i int, uri string) (res Result, own string) {
+	if i < 0 || i >= len(c.Servers) {
+		return notRead("NG-17", "no server"), ""
+	}
+	s := c.Servers[i]
+	s.Locations = append([]NginxLocation(nil), s.Locations...)
+	for j := range s.Locations {
+		if s.Locations[j].Internal {
+			s.Locations[j].Unread, s.Locations[j].UnreadRow = "", ""
+		}
+	}
+	res = c.location(s, uri)
+	for _, l := range s.Locations {
+		if l.Config == res.Config {
+			own = l.OwnLogin
+		}
+	}
+	return res, own
 }
 
 // checked is a forwarded request after its location's login checks: they

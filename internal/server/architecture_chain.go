@@ -13,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
 	"github.com/graphvein/graphvein/internal/traverse"
@@ -31,13 +32,16 @@ import (
 // chainRows are the rows of the chain contract, in table order.
 var chainRows = []archRow{
 	{ID: "CH1"}, {ID: "CH2"}, {ID: "CH3"}, {ID: "CH4"}, {ID: "CH5"}, {ID: "CH6"},
-	{ID: "CH7"}, {ID: "CH8"}, {ID: "CH9"}, {ID: "CH10"}, {ID: "CH11"}, {ID: "CH12"}, {ID: "CH13"}, {ID: "CH14"}, {ID: "CHD"},
+	{ID: "CH7"}, {ID: "CH8"}, {ID: "CH9"}, {ID: "CH10"}, {ID: "CH11"}, {ID: "CH12"}, {ID: "CH13"}, {ID: "CH14"}, {ID: "CH15"}, {ID: "CH16"}, {ID: "CHD"},
 }
 
 // Kinds a chain rule follows from or to.
 var (
 	chainFunctions = []string{"function", "method"}
-	chainCalls     = []string{"client_call", "ipc_call"}
+	chainCalls     = []string{"client_call", "ipc_call", rpc.KindCall}
+	// chainHandlers may implement a remote procedure: a constant that holds
+	// Effect.fn(...) is one beside functions (ADR 0137, row ER-H1).
+	chainHandlers = []string{"function", "method", "variable"}
 )
 
 // chainBridges are the edge kinds of row CH8 (ADR 0056 I9's Angular
@@ -61,11 +65,25 @@ var chainDown = append([]traverse.Rule{
 	chainRule("CH6", nil, "reads_table", store.Outgoing, []string{"table"}),
 	chainRule("CH6", nil, "writes_table", store.Outgoing, []string{"table"}),
 	chainRule("CH7", chainFunctions, "contains", store.Outgoing, chainFunctions),
+	// CH15 (ADR 0104): a call of a remote procedure down to the procedure
+	// and the function that implements it.
+	chainRule("CH15", []string{rpc.KindCall}, rpc.EdgeCalls, store.Outgoing, []string{rpc.KindProcedure}),
+	chainRule("CH15", []string{rpc.KindProcedure}, rpc.EdgeExposes, store.Incoming, chainHandlers),
+	chainRule("CH15", []string{rpc.KindProcedure}, "calls", store.Outgoing, chainFunctions),
 	// CH14 (T104): a CLI command or MCP tool down to its handler, as CH4
 	// for a route, and a command to its subcommands.
 	chainRule("CH14", []string{"cli_command"}, "exposes_cli_command", store.Incoming, chainFunctions),
 	chainRule("CH14", []string{"mcp_tool"}, "exposes_tool", store.Incoming, chainFunctions),
 	chainRule("CH14", []string{"cli_command"}, "has_subcommand", store.Outgoing, []string{"cli_command"}),
+	// CH16 (ADR 0130): a Supabase client call down to the function of the
+	// migrations, the edge function or the storage bucket it names, and an
+	// edge function to its entry file and the functions that file calls.
+	chainRule("CH16", nil, "calls_db_function", store.Outgoing, []string{"db_function"}),
+	chainRule("CH16", nil, "invokes_edge_function", store.Outgoing, []string{"edge_function"}),
+	chainRule("CH16", nil, "reads_bucket", store.Outgoing, []string{"storage_bucket"}),
+	chainRule("CH16", nil, "writes_bucket", store.Outgoing, []string{"storage_bucket"}),
+	chainRule("CH16", []string{"edge_function"}, "runs_function", store.Outgoing, chainFunctions),
+	chainRule("CH16", []string{"edge_function"}, "runs_module", store.Outgoing, []string{"file"}),
 }, bridgeRules(store.Outgoing)...)
 
 // chainUp is the relation table of an upstream chain (towards callers,
@@ -81,11 +99,20 @@ var chainUp = append([]traverse.Rule{
 	chainRule("CH6", []string{"table"}, "reads_table", store.Incoming, nil),
 	chainRule("CH6", []string{"table"}, "writes_table", store.Incoming, nil),
 	chainRule("CH7", chainFunctions, "contains", store.Incoming, chainFunctions),
+	chainRule("CH15", []string{rpc.KindProcedure}, rpc.EdgeCalls, store.Incoming, []string{rpc.KindCall}),
+	chainRule("CH15", chainHandlers, rpc.EdgeExposes, store.Outgoing, []string{rpc.KindProcedure}),
+	chainRule("CH15", chainFunctions, "calls", store.Incoming, []string{rpc.KindProcedure}),
 	// CH14 up: a handler to the commands and tools it handles, beside
 	// CH4's routes; a subcommand to its parent command.
 	chainRule("CH14", chainFunctions, "exposes_cli_command", store.Outgoing, []string{"cli_command"}),
 	chainRule("CH14", chainFunctions, "exposes_tool", store.Outgoing, []string{"mcp_tool"}),
 	chainRule("CH14", []string{"cli_command"}, "has_subcommand", store.Incoming, []string{"cli_command"}),
+	chainRule("CH16", []string{"db_function"}, "calls_db_function", store.Incoming, nil),
+	chainRule("CH16", []string{"edge_function"}, "invokes_edge_function", store.Incoming, nil),
+	chainRule("CH16", []string{"storage_bucket"}, "reads_bucket", store.Incoming, nil),
+	chainRule("CH16", []string{"storage_bucket"}, "writes_bucket", store.Incoming, nil),
+	chainRule("CH16", chainFunctions, "runs_function", store.Incoming, []string{"edge_function"}),
+	chainRule("CH16", []string{"file"}, "runs_module", store.Incoming, []string{"edge_function"}),
 }, bridgeRules(store.Incoming)...)
 
 func bridgeRules(dir store.Direction) []traverse.Rule {
@@ -126,7 +153,10 @@ var chainWording = map[string]map[string][2]string{
 	"CH5":  {"invokes_command": {"invokes command", "invoked by IPC call"}, "exposes_command": {"handled by", "handles command"}},
 	"CH7":  {"contains": {"contains, not a call", "enclosed by, not a call"}},
 	"CH14": {"exposes_cli_command": {"handled by", "handles command"}, "exposes_tool": {"handled by", "handles tool"}, "has_subcommand": {"has subcommand", "subcommand of"}},
-	"CH8":  {"renders": {"renders", "rendered by"}, "injects": {"injects", "injected by"}, "routes_to": {"routes to", "routed to by"}, "loads_children": {"loads children", "loaded by"}, "passes_function": {"passed as callback, call not modelled", "passed as callback by, call not modelled"}},
+	"CH15": {rpc.EdgeCalls: {"calls procedure", "called by"}, rpc.EdgeExposes: {"handled by", "handles procedure"}, "calls": {"calls", "called by"}},
+	"CH16": {"calls_db_function": {"calls database function", "called by"}, "invokes_edge_function": {"invokes edge function", "invoked by"}, "reads_bucket": {"reads bucket", "read by"},
+		"writes_bucket": {"writes bucket", "written by"}, "runs_function": {"runs", "run by edge function"}, "runs_module": {"runs file", "run by edge function"}},
+	"CH8": {"renders": {"renders", "rendered by"}, "injects": {"injects", "injected by"}, "routes_to": {"routes to", "routed to by"}, "loads_children": {"loads children", "loaded by"}, "passes_function": {"passed as callback, call not modelled", "passed as callback by, call not modelled"}},
 }
 
 // chainMember is one member of a chain step.
@@ -508,8 +538,10 @@ func (w *chainWalk) addMember(n contract.Node, step int, row string) *chainMembe
 		cm.Method, cm.Status = stringAttr(n, "method"), stringAttr(n, "status")
 	case "ipc_call", "ipc_command":
 		cm.Command, cm.Status = stringAttr(n, "command"), stringAttr(n, "status")
-	case "table":
-		if set := stringAttr(n, "set"); set != nil {
+	case rpc.KindProcedure, rpc.KindCall:
+		cm.Command, cm.Status = stringAttr(n, "path"), stringAttr(n, "status")
+	case "table", "db_function", "storage_bucket":
+		if set := stringAttr(n, "set"); set != nil && *set != "" {
 			card := "database:" + *set
 			cm.Database = &card
 		}
@@ -682,6 +714,11 @@ func (w *chainWalk) seen(c traverse.Candidate) {
 	if c.Edge.Kind == "calls_route" {
 		if call, ok := w.nodes[c.Edge.Source]; ok {
 			edge.Assumptions = linkAssumptions(call, c.Edge.Target)
+		}
+	}
+	if c.Edge.Kind == rpc.EdgeCalls {
+		if call, ok := w.nodes[c.Edge.Source]; ok {
+			edge.Assumptions = rpc.Assumptions(call.Attributes)
 		}
 	}
 	if c.Rule.ID == "CH14" {

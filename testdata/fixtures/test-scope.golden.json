@@ -605,6 +605,7 @@
         "method": "GET",
         "paths": [
           {
+            "authority_host": "localhost",
             "candidate_count": 0,
             "candidates": [],
             "conditional": false,
@@ -715,6 +716,10 @@
         "framework": "express",
         "handler": null,
         "handler_inline": true,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -882,6 +887,10 @@
         "framework": "express",
         "handler": null,
         "handler_inline": true,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1049,6 +1058,10 @@
         "framework": "express",
         "handler": null,
         "handler_inline": true,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1220,6 +1233,10 @@
         "framework": "express",
         "handler": null,
         "handler_inline": true,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1385,6 +1402,10 @@
         "framework": "axum",
         "handler": "function:src/lib.rs#shared_handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1500,6 +1521,10 @@
         "framework": "fastapi",
         "handler": "function:t011g_backend.py#weaker",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "ANY",
         "middleware": [],
         "paths": [
@@ -1651,6 +1676,10 @@
         "framework": "fastapi",
         "handler": "function:t011g_backend.py#child_route",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1819,6 +1848,10 @@
         "framework": "fastapi",
         "handler": "function:t011g_backend.py#mixed",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -1970,6 +2003,10 @@
         "framework": "fastapi",
         "handler": "function:t011g_backend.py#first",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2121,6 +2158,10 @@
         "framework": "fastapi",
         "handler": "function:t011g_backend.py#second",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2272,6 +2313,10 @@
         "framework": "axum",
         "handler": "function:tests/router.rs#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2388,6 +2433,10 @@
         "framework": "fastapi",
         "handler": "function:tests/test_apps.py#test_mixed",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2541,6 +2590,10 @@
         "framework": "fastapi",
         "handler": "function:tests/test_apps.py#only",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2694,6 +2747,10 @@
         "framework": "fastapi",
         "handler": "function:tests/test_apps.py#registered",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2847,6 +2904,10 @@
         "framework": "fastapi",
         "handler": "function:tests/test_apps.py#two",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [

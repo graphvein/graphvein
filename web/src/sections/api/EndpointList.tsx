@@ -4,20 +4,27 @@
 // and MCP tools follow the call transports, fact records only (row
 // EF-125): the inferred ones stay on their own tabs, apart.
 
-import { ListFilter } from "lucide-react";
+import { KeyRound, ListFilter } from "lucide-react";
 import { useMemo } from "react";
 
 import { NO_LINKED_CALLER_HINT, POSSIBLY_CALLED, TRANSPORT_LABEL, endpointNoun, isNeverRow, isPossiblyCalledRow, neverCalledLabel } from "@/api/categories";
-import type { CliEndpointRow, EndpointRow, EntrySummary, McpEndpointRow, Transport, TransportSummary } from "@/api/endpoints";
-import { MarkerColumnHeader, MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
+import type { CliEndpointRow, EndpointRow, EntrySummary, EntryTransport, McpEndpointRow, Transport, TransportSummary } from "@/api/endpoints";
+import { ColumnIcon, MarkerColumnHeader, MarkerIcon, MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { VirtualList, type VirtualItem } from "@/components/VirtualList";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { countWords, markerColumns, type MarkerHit, type MarkerKind } from "@/lib/markers";
 import { NO_PATH_TITLE, NO_PATH_WORDS, noPathKind } from "@/lib/routePath";
+import { frameworkName } from "@/lib/rpcFrameworks";
+import { namesText } from "@/lib/words";
 import { cn } from "@/lib/utils";
 import { filesWhere } from "@/sections/api/coverage";
 import { entryHits, entryMatches, entryTypedName, FLAG_WORDS, handlerName, languageList, unmarkedFlags } from "@/sections/api/entryParts";
+import { AssumedLine, LoginLegend, LoginSelect, NOT_ASSUMED, OpenSwitch, type LoginControl } from "@/sections/api/login/LoginControls";
+import { keepsLogin, loginCounts, NO_LOGIN_FILTER, withLogin } from "@/sections/api/login/loginFilter";
+import { assumedTitle, loginAria, loginHit, STATE_TITLE } from "@/sections/api/login/loginText";
+import type { LoginAssumption } from "@/api/loginCheck";
 import { ENTRY_LABEL, EntryBadge, Method, PathText, TransportBadge } from "@/sections/api/parts";
 import type { ChangeItem } from "@/api/changes";
 import { itemsFor, markerTitle, VIEW_GROUPS } from "@/sections/changes/markers";
@@ -33,8 +40,8 @@ export const HEADER_HEIGHT = 36;
 type EntryRow = CliEndpointRow | McpEndpointRow;
 
 type ListItem =
-  | (VirtualItem & { kind: "header"; entry?: undefined; summary: TransportSummary; shown: number; never: number; possibly: number; columns: MarkerKind[] })
-  | (VirtualItem & { kind: "row"; entry?: undefined; row: EndpointRow; columns: MarkerKind[]; service: ServiceOwner | null; callersCh: number })
+  | (VirtualItem & { kind: "header"; entry?: undefined; summary: TransportSummary; shown: number; never: number; possibly: number; columns: MarkerKind[]; login: boolean })
+  | (VirtualItem & { kind: "row"; entry?: undefined; row: EndpointRow; columns: MarkerKind[]; hits: MarkerHit[]; login: boolean; service: ServiceOwner | null; callersCh: number })
   | (VirtualItem & { kind: "header"; entry: EntrySummary; shown: number; columns: MarkerKind[] })
   | (VirtualItem & { kind: "row"; entry: EntrySummary; row: EntryRow; columns: MarkerKind[]; service: ServiceOwner | null });
 
@@ -43,6 +50,22 @@ type ListItem =
  * not modelled (never a caller count). */
 export function entryAriaLabel(row: EntryRow): string {
   return `${ENTRY_LABEL[row.transport]} ${entryTypedName(row)}, ${handlerName(row)}, callers not modelled`;
+}
+
+/** filterWords names what the filter covers in this repository: a list with
+ * routes and procedures says "Filter routes and procedures". */
+export function filterWords(transports: readonly Transport[], entries: readonly EntryTransport[]): string {
+  const words = [
+    ...(transports.includes("http") ? ["routes"] : []),
+    ...(transports.includes("rpc") ? ["procedures"] : []),
+    ...(transports.includes("server_action") ? ["actions"] : []),
+    ...(transports.includes("tauri_ipc") || entries.includes("cli") ? ["commands"] : []),
+    ...(entries.includes("mcp") ? ["tools"] : []),
+  ];
+  // More than two would not fit beside the login filter; the accessible name
+  // of the field has them all.
+  if (words.length === 0) return "Filter this list";
+  return `Filter ${words.length > 2 ? `${words.slice(0, 2).join(", ")}, …` : namesText(words)}`;
 }
 
 /** endpointLabel is the text a row stands for (search, aria-label). */
@@ -54,6 +77,7 @@ export function endpointLabel(row: EndpointRow): string {
     return `${row.method ?? "?"} ${path}`;
   }
   if (row.transport === "server_action") return row.action ?? row.name;
+  if (row.transport === "rpc") return row.path ?? row.name;
   return row.command ?? row.name;
 }
 
@@ -117,7 +141,6 @@ const ROUTE_FLAG_MARKER: readonly { flag: string; kind: MarkerKind; text: string
   { flag: "shadowed", kind: "mount_shadowed", text: "Shadowed: a mount added before the route takes every composed path first; the route is mounted, no path is stored" },
   { flag: "path_withheld", kind: "path_withheld", text: `Path withheld: ${NO_PATH_TITLE.withheld}` },
   { flag: "path_assumed", kind: "path_assumed", text: "Path assumption: a composed path rests on an assumption (a mount at an unknown prefix or a mounted app's catch-all may answer first, or a wrapper); the endpoint names it" },
-  { flag: "test_paths", kind: "test_scope", text: "Test paths: some composed paths are in test scope" },
   { flag: "cfg_gated", kind: "cfg_gated", text: "cfg-gated: registered only in some build configurations" },
   { flag: "test_only", kind: "test_scope", text: "Test only" },
   { flag: "unreachable", kind: "unreachable", text: "Unreachable registration" },
@@ -130,7 +153,10 @@ export function routeHits(row: EndpointRow): MarkerHit[] {
   for (const m of ROUTE_FLAG_MARKER) {
     if (row.flags.includes(m.flag) && !out.some((h) => h.kind === m.kind)) out.push({ kind: m.kind, text: m.text });
   }
-  if (row.scope === "test" && !out.some((h) => h.kind === "test_scope")) out.push({ kind: "test_scope", text: "Test scope" });
+  if (row.scope === "test") {
+    if (!out.some((h) => h.kind === "test_scope")) out.push({ kind: "test_scope", text: "Registered in test code." });
+  } else if (row.flags.includes("test_paths_only")) out.push({ kind: "test_scope", text: "Graphvein saw this route mounted in tests only." });
+  else if (row.flags.includes("test_paths")) out.push({ kind: "test_mount" });
   const docs = row.documentation_caller_count ?? 0;
   if (row.caller_count === 0 && docs > 0) {
     // T124 (PREB wording): only documentation examples call it. The
@@ -218,7 +244,29 @@ function callerText(r: EndpointRow): string {
   return r.caller_count > 0 ? `${String(r.caller_count)} callers` : "0 linked.";
 }
 
-function Row({ row, scope, selected, mark, columns, service, callersCh }: { row: EndpointRow; scope: string; selected: boolean; mark: Mark | null; columns: readonly MarkerKind[]; service: ServiceOwner | null; callersCh: number }) {
+/** loginAssumedHit marks a row whose login check rests on an assumption;
+ * the line above the list says it once. */
+function loginAssumedHit(on: readonly LoginAssumption[]): MarkerHit[] {
+  return on.length === 0 ? [] : [{ kind: "login_assumed", text: assumedTitle(on) }];
+}
+
+/** RowMarkers is the row's marker column and, right of it, its login
+ * check: one slot whose icon is the state (login: some row of the group
+ * has one). */
+function RowMarkers({ row, columns, hits, login, selected }: { row: EndpointRow; columns: readonly MarkerKind[]; hits: readonly MarkerHit[]; login: boolean; selected: boolean }) {
+  const slots = <MarkerSlots columns={columns} hits={hits} active={selected} />;
+  if (!login) return slots;
+  return (
+    <span className="inline-flex flex-none items-center gap-0.5">
+      {slots}
+      <TooltipProvider delayDuration={200}>
+        {row.login_check === undefined ? <span aria-hidden="true" className="size-[18px]" /> : <MarkerIcon hit={loginHit(row.login_check)} active={selected} />}
+      </TooltipProvider>
+    </span>
+  );
+}
+
+function Row({ row, scope, selected, mark, columns, hits, login, service, callersCh }: { row: EndpointRow; scope: string; selected: boolean; mark: Mark | null; columns: readonly MarkerKind[]; hits: readonly MarkerHit[]; login: boolean; service: ServiceOwner | null; callersCh: number }) {
   // The marker follows the path in the same cell and shrinks before it:
   // the path keeps at least about half the cell, cut with an ellipsis,
   // and the row's tooltip has the full text (T019 Revision 5, R5-6). In a
@@ -239,7 +287,7 @@ function Row({ row, scope, selected, mark, columns, service, callersCh }: { row:
       </span>
     </>
   );
-  const tracks = `${service === null ? "" : `${SERVICE_COLUMN} `}auto${columns.length > 0 ? " auto" : ""}`;
+  const tracks = `${service === null ? "" : `${SERVICE_COLUMN} `}auto${columns.length > 0 || login ? " auto" : ""}`;
   if (row.transport === "http") {
     return (
       <div
@@ -277,7 +325,7 @@ function Row({ row, scope, selected, mark, columns, service, callersCh }: { row:
           {marker}
         </span>
         {tail}
-        <MarkerSlots columns={columns} hits={routeHits(row)} active={selected} />
+        <RowMarkers row={row} columns={columns} hits={hits} login={login} selected={selected} />
       </div>
     );
   }
@@ -287,6 +335,11 @@ function Row({ row, scope, selected, mark, columns, service, callersCh }: { row:
         <span className="min-w-0 flex-[1_1_auto] truncate font-mono text-[12.5px]" data-testid="endpoint-path">
           {row.transport === "server_action" ? (
             (row.action ?? <span className="text-muted-foreground">anonymous inline action</span>)
+          ) : row.transport === "rpc" ? (
+            <>
+              {row.path ?? row.name}
+              {row.procedure_type !== null && <span className="ml-2 font-sans text-xs text-muted-foreground">{row.procedure_type}</span>}
+            </>
           ) : (
             row.command ?? <span className="text-muted-foreground">{row.name} (entry not resolved)</span>
           )}
@@ -294,7 +347,7 @@ function Row({ row, scope, selected, mark, columns, service, callersCh }: { row:
         {marker}
       </span>
       {tail}
-      <MarkerSlots columns={columns} hits={routeHits(row)} active={selected} />
+      <RowMarkers row={row} columns={columns} hits={hits} login={login} selected={selected} />
     </div>
   );
 }
@@ -303,6 +356,7 @@ const HEADER_EDGE: Record<Transport, string> = {
   http: "shadow-[inset_3px_0_0_hsl(var(--http-bar))]",
   tauri_ipc: "shadow-[inset_3px_0_0_hsl(var(--ipc-bar))]",
   server_action: "shadow-[inset_3px_0_0_hsl(var(--action-bar))]",
+  rpc: "shadow-[inset_3px_0_0_hsl(var(--action-bar))]",
 };
 
 /** Header is a call transport's group header, pinned while its rows
@@ -314,6 +368,7 @@ function Header({
   never,
   possibly,
   columns,
+  login,
   repository,
   scope,
   filtered,
@@ -324,6 +379,7 @@ function Header({
   never: number;
   possibly: number;
   columns: readonly MarkerKind[];
+  login: boolean;
   repository: string;
   scope: string;
   filtered: boolean;
@@ -333,6 +389,7 @@ function Header({
   return (
     <MarkerColumnHeader
       columns={columns}
+      trailing={login ? <ColumnIcon Icon={KeyRound} text="login check" column="login" /> : undefined}
       testId="endpoint-group-header"
       className={cn(
         "@container/hdr h-full border-b bg-card pr-3 pl-[9px] text-[12.5px]",
@@ -344,7 +401,7 @@ function Header({
           header leaves them out before its counts. */}
       <span className="truncate text-muted-foreground @max-[560px]/hdr:hidden">
         {repository}
-        {summary.frameworks.length > 0 ? ` · ${summary.frameworks.join(", ")}` : ""}
+        {summary.frameworks.length > 0 ? ` · ${summary.frameworks.map(frameworkName).join(", ")}` : ""}
       </span>
       <span className="ml-auto flex items-center gap-2.5 tabular-nums">
         <span>
@@ -489,6 +546,9 @@ export interface EndpointListProps {
   onQuery: (q: string) => void;
   selected: string | null;
   onSelect: (id: string) => void;
+  /** The login check filter and export (ADR 0131), shown while the routes
+   * carry a login check. */
+  login?: LoginControl | undefined;
 }
 
 /** optionId is the DOM id of an endpoint's list option. */
@@ -504,7 +564,16 @@ interface Mark {
 
 /** EndpointList renders the list card. */
 export function EndpointList(props: EndpointListProps) {
-  const { transports, entries, query, owners = null, totals = null } = props;
+  const { query, owners = null, totals = null } = props;
+  const counts = useMemo(() => loginCounts(props.transports.flatMap((t) => t.endpoints)), [props.transports]);
+  const control = counts.total > 0 ? props.login : undefined;
+  const filter = control?.filter ?? NO_LOGIN_FILTER;
+  // A state is asked of the routes that have one: groups without a login
+  // check are left out while the filter is on.
+  const chosen = filter.state !== null;
+  const { state: loginState, leaveOpen, behind = false } = filter;
+  const transports = useMemo(() => (chosen ? withLogin(props.transports) : props.transports), [props.transports, chosen]);
+  const entries = chosen ? undefined : props.entries;
   const markers = useChangeMarkers(VIEW_GROUPS.api);
   const markOf = (id: string): Mark | null => {
     if (markers.kind !== "ok") return null;
@@ -515,21 +584,25 @@ export function EndpointList(props: EndpointListProps) {
   // test-scope ones count only with Include tests on, like the rows
   // (R5-6).
   const gone = markers.kind === "ok" ? markers.items.filter((i) => i.record === "node" && (i.kind === "route" || i.kind === "ipc_command") && i.change === "removed" && (props.scope === "all" || !i.test)) : [];
-  const { items, legends } = useMemo(() => {
+  const assumed = control?.assumed ?? NOT_ASSUMED;
+  const { items, legends, shownLogin, loginRows } = useMemo(() => {
     const out: ListItem[] = [];
     const byKey = new Map((owners ?? []).map((o) => [o.key, o]));
     const ownerOf = (key: string | undefined): ServiceOwner | null =>
       owners === null || key === undefined ? null : (byKey.get(key) ?? { key, label: serviceLabel(key, []), known: !key.startsWith("folder:"), folder: "", file: "", line: 0, assumption: null });
     const legends: { key: string; name: string; items: LegendItem[]; noun: string; shown: number; assumed: number }[] = [];
+    const kept: EndpointRow[] = [];
     for (const t of transports) {
       if (t.endpoints.length === 0) continue;
-      const rows = t.endpoints.filter((r) => matchesFilter(r, query));
-      const hits = rows.map(routeHits);
+      const rows = t.endpoints.filter((r) => matchesFilter(r, query) && keepsLogin(r, { state: loginState, leaveOpen, behind }));
+      const login = t.endpoints.some((r) => r.login_check !== undefined);
+      const hits = rows.map((r) => [...routeHits(r), ...loginAssumedHit(assumed === "failed" ? [] : (assumed.get(r.id) ?? []))]);
       const columns = markerColumns(hits);
-      out.push({ key: `h:${t.transport}`, kind: "header", summary: t, shown: rows.length, never: rows.filter((r) => isNeverRow(r) && !mayBeCalled(r)).length, possibly: rows.filter(isPossiblyCalledRow).length, columns });
+      out.push({ key: `h:${t.transport}`, kind: "header", summary: t, shown: rows.length, never: rows.filter((r) => isNeverRow(r) && !mayBeCalled(r)).length, possibly: rows.filter(isPossiblyCalledRow).length, columns, login });
       const callersCh = owners === null ? 0 : Math.max(0, ...rows.map((r) => callerText(r).length));
-      for (const row of rows) out.push({ key: row.id, kind: "row", row, columns, service: ownerOf(row.service), callersCh });
-      legends.push({ key: t.transport, name: TRANSPORT_LABEL[t.transport], items: groupLegendItems(hits, columns), noun: endpointNoun(t.transport, rows.length), shown: rows.length, assumed: rows.filter((r) => r.flags.includes("path_assumed")).length });
+      for (const [i, row] of rows.entries()) out.push({ key: row.id, kind: "row", row, columns, hits: hits[i] ?? [], login, service: ownerOf(row.service), callersCh });
+      legends.push({ key: t.transport, name: TRANSPORT_LABEL[t.transport], items: groupLegendItems(hits, columns.filter((k) => k !== "login_assumed")), noun: endpointNoun(t.transport, rows.length), shown: rows.length, assumed: rows.filter((r) => r.flags.includes("path_assumed")).length });
+      if (login) kept.push(...rows);
     }
     for (const e of entries ?? []) {
       if (e.fact_count === 0) continue;
@@ -540,8 +613,8 @@ export function EndpointList(props: EndpointListProps) {
       for (const row of rows) out.push({ key: row.id, kind: "row", entry: e, row, columns, service: ownerOf(row.service) });
       legends.push({ key: e.transport, name: ENTRY_LABEL[e.transport], items: groupLegendItems(hits, columns), noun: e.transport === "cli" ? "commands" : "tools", shown: rows.length, assumed: 0 });
     }
-    return { items: out, legends };
-  }, [transports, entries, query, owners]);
+    return { items: out, legends, shownLogin: loginCounts(kept), loginRows: kept.map((r) => r.id) };
+  }, [transports, entries, query, owners, loginState, leaveOpen, behind, assumed]);
   const shown = items.filter((i) => i.kind === "row").length;
   const groups = items.filter((i) => i.kind === "header").length;
   const notReadTexts = (entries ?? []).map((e) => e.registrations_not_read).filter((x): x is string => x !== null);
@@ -549,13 +622,13 @@ export function EndpointList(props: EndpointListProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,.04)]">
-      <div className="flex items-center gap-2 border-b p-2">
-        <label className="flex h-[30px] min-w-0 flex-1 items-center gap-2 rounded-md border border-input px-2.5 text-[13px] text-muted-foreground focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/50">
+      <div className="flex flex-wrap items-center gap-1.5 border-b p-2">
+        <label className="flex h-[30px] min-w-[206px] flex-1 items-center gap-1.5 rounded-md border border-input pr-1 pl-2 text-[13px] text-muted-foreground focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/50">
           <ListFilter aria-hidden="true" className="size-3.5 flex-none" />
           <input
             type="search"
-            aria-label="Filter routes and commands"
-            placeholder="Filter routes and commands"
+            aria-label="Filter routes, procedures and commands"
+            placeholder={filterWords(transports.filter((t) => t.endpoints.length > 0).map((t) => t.transport), (entries ?? []).map((e) => e.transport))}
             className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
             value={query}
             onChange={(e) => {
@@ -563,7 +636,14 @@ export function EndpointList(props: EndpointListProps) {
             }}
           />
         </label>
+        {control !== undefined && (
+          <>
+            <LoginSelect counts={counts} control={control} />
+            <OpenSwitch counts={counts} control={control} />
+          </>
+        )}
       </div>
+      {control !== undefined && <AssumedLine rows={loginRows} assumed={assumed} />}
       <VirtualList
         items={items}
         rowHeight={ROW_HEIGHT}
@@ -577,27 +657,29 @@ export function EndpointList(props: EndpointListProps) {
           const service = item.service === null ? "" : `, ${serviceWords(item.service)}`;
           if (item.entry !== undefined) return entryAriaLabel(item.row) + service;
           const mark = markOf(item.row.id);
-          return rowAriaLabel(item.row, props.scope) + service + (mark === null ? "" : `, ${markerTitle(mark.items, mark.baseText).replace(/: open in Changes$/, "")}`);
+          return rowAriaLabel(item.row, props.scope) + service + loginAria(item.row.login_check) + (mark === null ? "" : `, ${markerTitle(mark.items, mark.baseText).replace(/: open in Changes$/, "")}`);
         }}
         renderRow={(item, selected) =>
           item.kind !== "row" ? null : item.entry !== undefined ? (
             <EntryListRow row={item.row} selected={selected} columns={item.columns} service={item.service} />
           ) : (
-            <Row row={item.row} scope={props.scope} selected={selected} mark={markOf(item.row.id)} columns={item.columns} service={item.service} callersCh={item.callersCh} />
+            <Row row={item.row} scope={props.scope} selected={selected} mark={markOf(item.row.id)} columns={item.columns} hits={item.hits} login={item.login} service={item.service} callersCh={item.callersCh} />
           )
         }
         renderHeader={(item) =>
           item.kind !== "header" ? null : item.entry !== undefined ? (
             <EntryHeader summary={item.entry} shown={item.shown} repository={props.repository} filtered={query !== ""} total={totals?.get(item.entry.transport) ?? null} columns={item.columns} />
           ) : (
-            <Header summary={item.summary} shown={item.shown} never={item.never} possibly={item.possibly} columns={item.columns} repository={props.repository} scope={props.scope} filtered={query !== ""} total={totals?.get(item.summary.transport) ?? null} />
+            <Header summary={item.summary} shown={item.shown} never={item.never} possibly={item.possibly} columns={item.columns} login={item.login} repository={props.repository} scope={props.scope} filtered={query !== "" || chosen} total={totals?.get(item.summary.transport) ?? null} />
           )
         }
         empty={
           <div className="px-4 py-8 text-center text-[13px] text-muted-foreground">
             {emptyTransport !== undefined
               ? `${TRANSPORT_LABEL[emptyTransport.transport]}: no ${endpointNoun(emptyTransport.transport, 2)} found ${filesWhere(props.scope)}`
-              : query !== ""
+              : loginState !== null
+                ? `No route ${query !== "" ? `matches "${query}" and has` : "has"} the state “${STATE_TITLE[loginState]}”`
+                : query !== ""
                 ? `No route or command matches "${query}"`
                 : notReadTexts.length > 0
                   ? `No route found ${filesWhere(props.scope)}. ${notReadTexts.join(". ")}.`
@@ -606,12 +688,13 @@ export function EndpointList(props: EndpointListProps) {
         }
       />
       <ListLegend groups={legends} />
-      <div className="flex min-h-[30px] flex-none flex-wrap items-center gap-x-2.5 gap-y-0.5 border-t px-3 py-1.5 text-xs text-muted-foreground" data-testid="endpoints-footer">
+      <div className="@container/foot flex-none border-t">
+      <div className="flex min-h-[30px] flex-wrap items-center gap-x-2.5 gap-y-0.5 px-3 py-1.5 text-xs text-muted-foreground" data-testid="endpoints-footer">
         <span>
-          <b className="font-semibold text-foreground">{shown}</b> {query !== "" ? "matching" : shown === 1 ? "endpoint" : "endpoints"}
+          <b className="font-semibold text-foreground">{shown}</b> {query !== "" || chosen ? "matching" : shown === 1 ? "endpoint" : "endpoints"}
         </span>
-        <span>·</span>
-        <span>
+        <span className={cn(shownLogin.total > 0 && "@max-[600px]/foot:hidden")}>·</span>
+        <span className={cn(shownLogin.total > 0 && "@max-[600px]/foot:hidden")}>
           {groups} {groups === 1 ? "group" : "groups"}
         </span>
         {gone.length > 0 && markers.kind === "ok" && (
@@ -623,9 +706,13 @@ export function EndpointList(props: EndpointListProps) {
           </>
         )}
         <span className="flex-1" />
-        <span className="max-[1400px]:hidden">
+        {/* The login check's legend takes the key hint's place in a list
+            too narrow for both, so that it costs no row. */}
+        <LoginLegend counts={shownLogin} />
+        <span className={cn("max-[1400px]:hidden", shownLogin.total > 0 && "@max-[720px]/foot:hidden")}>
           <Kbd>↑</Kbd> <Kbd>↓</Kbd> <Kbd>PgUp</Kbd> <Kbd>PgDn</Kbd> move
         </span>
+      </div>
       </div>
     </div>
   );

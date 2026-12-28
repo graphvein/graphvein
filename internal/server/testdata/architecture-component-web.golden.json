@@ -238,6 +238,8 @@
       "ipc_wrapper_calls": 0,
       "manifests": 1,
       "routes": 0,
+      "rpc_calls": 0,
+      "rpc_procedures": 0,
       "tables": 0,
       "test_files": 0,
       "wrapper_calls": 0
@@ -290,9 +292,10 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
   },
+  "procedures": [],
   "repository": "fixture",
   "routes": [],
   "tables": [],

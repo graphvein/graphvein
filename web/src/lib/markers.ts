@@ -15,7 +15,8 @@
 //   row gives no text of its own;
 // - tone: "inferred" markers take the warning tone when the row is
 //   hovered, focused or selected (amber is used only for inferred
-//   information); the others take the text colour;
+//   information); "absent" is a missing login check, in its own colour at
+//   rest too; the others take the text colour;
 // - lists: where the marker is used (the Help page's last column).
 //
 // Absent is a text dash ("—") and unknown a "?" icon: they never look
@@ -23,42 +24,45 @@
 
 import {
   Archive,
+  ArrowLeftRight,
   Asterisk,
   BadgeCheck,
-  Binary,
   BookOpen,
   Braces,
   Check,
   CircleDashed,
   CircleOff,
   CircleQuestionMark,
+  Clock,
   CodeXml,
   createLucideIcon,
   EyeOff,
+  FileJson2,
   FlaskConical,
-  FolderMinus,
   GitBranch,
   GitMerge,
   Globe,
   Info,
+  KeyRound,
   Layers,
   ListTodo,
   Lock,
-  Route,
-  Server,
+  Network,
+  RectangleEllipsis,
   Settings2,
   ShieldCheck,
-  ShieldQuestionMark,
   SquareArrowOutUpRight,
   SquareFunction,
   SquareTerminal,
   TestTube,
+  TestTubes,
   TriangleAlert,
+  Unlink,
   Unplug,
   UserPen,
   UserX,
-  Variable,
   type LucideIcon,
+  Scale,
 } from "lucide-react";
 
 /** LinkQuestion is "handler not confirmed": Lucide's link-2 at two
@@ -74,7 +78,31 @@ export const LinkQuestion: LucideIcon = createLucideIcon("link-question", [
   ["path", { d: "M17.5 21.5h.01", key: "d" }],
 ]);
 
-export type MarkerTone = "inferred" | "neutral";
+/** AgentBubble marks text a model wrote: a speech bubble with two dots
+ * (Lucide's message-square with two larger dots). */
+export const AgentBubble: LucideIcon = createLucideIcon("agent-bubble", [
+  ["path", { d: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", key: "b" }],
+  ["path", { d: "M9 10h.01M15 10h.01", strokeWidth: "2.8", key: "d" }],
+]);
+
+/** NoLoginCheck is "no login check seen": a filled disc with a bar in the
+ * colour of the card, the only filled marker, so that it is found at a
+ * glance. */
+export const NoLoginCheck: LucideIcon = createLucideIcon("no-login-check", [
+  ["circle", { cx: "12", cy: "12", r: "9.5", fill: "currentColor", key: "d" }],
+  ["path", { d: "M7.5 12h9", stroke: "hsl(var(--card))", strokeWidth: "3.4", key: "b" }],
+]);
+
+/** LoginCheckUnknown is "login check not known": a question mark alone, as
+ * tall as the slot allows, without the circle that NoLoginCheck has. */
+export const LoginCheckUnknown: LucideIcon = createLucideIcon("login-check-unknown", [
+  ["path", { d: "M7 8.2a5 5 0 0 1 9.8 1.4c0 3.4-4.8 4.4-4.8 6.9", key: "q" }],
+  ["path", { d: "M12 21h.01", key: "d", strokeWidth: "3" }],
+]);
+
+/** inferred markers take the warning tone and absent ones the colour of a
+ * missing login check; an absent marker keeps it at rest too. */
+export type MarkerTone = "inferred" | "neutral" | "absent";
 
 export interface MarkerDef {
   Icon: LucideIcon;
@@ -85,12 +113,8 @@ export interface MarkerDef {
   full: string;
   tone: MarkerTone;
   lists: string;
-  /** chip is a Help question kind's colour (developer decision
-   * 2026-12-14): the classes of its chip, light and dark, text contrast at
-   * least 4.5:1 on the chip; amber stays reserved for inferred. word is
-   * the kind's word on the chip. Only the Help kinds carry them. */
-  chip?: string;
-  word?: string;
+  /** colour is the text colour class of an icon that has one of its own. */
+  colour?: string;
 }
 
 /** MARKERS is the table, in column order: a list's marker columns follow
@@ -227,7 +251,7 @@ export const MARKERS = {
     lucide: "eye-off",
     plain: "path withheld",
     term: "path withheld",
-    full: "Path withheld: the route's path is not stored because a rule refuses to compose it.",
+    full: "Path withheld: Graphvein found the route, but requests to its path may be answered elsewhere.",
     tone: "neutral",
     lists: "API route list, Couldn't read",
   },
@@ -254,7 +278,16 @@ export const MARKERS = {
     lucide: "test-tube",
     plain: "in test code",
     term: "test scope",
-    full: "Test scope: the registration or some composed paths are in test code.",
+    full: "In test code: the route is registered or the call is made in test code.",
+    tone: "neutral",
+    lists: "API route list, Callers",
+  },
+  test_mount: {
+    Icon: TestTubes,
+    lucide: "test-tubes",
+    plain: "also mounted in tests",
+    term: "test paths",
+    full: "Also mounted in tests: the route belongs to the program, and tests mount it at a path of their own too.",
     tone: "neutral",
     lists: "API route list",
   },
@@ -301,7 +334,7 @@ export const MARKERS = {
     term: "assumption",
     full: "Holds only if the assumptions named hold.",
     tone: "inferred",
-    lists: "CLI and MCP Inferred, Shares code with, Callers in other repositories",
+    lists: "CLI and MCP Inferred, Shares code with, Callers in other repositories, Security",
   },
   wrapper: {
     Icon: SquareFunction,
@@ -339,14 +372,23 @@ export const MARKERS = {
     tone: "neutral",
     lists: "Shares code with",
   },
-  built_at_runtime: {
-    Icon: Variable,
-    lucide: "variable",
-    plain: "built at run time",
-    term: "dynamic",
-    full: "Built at run time: the code builds it from values Graphvein does not read.",
+  request_shape: {
+    Icon: ArrowLeftRight,
+    lucide: "arrow-left-right",
+    plain: "request and response",
+    term: "shape",
+    full: "Request and response: what the route reads of a request and what it answers.",
     tone: "neutral",
-    lists: "Couldn't read",
+    lists: "The page of a route",
+  },
+  documented: {
+    Icon: FileJson2,
+    lucide: "file-json-2",
+    plain: "described in an OpenAPI file",
+    term: "documented",
+    full: "Documented: an OpenAPI file of the repository describes this route.",
+    tone: "neutral",
+    lists: "The page of a route",
   },
   query_checked: {
     Icon: BadgeCheck,
@@ -365,24 +407,6 @@ export const MARKERS = {
     full: "Read from the code. Graphvein hasn't compared every query of this kind with what the library or PostgreSQL makes of it.",
     tone: "neutral",
     lists: "Changes, Impact tab",
-  },
-  security_not_read: {
-    Icon: ShieldQuestionMark,
-    lucide: "shield-question-mark",
-    plain: "security not read",
-    term: "security",
-    full: "Security section not read: what the route requires to be called is not known.",
-    tone: "neutral",
-    lists: "Couldn't read",
-  },
-  binary: {
-    Icon: Binary,
-    lucide: "binary",
-    plain: "binary file, no record stored",
-    term: "file_binary",
-    full: "Binary file: not read, and no record of it is stored.",
-    tone: "neutral",
-    lists: "Couldn't read",
   },
   wildcard: {
     Icon: Asterisk,
@@ -416,9 +440,9 @@ export const MARKERS = {
     lucide: "user-pen",
     plain: "declared by you",
     term: "declared",
-    full: "Declared by you: graphvein.yaml or .graphveinignore states it (Help Graphvein read more); Graphvein did not read it from the code. Change or remove it in the panel.",
+    full: "Declared by you: graphvein.yaml or .graphveinignore states it; Graphvein did not read it from the code. Change or remove it on the Couldn't read page.",
     tone: "inferred",
-    lists: "Help Graphvein read more",
+    lists: "Couldn't read",
   },
   declared_unused: {
     Icon: UserX,
@@ -427,62 +451,44 @@ export const MARKERS = {
     term: "declaration not used",
     full: "Declared by you, not used: the declaration applies to nothing in the latest index (the reason is shown with it).",
     tone: "neutral",
-    lists: "Help Graphvein read more",
+    lists: "Couldn't read",
   },
-  help_route_prefix: {
-    Icon: Route,
-    lucide: "route",
-    plain: "route prefix",
-    term: "route_prefix",
-    full: "Route prefix: the code adds a path in front of these routes that Graphvein cannot read; the answer places them.",
+  agent_text: {
+    Icon: AgentBubble,
+    lucide: "message-square with two dots (composed)",
+    plain: "written by your agent",
+    term: "agent",
+    full: "Written by your agent: a model wrote this text from facts and documents that Graphvein gave it. Graphvein checked that the code it names exists.",
     tone: "neutral",
-    lists: "Help Graphvein read more",
-    chip: "border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950 dark:text-violet-200",
-    word: "Route prefix",
+    lists: "Overview, Written by your agent",
+    colour: "text-agent",
   },
-  help_client_wrapper: {
-    Icon: SquareFunction,
-    lucide: "square-function",
-    plain: "client wrapper",
-    term: "client_wrapper",
-    full: "Client wrapper: a function that may send the request for the URL it is given; the answer adds its calls.",
+  agent_text_changed: {
+    Icon: Clock,
+    lucide: "clock",
+    plain: "refers to code that has changed since",
+    term: "changed since",
+    full: "Changed since: code this statement refers to has changed since your agent wrote it.",
     tone: "neutral",
-    lists: "Help Graphvein read more",
-    chip: "border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200",
-    word: "Client wrapper",
+    lists: "Overview, Written by your agent",
   },
-  help_env_base: {
-    Icon: Server,
-    lucide: "server",
-    plain: "environment base",
-    term: "env_base",
-    full: "Environment base: the value the calls build their URL on, set where the program runs; the answer makes their links exact or gives Try it a server.",
+  names_code: {
+    Icon: Braces,
+    lucide: "braces",
+    plain: "names code",
+    term: "names code",
+    full: "Names code: the number of files, routes and services the decision record names.",
     tone: "neutral",
-    lists: "Help Graphvein read more",
-    chip: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-200",
-    word: "Environment base",
+    lists: "Decisions",
   },
-  help_unplaced_outbound: {
-    Icon: Globe,
-    lucide: "globe",
-    plain: "outside service",
-    term: "unplaced_outbound",
-    full: "Outside service: calls to an address Graphvein cannot place; the answer says which service it stands for.",
+  named_in_decision: {
+    Icon: Scale,
+    lucide: "scale",
+    plain: "named in decisions",
+    term: "named in decisions",
+    full: "Named in decisions: decision records of this repository name this file, route or service.",
     tone: "neutral",
-    lists: "Help Graphvein read more",
-    chip: "border-slate-200 bg-slate-50 text-slate-800 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200",
-    word: "Outside service",
-  },
-  help_ignore_folder: {
-    Icon: FolderMinus,
-    lucide: "folder-minus",
-    plain: "leave out folder",
-    term: "ignore_folder",
-    full: "Leave out folder: build output or a copy; the answer leaves its records out of the map.",
-    tone: "neutral",
-    lists: "Help Graphvein read more",
-    chip: "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-200",
-    word: "Leave out folder",
+    lists: "The page of a route",
   },
   handler_unproven: {
     Icon: LinkQuestion,
@@ -519,6 +525,87 @@ export const MARKERS = {
     full: "Separate program: another executable runs it.",
     tone: "neutral",
     lists: "CLI",
+  },
+  login_assumed: {
+    Icon: FlaskConical,
+    lucide: "flask-conical",
+    plain: "login check rests on an assumption",
+    term: "login check assumption",
+    full: "Login check assumption: the check refuses requests without a login only if something holds that the code doesn't show; the line above the list says what.",
+    tone: "inferred",
+    lists: "API route list, Security",
+  },
+  login_none: {
+    Icon: NoLoginCheck,
+    lucide: "a filled disc with a bar (composed)",
+    plain: "no login check seen",
+    term: "none seen",
+    full: "No login check seen: Graphvein read everything that runs for the route and found no code that refuses a request without a login.",
+    tone: "absent",
+    lists: "API route list, Security",
+  },
+  login_unknown: {
+    Icon: LoginCheckUnknown,
+    lucide: "a question mark (composed from circle-question-mark)",
+    plain: "login check not known",
+    term: "not known",
+    full: "Login check not known: Graphvein couldn't read or decide something that runs for the route; the route's page says what.",
+    tone: "neutral",
+    lists: "API route list, Security",
+  },
+  login_seen: {
+    Icon: KeyRound,
+    lucide: "key-round",
+    plain: "login check seen",
+    term: "seen",
+    full: "Login check seen: code that runs before the route does its work refuses a request without a login.",
+    tone: "neutral",
+    lists: "API route list, Security",
+  },
+  password_place: {
+    Icon: RectangleEllipsis,
+    lucide: "rectangle-ellipsis",
+    plain: "password or token written in a file",
+    term: "password place",
+    full: "Password or token written in a file: Graphvein shows its name and place, never its value.",
+    tone: "neutral",
+    lists: "Security",
+  },
+  published_port: {
+    Icon: Network,
+    lucide: "network",
+    plain: "published port",
+    term: "published port",
+    full: "Published port: a Compose file opens a port of a container on the machine.",
+    tone: "neutral",
+    lists: "Security",
+  },
+  outside_system: {
+    Icon: Globe,
+    lucide: "globe",
+    plain: "outside system",
+    term: "outside system",
+    full: "Outside system: a public address that the code calls, with or without encryption.",
+    tone: "neutral",
+    lists: "Security",
+  },
+  uncalled_route: {
+    Icon: Unlink,
+    lucide: "unlink",
+    plain: "route without a caller",
+    term: "no linked caller",
+    full: "Route without a caller: Graphvein found no call to it in the code it reads. Other programs may call it.",
+    tone: "neutral",
+    lists: "Security",
+  },
+  login_declared: {
+    Icon: UserPen,
+    lucide: "user-pen",
+    plain: "login check declared by you",
+    term: "declared",
+    full: "Login check declared by you: graphvein.yaml names the function that checks the login. Graphvein doesn't test it.",
+    tone: "inferred",
+    lists: "API route list, Security",
   },
   unknown: {
     Icon: CircleQuestionMark,

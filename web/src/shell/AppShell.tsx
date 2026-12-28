@@ -7,6 +7,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNod
 import type { ArchitectureClient } from "@/api/architecture";
 import type { ConfigClient } from "@/api/config";
 import type { ChangesClient } from "@/api/changes";
+import { httpDecisionsClient, type DecisionsClient } from "@/api/decisions";
 import type { ApiClient } from "@/api/endpoints";
 import type { IdeFetcher } from "@/api/ide";
 import type { UiFetcher } from "@/api/ui";
@@ -21,6 +22,7 @@ import { LabelProvider } from "@/hooks/useLabels";
 import { cn } from "@/lib/utils";
 import { useShellSchemaSets } from "@/hooks/useSchemaSets";
 import { useSchemaSummary } from "@/hooks/useSchemaSummary";
+import { useDecisionsTag } from "@/hooks/useDecisionsTag";
 import { useIndexRun } from "@/hooks/useIndexRun";
 import { useStatus, type StatusFetcher, type StatusView } from "@/hooks/useStatus";
 import { helpHash, parseRoute, useHash, type Route, type Section } from "@/router";
@@ -30,6 +32,7 @@ import { CatalogueLoaderContext } from "@/sections/changes/assumptions";
 import { ChangesSection, defaultGroup } from "@/sections/changes/ChangesSection";
 import { groupHash, parseChangesParams } from "@/sections/changes/params";
 import { groupEntries } from "@/sections/changes/words";
+import { DecisionsClientContext } from "@/components/NamedInDecisions";
 import { NotFound } from "@/sections/NotFound";
 import { HelpSection } from "@/sections/help/HelpSection";
 import { OverviewSection } from "@/sections/overview/OverviewSection";
@@ -62,6 +65,10 @@ import { useServicesVersion } from "@/shell/service";
 // The Explorer (T029) is its own chunk: the entry chunk does not grow for
 // people who never open it.
 const ExplorerSection = lazy(() => import("@/sections/explorer/ExplorerSection"));
+// Decisions (T170) is its own chunk.
+const DecisionsSection = lazy(() => import("@/sections/decisions/DecisionsSection").then((m) => ({ default: m.DecisionsSection })));
+// Security (T167) is its own chunk.
+const SecuritySection = lazy(() => import("@/sections/security/SecuritySection").then((m) => ({ default: m.SecuritySection })));
 // Settings (T039) is its own chunk too.
 const SettingsSection = lazy(() => import("@/sections/settings/SettingsSection").then((m) => ({ default: m.SettingsSection })));
 // Settings without an index: this machine's Storage only (T068 part 3).
@@ -202,6 +209,7 @@ export function AppShell({
   configClient,
   searchFetcher,
   unreadFetcher,
+  decisionsClient = httpDecisionsClient,
 }: {
   fetcher?: StatusFetcher;
   client?: ApiClient;
@@ -214,6 +222,7 @@ export function AppShell({
   configClient?: ConfigClient;
   searchFetcher?: SearchFetcher;
   unreadFetcher?: UnreadFetcher;
+  decisionsClient?: DecisionsClient;
 }) {
   const hash = useHash();
   const project = useProject();
@@ -249,12 +258,14 @@ export function AppShell({
   const summary = useSchemaSummary(schemaClient, view);
   const sets = useShellSchemaSets(schemaClient, view, summary, section === "schema");
   const schemaTag = schemaEntryTag(summary.state.kind === "ok" ? summary.state.data : null);
+  const decisionsTag = useDecisionsTag(decisionsClient, view);
   // A graphvein.yaml that does not load: every view but Settings (which
-  // fixes it), Help and the project overview says so. Read again on a new run
+  // fixes it), Security (which goes on without the marks and says so), Help
+  // and the project overview says so. Read again on a new run
   // and on every section change, so a fix made in Settings lifts it.
   const runKey = view.kind === "ok" ? (view.status.index.last_run?.finished_at ?? "") : "";
   const problem = useConfigProblem(configClient, project?.repository ?? null, `${runKey}\u0000${section ?? ""}`);
-  const gated = problem !== null && route.kind === "section" && section !== "settings" && section !== "help" && section !== "project" ? route.section.label : null;
+  const gated = problem !== null && route.kind === "section" && section !== "settings" && section !== "security" && section !== "help" && section !== "project" ? route.section.label : null;
   // "?" opens Help from every view (T045), never while typing.
   useHelpShortcut();
   // Jump to (T040): Ctrl+K / Cmd+K anywhere, or the sidebar's box.
@@ -274,14 +285,14 @@ export function AppShell({
         <CompareProvider status={view} onStale={result.check} {...(changesClient !== undefined ? { client: changesClient } : {})}>
           <MarkersProvider>
           <JumpToDialog open={jumpOpen} onOpenChange={setJumpOpen} served={result.repository} {...(searchFetcher !== undefined ? { searchFetcher } : {})} />
-          <Frame route={route} hash={hash} mode={mode} schemaTag={schemaTag}>
+          <Frame route={route} hash={hash} mode={mode} schemaTag={schemaTag} decisionsTag={decisionsTag}>
             {{
               sidebarProps: { repository: result.repository, status: view, onJump: openJump },
               // The top bar is the single-repository one in project mode too:
               // the project lives in the sidebar (T022 MR-UI).
               top: <TopBar route={route} result={result} reindex={{ model: reindexModel, start: indexRun.start, dismiss: indexRun.dismiss }} />,
               content: (
-                <>
+                <DecisionsClientContext.Provider value={decisionsClient}>
                   <UnknownLinkNotice />
                   {view.kind === "loading" && <OpeningNote />}
                   <NoCheckoutNote />
@@ -293,6 +304,14 @@ export function AppShell({
                     <ProjectSection />
                   ) : section === "schema" ? (
                     <SchemaSection status={view} summary={summary} sets={sets} client={schemaClient} />
+                  ) : section === "decisions" ? (
+                    <Suspense fallback={<Skeleton className="h-28" />}>
+                      <DecisionsSection status={view} client={decisionsClient} />
+                    </Suspense>
+                  ) : section === "security" ? (
+                    <Suspense fallback={<Skeleton className="h-28" />}>
+                      <SecuritySection status={view} />
+                    </Suspense>
                   ) : section === "changes" ? (
                     <CatalogueLoaderContext.Provider value={(signal) => schemaClient.assumptions({ signal })}>
                       <ChangesSection status={view} />
@@ -324,7 +343,7 @@ export function AppShell({
                   ) : (
                     <NotFound hash={route.hash} />
                   )}
-                </>
+                </DecisionsClientContext.Provider>
               ),
             }}
           </Frame>
@@ -354,10 +373,11 @@ interface FrameSlots {
 
 /** Frame is the grid inside the providers: it reads the compare state for
  * the Changes entry's count and its group list. */
-function Frame({ route, hash, mode, schemaTag, children }: { route: Route; hash: string; mode: SidebarMode; schemaTag: EntryTag | null; children: FrameSlots }) {
+function Frame({ route, hash, mode, schemaTag, decisionsTag, children }: { route: Route; hash: string; mode: SidebarMode; schemaTag: EntryTag | null; decisionsTag: EntryTag | null; children: FrameSlots }) {
   const compare = useCompare();
   const tags: Record<string, EntryTag> = {};
   if (schemaTag !== null) tags.schema = schemaTag;
+  if (decisionsTag !== null) tags.decisions = decisionsTag;
   const onChanges = route.kind === "section" && route.section.id === "changes";
   const view = useChangesViewState(onChanges);
   const cs = compare.summary.state;

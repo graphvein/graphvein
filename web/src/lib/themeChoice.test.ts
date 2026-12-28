@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import script from "../../public/theme.js?raw";
 
-import { appliedTheme, readTheme, startThemeSync, THEME_KEY, writeTheme } from "@/lib/themeChoice";
+import { appliedTheme, DEFAULT_PRESET, PRESET_KEY, PRESETS, readPreset, readTheme, startThemeSync, THEME_KEY, writePreset, writeTheme } from "@/lib/themeChoice";
 
 /** A controllable stand-in for the operating system's dark setting. */
 function fakeOs(dark: boolean) {
@@ -28,6 +28,7 @@ function fakeOs(dark: boolean) {
 }
 
 const attr = () => document.documentElement.getAttribute("data-theme");
+const presetAttr = () => document.documentElement.getAttribute("data-preset");
 
 describe("themeChoice", () => {
   beforeEach(() => {
@@ -117,5 +118,51 @@ describe("themeChoice", () => {
     // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- the script is a file of this repository, not input
     new Function(script)();
     expect(attr()).toBe(appliedTheme(readTheme().choice));
+  });
+
+  it("stores a chosen preset, and reads no value or an unknown one as the default", () => {
+    expect(readPreset()).toEqual({ preset: "ink", saved: true });
+    for (const p of PRESETS) {
+      expect(writePreset(p.id)).toBe(true);
+      expect(window.localStorage.getItem(PRESET_KEY)).toBe(p.id);
+      expect(readPreset().preset).toBe(p.id);
+    }
+    window.localStorage.setItem(PRESET_KEY, "neon");
+    expect(readPreset().preset).toBe(DEFAULT_PRESET);
+  });
+
+  it("applies the preset at once and from another tab, beside the theme", () => {
+    fakeOs(true);
+    const stop = startThemeSync();
+    expect([attr(), presetAttr()]).toEqual(["dark", "ink"]);
+    writePreset("paper");
+    expect([attr(), presetAttr()]).toEqual(["dark", "paper"]);
+    window.localStorage.setItem(PRESET_KEY, "forest");
+    window.dispatchEvent(new StorageEvent("storage", { key: PRESET_KEY }));
+    expect(presetAttr()).toBe("forest");
+    stop();
+  });
+
+  it("keeps a preset for the page when storage is blocked", () => {
+    for (const f of ["setItem", "getItem"] as const) {
+      vi.spyOn(Storage.prototype, f).mockImplementation(() => {
+        throw new Error("blocked");
+      });
+    }
+    expect(writePreset("paper")).toBe(false);
+    expect(readPreset()).toEqual({ preset: "paper", saved: false });
+    // The script before the first paint shows the default then.
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- the script is a file of this repository, not input
+    new Function(script)();
+    expect(presetAttr()).toBe(DEFAULT_PRESET);
+    vi.restoreAllMocks();
+    writePreset(DEFAULT_PRESET);
+  });
+
+  it.each([null, "neon", ...PRESETS.map((p) => p.id)])("the pre-paint script agrees for the stored preset %s", (stored) => {
+    if (stored !== null) window.localStorage.setItem(PRESET_KEY, stored);
+    // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call -- the script is a file of this repository, not input
+    new Function(script)();
+    expect(presetAttr()).toBe(readPreset().preset);
   });
 });

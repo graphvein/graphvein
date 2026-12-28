@@ -1,0 +1,10 @@
+services:
+  edge:
+    image: nginx:1.27
+    ports: ["80:80"]
+    volumes:
+      - ./edge/nginx.conf:/etc/nginx/nginx.conf:ro
+  users:
+    build: ./users
+  orders:
+    build: ./orders

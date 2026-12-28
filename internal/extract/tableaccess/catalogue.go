@@ -20,4 +20,5 @@ var AssumptionTexts = []AssumptionText{
 	{ID: "TA-V3b", Title: "Drizzle receiver", Text: "This object is a Drizzle database or transaction, judging by the calls made on it."},
 	{ID: "TA-V3c", Title: "SQLAlchemy receiver", Text: "This object is a SQLAlchemy session or connection, as its name suggests."},
 	{ID: "TA-V4", Title: "Postgres SQL semantics", Text: "Names in this SQL follow PostgreSQL's defaults: the schema public, and lower case unless quoted."},
+	{ID: "TA-V5", Title: "Return annotation", Text: "The function returns an object of the class that its return annotation names."},
 }

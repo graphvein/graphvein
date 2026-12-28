@@ -299,6 +299,9 @@ func (l *linker) alternative(call string, s scope, site facts.RustOutSite, a alt
 		case external:
 			status = outbound.CallStatusExternal
 			setAttr("external_host", id.ExternalHost)
+			if len(u.Starts) > 0 {
+				entry["segment_starts"] = u.Starts
+			}
 			node, edge := outboundlink.External(call, s.file, site.Span, id, confidence, conditional)
 			if !l.externals[node.Identity] {
 				l.externals[node.Identity] = true

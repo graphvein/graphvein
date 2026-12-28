@@ -14,10 +14,10 @@ import { MiddlewareList } from "@/sections/architecture/MiddlewareCell";
 import type { Cells } from "@/sections/architecture/model";
 
 // A server action (CE7) is an HTTP POST to its page: it shares HTTP's
-// colour, its chip says "Server action".
-export const FAMILY_BAR: Record<string, string> = { http: "bg-http-bar", server_action: "bg-http-bar", tauri_ipc: "bg-ipc-bar", sql: "bg-brand", in_process: "bg-edge" };
-export const FAMILY_TEXT: Record<string, string> = { http: "text-http bg-http-soft", server_action: "text-http bg-http-soft", tauri_ipc: "text-ipc bg-ipc-soft", sql: "text-brand-text bg-brand-soft", in_process: "text-foreground bg-muted" };
-export const FAMILY_STROKE: Record<string, string> = { http: "--http-bar", server_action: "--http-bar", tauri_ipc: "--ipc-bar", sql: "--brand", in_process: "--edge" };
+// colour, its chip says "Server action". So does a remote procedure (CE10).
+export const FAMILY_BAR: Record<string, string> = { http: "bg-http-bar", server_action: "bg-http-bar", rpc: "bg-http-bar", edge_function: "bg-http-bar", tauri_ipc: "bg-ipc-bar", sql: "bg-sql-bar", in_process: "bg-edge" };
+export const FAMILY_TEXT: Record<string, string> = { http: "text-http bg-http-soft", server_action: "text-http bg-http-soft", rpc: "text-http bg-http-soft", edge_function: "text-http bg-http-soft", tauri_ipc: "text-ipc bg-ipc-soft", sql: "text-sql bg-sql-soft", in_process: "text-foreground bg-muted" };
+export const FAMILY_STROKE: Record<string, string> = { http: "--http-bar", server_action: "--http-bar", rpc: "--http-bar", edge_function: "--http-bar", tauri_ipc: "--ipc-bar", sql: "--sql-bar", in_process: "--edge" };
 
 const STATED = new Set(["as_written", "documented", "as_configured"]);
 

@@ -16,6 +16,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/postgres"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
@@ -52,7 +53,7 @@ func TestInvalidRecordIsolation(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			opt := Options{Repository: "isolation-" + rand.Text(), GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+			opt := Options{Repository: "isolation-" + rand.Text(), GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 			run := func(extract func(string, []byte, *parse.Node, string) (typescript.Facts, error)) Summary {
 				t.Helper()
 				var stream bytes.Buffer

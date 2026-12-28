@@ -14,6 +14,7 @@ export const FAMILIES: Record<Transport, { endpoints: [string, string]; calls: [
   http: { endpoints: ["Routes", "routes"], calls: ["Client calls", "client_calls"] },
   tauri_ipc: { endpoints: ["IPC commands", "ipc_commands"], calls: ["IPC calls", "ipc_calls"] },
   server_action: { endpoints: ["Server actions", "server_actions"], calls: ["Action uses", "action_calls"] },
+  rpc: { endpoints: ["Procedures", "rpc_procedures"], calls: ["Procedure calls", "rpc_calls"] },
 };
 
 /** column is the coverage column a label belongs to: its row, or for row

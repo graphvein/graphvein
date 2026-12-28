@@ -1,0 +1,912 @@
+{
+  "api_version": 0,
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "candidates": [],
+  "code_calls_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "counts": {
+    "callers": 0,
+    "near_misses": 0,
+    "near_misses_incomplete": 0
+  },
+  "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/web/app/api/total/route.ts",
+          "span": {
+            "end_column": 31,
+            "end_line": 4,
+            "start_column": 25,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:apps/web/app/api/total/route.ts#GET",
+      "target": "function:apps/web/lib/load.ts#load"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/web/lib/load.ts",
+          "span": {
+            "end_column": 55,
+            "end_line": 9,
+            "start_column": 9,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls_db_function",
+      "provenance": "inferred",
+      "source": "function:apps/web/lib/load.ts#load",
+      "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+      "wording": "calls database function"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/web/app/api/total/route.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 6,
+            "start_column": 0,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "exposes_route",
+      "provenance": "fact",
+      "source": "function:apps/web/app/api/total/route.ts#GET",
+      "target": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/web/lib/load.ts",
+          "span": {
+            "end_column": 59,
+            "end_line": 7,
+            "start_column": 25,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "invokes_edge_function",
+      "provenance": "inferred",
+      "source": "function:apps/web/lib/load.ts#load",
+      "target": "edge_function:supabase/functions/hello/index.ts#hello",
+      "wording": "invokes edge function"
+    },
+    {
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "apps/web/lib/load.ts",
+          "span": {
+            "end_column": 47,
+            "end_line": 8,
+            "start_column": 8,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "reads_bucket",
+      "provenance": "inferred",
+      "source": "function:apps/web/lib/load.ts#load",
+      "target": "storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars",
+      "wording": "reads bucket"
+    }
+  ],
+  "endpoint": {
+    "attributes": {
+      "base_path": "",
+      "framework": "nextjs",
+      "handler": "function:apps/web/app/api/total/route.ts#GET",
+      "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
+      "method": "GET",
+      "middleware": [],
+      "paths": [
+        {
+          "conditional": false,
+          "resolution": "literal",
+          "template": "/api/total"
+        }
+      ],
+      "pattern": "/api/total",
+      "project": "apps/web",
+      "shape": {
+        "version": 2
+      },
+      "shape_full": {
+        "body": {
+          "items": [],
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
+        },
+        "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "follow": {
+          "chains": [
+            {
+              "at": null,
+              "depth": 0,
+              "section": "query",
+              "start": {
+                "file": "apps/web/app/api/total/route.ts",
+                "function": "GET",
+                "line": 3
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "header",
+              "start": {
+                "file": "apps/web/app/api/total/route.ts",
+                "function": "GET",
+                "line": 3
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "cookie",
+              "start": {
+                "file": "apps/web/app/api/total/route.ts",
+                "function": "GET",
+                "line": 3
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "body",
+              "start": {
+                "file": "apps/web/app/api/total/route.ts",
+                "function": "GET",
+                "line": 3
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "responses",
+              "start": {
+                "file": "apps/web/app/api/total/route.ts",
+                "function": "GET",
+                "line": 3
+              },
+              "steps": [],
+              "stop": "ended"
+            }
+          ],
+          "depth_limit": 6
+        },
+        "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "models": [],
+        "path": {
+          "evidence": {
+            "chain": [],
+            "confidence": 1,
+            "file": "apps/web/app/api/total/route.ts",
+            "kind": "fact",
+            "line": 3,
+            "rule": "SH-N2"
+          },
+          "items": [],
+          "state": "provably_none"
+        },
+        "query": {
+          "items": [],
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
+        },
+        "responses": {
+          "gaps": [
+            {
+              "cause": "error_handling"
+            }
+          ],
+          "items": [
+            {
+              "content_type": "application/json",
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "apps/web/app/api/total/route.ts",
+                "kind": "read_in_handler",
+                "line": 5,
+                "rule": "SH-N17"
+              },
+              "schema": {
+                "additional": "unknown",
+                "fields": [
+                  {
+                    "name": "total",
+                    "presence": "unknown",
+                    "schema": {
+                      "reason": "value not read",
+                      "type": "unknown"
+                    }
+                  }
+                ],
+                "type": "object"
+              },
+              "status": "200"
+            }
+          ],
+          "state": "partial"
+        },
+        "security": {
+          "items": [],
+          "reason": "security is not read for Next.js route handlers and server actions",
+          "state": "not_read"
+        },
+        "security_schemes": [],
+        "version": 2
+      }
+    },
+    "content_hash": "sha256:6bacdef58389e63008ca3884c5bfd947847f826f08e985ec2e607a33ee704b52",
+    "file": "apps/web/app/api/total/route.ts",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 3,
+      "link": "vscode://file/{ROOT}/apps/web/app/api/total/route.ts:3:1"
+    },
+    "identity": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+    "kind": "route",
+    "level": 4,
+    "name": "GET /api/total",
+    "qualified_name": "GET /api/total",
+    "span": {
+      "end_column": 1,
+      "end_line": 6,
+      "start_column": 0,
+      "start_line": 3
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": {
+      "confidence": 1,
+      "kind": "exposes_route",
+      "provenance": "fact"
+    },
+    "expression": null,
+    "node": {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:f89b011ecf23adace9a406be40753f628d2210f8d2071a7cb496c31a646b6c4e",
+      "file": "apps/web/app/api/total/route.ts",
+      "file_state": "unchanged",
+      "ide": {
+        "column": 1,
+        "exact": true,
+        "line": 3,
+        "link": "vscode://file/{ROOT}/apps/web/app/api/total/route.ts:3:1"
+      },
+      "identity": "function:apps/web/app/api/total/route.ts#GET",
+      "kind": "function",
+      "level": 4,
+      "name": "GET",
+      "qualified_name": "GET",
+      "span": {
+        "end_column": 1,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    "state": "resolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "may_also_use": [
+    {
+      "accessor": "function:apps/web/lib/load.ts#load",
+      "candidates": null,
+      "hop": 1,
+      "line": 9,
+      "partial": false,
+      "reason": "statement_not_traced: rpc public.add",
+      "row": "D",
+      "tool": "supabase"
+    }
+  ],
+  "nodes": [
+    {
+      "hop": 0,
+      "node": {
+        "attributes": {
+          "base_path": "",
+          "framework": "nextjs",
+          "handler": "function:apps/web/app/api/total/route.ts#GET",
+          "handler_inline": false,
+          "login_check": {
+            "state": "none_seen",
+            "version": 1
+          },
+          "method": "GET",
+          "middleware": [],
+          "paths": [
+            {
+              "conditional": false,
+              "resolution": "literal",
+              "template": "/api/total"
+            }
+          ],
+          "pattern": "/api/total",
+          "project": "apps/web",
+          "shape": {
+            "version": 2
+          },
+          "shape_full": {
+            "body": {
+              "items": [],
+              "reason": "None used in the handler. Code that runs before it may still read some.",
+              "state": "none_found"
+            },
+            "cookie": {
+              "gaps": [
+                {
+                  "cause": "other",
+                  "text": "None used in the handler; a function it calls may read them with next/headers"
+                }
+              ],
+              "items": [],
+              "state": "not_read"
+            },
+            "follow": {
+              "chains": [
+                {
+                  "at": null,
+                  "depth": 0,
+                  "section": "query",
+                  "start": {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "function": "GET",
+                    "line": 3
+                  },
+                  "steps": [],
+                  "stop": "ended"
+                },
+                {
+                  "at": null,
+                  "depth": 0,
+                  "section": "header",
+                  "start": {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "function": "GET",
+                    "line": 3
+                  },
+                  "steps": [],
+                  "stop": "ended"
+                },
+                {
+                  "at": null,
+                  "depth": 0,
+                  "section": "cookie",
+                  "start": {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "function": "GET",
+                    "line": 3
+                  },
+                  "steps": [],
+                  "stop": "ended"
+                },
+                {
+                  "at": null,
+                  "depth": 0,
+                  "section": "body",
+                  "start": {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "function": "GET",
+                    "line": 3
+                  },
+                  "steps": [],
+                  "stop": "ended"
+                },
+                {
+                  "at": null,
+                  "depth": 0,
+                  "section": "responses",
+                  "start": {
+                    "file": "apps/web/app/api/total/route.ts",
+                    "function": "GET",
+                    "line": 3
+                  },
+                  "steps": [],
+                  "stop": "ended"
+                }
+              ],
+              "depth_limit": 6
+            },
+            "header": {
+              "gaps": [
+                {
+                  "cause": "other",
+                  "text": "None used in the handler; a function it calls may read them with next/headers"
+                }
+              ],
+              "items": [],
+              "state": "not_read"
+            },
+            "models": [],
+            "path": {
+              "evidence": {
+                "chain": [],
+                "confidence": 1,
+                "file": "apps/web/app/api/total/route.ts",
+                "kind": "fact",
+                "line": 3,
+                "rule": "SH-N2"
+              },
+              "items": [],
+              "state": "provably_none"
+            },
+            "query": {
+              "items": [],
+              "reason": "None used in the handler. Code that runs before it may still read some.",
+              "state": "none_found"
+            },
+            "responses": {
+              "gaps": [
+                {
+                  "cause": "error_handling"
+                }
+              ],
+              "items": [
+                {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "apps/web/app/api/total/route.ts",
+                    "kind": "read_in_handler",
+                    "line": 5,
+                    "rule": "SH-N17"
+                  },
+                  "schema": {
+                    "additional": "unknown",
+                    "fields": [
+                      {
+                        "name": "total",
+                        "presence": "unknown",
+                        "schema": {
+                          "reason": "value not read",
+                          "type": "unknown"
+                        }
+                      }
+                    ],
+                    "type": "object"
+                  },
+                  "status": "200"
+                }
+              ],
+              "state": "partial"
+            },
+            "security": {
+              "items": [],
+              "reason": "security is not read for Next.js route handlers and server actions",
+              "state": "not_read"
+            },
+            "security_schemes": [],
+            "version": 2
+          }
+        },
+        "content_hash": "sha256:6bacdef58389e63008ca3884c5bfd947847f826f08e985ec2e607a33ee704b52",
+        "file": "apps/web/app/api/total/route.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 3,
+          "link": "vscode://file/{ROOT}/apps/web/app/api/total/route.ts:3:1"
+        },
+        "identity": "route:apps/web/app/api/total/route.ts#GET%20%2Fapi%2Ftotal",
+        "kind": "route",
+        "level": 4,
+        "name": "GET /api/total",
+        "qualified_name": "GET /api/total",
+        "span": {
+          "end_column": 1,
+          "end_line": 6,
+          "start_column": 0,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "endpoint"
+      ]
+    },
+    {
+      "hop": 0,
+      "node": {
+        "attributes": {
+          "exported": true
+        },
+        "content_hash": "sha256:f89b011ecf23adace9a406be40753f628d2210f8d2071a7cb496c31a646b6c4e",
+        "file": "apps/web/app/api/total/route.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 3,
+          "link": "vscode://file/{ROOT}/apps/web/app/api/total/route.ts:3:1"
+        },
+        "identity": "function:apps/web/app/api/total/route.ts#GET",
+        "kind": "function",
+        "level": 4,
+        "name": "GET",
+        "qualified_name": "GET",
+        "span": {
+          "end_column": 1,
+          "end_line": 6,
+          "start_column": 0,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "handler"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "exported": true,
+          "supabase_access": [
+            {
+              "assumes": [
+                "SB-V1",
+                "SB-V7"
+              ],
+              "kind": "calls_db_function",
+              "methods": [
+                "POST"
+              ],
+              "rows": [
+                "SB-R1"
+              ],
+              "target": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+              "verification": "oracle"
+            },
+            {
+              "assumes": [
+                "SB-V8"
+              ],
+              "kind": "invokes_edge_function",
+              "methods": [
+                "POST"
+              ],
+              "rows": [
+                "SB-E2"
+              ],
+              "target": "edge_function:supabase/functions/hello/index.ts#hello",
+              "verification": "oracle"
+            },
+            {
+              "assumes": [
+                "SB-V9"
+              ],
+              "kind": "reads_bucket",
+              "operations": [
+                "list"
+              ],
+              "rows": [
+                "SB-S2"
+              ],
+              "target": "storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars",
+              "verification": "oracle"
+            }
+          ],
+          "table_access_unknown": [
+            {
+              "candidates": null,
+              "line": 9,
+              "partial": false,
+              "reason": "statement_not_traced: rpc public.add",
+              "row": "D",
+              "span": {
+                "end_column": 55,
+                "end_line": 9,
+                "start_column": 9,
+                "start_line": 9
+              },
+              "tool": "supabase"
+            }
+          ]
+        },
+        "content_hash": "sha256:a03782491640e9c34c5a8b459cf620b641de28361f676828ea425181359e2ced",
+        "file": "apps/web/lib/load.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 6,
+          "link": "vscode://file/{ROOT}/apps/web/lib/load.ts:6:1"
+        },
+        "identity": "function:apps/web/lib/load.ts#load",
+        "kind": "function",
+        "level": 4,
+        "name": "load",
+        "qualified_name": "load",
+        "span": {
+          "end_column": 1,
+          "end_line": 10,
+          "start_column": 0,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "callee"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "directory",
+            "config"
+          ],
+          "enabled": null,
+          "entry": "supabase/functions/hello/index.ts",
+          "entry_unresolved": false,
+          "name": "hello",
+          "path": "/functions/v1/hello",
+          "project": "supabase",
+          "verify_jwt": false
+        },
+        "content_hash": "sha256:51ebd7f931927c0e193ebbc00d8fc4c1823500440fd74db0d8c608bcd18a4d0e",
+        "file": "supabase/functions/hello/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/supabase/functions/hello/index.ts:1:1"
+        },
+        "identity": "edge_function:supabase/functions/hello/index.ts#hello",
+        "kind": "edge_function",
+        "level": 4,
+        "name": "hello",
+        "qualified_name": "hello",
+        "span": {
+          "end_column": 0,
+          "end_line": 12,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "resource"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "declared_in": [
+            "migration",
+            "config"
+          ],
+          "display_name": "avatars",
+          "name": "avatars",
+          "public": true,
+          "set": "supabase/migrations",
+          "tool": "supabase",
+          "uncertain": false
+        },
+        "content_hash": "sha256:ad89d35a68b3e823f66206888b961593970d2082f5c385b2226275f607fa6247",
+        "file": "supabase/migrations/20240101000000_functions.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 44,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240101000000_functions.sql:44:1"
+        },
+        "identity": "storage_bucket:supabase/migrations/20240101000000_functions.sql#avatars",
+        "kind": "storage_bucket",
+        "level": 4,
+        "name": "avatars",
+        "qualified_name": "avatars",
+        "span": {
+          "end_column": 36,
+          "end_line": 46,
+          "start_column": 0,
+          "start_line": 44
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "resource"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "arguments": [
+            {
+              "default": false,
+              "name": "a",
+              "type": "int4",
+              "variadic": false
+            },
+            {
+              "default": false,
+              "name": "b",
+              "type": "int4",
+              "variadic": false
+            }
+          ],
+          "created": {
+            "file": "supabase/migrations/20240101000000_functions.sql",
+            "span": {
+              "end_column": 45,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          "definition": {
+            "file": "supabase/migrations/20240102000000_changes.sql",
+            "span": {
+              "end_column": 52,
+              "end_line": 2,
+              "start_column": 0,
+              "start_line": 1
+            }
+          },
+          "definition_hash": "sha256:f3b126edd7132fc23b0bbad2e428792b4a2b938621537173bba287533817ff6e",
+          "dialect": "postgres",
+          "language": "sql",
+          "name": "add",
+          "opaque_after": 0,
+          "previous_names": [],
+          "reasons": [],
+          "returns": "int",
+          "returns_set": false,
+          "schema": "public",
+          "security": "invoker",
+          "set": "supabase/migrations",
+          "state": "complete",
+          "tool": "supabase",
+          "trigger": false,
+          "uncertain": false
+        },
+        "content_hash": "sha256:f3b126edd7132fc23b0bbad2e428792b4a2b938621537173bba287533817ff6e",
+        "file": "supabase/migrations/20240102000000_changes.sql",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 1,
+          "link": "vscode://file/{ROOT}/supabase/migrations/20240102000000_changes.sql:1:1"
+        },
+        "identity": "db_function:supabase/migrations/20240102000000_changes.sql#public.add%28integer%2Cinteger%29",
+        "kind": "db_function",
+        "level": 4,
+        "name": "add",
+        "qualified_name": "public.add(integer,integer)",
+        "span": {
+          "end_column": 52,
+          "end_line": 2,
+          "start_column": 0,
+          "start_line": 1
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "resource"
+      ]
+    }
+  ],
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "repository": "supabase-calls",
+  "root": null,
+  "scope": "production",
+  "skipped_edges": 0,
+  "tables_beyond": {
+    "functions": 0,
+    "hop": 3,
+    "may_also_use": 0,
+    "tables": 0
+  },
+  "transport": "http",
+  "truncated": null
+}

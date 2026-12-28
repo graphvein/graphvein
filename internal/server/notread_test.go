@@ -65,7 +65,7 @@ func TestNotReadServerKnown(t *testing.T) {
 		reason string
 	}{
 		{nil, false, reasonNotIndexed},
-		{run("other", "extractors-71"), false, reasonExternalIndexer},
+		{run("other", "extractors-72"), false, reasonExternalIndexer},
 		{run(builtinIndexer, "dev"), false, reasonVersionUnreadable},
 		{run(builtinIndexer, "extractors-064"), false, reasonVersionUnreadable},
 		{run(builtinIndexer, "extractors-64"), false, reasonBeforePass},

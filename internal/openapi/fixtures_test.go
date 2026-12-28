@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/openapi"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -46,7 +47,7 @@ func fixtureDocument(t *testing.T, fixture, cfg string) map[string]any {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-20T00:00:00Z", Parser: parse.Options{Workers: 4, CacheDir: filepath.Join(t.TempDir(), "wazero")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-20T00:00:00Z", Parser: parse.Options{Workers: 4, CacheDir: parsetest.CacheDir(t)}}
 	var b bytes.Buffer
 	if _, err := index.Emit(ctx, root, s, &b, opt); err != nil {
 		t.Fatal(err)
@@ -113,11 +114,14 @@ func TestFixtureDocuments(t *testing.T) {
 		{"nextjs-shape", ""},
 		{"route-shape-spec", ""},
 		{"route-shape-security", ""},
+		{"route-shape-spring/shop", ""},
+		{"route-shape-spring/custom", ""},
+		{"route-shape-spring/values", ""},
 	}
 	for _, c := range cases {
 		t.Run(c.fixture, func(t *testing.T) {
 			got := fixtureDocument(t, c.fixture, c.config)
-			golden.Check(t, "../../testdata/fixtures/"+c.fixture+".openapi.golden.json", got)
+			golden.Check(t, "../../testdata/fixtures/"+strings.ReplaceAll(c.fixture, "/", ".")+".openapi.golden.json", got)
 		})
 	}
 }

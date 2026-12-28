@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -56,7 +57,7 @@ func TestEntryImpactGolden(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		copyTree(t, "../../testdata/fixtures/entry-manifests", root)
 		indexEntryRevision(t, ctx, s, root, cache, 1)
 		d1 := dump(t, ctx, s, "fixture")

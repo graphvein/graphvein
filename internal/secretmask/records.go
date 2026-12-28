@@ -301,7 +301,7 @@ func (r *Records) Line(data []byte) []byte {
 	if bytes.HasPrefix(data, []byte(`{"type":"file",`)) {
 		return data
 	}
-	w := lineMasker{r: r, message: bytes.HasPrefix(data, []byte(`{"type":"diagnostic",`)), file: bytes.Contains(data, []byte(`"kind":"file"`)), in: data, defaults: bytes.Contains(data, []byte(`default`)),
+	w := lineMasker{r: r, message: bytes.HasPrefix(data, []byte(`{"type":"diagnostic",`)), files: bytes.Contains(data, []byte(`"kind":"file"`)), in: data, defaults: bytes.Contains(data, []byte(`default`)),
 		call: bytes.Contains(data, []byte(`"client_call"`)), route: bytes.Contains(data, []byte(`"kind":"route"`))}
 	w.value(0, "", "")
 	if w.last == 0 {
@@ -319,11 +319,15 @@ type lineMasker struct {
 	out            bytes.Buffer
 	last           int
 	defaults, call bool
-	// file marks the node of a file: its names are its path. message marks
-	// a diagnostic, whose text quotes calls.
-	file, message bool
-	// calls is set inside a member that lists middleware, and in a route for
-	// the members that repeat its text. route marks a route's node.
+	// files says that a file's node may stand in the data; file is set for
+	// the members of that node alone: its names are its path. Any other object
+	// that names a file ({"kind":"file","written":...}) hides nothing. message
+	// marks a diagnostic, whose text quotes calls.
+	files, file, message bool
+	// calls is set inside a member that lists middleware or holds the login
+	// check, and in a route for the members that repeat its text. route marks
+	// data with a route in it: it only ever masks more, so it is not limited
+	// to the route's own node.
 	route bool
 	calls bool
 	// address is set inside the value of an environment variable that is a
@@ -365,6 +369,7 @@ func (w *lineMasker) value(i int, key, name string) int {
 				name = own
 			}
 		}
+		file := w.files && w.fileNode(i)
 		for i = w.space(i + 1); i < len(w.in) && w.in[i] != '}'; {
 			if w.in[i] == ',' {
 				i = w.space(i + 1)
@@ -372,16 +377,18 @@ func (w *lineMasker) value(i int, key, name string) int {
 			}
 			end := w.stringEnd(i)
 			member := string(w.in[i+1 : max(i+1, end-1)])
+			w.file = false
 			w.text(i, end, "", "")
 			i = w.space(end)
 			if i < len(w.in) && w.in[i] == ':' {
 				i++
 			}
 			outer, address := w.calls, w.address
-			w.calls = outer || strings.Contains(member, "middleware") || w.route && (member == "function" || member == "expression" || member == "reason" || member == "detail")
+			w.calls = outer || strings.Contains(member, "middleware") || member == "login_check" || w.route && (member == "function" || member == "expression" || member == "reason" || member == "detail")
 			if member == "value" {
 				w.address = urlValue.Match(w.in[w.space(i):])
 			}
+			w.file = file
 			next := w.value(i, member, name)
 			w.calls, w.address = outer, address
 			if next <= i {
@@ -416,6 +423,20 @@ func (w *lineMasker) value(i int, key, name string) int {
 
 // urlValue is the beginning of an environment value that is a URL.
 var urlValue = regexp.MustCompile(`^\{"host":"(?:[^"\\]|\\.)*","kind":"url"`)
+
+// fileNode says whether the object at i is the node of a file: both its own
+// kind and its identity say so.
+func (w *lineMasker) fileNode(i int) bool {
+	var o struct {
+		Kind     any `json:"kind"`
+		Identity any `json:"identity"`
+	}
+	if json.NewDecoder(bytes.NewReader(w.in[i:])).Decode(&o) != nil {
+		return false
+	}
+	id, _ := o.Identity.(string)
+	return o.Kind == "file" && strings.HasPrefix(id, "file:")
+}
 
 // name reads the "name" member of the object at i, its last part for a
 // dotted one.

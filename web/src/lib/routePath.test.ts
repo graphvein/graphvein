@@ -40,7 +40,7 @@ describe("unknown-prefix paths (T033 UP-29, NX-R4 under U6)", () => {
   });
 
   it("words the reason", () => {
-    expect(prefixReasonText("route_mount_unresolved")).toBe("prefix unknown: the router is reached through a mount Graphvein does not prove");
+    expect(prefixReasonText("route_mount_unresolved")).toBe("prefix unknown: Graphvein can't follow how the router of this route is mounted");
     expect(prefixReasonText("other")).toBe("prefix unknown");
   });
 });

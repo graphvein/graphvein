@@ -20,6 +20,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -347,7 +348,7 @@ func TestNotReadFixture(t *testing.T) {
 		mu.Unlock()
 	})
 	t.Cleanup(func() { notread.SetClaimTag(nil) })
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-28T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-28T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	var first []byte
 	for run := 0; run < 2; run++ {
 		var stream bytes.Buffer
@@ -474,7 +475,7 @@ func TestNotReadFormsFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-29T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-29T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	var stream bytes.Buffer
 	if _, err := index.Emit(ctx, root, s, &stream, opt); err != nil {
 		t.Fatal(err)

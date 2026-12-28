@@ -19,7 +19,9 @@ reads the file system and runs no module code):
   parent is not frozen itself (`importlib`: `importlib.machinery` is frozen,
   `importlib` is not);
 - `startup`: the top-level names in `sys.modules` of a fresh `-I -S`
-  interpreter (`__main__` excluded: it is the program itself);
+  interpreter that runs a program file (`__main__` excluded: it is the
+  program itself). With `-c` Python also loads `linecache`, which a
+  repository's own `linecache.py` then could not replace;
 - `meta_path`: builtin + frozen + startup: names the meta path or the module
   cache serves before any `sys.path` entry, so a repository file of the
   name is never loaded;
@@ -57,6 +59,7 @@ import os
 import subprocess
 import sys
 import sysconfig
+import tempfile
 import warnings
 
 
@@ -66,9 +69,13 @@ def lists():
     names = _imp._frozen_module_names()
     frozen = sorted(n for n in names if "." not in n)
     frozen_parents = sorted({n.split(".")[0] for n in names if "." in n} - set(frozen))
-    out = subprocess.run([sys.executable, "-I", "-S", "-c",
-                          "import sys; print(' '.join(sorted({m.split('.')[0] for m in sys.modules})))"],
-                         check=True, capture_output=True, text=True).stdout.split()
+    # A program file, not -c: Python loads linecache for the text of -c.
+    with tempfile.TemporaryDirectory() as folder:
+        program = os.path.join(folder, "startup.py")
+        with open(program, "w", encoding="ascii") as f:
+            f.write("import sys\nprint(' '.join(sorted({m.split('.')[0] for m in sys.modules})))\n")
+        out = subprocess.run([sys.executable, "-I", "-S", program],
+                             check=True, capture_output=True, text=True).stdout.split()
     startup = sorted(set(out) - {"__main__"})
     meta = set(builtin) | set(frozen) | set(startup)
     platform = list(frozen_parents)

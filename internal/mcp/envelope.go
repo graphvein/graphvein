@@ -424,7 +424,6 @@ func pageParams(limit int, cursor string) (offset, n int, err error) {
 // page cuts items to one page and records it (MC-4): a cut list always
 // says how many more exist and how to get them.
 func page[T any](e *Envelope, items []T, offset, n int) []T {
-	tagRow("MC-4")
 	total := len(items)
 	if offset > total {
 		offset = total
@@ -433,8 +432,14 @@ func page[T any](e *Envelope, items []T, offset, n int) []T {
 	if end > total {
 		end = total
 	}
-	out := append([]T{}, items[offset:end]...)
-	p := &Page{Returned: len(out), Total: total, More: total - end}
+	return pageOf(e, append([]T{}, items[offset:end]...), end, total)
+}
+
+// pageOf records a page that a view has cut already: out ends at end of
+// total items.
+func pageOf[T any](e *Envelope, out []T, end, total int) []T {
+	tagRow("MC-4")
+	p := &Page{Returned: len(out), Total: total, More: max(total-end, 0)}
 	if p.More > 0 {
 		p.NextCursor = strconv.Itoa(end)
 		p.Text = fmt.Sprintf("%d more not shown; call again with cursor %q", p.More, p.NextCursor)

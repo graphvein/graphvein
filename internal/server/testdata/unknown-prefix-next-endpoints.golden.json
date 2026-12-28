@@ -5,8 +5,21 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
+  },
+  "login_checks": {
+    "assumptions": [],
+    "reasons": [
+      {
+        "id": "r-58b6b52b",
+        "reason": {
+          "cause": "handler",
+          "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+        },
+        "routes": 3
+      }
+    ]
   },
   "repository": "next",
   "root": null,
@@ -42,6 +55,10 @@
           "framework": "nextjs_pages",
           "id": "route:web/pages/api/index.ts#ANY%20%2Fapi",
           "line": 3,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "ANY",
           "name": "ANY /api",
           "path": "/api",
@@ -94,6 +111,10 @@
           "framework": "nextjs_pages",
           "id": "route:web/pages/api/_helper.ts#ANY%20%2Fapi%2F_helper",
           "line": 3,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "ANY",
           "name": "ANY /api/_helper",
           "path": "/api/_helper",
@@ -146,6 +167,10 @@
           "framework": "nextjs",
           "id": "route:web/app/%28shop%29/api/cart/%5B...slug%5D/route.ts#GET%20%2Fapi%2Fcart%2F%7B%2Aslug%7D",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/cart/{*slug}",
           "path": "/api/cart/{*slug}",
@@ -198,6 +223,10 @@
           "framework": "nextjs",
           "id": "route:web/app/%28shop%29/api/cart/%5B...slug%5D/route.ts#POST%20%2Fapi%2Fcart%2F%7B%2Aslug%7D",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "POST",
           "name": "POST /api/cart/{*slug}",
           "path": "/api/cart/{*slug}",
@@ -249,6 +278,11 @@
           "framework": "nextjs",
           "id": "route:web/app/api/docs/%5B%5B...path%5D%5D/route.ts#GET%20%2Fapi%2Fdocs%2F%7B%2Apath%7D",
           "line": 5,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "GET",
           "name": "GET /api/docs/{*path}",
           "path": "/api/docs/{*path}",
@@ -298,6 +332,10 @@
           "framework": "nextjs",
           "id": "route:legacy/app/api/head/route.ts#GET%20%2Fapi%2Fhead",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/head",
           "path": "/api/head",
@@ -347,6 +385,10 @@
           "framework": "nextjs_pages",
           "id": "route:web/pages/api/health.ts#ANY%20%2Fapi%2Fhealth",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "ANY",
           "name": "ANY /api/health",
           "path": "/api/health",
@@ -396,6 +438,10 @@
           "framework": "nextjs",
           "id": "route:web/app/api/items/route.ts#GET%20%2Fapi%2Fitems",
           "line": 3,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/items",
           "path": "/api/items",
@@ -445,6 +491,10 @@
           "framework": "nextjs",
           "id": "route:web/app/api/items/route.ts#POST%20%2Fapi%2Fitems",
           "line": 7,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "POST",
           "name": "POST /api/items",
           "path": "/api/items",
@@ -497,6 +547,10 @@
           "framework": "nextjs",
           "id": "route:legacy/app/%28shop%29/api/items/%5Bid%5D/route.ts#GET%20%2Fapi%2Fitems%2F%7Bid%7D",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/items/{id}",
           "path": "/api/items/{id}",
@@ -546,6 +600,10 @@
           "framework": "nextjs",
           "id": "route:web/app/api/items/%5Bid%5D/route.ts#PUT%20%2Fapi%2Fitems%2F%7Bid%7D",
           "line": 9,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "PUT",
           "name": "PUT /api/items/{id}",
           "path": "/api/items/{id}",
@@ -598,6 +656,10 @@
           "framework": "nextjs",
           "id": "route:web/app/api/items/%5Bid%5D/route.ts#PATCH%20%2Fapi%2Fitems%2F%7Bid%7D",
           "line": 10,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "PATCH",
           "name": "PATCH /api/items/{id}",
           "path": "/api/items/{id}",
@@ -650,6 +712,10 @@
           "framework": "nextjs",
           "id": "route:web/app/api/items/%5Bid%5D/route.ts#DELETE%20%2Fapi%2Fitems%2F%7Bid%7D",
           "line": 11,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "DELETE",
           "name": "DELETE /api/items/{id}",
           "path": "/api/items/{id}",
@@ -699,6 +765,10 @@
           "framework": "nextjs",
           "id": "route:web/app/api/legacy/%5B...rest%5D/route.ts#GET%20%2Fapi%2Flegacy%2F%7B%2Arest%7D",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/legacy/{*rest}",
           "path": "/api/legacy/{*rest}",
@@ -752,6 +822,10 @@
           "framework": "nextjs",
           "id": "route:legacy/app/api/mixed/route.ts#POST%20%2Fapi%2Fmixed",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "POST",
           "name": "POST /api/mixed",
           "path": "/api/mixed",
@@ -801,6 +875,10 @@
           "framework": "nextjs",
           "id": "route:web/app/%40modal/api/slot/route.ts#HEAD%20%2Fapi%2Fslot",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "HEAD",
           "name": "HEAD /api/slot",
           "path": "/api/slot",
@@ -853,6 +931,10 @@
           "framework": "nextjs",
           "id": "route:web/app/%40modal/api/slot/route.ts#OPTIONS%20%2Fapi%2Fslot",
           "line": 5,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "OPTIONS",
           "name": "OPTIONS /api/slot",
           "path": "/api/slot",
@@ -902,6 +984,11 @@
           "framework": "nextjs",
           "id": "route:web/app/api/star/route.ts#GET%20%2Fapi%2Fstar",
           "line": 1,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "GET",
           "name": "GET /api/star",
           "path": "/api/star",
@@ -951,6 +1038,10 @@
           "framework": "nextjs",
           "id": "route:mono/apps/admin/app/api/stats/route.ts#GET%20%2Fapi%2Fstats",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/stats",
           "path": "/api/stats",
@@ -1002,6 +1093,10 @@
           "framework": "nextjs_pages",
           "id": "route:web/pages/api/users/%5Bid%5D.ts#ANY%20%2Fapi%2Fusers%2F%7Bid%7D",
           "line": 5,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "ANY",
           "name": "ANY /api/users/{id}",
           "path": "/api/users/{id}",
@@ -1051,6 +1146,10 @@
           "framework": "nextjs",
           "id": "route:blog/src/app/api/posts/route.ts#GET%20%2Fapi%2Fposts",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/posts",
           "path": "/blog/api/posts/",
@@ -1100,6 +1199,11 @@
           "framework": "nextjs",
           "id": "route:blog/src/app/api/tags/route.page.tsx#GET%20%2Fapi%2Ftags",
           "line": 1,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "GET",
           "name": "GET /api/tags",
           "path": "/blog/api/tags/",
@@ -1152,6 +1256,10 @@
           "framework": "nextjs",
           "id": "route:proxy/app/api/dest/route.ts#GET%20%2Fapi%2Fdest",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/dest",
           "path": "/proxy/api/dest",
@@ -1204,6 +1312,10 @@
           "framework": "nextjs",
           "id": "route:proxy/app/api/fallback/%5B...rest%5D/route.ts#GET%20%2Fapi%2Ffallback%2F%7B%2Arest%7D",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/fallback/{*rest}",
           "path": "/proxy/api/fallback/{*rest}",
@@ -1253,6 +1365,10 @@
           "framework": "nextjs",
           "id": "route:proxy/app/api/items/%5Bid%5D/route.ts#GET%20%2Fapi%2Fitems%2F%7Bid%7D",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/items/{id}",
           "path": "/proxy/api/items/{id}",
@@ -1305,6 +1421,10 @@
           "framework": "nextjs",
           "id": "route:proxy/app/api/new/%5B...path%5D/route.ts#GET%20%2Fapi%2Fnew%2F%7B%2Apath%7D",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/new/{*path}",
           "path": "/proxy/api/new/{*path}",
@@ -1354,6 +1474,10 @@
           "framework": "nextjs",
           "id": "route:proxy/app/api/real/route.ts#GET%20%2Fapi%2Freal",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/real",
           "path": "/proxy/api/real",
@@ -1403,6 +1527,10 @@
           "framework": "nextjs",
           "id": "route:proxy/app/api/static/route.ts#GET%20%2Fapi%2Fstatic",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/static",
           "path": "/proxy/api/static",
@@ -1452,6 +1580,10 @@
           "framework": "nextjs",
           "id": "route:proxy/app/api/things/%5Bid%5D/route.ts#GET%20%2Fapi%2Fthings%2F%7Bid%7D",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/things/{id}",
           "path": "/proxy/api/things/{id}",
@@ -1503,6 +1635,10 @@
           "framework": "nextjs",
           "id": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
           "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /api/search",
           "path": null,
@@ -1513,7 +1649,7 @@
             "hop": null,
             "path": "…/api/search",
             "reason": "nextjs_base_path_unresolved",
-            "reason_text": "prefix unknown: the Next.js basePath is not read as a literal"
+            "reason_text": "prefix unknown: Graphvein can't read the basePath in the Next.js configuration"
           },
           "scope": null,
           "shape": {
@@ -1651,7 +1787,7 @@
           },
           {
             "count": 10,
-            "text": "No caller found among the calls whose path is known; the address of some other calls is not known. Some helper functions that send requests could not be followed and may reach it.",
+            "text": "No caller found among the calls whose path is known. The address of some other calls is not known. Some helper functions that Graphvein couldn't follow may reach them.",
             "verdict": "address_not_known"
           }
         ]

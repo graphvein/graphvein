@@ -10,6 +10,7 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/routes"
+	"github.com/graphvein/graphvein/internal/generated"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
@@ -54,6 +55,8 @@ type request struct {
 	// unread are the places a wrapper object the request goes through is
 	// not followed at (row AX-U1).
 	unread []unreadPlaces
+	// returned marks a call of the function that wrapper returns (row RF-2).
+	returned bool
 }
 
 func defaultMethod() expr { return expr{Kind: "literal", Name: "GET", Text: "GET"} }
@@ -188,6 +191,12 @@ type wrapper struct {
 	// can be checked to see the wrapper's own binding (row LF-3).
 	file  string
 	scope int
+	// around is the number of params that belong to the function around the
+	// one that sends the request (row RF-2); 0 where a function sends it
+	// for its own callers.
+	around int
+	// site is the request's own place.
+	site string
 }
 
 // invokes reports whether call, whose resolved callee is w, reaches w
@@ -295,6 +304,13 @@ func (w wrapper) apply(args []expr, identity string) request {
 	return q
 }
 func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, params []facts.ClientParameter) bool {
+	return r.handsOnParameter(file, c, q, params, r.files[file].Routes.ParameterScopes[c.Owner], nil)
+}
+
+// handsOnParameter reports a request whose address ends in a parameter of the
+// function with the route scope own. base are the parameters of the function
+// that returns it (row RF-2), which may stand before that parameter.
+func (r *resolver) handsOnParameter(file string, c facts.ClientCall, q request, params []facts.ClientParameter, own int, base []facts.ClientParameter) bool {
 	if q.library == "fetch" && q.config.Kind == "identifier" {
 		// Rows DO-2 to DO-4: an init object the wrapper builds.
 		if object, ok := r.destructuredInit(file, c, q.config, params); ok {
@@ -323,10 +339,24 @@ func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, para
 		for _, p := range params {
 			if p.Name == e.Name && p.Name != "" {
 				binding, at, ok := r.binding(file, c.Scope, e.Name)
-				return ok && binding.Value.Kind == "parameter" && at == r.files[file].Routes.ParameterScopes[c.Owner]
+				return ok && binding.Value.Kind == "parameter" && at == own
 			}
 		}
 		return false
+	}
+	// around reports a parameter of the function that returns the one with
+	// the scope own.
+	around := func(e expr) bool {
+		if e.Kind != "identifier" || !slices.ContainsFunc(base, func(p facts.ClientParameter) bool { return p.Name == e.Name }) {
+			return false
+		}
+		binding, at, ok := r.binding(file, c.Scope, e.Name)
+		return ok && binding.Value.Kind == "parameter" && at == r.files[file].Routes.ParameterScopes[c.Owner]
+	}
+	// starts reports a piece an address may start with: (fetch) a base
+	// address, or (row RF-2) such a parameter.
+	starts := func(e expr) bool {
+		return q.library == "fetch" && r.basePiece(file, c.Scope, e) || around(e)
 	}
 	pieces := r.pieces(file, c.Scope, q.url)
 	if len(pieces) == 0 {
@@ -336,7 +366,7 @@ func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, para
 	// the start) a base.
 	prefix := func(k int) bool {
 		for i, p := range pieces[:k] {
-			if !p.literal && !(q.library == "fetch" && i == 0 && r.basePiece(file, c.Scope, p.expression)) {
+			if !p.literal && !(i == 0 && starts(p.expression)) {
 				return false
 			}
 		}
@@ -379,7 +409,7 @@ func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, para
 		}
 	}
 	for i, p := range pieces[:at] {
-		if !p.literal && !(q.library == "fetch" && i == 0 && r.basePiece(file, c.Scope, p.expression)) {
+		if !p.literal && !(i == 0 && starts(p.expression)) {
 			return false
 		}
 	}
@@ -388,7 +418,7 @@ func (r *resolver) wrapperShape(file string, c facts.ClientCall, q request, para
 		if _, ok := r.literal(file, c.Scope, e, nil); ok {
 			return true
 		}
-		if parameter(e) {
+		if parameter(e) || around(e) {
 			return true
 		}
 		if e.Kind == "undefined" {
@@ -601,6 +631,16 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 					}
 				}
 				if !ok {
+					// Row RF-2: `f(base)(path)`.
+					if inner, target, found := r.returnedCall(file, c, targets); found {
+						if w, found := wrappers[returnedBy(target)]; found && w.depth < depth && r.invokes(file, inner, w) {
+							returnedTag("RF-2")
+							q = r.applyReturned(file, c, inner, w, target)
+							ok = true
+						}
+					}
+				}
+				if !ok {
 					continue
 				}
 				params, has := d.Parameters[c.Owner]
@@ -608,15 +648,25 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 					q.url = r.fieldPrefix(file, c.Scope, q.url)
 				}
 				requests[siteKey(file, c.Span)] = q
-				if !has || !r.wrapperShape(file, c, q, params) {
+				if !has {
 					continue
+				}
+				owner, around := c.Owner, 0
+				if !r.wrapperShape(file, c, q, params) {
+					// Row RF-2: the request takes its path from the function
+					// that this one returns.
+					f, returns := d.Returned[c.Owner]
+					if !returns || !r.handsOnParameter(file, c, q, slices.Concat(params, f.Parameters), f.Scope, params) {
+						continue
+					}
+					params, owner, around = slices.Concat(params, f.Parameters), returnedBy(c.Owner), len(params)
 				}
 				params = append([]facts.ClientParameter(nil), params...)
-				if _, exists := wrappers[c.Owner]; exists {
+				if _, exists := wrappers[owner]; exists {
 					continue
 				}
-				if _, exists := pending[c.Owner]; exists {
-					invalid[c.Owner] = true
+				if _, exists := pending[owner]; exists {
+					invalid[owner] = true
 				}
 				q.url = r.freeze(file, c.Scope, q.url)
 				q.method = r.freeze(file, c.Scope, q.method)
@@ -647,7 +697,7 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 						params[i].Default = r.freezeFetchDefault(defaultContext, params[i].Default)
 					}
 				}
-				pending[c.Owner] = wrapper{q, params, depth, file, c.Scope}
+				pending[owner] = wrapper{request: q, params: params, depth: depth, file: file, scope: c.Scope, around: around, site: siteKey(file, c.Span)}
 			}
 		}
 		for identity, w := range pending {
@@ -658,6 +708,7 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 	}
 	// The call sites of every function, for row CP-12.
 	sites := siteIndex(files, allTargets)
+	returnedRead := r.returnedRead(requests, wrappers, sites, targets)
 	declared, declaredDiagnostics := r.declaredWrappers(options, wrappers)
 	diagnostics = append(diagnostics, declaredDiagnostics...)
 	var nodes []contract.Node
@@ -709,7 +760,7 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 		}
 	}
 	// Rows HP-1 to HP-U: paths handed to a function, a hook or a component.
-	handed := r.handedPathsOf(requests, swrRequests, pendingSWR, wrappers, declared, targets, options.Bridges, func(s handedStep, x *handedReader) bool {
+	answered := func(s handedStep, x *handedReader) bool {
 		// A route answers the request as the function writes it.
 		var attrs map[string]any
 		var ev *evaluation
@@ -729,7 +780,56 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 		}
 		applyEnvBase(attrs, ev, envBases)
 		return len(match.linkPathsChecked("", s.file, s.call.Span, attrs, ev, nil)) > 0
-	})
+	}
+	handed := r.handedPathsOf(requests, swrRequests, pendingSWR, wrappers, declared, targets, options.Bridges, answered)
+	// declaredTargets adds the calls outside functions and the elements, for
+	// the declared functions alone.
+	declaredElements := map[string][]facts.ClientCall{}
+	declaredTargets := targets
+	if len(declared) > 0 {
+		declaredTargets = handed.reader.withModuleCalls(targets)
+		declaredElements = r.declaredElements(declared, declaredTargets, options.Bridges)
+	}
+	// shown are the calls the source reads through a declared function by
+	// itself: they keep that reading (row UD-R3).
+	shown := map[string]*handedReading{}
+	shownInner := map[string]bool{}
+	if len(declared) > 0 {
+		source := r.handedPathsOf(requests, swrRequests, pendingSWR, wrappers, nil, targets, options.Bridges, answered)
+		open := map[string]bool{}
+		for _, site := range slices.Sorted(maps.Keys(source.calls)) {
+			call := source.calls[site]
+			if handed.calls[site] != nil {
+				continue
+			}
+			if reading := source.reader.reading(call); reading.proves() {
+				udTag("UD-R3")
+				shown[site] = reading
+				if call.call.Expression.Kind == "jsx_element" && declared[declaredTargets[site]].identity == "" {
+					handed.elements[call.file] = append(handed.elements[call.file], call.call)
+				}
+			}
+		}
+		for site, target := range declaredTargets {
+			open[target] = open[target] || shown[site] == nil
+		}
+		for _, file := range facts.Paths(files) {
+			if d := files[file].Routes; d != nil {
+				for _, c := range d.Clients {
+					site := siteKey(file, c.Span)
+					if _, own := declared[c.Owner]; own && source.inner[site] && !open[c.Owner] {
+						shownInner[site] = true
+					}
+				}
+			}
+		}
+	}
+	// declaredAt is the declaration a call or element rests on. An entry with
+	// one of the older forms reads the calls it always read (row UD-I1).
+	declaredAt := func(site string) (declaredWrapper, bool) {
+		w, found := declared[declaredTargets[site]]
+		return w, found && (w.handedOver() || targets[site] != "")
+	}
 	for site, q := range pendingSWR {
 		if handed.inner[site] {
 			delete(unreadSWR, site)
@@ -741,6 +841,8 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			diagnostics = append(diagnostics, d)
 		}
 	}
+	// open are the calls whose address or method no row reads (row SO-28).
+	var open []dynamicCall
 	// behind are the calls a route behind a named value may answer, to be
 	// linked again without such routes (row UP-24).
 	behind := map[string]func(m matcher, talks talkers){}
@@ -751,12 +853,13 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 		}
 		// Committed bundler output (ADR 0085): its calls are recorded
 		// but not linked, unless graphvein.yaml opts in.
-		var bundle *BundleMarker
+		var bundle *generated.BundleMarker
 		if !options.LinkGeneratedOutput {
-			bundle = bundleMarker(file, sources[file])
+			bundle = generated.Marker(file, sources[file])
 		}
 		bundleCalls := 0
 		calls := append(slices.Clone(d.Clients), handed.elements[file]...)
+		calls = append(calls, declaredElements[file]...)
 		sort.SliceStable(calls, func(i, j int) bool {
 			a, b := calls[i].Span, calls[j].Span
 			if a.StartLine != b.StartLine {
@@ -789,11 +892,23 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				if call := handed.calls[siteKey(file, c.Span)]; call != nil {
 					given = handed.reader.reading(call)
 					q, ok = given.request, true
+				} else if reading := shown[siteKey(file, c.Span)]; reading != nil {
+					given = reading
+					q, ok = given.request, true
 				}
 			}
 			var declaredFrom *declaredWrapper
 			if !ok {
-				if w, found := declared[targets[siteKey(file, c.Span)]]; found && r.invokes(file, c, wrapper{file: w.file}) {
+				w, found := declaredAt(siteKey(file, c.Span))
+				element := c.Expression.Kind == "jsx_element"
+				switch {
+				case !found || element != (w.decl.URL.Attribute != "") || !element && !r.invokes(file, c, wrapper{file: w.file}):
+				case w.handedOver():
+					if given, ok = handed.reader.declaredReading(file, c, w); !ok {
+						continue
+					}
+					q, declaredFrom = given.request, &w
+				default:
 					q = r.declaredRequest(file, c, w)
 					declaredFrom = &w
 					ok = true
@@ -834,7 +949,10 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			// Wrapper-derived identities use the actual call-site URL argument text.
 			if q.wrapper != "" {
 				w := wrappers[q.wrapper]
-				for i, p := range w.params {
+				if q.returned {
+					w = wrappers[returnedBy(q.wrapper)]
+				}
+				for i, p := range w.params[w.around:] {
 					if references(w.request.url, p.Name) {
 						urlText = compact(arg(c.Expression.Args, i).Text)
 						break
@@ -896,8 +1014,11 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				attrs["wrapper"] = q.wrapper
 			}
 			if given != nil && c.Expression.Kind == "jsx_element" {
-				// Row HP-3: the wrapper is a component this element shows.
-				handedTag("HP-3")
+				// Row HP-3 (or UD-E1): the wrapper is a component this
+				// element shows.
+				if declaredFrom == nil {
+					handedTag("HP-3")
+				}
 				attrs["element"] = true
 			}
 			isWrapper := false
@@ -907,10 +1028,10 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				isWrapper = r.wrapperShape(file, c, shape, d.Parameters[c.Owner])
 			}
 			switch {
-			case isWrapper || inlineFetches[siteKey(file, c.Span)] || handed.inner[siteKey(file, c.Span)]:
+			case isWrapper || returnedRead[siteKey(file, c.Span)] || shownInner[siteKey(file, c.Span)] || inlineFetches[siteKey(file, c.Span)] || handed.inner[siteKey(file, c.Span)]:
 				attrs["status"] = "wrapper"
 			case bundle != nil:
-				generated(attrs, bundle)
+				generatedCall(attrs, bundle)
 				bundleCalls++
 			default:
 				var check parameterCheck
@@ -938,7 +1059,11 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				if values := r.parameterValues(file, c, q, sites); len(values) > 0 {
 					// Row CP-12: the request's URL holds a parameter its
 					// callers pass literals for.
-					check = match.parameterRefusal(identity, file, c.Span, values, r.expansionOf(handed, file, c, q, method, static, paths, envBases))
+					expansion := r.expansionOf(handed, file, c, q, method, static, paths, envBases)
+					if declaredFrom != nil && given != nil {
+						expansion = handed.reader.declaredExpansion(file, c, *declaredFrom, method, static, paths, envBases)
+					}
+					check = match.parameterRefusal(identity, file, c.Span, values, expansion)
 				}
 				// linkWith links the call with one matcher and puts on it what
 				// its reading rests on.
@@ -977,6 +1102,9 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				edges = append(edges, linked...)
 			}
 			finish(attrs)
+			if (attrs["status"] == "dynamic" || !static) && given == nil && declaredFrom == nil {
+				open = append(open, dynamicCall{attrs: attrs, file: file, scope: c.Scope, urls: c.URLScope, request: q})
+			}
 			nodes = append(nodes, contract.Node{Type: "node", Kind: "client_call", Level: 4, Identity: identity, Name: name, QualifiedName: qualified, File: file, Span: &c.Span, ContentHash: c.Hash, Attributes: attrs})
 			edges = append(edges, facts.Edge("contains", c.Owner, identity, file, c.Span))
 		}
@@ -1001,6 +1129,7 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			}
 		}
 	}
+	r.markOwn(open, rules)
 	diagnostics = append(diagnostics, r.texts.givenUp()...)
 	return nodes, edges, diagnostics
 }
@@ -1042,10 +1171,10 @@ func restoreAttributes(attrs, before map[string]any) {
 	maps.Copy(attrs, cloneAttributes(before))
 }
 
-// generated records a call of committed bundler output: status generated,
+// generatedCall records a call of committed bundler output: status generated,
 // the marker row, and no candidates; a path entry with a template is
 // generated too (one without stays dynamic).
-func generated(attrs map[string]any, m *BundleMarker) {
+func generatedCall(attrs map[string]any, m *generated.BundleMarker) {
 	attrs["status"] = "generated"
 	attrs["generated_output"] = m.ID
 	paths, _ := attrs["paths"].([]map[string]any)

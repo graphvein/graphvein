@@ -1,0 +1,9 @@
+lockfileVersion: '9.0'
+
+importers:
+
+  .:
+    dependencies:
+      '@trpc/server':
+        specifier: ^11.32.0
+        version: 11.32.2(typescript@5.9.3)

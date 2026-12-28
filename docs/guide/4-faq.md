@@ -74,9 +74,9 @@ code again. See [Beyond the UI](#/help?at=beyond-the-ui).
 ## How do I open the code in my editor?
 
 The first time you open a link while nothing chose an editor, Graphvein
-asks: pick VS Code, VS Code Insiders, Cursor, VSCodium, IntelliJ IDEA
-(macOS only) or Zed, and the link opens there (Jump-to asks the same
-way). The small icon beside an editor's name says how far its links are
+asks: pick VS Code, VS Code Insiders, Grok Build (formerly Cursor),
+VSCodium, IntelliJ IDEA (macOS only) or Zed, and the link opens there
+(Jump-to asks the same way). The small icon beside an editor's name says how far its links are
 verified; hover, focus or tap it to read why. Leave "Remember for this
 browser" checked to keep the choice; unchecked, it lasts until the page
 reloads. Change it any time under [Editor in Settings](#/settings?at=editor);

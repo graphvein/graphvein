@@ -1,0 +1,5 @@
+services:
+  cache:
+    image: redis:8
+    ports:
+      - "${CACHE_PORT:-6379}:6379"

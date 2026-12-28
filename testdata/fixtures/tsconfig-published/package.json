@@ -1,0 +1,8 @@
+{
+  "name": "published",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

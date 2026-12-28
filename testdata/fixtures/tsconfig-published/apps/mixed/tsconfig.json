@@ -1,0 +1,16 @@
+{
+  "extends": [
+    "@tsconfig/next/tsconfig.json",
+    "@acme-outside/tsconfig"
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

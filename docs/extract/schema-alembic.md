@@ -1,6 +1,6 @@
 # Schema from Alembic migrations
 
-T101 (Alembic), ADR 0111 (Proposed); the shared unreleased extractors-71
+T101 (Alembic), ADR 0111; extractors-71
 (the Alembic revision payload is a parse-time cache change); contract v1
 unchanged. This page is the claim contract for Alembic revision sets:
 discovery, the revision order, the operations of `upgrade()` and the

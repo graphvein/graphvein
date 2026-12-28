@@ -49,6 +49,7 @@ function rowName(r: EndpointRow): string {
   if (isFullHttp(r)) return `${r.method} ${r.path}`;
   if (r.transport === "tauri_ipc") return r.command ?? r.name;
   if (r.transport === "server_action") return r.action ?? r.name;
+  if (r.transport === "rpc") return r.path ?? r.name;
   return r.name;
 }
 
@@ -61,7 +62,7 @@ export function factExample(res: EndpointsResponse): Example | null {
   return {
     subject: rowName(row),
     label: withNumber("Fact", 1),
-    detail: row.transport === "server_action" ? "from its 'use server' directive" : "from its registration",
+    detail: row.transport === "server_action" ? "from its 'use server' directive" : row.transport === "rpc" ? "from its router" : "from its registration",
     href: apiHash({ ...DEFAULT_PARAMS, sel: row.id, tab: "overview" }),
     row: "HP-1",
   };

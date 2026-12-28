@@ -6,7 +6,7 @@
 // above 200 rows the list is windowed (VirtualList).
 
 import { Check, ListFilter } from "lucide-react";
-import { useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 
 import type { SchemaGroup, SchemaTable } from "@/api/schema";
 import { VirtualList, type VirtualItem } from "@/components/VirtualList";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { Kbd } from "@/sections/api/EndpointList";
 import { completenessBadge } from "@/sections/schema/cells";
 import { UnverifiedMark } from "@/sections/schema/Verification";
+import { ObjectGroupList, objectMatches, type ObjectGroup } from "@/sections/schema/Objects";
 import { ChangedMark, CompletenessBadge, fileLine, HalfCircle, QuietGlyph, tableName } from "@/sections/schema/parts";
 import { groupKeyOf } from "@/sections/schema/params";
 import { setLabel } from "@/sections/schema/SetStrip";
@@ -179,14 +180,39 @@ export interface TableListProps {
   filterRef: RefObject<HTMLInputElement | null>;
   /** The map above the list (lazy). */
   map: ReactNode;
+  /** What a Supabase project has besides tables: closed lines under the
+   * list. */
+  objects?: ObjectGroup[];
+  onSelectObject?: (id: string) => void;
+}
+
+/** showRow scrolls only the list that holds a row, never the page, just far
+ * enough to show it. */
+function showRow(row: HTMLElement): void {
+  const list = row.closest<HTMLElement>("[data-list-scroll]");
+  if (list === null) return;
+  const a = row.getBoundingClientRect();
+  const b = list.getBoundingClientRect();
+  if (a.top < b.top || a.bottom > b.bottom) list.scrollTop += a.top - b.top - (b.height - a.height) / 2;
 }
 
 /** TableList renders the list column: map, filter, rows and legend. */
 export function TableList({ filterRef, map, ...props }: TableListProps) {
   const { groups, query, selected, changed } = props;
   const items = listItems(groups, query);
+  const objects = (props.objects ?? []).map((g) => ({ group: g, shown: g.objects.filter((o) => objectMatches(o, query)) }));
+  const objectRows = objects.reduce((n, g) => n + g.shown.length, 0);
   const rows = items.filter((i) => i.kind === "row");
   const boxRef = useRef<HTMLDivElement>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
+  // The groups stand below the tables: a function, bucket or edge function
+  // opened by a link brings its row into view.
+  const objectSelected = objects.some((g) => g.shown.some((o) => o.node.identity === selected));
+  useEffect(() => {
+    if (!objectSelected || selected === null) return;
+    const row = [...(columnRef.current?.querySelectorAll<HTMLElement>("[data-table-row]") ?? [])].find((e) => e.dataset.tableRow === selected);
+    if (row !== undefined) showRow(row);
+  }, [objectSelected, selected]);
   // The footer is the glyphs' legend (T117 A'): each glyph once, with
   // the count of listed tables that show it.
   const quiet = rows.map((r) => quietState(r.table, r.group));
@@ -266,13 +292,13 @@ export function TableList({ filterRef, map, ...props }: TableListProps) {
             </div>
           );
         })}
-        {rows.length === 0 && query !== "" && <div className="px-4 py-8 text-center text-[13px] text-muted-foreground">No table or column matches &quot;{query}&quot;</div>}
+        {rows.length === 0 && objectRows === 0 && query !== "" && <div className="px-4 py-8 text-center text-[13px] text-muted-foreground">No table or column matches &quot;{query}&quot;</div>}
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,.04)]" data-testid="list-column">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,.04)]" ref={columnRef} data-testid="list-column">
       {map}
       <div className="flex items-center gap-2 border-b p-2">
         <label className="flex h-[30px] min-w-0 flex-1 items-center gap-2 rounded-md border border-input px-2.5 text-[13px] text-muted-foreground focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/50">
@@ -293,7 +319,16 @@ export function TableList({ filterRef, map, ...props }: TableListProps) {
           <Kbd>/</Kbd>
         </label>
       </div>
-      {list}
+      <div className="flex min-h-0 flex-1 flex-col">
+        {list}
+        {objects.length > 0 && (
+          <div data-list-scroll className="max-h-[60%] flex-none overflow-auto border-t" data-testid="object-groups">
+            {objects.map(({ group: g, shown }) => (
+              <ObjectGroupList key={g.key} g={g} shown={shown} query={query} selected={selected} onSelect={(id) => props.onSelectObject?.(id)} />
+            ))}
+          </div>
+        )}
+      </div>
       <div className="flex h-[30px] flex-none items-center gap-3 overflow-hidden border-t px-3 text-xs whitespace-nowrap text-muted-foreground">
         {anyInSource && (
           <span className="inline-flex items-center gap-1" data-testid="legend-in-source">

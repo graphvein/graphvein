@@ -114,7 +114,7 @@ func TestGoRouteFormCounts(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]map[string]float64{}
-	message := regexp.MustCompile(`^(\d+) Go router forms are outside the route claim contract and claim nothing \((.*)\)$`)
+	message := regexp.MustCompile(`^Go router code is not read in (\d+) places? \((.*)\)$`)
 	for _, d := range snapshot.Diagnostics {
 		if d.Code != "go_routes_unread" {
 			continue

@@ -28,7 +28,7 @@ type FastAPIUnreadRow struct {
 // FastAPIUnreadContract lists the rows in document order.
 var FastAPIUnreadContract = []FastAPIUnreadRow{
 	{"FP-1", []string{"a parameter of a module-level helper", "exactly one bound call", "unconditional", "module level or in a started function's own body", "router factory"}, []string{"FP-1/helper"}},
-	{"FP-2", []string{"`route_registration_unread`", "a parameter of the enclosing function", "not a read FastAPI app or router", "imports `fastapi` or `starlette`"}, []string{"FP-2/parameter", "FP-2/receiver"}},
+	{"FP-2", []string{"`route_registration_unread`", "a parameter of the enclosing function", "is a FastAPI app or router", "imports `fastapi` or `starlette`"}, []string{"FP-2/parameter", "FP-2/receiver"}},
 	{"FP-3", []string{"`websocket`", "`websocket_route`", "`add_api_websocket_route`", "`add_websocket_route`", "HTTP routes in contract v1"}, []string{"FP-3/websocket"}},
 	{"FP-D", []string{"every other form"}, nil},
 }

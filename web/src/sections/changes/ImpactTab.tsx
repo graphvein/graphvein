@@ -11,7 +11,7 @@ import { CodeText } from "@/components/CodeText";
 import { LinkAssumptionLine, LinkAssumptionMark, type LinkAssumptionItem } from "@/components/LinkAssumptions";
 import { MarkerIcon } from "@/components/markers/Markers";
 import { PathTail } from "@/components/PathTail";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import type { ChangeItem, ChangesImpact, ImpactPath, Step } from "@/api/changes";
 import type { IdeLink } from "@/api/endpoints";
@@ -274,6 +274,8 @@ const ENTRY_KIND_WORD: Record<string, string> = {
   route: "HTTP route",
   ipc_command: "Tauri command",
   server_action: "Server action",
+  rpc_procedure: "Procedure",
+  edge_function: "Edge function",
   cli_command: "CLI command",
   mcp_tool: "MCP tool",
 };
@@ -444,7 +446,7 @@ export function ImpactBody({ data, paths, more, item }: { data: ChangesImpact; p
 /** ImpactTab requests and shows the traversal of one item. linkDepth is
  * the hash's depth (null: this browser's choice, the repository default
  * or 3 applies, T042); onDepth writes a chosen depth to the hash. */
-export function ImpactTab({ item, linkDepth, onDepth }: { item: ChangeItem; linkDepth: number | null; onDepth: (d: number) => void }) {
+export function ImpactTab({ item, linkDepth, onDepth, onTotal }: { item: ChangeItem; linkDepth: number | null; onDepth: (d: number) => void; onTotal: (total: number) => void }) {
   const c = useCompare();
   const seed = isSeed(item);
   const pref = useDepth("impact", linkDepth);
@@ -456,6 +458,11 @@ export function ImpactTab({ item, linkDepth, onDepth }: { item: ChangeItem; link
   // while the summary reloads (R5-2).
   const firstState = useCheckedAnswer(c, raw.first.state, raw.more);
   const paged = { ...raw, first: { ...raw.first, state: firstState }, more: firstState.kind === "ok" ? raw.more : [] };
+  const total = firstState.kind === "ok" ? firstState.data.total : null;
+  // Before the paint, so that the count stands beside the tab with the paths.
+  useLayoutEffect(() => {
+    if (total !== null) onTotal(total);
+  }, [total, onTotal]);
   if (!seed) {
     return (
       <p className="m-0 text-[12.5px] text-muted-foreground" data-testid="not-seed">

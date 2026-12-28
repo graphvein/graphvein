@@ -90,6 +90,9 @@ func (b ExportBinding) throughBuild(use *BuildUse) ExportBinding {
 // ModuleResolver shares inventory-only decisions across calls, imports and routes.
 // Its memoization lasts one relink; source cache payloads retain syntax only.
 type ModuleResolver struct {
+	// Notes hold what one linker of a run leaves for a later one.
+	Notes map[string]any
+
 	files           map[string]Facts
 	sources         map[string][]byte
 	inventory       []string
@@ -117,7 +120,11 @@ type ModuleResolver struct {
 	// generated holds the configurations SvelteKit generates and the
 	// repository does not hold (rows SK-1..SK-6), by path; TS-C1 reads
 	// them as scanned configurations, only through `extends`.
+	// It also holds the published configurations that one extends (row
+	// TS-C4), below the node_modules folder they would be installed in.
 	generated map[string][]byte
+	// lockedPackages memoizes LockedPackage by package folder and name.
+	lockedPackages map[string]string
 	// require memoizes the CommonJS require rows for the relink
 	// (require.go).
 	require *requireState
@@ -201,7 +208,7 @@ func NewModuleResolver(files map[string]Facts, sources map[string][]byte, option
 	for _, o := range options {
 		o(&in)
 	}
-	r := &ModuleResolver{files: files, sources: sources, configs: map[string]moduleConfig{}, badConfigs: map[string]bool{}, fileConfigs: map[string]moduleConfig{}, tsConfigs: map[string]*tsConfig{}, governed: map[string]governedFile{}, packageJSONs: map[string]parsedJSON{}, modules: map[string]ModuleResolution{}, exports: map[string]ExportBinding{}}
+	r := &ModuleResolver{files: files, sources: sources, configs: map[string]moduleConfig{}, badConfigs: map[string]bool{}, fileConfigs: map[string]moduleConfig{}, tsConfigs: map[string]*tsConfig{}, governed: map[string]governedFile{}, packageJSONs: map[string]parsedJSON{}, lockedPackages: map[string]string{}, modules: map[string]ModuleResolution{}, exports: map[string]ExportBinding{}}
 	r.inventory = facts.Paths(files)
 	if in.svelteKit != nil {
 		unread := map[string]bool{}

@@ -3,14 +3,14 @@
 // /api/v0/architecture parse_failed count them. The Overview and the
 // Couldn't read page read the status; the Architecture header reads its own
 // answer. The files themselves are listed on the Couldn't read page under
-// "Files not read".
+// the source files that aren't read.
 
 import { cn } from "@/lib/utils";
 
 /** parseFailedText is the notice's sentence for count files not parsed. */
 export function parseFailedText(count: number): string {
   const files = count === 1 ? "1 file" : `${count.toLocaleString("en-US")} files`;
-  return `Counts are incomplete: ${files} could not be parsed (parse_failed), so ${count === 1 ? "its" : "their"} facts are missing.`;
+  return `Counts are incomplete: ${files} could not be parsed, so what ${count === 1 ? "it contains" : "they contain"} is missing.`;
 }
 
 /** MemberParseFailed is one project member's count of files not parsed. */
@@ -29,7 +29,7 @@ export function projectParseFailedText(members: MemberParseFailed[]): string {
   const parts = failed.map((m) => `${m.count === 1 ? "1 file" : `${m.count.toLocaleString("en-US")} files`} of ${m.repository}`);
   const last = parts.pop() ?? "";
   const named = parts.length === 0 ? last : `${parts.join(", ")} and ${last}`;
-  return `Counts are incomplete: ${named} could not be parsed (parse_failed), so ${total === 1 ? "its" : "their"} facts are missing.`;
+  return `Counts are incomplete: ${named} could not be parsed, so what ${total === 1 ? "it contains" : "they contain"} is missing.`;
 }
 
 /** ProjectParseFailedNotice is ParseFailedNotice for the project-wide
@@ -39,7 +39,7 @@ export function ProjectParseFailedNotice({ members, className }: { members: Memb
   if (text === "") return null;
   return (
     <div role="status" className={cn("text-[13px] text-dynamic", className)} data-testid="parse-failed-notice">
-      {text} They are listed under Files not read.
+      {text} The files are listed below.
     </div>
   );
 }
@@ -52,7 +52,7 @@ export function ParseFailedNotice({ count, onPage = false, className }: { count:
     <div role="status" className={cn("text-[13px] text-dynamic", className)} data-testid="parse-failed-notice">
       {parseFailedText(count)}{" "}
       {onPage ? (
-        "They are listed under Files not read."
+        "The files are listed below."
       ) : (
         <a href="#/unread" className="underline underline-offset-2">
           See Couldn&apos;t read

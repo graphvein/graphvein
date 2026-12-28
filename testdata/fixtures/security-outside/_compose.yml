@@ -1,0 +1,5 @@
+services:
+  billing:
+    build: ./svc
+    environment:
+      BILLING_URL: http://pay.planted-billing.com/v1

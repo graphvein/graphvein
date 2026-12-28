@@ -5,8 +5,21 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
+  },
+  "login_checks": {
+    "assumptions": [],
+    "reasons": [
+      {
+        "id": "r-58b6b52b",
+        "reason": {
+          "cause": "handler",
+          "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+        },
+        "routes": 8
+      }
+    ]
   },
   "repository": "fixture",
   "root": "web",
@@ -43,6 +56,10 @@
           "framework": "express",
           "id": "route:server/app.ts#GET%20%2Ft016d-api%2Ft016d-users",
           "line": 16,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /t016d-api/t016d-users",
           "path": "/t016d-api/t016d-users",
@@ -94,6 +111,10 @@
           "framework": "express",
           "id": "route:server/app.ts#GET%20%2Ft016d-inline",
           "line": 20,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "name": "GET /t016d-inline",
           "path": "/t016d-inline",
@@ -146,6 +167,11 @@
           "framework": "express",
           "id": "route:server/app.ts#GET%20%2Ft016d-items",
           "line": 13,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "GET",
           "name": "GET /t016d-items",
           "path": "/t016d-items",
@@ -195,6 +221,11 @@
           "framework": "express",
           "id": "route:server/app.ts#POST%20%2Ft016d-items",
           "line": 15,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "POST",
           "name": "POST /t016d-items",
           "path": "/t016d-items",
@@ -244,6 +275,11 @@
           "framework": "express",
           "id": "route:server/app.ts#GET%20%2Ft016d-items%2F%3Aid",
           "line": 14,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "GET",
           "name": "GET /t016d-items/:id",
           "path": "/t016d-items/{id}",
@@ -293,6 +329,11 @@
           "framework": "express",
           "id": "route:server/app.ts#GET%20%2Ft016d-never",
           "line": 19,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "GET",
           "name": "GET /t016d-never",
           "path": "/t016d-never",
@@ -345,6 +386,11 @@
           "framework": "express",
           "id": "route:server/app.ts#GET%20%2Ft016d-tie",
           "line": 17,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "GET",
           "name": "GET /t016d-tie",
           "path": "/t016d-tie",
@@ -398,6 +444,11 @@
           "framework": "express",
           "id": "route:server/app.ts#GET%20%2Ft016d-tie%402",
           "line": 18,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "GET",
           "name": "GET /t016d-tie@2",
           "path": "/t016d-tie",
@@ -453,6 +504,11 @@
           "framework": "express",
           "id": "route:server/app.ts#GET%20%2Ft016d-orphan",
           "line": 26,
+          "login_check": {
+            "reason_id": "r-58b6b52b",
+            "state": "not_known",
+            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+          },
           "method": "GET",
           "name": "GET /t016d-orphan",
           "path": null,
@@ -566,12 +622,12 @@
         "verdicts": [
           {
             "count": 2,
-            "text": "No linked caller found. Some calls could not be followed and may reach it.",
+            "text": "No linked caller found. Some calls that Graphvein couldn't follow may reach them.",
             "verdict": "possible_callers"
           },
           {
             "count": 3,
-            "text": "No caller found among the calls whose path is known; the address of some other calls is not known.",
+            "text": "No caller found among the calls whose path is known. The address of some other calls is not known.",
             "verdict": "address_not_known"
           }
         ]

@@ -179,7 +179,9 @@ type tsConfig struct {
 	file, dir string
 	// unread is why the configuration's meaning is not established; ""
 	// when it is read.
-	unread     string
+	unread string
+	// cause is the configuration of the extends chain that is why.
+	cause      UnreadConfig
 	options    *tsOptions
 	files      specList
 	include    specList
@@ -191,6 +193,46 @@ type tsConfig struct {
 	// raw keeps the merged option sources for the configurations that
 	// extend this one.
 	raw map[string]optionSource
+}
+
+// UnreadConfig is a configuration Graphvein does not read: Extends is what it
+// extends that is not in the repository, "" when it is not read for another
+// reason.
+type UnreadConfig struct {
+	File, Extends, Reason string
+}
+
+func (c *tsConfig) refuse(extends, reason string) {
+	c.unread, c.cause = reason, UnreadConfig{c.file, extends, reason}
+}
+
+// UnreadConfigOf names the configuration why the options of a file are not
+// established (row TS-C1's refusal); false when they are.
+func (r *ModuleResolver) UnreadConfigOf(file string) (UnreadConfig, bool) {
+	o, at := r.governing(file)
+	if o != nil {
+		return UnreadConfig{}, false
+	}
+	return r.unreadIn(r.tsConfigAt(at), map[string]bool{})
+}
+
+// unreadIn finds the unread configuration that stopped including.
+func (r *ModuleResolver) unreadIn(c *tsConfig, seen map[string]bool) (UnreadConfig, bool) {
+	if c.unread != "" {
+		return c.cause, true
+	}
+	if seen[c.file] {
+		return UnreadConfig{}, false
+	}
+	seen[c.file] = true
+	for _, ref := range c.references {
+		if r.isFile(ref) {
+			if cause, ok := r.unreadIn(r.tsConfigAt(ref), seen); ok {
+				return cause, true
+			}
+		}
+	}
+	return UnreadConfig{}, false
 }
 
 // configRaw is one file's own content before extends is applied.
@@ -310,18 +352,18 @@ func (r *ModuleResolver) mergeConfig(file string, stack map[string]bool) *tsConf
 		source, ok = r.generated[file]
 	}
 	if !ok {
-		c.unread = "configuration not in the inventory"
+		c.refuse("", "configuration not in the inventory")
 		return c
 	}
 	if stack[file] {
-		c.unread = "circular extends"
+		c.refuse("", "circular extends")
 		return c
 	}
 	stack[file] = true
 	defer delete(stack, file)
 	raw, err := readConfigRaw(file, source)
 	if err != nil {
-		c.unread = err.Error()
+		c.refuse("", err.Error())
 		return c
 	}
 	merged := map[string]optionSource{}
@@ -329,12 +371,15 @@ func (r *ModuleResolver) mergeConfig(file string, stack map[string]bool) *tsConf
 	for _, ext := range raw.extends {
 		base := r.extendsTarget(c.dir, ext)
 		if base == "" {
-			c.unread = "extends " + ext + " is not a configuration in the repository"
+			base = r.publishedConfig(c.dir, ext)
+		}
+		if base == "" {
+			c.refuse(ext, "extends "+ext+" is not a configuration in the repository")
 			return c
 		}
 		parent := r.mergeConfig(base, stack)
 		if parent.unread != "" {
-			c.unread = "extends " + ext + ": " + parent.unread
+			c.unread, c.cause = "extends "+ext+": "+parent.unread, parent.cause
 			return c
 		}
 		for k, v := range parent.raw {
@@ -365,7 +410,7 @@ func (r *ModuleResolver) mergeConfig(file string, stack map[string]bool) *tsConf
 	c.raw, c.files, c.include, c.exclude, c.references = merged, files, include, exclude, raw.references
 	o, err := optionsFrom(merged, c.dir)
 	if err != nil {
-		c.unread = err.Error()
+		c.refuse("", err.Error())
 		return c
 	}
 	o.configFile, o.configDir = file, c.dir

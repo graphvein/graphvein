@@ -10,6 +10,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/models/lockfile"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // This file reads data sources and their options (rows TO-K1, TO-K6,
@@ -481,7 +482,7 @@ func (d *discovery) ormconfigScript(f string) ([]*Options, bool, string) {
 func (d *discovery) ormconfigJSON(f string) ([]*Options, bool, string) {
 	var raw any
 	if err := json.Unmarshal(d.in.Sources[f], &raw); err != nil {
-		return nil, false, "ormconfig.json does not parse: " + err.Error()
+		return nil, false, "ormconfig.json does not parse: " + secretclass.ParseError(err).Error()
 	}
 	switch v := raw.(type) {
 	case map[string]any:

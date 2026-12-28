@@ -115,7 +115,7 @@
     {
       "code": "symlink",
       "file": "envlink/.env.production",
-      "message": "symlink is not followed",
+      "message": "symbolic link: not followed",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -2877,6 +2877,31 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "secret_places": {
+          "group": "deployment",
+          "places": [
+            {
+              "assumes": "by_name",
+              "confidence": 0.9,
+              "form": "fixed_value",
+              "line": 4,
+              "name": "NEXT_PUBLIC_SECRET_TOKEN",
+              "provenance": "inferred",
+              "row": "SO-6",
+              "to_replace": true
+            },
+            {
+              "assumes": "by_name",
+              "confidence": 0.9,
+              "form": "fixed_value",
+              "line": 10,
+              "name": "PRIVATE_DB_PASSWORD",
+              "provenance": "inferred",
+              "row": "SO-6",
+              "to_replace": true
+            }
+          ]
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -4836,6 +4861,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -4931,6 +4960,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -5026,6 +5059,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -5121,6 +5158,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -5216,6 +5257,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -5311,6 +5356,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [

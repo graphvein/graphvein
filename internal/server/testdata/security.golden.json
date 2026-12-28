@@ -1,0 +1,1476 @@
+{
+  "api_version": 0,
+  "files": 50,
+  "first": [
+    {
+      "assumption": "passwords.by_name",
+      "confidence": 0.9,
+      "detail": "`DB_PASSWORD` in app/deploy.sh:2, `password` in app/deploy.sh:4, `jwtSecret` in app/main.go:3, `dsn` in app/main.go:5 and 17 more",
+      "id": "passwords.code",
+      "keys": [
+        "SO-6:app/deploy.sh:DB_PASSWORD",
+        "SO-6:app/deploy.sh:password",
+        "SO-4:app/main.go:jwtSecret",
+        "SO-3:app/main.go:dsn",
+        "SO-3:app/main.go:",
+        "SO-4:app/security.py:SECRET_KEY",
+        "SO-7:app/security.py:API_TOKEN",
+        "SO-7:forms/Main.java:JAVA_SECRET",
+        "SO-7:forms/main.rs:RUST_SECRET",
+        "SO-4:forms/settings.php:AUTH_SECRET",
+        "SO-4:forms/settings.php:password",
+        "SO-4:forms/users.py:",
+        "SO-7:forms/users.py:QUEUE_PASSWORD",
+        "SO-6:judged/Makefile:API_PASSWORD",
+        "SO-5:src/login.tsx:password",
+        "SO-7:src/settings.ts:APP_SECRET",
+        "SO-7:src/settings.ts:API_TOKEN",
+        "SO-4:src/settings.ts:api_key",
+        "SO-3:src/settings.ts:",
+        "SO-4:src/settings.ts:password",
+        "SO-7:src/settings.ts:JWT_SECRET"
+      ],
+      "kind": "passwords",
+      "provenance": "inferred",
+      "step": 3,
+      "title": "The code may hold 21 passwords and tokens"
+    },
+    {
+      "assumption": "passwords.by_name",
+      "confidence": 0.9,
+      "detail": "`POSTGRES_PASSWORD` line 6, `DATABASE_URL` line 13, `SESSION_SECRET` line 18, `CACHE_URL` line 19 and 1 more",
+      "id": "passwords.file:compose.yml",
+      "keys": [
+        "SO-6:compose.yml:POSTGRES_PASSWORD",
+        "SO-3:compose.yml:DATABASE_URL",
+        "SO-7:compose.yml:SESSION_SECRET",
+        "SO-7:compose.yml:CACHE_URL",
+        "SO-6:compose.yml:admin-password"
+      ],
+      "kind": "passwords",
+      "provenance": "inferred",
+      "step": 4,
+      "title": "compose.yml may hold 5 passwords and tokens"
+    },
+    {
+      "assumption": "passwords.by_name",
+      "confidence": 0.9,
+      "detail": "`TEST_UTILS_TOKEN` line 2, `MAIL_PASSWORD` line 3, `ADMIN_PASSWORD` line 4, `API_KEY_ACME` line 11",
+      "id": "passwords.file:.env",
+      "keys": [
+        "SO-6:.env:TEST_UTILS_TOKEN",
+        "SO-6:.env:MAIL_PASSWORD",
+        "SO-6:.env:ADMIN_PASSWORD",
+        "SO-6:.env:API_KEY_ACME"
+      ],
+      "kind": "passwords",
+      "provenance": "inferred",
+      "step": 4,
+      "title": ".env may hold 4 passwords and tokens"
+    },
+    {
+      "detail": "Line 5. Image: `redis:8`",
+      "id": "ports.SO-12:compose.override.yml:cache:6379/6379/tcp",
+      "keys": [
+        "SO-12:compose.override.yml:cache:6379/6379/tcp"
+      ],
+      "kind": "ports",
+      "notes": [
+        "ports.no_address",
+        "ports.default"
+      ],
+      "step": 5,
+      "title": "compose.override.yml publishes the database cache on port 6379"
+    },
+    {
+      "detail": "Line 9. Image: `postgres:18`",
+      "id": "ports.SO-12:compose.yml:db:5432/5432/tcp",
+      "keys": [
+        "SO-12:compose.yml:db:5432/5432/tcp"
+      ],
+      "kind": "ports",
+      "notes": [
+        "ports.no_address"
+      ],
+      "step": 5,
+      "title": "compose.yml publishes the database db on port 5432"
+    },
+    {
+      "detail": "Line 4. Image: `redis:8` in stack/compose.yml",
+      "id": "ports.SO-12:stack/compose.override.yml:cache:6379/6379/tcp",
+      "keys": [
+        "SO-12:stack/compose.override.yml:cache:6379/6379/tcp"
+      ],
+      "kind": "ports",
+      "notes": [
+        "ports.no_address"
+      ],
+      "step": 5,
+      "title": "stack/compose.override.yml publishes the database cache on port 6379"
+    }
+  ],
+  "first_more": 9,
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "kinds": [
+    {
+      "count": 0,
+      "in_files": 0,
+      "kind": "login_checks",
+      "login": {
+        "declared": 0,
+        "none_seen": 0,
+        "not_known": 0,
+        "only_behind_checks": 0,
+        "open_on_purpose": 0,
+        "seen": 0,
+        "writes": 0,
+        "writes_complete": true
+      },
+      "not_known": 0,
+      "notes": [],
+      "read": {
+        "files": 50,
+        "left_out": [],
+        "not_read": []
+      },
+      "text": "No routes seen outside tests in 50 files."
+    },
+    {
+      "about": "Graphvein shows the name and the place of a value, never the value. It doesn't know whether a value is in use.",
+      "assumptions": [
+        {
+          "confidence": 0.9,
+          "count": 57,
+          "id": "passwords.by_name",
+          "judged": 60,
+          "right": 57,
+          "text": "Graphvein recognises passwords by their name and form, so a place may hold something else."
+        }
+      ],
+      "count": 51,
+      "groups": {
+        "ci": 5,
+        "code": 22,
+        "deployment": 24,
+        "documentation": 4,
+        "example": 2,
+        "test": 8
+      },
+      "in_files": 24,
+      "kind": "passwords",
+      "not_known": 0,
+      "notes": [
+        {
+          "count": 11,
+          "id": "passwords.not_set",
+          "text": "The value is used when the variable is not set."
+        },
+        {
+          "count": 1,
+          "id": "passwords.condition",
+          "text": "The code uses the value under a condition."
+        },
+        {
+          "count": 3,
+          "id": "passwords.local",
+          "text": "The address is on the machine itself, such as localhost."
+        },
+        {
+          "count": 2,
+          "id": "passwords.to_replace",
+          "text": "The text asks to be replaced. A program started with this file as it is uses the text as the password."
+        }
+      ],
+      "read": {
+        "files": 47,
+        "left_out": [
+          {
+            "cause": "tokens_only",
+            "count": 3,
+            "files": [
+              "README.md",
+              "guide.md",
+              "i18n/de.json"
+            ],
+            "text": "3 files are documentation, translations or of a type without rules for passwords. They were searched for private keys and tokens of known services only."
+          }
+        ],
+        "not_read": []
+      },
+      "rows": [
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": ".env",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:.env:TEST_UTILS_TOKEN",
+          "line": 2,
+          "name": "TEST_UTILS_TOKEN",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": ".env",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:.env:MAIL_PASSWORD",
+          "line": 3,
+          "name": "MAIL_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": ".env",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:.env:ADMIN_PASSWORD",
+          "line": 4,
+          "name": "ADMIN_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": ".env",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:.env:API_KEY_ACME",
+          "line": 11,
+          "name": "API_KEY_ACME",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": ".env.example",
+          "form": "fixed_value",
+          "group": "example",
+          "key": "SO-6:.env.example:DB_PASSWORD",
+          "line": 3,
+          "name": "DB_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": ".github/workflows/ci.yml",
+          "form": "fixed_value",
+          "group": "ci",
+          "key": "SO-6:.github/workflows/ci.yml:ADMIN_PASSWORD",
+          "line": 9,
+          "name": "ADMIN_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": ".github/workflows/ci.yml",
+          "form": "fixed_value",
+          "group": "ci",
+          "key": "SO-6:.github/workflows/ci.yml:PGPASSWORD",
+          "line": 13,
+          "name": "PGPASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": ".github/workflows/ci.yml",
+          "form": "fixed_value",
+          "group": "ci",
+          "key": "SO-25:.github/workflows/ci.yml:",
+          "line": 16,
+          "name": "",
+          "provenance": "inferred",
+          "row": "SO-25"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "Dockerfile",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:Dockerfile:SESSION_SECRET",
+          "line": 3,
+          "name": "SESSION_SECRET",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "Dockerfile",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:Dockerfile:DB_PASSWORD",
+          "line": 4,
+          "name": "DB_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "Dockerfile",
+          "form": "address",
+          "group": "deployment",
+          "key": "SO-3:Dockerfile:DATABASE_URL",
+          "line": 5,
+          "name": "DATABASE_URL",
+          "notes": [
+            "passwords.local"
+          ],
+          "provenance": "inferred",
+          "row": "SO-3"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "app/deploy.sh",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-6:app/deploy.sh:DB_PASSWORD",
+          "line": 2,
+          "name": "DB_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "app/deploy.sh",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-6:app/deploy.sh:password",
+          "line": 4,
+          "name": "password",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "app/main.go",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-4:app/main.go:jwtSecret",
+          "line": 3,
+          "name": "jwtSecret",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "app/main.go",
+          "form": "address",
+          "group": "code",
+          "key": "SO-3:app/main.go:dsn",
+          "line": 5,
+          "name": "dsn",
+          "notes": [
+            "passwords.local"
+          ],
+          "provenance": "inferred",
+          "row": "SO-3"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "app/main.go",
+          "form": "address",
+          "group": "code",
+          "key": "SO-3:app/main.go:",
+          "line": 7,
+          "name": "",
+          "provenance": "inferred",
+          "row": "SO-3"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "app/security.py",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-4:app/security.py:SECRET_KEY",
+          "line": 7,
+          "name": "SECRET_KEY",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "app/security.py",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-7:app/security.py:API_TOKEN",
+          "line": 8,
+          "name": "API_TOKEN",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "API_TOKEN"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "compose.yml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:compose.yml:POSTGRES_PASSWORD",
+          "line": 6,
+          "name": "POSTGRES_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "compose.yml",
+          "form": "address",
+          "group": "deployment",
+          "key": "SO-3:compose.yml:DATABASE_URL",
+          "line": 13,
+          "name": "DATABASE_URL",
+          "provenance": "inferred",
+          "row": "SO-3"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "compose.yml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-7:compose.yml:SESSION_SECRET",
+          "line": 18,
+          "name": "SESSION_SECRET",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "SESSION_SECRET"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "compose.yml",
+          "form": "address",
+          "group": "deployment",
+          "key": "SO-7:compose.yml:CACHE_URL",
+          "line": 19,
+          "name": "CACHE_URL",
+          "notes": [
+            "passwords.not_set",
+            "passwords.local"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "CACHE_URL"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "compose.yml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:compose.yml:admin-password",
+          "line": 22,
+          "name": "admin-password",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "config/application.properties",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:config/application.properties:spring.datasource.password",
+          "line": 1,
+          "name": "spring.datasource.password",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "config/application.properties",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-7:config/application.properties:spring.mail.password",
+          "line": 2,
+          "name": "spring.mail.password",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "MAIL_PASSWORD"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "config/application.yml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-7:config/application.yml:api-secret",
+          "line": 4,
+          "name": "api-secret",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "my-app.api-secret"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "config/application.yml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:config/application.yml:",
+          "line": 6,
+          "name": "",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "forms/Main.java",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-7:forms/Main.java:JAVA_SECRET",
+          "line": 2,
+          "name": "JAVA_SECRET",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "JAVA_SECRET"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "forms/main.rs",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-7:forms/main.rs:RUST_SECRET",
+          "line": 2,
+          "name": "RUST_SECRET",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "RUST_SECRET"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "forms/main.tf",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-4:forms/main.tf:db_password",
+          "line": 3,
+          "name": "db_password",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "forms/settings.php",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-4:forms/settings.php:AUTH_SECRET",
+          "line": 2,
+          "name": "AUTH_SECRET",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "forms/settings.php",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-4:forms/settings.php:password",
+          "line": 3,
+          "name": "password",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "forms/users.py",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-4:forms/users.py:",
+          "line": 5,
+          "name": "",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "forms/users.py",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-7:forms/users.py:QUEUE_PASSWORD",
+          "line": 6,
+          "name": "QUEUE_PASSWORD",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "QUEUE_PASSWORD"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/.env.docker",
+          "form": "fixed_value",
+          "group": "example",
+          "key": "SO-6:judged/.env.docker:DB_PASSWORD",
+          "line": 1,
+          "name": "DB_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/Makefile",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-6:judged/Makefile:API_PASSWORD",
+          "line": 6,
+          "name": "API_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/api/openapi.json",
+          "form": "fixed_value",
+          "group": "documentation",
+          "key": "SO-4:judged/api/openapi.json:password",
+          "line": 3,
+          "name": "password",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/api/requests/users-update.json",
+          "form": "fixed_value",
+          "group": "documentation",
+          "key": "SO-4:judged/api/requests/users-update.json:password",
+          "line": 1,
+          "name": "password",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/apidocs.go",
+          "form": "fixed_value",
+          "group": "documentation",
+          "key": "SO-4:judged/apidocs.go:token",
+          "line": 9,
+          "name": "token",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/ci/custom-config.yaml",
+          "form": "fixed_value",
+          "group": "ci",
+          "key": "SO-6:judged/ci/custom-config.yaml:password",
+          "line": 1,
+          "name": "password",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/code_samples/post.js",
+          "form": "fixed_value",
+          "group": "documentation",
+          "key": "SO-4:judged/code_samples/post.js:password",
+          "line": 1,
+          "name": "password",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/lint.yaml",
+          "form": "fixed_value",
+          "group": "ci",
+          "key": "SO-6:judged/lint.yaml:password",
+          "line": 1,
+          "name": "password",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/settings.properties",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:judged/settings.properties:NEXT_PRIVATE_SMTP_PASSWORD",
+          "line": 3,
+          "name": "NEXT_PRIVATE_SMTP_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "judged/settings.properties",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:judged/settings.properties:SECRET_KEY_BASE",
+          "line": 4,
+          "name": "SECRET_KEY_BASE",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "k8s/app.yaml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:k8s/app.yaml:dbPassword",
+          "line": 6,
+          "name": "dbPassword",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "k8s/app.yaml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:k8s/app.yaml:ADMIN_PASSWORD",
+          "line": 17,
+          "name": "ADMIN_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "k8s/chart.yaml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:k8s/chart.yaml:rootPassword",
+          "line": 3,
+          "name": "rootPassword",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "k8s/list.yaml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:k8s/list.yaml:POSTGRES_PASSWORD",
+          "line": 3,
+          "name": "POSTGRES_PASSWORD",
+          "provenance": "inferred",
+          "row": "SO-6"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "src/login.tsx",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-5:src/login.tsx:password",
+          "line": 3,
+          "name": "password",
+          "notes": [
+            "passwords.condition"
+          ],
+          "provenance": "inferred",
+          "row": "SO-5"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "src/settings.ts",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-7:src/settings.ts:APP_SECRET",
+          "line": 4,
+          "name": "APP_SECRET",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "APP_SECRET"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "src/settings.ts",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-7:src/settings.ts:API_TOKEN",
+          "line": 5,
+          "name": "API_TOKEN",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "API_TOKEN"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "src/settings.ts",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-4:src/settings.ts:api_key",
+          "line": 6,
+          "name": "api_key",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "src/settings.ts",
+          "form": "address",
+          "group": "code",
+          "key": "SO-3:src/settings.ts:",
+          "line": 7,
+          "name": "",
+          "provenance": "inferred",
+          "row": "SO-3"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "src/settings.ts",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-4:src/settings.ts:password",
+          "line": 8,
+          "name": "password",
+          "provenance": "inferred",
+          "row": "SO-4"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "src/settings.ts",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-7:src/settings.ts:JWT_SECRET",
+          "line": 12,
+          "name": "JWT_SECRET",
+          "notes": [
+            "passwords.not_set"
+          ],
+          "provenance": "inferred",
+          "row": "SO-7",
+          "setting": "JWT_SECRET"
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "compose.yml",
+          "form": "fixed_value",
+          "group": "deployment",
+          "key": "SO-6:compose.yml:APP_SECRET",
+          "line": 15,
+          "name": "APP_SECRET",
+          "notes": [
+            "passwords.to_replace"
+          ],
+          "provenance": "inferred",
+          "row": "SO-6",
+          "to_replace": true
+        },
+        {
+          "assumption": "passwords.by_name",
+          "confidence": 0.9,
+          "file": "forms/names.ts",
+          "form": "fixed_value",
+          "group": "code",
+          "key": "SO-4:forms/names.ts:cookieSecret",
+          "line": 5,
+          "name": "cookieSecret",
+          "notes": [
+            "passwords.to_replace"
+          ],
+          "provenance": "inferred",
+          "row": "SO-4",
+          "to_replace": true
+        }
+      ],
+      "text": "in 24 files · 2 of 51 are texts to replace",
+      "to_replace": 2
+    },
+    {
+      "about": "Not read: commands such as curl, WebSocket connections, Node.js's http and https modules, and calls that a library makes by itself, such as a payment provider's.",
+      "count": 0,
+      "groups": {
+        "ci": 0,
+        "code": 0,
+        "deployment": 0,
+        "documentation": 0,
+        "example": 0,
+        "test": 0
+      },
+      "in_files": 0,
+      "kind": "outside_systems",
+      "not_known": 0,
+      "notes": [],
+      "read": {
+        "files": 50,
+        "left_out": [],
+        "not_read": []
+      },
+      "rows": [],
+      "text": "none seen outside tests, examples and documentation in 50 files"
+    },
+    {
+      "about": "Each Compose file is read by itself. Another file, a profile or an environment file can change what is opened.",
+      "count": 21,
+      "groups": {
+        "ci": 0,
+        "code": 0,
+        "deployment": 21,
+        "documentation": 0,
+        "example": 0,
+        "test": 1
+      },
+      "in_files": 6,
+      "kind": "ports",
+      "not_known": 5,
+      "notes": [
+        {
+          "count": 9,
+          "id": "ports.no_address",
+          "text": "The entry names no address, so Docker opens the port on every address of the machine."
+        },
+        {
+          "count": 1,
+          "id": "ports.all_addresses",
+          "text": "The entry names 0.0.0.0 or [::], which stands for every address of the machine."
+        },
+        {
+          "count": 2,
+          "id": "ports.machine_network",
+          "text": "The service uses the machine's network (network_mode: host), so every port it listens on is opened there."
+        },
+        {
+          "count": 1,
+          "id": "ports.network_address",
+          "text": "The entry names no address, and a network of this file sets one (host_binding_ipv4)."
+        },
+        {
+          "count": 4,
+          "id": "ports.default",
+          "text": "The port, its address or the network is the default of a variable. Compose uses it when the variable is not set."
+        },
+        {
+          "count": 5,
+          "id": "ports.unset",
+          "text": "A variable without a default decides the port, its address or the network."
+        }
+      ],
+      "read": {
+        "files": 7,
+        "left_out": [
+          {
+            "cause": "not_in_index",
+            "count": 1,
+            "files": [
+              "stack/compose.yml"
+            ],
+            "text": "1 file that include or extends names was not read, because it is not in this index."
+          }
+        ],
+        "not_read": []
+      },
+      "rows": [
+        {
+          "database": "Redis",
+          "defaults": [
+            "CACHE_PORT"
+          ],
+          "file": "compose.override.yml",
+          "group": "deployment",
+          "image": "redis:8",
+          "key": "SO-12:compose.override.yml:cache:6379/6379/tcp",
+          "line": 5,
+          "notes": [
+            "ports.no_address",
+            "ports.default"
+          ],
+          "opened": "every_address",
+          "protocol": "tcp",
+          "published": "6379",
+          "row": "SO-12",
+          "service": "cache",
+          "target": "6379"
+        },
+        {
+          "database": "PostgreSQL",
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "postgres:18",
+          "key": "SO-12:compose.yml:db:5432/5432/tcp",
+          "line": 9,
+          "notes": [
+            "ports.no_address"
+          ],
+          "opened": "every_address",
+          "protocol": "tcp",
+          "published": "5432",
+          "row": "SO-12",
+          "service": "db",
+          "target": "5432"
+        },
+        {
+          "address": "127.0.0.1",
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8080/80/tcp",
+          "line": 24,
+          "opened": "this_machine",
+          "protocol": "tcp",
+          "published": "8080",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80"
+        },
+        {
+          "address": "::1",
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8081/80/tcp",
+          "line": 25,
+          "opened": "this_machine",
+          "protocol": "tcp",
+          "published": "8081",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80"
+        },
+        {
+          "address": "127.0.0.1",
+          "built_here": true,
+          "defaults": [
+            "BIND"
+          ],
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8082/80/tcp",
+          "line": 26,
+          "notes": [
+            "ports.default"
+          ],
+          "opened": "this_machine",
+          "protocol": "tcp",
+          "published": "8082",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80"
+        },
+        {
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8083/80/tcp",
+          "line": 27,
+          "notes": [
+            "ports.unset"
+          ],
+          "opened": "not_known",
+          "protocol": "tcp",
+          "published": "8083",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80",
+          "unset": [
+            "BIND_ADDRESS"
+          ]
+        },
+        {
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:/80/tcp",
+          "line": 28,
+          "notes": [
+            "ports.unset"
+          ],
+          "opened": "not_known",
+          "protocol": "tcp",
+          "published": "",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80",
+          "unset": [
+            "WEB_PORT"
+          ]
+        },
+        {
+          "built_here": true,
+          "defaults": [
+            "WEB_PORT"
+          ],
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8084/80/tcp",
+          "line": 29,
+          "notes": [
+            "ports.no_address",
+            "ports.default"
+          ],
+          "opened": "every_address",
+          "protocol": "tcp",
+          "published": "8084",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80"
+        },
+        {
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app://tcp",
+          "line": 30,
+          "notes": [
+            "ports.no_address",
+            "ports.unset"
+          ],
+          "opened": "every_address",
+          "protocol": "tcp",
+          "published": "",
+          "row": "SO-12",
+          "service": "app",
+          "target": "",
+          "unset": [
+            "SAME_PORT"
+          ]
+        },
+        {
+          "address": "0.0.0.0",
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8085/80/udp",
+          "line": 31,
+          "notes": [
+            "ports.all_addresses"
+          ],
+          "opened": "every_address",
+          "protocol": "udp",
+          "published": "8085",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80"
+        },
+        {
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:3000-3005/3000-3005/tcp",
+          "line": 32,
+          "notes": [
+            "ports.no_address"
+          ],
+          "opened": "every_address",
+          "protocol": "tcp",
+          "published": "3000-3005",
+          "row": "SO-12",
+          "service": "app",
+          "target": "3000-3005"
+        },
+        {
+          "built_here": true,
+          "chosen_by_docker": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:/9000/tcp",
+          "line": 33,
+          "notes": [
+            "ports.no_address"
+          ],
+          "opened": "every_address",
+          "protocol": "tcp",
+          "published": "",
+          "row": "SO-12",
+          "service": "app",
+          "target": "9000"
+        },
+        {
+          "address": "192.168.1.10",
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8086/80/tcp",
+          "line": 34,
+          "opened": "named_address",
+          "protocol": "tcp",
+          "published": "8086",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80"
+        },
+        {
+          "address": "127.0.0.1",
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8087/80/tcp",
+          "line": 35,
+          "opened": "this_machine",
+          "protocol": "tcp",
+          "published": "8087",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80"
+        },
+        {
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8088/80/tcp",
+          "line": 38,
+          "notes": [
+            "ports.no_address"
+          ],
+          "opened": "every_address",
+          "protocol": "tcp",
+          "published": "8088",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80"
+        },
+        {
+          "built_here": true,
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "",
+          "key": "SO-12:compose.yml:app:8089/80/tcp",
+          "line": 40,
+          "notes": [
+            "ports.unset"
+          ],
+          "opened": "not_known",
+          "protocol": "tcp",
+          "published": "8089",
+          "row": "SO-12",
+          "service": "app",
+          "target": "80",
+          "unset": [
+            "HOST_IP"
+          ]
+        },
+        {
+          "address": "127.0.0.1",
+          "database": "Redis",
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "redis:8",
+          "key": "SO-12:compose.yml:cache:6379/6379/tcp",
+          "line": 46,
+          "opened": "this_machine",
+          "protocol": "tcp",
+          "published": "6379",
+          "row": "SO-12",
+          "service": "cache",
+          "target": "6379"
+        },
+        {
+          "file": "compose.yml",
+          "group": "deployment",
+          "image": "example/agent",
+          "key": "SO-19:compose.yml:agent",
+          "line": 47,
+          "notes": [
+            "ports.machine_network"
+          ],
+          "opened": "machine_network",
+          "protocol": "",
+          "published": "",
+          "row": "SO-19",
+          "service": "agent",
+          "target": ""
+        },
+        {
+          "database": "PostgreSQL",
+          "file": "stack/compose.bound.yml",
+          "group": "deployment",
+          "image": "postgres:18",
+          "key": "SO-12:stack/compose.bound.yml:db:5434/5432/tcp",
+          "line": 6,
+          "notes": [
+            "ports.network_address"
+          ],
+          "opened": "not_known",
+          "protocol": "tcp",
+          "published": "5434",
+          "row": "SO-12",
+          "service": "db",
+          "target": "5432"
+        },
+        {
+          "database": "Redis",
+          "file": "stack/compose.override.yml",
+          "group": "deployment",
+          "image": "redis:8",
+          "image_file": "stack/compose.yml",
+          "key": "SO-12:stack/compose.override.yml:cache:6379/6379/tcp",
+          "line": 4,
+          "notes": [
+            "ports.no_address"
+          ],
+          "opened": "every_address",
+          "protocol": "tcp",
+          "published": "6379",
+          "row": "SO-12",
+          "service": "cache",
+          "target": "6379"
+        },
+        {
+          "defaults": [
+            "NETWORK"
+          ],
+          "file": "stack/compose.yml",
+          "group": "deployment",
+          "image": "example/agent",
+          "key": "SO-19:stack/compose.yml:open",
+          "line": 12,
+          "notes": [
+            "ports.machine_network",
+            "ports.default"
+          ],
+          "opened": "machine_network",
+          "protocol": "",
+          "published": "",
+          "row": "SO-19",
+          "service": "open",
+          "target": ""
+        },
+        {
+          "file": "stack/compose.yml",
+          "group": "deployment",
+          "image": "example/agent",
+          "key": "SO-12:stack/compose.yml:unknown:9200/9200/tcp",
+          "line": 19,
+          "notes": [
+            "ports.unset"
+          ],
+          "opened": "not_known",
+          "protocol": "tcp",
+          "published": "9200",
+          "row": "SO-12",
+          "service": "unknown",
+          "target": "9200",
+          "unset": [
+            "NETWORK"
+          ]
+        },
+        {
+          "database": "PostgreSQL",
+          "file": "stack/db.yml",
+          "group": "deployment",
+          "image": "postgres:18",
+          "key": "SO-12:stack/db.yml:db:5433/5432/tcp",
+          "line": 5,
+          "notes": [
+            "ports.no_address"
+          ],
+          "opened": "every_address",
+          "protocol": "tcp",
+          "published": "5433",
+          "row": "SO-12",
+          "service": "db",
+          "target": "5432"
+        }
+      ],
+      "text": "in 6 Compose files · 5 not known · 1 file named by include or extends was not read · 2 services use the machine's network"
+    },
+    {
+      "about": "Other programs may call a route. That no caller was found here is no proof that the route is unused.",
+      "count": 0,
+      "in_files": 0,
+      "kind": "uncalled_routes",
+      "not_known": 0,
+      "notes": [],
+      "read": {
+        "files": 50,
+        "left_out": [],
+        "not_read": []
+      },
+      "rows": [],
+      "text": "no routes seen in 50 files"
+    }
+  ],
+  "known": true,
+  "reason": null,
+  "repository": "fixture"
+}

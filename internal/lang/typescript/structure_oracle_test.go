@@ -72,7 +72,7 @@ type oracleSummary struct {
 }
 
 // runOracle indexes root into a snapshot and runs the oracle over it.
-func runOracle(t *testing.T, node, dir, name, root string) oracleSummary {
+func runOracle(t *testing.T, node, dir, name, root string, flags ...string) oracleSummary {
 	t.Helper()
 	ctx := context.Background()
 	tmp := t.TempDir()
@@ -95,7 +95,7 @@ func runOracle(t *testing.T, node, dir, name, root string) oracleSummary {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(node, "--max-old-space-size=6000", script, "--ts-dir", dir, "--snapshot", snapshot, "--root", root, "--out", out, "--name", name)
+	cmd := exec.Command(node, append([]string{"--max-old-space-size=6000", script, "--ts-dir", dir, "--snapshot", snapshot, "--root", root, "--out", out, "--name", name}, flags...)...)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	if output, err := cmd.Output(); err != nil {

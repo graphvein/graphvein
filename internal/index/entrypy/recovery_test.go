@@ -88,7 +88,7 @@ func TestEntryPyRecoveryRows(t *testing.T) {
 			"pcli|p/cli.py|cmd [third]|unproven"}, ""},
 		{"cls-typer-annotated-default", []string{"pcli|p/cli.py|cmd []|unproven", "pcli|p/cli.py|cmd [bye]|unproven", "pcli|p/cli.py|cmd [hello]|unproven"}, ""},
 	}
-	restore := entry.SetInferredOverride(0.85)
+	restore := entry.SetInferredOverride(0.8)
 	defer restore()
 	for _, c := range cases {
 		t.Run(c.fixture, func(t *testing.T) {

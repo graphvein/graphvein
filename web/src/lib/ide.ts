@@ -11,7 +11,7 @@ import { editorName, presetOf, type EditorState } from "@/hooks/useEditor";
 const SCHEME_LABEL: Record<string, string> = {
   vscode: "Open in VS Code",
   "vscode-insiders": "Open in VS Code Insiders",
-  cursor: "Open in Cursor",
+  cursor: "Open in Grok Build",
   vscodium: "Open in VSCodium",
   "vscodium-insiders": "Open in VSCodium Insiders",
   idea: "Open in IntelliJ IDEA",
@@ -53,6 +53,17 @@ export function chooserNeeded(state: EditorState): boolean {
 export function ideLabel(link: string): string {
   const scheme = link.slice(0, Math.max(0, link.indexOf(":"))).toLowerCase();
   return Object.hasOwn(SCHEME_LABEL, scheme) ? (SCHEME_LABEL[scheme] ?? GENERIC_IDE_LABEL) : GENERIC_IDE_LABEL;
+}
+
+const SCHEME_EDITOR: Record<string, string> = { vscode: "vscode", "vscode-insiders": "vscode-insiders", cursor: "cursor", vscodium: "vscodium", idea: "jetbrains", zed: "zed" };
+
+/** linkStatus is the ide status of a link kept without its answer (a recent
+ * jump): the editor its scheme names. asked is the browser's choice. Null
+ * when the scheme is not known or names another editor than the choice. */
+export function linkStatus(link: string, asked: string | null | undefined): IdeStatus | null {
+  const editor = SCHEME_EDITOR[link.slice(0, Math.max(0, link.indexOf(":"))).toLowerCase()];
+  if (editor === undefined || (typeof asked === "string" && asked !== editor)) return null;
+  return { available: true, error: null, label: ideLabel(link), editor, source: asked === editor ? "request" : null };
 }
 
 /** buttonLabel prefers the server's label, then the scheme of link, then

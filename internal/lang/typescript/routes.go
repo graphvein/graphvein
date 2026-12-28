@@ -2,6 +2,7 @@ package typescript
 
 import (
 	"path"
+	"sort"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -243,6 +244,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 	// actions keep their own scope, attributes the scope they read in.
 	actions := &facts.ActionFacts{}
 	assigned := map[string]bool{}
+	lazy := lazyLets(root, sites)
 	// elements maps a JSX attribute's start byte to the name of the
 	// element it is written on (row SA-C1 reads form actions only on
 	// intrinsic form elements and next/form's Form).
@@ -264,8 +266,12 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 		}
 		return owner, ownerName
 	}
+	var trpc trpcScoped
+	effect := effectScopedFor(m, source, out)
 	var walk func(*parse.Node, int, string, string, bool, bool)
 	listsUsed := map[*parse.Node]bool{}
+	// returnedBy names the function that returns a function.
+	returnedBy := map[*parse.Node]string{}
 	walk = func(n *parse.Node, scope int, owner, ownerName string, conditional, exported bool) {
 		if n == nil {
 			return
@@ -278,6 +284,9 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 		}
 		if left := n.Fields["left"]; (n.Kind == "assignment_expression" || n.Kind == "augmented_assignment_expression") && left != nil && left.Kind == "identifier" {
 			assigned[left.Text] = true
+			if l := lazy[left.Text]; l != nil {
+				l.Writes = append(l.Writes, facts.LazyWrite{Value: m.route(unparen(n.Fields["right"])), Scope: scope})
+			}
 		}
 		if arg := n.Fields["argument"]; n.Kind == "update_expression" && arg != nil && arg.Kind == "identifier" {
 			assigned[arg.Text] = true
@@ -476,6 +485,10 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 			}
 			for _, c := range n.Children {
 				walk(c, scope, owner, ownerName, conditional, exported)
+				if c.Kind == "variable_declarator" {
+					trpc.declarator(c, scope, isConst)
+					effect.declarator(c, scope, isConst)
+				}
 				if c.Kind == "variable_declarator" && !isConst {
 					if name := c.Fields["name"]; name != nil && name.Kind == "object_pattern" {
 						for key, b := range r.Scopes[scope].Bindings {
@@ -535,6 +548,8 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 			}
 			params(n.Fields["parameters"])
 			params(n.Fields["parameter"])
+			trpc.parameters(n, child)
+			effect.parameters(n, child)
 			enclosing, enclosingName := owner, ownerName
 			owner, ownerName = ownerFor(n, owner, ownerName)
 			functionOwner, _ := ownerFor(n, "", "")
@@ -546,34 +561,22 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 				actions.Inline = append(actions.Inline, a)
 			}
 			if functionOwner != "" {
-				p := n.Fields["parameters"]
-				if p == nil {
-					p = n.Fields["parameter"]
-				}
-				var parameters []facts.ClientParameter
-				if p != nil {
-					items := p.Children
-					if p.Kind == "identifier" {
-						items = []*parse.Node{p}
-					}
-					for _, item := range items {
-						name := item.Fields["pattern"]
-						if name == nil {
-							name = item.Fields["name"]
-						}
-						if item.Kind == "identifier" {
-							name = item
-						}
-						if name != nil && name.Kind == "identifier" {
-							parameters = append(parameters, facts.ClientParameter{Name: name.Text, Default: m.url(item.Fields["value"])})
-						} else if item.Kind != "comment" {
-							parameters = append(parameters, facts.ClientParameter{Pattern: parameterPattern(m, item, writes[pwKey{n.Start, n.Kind}])})
-						}
+				// `(base) => (path) => …` ends where the function it returns
+				// ends, so both find the owner: the outer one comes first and
+				// is the function that a call by the name runs (row RF-1).
+				if _, outer := r.Parameters[functionOwner]; !outer {
+					r.Parameters[functionOwner] = clientParameters(m, n, writes)
+					r.ParameterScopes[functionOwner] = child
+					if f := returnedFunction(n); f != nil {
+						returnedBy[f] = functionOwner
 					}
 				}
-				markWritten(parameters, writes[pwKey{n.Start, n.Kind}])
-				r.Parameters[functionOwner] = parameters
-				r.ParameterScopes[functionOwner] = child
+			}
+			if by := returnedBy[n]; by != "" {
+				if r.Returned == nil {
+					r.Returned = map[string]facts.ReturnedFunction{}
+				}
+				r.Returned[by] = facts.ReturnedFunction{Parameters: clientParameters(m, n, writes), Scope: child}
 			}
 			body := n.Fields["body"]
 			var returns []facts.RouteExpr
@@ -632,6 +635,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 			return
 		case "statement_block":
 			scope = newScope(scope)
+			effect.block(n, scope)
 		case "catch_clause", "for_in_statement":
 			scope = newScope(scope)
 			parameter := n.Fields["parameter"]
@@ -745,6 +749,8 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 			}
 		}
 	}
+	extractTRPC(source, root, trpc, out)
+	r.Effect = effect.finish(root)
 	markHeyConfigConditionals(root, r)
 	markGuardedCalls(root, r)
 	cacheURLSyntax(m, root, r, out, writes, sites)
@@ -752,6 +758,10 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 	cacheGlobalNames(file, root, r)
 	cacheCommonJS(root, r)
 	cacheEmptyNames(root, r)
+	for _, l := range lazy {
+		r.LazyLets = append(r.LazyLets, *l)
+	}
+	sort.Slice(r.LazyLets, func(i, j int) bool { return r.LazyLets[i].Name < r.LazyLets[j].Name })
 	keepGiven(r)
 	// The facts are retained until linking: drop the spare capacity
 	// appending left in the largest lists (T095).

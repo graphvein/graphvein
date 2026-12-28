@@ -7,7 +7,8 @@
 // - IntelliJ IDEA: the product icon, unaltered, never below 24 px, so the
 //   small (button) size shows the generic editor icon instead;
 // - Zed: the logomark in full black, or full white on the dark theme;
-// - Cursor: the 2D cube, the brand package's light-theme or dark-theme
+// - Grok Build (preset "cursor", named Cursor until 2026-11-30): Cursor's
+//   2D cube, the brand package's light-theme or dark-theme
 //   file (T016k2; cursor.com/brand states no clear space or minimum size);
 // - VSCodium: the project's icon (MIT, like the rest of its repository),
 //   unaltered, drawn like VS Code's with 25% clear space.

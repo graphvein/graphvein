@@ -76,7 +76,7 @@ export function requestRepository(): string | null {
  * project re-index, which refuses a repository parameter; and the jump-to
  * search and the couldn't-read page (T040), which answer every member
  * without it and name a member themselves when they want one. */
-const PROJECT_WIDE = new Set(["/api/v0/project", "/api/v0/index/run", "/api/v0/project/manifest", "/api/v0/project/suggestions", "/api/v0/search", "/api/v0/unread"]);
+const PROJECT_WIDE = new Set(["/api/v0/project", "/api/v0/index/run", "/api/v0/project/manifest", "/api/v0/project/suggestions", "/api/v0/search", "/api/v0/search/text", "/api/v0/unread"]);
 
 // The workspace (T038, ADR 0087): one server serves several indexes, and
 // every per-index request names the viewed entry with ws=. The workspace
@@ -174,6 +174,47 @@ export async function fetchJSON(path: string, options: RequestOptions = {}): Pro
     clearTimeout(timer);
     outer?.removeEventListener("abort", forward);
   }
+}
+
+/** fetchText requests a file as text with the same error handling as
+ * fetchJSON (the error envelope is JSON). */
+export async function fetchText(path: string, options: { signal?: AbortSignal } = {}): Promise<string> {
+  return (await fetchDocument(path, options)).text();
+}
+
+/** fetchDocument is the answer itself, for a file that is no text. With a
+ * body it is a POST. */
+export async function fetchDocument(path: string, options: { signal?: AbortSignal; body?: unknown } = {}): Promise<Response> {
+  let response: Response;
+  const post = options.body !== undefined;
+  try {
+    response = await fetch(withRepository(path), {
+      method: post ? "POST" : "GET",
+      headers: { Accept: "application/json, application/yaml, application/zip, text/csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ...(post ? { "Content-Type": "application/json" } : {}) },
+      ...(post ? { body: JSON.stringify(options.body) } : {}),
+      cache: "no-store",
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+  } catch (err) {
+    if (options.signal?.aborted === true) throw options.signal.reason;
+    throw new ApiError("network", err instanceof Error ? err.message : String(err));
+  }
+  if (!response.ok) {
+    const text = await response.text();
+    let code: string | undefined;
+    let message = `HTTP ${String(response.status)}`;
+    try {
+      const body = JSON.parse(text) as { error?: { code?: string; message?: string } };
+      if (body.error?.code !== undefined) {
+        code = body.error.code;
+        message = `${body.error.code}: ${body.error.message ?? ""}`;
+      }
+    } catch {
+      // Not the JSON error envelope: keep the status line.
+    }
+    throw new ApiError("http", message, response.status, code);
+  }
+  return response;
 }
 
 function requestError(

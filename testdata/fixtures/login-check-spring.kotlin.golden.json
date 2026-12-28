@@ -1,0 +1,24 @@
+{
+  "GET /unknown/hello": {
+    "reasons": [
+      {
+        "cause": "function",
+        "file": "src/main/kotlin/com/example/kotlin/KeyFilter.kt",
+        "line": 1,
+        "name": "KeyFilter.kt",
+        "place": "server",
+        "text": "KeyFilter.kt (src/main/kotlin/com/example/kotlin/KeyFilter.kt:1) may refuse a request without a login. Graphvein couldn't read its code to the end."
+      }
+    ],
+    "state": "not_known",
+    "steps": [
+      {
+        "file": "src/main/kotlin/com/example/kotlin/KeyFilter.kt",
+        "line": 1,
+        "name": "KeyFilter.kt",
+        "place": "server"
+      }
+    ],
+    "version": 1
+  }
+}

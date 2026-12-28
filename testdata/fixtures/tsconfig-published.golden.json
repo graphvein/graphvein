@@ -1,0 +1,32 @@
+{
+  "imports": [
+    "file:apps/astro/src/main.ts#apps%2Fastro%2Fsrc%2Fmain.ts -\u003e file:apps/astro/src/helper.ts#apps%2Fastro%2Fsrc%2Fhelper.ts fact",
+    "file:apps/astro/src/main.ts#apps%2Fastro%2Fsrc%2Fmain.ts -\u003e file:packages/ui/src/web.ts#packages%2Fui%2Fsrc%2Fweb.ts fact",
+    "file:apps/docs/src/main.ts#apps%2Fdocs%2Fsrc%2Fmain.ts -\u003e file:apps/docs/src/helper.ts#apps%2Fdocs%2Fsrc%2Fhelper.ts fact",
+    "file:apps/expo/src/main.ts#apps%2Fexpo%2Fsrc%2Fmain.ts -\u003e file:apps/expo/src/helper.ts#apps%2Fexpo%2Fsrc%2Fhelper.ts fact",
+    "file:apps/expo/src/main.ts#apps%2Fexpo%2Fsrc%2Fmain.ts -\u003e file:packages/ui/src/native.ts#packages%2Fui%2Fsrc%2Fnative.ts fact",
+    "file:apps/mixed/src/main.ts#apps%2Fmixed%2Fsrc%2Fmain.ts -\u003e file:apps/mixed/src/helper.ts#apps%2Fmixed%2Fsrc%2Fhelper.ts fact",
+    "file:apps/newer/src/main.ts#apps%2Fnewer%2Fsrc%2Fmain.ts -\u003e file:apps/newer/src/helper.ts#apps%2Fnewer%2Fsrc%2Fhelper.ts fact",
+    "file:apps/next/src/main.ts#apps%2Fnext%2Fsrc%2Fmain.ts -\u003e file:apps/next/src/helper.ts#apps%2Fnext%2Fsrc%2Fhelper.ts fact",
+    "file:apps/next/src/main.ts#apps%2Fnext%2Fsrc%2Fmain.ts -\u003e file:packages/ui/src/web.ts#packages%2Fui%2Fsrc%2Fweb.ts fact",
+    "file:apps/node/src/main.ts#apps%2Fnode%2Fsrc%2Fmain.ts -\u003e file:apps/node/src/helper.ts#apps%2Fnode%2Fsrc%2Fhelper.ts fact",
+    "file:apps/node/src/main.ts#apps%2Fnode%2Fsrc%2Fmain.ts -\u003e file:packages/ui/src/web.ts#packages%2Fui%2Fsrc%2Fweb.ts fact",
+    "file:apps/nofile/src/main.ts#apps%2Fnofile%2Fsrc%2Fmain.ts -\u003e file:apps/nofile/src/helper.ts#apps%2Fnofile%2Fsrc%2Fhelper.ts fact",
+    "file:apps/shared/src/main.ts#apps%2Fshared%2Fsrc%2Fmain.ts -\u003e file:apps/shared/src/helper.ts#apps%2Fshared%2Fsrc%2Fhelper.ts fact",
+    "file:apps/shared/src/main.ts#apps%2Fshared%2Fsrc%2Fmain.ts -\u003e file:packages/ui/src/web.ts#packages%2Fui%2Fsrc%2Fweb.ts fact",
+    "file:apps/undeclared/src/main.ts#apps%2Fundeclared%2Fsrc%2Fmain.ts -\u003e file:apps/undeclared/src/helper.ts#apps%2Fundeclared%2Fsrc%2Fhelper.ts fact",
+    "file:apps/unknown/src/main.ts#apps%2Funknown%2Fsrc%2Fmain.ts -\u003e file:apps/unknown/src/helper.ts#apps%2Funknown%2Fsrc%2Fhelper.ts fact",
+    "file:apps/unlocked/src/main.ts#apps%2Funlocked%2Fsrc%2Fmain.ts -\u003e file:apps/unlocked/src/helper.ts#apps%2Funlocked%2Fsrc%2Fhelper.ts fact",
+    "file:apps/vue/src/main.ts#apps%2Fvue%2Fsrc%2Fmain.ts -\u003e file:apps/vue/src/helper.ts#apps%2Fvue%2Fsrc%2Fhelper.ts fact",
+    "file:apps/vue/src/main.ts#apps%2Fvue%2Fsrc%2Fmain.ts -\u003e file:packages/ui/src/web.ts#packages%2Fui%2Fsrc%2Fweb.ts fact"
+  ],
+  "unread": [
+    "apps/docs/src/main.ts: 1 TypeScript or JavaScript declaration or import is not read (paths_target_missing=1)",
+    "apps/mixed/src/main.ts: 2 TypeScript or JavaScript declarations or imports are not read (config_unread=2)",
+    "apps/newer/src/main.ts: 2 TypeScript or JavaScript declarations or imports are not read (config_unread=2)",
+    "apps/nofile/src/main.ts: 2 TypeScript or JavaScript declarations or imports are not read (config_unread=2)",
+    "apps/undeclared/src/main.ts: 2 TypeScript or JavaScript declarations or imports are not read (config_unread=2)",
+    "apps/unknown/src/main.ts: 2 TypeScript or JavaScript declarations or imports are not read (config_unread=2)",
+    "apps/unlocked/src/main.ts: 2 TypeScript or JavaScript declarations or imports are not read (config_unread=2)"
+  ]
+}

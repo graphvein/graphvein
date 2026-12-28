@@ -16,8 +16,11 @@ import type {
   SharesCode,
   ShareEntry,
 } from "@/api/endpoints";
-import { MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
-import { depthSourceText, type DepthState } from "@/hooks/useDepth";
+import { MarkerIcon, MarkerLegend, MarkerSlots, type LegendItem } from "@/components/markers/Markers";
+import { SideIcon, SideNote, SideSection } from "@/components/SideSection";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import type { DepthState } from "@/hooks/useDepth";
+import { formatCount } from "@/lib/count";
 import { MAX_DEPTH } from "@/lib/depthChoice";
 import { entryAssumptionLabel } from "@/lib/entryAssumptions";
 import { confidenceNumber } from "@/lib/labels";
@@ -31,6 +34,7 @@ const KIND_BADGE: Record<string, [string, string]> = {
   route: ["HTTP", "bg-http-soft text-http"],
   ipc_command: ["Tauri IPC", "bg-ipc-soft text-ipc"],
   server_action: ["Server action", "bg-action-soft text-action"],
+  rpc_procedure: ["Procedure", "bg-action-soft text-action"],
   cli_command: ["CLI", ENTRY_CLASS.cli],
   mcp_tool: ["MCP tool", ENTRY_CLASS.mcp],
 };
@@ -96,7 +100,17 @@ export interface SharesCodeProps {
   onOpen?: ((id: string) => void) | undefined;
 }
 
-/** SharesCodeSection renders the section; nothing from an older server. */
+/** UNFOLLOWED is why the list may be incomplete (rows EF-122, EF-123). */
+const UNFOLLOWED = "Graphvein doesn't follow calls it could not link, so there may be more.";
+
+/** entriesText is the section's result ("Shares code with 12 entry points"). */
+export function entriesText(n: number): string {
+  return `Shares code with ${formatCount(n)} ${n === 1 ? "entry point" : "entry points"}`;
+}
+
+/** SharesCodeSection is one closed line with the count and the first entry
+ * (rule 8 of the page: what stands beside the main content is closed);
+ * without an entry it is a muted line. Nothing from an older server. */
 export function SharesCodeSection({
   shares,
   self,
@@ -108,66 +122,56 @@ export function SharesCodeSection({
 }: SharesCodeProps) {
   if (shares === null) return null;
   const own = selfAssumptions ?? [];
-  return (
-    <section
-      className="grid gap-1.5 px-5 py-3"
-      data-testid="shares-code"
-      aria-labelledby="shares-code-title"
+  const more = onMore !== undefined && shares.depth < MAX_DEPTH && (
+    <button
+      type="button"
+      className="flex-none font-medium text-brand-text underline underline-offset-[3px]"
+      onClick={onMore}
+      data-testid="shares-more"
     >
-      <h3
-        id="shares-code-title"
-        className="m-0 text-[14px] font-semibold whitespace-nowrap"
-      >
-        Shares code with
-      </h3>
-      <p
-        className="m-0 text-[12px] text-muted-foreground"
-        title={depth === null ? undefined : depthSourceText("chain", depth)}
-      >
-        Entry points whose handlers reach the same repository functions within
-        depth {shares.depth} (stored calls).
-      </p>
-      {own.length > 0 && shares.entries.length > 0 && (
-        <SelfInferred self={self} assumptions={own} />
-      )}
-      {shares.entries.length > 0 && <ShareLegend shares={shares} self={self} />}
-      {shares.entries.length === 0 ? (
-        <p
-          className="m-0 text-[13px] text-muted-foreground"
-          data-testid="shares-none"
-        >
-          No other entry point found within depth {shares.depth}; calls
-          Graphvein could not link are not followed, so this is not proof that
-          none shares code.
-        </p>
-      ) : (
-        <ShareList entries={shares.entries} self={self} onOpen={onOpen} />
-      )}
-      {shares.capped && (
-        <p className="m-0 text-[12px] text-dynamic">
-          The walk reached its cap of 2,000 functions: entry points beyond it
-          are not listed.
-        </p>
-      )}
-      <p
-        className="m-0 text-[12px] text-muted-foreground"
-        data-testid="shares-footer"
-      >
-        A shorter path may exist through calls Graphvein could not link; this
-        list is a lower bound. {depthFooter(shares.depth, depth, raised)}{" "}
-        {onMore !== undefined && shares.depth < MAX_DEPTH && (
-          <button
-            type="button"
-            className="font-medium text-brand-text underline underline-offset-[3px]"
-            onClick={onMore}
-            data-testid="shares-more"
-          >
-            Show more (depth {MAX_DEPTH})
-          </button>
-        )}
-      </p>
-    </section>
+      Show more (depth {MAX_DEPTH})
+    </button>
   );
+  const first = shares.entries[0];
+  if (first === undefined) {
+    return (
+      <SideNote label="Shares code with" testId="shares" kind="shares" text="No shared code found">
+        <MarkerIcon hit={{ kind: "unknown", text: `Graphvein found no other entry point within ${callsText(shares.depth)}. It doesn't follow calls it could not link, so there may be some.` }} focusable />
+        {more}
+      </SideNote>
+    );
+  }
+  const inferred = shares.entries.every((e) => e.tier !== "fact");
+  const rest = shares.entries.length === 1 ? first.name : `first: ${first.name}`;
+  return (
+    <SideSection
+      fold="api:shares-code"
+      label="Shares code with"
+      testId="shares"
+      icon={<SideIcon kind={inferred ? "may_share" : "shares"} />}
+      title={entriesText(shares.entries.length)}
+      rest={<span className="font-mono text-xs">{rest}</span>}
+      restTitle={rest}
+    >
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1" data-testid="shares-footer">
+        <TooltipProvider delayDuration={200}>
+          <span>
+            {shares.entries.length === 1 ? "It runs" : "They run"} code that this {self} runs too, within {callsText(shares.depth)}.
+          </span>
+          <MarkerIcon hit={{ kind: "unknown", text: UNFOLLOWED, note: depthFooter(shares.depth, depth, raised) }} focusable />
+          {more}
+        </TooltipProvider>
+      </div>
+      {shares.capped && <p className="m-0 text-[12px] text-dynamic">Graphvein stopped after 2,000 functions, so entry points beyond them are not listed.</p>}
+      {own.length > 0 && <SelfInferred self={self} assumptions={own} />}
+      <ShareLegend shares={shares} self={self} />
+      <ShareList entries={shares.entries} self={self} onOpen={onOpen} />
+    </SideSection>
+  );
+}
+
+function callsText(n: number): string {
+  return n === 1 ? "1 call" : `${String(n)} calls`;
 }
 
 /** SelfInferred states an inferred endpoint's own assumptions once, for

@@ -1,0 +1,58 @@
+version: 1
+clients:
+  wrappers:
+    - module: web/api.ts
+      function: useQueryApi
+      url: {argument: 0, property: path}
+      method: GET
+      prefix: /t163/api
+    - module: web/api.ts
+      function: call
+      url: {argument: 0, property: url}
+      method: {argument: 0, property: method, default: GET}
+      prefix: /t163/api
+    - module: web/usePages.ts
+      function: default
+      url: 0
+      method: GET
+      prefix: /t163/api
+    - module: web/api.ts
+      function: useOpen
+      url: 0
+      method: {argument: 1, property: verb, default: GET}
+    - module: web/Field.tsx
+      function: Field
+      url: {attribute: apiPath}
+      method: POST
+      prefix: /t163/api
+    - module: web/Field.tsx
+      function: Switch
+      url: {attribute: to}
+      method: {attribute: verb, default: POST}
+      prefix: /t163/api
+    - module: web/Field.tsx
+      function: Plain
+      url: {attribute: to}
+      method: GET
+    - module: web/api.ts
+      function: rewriting
+      url: {argument: 0, property: path}
+      method: GET
+      prefix: /t163/api
+    - module: web/api.ts
+      function: other
+      url: {argument: 0, property: path}
+      method: GET
+    - module: web/api.ts
+      function: one
+      url: 0
+      method: GET
+      prefix: t163/api
+    - module: web/api.ts
+      function: two
+      url: {attribute: to}
+      method: {argument: 0, default: GET}
+    - module: web/Field.tsx
+      function: Kept
+      url: {attribute: to}
+      method: GET

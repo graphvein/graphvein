@@ -665,15 +665,18 @@ func (l *goLinker) call(at goAt, e *facts.GoExpr, site string) goValue {
 // that is itself a listed router or plain call): the
 // listed call's site, so one call is one syntax site however it is
 // reached. The listed call is the nearest one at or after the reading
-// position whose tree equals e.
+// position whose tree equals e, inside the statement read there: an equal
+// call of a later statement makes another object
+// (`g.Group("/user").Use(a)`, then `admin := g.Group("/user")`).
 func (l *goLinker) canonical(at goAt, e *facts.GoExpr, site string) string {
 	if at.rec.fn == nil {
 		return site
 	}
 	best := -1
+	end, bounded := statementEnd(at)
 	for k := range at.rec.fn.Calls {
 		c := &at.rec.fn.Calls[k]
-		if goBefore(c.Span, at.pos) {
+		if goBefore(c.Span, at.pos) || bounded && !goBefore(c.Span, end) {
 			continue
 		}
 		if best >= 0 && !goBefore(c.Span, goStart(at.rec.fn.Calls[best].Span)) {
@@ -687,6 +690,31 @@ func (l *goLinker) canonical(at goAt, e *facts.GoExpr, site string) string {
 		return site
 	}
 	return fmt.Sprintf("%s/c%d", at.rec.key, best)
+}
+
+// statementEnd is the end of the longest call, binding or return of the
+// record that starts at the reading position; false when none does.
+func statementEnd(at goAt) (goPos, bool) {
+	var end goPos
+	found := false
+	see := func(s contract.Span) {
+		if goStart(s) != at.pos {
+			return
+		}
+		if e := (goPos{s.EndLine, s.EndColumn}); !found || end.line < e.line || end.line == e.line && end.col < e.col {
+			end, found = e, true
+		}
+	}
+	for i := range at.rec.fn.Calls {
+		see(at.rec.fn.Calls[i].Span)
+	}
+	for i := range at.rec.fn.Bindings {
+		see(at.rec.fn.Bindings[i].Span)
+	}
+	for i := range at.rec.fn.Returns {
+		see(at.rec.fn.Returns[i].Span)
+	}
+	return end, found
 }
 
 // goBefore reports that span starts before p.
@@ -1041,6 +1069,9 @@ func (l *goLinker) child(at goAt, e *facts.GoExpr, recv goValue, site string) go
 		return v
 	case fw == goEcho && name == "Group" && len(e.Args) >= 1:
 		kind, prefix = "echoGroup", &e.Args[0]
+	case fw == goEcho && name == "Use":
+		l.recordEchoUse(at, e, recv)
+		return goUnproven()
 	case fw == goEcho && name == "Host":
 		// GE-O1's refusal: a host router's routes are served for
 		// one host only; its registrations keep no path.
@@ -1084,6 +1115,9 @@ func (l *goLinker) child(at goAt, e *facts.GoExpr, recv goValue, site string) go
 		id := l.object(o)
 		out = append(out, id)
 		l.recordGroupArgs(id, kind, at, e)
+		if kind == "echoGroup" {
+			l.recordEchoGroup(id, at, e)
+		}
 	}
 	switch kind {
 	case "route":

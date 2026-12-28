@@ -179,12 +179,13 @@ func TestSkippedEntries(t *testing.T) {
 		t.Fatalf("skipped %v, want %v", result.Skipped, want)
 	}
 	// Binary and non-UTF-8 files the rules keep get a record; ignored and
-	// default names do not (couldn't-read rows CR-34, CR-35).
+	// default names do not (couldn't-read rows CR-34, CR-35), except that
+	// without Git a folder named build is not checked (row CR-52).
 	records := map[string]string{}
 	for _, d := range result.Diagnostics {
 		records[d.File] = d.Code + ":" + d.Severity
 	}
-	wantRecords := map[string]string{"latin1.py": "file_not_utf8:warning", "mod.cpython-314-x86_64-linux-gnu.so": "file_binary:info", "pkg/inner.pyc": "file_binary:info"}
+	wantRecords := map[string]string{"": "folder_names_not_checked:info", "latin1.py": "file_not_utf8:warning", "mod.cpython-314-x86_64-linux-gnu.so": "file_binary:info", "pkg/inner.pyc": "file_binary:info"}
 	if !reflect.DeepEqual(records, wantRecords) {
 		t.Errorf("records %v, want %v", records, wantRecords)
 	}
@@ -193,7 +194,7 @@ func TestSkippedEntries(t *testing.T) {
 // TestDeliberateSkip pins the positive list of skip codes: the entries the
 // walk chooses not to read are skips, every walk failure is not.
 func TestDeliberateSkip(t *testing.T) {
-	for _, code := range []string{"symlink", "file_not_regular", "file_binary", "file_not_utf8"} {
+	for _, code := range []string{"symlink", "file_not_regular", "file_binary", "file_not_utf8", CodeLeftOut, CodeNotChecked} {
 		if !DeliberateSkip(code) {
 			t.Errorf("%s is not a deliberate skip", code)
 		}

@@ -1,0 +1,27 @@
+{
+  "groups": {
+    "rpc.ts#Jobs": [
+      "StartJob",
+      "StopJob"
+    ]
+  },
+  "layers": {
+    "rpc.ts#JobsLive": [
+      {
+        "path": "StartJob",
+        "handler": "startJob"
+      },
+      {
+        "path": "StopJob",
+        "handler": "StopJob"
+      }
+    ]
+  },
+  "sends": {
+    "rpc.ts#callStop": {
+      "sent": [
+        "StopJob"
+      ]
+    }
+  }
+}

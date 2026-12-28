@@ -259,7 +259,7 @@ describe("route titles (T025)", () => {
     const prefixed = [{ path: "…/api/version", reason: "route_prefix_unresolved", hop: null, scope: "production" as const }];
     const t = routeTitle("GET /version", [], prefixed);
     expect(t).toMatchObject({ text: "GET …/api/version", marker: "prefix unknown", more: null });
-    expect(t.title).toContain("prefix unknown: a prefix on the way to the route is not a constant");
+    expect(t.title).toContain("prefix unknown: the code puts a path in front of this route");
     // A Next.js entry whose basePath is not read is not a full path.
     const next = routeTitle("GET /api/search", [{ template: "/api/search", resolution: "unresolved" }], [{ path: "…/api/search", reason: "nextjs_base_path_unresolved", hop: null, scope: "production" }]);
     expect(next).toMatchObject({ text: "GET …/api/search", marker: "prefix unknown" });

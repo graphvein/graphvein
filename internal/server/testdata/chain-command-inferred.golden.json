@@ -33,7 +33,7 @@
         "from": "cli_command:main.go#CLI%20docs%20find",
         "kind": "exposes_cli_command",
         "row": "CH14",
-        "tier": "inferred 0.85",
+        "tier": "inferred 0.8",
         "to": "function:main.go#runFind",
         "wording": "may be handled by"
       },
@@ -145,7 +145,7 @@
             ],
             "qualified_name": "runFind",
             "row": "CH14",
-            "tier": "inferred 0.85",
+            "tier": "inferred 0.8",
             "tier_step": 1
           }
         ],
@@ -173,7 +173,7 @@
             ],
             "qualified_name": "search",
             "row": "CH1",
-            "tier": "inferred 0.85",
+            "tier": "inferred 0.8",
             "tier_step": 1
           }
         ],
@@ -201,7 +201,7 @@
             ],
             "qualified_name": "load",
             "row": "CH1",
-            "tier": "inferred 0.85",
+            "tier": "inferred 0.8",
             "tier_step": 1
           }
         ],
@@ -214,7 +214,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
   },
   "map": {
@@ -265,7 +265,7 @@
         "from": "cli_command:main.go#CLI%20docs%20find",
         "kind": "has_subcommand",
         "row": "CH14",
-        "tier": "inferred 0.85",
+        "tier": "inferred 0.8",
         "to": "cli_command:main.go#CLI%20docs",
         "wording": "may be subcommand of"
       },
@@ -355,7 +355,7 @@
             "qualified_name": "CLI docs",
             "record_tier": "fact",
             "row": "CH14",
-            "tier": "inferred 0.85",
+            "tier": "inferred 0.8",
             "tier_step": 1
           }
         ],
@@ -385,7 +385,7 @@
             "qualified_name": "CLI",
             "record_tier": "fact",
             "row": "CH14",
-            "tier": "inferred 0.85",
+            "tier": "inferred 0.8",
             "tier_step": 1
           }
         ],

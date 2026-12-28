@@ -3,35 +3,35 @@
     {
       "code": "ts_structure_unread",
       "file": "src/app.module.ts",
-      "message": "4 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=4)",
+      "message": "4 TypeScript or JavaScript declarations or imports are not read (undeclared_package=4)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/config/database.config.ts",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=2)",
+      "message": "2 TypeScript or JavaScript declarations or imports are not read (undeclared_package=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/data-source.ts",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=2)",
+      "message": "2 TypeScript or JavaScript declarations or imports are not read (undeclared_package=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/entity/Author.ts",
-      "message": "3 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=3)",
+      "message": "3 TypeScript or JavaScript declarations or imports are not read (undeclared_package=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/entity/Post.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -45,14 +45,14 @@
     {
       "code": "ts_structure_unread",
       "file": "src/feature.module.ts",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=2)",
+      "message": "2 TypeScript or JavaScript declarations or imports are not read (undeclared_package=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/orm.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
       "severity": "info",
       "type": "diagnostic"
     }

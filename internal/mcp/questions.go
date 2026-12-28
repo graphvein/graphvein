@@ -8,7 +8,7 @@ import (
 
 // questionArgs are the unknowns tool's arguments.
 type questionArgs struct {
-	Kind       string `json:"kind,omitempty" jsonschema:"one kind: route_prefix, client_wrapper, env_base, unplaced_outbound or ignore_folder (default: every kind)"`
+	Kind       string `json:"kind,omitempty" jsonschema:"one kind: route_prefix, client_wrapper, env_base, unplaced_outbound, ignore_folder, decision_folder or include_folder (default: every kind)"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
 	Limit      int    `json:"limit,omitempty" jsonschema:"questions per page (default 50, at most 500)"`
 	Cursor     string `json:"cursor,omitempty" jsonschema:"next_cursor of a previous page"`

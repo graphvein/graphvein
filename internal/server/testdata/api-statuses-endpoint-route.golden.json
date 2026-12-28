@@ -256,7 +256,7 @@
         {
           "code": "some_alternatives_unevaluated",
           "detail": "flag?'/s':u",
-          "text": "Some URL alternatives are not evaluated"
+          "text": "Graphvein can't read some of the URLs this call can use"
         },
         {
           "code": "alternative_linked",
@@ -331,6 +331,39 @@
       "name": "crafted",
       "version": "t016d1"
     }
+  },
+  "login_check": {
+    "assumption_ids": [],
+    "checks": [],
+    "file": "server/routes.ts",
+    "framework": "express",
+    "handler": "makeHandler()",
+    "id": "route:server/routes.ts#GET%20%2Fs",
+    "kind": "route",
+    "line": 1,
+    "method": "GET",
+    "off": [],
+    "path": "/s",
+    "path_known": true,
+    "reads": [],
+    "reason_count": 1,
+    "reason_ids": [
+      "r-53a62dd2"
+    ],
+    "reasons": [
+      {
+        "cause": "framework",
+        "detail": "express",
+        "text": "Graphvein doesn't read the login checks of express routes yet."
+      }
+    ],
+    "state": "not_known",
+    "steps": [],
+    "tables_read_complete": false,
+    "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+    "tables_written": [],
+    "tables_written_by_check": [],
+    "why": "Graphvein doesn't read the login checks of express routes yet."
   },
   "near_misses": [
     {

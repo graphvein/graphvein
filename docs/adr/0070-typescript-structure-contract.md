@@ -508,7 +508,7 @@ Accepted after delegated review (2026-11-17). Steps: the investigation (the T020
 
 ## Revision 1 (T127 follow-up: CommonJS require sites and module-alias)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 ### Context
 
@@ -609,7 +609,7 @@ agree; 26 refusals, of which 7 are resolved by Node: recall left).
 
 ## Revision 2 (workspace build outputs read as their sources)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 ### Context
 
@@ -677,3 +677,55 @@ claimed source, 0 disagreements; three refused sites load a source too
 - Other passes (routes, table access, models) do not read through a
   build output.
 - A default export read through a `require` binds nothing.
+
+## Revision 3 (configurations that a package publishes)
+
+**Status:** Accepted (delegated review, 2026-12-28)
+
+### Context
+
+A configuration whose `extends` names a package outside the repository was not
+read, and with it no import of its program that needs the options: neither a
+path alias nor a workspace package, and no `./x` where Node's resolution asks for
+an extension. Of 17 popular projects that use tRPC, 6 extend such a package. Two
+of them lost nearly every import: karakeep (`@tsconfig/node22`) 4,381 import
+sites and rallly (`@tsconfig/next`) 6,574.
+
+### Options considered
+
+1. Keep the refusal.
+2. Read the project's own options and assume that the package changes nothing.
+   Wrong for the common bases: they set `module`, `moduleResolution` and
+   `customConditions`, which decide what an import names.
+3. Read the package from `node_modules` when it is installed. The scan does not
+   read that folder, and an index would depend on whether `npm install` ran.
+4. Keep the options that the packages publish, by release, and read the release
+   the lockfile names (chosen). A published release never changes, so what is
+   read is what the compiler reads, without an assumption.
+
+### Decision
+
+Row TS-C4 of `docs/lang/typescript-structure.md`. The list holds the packages
+seen in projects, each MIT, with every stable release that was at least 14 days
+old on 2026-12-28 (`expo` from 49, `astro` from 3). It keeps only the options
+that module resolution and the file selection depend on. A release that is not in
+the list stays unread, also a later one: a new release can change the options.
+
+The oracle (`TestPublishedConfigsOracle`) reads the fixture with TypeScript 6.0.3
+and the packages themselves: 38 import sites, 0 disagreements. A comparison
+of the names a package can be extended by, over 18 releases of 9 packages, gave
+138 names, 0 disagreements. Read on the checkouts of karakeep, rallly and kaneo
+(36,635 import sites), the compiler confirms every import that gets a target.
+
+### Consequences
+
+- The imports of such projects get their targets as facts, and what rests on
+  them follows: calls, routes, tables, login checks and tRPC procedures.
+- The list needs new releases from time to time. Until then a project on a newer
+  one is named in "What Graphvein couldn't read", as before.
+
+### Known gaps
+
+- Other packages (`@electron-toolkit/tsconfig`, a company's own) stay unread.
+- `patchedDependencies` of pnpm and `patch-package` can change a published file;
+  the list does not see it.

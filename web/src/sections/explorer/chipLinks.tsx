@@ -39,6 +39,14 @@ export function chipLinkKey(file: string, line: number): string {
   return `${file}:${String(line)}`;
 }
 
+/** usePlaceIde is the server's editor link of a position with the ide status it
+ * came with; null without one. */
+export function usePlaceIde(file: string, line: number): { ide: IdeLink; status: IdeStatus } | null {
+  const ctx = useContext(ChipLinksContext);
+  const link = ctx?.links[chipLinkKey(file, line)];
+  return ctx === null || link === undefined ? null : { ide: link, status: ctx.status };
+}
+
 /** chipAction is the full action of a chip's button, "Open
  * app/items.py:75 in VS Code", from the IDE button's label ("Open in VS
  * Code"; the generic "Open in editor" reads "in the editor"). */

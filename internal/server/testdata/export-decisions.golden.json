@@ -1,0 +1,503 @@
+{
+  "about": [
+    {
+      "name": "Project",
+      "number": null,
+      "part": "This file",
+      "text": "fixture"
+    },
+    {
+      "name": "Code read at",
+      "number": null,
+      "part": "This file",
+      "text": "TIME"
+    },
+    {
+      "name": "Commit",
+      "number": null,
+      "part": "This file",
+      "text": "Not recorded."
+    },
+    {
+      "name": "Made by",
+      "number": null,
+      "part": "This file",
+      "text": "Graphvein test. Graphvein reads the source code of a project and lists what it declares. It does not run the code. Files are named by their path in the project."
+    },
+    {
+      "name": "What a missing entry means",
+      "number": null,
+      "part": "This file",
+      "text": "A decision that is not listed can still have been made: only records in files of the project are read. The records say what was decided, not whether the code follows it."
+    },
+    {
+      "name": "Decision records",
+      "number": 13,
+      "part": "Sheets",
+      "text": "The decision records of the project, such as ADRs, with what their files state."
+    },
+    {
+      "name": "What they name",
+      "number": 15,
+      "part": "Sheets",
+      "text": "The files, routes and services of the project that the records name, one row each."
+    },
+    {
+      "name": "Status: other wording",
+      "number": null,
+      "part": "What the words mean",
+      "text": "The file states a status that is none of accepted, proposed, rejected, deprecated or replaced. The next column has its words."
+    },
+    {
+      "name": "Status: not read",
+      "number": null,
+      "part": "What the words mean",
+      "text": "The file states no status in the places where records usually do."
+    },
+    {
+      "name": "Found: in the code",
+      "number": null,
+      "part": "What the words mean",
+      "text": "The code itself names what is linked."
+    },
+    {
+      "name": "Found: inferred",
+      "number": null,
+      "part": "What the words mean",
+      "text": "Graphvein concluded the link, for example because an address and a route agree. “Confidence” goes from 0 to 1. The column “Rests on assumption” names what has to be true."
+    },
+    {
+      "name": "A1",
+      "number": 3,
+      "part": "Assumptions",
+      "text": "The record means this repository's route with that address, not another system's."
+    },
+    {
+      "name": "A2",
+      "number": 1,
+      "part": "Assumptions",
+      "text": "The record means the service with that name."
+    },
+    {
+      "name": "A3",
+      "number": 1,
+      "part": "Assumptions",
+      "text": "The record means the only file of this repository with that name."
+    },
+    {
+      "name": "Files that are not listed",
+      "number": 1,
+      "part": "What was not read",
+      "text": "Files in another format than Markdown and AsciiDoc."
+    },
+    {
+      "name": "Files that are not listed",
+      "number": 2,
+      "part": "What was not read",
+      "text": "Documents that state no status."
+    },
+    {
+      "name": "Files that are not listed",
+      "number": 1,
+      "part": "What was not read",
+      "text": "Translations of another record."
+    },
+    {
+      "name": "Files that are not listed",
+      "number": 1,
+      "part": "What was not read",
+      "text": "Templates for new records."
+    },
+    {
+      "name": "Files that are not listed",
+      "number": 1,
+      "part": "What was not read",
+      "text": "Overviews of a folder."
+    },
+    {
+      "name": "Files that are not listed",
+      "number": 1,
+      "part": "What was not read",
+      "text": "Test data."
+    }
+  ],
+  "names": [
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "in the code",
+      "is": "services/orders/store.go",
+      "is_at_line": null,
+      "is_in_file": "services/orders/store.go",
+      "kind": "file",
+      "line": 11,
+      "record": "docs/adr/0001-keep-orders-in-postgres.md",
+      "written": "services/orders/store.go"
+    },
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "in the code",
+      "is": "services/orders/list.go",
+      "is_at_line": null,
+      "is_in_file": "services/orders/list.go",
+      "kind": "file",
+      "line": 12,
+      "record": "docs/adr/0001-keep-orders-in-postgres.md",
+      "written": "../../services/orders/list.go#L4"
+    },
+    {
+      "assumptions": "A1",
+      "confidence": 0.3,
+      "found": "inferred",
+      "is": "GET /api/orders/:id",
+      "is_at_line": 5,
+      "is_in_file": "services/orders/server.js",
+      "kind": "route",
+      "line": 12,
+      "record": "docs/adr/0001-keep-orders-in-postgres.md",
+      "written": "GET /api/orders/{id}"
+    },
+    {
+      "assumptions": "A1",
+      "confidence": 0.3,
+      "found": "inferred",
+      "is": "GET /api/orders",
+      "is_at_line": 3,
+      "is_in_file": "services/orders/server.js",
+      "kind": "route",
+      "line": 13,
+      "record": "docs/adr/0001-keep-orders-in-postgres.md",
+      "written": "/api/orders"
+    },
+    {
+      "assumptions": "A1",
+      "confidence": 0.3,
+      "found": "inferred",
+      "is": "POST /api/orders",
+      "is_at_line": 4,
+      "is_in_file": "services/orders/server.js",
+      "kind": "route",
+      "line": 13,
+      "record": "docs/adr/0001-keep-orders-in-postgres.md",
+      "written": "/api/orders"
+    },
+    {
+      "assumptions": "A2",
+      "confidence": 0.3,
+      "found": "inferred",
+      "is": "orders",
+      "is_at_line": 2,
+      "is_in_file": "compose.yaml",
+      "kind": "service",
+      "line": 13,
+      "record": "docs/adr/0001-keep-orders-in-postgres.md",
+      "written": "orders"
+    },
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "in the code",
+      "is": "docs/adr/0004-send-mail-through-a-provider.md",
+      "is_at_line": null,
+      "is_in_file": "docs/adr/0004-send-mail-through-a-provider.md",
+      "kind": "decision record",
+      "line": 9,
+      "record": "docs/adr/0002-send-mail-from-a-queue.md",
+      "written": "0004-send-mail-through-a-provider.md"
+    },
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "not found: Graphvein found no route with this method and path.",
+      "is": "",
+      "is_at_line": null,
+      "is_in_file": "",
+      "kind": "route",
+      "line": 13,
+      "record": "docs/adr/0002-send-mail-from-a-queue.md",
+      "written": "POST /api/mail"
+    },
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "not found: No file at this path. It may be planned, generated or an example.",
+      "is": "",
+      "is_at_line": null,
+      "is_in_file": "",
+      "kind": "file",
+      "line": 13,
+      "record": "docs/adr/0002-send-mail-from-a-queue.md",
+      "written": "services/mail/worker.go"
+    },
+    {
+      "assumptions": "A3",
+      "confidence": 0.3,
+      "found": "inferred",
+      "is": "services/orders/store.go",
+      "is_at_line": null,
+      "is_in_file": "services/orders/store.go",
+      "kind": "file",
+      "line": 10,
+      "record": "docs/adr/0003-cache-prices.md",
+      "written": "store.go"
+    },
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "in the code",
+      "is": "docs/adr/0002-send-mail-from-a-queue.md",
+      "is_at_line": null,
+      "is_in_file": "docs/adr/0002-send-mail-from-a-queue.md",
+      "kind": "decision record",
+      "line": 10,
+      "record": "docs/adr/0004-send-mail-through-a-provider.md",
+      "written": "./0002-send-mail-from-a-queue.md"
+    },
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "in the code",
+      "is": "orders",
+      "is_at_line": 2,
+      "is_in_file": "compose.yaml",
+      "kind": "service",
+      "line": 9,
+      "record": "docs/adr/0006-tenants/decision.md",
+      "written": "services/orders/"
+    },
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "in the code",
+      "is": "packages/web/docs/adr/0002-tables.md",
+      "is_at_line": null,
+      "is_in_file": "packages/web/docs/adr/0002-tables.md",
+      "kind": "decision record",
+      "line": 9,
+      "record": "packages/web/docs/adr/0001-forms.adoc",
+      "written": "0002-tables.md"
+    },
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "in the code",
+      "is": "packages/web/src/form.ts",
+      "is_at_line": null,
+      "is_in_file": "packages/web/src/form.ts",
+      "kind": "file",
+      "line": 9,
+      "record": "packages/web/docs/adr/0001-forms.adoc",
+      "written": "src/form.ts"
+    },
+    {
+      "assumptions": "",
+      "confidence": null,
+      "found": "not found: No file at this path. It may be planned, generated or an example.",
+      "is": "",
+      "is_at_line": null,
+      "is_in_file": "",
+      "kind": "file",
+      "line": 10,
+      "record": "packages/web/docs/adr/0002-tables.md",
+      "written": "src/table.ts"
+    }
+  ],
+  "records": [
+    {
+      "changed_by": "docs/adr/0003-cache-prices.md",
+      "changes": "",
+      "date": "2025-02-03",
+      "file": "docs/adr/0001-keep-orders-in-postgres.md",
+      "names": 6,
+      "not_found": 0,
+      "number": "0001",
+      "remarks": "",
+      "replaced_by": "",
+      "replaces": "",
+      "status": "accepted",
+      "status_as_written": "Accepted",
+      "title": "1. Keep orders in Postgres"
+    },
+    {
+      "changed_by": "",
+      "changes": "",
+      "date": "2025-03-01",
+      "file": "docs/adr/0002-send-mail-from-a-queue.md",
+      "names": 0,
+      "not_found": 2,
+      "number": "0002",
+      "remarks": "The status section has more than one line that states a status or a change. Read them together.",
+      "replaced_by": "docs/adr/0004-send-mail-through-a-provider.md",
+      "replaces": "",
+      "status": "replaced",
+      "status_as_written": "Accepted\nSuperseded by 4. Send mail through a provider",
+      "title": "2. Send mail from a queue"
+    },
+    {
+      "changed_by": "",
+      "changes": "docs/adr/0001-keep-orders-in-postgres.md",
+      "date": "March 2025",
+      "file": "docs/adr/0003-cache-prices.md",
+      "names": 1,
+      "not_found": 0,
+      "number": "0003",
+      "remarks": "",
+      "replaced_by": "",
+      "replaces": "",
+      "status": "other wording",
+      "status_as_written": "accepted, but the time limit was changed by a later discussion",
+      "title": "Cache prices"
+    },
+    {
+      "changed_by": "",
+      "changes": "docs/adr/0007-email-template-engine.md",
+      "date": "2025-06-01",
+      "file": "docs/adr/0004-send-mail-through-a-provider.md",
+      "names": 0,
+      "not_found": 0,
+      "number": "0004",
+      "remarks": "",
+      "replaced_by": "",
+      "replaces": "docs/adr/0002-send-mail-from-a-queue.md",
+      "status": "accepted",
+      "status_as_written": "Accepted (team review, 2025-06-01; released in v1.4.0)",
+      "title": "Send mail through a provider"
+    },
+    {
+      "changed_by": "",
+      "changes": "",
+      "date": "",
+      "file": "docs/adr/0006-tenants/decision.md",
+      "names": 1,
+      "not_found": 0,
+      "number": "0006",
+      "remarks": "Date not read. The file states none in the places where records usually do.",
+      "replaced_by": "",
+      "replaces": "",
+      "status": "rejected",
+      "status_as_written": "Rejected",
+      "title": "One database per tenant"
+    },
+    {
+      "changed_by": "docs/adr/0004-send-mail-through-a-provider.md",
+      "changes": "",
+      "date": "2025-07-01",
+      "file": "docs/adr/0007-email-template-engine.md",
+      "names": 0,
+      "not_found": 0,
+      "number": "0007",
+      "remarks": "",
+      "replaced_by": "",
+      "replaces": "",
+      "status": "other wording",
+      "status_as_written": "superseded in part by ADR-0004 and ADR-0099",
+      "title": "Choose an email template engine"
+    },
+    {
+      "changed_by": "",
+      "changes": "",
+      "date": "2025-08-01",
+      "file": "docs/rfcs/2025-08-01-search.md",
+      "names": 0,
+      "not_found": 0,
+      "number": "",
+      "remarks": "The file states no status. A person stated in graphvein.yaml that the records of this folder count as accepted.\nThe file has no title that Graphvein reads, so its file name is shown.\nThis date is part of the file name. The file itself states none.",
+      "replaced_by": "",
+      "replaces": "",
+      "status": "accepted",
+      "status_as_written": "",
+      "title": "2025-08-01-search.md"
+    },
+    {
+      "changed_by": "",
+      "changes": "",
+      "date": "2025-08-20",
+      "file": "docs/rfcs/2025-09-01-export.md",
+      "names": 0,
+      "not_found": 0,
+      "number": "",
+      "remarks": "Status not read. The file has a status field without a value.",
+      "replaced_by": "",
+      "replaces": "",
+      "status": "not read",
+      "status_as_written": "",
+      "title": "Export of orders"
+    },
+    {
+      "changed_by": "",
+      "changes": "",
+      "date": "",
+      "file": "keps/sig-shop/0041-refunds/README.md",
+      "names": 0,
+      "not_found": 0,
+      "number": "0041",
+      "remarks": "Date not read. The file states none in the places where records usually do.",
+      "replaced_by": "keps/sig-shop/0042-returns/README.md",
+      "replaces": "",
+      "status": "replaced",
+      "status_as_written": "replaced",
+      "title": "KEP-0041: Refunds"
+    },
+    {
+      "changed_by": "",
+      "changes": "",
+      "date": "2025-04-04",
+      "file": "keps/sig-shop/0042-returns/README.md",
+      "names": 0,
+      "not_found": 0,
+      "number": "0042",
+      "remarks": "",
+      "replaced_by": "",
+      "replaces": "keps/sig-shop/0041-refunds/README.md",
+      "status": "other wording",
+      "status_as_written": "implementable",
+      "title": "KEP-0042: Returns"
+    },
+    {
+      "changed_by": "",
+      "changes": "",
+      "date": "2025-05-05",
+      "file": "packages/web/docs/adr/0001-forms.adoc",
+      "names": 1,
+      "not_found": 0,
+      "number": "0001",
+      "remarks": "",
+      "replaced_by": "",
+      "replaces": "packages/web/docs/adr/0002-tables.md",
+      "status": "proposed",
+      "status_as_written": "proposed",
+      "title": "Forms without a library"
+    },
+    {
+      "changed_by": "",
+      "changes": "",
+      "date": "2025-05-06",
+      "file": "packages/web/docs/adr/0002-tables.md",
+      "names": 0,
+      "not_found": 1,
+      "number": "0002",
+      "remarks": "",
+      "replaced_by": "packages/web/docs/adr/0001-forms.adoc",
+      "replaces": "",
+      "status": "replaced",
+      "status_as_written": "superseded",
+      "title": "Tables: one component"
+    },
+    {
+      "changed_by": "",
+      "changes": "",
+      "date": "2025-01-01",
+      "file": "text/0007-units.md",
+      "names": 0,
+      "not_found": 0,
+      "number": "0007",
+      "remarks": "Status not read. The file states none in the places where records usually do.",
+      "replaced_by": "",
+      "replaces": "",
+      "status": "not read",
+      "status_as_written": "",
+      "title": "Units in prices"
+    }
+  ]
+}

@@ -29,9 +29,13 @@ const (
 	GoOutAddr = "addr"
 	// GoOutStar is *X (a pointer type, or a dereference).
 	GoOutStar = "star"
-	// GoOutComposite is a composite literal of type X (its elements are
-	// not kept).
+	// GoOutComposite is a composite literal of type X. Its elements are kept
+	// for a type written pkg.URL only: Args holds one GoOutField each.
 	GoOutComposite = "composite"
+	// GoOutField is one element of such a literal, Name: X. X is kept for the
+	// fields a URL's address is made of (Scheme, Host, Path); Name is "" for an
+	// element without a key.
+	GoOutField = "field"
 	// GoOutFuncLit is a function literal (its body is captured as part of
 	// the enclosing function).
 	GoOutFuncLit = "func_literal"
@@ -93,9 +97,10 @@ type GoOutLocalVar struct {
 	Type *GoOutExpr `json:",omitempty"`
 	// Values are the values stored to the name, in source order: the
 	// declaration's initializer and every assignment. A value from a
-	// multi-result call has its result index in GoOutExpr.Result; a store
-	// whose value the syntax does not give (a range clause, an operator
-	// assignment, a mismatched count) is a GoOutOther value.
+	// multi-result call has its result index in GoOutExpr.Result; v += e is
+	// stored as v + e; a store whose value the syntax does not give (a range
+	// clause, another operator assignment, a mismatched count) is a GoOutOther
+	// value.
 	Values []GoOutExpr `json:",omitempty"`
 	// Default is the literal of the default flow of row OB-E3: the only
 	// statement of an `if v == "" { v = "lit" }` (or `if !ok { v = "lit" }`

@@ -17,8 +17,8 @@
     },
     {
       "editor": "cursor",
-      "label": "Open in Cursor",
-      "note": "cursor://file is confirmed; line, column and the Windows path form are assumed from VS Code, so the column is marked as not exact.",
+      "label": "Open in Grok Build",
+      "note": "Grok Build is the new name of Cursor; cursor://file links were confirmed before the rename. Line, column and the Windows path form are assumed from VS Code, so the column is marked as not exact.",
       "short_note": "column assumed",
       "status": "partly_verified"
     },

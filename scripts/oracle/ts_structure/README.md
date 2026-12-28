@@ -38,6 +38,18 @@ mkdir -p "$SCRATCH/oracle" && cp scripts/oracle/ts_structure/package*.json scrip
 (cd "$SCRATCH/oracle" && npm ci --ignore-scripts --no-audit --no-fund)
 ```
 
+Row TS-C4 (configurations that a package publishes) needs the packages at the
+releases of `testdata/fixtures/tsconfig-published/package-lock.json`, all MIT, as
+folders below one `node_modules`; `GRAPHVEIN_TS_ORACLE_CONFIGS` names the folder
+that holds it. Only their JSON files are read:
+
+```bash
+fetch() { d="$SCRATCH/configs/node_modules/$1"; mkdir -p "$d"; curl -s "https://registry.npmjs.org/$1/-/${1##*/}-$2.tgz" | tar xz -C "$d" --strip-components=1; }
+fetch @tsconfig/node22 22.0.8; fetch @tsconfig/next 2.0.7; fetch @tsconfig/strictest 2.0.9
+fetch @vue/tsconfig 0.9.1; fetch @docusaurus/tsconfig 3.10.2; fetch astro 5.13.10; fetch expo 54.0.38
+GRAPHVEIN_TS_ORACLE_DIR="$SCRATCH/oracle" GRAPHVEIN_TS_ORACLE_CONFIGS="$SCRATCH/configs" go test ./internal/lang/typescript -run TestPublishedConfigsOracle -v
+```
+
 ## Run
 
 ```bash

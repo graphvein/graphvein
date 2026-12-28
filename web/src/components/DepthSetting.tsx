@@ -36,7 +36,7 @@ export function DepthSetting({ kind, labelledBy }: { kind: DepthKind; labelledBy
           </option>
         ))}
       </select>
-      {!stored.saved && stored.depth !== null && <div className="text-[11px] text-stale">Not saved: lasts until the page reloads</div>}
+      {!stored.saved && stored.depth !== null && <div className="text-[11px] text-stale-text">Not saved: lasts until the page reloads</div>}
     </div>
   );
 }

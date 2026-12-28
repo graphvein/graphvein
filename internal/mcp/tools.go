@@ -17,6 +17,7 @@ import (
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"github.com/graphvein/graphvein/internal/extract/routes"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/traverse"
@@ -39,11 +40,11 @@ var tools = []tool{
 	{name: "source", title: "Source lines", project: true, register: toolFor(sourceTool),
 		description: "Show the current lines of a node, highlighted only when they are proven to be the indexed ones; any other state is shown with its reason."},
 	{name: "callers", title: "Callers", project: true, register: toolFor(callersTool),
-		description: "Who calls this function or route? Stored call paths up to depth (default 1, a route 2; at most 10), with provenance and confidence = weakest edge, the caps that bound, '? not modelled' ends and, for a route, near misses. An empty result with a bound cap means unknown beyond the cap, not none."},
+		description: "Who calls this function, route, Supabase function or edge function, or uses this storage bucket? Stored call paths up to depth (default 1, a route 2; at most 10), with provenance and confidence = weakest edge, the caps that bound, '? not modelled' ends and, for a route, near misses. An empty result with a bound cap means unknown beyond the cap, not none."},
 	{name: "impact", title: "Impact", project: true, register: toolFor(impactTool),
 		description: "What depends on this code? Stored dependents up to depth (default 3; at most 10): 'depends on' for a fact path, 'may depend on' for an inferred one, never 'breaks'; blind spots are possibly missing callers, never results. A path through an inferred CLI command or MCP tool names the assumptions to verify."},
 	{name: "chain", title: "Architecture chain", project: true, register: toolFor(chainTool),
-		description: "The full path from UI code and client calls through routes and handlers to tables, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'. A step through an inferred CLI command or MCP tool says 'may' and names the assumptions to verify."},
+		description: "The full path from UI code and client calls through routes and handlers to tables, Supabase functions, edge functions and storage buckets, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'. A step through an inferred CLI command or MCP tool says 'may' and names the assumptions to verify."},
 	{name: "table", title: "Table schema and users", project: true, register: toolFor(tableTool),
 		description: "A table's schema (columns with their stored facts, claims by verification oracle or mapped, indexes, foreign keys, history, completeness, assumptions) and the code that reads, writes or builds a query on it with each use's verification and assumptions. Users are a lower bound (20 per page; include schema or users reads one half): sites that may also use the table are listed as unknowns, and a table whose access is not extracted says so; never 'no users'."},
 	{name: "changes", title: "Changes since a base", project: true, register: toolFor(changesTool),
@@ -51,11 +52,15 @@ var tools = []tool{
 	{name: "change_impact", title: "Impact of a change", project: true, register: toolFor(changeImpactTool),
 		description: "What a changed item (or group) reaches: paths 'depends on' (fact) or 'may depend on' (inferred, confidence = weakest step), never 'breaks', depth default 3, at most 10; blind spots, near misses, gaps, table uses (a lower bound) and caps; in project mode across repositories through stored links, each with its assumption. A step through an inferred CLI command or MCP tool names the assumptions to verify."},
 	{name: "unresolved", title: "Unresolved calls and uncalled endpoints", project: true, register: toolFor(unresolvedTool),
-		description: "What Graphvein could not link: the calls of a transport by status (dynamic, unmatched, ambiguous, ...) with their reasons, never links, and the endpoints with no stored caller in this scope, worded only so ('no stored caller', never 'dead')."},
+		description: "What Graphvein could not link: the calls of a transport by status (dynamic, unmatched, ambiguous, ...) with their reasons, never links, and the endpoints with no stored caller in this scope, worded only so ('no stored caller', never 'dead'). The first page also says in the web UI's words what could not be read, by cause; cause gives the whole list behind one."},
 	{name: "overview", title: "Repository overview", project: true, register: toolFor(overviewTool),
 		description: "What the repository is made of: components (paged) with kinds, frameworks and counts, links by family with their weakest tier and cell states, databases, the schema summary and the precision summary (rules, labels, file counts). Unread components and unknown cells are unknowns."},
 	{name: "unknowns", title: "Questions that help Graphvein read more", project: true, register: toolFor(questionsTool),
 		description: "Which unknowns could the user answer so Graphvein reads more? The questions of the couldn't-read page (route prefixes, client wrappers, environment bases, outside services, folders to leave out), each with its evidence, the answer presets found while indexing, the gain and any declaration already written, ranked by gain. Read-only: answers are previewed and confirmed in the web UI, never here."},
+	{name: "decisions", title: "Decision records", project: true, register: toolFor(decisionsTool),
+		description: "Why is it built this way? The decision records (ADRs, RFCs, enhancement proposals) kept as files: title, status as written, date, which record replaces which, and the files, routes and services each names. names lists the records that name a file or route; record answers one record. A status without one agreed meaning is given as written. Read the file for the reasoning itself."},
+	{name: "security", title: "Security overview", project: true, register: toolFor(securityTool),
+		description: "What do the code and the deployment files declare about security? Without arguments: what to look at first, one entry per cause in a fixed order that is no rating (routes that write without a login check seen, places of passwords and tokens, databases Compose files publish, calls to outside systems without encryption, what decides a login check that is not known), with the counts of each kind. kind lists the rows: login_checks (state), passwords (name, file and line, never the value), outside_systems (public hosts the code calls, encrypted or not, then the calls whose address is not known), ports or uncalled_routes (no caller found, or not known). Nothing is tested: 'none seen' is never 'none', and not_known is never 'no check'."},
 	{name: "link_changes", title: "Project link changes", project: true, register: toolFor(linkChangesTool),
 		description: "Project mode only: which cross-repository links changed between two kept link passes (the pass before the newest by default, or pass:N): links added, removed or changed with their kind and ends, paged. It reads the stored link journal only and never links or indexes; a single-repository server refuses it."},
 }
@@ -78,7 +83,7 @@ type findArgs struct {
 }
 
 type endpointsArgs struct {
-	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read"`
+	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read"`
 	Tier       string `json:"tier,omitempty" jsonschema:"cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)"`
 	Method     string `json:"method,omitempty" jsonschema:"HTTP method filter, for example GET"`
 	PathPrefix string `json:"path_prefix,omitempty" jsonschema:"keep rows whose path (or pattern) starts with this"`
@@ -581,12 +586,16 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 				e.label("uncalled", v)
 			}
 		}
+		if lc, ok := row["login_check"].(map[string]any); ok {
+			e.label("login_check", str(lc["state"]))
+		}
 		if detail == detailCompact {
 			row = compactRow(e, row)
 		}
 		kept = append(kept, row)
 	}
 	e.Results = page(e, kept, offset, n)
+	loginTexts(e, v["login_checks"])
 	if len(kept) == 0 && (in.Method != "" || in.PathPrefix != "" || in.Uncalled != "" || in.Service != "") {
 		e.unknown("MC-11", "no_row_matches_filter", "no endpoint row of this transport and scope matches the filter (every served path compared): not proof that no such endpoint exists", nil)
 	}
@@ -712,6 +721,41 @@ func sharesCodeOf(e *Envelope, val any) any {
 	}
 	e.unknown("MC-40", "shares_code_lower_bound", str(m["note"]), nil)
 	return m
+}
+
+// loginTexts states once what the login checks of the listed endpoints refer
+// to by id: the assumptions with those of the answer, the reasons in the
+// summary with the number of routes each one covers.
+func loginTexts(e *Envelope, stated any) {
+	m, _ := stated.(map[string]any)
+	if m == nil {
+		return
+	}
+	named := map[string]bool{}
+	for _, r := range listOf(e.Results) {
+		row, _ := r.(map[string]any)
+		lc, _ := row["login_check"].(map[string]any)
+		named[str(lc["reason_id"])] = true
+		for _, id := range listOf(lc["assumption_ids"]) {
+			named[str(id)] = true
+		}
+	}
+	for _, a := range listOf(m["assumptions"]) {
+		if a, _ := a.(map[string]any); named[str(a["id"])] {
+			e.addAssumption(Assumption{ID: str(a["id"]), Text: str(a["text"]) + " (routes that rest on it: " + str(a["routes"]) + ")", Row: "MC-38"})
+		}
+	}
+	var reasons []any
+	for _, c := range listOf(m["reasons"]) {
+		c, _ := c.(map[string]any)
+		reason, _ := c["reason"].(map[string]any)
+		if named[str(c["id"])] {
+			reasons = append(reasons, map[string]any{"id": c["id"], "text": reason["text"], "routes": c["routes"]})
+		}
+	}
+	if summary, ok := e.Summary.(map[string]any); ok && len(reasons) > 0 {
+		summary["login_check_reasons"] = reasons
+	}
 }
 
 // entryAssumed returns the texts of a CLI or MCP record's assumption ids
@@ -867,7 +911,14 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 						}
 					}
 				}
-				if _, ok := attrs["paths"]; ok {
+				if m["kind"] == rpc.KindProcedure {
+					for _, a := range []string{"path", "paths", "procedure_type", "status", "version_read"} {
+						if av, ok := attrs[a]; ok {
+							out[a] = av
+						}
+					}
+				}
+				if _, ok := attrs["paths"]; ok && m["kind"] != rpc.KindProcedure {
 					// Every path the route is served at (R8).
 					out["served_paths"] = server.ServedPaths(contract.Node{Attributes: attrs})
 					if list := routes.PathAssumptions(attrs); len(list) > 0 {
@@ -972,6 +1023,14 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 		case "nameable_service":
 			// The web UI's offer to name the folder's service while the
 			// routes are not split (RS-17): no fact about the route.
+		case "login_check":
+			out[k] = val
+			if lc, ok := val.(map[string]any); ok {
+				e.label("login_check", str(lc["state"]))
+				if detail == detailCompact {
+					out[k] = compactLogin(e, lc)
+				}
+			}
 		case "before_handler":
 			out[k] = val
 			if detail == detailCompact {

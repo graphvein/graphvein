@@ -4,15 +4,17 @@
 // line) and the Not proven list. Every link is listed, also those whose
 // cards the map's toggles hide, so the table is the complete ledger.
 // AG-C2: "Show in Links tab" from a chain filters the ledger to the links
-// the chain crosses (chain.ts chainLinkIds); CSV downloads the rows shown,
-// every cell with its state and source.
+// the chain crosses (chain.ts chainLinkIds). The export saves every link or the
+// rows shown.
 
 import { LinkTierChip } from "@/components/precision/ProvChip";
 import { LinkAssumptionLine, LinkAssumptionMark, ProjectAssumptionLine, ProjectAssumptionMark } from "@/components/LinkAssumptions";
-import { ChevronDown, ChevronRight, Download, Network, Search, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Network, Search, X } from "lucide-react";
 import { Fragment, useState, type ReactNode } from "react";
 
 import type { ArchitectureResponse, Cell, Link, LinkMember } from "@/api/architecture";
+import type { ExportClient } from "@/api/export";
+import { ExportButton } from "@/components/export/ExportButton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { formatCount } from "@/lib/count";
@@ -32,47 +34,15 @@ export interface ChainFilter {
   onClear: () => void;
 }
 
-function csvField(v: string | number): string {
-  const t = String(v);
-  return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
-}
-
 /** memberPath is an HTTP member's path as served (the route's stored
  * full path, as the chain shows it), else the pattern as written. */
 export function memberPath(m: LinkMember): string | null {
   return m.full_path ?? m.prefix_path ?? m.path;
 }
 
-/** memberText is a member in the CSV: method, served path and the
- * pattern as written when it differs. */
-function memberText(m: LinkMember): string {
-  const p = memberPath(m) ?? m.command ?? m.target;
-  const shown = m.full_path ?? m.prefix_path;
-  const written = shown !== null && m.path !== null && m.path !== shown ? ` (as written ${m.path})` : "";
-  return `${m.method !== null ? `${m.method} ` : ""}${p}${written}`;
-}
+const LINKS = { one: "link", many: "links" };
 
-/** linksCsv writes links as CSV: endpoints, family and row, counts, and
- * each cell's value, state and source (the ledger's columns). */
-export function linksCsv(data: ArchitectureResponse, links: readonly Link[]): string {
-  const head = ["from", "to", "family", "row", "count", "back_count", "tiers", "protocol", "protocol_state", "protocol_source", "auth", "auth_state", "auth_source", "tls", "tls_state", "tls_source", "members"];
-  const rows = links.map((l) => [
-    endpointName(data, l.source),
-    endpointName(data, l.target),
-    l.family,
-    l.row,
-    l.count,
-    l.back_count,
-    Object.entries(l.tiers)
-      .map(([t, n]) => `${t} x${String(n)}`)
-      .join("; "),
-    ...[l.cells.protocol, l.cells.auth, l.cells.tls].flatMap((c) => [c.value, c.state, c.source]),
-    l.members.map(memberText).join("; "),
-  ]);
-  return [head, ...rows].map((r) => r.map(csvField).join(",")).join("\n") + "\n";
-}
-
-const FAMILIES = ["http", "server_action", "tauri_ipc", "in_process", "sql"];
+const FAMILIES = ["http", "server_action", "rpc", "edge_function", "tauri_ipc", "in_process", "sql"];
 
 function CellCell({ cell, lead }: { cell: Cell; lead?: ReactNode }) {
   const style = useLabelStyle();
@@ -241,7 +211,7 @@ function LinkRow({ data, l, open, onToggle }: { data: ArchitectureResponse; l: L
 }
 
 /** LinksTab renders the ledger of every link. */
-export function LinksTab({ data, chain = null }: { data: ArchitectureResponse; chain?: ChainFilter | null }) {
+export function LinksTab({ data, chain = null, exportClient }: { data: ArchitectureResponse; chain?: ChainFilter | null; exportClient?: ExportClient | undefined }) {
   const style = useLabelStyle();
   const [q, setQ] = useState("");
   const [family, setFamily] = useState("all");
@@ -253,7 +223,7 @@ export function LinksTab({ data, chain = null }: { data: ArchitectureResponse; c
   const sql = data.links.filter((l) => l.family === "sql" && keep(l));
   const stubs = family === "all" && !unknownOnly && chain === null ? data.stubs.filter((st) => s === "" || endpointName(data, st.component).toLowerCase().includes(s)) : [];
   const docs = family === "all" && !unknownOnly && chain === null ? data.documents : [];
-  const csv = `data:text/csv;charset=utf-8,${encodeURIComponent(linksCsv(data, [...between, ...sql]))}`;
+  const rows = [...between, ...sql];
   const notProven = arrangeNotProven(data, data.not_proven);
   const families = [...new Set([...FAMILIES.filter((f) => data.links.some((l) => l.family === f)), ...data.links.map((l) => l.family)])];
   const groups: { title: string; links: Link[] }[] = [
@@ -267,7 +237,7 @@ export function LinksTab({ data, chain = null }: { data: ArchitectureResponse; c
       <div className="flex min-h-0 min-w-0 flex-col max-[1100px]:min-h-fit">
         <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2.5">
           <span className="text-sm font-semibold">Links</span>
-          <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs">{counted(data.links.length, { one: "link", many: "links" })}</span>
+          <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs">{counted(data.links.length, LINKS)}</span>
           <label className="flex h-8 min-w-[180px] flex-1 items-center gap-1.5 rounded-md border bg-background px-2 text-[13px] sm:max-w-[320px]">
             <Search aria-hidden="true" className="size-3.5 text-muted-foreground" />
             <input
@@ -314,10 +284,16 @@ export function LinksTab({ data, chain = null }: { data: ArchitectureResponse; c
           >
             Has unknown
           </button>
-          <a href={csv} download={`${data.repository}-links.csv`} className="inline-flex h-8 items-center gap-1 rounded-md border bg-card px-2.5 text-[13px] hover:bg-accent" data-testid="links-csv" title="The rows shown, every cell with its state and source">
-            <Download aria-hidden="true" className="size-3.5" />
-            CSV
-          </a>
+          <span className="ml-auto flex">
+            <ExportButton
+              workbook="links"
+              title="Export links"
+              all={`All ${counted(data.links.length, LINKS)}`}
+              shown={rows.length === data.links.length ? null : { label: `The ${counted(rows.length, LINKS)} shown`, rows: { links: rows.map((l) => l.id) } }}
+              tests={data.scope === "all"}
+              client={exportClient}
+            />
+          </span>
         </div>
         <div className="min-h-0 flex-1 overflow-auto max-[1100px]:overflow-x-auto max-[1100px]:overflow-y-visible">
           <table className="w-full min-w-[760px] border-collapse text-[13px]">

@@ -1,0 +1,5 @@
+{
+  "name": "trpc-prerelease",
+  "private": true,
+  "dependencies": { "@trpc/client": "11.0.0-next-beta.222", "@trpc/server": "11.0.0-next-beta.222" }
+}

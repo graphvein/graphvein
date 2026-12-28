@@ -1,0 +1,14 @@
+Connect Codex to /home/ada/fastapi.
+
+Add to /home/ada/.codex/config.toml:
+
+  [mcp_servers.graphvein]
+  command = "/usr/local/bin/graphvein"
+  args = ["mcp", "/home/ada/fastapi"]
+
+Codex then offers this index in every folder you work in.
+Check:  /mcp in Codex, after a restart of Codex
+Undo:   graphvein connect codex /home/ada/fastapi --remove
+
+Make this change now? A copy of the settings file is kept. [y/N] n
+Nothing was changed.

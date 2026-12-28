@@ -14,6 +14,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -80,8 +81,12 @@ func EntryID(kind Kind, path, name string) string {
 // Support on macOS, $XDG_CONFIG_HOME or ~/.config elsewhere). A
 // graphvein-data folder that cannot be used is an error, never a silent
 // fallback to the per-user folder.
-func DefaultPath() (string, error) {
-	if p := os.Getenv(EnvFile); p != "" {
+func DefaultPath() (string, error) { return PathIn(os.Getenv) }
+
+// PathIn is DefaultPath with another environment, so a caller can ask where
+// the registry would be without one of the variables.
+func PathIn(getenv func(string) string) (string, error) {
+	if p := getenv(EnvFile); p != "" {
 		abs, err := filepath.Abs(p)
 		if err != nil {
 			return "", fmt.Errorf("resolving %s: %w", EnvFile, err)
@@ -94,6 +99,13 @@ func DefaultPath() (string, error) {
 	}
 	if st.On {
 		return filepath.Join(st.Dir, FileName), nil
+	}
+	if os.Getenv("XDG_CONFIG_HOME") != "" && getenv("XDG_CONFIG_HOME") == "" && runtime.GOOS != "windows" && runtime.GOOS != "darwin" {
+		// The rule of os.UserConfigDir without the variable.
+		if home := getenv("HOME"); home != "" {
+			return filepath.Join(home, ".config", "graphvein", FileName), nil
+		}
+		return "", errors.New("finding the user configuration directory for the workspace registry: $HOME is not defined")
 	}
 	return PerUserPath()
 }

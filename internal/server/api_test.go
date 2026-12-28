@@ -199,7 +199,7 @@ func TestAPISectionChecks(t *testing.T) {
 					} `json:"near_misses"`
 				}
 				decodeInto(t, get(t, opt, http.MethodGet, "/api/v0/api/endpoint?scope=all&id="+url.QueryEscape(row.ID), nil), &detail)
-				edges, err := s.Edges(context.Background(), "fixture", []string{row.ID}, []string{map[string]string{"http": "calls_route", "tauri_ipc": "invokes_command", "server_action": "calls_action"}[tr.Transport]}, store.Incoming)
+				edges, err := s.Edges(context.Background(), "fixture", []string{row.ID}, []string{map[string]string{"http": "calls_route", "tauri_ipc": "invokes_command", "server_action": "calls_action", "rpc": "calls_procedure"}[tr.Transport]}, store.Incoming)
 				if err != nil {
 					t.Fatal(err)
 				}

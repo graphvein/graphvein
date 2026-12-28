@@ -2,7 +2,6 @@ package routes
 
 import (
 	"context"
-	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
@@ -12,6 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/golang"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -28,7 +28,7 @@ func goParse(t testing.TB, sources map[string][]byte) map[string]facts.Facts {
 			jobs = append(jobs, parse.Job{Language: "go", Source: s})
 		}
 	}
-	options := parse.Options{Workers: 4, Timeout: time.Minute, CacheDir: filepath.Join(t.TempDir(), "cache")}
+	options := parse.Options{Workers: 4, Timeout: time.Minute, CacheDir: parsetest.CacheDir(t)}
 	err := parse.Consume(context.Background(), jobs, options, func(i int, r parse.Result) {
 		if r.Err != nil {
 			t.Errorf("%s: %v", names[i], r.Err)

@@ -72,6 +72,12 @@ type NginxLocation struct {
 	Vars      []string `json:"vars,omitempty"`
 	// Checks are the login checks a proxied request passes (row NG-19).
 	Checks []NginxCheck `json:"checks,omitempty"`
+	// Internal is set for a location that serves nginx's own requests alone
+	// and is read but for that: auth_request may ask it.
+	Internal bool `json:"internal,omitempty"`
+	// OwnLogin names a header of a login that the location sets to something
+	// else than what the request sent.
+	OwnLogin string `json:"own_login,omitempty"`
 }
 
 // NginxProxy is a literal proxy_pass URL.
@@ -525,6 +531,10 @@ func (r *ngReader) location(d *ngDirective) NginxLocation {
 		}
 	}
 	if l.Proxy != nil {
+		if l.Unread == "" && r.around == "" && r.stops(d.block, forwardLocation, forwardInternal) == "" {
+			l.Internal = slicesHas(d.block, "internal")
+		}
+		l.OwnLogin = ownLogin(append([][]*ngDirective{d.block}, r.outer...)...)
 		stop := r.stops(d.block, forwardLocation)
 		if stop == "" {
 			stop = r.around

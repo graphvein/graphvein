@@ -327,7 +327,7 @@ the dialect keywords of `Index(...)` remain known gaps.
 
 ## Revision 4 (T101): columns with an unread part, aliases, helpers, legacy queries
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 **Context.** Three forms kept real repositories partial. redash builds every
 key with a repository function (`Column(key_type("User"), ...)`,
@@ -423,3 +423,43 @@ otherwise; no rule looks for that pair. `cls.query` in a mixin or in a class
 with subclasses, and `self.query`, are not linked. A local name bound to
 `aliased(M)` is not followed. The tables of a relationship read from a loaded
 object (`item.owner`) are not linked.
+
+## Revision 5: objects that were read
+
+**Status:** Accepted (delegated review, 2026-12-28)
+
+**Context.** The most common way to change a row in a FastAPI or Flask program
+is to read an object, set its attributes and pass it to `session.add` or
+`session.delete`. Row CT-P4 knew the class of new objects and annotated
+parameters only, so such routes showed no write. In thirteen Python repositories
+the objects of 1,348 `add`, `add_all`, `merge`, `delete` and `refresh` calls
+outside tests came, after new
+objects and parameters, mostly from a function call, a `select` that was run,
+and `session.get`.
+
+**Options considered.**
+
+1. Resolve the object at link time from the cached bindings. Rejected: a
+   binding keeps one value and a count, so a name set twice, or a loop
+   variable, says nothing.
+2. Take the class of the first assignment. Rejected: `row = session.get(A,
+   1)` followed by `row = session.get(B, 1)` would give a wrong table.
+3. Follow the name through its function at capture and keep every value that
+   can reach the call (chosen). The link step claims a table only when all
+   values are of one class.
+
+**Decision.** Payload version 5 (`Queries[].Object`, `Updates`, `Returns`;
+[python-models.md](../lang/python-models.md)) and the rows CT-P7 and CT-P8 of
+[table-access.md](../extract/table-access.md). A link that rests on a
+function's return annotation names the new assumption TA-V5 and has confidence
+0.9: 30 such links in five projects were compared with the source, and all were
+right. `add` of an object that was read is a write
+only when a column was changed before it, because SQLAlchemy sends nothing
+otherwise.
+
+**Consequences.** Every Python file with models or queries is parsed again
+once. The unknown entries of such calls either become links or name the table
+they are about.
+
+**Known gaps (Revision 5).** Listed under "Known gaps" of
+[table-access.md](../extract/table-access.md).

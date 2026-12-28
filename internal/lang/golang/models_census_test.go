@@ -15,6 +15,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 )
 
@@ -177,7 +178,7 @@ func gormCapture(t *testing.T, root string) (map[string]facts.Facts, map[string]
 	}
 	out := map[string]facts.Facts{}
 	sizes := map[string]int{}
-	err = parse.Consume(context.Background(), jobs, parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}, func(i int, result parse.Result) {
+	err = parse.Consume(context.Background(), jobs, parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}, func(i int, result parse.Result) {
 		if result.Err != nil {
 			t.Errorf("%s: %v", files[i].Record.Path, result.Err)
 			return

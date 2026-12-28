@@ -1,6 +1,6 @@
 # ADR 0113 - AngularJS `$http` calls through the gateway that serves their page
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-22
 
 ## Context

@@ -17,11 +17,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "state": "fresh"
         },
@@ -44,11 +44,11 @@
             "index": {
               "commit": null,
               "contract_version": 1,
-              "extractor_current": "extractors-71",
+              "extractor_current": "extractors-72",
               "extractor_matches": true,
               "finished_at": "\u003cfinished_at\u003e",
               "indexer": "graphvein",
-              "indexer_version": "extractors-71"
+              "indexer_version": "extractors-72"
             },
             "indexed": true,
             "kind": "index",
@@ -89,11 +89,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -364,11 +364,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -469,6 +469,8 @@
               "ipc_wrapper_calls": 0,
               "manifests": 0,
               "routes": 4,
+              "rpc_calls": 0,
+              "rpc_procedures": 0,
               "tables": 2,
               "test_files": 0,
               "wrapper_calls": 0
@@ -504,6 +506,8 @@
               "ipc_wrapper_calls": 0,
               "manifests": 1,
               "routes": 0,
+              "rpc_calls": 0,
+              "rpc_procedures": 0,
               "tables": 2,
               "test_files": 0,
               "wrapper_calls": 0
@@ -543,6 +547,8 @@
               "ipc_wrapper_calls": 0,
               "manifests": 1,
               "routes": 0,
+              "rpc_calls": 0,
+              "rpc_procedures": 0,
               "tables": 0,
               "test_files": 0,
               "wrapper_calls": 0
@@ -583,6 +589,8 @@
               "ipc_wrapper_calls": 0,
               "manifests": 1,
               "routes": 0,
+              "rpc_calls": 0,
+              "rpc_procedures": 0,
               "tables": 0,
               "test_files": 0,
               "wrapper_calls": 0
@@ -624,6 +632,8 @@
               "ipc_wrapper_calls": 0,
               "manifests": 1,
               "routes": 0,
+              "rpc_calls": 0,
+              "rpc_procedures": 0,
               "tables": 0,
               "test_files": 0,
               "wrapper_calls": 0
@@ -929,6 +939,24 @@
                   "languages": [
                     "tsx"
                   ]
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "nodes"
+                  },
+                  "family": "rpc_procedures",
+                  "label": "best_effort",
+                  "languages": []
+                },
+                {
+                  "facts": {
+                    "total": 0,
+                    "unit": "nodes"
+                  },
+                  "family": "rpc_calls",
+                  "label": "best_effort",
+                  "languages": []
                 },
                 {
                   "facts": {
@@ -1384,11 +1412,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -1428,7 +1456,7 @@
           {
             "id": "TA-V3c",
             "row": "MC-23",
-            "text": "SQLAlchemy receiver: This object is a SQLAlchemy session or connection, as its name suggests."
+            "text": "SQLAlchemy receiver: The object that the function calls is a SQLAlchemy session or connection, as its name suggests."
           }
         ],
         "bounds": [],
@@ -1441,11 +1469,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -1691,11 +1719,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -1850,11 +1878,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -1905,11 +1933,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -1941,27 +1969,27 @@
           {
             "id": "TA-V3c",
             "row": "MC-23",
-            "text": "SQLAlchemy receiver: This object is a SQLAlchemy session or connection, as its name suggests."
+            "text": "SQLAlchemy receiver: The object that the function calls is a SQLAlchemy session or connection, as its name suggests."
           },
           {
             "id": "V1",
             "row": "MC-22",
-            "text": "Library versions: SQLModel 0.0.39, SQLAlchemy 2.0.51, Pydantic 2.13.4 (pydantic-core 2.46.4)."
+            "text": "Library versions: The versions in use define tables in the same way as the versions that Graphvein was checked with."
           },
           {
             "id": "V4",
             "row": "MC-22",
-            "text": "Same metadata: Every SQLModel table class registers in the one default registry (sqlmodel/main.py 799-804) unless a registry= class keyword says otherwise (row C4, D)."
+            "text": "Same metadata: The program does not change these definitions while it runs."
           },
           {
             "id": "V6",
             "row": "MC-22",
-            "text": "Import-free mutations outside G1: Mutations of a model table that need no import (X1's set adds and attribute assignments) in a file that does not pass G1 are not captured; the table is assumed unmodified by them."
+            "text": "No change while running: The program does not change these definitions while it runs."
           },
           {
             "id": "V7",
             "row": "MC-22",
-            "text": "Import succeeds (assumption): The model modules import successfully, as they do when the application runs; an import failure the source proves is reported, not assumed away."
+            "text": "Import succeeds: The code that defines the tables builds and loads without an error."
           }
         ],
         "bounds": [],
@@ -1974,11 +2002,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -2394,32 +2422,32 @@
           {
             "id": "E1",
             "row": "MC-22",
-            "text": "Objects outside the set: roles, extensions, schemas, tables, functions and operators the set never creates in any migration exist with a signature that fits their use, as do server files COPY names."
+            "text": "What the migrations use: Every migration ran on the database without an error, in order, and nothing else changed the tables."
           },
           {
             "id": "E4",
             "row": "MC-22",
-            "text": "Session: Postgres's default settings (standard_conforming_strings on, check_function_bodies on) and the history's schema as search_path (\"$user\", public), in a UTF8 database (the built-in collations ucs_basic and pg_c_utf8 of M2.P1 exist only in UTF8 databases, pg_collation.dat collencoding 6)."
+            "text": "Session: The database uses PostgreSQL's default settings, so a name without a schema stands for the schema public."
           },
           {
             "id": "E5",
             "row": "MC-22",
-            "text": "Built-in schemas: the database has the schemas initdb creates in every database, public (owned by pg_database_owner) and information_schema, besides pg_catalog and pg_toast; the pass already relies on public for unqualified names and sqlx's bookkeeping table."
+            "text": "Built-in schemas: Every migration ran on the database without an error, in order, and nothing else changed the tables."
           },
           {
             "id": "E6",
             "row": "MC-22",
-            "text": "Privileges short of superuser: the migrating role is not a superuser."
+            "text": "Rights of the database user: The database user that runs the migrations is not a superuser."
           },
           {
             "id": "E8",
             "row": "MC-22",
-            "text": "History applies: the committed migration history applies cleanly, in order, as it did in the project's own environments."
+            "text": "History applies: Every migration ran on the database without an error, in order, and nothing else changed the tables."
           },
           {
             "id": "TA-V1",
             "row": "MC-23",
-            "text": "SQL runs against the schema source: This SQL runs against the database that the project's schema describes."
+            "text": "SQL runs against the schema source: The program sends its SQL to the database that these tables describe."
           }
         ],
         "bounds": [],
@@ -2432,11 +2460,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -3154,11 +3182,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -3340,7 +3368,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-71"
+              "version": "extractors-72"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -3351,7 +3379,7 @@
             "repository": "fixture",
             "run": "\u003crun-1\u003e"
           },
-          "contract_version": "T019-r10",
+          "contract_version": "T019-r11",
           "extractor_changed": false,
           "extractor_recheck": null,
           "file_metadata_only": 21,
@@ -3457,6 +3485,17 @@
               "causes": {},
               "changes": {},
               "context": 0,
+              "group": "rpc_procedures",
+              "hidden_tests": 0,
+              "items": 0,
+              "kinds": {},
+              "moves": 0,
+              "other_changes": 0
+            },
+            {
+              "causes": {},
+              "changes": {},
+              "context": 0,
               "group": "cli_commands",
               "hidden_tests": 0,
               "items": 0,
@@ -3469,6 +3508,17 @@
               "changes": {},
               "context": 0,
               "group": "mcp_tools",
+              "hidden_tests": 0,
+              "items": 0,
+              "kinds": {},
+              "moves": 0,
+              "other_changes": 0
+            },
+            {
+              "causes": {},
+              "changes": {},
+              "context": 0,
+              "group": "supabase",
               "hidden_tests": 0,
               "items": 0,
               "kinds": {},
@@ -3658,7 +3708,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-71"
+              "version": "extractors-72"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [
@@ -3721,11 +3771,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -3879,7 +3929,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-71"
+              "version": "extractors-72"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -3890,7 +3940,7 @@
             "repository": "fixture",
             "run": "\u003crun-1\u003e"
           },
-          "contract_version": "T019-r10",
+          "contract_version": "T019-r11",
           "extractor_changed": false,
           "extractor_recheck": null,
           "file_metadata_only": 21,
@@ -3996,6 +4046,17 @@
               "causes": {},
               "changes": {},
               "context": 0,
+              "group": "rpc_procedures",
+              "hidden_tests": 0,
+              "items": 0,
+              "kinds": {},
+              "moves": 0,
+              "other_changes": 0
+            },
+            {
+              "causes": {},
+              "changes": {},
+              "context": 0,
               "group": "cli_commands",
               "hidden_tests": 0,
               "items": 0,
@@ -4008,6 +4069,17 @@
               "changes": {},
               "context": 0,
               "group": "mcp_tools",
+              "hidden_tests": 0,
+              "items": 0,
+              "kinds": {},
+              "moves": 0,
+              "other_changes": 0
+            },
+            {
+              "causes": {},
+              "changes": {},
+              "context": 0,
+              "group": "supabase",
               "hidden_tests": 0,
               "items": 0,
               "kinds": {},
@@ -4197,7 +4269,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-71"
+              "version": "extractors-72"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [
@@ -4260,11 +4332,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -4447,7 +4519,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-71"
+              "version": "extractors-72"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [],
@@ -4459,7 +4531,7 @@
             "repository": "fixture",
             "run": "\u003crun-1\u003e"
           },
-          "contract_version": "T019-r10",
+          "contract_version": "T019-r11",
           "extractor_changed": false,
           "extractor_recheck": null,
           "file_metadata_only": 21,
@@ -4565,6 +4637,17 @@
               "causes": {},
               "changes": {},
               "context": 0,
+              "group": "rpc_procedures",
+              "hidden_tests": 0,
+              "items": 0,
+              "kinds": {},
+              "moves": 0,
+              "other_changes": 0
+            },
+            {
+              "causes": {},
+              "changes": {},
+              "context": 0,
               "group": "cli_commands",
               "hidden_tests": 0,
               "items": 0,
@@ -4577,6 +4660,17 @@
               "changes": {},
               "context": 0,
               "group": "mcp_tools",
+              "hidden_tests": 0,
+              "items": 0,
+              "kinds": {},
+              "moves": 0,
+              "other_changes": 0
+            },
+            {
+              "causes": {},
+              "changes": {},
+              "context": 0,
+              "group": "supabase",
               "hidden_tests": 0,
               "items": 0,
               "kinds": {},
@@ -4766,7 +4860,7 @@
             "dirty": null,
             "extractor": {
               "name": "graphvein",
-              "version": "extractors-71"
+              "version": "extractors-72"
             },
             "finished_at": "\u003cfinished_at\u003e",
             "gaps": [
@@ -4838,11 +4932,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -4899,11 +4993,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -4959,11 +5053,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -5123,7 +5217,7 @@
           {
             "id": "TA-V3c",
             "row": "MC-23",
-            "text": "SQLAlchemy receiver: This object is a SQLAlchemy session or connection, as its name suggests."
+            "text": "SQLAlchemy receiver: The object that the function calls is a SQLAlchemy session or connection, as its name suggests."
           }
         ],
         "bounds": [],
@@ -5136,11 +5230,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -5358,11 +5452,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -5405,11 +5499,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -5455,11 +5549,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -5531,7 +5625,7 @@
             "entry": "unlinked_call",
             "in": "fetchReport",
             "status": "dynamic",
-            "why": "URL is not evaluated statically"
+            "why": "Graphvein can't read this URL from the code"
           },
           {
             "at": "server/app.ts:9",
@@ -5574,6 +5668,32 @@
           },
           "endpoint_count": 4,
           "never_called": 3,
+          "not_read": {
+            "causes": [
+              {
+                "cause": "client_calls",
+                "text": "1 client call has an unknown address. Some routes may look unused."
+              },
+              {
+                "cause": "shapes",
+                "text": "All 4 routes have gaps in request or response. Fields or a login check may be missing there."
+              },
+              {
+                "cause": "source_in_part",
+                "text": "1 source file is read only in part. Some of what it contains may be missing."
+              },
+              {
+                "cause": "formats",
+                "text": "2 files are in formats Graphvein doesn't read."
+              },
+              {
+                "cause": "unknown_calls",
+                "text": "25 function calls lead to an unknown function."
+              }
+            ],
+            "how": "call unresolved with cause for the whole list behind one",
+            "text": "Graphvein read this repository, except for 3 things. Other views show what depends on them as unknown."
+          },
           "precision": {
             "label": "best_effort",
             "reason": "default_branch",
@@ -5616,11 +5736,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -5658,6 +5778,10 @@
           {
             "field": "endpoints_no_caller.framework",
             "how": "the endpoints tool lists the row with detail full"
+          },
+          {
+            "field": "endpoints_no_caller.login_check",
+            "how": "the endpoint tool shows the route's login check"
           },
           {
             "field": "endpoints_no_caller.path_count",
@@ -5811,7 +5935,7 @@
               {
                 "code": "url_unevaluated",
                 "detail": "window.location.href",
-                "text": "URL is not evaluated statically"
+                "text": "Graphvein can't read this URL from the code"
               }
             ],
             "status": "dynamic",
@@ -5880,6 +6004,32 @@
           },
           "endpoint_count": 4,
           "never_called": 3,
+          "not_read": {
+            "causes": [
+              {
+                "cause": "client_calls",
+                "text": "1 client call has an unknown address. Some routes may look unused."
+              },
+              {
+                "cause": "shapes",
+                "text": "All 4 routes have gaps in request or response. Fields or a login check may be missing there."
+              },
+              {
+                "cause": "source_in_part",
+                "text": "1 source file is read only in part. Some of what it contains may be missing."
+              },
+              {
+                "cause": "formats",
+                "text": "2 files are in formats Graphvein doesn't read."
+              },
+              {
+                "cause": "unknown_calls",
+                "text": "25 function calls lead to an unknown function."
+              }
+            ],
+            "how": "call unresolved with cause for the whole list behind one",
+            "text": "Graphvein read this repository, except for 3 things. Other views show what depends on them as unknown."
+          },
           "precision": {
             "label": "best_effort",
             "reason": "default_branch",
@@ -5922,11 +6072,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -6030,11 +6180,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -6043,6 +6193,7 @@
         "labels": {
           "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "uncalled:address_not_known": "no caller among the calls whose path is known; other calls have an address that is not known at all"
         },
@@ -6054,6 +6205,10 @@
           {
             "field": "rows.flags (when empty)",
             "how": "no flag is set; endpoints with detail full shows the empty list"
+          },
+          {
+            "field": "rows.login_check.why",
+            "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
           },
           {
             "field": "rows.name (when it equals method and path)",
@@ -6098,6 +6253,9 @@
             "framework": "express",
             "id": "route:server/app.ts#GET%20%2Fapi%2Fitems",
             "line": 7,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "path": "/api/items"
           },
@@ -6107,6 +6265,9 @@
             "framework": "express",
             "id": "route:server/app.ts#GET%20%2Fapi%2Freport",
             "line": 9,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "path": "/api/report",
             "uncalled": {
@@ -6119,6 +6280,9 @@
             "framework": "express",
             "id": "route:server/app.ts#GET%20%2Fapi%2Fstable",
             "line": 12,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "path": "/api/stable",
             "uncalled": {
@@ -6131,6 +6295,9 @@
             "framework": "express",
             "id": "route:server/router.ts#GET%20%2Fitems%2F%3Aid",
             "line": 5,
+            "login_check": {
+              "state": "none_seen"
+            },
             "method": "GET",
             "name": "GET /items/:id",
             "path": "/api/v2/items/{id}",
@@ -6191,7 +6358,7 @@
             "verdicts": [
               {
                 "count": 3,
-                "text": "No caller found among the calls whose path is known; the address of some other calls is not known.",
+                "text": "No caller found among the calls whose path is known. The address of some other calls is not known.",
                 "verdict": "address_not_known"
               }
             ]
@@ -6202,7 +6369,7 @@
           {
             "kind": "callers_not_followed",
             "row": "MC-49",
-            "text": "routes without a linked caller, by the row's uncalled verdict: address_not_known (3): No caller found among the calls whose path is known; the address of some other calls is not known. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
+            "text": "routes without a linked caller, by the row's uncalled verdict: address_not_known (3): No caller found among the calls whose path is known. The address of some other calls is not known. A possible_callers row is not uncalled: call endpoint with the route for the calls that may reach it"
           }
         ]
       },
@@ -6227,11 +6394,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -6243,6 +6410,7 @@
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:resolved": "the route's handler is a stored function",
           "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
           "match:exact": "the call's composed URL path equals the route path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "provenance:fact": "a stored fact: every edge of the path was read from the code",
@@ -6372,6 +6540,13 @@
             "id": "route:server/app.ts#GET%20%2Fapi%2Fitems",
             "kind": "route",
             "line": 7,
+            "login_check": {
+              "reason_count": 0,
+              "state": "none_seen",
+              "tables_read_complete": false,
+              "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+              "why": "Graphvein read the handler and everything that runs before it and found no login check."
+            },
             "method": "GET",
             "model_tables": [],
             "name": "GET /api/items",
@@ -6492,11 +6667,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -6507,6 +6682,7 @@
           "file_state:unchanged": "the file still has the indexed content",
           "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
           "handler:resolved": "the route's handler is a stored function",
+          "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
           "match:exact": "the call's composed URL path equals the route path",
           "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
           "provenance:fact": "a stored fact: every edge of the path was read from the code",
@@ -6624,6 +6800,31 @@
             "id": "route:server/app.ts#GET%20%2Fapi%2Fitems",
             "kind": "route",
             "line": 7,
+            "login_check": {
+              "assumption_ids": [],
+              "checks": [],
+              "file": "server/app.ts",
+              "framework": "express",
+              "handler": "function:server/handlers.ts#listItems",
+              "id": "route:server/app.ts#GET%20%2Fapi%2Fitems",
+              "kind": "route",
+              "line": 7,
+              "method": "GET",
+              "off": [],
+              "path": "/api/items",
+              "path_known": true,
+              "reads": [],
+              "reason_count": 0,
+              "reason_ids": [],
+              "reasons": [],
+              "state": "none_seen",
+              "steps": [],
+              "tables_read_complete": false,
+              "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+              "tables_written": [],
+              "tables_written_by_check": [],
+              "why": "Graphvein read the handler and everything that runs before it and found no login check."
+            },
             "method": "GET",
             "model_tables": [],
             "name": "GET /api/items",
@@ -6843,11 +7044,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -6996,11 +7197,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -7109,7 +7310,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Who calls this function or route? Stored call paths up to depth (default 1, a route 2; at most 10), with provenance and confidence = weakest edge, the caps that bound, '? not modelled' ends and, for a route, near misses. An empty result with a bound cap means unknown beyond the cap, not none.",
+      "description": "Who calls this function, route, Supabase function or edge function, or uses this storage bucket? Stored call paths up to depth (default 1, a route 2; at most 10), with provenance and confidence = weakest edge, the caps that bound, '? not modelled' ends and, for a route, near misses. An empty result with a bound cap means unknown beyond the cap, not none.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -7178,7 +7379,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "The full path from UI code and client calls through routes and handlers to tables, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'. A step through an inferred CLI command or MCP tool says 'may' and names the assumptions to verify.",
+      "description": "The full path from UI code and client calls through routes and handlers to tables, Supabase functions, edge functions and storage buckets, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'. A step through an inferred CLI command or MCP tool says 'may' and names the assumptions to verify.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -7379,6 +7580,72 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Why is it built this way? The decision records (ADRs, RFCs, enhancement proposals) kept as files: title, status as written, date, which record replaces which, and the files, routes and services each names. names lists the records that name a file or route; record answers one record. A status without one agreed meaning is given as written. Read the file for the reasoning itself.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "folder": {
+            "description": "one record folder, as the summary lists it",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "list the files of record folders that are no records, each with its reason, in place of the records",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "records, or names of one record, per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "names": {
+            "description": "only records that name this: a file path, node identity, 'METHOD /path' or a stored name",
+            "type": "string"
+          },
+          "record": {
+            "description": "path of one record: answers what it states and everything it names",
+            "type": "string"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "status": {
+            "description": "proposed, accepted, rejected, deprecated, superseded, as_written (a status with no single agreed meaning) or not_read",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "decisions",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Decision records"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "What does this route do? Handler, request and response shape by section state, callers with their stored edges and match, and near misses (candidates, never callers). target: identity, 'METHOD /path' as served, or a name. A CLI command or MCP tool states its tier first: fact, or inferred with the assumptions to verify; a fact one's inferred details come apart with theirs.",
       "inputSchema": {
         "additionalProperties": false,
@@ -7485,7 +7752,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
             "type": "string"
           },
           "uncalled": {
@@ -7833,6 +8100,68 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "What do the code and the deployment files declare about security? Without arguments: what to look at first, one entry per cause in a fixed order that is no rating (routes that write without a login check seen, places of passwords and tokens, databases Compose files publish, calls to outside systems without encryption, what decides a login check that is not known), with the counts of each kind. kind lists the rows: login_checks (state), passwords (name, file and line, never the value), outside_systems (public hosts the code calls, encrypted or not, then the calls whose address is not known), ports or uncalled_routes (no caller found, or not known). Nothing is tested: 'none seen' is never 'none', and not_known is never 'no check'.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "detail": {
+            "description": "compact (default) or full (every field of the view, all keys of an entry, the files not searched)",
+            "type": "string"
+          },
+          "kind": {
+            "description": "list the rows of one kind: login_checks, passwords, outside_systems, ports or uncalled_routes; without it the answer is what to look at first",
+            "type": "string"
+          },
+          "limit": {
+            "description": "results per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "state": {
+            "description": "login_checks only: none_seen (default), not_known, seen, declared or all",
+            "type": "string"
+          },
+          "tests": {
+            "description": "passwords, outside_systems and ports: list rows in test files too",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "security",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Security overview"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "Show the current lines of a node, highlighted only when they are proven to be the indexed ones; any other state is shown with its reason.",
       "inputSchema": {
         "additionalProperties": false,
@@ -8009,7 +8338,7 @@
             "type": "string"
           },
           "kind": {
-            "description": "one kind: route_prefix, client_wrapper, env_base, unplaced_outbound or ignore_folder (default: every kind)",
+            "description": "one kind: route_prefix, client_wrapper, env_base, unplaced_outbound, ignore_folder, decision_folder or include_folder (default: every kind)",
             "type": "string"
           },
           "limit": {
@@ -8050,10 +8379,14 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "What Graphvein could not link: the calls of a transport by status (dynamic, unmatched, ambiguous, ...) with their reasons, never links, and the endpoints with no stored caller in this scope, worded only so ('no stored caller', never 'dead').",
+      "description": "What Graphvein could not link: the calls of a transport by status (dynamic, unmatched, ambiguous, ...) with their reasons, never links, and the endpoints with no stored caller in this scope, worded only so ('no stored caller', never 'dead'). The first page also says in the web UI's words what could not be read, by cause; cause gives the whole list behind one.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "cause": {
+            "description": "the whole list behind one cause of the summary's not_read (such as route_paths) instead of calls and endpoints",
+            "type": "string"
+          },
           "cursor": {
             "description": "next_cursor of a previous page",
             "type": "string"
@@ -8083,7 +8416,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools)",
+            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
             "type": "string"
           }
         },

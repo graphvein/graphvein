@@ -47,7 +47,8 @@ func TestPythonStdlibNames(t *testing.T) {
 // platform names, no pure-Python module of its standard library is a
 // platform name (but the parents of frozen submodules), and every committed
 // codec name is one of its own (it may have more: Windows' mbcs and oem,
-// which an encoding cookie is refused for). The lists other than
+// which an encoding cookie is refused for). On Windows the meta-path names
+// it does not serve itself are exactly unixModuleNames (row PS-I8). The lists other than
 // sys.stdlib_module_names depend on the build (Windows compiles most
 // extension modules in and loads nt at start-up; macOS ships a
 // _sysconfigdata__darwin_darwin module), so a run on another platform of
@@ -110,6 +111,15 @@ func TestPythonMetaPathNames(t *testing.T) {
 		// platform name: refused there, never a repository file.
 		if !metaPathSet[name] && !(builtin[name] && platformSet[name]) {
 			t.Errorf("%s: %s is frozen or loaded at start-up, not a meta-path name", interpreter, name)
+		}
+	}
+	if got.SysPlatform == "win32" {
+		// Row PS-I8: the meta-path names Windows does not serve itself.
+		served := nameSet(join(got.MetaPath))
+		for name := range metaPathSet {
+			if served[name] == unixSet[name] {
+				t.Errorf("%s: meta-path name %s served %v, unixModuleNames %v", interpreter, name, served[name], unixSet[name])
+			}
 		}
 	}
 	for _, name := range got.Builtin {

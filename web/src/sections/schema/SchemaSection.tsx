@@ -17,9 +17,12 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState, type KeyboardEven
 
 import { ApiError } from "@/api/client";
 import { INDEX_CHANGED } from "@/api/endpoints";
-import { attrInt, httpSchemaClient, type AssumptionCatalogue, type Overlap, type SchemaClient, type SchemaGroup, type SchemaSets, type SchemaSummary } from "@/api/schema";
+import { attrInt, httpSchemaClient, type AssumptionCatalogue, type Overlap, type SchemaClient, type SchemaGroup, type SchemaObjects, type SchemaSets, type SchemaSummary } from "@/api/schema";
+import type { ExportClient } from "@/api/export";
+import { ExportButton } from "@/components/export/ExportButton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useApiRequest, type RequestResult } from "@/hooks/useApiRequest";
+import { useEditor, withEditor } from "@/hooks/useEditor";
 import { runOf } from "@/hooks/useSchemaSummary";
 import { useSchemaMigration } from "@/hooks/useSchemaMigration";
 import type { ShellSchemaSets } from "@/hooks/useSchemaSets";
@@ -27,6 +30,7 @@ import { useSchemaTable } from "@/hooks/useSchemaTable";
 import type { StatusView } from "@/hooks/useStatus";
 import { formatShortTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { counted } from "@/lib/words";
 import { replaceHash, useHash } from "@/router";
 import { SplitPane } from "@/sections/api/SplitPane";
 import { AssumptionsTab } from "@/sections/schema/AssumptionsTab";
@@ -46,8 +50,9 @@ export const SCHEMA_TAB_PANEL_ID = "schema-tab-panel";
 import { Banner, changedFiles, FreshnessBanner, OUTLINE_BUTTON, TabButton } from "@/sections/schema/parts";
 import { optionCount, SetStrip, setLabel, tablesTotal, totalText, type TablesTotal } from "@/sections/schema/SetStrip";
 import { hiddenTestSets, needsSets, objectsState, pageState, scopeTables, sourceCards, summaryPage } from "@/sections/schema/state";
+import { ObjectDetail, objectGroups } from "@/sections/schema/Objects";
 import { TableDetailView } from "@/sections/schema/TableDetail";
-import { TableList } from "@/sections/schema/TableList";
+import { matches, TableList } from "@/sections/schema/TableList";
 
 // Lazy chunks: the compact map (ELK worker client) and the Overview tab
 // (React Flow). The schema home without the Overview imports no React Flow.
@@ -106,6 +111,8 @@ interface TitleProps {
   onTests: (on: boolean) => void;
   source: string | null | undefined;
   finishedAt: string | null;
+  /** The export, at the right end of the row. */
+  exports: ReactNode;
 }
 
 /** TabCount is the Tables tab's total; a "+" or "?" carries its reason as a
@@ -196,9 +203,12 @@ function TitleRow(p: TitleProps) {
           Data from the index of {formatShortTime(p.finishedAt)}
         </span>
       )}
+      <span className="ml-auto flex">{p.exports}</span>
     </div>
   );
 }
+
+const TABLES = { one: "table", many: "tables" };
 
 /** noTablesText is what a view says for a group with no table to show: an
  * empty list is "No tables stored" only when the group's tables were
@@ -220,10 +230,11 @@ export interface SchemaSectionProps {
   /** The shell's /sets request (once per index run, kept across sections). */
   sets: ShellSchemaSets;
   client?: SchemaClient | undefined;
+  exportClient?: ExportClient | undefined;
 }
 
 /** SchemaSection renders the Schema section of the shell. */
-export function SchemaSection({ status, summary, sets: shellSets, client = httpSchemaClient }: SchemaSectionProps) {
+export function SchemaSection({ status, summary, sets: shellSets, client = httpSchemaClient, exportClient }: SchemaSectionProps) {
   const hash = useHash();
   const params = useMemo(() => parseSchemaParams(hash), [hash]);
   const update = (patch: Partial<SchemaParams>) => {
@@ -265,6 +276,18 @@ export function SchemaSection({ status, summary, sets: shellSets, client = httpS
     [catReq.state, indexVersion],
   );
   const popovers = usePopoverHost();
+  // What a Supabase project has besides tables (ADR 0130), once per run and
+  // editor choice; a failed request leaves the groups out.
+  const { requestEditor } = useEditor();
+  const loadObjects = client.objects?.bind(client);
+  const objectsReq = useApiRequest<SchemaObjects>(
+    setsRun === null || loadObjects === undefined ? null : JSON.stringify(["schema-objects", setsRun, reload, requestEditor ?? null]),
+    (signal) => (loadObjects === undefined ? Promise.reject(new Error("no objects request")) : loadObjects({ ...withEditor(requestEditor) }, { signal })),
+    requestEditor === undefined,
+  );
+  const objects = objectsReq.state.kind === "ok" ? objectsReq.state.data : null;
+  const objectList = useMemo(() => objectGroups(objects, params.tests), [objects, params.tests]);
+  const selObject = params.tab === "tables" && params.sel !== null ? (objectList.flatMap((g) => g.objects).find((o) => o.node.identity === params.sel) ?? null) : null;
 
   // Selection (section 8): group from set=, else from the selection, else
   // the first visible group; a selection outside the visible groups falls
@@ -289,7 +312,7 @@ export function SchemaSection({ status, summary, sets: shellSets, client = httpS
   const selTable = group === null ? null : (group.tables.find((t) => t.node.identity === params.sel) ?? (params.tab === "overview" ? null : (group.tables[0] ?? null)));
   const selMigration = group === null ? null : (group.migrations.find((m) => m.id === params.mig) ?? group.migrations[0] ?? null);
 
-  const tableId = page?.kind === "home" && (params.tab === "tables" || (params.tab === "overview" && panelOpen)) ? (selTable?.node.identity ?? null) : null;
+  const tableId = page?.kind === "home" && ((params.tab === "tables" && selObject === null) || (params.tab === "overview" && panelOpen)) ? (selTable?.node.identity ?? null) : null;
   const migId = page?.kind === "home" && params.tab === "migrations" ? (selMigration?.id ?? null) : null;
   const tableReq = useSchemaTable(client, tableId, setsRun, reload);
   const migReq = useSchemaMigration(client, migId, setsRun, reload);
@@ -407,6 +430,10 @@ export function SchemaSection({ status, summary, sets: shellSets, client = httpS
       }}
     />
   );
+
+  const listed = groups.flatMap((g) => g.tables);
+  // The filter stands above the list of the Tables tab only.
+  const kept = params.tab === "tables" && query !== "" ? listed.filter((t) => matches(t, query)) : null;
 
   let body: ReactNode;
   const repo = sum?.repository ?? (status.kind === "ok" ? status.status.repository : "This repository");
@@ -606,8 +633,10 @@ export function SchemaSection({ status, summary, sets: shellSets, client = httpS
                   groups={groups}
                   query={query}
                   onQuery={setQuery}
-                  selected={selTable?.node.identity ?? null}
+                  selected={selObject?.node.identity ?? selTable?.node.identity ?? null}
                   selectedGroup={group}
+                  objects={objectList}
+                  onSelectObject={(id) => { update({ sel: id, set: null }); }}
                   onSelect={(id) => { selectTable(id); }}
                   onSelectGroup={(g) => { update({ set: groupKeyOf(g), sel: null }); }}
                   changed={changed}
@@ -625,6 +654,8 @@ export function SchemaSection({ status, summary, sets: shellSets, client = httpS
                       onEntry={(a) => { update({ a }); }}
                       onRetry={catReq.retry}
                     />
+                  ) : selObject !== null ? (
+                    <ObjectDetail o={selObject} ide={objects?.ide ?? null} />
                   ) : selTable === null ? (
                     <div className="grid h-full place-items-center p-6 text-center text-[13px] text-muted-foreground" data-testid="no-table">
                       {noTablesText(group)}
@@ -703,6 +734,18 @@ export function SchemaSection({ status, summary, sets: shellSets, client = httpS
         }}
         source={home ? (group?.source ?? null) : page?.kind === "tests_only" ? "migrations" : undefined}
         finishedAt={sets?.index?.finished_at ?? sum?.index?.finished_at ?? null}
+        exports={
+          listed.length > 0 && (
+            <ExportButton
+              workbook="tables"
+              title="Export tables and the code that uses them"
+              all={`All ${counted(listed.length, TABLES)}`}
+              shown={kept === null ? null : { label: `The ${counted(kept.length, TABLES)} shown`, rows: { tables: kept.map((t) => t.node.identity) } }}
+              tests={params.tests}
+              client={exportClient}
+            />
+          )
+        }
       />
       <FreshnessBanner status={status} />
       {body}

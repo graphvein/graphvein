@@ -150,18 +150,14 @@ func layerLines() string {
 func (s *Server) Close() { s.reader.Close() }
 
 // Serve runs one session over in and out (newline-delimited JSON-RPC, the
-// stdio transport of MCP) until the client closes in or ctx ends.
+// stdio transport of MCP) until the client closes in or ctx ends. Requests
+// read before in ends are answered first.
 // graphvein mcp passes its standard input and output; nothing else is a
 // transport of this server (no listener, no client).
 func (s *Server) Serve(ctx context.Context, in io.Reader, out io.Writer) error {
-	return s.sdk.Run(ctx, &sdk.IOTransport{Reader: io.NopCloser(in), Writer: nopWriteCloser{out}})
+	session := newStdio(in, out, answerWait)
+	return s.sdk.Run(ctx, &sdk.IOTransport{Reader: session, Writer: stdout{session}})
 }
-
-// nopWriteCloser keeps the caller's output open when the session ends,
-// as the SDK's StdioTransport does with stdout.
-type nopWriteCloser struct{ io.Writer }
-
-func (nopWriteCloser) Close() error { return nil }
 
 // tool is one registered tool. run fills the envelope; an error is a
 // refusal (*toolError) or a failed read.

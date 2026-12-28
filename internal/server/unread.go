@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -28,7 +29,7 @@ import (
 
 // This file serves GET /api/v0/unread, the "What Graphvein couldn't read"
 // page (T040, ADR 0089) under the claim contract
-// docs/contract/claims/couldnt-read.md (rows CR-1..CR-43 and D). Every part
+// docs/contract/claims/couldnt-read.md (rows CR-1..CR-60 and D). Every part
 // comes from the stored index; a part another endpoint serves is computed
 // by that endpoint's code (the explorer's lists from generateDocument, the
 // call status from statusOf, the compact shape from routeShapeSummary, the
@@ -76,6 +77,7 @@ const (
 	codeTSStructure        = "ts_structure_unread"
 	statusDynamicCall      = "dynamic"
 	statusWrapperCall      = "wrapper"
+	statusUnplacedCall     = outbound.CallStatusUnplaced
 	fileAttrExternal       = "unresolved_calls_external"
 	fileAttrUnknown        = "unresolved_calls_unknown"
 )
@@ -138,6 +140,19 @@ var unreadRows = []unreadRow{
 	{"CR-45", "calls with a path sent as written", "TestUnreadPathAsSent"},
 	{"CR-46", "registrations not read", "TestUnreadGapDiagnostics"},
 	{"CR-47", "commands and tools not read", "TestUnreadGapDiagnostics"},
+	{"CR-48", "folders left out for their name", "TestUnreadLeftOutFolders"},
+	{"CR-49", "`build` folders that are read", "TestBuildFolders"},
+	{"CR-50", "copied repositories", "TestCopiedRepositories"},
+	{"CR-51", "including a folder", "TestIncludeLine"},
+	{"CR-52", "Git did not answer", "TestUnreadLeftOutFolders"},
+	{"CR-53", "causes", "TestUnreadCauses"},
+	{"CR-54", "places that may add routes", "TestUnreadKnownFunctions"},
+	{"CR-55", "routes with part of their path", "TestUnreadCauses"},
+	{"CR-56", "languages without a reader", "TestUnreadCauses"},
+	{"CR-57", "routes and files counted once", "TestUnreadCauses"},
+	{"CR-58", "function calls not read", "TestUnreadCauses"},
+	{"CR-59", "calls with an unknown address", "TestUnreadCauses"},
+	{"CR-60", "TypeScript configurations not read", "TestUnreadConfigs"},
 	{"D", "default", "TestUnreadSynthetic"},
 }
 
@@ -291,6 +306,13 @@ type unreadResponse struct {
 	DepthCaps   unreadDepthCaps   `json:"depth_caps"`
 	Files       unreadFiles       `json:"files"`
 	CodeCalls   unreadCodeCalls   `json:"code_calls"`
+	// LeftOutFolders is rows CR-48 to CR-52 (leftout.go).
+	LeftOutFolders unreadLeftOut `json:"left_out_folders"`
+	// causes groups the lists for the reader (unread_causes.go), read only
+	// for unreadCausesPath.
+	causes []pageCause
+	// distinct are the counts of rows CR-55 to CR-58.
+	distinct distinctCounts
 	// registrationFiles is the number of files Files.Registrations names.
 	registrationFiles int
 }
@@ -532,6 +554,8 @@ type unreadRequest struct {
 	editor *editorChoice
 	// service keeps the items in one service's files (ADR 0116).
 	service string
+	// causes asks for the page's causes too (unreadCausesPath).
+	causes bool
 }
 
 func parseUnread(q url.Values) (unreadRequest, error) {
@@ -590,7 +614,8 @@ func emptyUnread(repository string, req unreadRequest, reason string) unreadResp
 		Files: unreadFiles{NotRead: unreadNotRead{unreadList: listOf[unreadFile](nil, req.limit), ByCategory: []categoryCount{}}, SyntaxErrors: listOf[unreadFile](nil, req.limit), ScannerGaps: listOf[unreadScanGap](nil, req.limit),
 			WithoutFacts:   unreadWithoutFacts{unreadPart: missingPart(reason), ByExtension: []extensionCount{}, ByCategory: []categoryCount{}, Files: listOf[unreadWithoutFact](nil, req.limit)},
 			RecordsDropped: listOf[unreadFile](nil, req.limit), StructureOutside: listOf[unreadFile](nil, req.limit), Registrations: listOf[unreadFile](nil, req.limit)},
-		CodeCalls: unreadCodeCalls{unreadPart: missingPart(reason), Languages: countedLanguages(), Files: listOf[unresolvedFile](nil, req.limit)},
+		CodeCalls:      unreadCodeCalls{unreadPart: missingPart(reason), Languages: countedLanguages(), Files: listOf[unresolvedFile](nil, req.limit)},
+		LeftOutFolders: missingLeftOut(reason, req.limit),
 	}
 }
 
@@ -608,6 +633,7 @@ func countedLanguages() []string {
 
 func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run, req unreadRequest) (unreadResponse, error) {
 	out := emptyUnread(h.opt.Repository, req, reasonNotIndexed)
+	all := &unreadAll{}
 	hashes, err := rd.fileHashes()
 	if err != nil {
 		return out, err
@@ -619,7 +645,8 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	if inService == nil {
 		inService = func(string) bool { return true }
 	}
-	p := h.newPresenter(hashes, req.editor)
+	noted := filesReadOf(ctx)
+	p := h.newPresenterReading(hashes, req.editor, noted.plain(h.opt.Root))
 	out.IDE = p.ide
 	out.Index = indexOf(runs)
 	if out.Index == nil {
@@ -703,6 +730,8 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 			return out, err
 		}
 		var unplaced []unplacedRoute
+		// The missing parts in front of a route without a full path.
+		inFront := map[string]bool{}
 		for _, u := range doc.X.Unresolved {
 			if !inService(u.File) {
 				continue
@@ -712,9 +741,14 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 			// unknown-prefix path is the production one.
 			if n, ok := routeNodes[u.Route]; ok {
 				item.PrefixUnknown = routePrefix(n, scopeProduction)
+				for _, m := range objects(n.Attributes[routepaths.MountAttribute]) {
+					key, _ := m["key"].(string)
+					inFront[key] = true
+				}
 			}
 			unplaced = append(unplaced, item)
 		}
+		all.unplaced = unplaced
 		out.RoutePaths.Unplaced = listOf(unplaced, req.limit)
 		var mounts []unreadMount
 		for _, m := range doc.Mounts {
@@ -723,6 +757,10 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 			}
 			mounts = append(mounts, unreadMount{Mount: m, IDE: at(m.File, contract.Span{StartLine: m.Line, EndLine: m.Line})})
 		}
+		// A part that stands only in front of routes with a full path by now
+		// decides nothing any more (row CR-55).
+		all.hops = mounts
+		all.mounts = slices.DeleteFunc(slices.Clone(mounts), func(m unreadMount) bool { return !inFront[m.Key] })
 		out.RoutePaths.Mounts = listOf(mounts, req.limit)
 	}
 	routeDiagnostics, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, []string{codeDynamicMethods, codeDynamicPattern, codeGoRoutesUnread, codeGoRoutesFailed, codeMountUnresolved, codeRegistrationUnread}, nil)
@@ -775,6 +813,7 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 			return lessFileLine(list[i].File, list[i].Line, list[j].File, list[j].Line)
 		})
 	}
+	all.dynamic, all.failed, all.mountsUnresolved, all.withheld, all.registrations = dynamic, failed, unresolvedMounts, withheld, registrations
 	out.RoutePaths.Failed, out.RoutePaths.MountsUnresolved = listOf(failed, req.limit), listOf(unresolvedMounts, req.limit)
 	out.RoutePaths.RoutesWithheld = listOf(withheld, req.limit)
 	out.RoutePaths.RegistrationsNotStored = listOf(registrations, req.limit)
@@ -785,6 +824,7 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	if err != nil {
 		return out, err
 	}
+	all.forms = forms
 	out.RoutePaths.Forms, out.RoutePaths.FormFilesNotCounted = &formTotal, &formFilesNotCounted
 	out.RoutePaths.Dynamic, out.RoutePaths.RouterForms = listOf(dynamic, req.limit), listOf(forms, req.limit)
 
@@ -798,7 +838,7 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 		if !inService(c.File) {
 			continue
 		}
-		if s := statusOf(c); inScope(c, req.scope) && (s == statusDynamicCall || s == statusWrapperCall) {
+		if s := statusOf(c); inScope(c, req.scope) && (s == statusDynamicCall || s == statusWrapperCall || s == statusUnplacedCall) {
 			gapCalls = append(gapCalls, c)
 		}
 		if _, _, ok := pathAsSent(c); ok && inScope(c, req.scope) {
@@ -832,12 +872,19 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	var dynamicCalls, wrapperCalls []unreadCall
 	for _, c := range gapCalls {
 		item := unreadCall{ID: c.Identity, Name: c.Name, Status: statusOf(c), Owner: owners[c.Identity], File: c.File, Line: lineOf(c), IDE: ideOf(c)}
-		if item.Status == statusDynamicCall {
+		switch item.Status {
+		case statusDynamicCall:
 			dynamicCalls = append(dynamicCalls, item)
-		} else {
+		case statusUnplacedCall:
+			// A path sent as written has a list of its own (row CR-45).
+			if _, _, sent := pathAsSent(c); !sent {
+				all.unplacedCalls = append(all.unplacedCalls, unplacedCall{item, unplacedOf(c).reason})
+			}
+		default:
 			wrapperCalls = append(wrapperCalls, item)
 		}
 	}
+	all.dynamicCalls, all.wrapperCalls, all.pathCalls = dynamicCalls, wrapperCalls, pathItems
 	out.ClientCalls.Dynamic, out.ClientCalls.Wrapper = listOf(dynamicCalls, req.limit), listOf(wrapperCalls, req.limit)
 
 	// Shapes and depth caps (rows CR-14..CR-17).
@@ -885,6 +932,7 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 			capped = append(capped, capRow)
 		}
 	}
+	all.without, all.invalid, all.sections, all.capped = without, invalid, sections, capped
 	out.Shapes.WithoutShape, out.Shapes.ShapeInvalid = listOf(without, req.limit), listOf(invalid, req.limit)
 	out.Shapes.SectionsNotRead = listOf(sections, req.limit)
 	out.DepthCaps.Routes = listOf(capped, req.limit)
@@ -951,7 +999,12 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 		}
 		scanner = append(scanner, unreadScanGap{Path: d.File, Code: d.Code, Message: d.Message})
 	}
+	all.scanner = scanner
 	out.Files.ScannerGaps = listOf(scanner, req.limit)
+	out.LeftOutFolders, all.folders, err = readLeftOut(rd, out.Index, req.limit, func(folder string) bool { return fileInScope(folder + "/_") }, func(folder string) *bool { return testOf(folder + "/_") })
+	if err != nil {
+		return out, err
+	}
 
 	// Files without facts and unresolved calls need a built-in run (row
 	// CR-2).
@@ -1050,6 +1103,11 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 		out.CodeCalls.External, out.CodeCalls.Unknown = &ext, &unk
 		out.CodeCalls.FilesCounted, out.CodeCalls.FilesNotCounted = &files, &notCounted
 	}
+	all.withoutFacts, all.unresolved = withoutFacts, unresolved
+	all.notRead, all.syntax, all.dropped, all.structure, all.unreadRegistrations = notRead, syntax, dropped, structure, unreadRegs
+	if out.BuiltinRun {
+		all.noCalls = readNoCalls(records, gapFile, fileInScope)
+	}
 	out.Files.WithoutFacts.Files = listOf(withoutFacts, req.limit)
 	out.CodeCalls.Files = listOf(unresolved, req.limit)
 	var notReadPaths []string
@@ -1090,8 +1148,21 @@ func unreadRead(ctx context.Context, h *apiHandler, rd *reader, runs []store.Run
 	for i := range out.Files.WithoutFacts.Files.Items {
 		out.Files.WithoutFacts.Files.Items[i].IDE = link(out.Files.WithoutFacts.Files.Items[i].File)
 	}
+	out.distinct = distinctOf(all)
 	out.Counts = countsOf(out)
-	return out, nil
+	if !req.causes {
+		return out, nil
+	}
+	all.known = readKnown(scoped)
+	if all.reach, err = h.callReach(rd, runs, calls, scoped, all.dynamicCalls, req.scope); err != nil {
+		return out, err
+	}
+	if !h.opt.noCheckout {
+		all.configs = readUnreadConfigs(h.opt.Root, hashes, all.structure, noted)
+	}
+	all.place = h.placeFinderNoting(hashes, req.editor, noted).at
+	out.causes, err = causesOf(&out, all, req.limit)
+	return out, err
 }
 
 // fileAttrRouterForms is the file node attribute holding a file's Go
@@ -1240,6 +1311,12 @@ const (
 	countRecordsDropped         = "files_records_dropped"
 	countStructureOutside       = "files_structure_outside_contract"
 	countRegistrationsNotRead   = "files_registrations_not_read"
+	countFoldersLeftOut         = "folders_left_out"
+	countUnplacedCalls          = "calls_unplaced"
+	countRoutesInPart           = "routes_path_in_part"
+	countRoutesWithGaps         = "routes_with_gaps"
+	countSourceFilesWithGaps    = "source_files_with_gaps"
+	countFilesWithoutCalls      = "files_without_function_calls"
 )
 
 // countsOf names every count of a page; null where the part is not
@@ -1286,6 +1363,12 @@ func countsOf(r unreadResponse) map[string]*int {
 	set(countStructureOutside, indexed, r.Files.StructureOutside.Total)
 	set(countRegistrationsNotRead, indexed, r.registrationFiles)
 	set(countWithoutFacts, r.Files.WithoutFacts.Available, r.Files.WithoutFacts.Files.Total)
+	set(countFoldersLeftOut, r.LeftOutFolders.Count != nil, deref(r.LeftOutFolders.Count))
+	set(countUnplacedCalls, indexed, r.distinct.unplacedCalls)
+	set(countRoutesInPart, doc, r.distinct.routesInPart)
+	set(countRoutesWithGaps, indexed, r.distinct.routesWithGaps)
+	set(countSourceFilesWithGaps, indexed, r.distinct.sourceFiles)
+	set(countFilesWithoutCalls, indexed && r.BuiltinRun, r.distinct.withoutCalls)
 	calls := r.CodeCalls.Available
 	set(countExternalCalls, calls, deref(r.CodeCalls.External))
 	set(countUnknownCalls, calls, deref(r.CodeCalls.Unknown))

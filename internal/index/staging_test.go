@@ -18,6 +18,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/postgres"
@@ -185,7 +186,7 @@ func TestStagingMatchesInMemory(t *testing.T) {
 				root := copyRepository(t, filepath.Join("../../testdata/repos", fixture))
 				memoryStore, memoryRepository := open()
 				stagedStore, stagedRepository := open()
-				memoryOpt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+				memoryOpt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 				opt := memoryOpt
 				opt.Repository = stagedRepository
 				first := stagingEmit(t, root, memoryStore, memoryOpt, false, extractFile)
@@ -290,7 +291,7 @@ func TestStagingInterruptedRun(t *testing.T) {
 				root, failure := copyRepository(t, "../../testdata/repos/"+c[0]), c[1]
 				ctx := context.Background()
 				clean, cleanRepository := open()
-				opt := Options{Repository: cleanRepository, GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+				opt := Options{Repository: cleanRepository, GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 				want := stagingEmit(t, root, clean, opt, false, extractFile)
 
 				s, repository := open()
@@ -323,7 +324,7 @@ func TestStagingFixtures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cache := filepath.Join(t.TempDir(), "cache")
+	cache := parsetest.CacheDir(t)
 	compared := 0
 	for _, e := range entries {
 		if !e.IsDir() {
@@ -430,7 +431,7 @@ func stagingPythonPrograms(t *testing.T, payloadReads int) {
 		ctx := context.Background()
 		memoryStore, memoryRepository := open()
 		stagedStore, stagedRepository := open()
-		memoryOpt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		memoryOpt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-13T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 		opt := memoryOpt
 		opt.Repository = stagedRepository
 		run := func(label string, factReads int) {
@@ -492,7 +493,7 @@ func TestDroppedPythonPayload(t *testing.T) {
 	stagingBackends(t, func(t *testing.T, open func() (store.Store, string)) {
 		memoryStore, memoryRepository := open()
 		stagedStore, stagedRepository := open()
-		opt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-24T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-24T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 		memory := stagingEmit(t, root, memoryStore, opt, false, extract)
 		opt.Repository = stagedRepository
 		for _, label := range []string{"first index", "re-index"} {
@@ -518,7 +519,7 @@ func TestPythonPayloadsOfSeveralRepositories(t *testing.T) {
 	stagingBackends(t, func(t *testing.T, open func() (store.Store, string)) {
 		ctx := context.Background()
 		s, main := open()
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		tree := func(command string) string {
 			root := t.TempDir()
 			for name, text := range map[string]string{
@@ -668,7 +669,7 @@ func TestRelinkReadsRouteSyntaxAgain(t *testing.T) {
 	stagingBackends(t, func(t *testing.T, open func() (store.Store, string)) {
 		memoryStore, memoryRepository := open()
 		stagedStore, stagedRepository := open()
-		opt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-23T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := Options{Repository: memoryRepository, GeneratedAt: "2026-12-23T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 		memory := stagingEmit(t, root, memoryStore, opt, false, extract)
 		opt.Repository = stagedRepository
 		released := stagingEmit(t, root, stagedStore, opt, true, extract)

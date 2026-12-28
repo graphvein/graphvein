@@ -1,6 +1,6 @@
 # ADR 0111 - Alembic revision payload and front end
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-20
 
 ## Context

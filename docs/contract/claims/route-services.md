@@ -1,6 +1,6 @@
 # Claim contract: the service of a route
 
-ADR 0116 (Proposed). Rows `RS-1`..`RS-20` say which service a stored file,
+ADR 0116. Rows `RS-1`..`RS-20` say which service a stored file,
 and so the route registered in it, belongs to. `internal/routeservice`
 implements them in one function that the API list, the Explorer, the
 generated OpenAPI documents, "try it", Couldn't read, Changes and the MCP

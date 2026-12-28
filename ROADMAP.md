@@ -54,8 +54,7 @@ done and checked.
   findings), agent-proposed decisions confirmed in the UI, and
   spec-versus-implementation drift.
 - An optional 3D view (not a condition for v1).
-- Release preparation: signed binaries, an npm wrapper package and a
-  documentation site.
+- Release preparation: signed binaries and a documentation site.
 
 ## After v1
 

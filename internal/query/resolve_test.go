@@ -49,3 +49,18 @@ func TestMatchOf(t *testing.T) {
 		t.Errorf("Resolve(Items) = %v, %v", resolving, partial)
 	}
 }
+
+// TestResolveSkipsRecords: a decision record never stands for the function or
+// file that a name means; only its identity names it.
+func TestResolveSkipsRecords(t *testing.T) {
+	checkout := contract.Node{Identity: "function:shop.go#Checkout", Kind: "function", Name: "Checkout", QualifiedName: "Checkout"}
+	file := contract.Node{Identity: "file:docs/adr/0001-a.md#docs%2Fadr%2F0001-a.md", Kind: "file", Name: "0001-a.md", QualifiedName: "docs/adr/0001-a.md"}
+	record := contract.Node{Identity: "decision_record:docs/adr/0001-a.md#docs%2Fadr%2F0001-a.md", Kind: "decision_record", Name: "Checkout", QualifiedName: "docs/adr/0001-a.md"}
+	left := contract.Node{Identity: "decision_left_out:docs/adr/0001-a.md#docs%2Fadr%2F0001-a.md", Kind: "decision_left_out", Name: "docs/adr/0001-a.md", QualifiedName: "docs/adr/0001-a.md"}
+	nodes := []contract.Node{record, left, checkout, file}
+	for term, want := range map[string]string{"Checkout": checkout.Identity, "docs/adr/0001-a.md": file.Identity, record.Identity: record.Identity} {
+		if got, partial := Resolve(term, nodes); len(got) != 1 || got[0].Identity != want || len(partial) != 0 {
+			t.Errorf("Resolve(%s) = %v, %v", term, got, partial)
+		}
+	}
+}

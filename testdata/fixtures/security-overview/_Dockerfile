@@ -1,0 +1,5 @@
+FROM node:24
+ARG NPM_TOKEN
+ENV SESSION_SECRET=planted-image-1 NODE_ENV=production
+ENV DB_PASSWORD planted-image-2
+RUN DATABASE_URL="postgresql://user:planted-build-1@localhost:5432/dummy" npm run build

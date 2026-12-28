@@ -1,0 +1,315 @@
+{
+  "GET /paints": {
+    "Shape": {
+      "body": {
+        "gaps": [
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/Envelope.java",
+                "function": "RequestContextHolder",
+                "line": 17
+              }
+            ],
+            "text": "Other code of the app may read the request directly"
+          }
+        ],
+        "items": [],
+        "state": "not_read"
+      },
+      "cookie": {
+        "gaps": [
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/Envelope.java",
+                "function": "RequestContextHolder",
+                "line": 17
+              }
+            ],
+            "text": "Other code of the app may read the request directly"
+          }
+        ],
+        "items": [],
+        "state": "not_read"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "gaps": [
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/Envelope.java",
+                "function": "RequestContextHolder",
+                "line": 17
+              }
+            ],
+            "text": "Other code of the app may read the request directly"
+          }
+        ],
+        "items": [],
+        "state": "not_read"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/custom/PaintController.java",
+          "kind": "fact",
+          "line": 11,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "gaps": [
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/Envelope.java",
+                "function": "RequestContextHolder",
+                "line": 17
+              }
+            ],
+            "text": "Other code of the app may read the request directly"
+          },
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/WebSettings.java",
+                "function": "setDisallowedFields",
+                "line": 34
+              }
+            ],
+            "text": "The app chooses which fields of Paint a request can set"
+          }
+        ],
+        "items": [
+          {
+            "access": "declared",
+            "name": "color",
+            "presence": "required",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/custom/PaintController.java",
+              "kind": "fact",
+              "line": 12,
+              "rule": "SH-J2"
+            },
+            "schema": {
+              "reason": "the app converts text to its own types (src/main/java/com/example/custom/WebSettings.java:21)",
+              "type": "unknown"
+            }
+          }
+        ],
+        "state": "partial"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/custom/PaintController.java",
+              "kind": "returned",
+              "line": 11,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "reason": "the app changes what its handlers return before it is sent (src/main/java/com/example/custom/Envelope.java:14)",
+              "type": "unknown"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": [
+      {
+        "file": "src/main/java/com/example/custom/PaintController.java",
+        "kind": "fact",
+        "line": 12,
+        "model": "enum:src/main/java/com/example/custom/Color.java#Color",
+        "name": "Color",
+        "rule": "SH-J2",
+        "section": "query"
+      }
+    ],
+    "Validation": null
+  },
+  "POST /paints": {
+    "Shape": {
+      "body": {
+        "gaps": [
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/Envelope.java",
+                "function": "RequestContextHolder",
+                "line": 17
+              }
+            ],
+            "text": "Other code of the app may read the request directly"
+          },
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/Decoded.java",
+                "function": "RequestBodyAdviceAdapter",
+                "line": 10
+              }
+            ],
+            "text": "The app changes request bodies before the handler reads them"
+          }
+        ],
+        "items": [
+          {
+            "content_type": "application/json",
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/custom/PaintController.java",
+              "kind": "fact",
+              "line": 17,
+              "rule": "SH-J7"
+            },
+            "schema": {
+              "reason": "the app changes request bodies before the handler reads them (src/main/java/com/example/custom/Decoded.java:10)",
+              "type": "unknown"
+            }
+          }
+        ],
+        "state": "partial"
+      },
+      "cookie": {
+        "gaps": [
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/Envelope.java",
+                "function": "RequestContextHolder",
+                "line": 17
+              }
+            ],
+            "text": "Other code of the app may read the request directly"
+          }
+        ],
+        "items": [],
+        "state": "not_read"
+      },
+      "follow": {
+        "chains": [],
+        "depth_limit": 6
+      },
+      "header": {
+        "gaps": [
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/Envelope.java",
+                "function": "RequestContextHolder",
+                "line": 17
+              }
+            ],
+            "text": "Other code of the app may read the request directly"
+          }
+        ],
+        "items": [],
+        "state": "not_read"
+      },
+      "models": [],
+      "path": {
+        "evidence": {
+          "chain": [],
+          "confidence": 1,
+          "file": "src/main/java/com/example/custom/PaintController.java",
+          "kind": "fact",
+          "line": 16,
+          "rule": "SH-J1"
+        },
+        "items": [],
+        "state": "provably_none"
+      },
+      "query": {
+        "gaps": [
+          {
+            "cause": "other",
+            "places": [
+              {
+                "file": "src/main/java/com/example/custom/Envelope.java",
+                "function": "RequestContextHolder",
+                "line": 17
+              }
+            ],
+            "text": "Other code of the app may read the request directly"
+          }
+        ],
+        "items": [],
+        "state": "not_read"
+      },
+      "responses": {
+        "gaps": [
+          {
+            "cause": "error_handling",
+            "text": "Errors thrown by called functions and error handlers may add responses"
+          }
+        ],
+        "items": [
+          {
+            "content_type": null,
+            "provenance": {
+              "chain": [],
+              "confidence": 1,
+              "file": "src/main/java/com/example/custom/PaintController.java",
+              "kind": "returned",
+              "line": 16,
+              "rule": "SH-J20"
+            },
+            "schema": {
+              "type": "null"
+            },
+            "status": "200"
+          }
+        ],
+        "state": "partial"
+      },
+      "security": {
+        "items": [],
+        "state": "not_read"
+      },
+      "security_schemes": [],
+      "version": 2
+    },
+    "Uses": null,
+    "Validation": null
+  }
+}

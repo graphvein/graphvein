@@ -13,6 +13,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 )
 
@@ -52,7 +53,7 @@ func TestSharedExpressionsKeepRouteFacts(t *testing.T) {
 	if len(jobs) < 500 {
 		t.Fatalf("found %d fixture files, want the repository's fixtures", len(jobs))
 	}
-	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,7 +132,7 @@ func TestNestedCallFactsAreLinear(t *testing.T) {
 	// garbage elsewhere in the process does not enter the difference.
 	measure := func(depth int) (retained int64, cached int) {
 		source := []byte(nested(depth))
-		results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+		results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 		if err != nil || results[0].Err != nil {
 			t.Fatal(results, err)
 		}

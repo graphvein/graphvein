@@ -203,6 +203,10 @@
         "framework": "express",
         "handler": "function:src/server.ts#listUsers",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -415,6 +419,10 @@
             "framework": "express",
             "handler": "function:src/server.ts#listUsers",
             "handler_inline": false,
+            "login_check": {
+              "state": "none_seen",
+              "version": 1
+            },
             "method": "GET",
             "middleware": [],
             "paths": [
@@ -1232,6 +1240,10 @@
         "framework": "express",
         "handler": "function:src/server.ts#listUsers",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [

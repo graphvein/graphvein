@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/generated"
 	"github.com/graphvein/graphvein/internal/golden"
 )
 
@@ -106,7 +107,7 @@ func TestGeneratedBundleOutput(t *testing.T) {
 	for _, m := range marker {
 		reached[m] = true
 	}
-	for _, m := range clients.BundleMarkers {
+	for _, m := range generated.BundleMarkers {
 		if !reached[m.ID] {
 			t.Errorf("the fixture never reaches marker %s", m.ID)
 		}

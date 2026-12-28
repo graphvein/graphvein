@@ -22,7 +22,7 @@ export function PreciseIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 12 12" aria-hidden="true" className={cn("size-3 flex-none", className)}>
       <circle cx="6" cy="6" r="6" fill="currentColor" />
-      <path d="M3.4 6.2l1.7 1.7 3.5-3.6" fill="none" stroke="var(--color-brand-soft)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3.4 6.2l1.7 1.7 3.5-3.6" fill="none" stroke="var(--color-precise-soft)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -43,7 +43,7 @@ export function LabelTag({ precise, children }: { precise: boolean; children: Re
     <span
       className={cn(
         "inline-flex h-[18px] items-center gap-1 rounded-[5px] border pr-1.5 pl-1 text-[11px] whitespace-nowrap",
-        precise ? "border-brand/35 bg-brand-soft font-semibold text-brand-text" : "border-never-bar font-medium text-muted-foreground",
+        precise ? "border-precise-bar/35 bg-precise-soft font-semibold text-precise" : "border-never-bar font-medium text-muted-foreground",
       )}
     >
       {precise ? <PreciseIcon className="size-[11px]" /> : <BestEffortIcon className="size-[11px]" />}

@@ -1,8 +1,7 @@
 /* Graphvein design tokens, copied verbatim from the M5 mockup
    (the T016 M5 mockup, an internal design record): shadcn base, brand, transports,
    call statuses, freshness, methods, overlay, radius, fonts and sidebar
-   width. Values are HSL triplets used as hsl(var(--name)); their WCAG AA
-   text contrast was checked in M5. The dark block applies when <html> has
+   width. Values are HSL triplets used as hsl(var(--name)). The dark block applies when <html> has
    data-theme="dark": this browser's Appearance choice, or the OS setting
    when the choice is System (lib/themeChoice.ts, public/theme.js). Tokens the shell does not use yet (transports,
    call statuses, methods) are here so later views only consume them.
@@ -19,17 +18,26 @@
    --edge (lines), --canvas and --dotgrid (the Flow canvas).
    T024b added --action* for the server action transport, a teal chosen so
    --action-bar keeps CIEDE2000 delta E of at least 24 to every other
-   *-bar colour and --brand in both themes (28.9 light, 24.3 dark). */
+   *-bar colour and --brand in both themes (28.9 light, 24.3 dark).
+
+   Colour presets (ADR 0141). The first two rules hold what every preset
+   shares: the colours with a meaning, light and dark. The rules after them
+   are the presets, each light and dark: neutrals, brand family, code and
+   graph grounds and the corner radius, nothing else. The brand colour has
+   no meaning of its own: database links (--sql*), links from another
+   project (--across*) and "precise" (--precise*) have their own tokens.
+   A preset needs 24 between --brand and the coloured statuses and 15
+   between --brand and every *-bar colour (CIEDE2000). presets.test.ts
+   checks this, the contrasts and the set of tokens for every preset.
+   Ink is the default and needs no attribute. The preset rules match any
+   element, so the Settings page can draw a small preview of each one.
+
+   T164 added --login-none*, the mark of a route without a login check
+   seen: a raspberry of its own, not the brand, --unmatched or --dynamic.
+   No hue that reads as a colour reaches 24 in both themes any more; this
+   one keeps 23.0 light and 17.5 dark to the nearest *-bar (--ipc-bar).
+   Its shape is its own too (lib/markers.ts). */
 :root {
-  /* shadcn base, light = stock zinc */
-  --background: 0 0% 100%; --foreground: 240 10% 3.9%;
-  --card: 0 0% 100%; --popover: 0 0% 100%;
-  --muted: 240 4.8% 95.9%; --muted-foreground: 240 3.8% 42%;
-  --accent: 240 4.8% 95.9%; --border: 240 5.9% 90%; --input: 240 5.9% 88%;
-  --sidebar: 240 5% 98%;
-  --radius: 0.5rem;
-  /* Graphvein brand */
-  --brand: 245 58% 51%; --brand-foreground: 0 0% 100%; --brand-soft: 245 85% 96.5%; --brand-text: 245 58% 46%;
   --ring: var(--brand);
   /* transports */
   --http: 196 90% 30%; --http-soft: 196 85% 94.5%; --http-bar: 196 85% 42%;
@@ -44,15 +52,21 @@
   --wrapper: 62 90% 22%; --wrapper-soft: 60 85% 91%; --wrapper-bar: 64 90% 46%;
   --never: 240 4% 42%; --never-soft: 240 5% 94%; --never-bar: 240 5% 74%;
   --other: 30 8% 30%; --other-soft: 30 12% 93%; --other-bar: 30 8% 34%;
-  /* freshness */
-  --stale: 38 95% 52%; --stale-foreground: 26 90% 11%; --fresh: var(--linked); --fresh-soft: var(--linked-soft);
+  /* database links; links from another project; "precise" */
+  --sql: 245 58% 46%; --sql-soft: 245 85% 96.5%; --sql-bar: 245 58% 51%;
+  --across: 245 58% 46%; --across-soft: 245 85% 96.5%; --across-bar: 245 58% 51%;
+  --precise: 245 58% 46%; --precise-soft: 245 85% 96.5%; --precise-bar: 245 58% 51%;
+  /* written or read by the user's agent */
+  --agent: 292 38% 40%; --agent-soft: 292 45% 95.5%; --agent-bar: 292 38% 48%;
+  /* no login check seen */
+  --login-none: 340 75% 30%; --login-none-soft: 340 75% 96%;
+  /* freshness; --stale-text is for words and icons, --stale for grounds */
+  --stale: 38 95% 52%; --stale-foreground: 26 90% 11%; --stale-text: 30 95% 31%; --fresh: var(--linked); --fresh-soft: var(--linked-soft);
   /* methods */
   --m-get: 221 70% 45%; --m-post: 142 72% 28%; --m-put: 262 55% 50%; --m-patch: 30 95% 33%; --m-delete: 0 72% 44%;
+  /* the logo tile, the same in every preset */
+  --logo: 218 60% 34%;
   --overlay: 240 10% 4% / .45;
-  /* code peek */
-  --code-bg: 240 5% 97.5%; --code-hl: 245 85% 96.5%; --code-sp: 245 80% 89%;
-  /* graph views */
-  --edge: 240 6% 30%; --canvas: 240 5% 98.5%; --dotgrid: 240 5% 86%;
   --sans: Inter, "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --sbw: 232px;
@@ -64,13 +78,6 @@
   --accent-foreground: var(--foreground); --destructive: var(--unmatched);
 }
 [data-theme="dark"]:root {
-  /* Graphvein dark: indigo-tinted ink instead of neutral zinc */
-  --background: 234 24% 7%; --foreground: 232 33% 95%;
-  --card: 234 22% 9.5%; --popover: 234 22% 10.5%;
-  --muted: 234 18% 15%; --muted-foreground: 232 16% 70%;
-  --accent: 234 20% 16%; --border: 234 16% 18.5%; --input: 234 16% 22%;
-  --sidebar: 234 25% 6%;
-  --brand: 246 95% 77%; --brand-foreground: 246 50% 11%; --brand-soft: 246 45% 19%; --brand-text: 246 100% 83%;
   --http: 192 85% 64%; --http-soft: 196 60% 15%; --http-bar: 194 80% 52%;
   --ipc: 322 85% 77%; --ipc-soft: 322 40% 17%; --ipc-bar: 322 70% 62%;
   --action: 176 75% 62%; --action-soft: 176 50% 14%; --action-bar: 176 95% 58%;
@@ -82,11 +89,86 @@
   --wrapper: 60 75% 64%; --wrapper-soft: 62 45% 14%; --wrapper-bar: 62 75% 50%;
   --never: 232 12% 66%; --never-soft: 234 16% 17%; --never-bar: 234 12% 38%;
   --other: 30 14% 78%; --other-soft: 30 10% 17%; --other-bar: 30 10% 72%;
-  --stale: 40 96% 58%; --stale-foreground: 30 90% 9%;
+  --sql: 246 100% 83%; --sql-soft: 246 45% 19%; --sql-bar: 246 95% 77%;
+  --across: 246 100% 83%; --across-soft: 246 45% 19%; --across-bar: 246 95% 77%;
+  --precise: 246 100% 83%; --precise-soft: 246 45% 19%; --precise-bar: 246 95% 77%;
+  --agent: 292 48% 78%; --agent-soft: 292 28% 17%; --agent-bar: 292 45% 66%;
+  --login-none: 344 90% 80%; --login-none-soft: 344 40% 17%;
+  --stale: 40 96% 58%; --stale-foreground: 30 90% 9%; --stale-text: 40 95% 63%;
   --m-get: 216 95% 74%; --m-post: 145 60% 60%; --m-put: 262 85% 80%; --m-patch: 40 95% 63%; --m-delete: 2 92% 74%;
   --overlay: 234 40% 3% / .66;
+  color-scheme: dark;
+}
+/* Ink, the default */
+:root, [data-preset="ink"] {
+  --radius: 0.375rem;
+  --background: 210 22% 97.5%; --foreground: 215 35% 11%; --card: 0 0% 100%; --popover: 0 0% 100%;
+  --muted: 212 20% 95%; --muted-foreground: 214 12% 37%; --accent: 212 20% 95%;
+  --border: 212 15% 85%; --input: 212 14% 80%; --sidebar: 212 20% 95%;
+  --brand: 218 65% 20%; --brand-foreground: 0 0% 100%; --brand-soft: 216 70% 94%; --brand-text: 218 62% 24%;
+  --code-bg: 212 22% 96%; --code-hl: 216 70% 94%; --code-sp: 216 60% 80%;
+  --edge: 215 16% 32%; --canvas: 210 20% 97%; --dotgrid: 212 14% 82%;
+}
+[data-theme="dark"]:root, [data-preset="ink"][data-theme="dark"] {
+  --background: 216 28% 7.5%; --foreground: 212 25% 93%; --card: 216 24% 11%; --popover: 216 24% 12.5%;
+  --muted: 216 20% 16.5%; --muted-foreground: 213 12% 68%; --accent: 216 20% 18%;
+  --border: 216 16% 21%; --input: 216 15% 26%; --sidebar: 216 30% 6%;
+  --brand: 216 90% 87%; --brand-foreground: 218 60% 13%; --brand-soft: 216 42% 23.5%; --brand-text: 214 95% 85%;
+  --code-bg: 216 28% 8%; --code-hl: 216 42% 23.5%; --code-sp: 216 45% 38%;
+  --edge: 213 12% 70%; --canvas: 216 28% 6.5%; --dotgrid: 216 15% 18%;
+}
+/* Paper */
+[data-preset="paper"] {
+  --radius: 0.375rem;
+  --background: 44 38% 96.2%; --foreground: 30 18% 11%; --card: 45 50% 98.5%; --popover: 45 50% 98.5%;
+  --muted: 42 30% 93.8%; --muted-foreground: 34 11% 35%; --accent: 42 30% 93.8%;
+  --border: 40 18% 82%; --input: 40 16% 76%; --sidebar: 43 32% 94.2%;
+  --brand: 222 55% 20%; --brand-foreground: 45 50% 98%; --brand-soft: 218 48% 93.4%; --brand-text: 222 58% 26%;
+  --code-bg: 44 38% 96.5%; --code-hl: 218 48% 93.4%; --code-sp: 218 46% 80%;
+  --edge: 32 10% 33%; --canvas: 44 38% 96.2%; --dotgrid: 40 16% 80%;
+}
+[data-preset="paper"][data-theme="dark"] {
+  --background: 30 10% 8%; --foreground: 40 22% 92%; --card: 32 9% 11%; --popover: 32 9% 12.5%;
+  --muted: 32 8% 16.5%; --muted-foreground: 36 9% 67%; --accent: 32 8% 18%;
+  --border: 32 7% 21.5%; --input: 32 7% 27%; --sidebar: 30 11% 6.5%;
+  --brand: 220 85% 88%; --brand-foreground: 222 50% 12%; --brand-soft: 218 24% 23%; --brand-text: 218 90% 84.5%;
+  --code-bg: 30 10% 8%; --code-hl: 218 24% 23%; --code-sp: 218 32% 39%;
+  --edge: 36 8% 70%; --canvas: 30 10% 7%; --dotgrid: 32 7% 18.5%;
+}
+/* Forest */
+[data-preset="forest"] {
+  --radius: 0.5rem;
+  --background: 95 14% 97%; --foreground: 150 18% 10%; --card: 80 25% 99%; --popover: 80 25% 99%;
+  --muted: 100 12% 94.5%; --muted-foreground: 140 7% 36%; --accent: 100 12% 94.5%;
+  --border: 110 8% 83%; --input: 110 7% 77%; --sidebar: 100 13% 94.8%;
+  --brand: 158 58% 14%; --brand-foreground: 0 0% 100%; --brand-soft: 140 38% 91.8%; --brand-text: 158 55% 17%;
+  --code-bg: 95 12% 95.5%; --code-hl: 140 38% 91.8%; --code-sp: 142 34% 77%;
+  --edge: 145 8% 32%; --canvas: 95 14% 97%; --dotgrid: 110 8% 80%;
+}
+[data-preset="forest"][data-theme="dark"] {
+  --background: 156 16% 7%; --foreground: 110 14% 92%; --card: 154 13% 10.5%; --popover: 154 13% 12%;
+  --muted: 152 9% 15.5%; --muted-foreground: 130 7% 67%; --accent: 152 8% 16.5%;
+  --border: 150 8% 21%; --input: 150 8% 26.5%; --sidebar: 156 18% 5.5%;
+  --brand: 160 80% 93%; --brand-foreground: 156 45% 10%; --brand-soft: 148 24% 19.5%; --brand-text: 150 55% 85%;
+  --code-bg: 156 16% 7.5%; --code-hl: 148 24% 19.5%; --code-sp: 146 24% 36%;
+  --edge: 130 7% 70%; --canvas: 156 16% 6%; --dotgrid: 150 8% 18%;
+}
+/* Indigo, the look before the presets */
+[data-preset="indigo"] {
+  --radius: 0.5rem;
+  --background: 0 0% 100%; --foreground: 240 10% 3.9%; --card: 0 0% 100%; --popover: 0 0% 100%;
+  --muted: 240 4.8% 95.9%; --muted-foreground: 240 3.8% 42%; --accent: 240 4.8% 95.9%;
+  --border: 240 5.9% 90%; --input: 240 5.9% 88%; --sidebar: 240 5% 98%;
+  --brand: 245 58% 51%; --brand-foreground: 0 0% 100%; --brand-soft: 245 85% 96.5%; --brand-text: 245 58% 46%;
+  --code-bg: 240 5% 97.5%; --code-hl: 245 85% 96.5%; --code-sp: 245 80% 89%;
+  --edge: 240 6% 30%; --canvas: 240 5% 98.5%; --dotgrid: 240 5% 86%;
+}
+[data-preset="indigo"][data-theme="dark"] {
+  --background: 234 24% 7%; --foreground: 232 33% 95%; --card: 234 22% 9.5%; --popover: 234 22% 10.5%;
+  --muted: 234 18% 15%; --muted-foreground: 232 16% 70%; --accent: 234 20% 16%;
+  --border: 234 16% 18.5%; --input: 234 16% 22%; --sidebar: 234 25% 6%;
+  --brand: 246 95% 77%; --brand-foreground: 246 50% 11%; --brand-soft: 246 45% 19%; --brand-text: 246 100% 83%;
   --code-bg: 234 24% 7%; --code-hl: 246 45% 19%; --code-sp: 246 55% 36%;
   --edge: 232 14% 72%; --canvas: 234 24% 6%; --dotgrid: 234 14% 17%;
-  color-scheme: dark;
 }
 @media (max-width: 1400px) { :root { --sbw: 204px; } }

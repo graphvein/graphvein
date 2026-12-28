@@ -10,6 +10,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -56,7 +57,7 @@ func checkFlipCause(t *testing.T, repo, older string, want int) {
 		}
 		defer s.Close()
 		var after bytes.Buffer
-		opt := index.Options{Repository: "flip", GeneratedAt: "2026-11-16T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+		opt := index.Options{Repository: "flip", GeneratedAt: "2026-11-16T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 		if _, err := index.Emit(ctx, filepath.Join("..", "..", "testdata", "repos", repo), s, &after, opt); err != nil {
 			t.Fatal(err)
 		}

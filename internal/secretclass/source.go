@@ -26,10 +26,8 @@ var secretContext = []string{"password", "passwd", "passphrase", "pwd", "secret"
 	"access-key", "private_key", "privatekey", "auth", "bearer", "dsn", "salt", "signature", "sequelize(", "passcode", "hmac", "jwt", "session", "sid", "-----begin", "hooks.slack.com", "webhooks/", "api.telegram.org", "otp", ".key", "'key'", "\"key\"", "://"}
 
 var (
-	sourceUserInfo  = regexp.MustCompile("//([^\\s\"'`<>@]+)@")
-	sourceParameter = regexp.MustCompile("(?:[?&;#]|\\\\u0026|&amp;)[A-Za-z_][A-Za-z0-9_.\\-\\[\\]]*=([^\\s\"'`&;#<>\\\\]+)")
-	sourceUser      = regexp.MustCompile("[^\\s\"'`@/:]+:([^\\s\"'`@/]+)@")
-	sourceQuoted    = []*regexp.Regexp{regexp.MustCompile(`"((?:[^"\\\n]|\\.)*)"`), regexp.MustCompile(`'((?:[^'\\\n]|\\.)*)'`), regexp.MustCompile("`((?:[^`\\\\\\n]|\\\\.)*)`"),
+	sourceUserInfo = regexp.MustCompile("//([^\\s\"'`<>@]+)@")
+	sourceQuoted   = []*regexp.Regexp{regexp.MustCompile(`"((?:[^"\\\n]|\\.)*)"`), regexp.MustCompile(`'((?:[^'\\\n]|\\.)*)'`), regexp.MustCompile("`((?:[^`\\\\\\n]|\\\\.)*)`"),
 		// What stands between two quotes of any kind, whichever pair up.
 		regexp.MustCompile("[^\"'`\n]+")}
 )
@@ -74,17 +72,19 @@ func SourceLiterals(source string) []Literal {
 				add(m[2]+k+1, m[3], true)
 			}
 		}
-		for _, m := range sourceUser.FindAllStringSubmatchIndex(source, -1) {
-			add(m[2], m[3], true)
+		for _, m := range userPasswords(source) {
+			add(m.start, m.end, true)
 		}
 	}
 	if strings.Contains(source, "=") {
-		for _, m := range sourceParameter.FindAllStringSubmatchIndex(source, -1) {
-			add(m[2], m[3], true)
+		for _, m := range parameterValues(source) {
+			add(m.start, m.end, true)
 		}
 	}
-	for _, m := range webhook.FindAllStringSubmatchIndex(source, -1) {
-		add(m[4], m[5], true)
+	if holdsOne(source, webhookSigns) {
+		for _, m := range webhook.FindAllStringSubmatchIndex(source, -1) {
+			add(m[4], m[5], true)
+		}
 	}
 	for i := 0; i < len(source); {
 		if !pieceChar(source[i]) {
@@ -139,6 +139,101 @@ func SourceLiterals(source string) []Literal {
 		return out[i].End > out[j].End
 	})
 	return out
+}
+
+// byteSet is a set of bytes.
+type byteSet [256]bool
+
+func bytesOf(ranges string, others string) (set byteSet) {
+	for i := 0; i+1 < len(ranges); i += 2 {
+		for c := int(ranges[i]); c <= int(ranges[i+1]); c++ {
+			set[c] = true
+		}
+	}
+	for i := range len(others) {
+		set[others[i]] = true
+	}
+	return set
+}
+
+var (
+	addressStart = bytesOf("", "?&;#\\")
+	nameStart    = bytesOf("AZaz", "_")
+	namePart     = bytesOf("AZaz09", "_.-[]")
+	valueEnd     = bytesOf("", " \t\n\f\r\"'`&;#<>\\")
+	userEnd      = bytesOf("", " \t\n\f\r\"'`@/")
+)
+
+// parameterValues finds the values of the parameters of an address or a
+// connection string: what the group of
+//
+//	(?:[?&;#]|\\u0026|&amp;)[A-Za-z_][A-Za-z0-9_.\-\[\]]*=([^\s"'`&;#<>\\]+)
+//
+// holds in each match. It is written out because every source with an equals
+// sign is read, and the expression costs many times as much.
+func parameterValues(source string) []span {
+	var out []span
+	// value is where the value of a parameter named at i stands.
+	value := func(i int) (span, bool) {
+		if i >= len(source) || !nameStart[source[i]] {
+			return span{}, false
+		}
+		for i++; i < len(source) && namePart[source[i]]; i++ {
+		}
+		if i >= len(source) || source[i] != '=' {
+			return span{}, false
+		}
+		start := i + 1
+		for i = start; i < len(source) && !valueEnd[source[i]]; i++ {
+		}
+		return span{start, i}, i > start
+	}
+	for i := 0; i < len(source); i++ {
+		if !addressStart[source[i]] {
+			continue
+		}
+		var v span
+		found := false
+		if source[i] == '\\' {
+			if strings.HasPrefix(source[i:], `\u0026`) {
+				v, found = value(i + len(`\u0026`))
+			}
+		} else if v, found = value(i + 1); !found && strings.HasPrefix(source[i:], "&amp;") {
+			v, found = value(i + len("&amp;"))
+		}
+		if found {
+			out = append(out, v)
+			i = v.end - 1
+		}
+	}
+	return out
+}
+
+// userPasswords finds the passwords of "user:password@": what the group of
+//
+//	[^\s"'`@/:]+:([^\s"'`@/]+)@
+//
+// holds in each match, read back from each "@".
+func userPasswords(source string) []span {
+	var out []span
+	for from := 0; ; {
+		k := strings.IndexByte(source[from:], '@')
+		if k < 0 {
+			return out
+		}
+		at := from + k
+		start := at
+		for start > from && !userEnd[source[start-1]] {
+			start--
+		}
+		for start < at && source[start] == ':' {
+			start++
+		}
+		if colon := strings.IndexByte(source[start:at], ':'); colon >= 0 && start+colon+1 < at {
+			out = append(out, span{start + colon + 1, at})
+		}
+		from = at + 1
+	}
 }
 
 // window is a byte range whose literals are suspect.

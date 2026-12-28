@@ -133,7 +133,7 @@ describe("focusOf", () => {
     const m = buildMap(archGolden("synthetic"), DEFAULT_SHOW, null);
     expect(focusOf(m, { node: null, edge: null })).toBeNull();
     const f = focusOf(m, { node: "c:app", edge: null });
-    expect([...(f?.nodes ?? [])].sort()).toEqual(["c:app", "c:ui", "database:ledger"]);
+    expect([...(f?.nodes ?? [])].sort()).toEqual(["c:app", "c:svc", "c:ui", "database:ledger"]);
     const link = m.edges.find((e) => e.type === "link");
     const fe = focusOf(m, { node: null, edge: link?.id ?? null });
     expect(fe?.edges.size).toBe(1);

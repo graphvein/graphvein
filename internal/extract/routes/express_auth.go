@@ -372,6 +372,7 @@ type routeLayer struct {
 	expression  string
 	group       string
 	conditional bool
+	handlers    []facts.RouteExpr
 }
 
 // addRouteLayer records registration c on object as a route layer.
@@ -404,6 +405,7 @@ func (x *expressAuth) routeLayer(file string, c facts.RouteCall, step chainStep)
 		names = append(names, whitespace(a.Text))
 	}
 	l.expression = strings.Join(names, ", ")
+	l.handlers = args
 	return l
 }
 

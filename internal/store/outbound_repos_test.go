@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/projectlink"
 	"github.com/graphvein/graphvein/internal/store"
 )
@@ -36,7 +37,7 @@ func TestOutboundRepos(t *testing.T) {
 		calls := map[string]map[string]string{}
 		for _, m := range []string{"orders", "users", "billing", "ledger"} {
 			var stream bytes.Buffer
-			opt := index.Options{Repository: m, GeneratedAt: "2026-12-14T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+			opt := index.Options{Repository: m, GeneratedAt: "2026-12-14T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 			if _, err := index.Emit(ctx, filepath.Join(root, m), s, &stream, opt); err != nil {
 				t.Fatal(err)
 			}

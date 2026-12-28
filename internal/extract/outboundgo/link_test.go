@@ -39,14 +39,14 @@ func TestRowsReached(t *testing.T) {
 		id, form, sub := strings.Cut(tag, "/")
 		switch {
 		case id == outbound.RowUnknown && sub && unread[form]:
-		case id == "OB-GO4" && sub && (form == outbound.FormatSprintf || form == outbound.JoinNetURL):
+		case id == "OB-GO4" && sub && (form == outbound.FormatSprintf || form == outbound.FormatGoAppend || form == outbound.FormatURLString || form == outbound.JoinNetURL):
 		case known[id] && !sub:
 		case id == outbound.RowProjectIdentity && sub:
 		default:
 			t.Errorf("tag %q names no row of the tables", tag)
 		}
 	}
-	want := []string{"OB-GO1", "OB-GO2", "OB-GO3", "OB-GO4/fmt.Sprintf", "OB-GO4/net/url", "OB-GO6", "OB-A1", "OB-A3", "OB-A4", "OB-A5", "OB-A6", "OB-A7", "OB-E3", "SI-E1", "SI-6",
+	want := []string{"OB-GO1", "OB-GO2", "OB-GO3", "OB-GO4/fmt.Sprintf", "OB-GO4/net/url", "OB-GO4/+=", "OB-GO4/url.URL.String", "OB-GO6", "OB-A1", "OB-A3", "OB-A4", "OB-A5", "OB-A6", "OB-A7", "OB-E3", "SI-E1", "SI-6",
 		"OB-U/request_not_stored", "OB-U/do_receiver_unknown", "OB-U/proxy_director_changed", "OB-U/request_not_sent"}
 	for _, w := range want {
 		if l.rows[w] == 0 {

@@ -1,0 +1,203 @@
+{
+  "records": {
+    "docs/adr/0001-keep-orders-in-postgres.md": "1. Keep orders in Postgres accepted",
+    "docs/adr/0002-send-mail-from-a-queue.md": "2. Send mail from a queue",
+    "docs/adr/0003-cache-prices.md": "Cache prices",
+    "docs/adr/0004-send-mail-through-a-provider.md": "Send mail through a provider accepted",
+    "docs/adr/0006-tenants/decision.md": "One database per tenant rejected",
+    "docs/adr/0007-email-template-engine.md": "Choose an email template engine",
+    "docs/rfcs/2025-08-01-search.md": "2025-08-01-search.md accepted",
+    "docs/rfcs/2025-09-01-export.md": "Export of orders",
+    "keps/sig-shop/0041-refunds/README.md": "KEP-0041: Refunds",
+    "keps/sig-shop/0042-returns/README.md": "KEP-0042: Returns",
+    "packages/web/docs/adr/0001-forms.adoc": "Forms without a library proposed",
+    "packages/web/docs/adr/0002-tables.md": "Tables: one component superseded",
+    "text/0007-units.md": "Units in prices"
+  },
+  "left_out": {
+    "docs/adr/0005-no-status-here.md": "document",
+    "docs/adr/0008-old-plan.rst": "other_format",
+    "docs/adr/README.md": "index",
+    "docs/adr/adr-template.md": "template",
+    "docs/adr/glossary.md": "document",
+    "docs/fr/adr/0003-cache-prices.md": "translation",
+    "testdata/docs/adr/0001-sample.md": "test_data"
+  },
+  "edges": [
+    {
+      "edge": "record_amends",
+      "from": "decision_record:docs/adr/0003-cache-prices.md#docs%2Fadr%2F0003-cache-prices.md",
+      "to": "decision_record:docs/adr/0001-keep-orders-in-postgres.md#docs%2Fadr%2F0001-keep-orders-in-postgres.md",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "docs/adr/0003-cache-prices.md:6"
+      ]
+    },
+    {
+      "edge": "record_amends",
+      "from": "decision_record:docs/adr/0004-send-mail-through-a-provider.md#docs%2Fadr%2F0004-send-mail-through-a-provider.md",
+      "to": "decision_record:docs/adr/0007-email-template-engine.md#docs%2Fadr%2F0007-email-template-engine.md",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "docs/adr/0007-email-template-engine.md:3"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0001-keep-orders-in-postgres.md#docs%2Fadr%2F0001-keep-orders-in-postgres.md",
+      "to": "compose_identity:compose.yaml#orders",
+      "provenance": "inferred",
+      "confidence": 0.3,
+      "evidence": [
+        "docs/adr/0001-keep-orders-in-postgres.md:13"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0001-keep-orders-in-postgres.md#docs%2Fadr%2F0001-keep-orders-in-postgres.md",
+      "to": "file:services/orders/list.go#services%2Forders%2Flist.go",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "docs/adr/0001-keep-orders-in-postgres.md:12"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0001-keep-orders-in-postgres.md#docs%2Fadr%2F0001-keep-orders-in-postgres.md",
+      "to": "file:services/orders/store.go#services%2Forders%2Fstore.go",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "docs/adr/0001-keep-orders-in-postgres.md:11"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0001-keep-orders-in-postgres.md#docs%2Fadr%2F0001-keep-orders-in-postgres.md",
+      "to": "route:services/orders/server.js#GET%20%2Fapi%2Forders",
+      "provenance": "inferred",
+      "confidence": 0.3,
+      "evidence": [
+        "docs/adr/0001-keep-orders-in-postgres.md:13"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0001-keep-orders-in-postgres.md#docs%2Fadr%2F0001-keep-orders-in-postgres.md",
+      "to": "route:services/orders/server.js#GET%20%2Fapi%2Forders%2F%3Aid",
+      "provenance": "inferred",
+      "confidence": 0.3,
+      "evidence": [
+        "docs/adr/0001-keep-orders-in-postgres.md:12"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0001-keep-orders-in-postgres.md#docs%2Fadr%2F0001-keep-orders-in-postgres.md",
+      "to": "route:services/orders/server.js#POST%20%2Fapi%2Forders",
+      "provenance": "inferred",
+      "confidence": 0.3,
+      "evidence": [
+        "docs/adr/0001-keep-orders-in-postgres.md:13"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0002-send-mail-from-a-queue.md#docs%2Fadr%2F0002-send-mail-from-a-queue.md",
+      "to": "decision_record:docs/adr/0004-send-mail-through-a-provider.md#docs%2Fadr%2F0004-send-mail-through-a-provider.md",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "docs/adr/0002-send-mail-from-a-queue.md:9"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0003-cache-prices.md#docs%2Fadr%2F0003-cache-prices.md",
+      "to": "file:services/orders/store.go#services%2Forders%2Fstore.go",
+      "provenance": "inferred",
+      "confidence": 0.3,
+      "evidence": [
+        "docs/adr/0003-cache-prices.md:10"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0004-send-mail-through-a-provider.md#docs%2Fadr%2F0004-send-mail-through-a-provider.md",
+      "to": "decision_record:docs/adr/0002-send-mail-from-a-queue.md#docs%2Fadr%2F0002-send-mail-from-a-queue.md",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "docs/adr/0004-send-mail-through-a-provider.md:10"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:docs/adr/0006-tenants/decision.md#docs%2Fadr%2F0006-tenants%2Fdecision.md",
+      "to": "compose_identity:compose.yaml#orders",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "docs/adr/0006-tenants/decision.md:9"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:packages/web/docs/adr/0001-forms.adoc#packages%2Fweb%2Fdocs%2Fadr%2F0001-forms.adoc",
+      "to": "decision_record:packages/web/docs/adr/0002-tables.md#packages%2Fweb%2Fdocs%2Fadr%2F0002-tables.md",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "packages/web/docs/adr/0001-forms.adoc:9"
+      ]
+    },
+    {
+      "edge": "record_names",
+      "from": "decision_record:packages/web/docs/adr/0001-forms.adoc#packages%2Fweb%2Fdocs%2Fadr%2F0001-forms.adoc",
+      "to": "file:packages/web/src/form.ts#packages%2Fweb%2Fsrc%2Fform.ts",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "packages/web/docs/adr/0001-forms.adoc:9"
+      ]
+    },
+    {
+      "edge": "record_replaces",
+      "from": "decision_record:docs/adr/0004-send-mail-through-a-provider.md#docs%2Fadr%2F0004-send-mail-through-a-provider.md",
+      "to": "decision_record:docs/adr/0002-send-mail-from-a-queue.md#docs%2Fadr%2F0002-send-mail-from-a-queue.md",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "docs/adr/0002-send-mail-from-a-queue.md:9",
+        "docs/adr/0004-send-mail-through-a-provider.md:6"
+      ]
+    },
+    {
+      "edge": "record_replaces",
+      "from": "decision_record:keps/sig-shop/0042-returns/README.md#keps%2Fsig-shop%2F0042-returns%2FREADME.md",
+      "to": "decision_record:keps/sig-shop/0041-refunds/README.md#keps%2Fsig-shop%2F0041-refunds%2FREADME.md",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "keps/sig-shop/0041-refunds/kep.yaml:3",
+        "keps/sig-shop/0042-returns/kep.yaml:4"
+      ]
+    },
+    {
+      "edge": "record_replaces",
+      "from": "decision_record:packages/web/docs/adr/0001-forms.adoc#packages%2Fweb%2Fdocs%2Fadr%2F0001-forms.adoc",
+      "to": "decision_record:packages/web/docs/adr/0002-tables.md#packages%2Fweb%2Fdocs%2Fadr%2F0002-tables.md",
+      "provenance": "fact",
+      "confidence": 1,
+      "evidence": [
+        "packages/web/docs/adr/0002-tables.md:5"
+      ]
+    }
+  ],
+  "diagnostics": [
+    "graphvein.yaml line 4: decisions.accepted_folders names docs/unused, which holds no decision record"
+  ]
+}

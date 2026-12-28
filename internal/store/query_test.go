@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/traverse"
@@ -47,7 +48,7 @@ func TestCLIFixtures(t *testing.T) {
 					}
 				}
 				var stream bytes.Buffer
-				if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+				if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}); err != nil {
 					t.Fatal(err)
 				}
 				if err := ingest.Stream(ctx, &stream, s); err != nil {
@@ -154,7 +155,7 @@ func TestTraversalCyclesAndBlindSpots(t *testing.T) {
 			t.Fatal(err)
 		}
 		var stream bytes.Buffer
-		if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+		if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}); err != nil {
 			t.Fatal(err)
 		}
 		if err := ingest.Stream(ctx, &stream, s); err != nil {
@@ -298,7 +299,7 @@ func TestTraversalCapsAndEnds(t *testing.T) {
 			t.Fatal(err)
 		}
 		var stream bytes.Buffer
-		if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+		if _, err := index.Emit(ctx, root, s, &stream, index.Options{Repository: "fixture", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}); err != nil {
 			t.Fatal(err)
 		}
 		if err := ingest.Stream(ctx, &stream, s); err != nil {

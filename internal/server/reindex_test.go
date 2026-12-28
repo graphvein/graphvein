@@ -23,6 +23,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/egress"
 	"github.com/graphvein/graphvein/internal/ingest"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/postgres"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
@@ -47,7 +48,7 @@ func TestMain(m *testing.M) {
 		fmt.Println("held")
 		time.Sleep(time.Hour)
 	}
-	os.Exit(m.Run())
+	os.Exit(parsetest.Main(m))
 }
 
 // runBackend is one store a re-index test runs against: the read-only

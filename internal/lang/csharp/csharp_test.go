@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/besteffort/contracttest"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 const (
@@ -60,7 +61,7 @@ func TestBranchesMatchRows(t *testing.T) {
 
 func parseFile(t *testing.T, source []byte) parse.Result {
 	t.Helper()
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "c_sharp", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "c_sharp", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(err, results)
 	}

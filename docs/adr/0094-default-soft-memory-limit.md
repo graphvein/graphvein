@@ -420,7 +420,7 @@ file. fastapi's first index peaks with the parsers' WebAssembly memories
 
 ## Revision 3 (2026-12-23): route syntax released before the entry point passes
 
-**Status of this revision:** Proposed
+**Status of this revision:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 ### Context
 

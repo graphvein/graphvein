@@ -4539,6 +4539,7 @@
             "conditional": false,
             "match": null,
             "origin": null,
+            "own_server": true,
             "resolution": "literal",
             "status": "dynamic",
             "template": null
@@ -7347,6 +7348,10 @@
         "framework": "express",
         "handler": "function:server.js#ok",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -7530,6 +7535,10 @@
         "framework": "express",
         "handler": "function:server.js#ok",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -7696,6 +7705,10 @@
         "framework": "express",
         "handler": "function:server.js#ok",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -7879,6 +7892,10 @@
         "framework": "express",
         "handler": "function:server.js#ok",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -8078,6 +8095,10 @@
         "framework": "express",
         "handler": "function:server.js#ok",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -8244,6 +8265,10 @@
         "framework": "express",
         "handler": "function:server.js#ok",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -8427,6 +8452,10 @@
         "framework": "express",
         "handler": "function:server.js#ok",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -8593,6 +8622,10 @@
         "framework": "express",
         "handler": "function:server.js#ok",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [

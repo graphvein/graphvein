@@ -1,0 +1,485 @@
+{
+  "api_version": 0,
+  "caps": {
+    "depth": 10,
+    "fan_out": 200,
+    "members": 2000
+  },
+  "depth": 6,
+  "direction": "both",
+  "down": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 12,
+              "start_column": 9,
+              "start_line": 12
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "kind": "calls",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "function:src/services.ts#loadUser",
+        "wording": "calls"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 26,
+              "end_line": 23,
+              "start_column": 6,
+              "start_line": 23
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "kind": "exposes_procedure",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "variable:src/handlers.ts#listUsers",
+        "wording": "handled by"
+      }
+    ],
+    "ends": [
+      {
+        "member": "function:src/services.ts#loadUser",
+        "row": "CH11",
+        "text": "? not modelled: no stored callee; src/services.ts has 2 calls the indexer could not resolve, not followed (this function's calls may be among them)"
+      }
+    ],
+    "hidden_test": 0,
+    "members": 2,
+    "not_followed": {},
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers"
+          ]
+        },
+        "members": [
+          {
+            "command": "ListUsers",
+            "component": ".",
+            "file": "src/rpcs.ts",
+            "id": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+            "kind": "rpc_procedure",
+            "line": 11,
+            "name": "PROCEDURE ListUsers",
+            "parents": [],
+            "qualified_name": "Users.PROCEDURE ListUsers",
+            "row": "",
+            "status": "rooted",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:src/services.ts#loadUser",
+            "variable:src/handlers.ts#listUsers"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "src/services.ts",
+            "id": "function:src/services.ts#loadUser",
+            "kind": "function",
+            "line": 3,
+            "name": "loadUser",
+            "parents": [
+              "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers"
+            ],
+            "qualified_name": "loadUser",
+            "row": "CH15",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": ".",
+            "file": "src/handlers.ts",
+            "id": "variable:src/handlers.ts#listUsers",
+            "kind": "variable",
+            "line": 11,
+            "name": "listUsers",
+            "parents": [
+              "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers"
+            ],
+            "qualified_name": "listUsers",
+            "row": "CH15",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 1
+      }
+    ]
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "map": {
+    "folded": 0,
+    "open_in_flow": false,
+    "per_step": 5,
+    "shown": 9,
+    "steps": 3,
+    "total": 40
+  },
+  "repository": "rpc",
+  "scope": "production",
+  "start": {
+    "id": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+    "kind": "rpc_procedure",
+    "level": "node"
+  },
+  "up": {
+    "caps": [],
+    "edges": [
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 104,
+              "end_line": 31,
+              "start_column": 89,
+              "start_line": 31
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "fact",
+        "to": "rpc_call:src/client.ts#callThroughPipe.RPC%20rpc.ListUsers",
+        "wording": "called by"
+      },
+      {
+        "assumptions": [
+          {
+            "id": "effect_rpc_type_group",
+            "text": "The client is typed with the group All from src/rpcs.ts. The link assumes that the server it calls serves this group."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 75,
+              "end_line": 28,
+              "start_column": 55,
+              "start_line": 28
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "inferred 0.3",
+        "to": "rpc_call:src/helpers.ts#callHelperText.RPC%20request%28ListUsers%29",
+        "wording": "called by"
+      },
+      {
+        "assumptions": [
+          {
+            "id": "effect_rpc_type_group",
+            "text": "The client is typed with the group All from src/rpcs.ts. The link assumes that the server it calls serves this group."
+          }
+        ],
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 95,
+              "end_line": 47,
+              "start_column": 75,
+              "start_line": 47
+            }
+          }
+        ],
+        "from": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "kind": "calls_procedure",
+        "row": "CH15",
+        "tier": "inferred 0.3",
+        "to": "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29",
+        "wording": "called by"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 104,
+              "end_line": 31,
+              "start_column": 89,
+              "start_line": 31
+            }
+          }
+        ],
+        "from": "rpc_call:src/client.ts#callThroughPipe.RPC%20rpc.ListUsers",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/client.ts#callThroughPipe",
+        "wording": "made in"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 75,
+              "end_line": 28,
+              "start_column": 55,
+              "start_line": 28
+            }
+          }
+        ],
+        "from": "rpc_call:src/helpers.ts#callHelperText.RPC%20request%28ListUsers%29",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/helpers.ts#callHelperText",
+        "wording": "made in"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 95,
+              "end_line": 47,
+              "start_column": 75,
+              "start_line": 47
+            }
+          }
+        ],
+        "from": "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29",
+        "kind": "contains",
+        "row": "CH2",
+        "tier": "fact",
+        "to": "function:src/helpers.ts#callInsideExecute",
+        "wording": "made in"
+      }
+    ],
+    "ends": [
+      {
+        "member": "function:src/client.ts#callThroughPipe",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      },
+      {
+        "member": "function:src/helpers.ts#callHelperText",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      },
+      {
+        "member": "function:src/helpers.ts#callInsideExecute",
+        "row": "CH11",
+        "text": "? not modelled: no stored caller and no resolved bridge; JSX renders and passed callbacks are followed only where the tag or value resolves to this function, other dependency injection and dynamic calls are not modelled"
+      }
+    ],
+    "hidden_test": 1,
+    "members": 6,
+    "not_followed": {
+      "contains": 4
+    },
+    "steps": [
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers"
+          ]
+        },
+        "members": [
+          {
+            "command": "ListUsers",
+            "component": ".",
+            "file": "src/rpcs.ts",
+            "id": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+            "kind": "rpc_procedure",
+            "line": 11,
+            "name": "PROCEDURE ListUsers",
+            "parents": [],
+            "qualified_name": "Users.PROCEDURE ListUsers",
+            "row": "",
+            "status": "rooted",
+            "tier": "fact",
+            "tier_step": 0
+          }
+        ],
+        "step": 0
+      },
+      {
+        "bounds": [],
+        "hidden_test": 1,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "rpc_call:src/client.ts#callThroughPipe.RPC%20rpc.ListUsers",
+            "rpc_call:src/helpers.ts#callHelperText.RPC%20request%28ListUsers%29",
+            "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29"
+          ]
+        },
+        "members": [
+          {
+            "command": "ListUsers",
+            "component": ".",
+            "file": "src/client.ts",
+            "id": "rpc_call:src/client.ts#callThroughPipe.RPC%20rpc.ListUsers",
+            "kind": "rpc_call",
+            "line": 31,
+            "name": "RPC rpc.ListUsers",
+            "parents": [
+              "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers"
+            ],
+            "qualified_name": "callThroughPipe.RPC rpc.ListUsers",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "command": "ListUsers",
+            "component": ".",
+            "file": "src/helpers.ts",
+            "id": "rpc_call:src/helpers.ts#callHelperText.RPC%20request%28ListUsers%29",
+            "kind": "rpc_call",
+            "line": 28,
+            "name": "RPC request(ListUsers)",
+            "parents": [
+              "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers"
+            ],
+            "qualified_name": "callHelperText.RPC request(ListUsers)",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "inferred 0.3",
+            "tier_step": 1
+          },
+          {
+            "command": "ListUsers",
+            "component": ".",
+            "file": "src/helpers.ts",
+            "id": "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29",
+            "kind": "rpc_call",
+            "line": 47,
+            "name": "RPC request(ListUsers)",
+            "parents": [
+              "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers"
+            ],
+            "qualified_name": "callInsideExecute.RPC request(ListUsers)",
+            "row": "CH15",
+            "status": "linked",
+            "tier": "inferred 0.3",
+            "tier_step": 1
+          }
+        ],
+        "step": 1
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "function:src/client.ts#callThroughPipe",
+            "function:src/helpers.ts#callHelperText",
+            "function:src/helpers.ts#callInsideExecute"
+          ]
+        },
+        "members": [
+          {
+            "component": ".",
+            "file": "src/client.ts",
+            "id": "function:src/client.ts#callThroughPipe",
+            "kind": "function",
+            "line": 31,
+            "name": "callThroughPipe",
+            "parents": [
+              "rpc_call:src/client.ts#callThroughPipe.RPC%20rpc.ListUsers"
+            ],
+            "qualified_name": "callThroughPipe",
+            "row": "CH2",
+            "tier": "fact",
+            "tier_step": 0
+          },
+          {
+            "component": ".",
+            "file": "src/helpers.ts",
+            "id": "function:src/helpers.ts#callHelperText",
+            "kind": "function",
+            "line": 28,
+            "name": "callHelperText",
+            "parents": [
+              "rpc_call:src/helpers.ts#callHelperText.RPC%20request%28ListUsers%29"
+            ],
+            "qualified_name": "callHelperText",
+            "row": "CH2",
+            "tier": "inferred 0.3",
+            "tier_step": 1
+          },
+          {
+            "component": ".",
+            "file": "src/helpers.ts",
+            "id": "function:src/helpers.ts#callInsideExecute",
+            "kind": "function",
+            "line": 47,
+            "name": "callInsideExecute",
+            "parents": [
+              "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29"
+            ],
+            "qualified_name": "callInsideExecute",
+            "row": "CH2",
+            "tier": "inferred 0.3",
+            "tier_step": 1
+          }
+        ],
+        "step": 2
+      }
+    ]
+  }
+}

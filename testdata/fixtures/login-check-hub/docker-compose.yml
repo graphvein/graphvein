@@ -1,0 +1,11 @@
+services:
+  orchestrator:
+    build: ./orchestrator
+    ports: ["8000:8000"]
+    environment:
+      USERS_URL: http://users:8000
+      ORDERS_URL: http://orders:8000
+  users:
+    build: ./users
+  orders:
+    build: ./orders

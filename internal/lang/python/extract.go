@@ -526,7 +526,7 @@ func LinkWithResolver(files map[string]facts.Facts, resolver *ModuleResolver) ([
 	var diagnostics []contract.Diagnostic
 	for _, file := range facts.Paths(files) {
 		f := files[file]
-		f.UnknownSites = nil
+		f.UnknownSites, f.EdgeAssumptions = nil, nil
 		edges = append(edges, f.Edges...)
 		structureTag("PS-F1")
 		structureTag("PS-M1")
@@ -537,7 +537,9 @@ func LinkWithResolver(files map[string]facts.Facts, resolver *ModuleResolver) ([
 			}
 		}
 		if f.Python == nil || !f.Python.Rejected {
-			importEdges, importDiagnostics := linkImports(file, f, resolver, nodes, unread)
+			assumed := map[[2]string][]int{}
+			importEdges, importDiagnostics := linkImports(file, f, resolver, nodes, unread, assumed)
+			f.EdgeAssumptions = edgeAssumptions(assumed)
 			edges = append(edges, importEdges...)
 			diagnostics = append(diagnostics, importDiagnostics...)
 		}

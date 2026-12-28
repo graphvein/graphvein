@@ -3300,7 +3300,7 @@
           "diagnostic": "route_unmounted",
           "expression": "orphanRouter",
           "part": "mount_or_prefix",
-          "text": "the router or app this route is registered on is not mounted on any app Graphvein can prove"
+          "text": "Graphvein found no app that this route's router is mounted on"
         }
       },
       {
@@ -3315,7 +3315,7 @@
         "route": "route:src/orphan.js#GET%20%2Fs",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -3330,7 +3330,7 @@
         "route": "route:src/orphan.js#GET%20%2Fv%402",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -3345,7 +3345,7 @@
         "route": "route:src/twins.js#GET%20%2Ft",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {
@@ -3360,7 +3360,7 @@
         "route": "route:src/twins.js#GET%20%2Ft%402",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       },
       {

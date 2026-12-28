@@ -77,7 +77,7 @@ func (p featurePage) hasSection(id string) bool {
 }
 
 // featureIcons are the card icons the templates draw (template "icon").
-var featureIcons = map[string]bool{"api": true, "architecture": true, "schema": true, "cli": true, "impact": true, "repos": true, "precision": true, "agent": true}
+var featureIcons = map[string]bool{"api": true, "architecture": true, "schema": true, "cli": true, "impact": true, "repos": true, "precision": true, "agent": true, "overview": true, "security": true}
 
 // Views.
 

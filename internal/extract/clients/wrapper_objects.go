@@ -192,7 +192,7 @@ func (r *resolver) checkWrapperObjectFunctions(file string, value expr) bool {
 	return true
 }
 
-var dynamicLoad = filePattern{regexp.MustCompile(`(^|[^\w$.])(import|require)\s*\(`)}
+var dynamicLoad = filePattern{re: regexp.MustCompile(`(^|[^\w$.])(import|require)\s*\(`), sign: called("import", "require")}
 
 // woPlace is one place that may replace a member of a wrapper object:
 // written when a member is written there.

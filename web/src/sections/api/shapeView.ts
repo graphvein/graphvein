@@ -13,6 +13,7 @@
 
 import type { RouteShape, ShapeChain, ShapeParam, ShapeProvenance, ShapeScheme } from "@/api/routeShape";
 import { classRead, componentRead, SECTION_KEYS, shapeTypeText, type ItemView, type SchemeRead, type SectionKey, type SectionStatus, type SectionView } from "@/sections/explorer/model";
+import { rowsOf, split } from "@/sections/explorer/shapeRows";
 
 /** RouteFacts are the stored facts of the route the block needs besides
  * its shape: where it is registered (the fallback provenance of a name a
@@ -154,4 +155,24 @@ export function routeShapeViews(shape: RouteShape | null, r: RouteFacts): Record
  * (SM-23): shown as "depth cap reached (N)" with where to raise it. */
 export function depthCapChains(shape: RouteShape | null): ShapeChain[] {
   return shape === null ? [] : shape.follow.chains.filter((c) => c.stop === "depth_cap");
+}
+
+/** shapeSummary is what a route's shape holds in a few words, for the closed
+ * line: "2 parameters, body, 3 responses". A name that a security scheme
+ * reads is no parameter of the route. incomplete: a section was not read to
+ * its end. */
+export function shapeSummary(views: Record<SectionKey, SectionView>): { text: string; incomplete: boolean } {
+  const parameters = (["path", "query", "header", "cookie"] as const).reduce((n, k) => n + views[k].items.filter((i) => i.readBy === undefined).length, 0);
+  // Counted as the section counts them: a status once for the handler and
+  // once per middleware that sends it.
+  const { own, middleware } = split(views.responses.items);
+  const responses = rowsOf(own).length + middleware.reduce((n, m) => n + rowsOf(m.items).length, 0);
+  const parts = [
+    parameters > 0 && (parameters === 1 ? "1 parameter" : `${String(parameters)} parameters`),
+    views.body.items.length > 0 && "body",
+    responses > 0 && (responses === 1 ? "1 response" : `${String(responses)} responses`),
+  ].filter((x) => x !== false);
+  const states = SECTION_KEYS.filter((k) => k !== "security").map((k) => views[k].status.kind);
+  const incomplete = states.some((k) => k === "partial" || k === "not_read");
+  return { text: parts.length > 0 ? parts.join(", ") : states.every((k) => k === "not_read") ? "not read" : "nothing found", incomplete };
 }

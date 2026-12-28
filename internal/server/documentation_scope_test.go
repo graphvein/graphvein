@@ -13,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -87,7 +88,7 @@ func TestStatusRunCommit(t *testing.T) {
 		root := upFixtureRoot(t, "answer-scope")
 		ctx := context.Background()
 		var stream bytes.Buffer
-		if _, err := index.Emit(ctx, root, w, &stream, index.Options{Repository: "fixture", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+		if _, err := index.Emit(ctx, root, w, &stream, index.Options{Repository: "fixture", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}); err != nil {
 			t.Fatal(err)
 		}
 		const commit = "0123456789abcdef0123456789abcdef01234567"

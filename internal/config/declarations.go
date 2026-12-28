@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -121,7 +122,7 @@ const (
 // declarationKeys are the index-input declarations outside the Settings
 // form, compared by DeclarationsChanged and CompareIndexInputs.
 // services.folders is one only through what links by it (row ST-52).
-var declarationKeys = []string{WrappersInputKey, RoutePrefixesInputKey, EnvBasesInputKey, ExternalBasesInputKey, ExampleBasesInputKey, RequestHelpersKey, ServiceBasesInputKey, ServiceFoldersKey, DocsIncludeInputKey, DocsExcludeInputKey}
+var declarationKeys = []string{WrappersInputKey, RoutePrefixesInputKey, EnvBasesInputKey, ExternalBasesInputKey, ExampleBasesInputKey, RequestHelpersKey, ServiceBasesInputKey, ServiceFoldersKey, DocsIncludeInputKey, DocsExcludeInputKey, AcceptedFoldersKey}
 
 // decodeExternalBases reads clients.external_bases: the base keys (an
 // environment variable, a literal host or a base expression) the user
@@ -458,14 +459,18 @@ func SetClientWrapper(data []byte, w ClientWrapper) ([]byte, error) {
 			return err
 		}
 		url := intNode(w.URL.Argument)
-		if w.URL.Property != "" {
+		if w.URL.Attribute != "" {
+			url = mappingNode("attribute", str(w.URL.Attribute))
+		} else if w.URL.Property != "" {
 			url = mappingNode("argument", intNode(w.URL.Argument), "property", str(w.URL.Property))
 		}
 		var method *yaml.Node
 		switch {
 		case w.Method.Argument != nil:
 			arg := mappingNode("argument", intNode(w.Method.Argument.Argument))
-			if w.Method.Argument.Property != "" {
+			if w.Method.Argument.Attribute != "" {
+				arg = mappingNode("attribute", str(w.Method.Argument.Attribute))
+			} else if w.Method.Argument.Property != "" {
 				arg.Content = append(arg.Content, str("property"), str(w.Method.Argument.Property))
 			}
 			arg.Content = append(arg.Content, str("default"), str(w.Method.Default))
@@ -474,8 +479,22 @@ func SetClientWrapper(data []byte, w ClientWrapper) ([]byte, error) {
 			method = str(w.Method.Fixed)
 		}
 		item := mappingNode("module", str(w.Module), "function", str(w.Function), "url", url, "method", method)
+		if w.Prefix != "" {
+			item.Content = append(item.Content, str("prefix"), str(w.Prefix))
+		}
 		replaceOrAppend(list, item, func(n *yaml.Node) bool {
 			return scalarField(n, "module") == w.Module && scalarField(n, "function") == w.Function
+		})
+		// Two entries for one function are both unused (row UD-C3): the one
+		// written now is the only one left.
+		found := false
+		list.Content = slices.DeleteFunc(list.Content, func(n *yaml.Node) bool {
+			if scalarField(n, "module") != w.Module || scalarField(n, "function") != w.Function {
+				return false
+			}
+			again := found
+			found = true
+			return again
 		})
 		return nil
 	})

@@ -62,7 +62,7 @@ func tableRows(section string) [][]string {
 // its records can name) and checks the evidence bands (developer decision
 // 2026-12-08): 30 or more adjudicated claims "checked" (Wilson lower bound
 // capped at 0.9), 5 to 29 "limited" (capped at 0.6), fewer "unchecked"
-// (0.3), rounded down to 0.05; a wrong claim withholds the set.
+// (0.3), rounded to one decimal; a wrong claim withholds the set.
 func TestEntryInferredTableGo(t *testing.T) {
 	rows := tableRows(goClaimSection(t, "### Inferred tier confidence"))
 	if len(rows) != len(entry.GoInferred) {
@@ -79,7 +79,7 @@ func TestEntryInferredTableGo(t *testing.T) {
 		if !ok {
 			t.Errorf("%s %s: the row is withheld by the rule", f.Family, f.Set)
 		}
-		if want := strconv.FormatFloat(c, 'f', 2, 64); r[4] != band || r[5] != want {
+		if want := strconv.FormatFloat(c, 'f', 1, 64); r[4] != band || r[5] != want {
 			t.Errorf("%s %s: %q %q in the claim file, %q %q by the rule", f.Family, f.Set, r[4], r[5], band, want)
 		}
 	}
@@ -89,9 +89,9 @@ func TestEntryInferredTableGo(t *testing.T) {
 		band     string
 		ok       bool
 	}{{0, 0, 0.3, entry.EvidenceUnchecked, true}, {2, 0, 0.3, entry.EvidenceUnchecked, true}, {4, 0, 0.3, entry.EvidenceUnchecked, true},
-		{5, 0, 0.55, entry.EvidenceLimited, true}, {6, 0, 0.6, entry.EvidenceLimited, true}, {29, 0, 0.6, entry.EvidenceLimited, true},
-		{30, 0, 0.85, entry.EvidenceChecked, true}, {100, 1, 0, "", false}, {3, 1, 0, "", false}, {100, 0, 0.9, entry.EvidenceChecked, true},
-		{60, 0, 0.9, entry.EvidenceChecked, true}, {35, 0, 0.9, entry.EvidenceChecked, true}, {31, 0, 0.85, entry.EvidenceChecked, true}} {
+		{5, 0, 0.6, entry.EvidenceLimited, true}, {6, 0, 0.6, entry.EvidenceLimited, true}, {29, 0, 0.6, entry.EvidenceLimited, true},
+		{30, 0, 0.9, entry.EvidenceChecked, true}, {100, 1, 0, "", false}, {3, 1, 0, "", false}, {100, 0, 0.9, entry.EvidenceChecked, true},
+		{60, 0, 0.9, entry.EvidenceChecked, true}, {35, 0, 0.9, entry.EvidenceChecked, true}, {31, 0, 0.9, entry.EvidenceChecked, true}} {
 		got, band, ok := entry.InferredFamily{Family: "x", Set: "EA-1", Adjudicated: c.n, Wrong: c.wrong}.Band()
 		if ok != c.ok || band != c.band || math.Abs(got-c.want) > 1e-9 {
 			t.Errorf("%d adjudicated, %d wrong: %v %q %v, want %v %q %v (Wilson %v)", c.n, c.wrong, got, band, ok, c.want, c.band, c.ok, entry.WilsonLower(c.n-c.wrong, c.n))
@@ -139,7 +139,7 @@ func TestEntryInferredAdjudicationGo(t *testing.T) {
 		}
 		f := entry.InferredFamily{Family: r[0], Set: r[1], Adjudicated: n, Wrong: n - correct}
 		if c, band, ok := f.Band(); ok && held == 0 {
-			want[1], want[2] = band, strconv.FormatFloat(c, 'f', 2, 64)
+			want[1], want[2] = band, strconv.FormatFloat(c, 'f', 1, 64)
 			admitted[k] = f
 		}
 		if !slices.Equal(r[5:8], want) {

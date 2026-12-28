@@ -555,7 +555,7 @@ func (l *linker) requestBranch(s scope, site facts.GoOutSite, row, method string
 		methodText = site.Texts[methodArg]
 	}
 	e := emitted{library: outbound.LibraryNetHTTP, row: row, method: method, methodText: methodText, url: alts[0].url, urlText: urlText,
-		resolution: alts[0].resolution, sprintf: alts[0].sprintf, joined: alts[0].joined, unread: unread, unreadKey: l.unreadDetail[0], unreadDetail: l.unreadDetail[1]}
+		resolution: alts[0].resolution, sprintf: alts[0].sprintf, joined: alts[0].joined, parts: ev.parts(), unread: unread, unreadKey: l.unreadDetail[0], unreadDetail: l.unreadDetail[1]}
 	if len(alts) > 1 || alts[0].branch != nil {
 		e.alts = alts
 	}
@@ -603,6 +603,9 @@ type emitted struct {
 	// sprintf and joined mark a URL read through fmt.Sprintf or
 	// url.JoinPath (row OB-GO4).
 	sprintf, joined bool
+	// parts are the forms of row OB-GO4 the URL is put together with
+	// (url_parts.go).
+	parts []string
 	// gateway is the gateway_route attribute of a proxy (row OB-GO6).
 	gateway map[string]any
 	// alts are the alternatives of a call whose URL a branch statement
@@ -634,6 +637,9 @@ func (l *linker) emit(s scope, site facts.GoOutSite, e emitted) {
 	}
 	if e.joined {
 		l.rows["OB-GO4/"+outbound.JoinNetURL]++
+	}
+	for _, form := range e.parts {
+		l.rows["OB-GO4/"+form]++
 	}
 	methodName := e.method
 	switch {
@@ -825,6 +831,10 @@ func (l *linker) alternative(call, file string, site facts.GoOutSite, s scope, u
 			attrs["base"] = "unresolved"
 			delete(attrs, "base_expression")
 		}
+		if u.AuthHost != "" {
+			// This machine, whatever the port is (row OB-A5).
+			entry["authority_host"] = u.AuthHost
+		}
 	default:
 		entry["template"] = *u.Template
 		if u.Trailing {
@@ -869,6 +879,9 @@ func (l *linker) alternative(call, file string, site facts.GoOutSite, s scope, u
 		case external:
 			status = outbound.CallStatusExternal
 			setAttr("external_host", id.ExternalHost)
+			if len(u.Starts) > 0 {
+				entry["segment_starts"] = u.Starts
+			}
 			l.external(call, file, site.Span, id, confidence, b != nil)
 		case dvApplies:
 			l.rows[outbound.RowDeclaredValue]++

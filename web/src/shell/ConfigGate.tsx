@@ -32,7 +32,7 @@ export function ConfigErrorScreen({ problem, view }: { problem: ConfigProblem; v
   return (
     <div role="alert" className="grid max-w-[760px] gap-2 rounded-lg border border-stale/50 px-4 py-3 text-[13px]" data-testid="config-error-screen">
       <p className="m-0 flex items-center gap-2 font-semibold">
-        <TriangleAlert aria-hidden="true" className="size-4 flex-none text-stale" />
+        <TriangleAlert aria-hidden="true" className="size-4 flex-none text-stale-text" />
         The configuration of {problem.repository} does not load: {problem.file} has an error.
       </p>
       <pre className="m-0 rounded-md bg-code-bg px-2 py-1 font-mono text-[12px] whitespace-pre-wrap">{problem.message}</pre>

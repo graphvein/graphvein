@@ -296,6 +296,8 @@ func RefuseRecoveredParameters(r *facts.RouteFacts) {
 	if r == nil {
 		return
 	}
+	// Row SB-K3 needs every write of the name.
+	r.LazyLets = nil
 	for _, scope := range r.URLScopes {
 		for _, b := range scope.Bindings {
 			v := b.Evaluation
@@ -319,7 +321,7 @@ func RefuseRecoveredParameters(r *facts.RouteFacts) {
 			}
 		}
 	}
-	for owner, parameters := range r.Parameters {
+	refuse := func(parameters []facts.ClientParameter) {
 		marked := false
 		for i := range parameters {
 			if parameters[i].Name != "" {
@@ -333,6 +335,11 @@ func RefuseRecoveredParameters(r *facts.RouteFacts) {
 		if marked {
 			ParameterWriteTag("PW-10")
 		}
-		r.Parameters[owner] = parameters
+	}
+	for _, parameters := range r.Parameters {
+		refuse(parameters)
+	}
+	for _, f := range r.Returned {
+		refuse(f.Parameters)
 	}
 }

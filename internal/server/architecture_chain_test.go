@@ -83,6 +83,15 @@ func chainSynthStream(t *testing.T) (*streamWriter, int, chainSynth) {
 	helper := w.node("function", "api/tests/test_items.py", "make_item", nil)
 	s.command = w.node("ipc_command", "app/src/main.rs", "main.COMMAND greet", map[string]any{"framework": "tauri", "command": "greet"})
 	greet := w.node("function", "app/src/main.rs", "greet", nil)
+	// A remote procedure (CH15, ADR 0104) called from useItems and run by a
+	// function.
+	rpcCall := w.node("rpc_call", "ui/src/app.ts", "useItems.RPC api.item.list.useQuery", map[string]any{"framework": "trpc", "transport": "trpc", "status": "linked", "path": "item.list", "method": "useQuery",
+		"assumes": []any{"trpc_type_router"}, "assumption_texts": []any{"The client is typed with AppRouter from api/router.ts. The link assumes that the server it calls serves this router."}})
+	procedure := w.node("rpc_procedure", "ui/src/app.ts", "router.PROCEDURE list", map[string]any{"framework": "trpc", "transport": "trpc", "status": "rooted", "path": "item.list", "procedure_type": "query"})
+	listItems := w.node("function", "ui/src/app.ts", "listItems", nil)
+	edge("contains", use, rpcCall, "fact", 1)
+	edge("calls_procedure", rpcCall, procedure, "fact", 1)
+	edge("exposes_procedure", listItems, procedure, "fact", 1)
 	s.hub = w.node("function", "api/hub.py", "hub", nil)
 	edge("renders", s.page, widget, "fact", 1)
 	edge("calls", s.page, use, "fact", 1)
@@ -232,6 +241,11 @@ func chainBodies(t *testing.T, tags map[string]bool, check bool) map[string]map[
 			}
 		}
 		restore()
+		// CH16 (ADR 0130), on the supabase-calls fixture.
+		supabaseRoot := indexSupabaseFixture(t, w)
+		for _, tc := range supabaseChainCases() {
+			supabaseBody(t, s, supabaseRoot, tc.name, tc.path, check)
+		}
 		// CH12 fan-out: hub's 201 callers, not a golden (too large).
 		opt := testOptions(empty, s)
 		opt.Repository = "chainsynth"

@@ -20,6 +20,11 @@ const (
 	EnvBase       = "env_base"
 	Unplaced      = "unplaced_outbound"
 	IgnoreFolder  = "ignore_folder"
+	// DecisionFolder asks whether the records of a folder in which none
+	// states a status count as accepted.
+	DecisionFolder = "decision_folder"
+	// IncludeFolder reads a folder that was left out because of its name.
+	IncludeFolder = "include_folder"
 )
 
 // When a declaration applies (ADR 0088's words).
@@ -35,10 +40,12 @@ const (
 
 // Gain units (row HR-5, CR-31: never one mixed total). ReadsMore counts
 // links and records an answer adds or changes; LeftOut counts records an
-// answer removes from the map.
+// answer removes from the map; FilesRead counts source files an answer has
+// read, whose records are not known before.
 const (
 	UnitReadsMore = "reads_more"
 	UnitLeftOut   = "left_out"
+	UnitFilesRead = "files_read"
 )
 
 // Kind is one row of the kind table.
@@ -69,10 +76,12 @@ type Kind struct {
 // it is never served (row HR-D).
 var Kinds = []Kind{
 	{RoutePrefix, "Route prefix", "graphvein.yaml", "routes.prefixes", AppliesNextIndexRun, PreviewExact, "user_declared_route_prefix", UnitReadsMore, true, "HR-15"},
-	{ClientWrapper, "Client wrapper", "graphvein.yaml", "clients.wrappers", AppliesNextIndexRun, PreviewEstimated, "user_declared_wrapper", UnitReadsMore, true, "HR-24"},
-	{EnvBase, "Environment base", "graphvein.yaml", "clients.env_bases", AppliesNextIndexRun, PreviewExact, "user_declared_env_base", UnitReadsMore, true, "HR-20"},
+	{ClientWrapper, "Request helper", "graphvein.yaml", "clients.wrappers", AppliesNextIndexRun, PreviewEstimated, "user_declared_wrapper", UnitReadsMore, true, "HR-24"},
+	{EnvBase, "Base address", "graphvein.yaml", "clients.env_bases", AppliesNextIndexRun, PreviewExact, "user_declared_env_base", UnitReadsMore, true, "HR-20"},
 	{Unplaced, "Outside service", "graphvein.yaml", "clients.external_bases", AppliesNextIndexRun, PreviewEstimated, "user_declared_external_base", UnitReadsMore, true, "HR-27"},
 	{IgnoreFolder, "Leave out folder", ".graphveinignore", "(one line per folder)", AppliesNextIndexRun, PreviewEstimated, "", UnitLeftOut, true, "HR-29"},
+	{DecisionFolder, "Decision folder", "graphvein.yaml", "decisions.accepted_folders", AppliesNextIndexRun, PreviewEstimated, "", UnitReadsMore, true, "HR-51"},
+	{IncludeFolder, "Read folder", ".graphveinignore", "(one line per folder)", AppliesNextIndexRun, PreviewEstimated, "", UnitFilesRead, true, "HR-53"},
 }
 
 // KindByID returns the kind row of id.
@@ -150,6 +159,17 @@ type Answer struct {
 	More string `json:"more"`
 	// Other is false when only the presets can be chosen.
 	Other bool `json:"other"`
+	// Prefix asks for the text a function puts in front of the path, beside
+	// a preset (client wrapper, row HR-25); nil for every other kind.
+	Prefix *PrefixAnswer `json:"prefix,omitempty"`
+}
+
+// PrefixAnswer is the text in front of the path: Suggested is what the
+// function writes there, "" when that was not read, with the place it stands.
+type PrefixAnswer struct {
+	Suggested string    `json:"suggested"`
+	Evidence  *Evidence `json:"evidence"`
+	Hint      string    `json:"hint"`
 }
 
 // Gain is a question's ranking count with its parts (row HR-5).
@@ -168,6 +188,9 @@ type Declared struct {
 	// Used is false for a stale declaration (row HR-12); Reason says why.
 	Used   bool    `json:"used"`
 	Reason *string `json:"reason"`
+	// Prefix is the text in front of the path a clients.wrappers entry
+	// names, so a changed answer keeps it.
+	Prefix string `json:"prefix,omitempty"`
 }
 
 // Question is one unknown asked about.
@@ -207,16 +230,18 @@ type Suggested struct {
 }
 
 // Rank orders questions (row HR-5): stale declarations first, then open
-// questions of the reads-more unit by gain, then left-out ones by gain,
-// then answered ones; ties by kind order, then key.
+// questions of the reads-more unit by gain, then folders to read by their
+// files, then left-out ones by gain, then answered ones; ties by kind order, then key.
 func Rank(list []Question) {
 	group := func(q Question) int {
 		switch {
 		case q.Declared != nil && !q.Declared.Used:
 			return 0
 		case q.Declared != nil:
-			return 3
+			return 4
 		case q.Gain.Unit == UnitLeftOut:
+			return 3
+		case q.Gain.Unit == UnitFilesRead:
 			return 2
 		}
 		return 1

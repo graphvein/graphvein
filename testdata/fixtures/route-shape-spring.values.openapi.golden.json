@@ -1,0 +1,1671 @@
+{
+  "components": {
+    "schemas": {
+      "Signup": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "x-graphvein": {
+              "presence": "unknown"
+            }
+          }
+        },
+        "type": "object",
+        "x-graphvein": {
+          "model": "Signup",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "src/main/java/com/example/values/Signup.java",
+            "kind": "fact",
+            "line": 6,
+            "rule": "SH-J12"
+          }
+        }
+      }
+    }
+  },
+  "info": {
+    "description": "Routes registered in this repository's source, as Graphvein extracted them from its index. Graphvein ran no code and read no running server. A parameter, request body, response or security requirement that is absent was not read, which is not the same as none: each operation lists what was not read in x-graphvein.not_read. Routes Graphvein could not place on a path, forms OpenAPI cannot express and conflicting registrations are listed in the root x-graphvein, never guessed.",
+    "title": "fixture routes extracted by Graphvein",
+    "version": "unversioned"
+  },
+  "openapi": "3.1.1",
+  "paths": {
+    "/color": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.favourite",
+          "handler_expression": null,
+          "line": 46,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fcolor",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 46,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "enum": [
+                      "RED",
+                      "BLUE"
+                    ],
+                    "type": "enum"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 46,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/color"
+        }
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "x-graphvein": {
+                  "unknown": "an annotation on of changes how Color is read"
+                }
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 42,
+                  "rule": "SH-J7"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.color",
+          "handler_expression": null,
+          "line": 41,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#POST%20%2Fcolor",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 41,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 41,
+                  "rule": "SH-J7"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 41,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/color"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fcolor"
+          },
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#POST%20%2Fcolor"
+          }
+        ]
+      }
+    },
+    "/employee": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.employee",
+          "handler_expression": null,
+          "line": 36,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Femployee",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Employee",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/Employee.java",
+                  "kind": "returned",
+                  "line": 4,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "full_name",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "note",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 36,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "Employee",
+                    "type": "ref"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 36,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/employee"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Femployee"
+          }
+        ]
+      }
+    },
+    "/filter": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.filter",
+          "handler_expression": null,
+          "line": 56,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Ffilter",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "access": "declared",
+                  "name": "q",
+                  "presence": "unknown",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/Filter.java",
+                    "kind": "fact",
+                    "line": 13,
+                    "rule": "SH-J4"
+                  },
+                  "schema": {
+                    "type": "string"
+                  }
+                },
+                "row": "OG-75",
+                "section": "query",
+                "why": "whether it must be sent is not read; OpenAPI would read a missing required as optional"
+              },
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 56,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 56,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 56,
+                  "rule": "SH-J2"
+                },
+                "standard": 0,
+                "state": "complete"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/filter"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Ffilter"
+          }
+        ]
+      }
+    },
+    "/later": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.later",
+          "handler_expression": null,
+          "line": 66,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Flater",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 66,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "reason": "@ResponseStatus with a reason sends Spring's error answer",
+                    "type": "unknown"
+                  },
+                  "status": "202"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 66,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/later"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Flater"
+          }
+        ]
+      }
+    },
+    "/object": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.object",
+          "handler_expression": null,
+          "line": 21,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fobject",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 21,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "reason": "Object holds any value",
+                    "type": "unknown"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 21,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/object"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fobject"
+          }
+        ]
+      }
+    },
+    "/person": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Signup"
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 73,
+                  "rule": "SH-J7"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.person",
+          "handler_expression": null,
+          "line": 72,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#POST%20%2Fperson",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Signup",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/Signup.java",
+                  "kind": "fact",
+                  "line": 6,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "allowed",
+                  "fields": [
+                    {
+                      "name": "full_name",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 72,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 72,
+                  "rule": "SH-J7"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 72,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/person"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#POST%20%2Fperson"
+          }
+        ]
+      }
+    },
+    "/pin": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.pin",
+          "handler_expression": null,
+          "line": 61,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fpin",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Pin",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/Pin.java",
+                  "kind": "returned",
+                  "line": 3,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "digits",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 61,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "Pin",
+                    "type": "ref"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 61,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/pin"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fpin"
+          }
+        ]
+      }
+    },
+    "/produces": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.produces",
+          "handler_expression": null,
+          "line": 31,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fproduces",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 31,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "reason": "Object holds any value",
+                    "type": "unknown"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 31,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/produces"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fproduces"
+          }
+        ]
+      }
+    },
+    "/raw": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.raw",
+          "handler_expression": null,
+          "line": 26,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fraw",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 28,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "reason": "the code doesn't name the type",
+                    "type": "unknown"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 26,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/raw"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fraw"
+          }
+        ]
+      }
+    },
+    "/tag": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "x-graphvein": {
+                  "unknown": "an annotation on Tag changes how Tag is read"
+                }
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 52,
+                  "rule": "SH-J7"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.tag",
+          "handler_expression": null,
+          "line": 51,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#POST%20%2Ftag",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 51,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 51,
+                  "rule": "SH-J7"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 51,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/tag"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#POST%20%2Ftag"
+          }
+        ]
+      }
+    },
+    "/wild": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/values/ValuesController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/values/ValuesController.java#ValuesController.wild",
+          "handler_expression": null,
+          "line": 16,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fwild",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/values/ValuesController.java",
+                    "kind": "returned",
+                    "line": 18,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "reason": "the code doesn't name the type",
+                    "type": "unknown"
+                  },
+                  "status": "400"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/values/ValuesController.java",
+                  "kind": "fact",
+                  "line": 16,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/wild"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fwild"
+          }
+        ]
+      }
+    }
+  },
+  "x-graphvein": {
+    "conflicts": [],
+    "contract_version": 1,
+    "counts": {
+      "any_method": 0,
+      "conditional": 0,
+      "conflicts": 0,
+      "may_be_shadowed": 0,
+      "operations": 12,
+      "path_keys": 11,
+      "production_routes": 12,
+      "routes": 12,
+      "set_by_you": 0,
+      "settings_default": 0,
+      "unrepresentable": 0,
+      "unresolved": 0,
+      "with_shape": 12
+    },
+    "excluded_test": {
+      "path_entries": 0,
+      "routes": 0
+    },
+    "generator": "graphvein",
+    "group": "repository",
+    "imported_specs": [],
+    "index": {
+      "extractor": "graphvein EXTRACTOR",
+      "finished_at": "FINISHED",
+      "run": "RUN"
+    },
+    "repository": "fixture",
+    "scope": "production",
+    "shape_errors": 0,
+    "unrepresentable": [],
+    "unresolved": [],
+    "user_values": []
+  }
+}

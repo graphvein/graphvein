@@ -2,12 +2,12 @@ package typescript
 
 import (
 	"context"
-	"path/filepath"
 	"reflect"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // TestAutoImports checks the declaration forms row UP-41 reads from a
@@ -15,7 +15,7 @@ import (
 // form records nothing.
 func TestAutoImports(t *testing.T) {
 	parsed := func(source string) *parse.Node {
-		results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: []byte(source)}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+		results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: []byte(source)}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 		if err != nil || results[0].Err != nil {
 			t.Fatal(results, err)
 		}

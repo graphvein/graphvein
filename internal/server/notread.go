@@ -101,7 +101,11 @@ type archNotReadFramework struct {
 const maxNotReadFiles = 20
 
 // notReadKnown is row FN-S1: whether the latest run proves the pass ran.
-func notReadKnown(last *lastRun) (bool, string) {
+func notReadKnown(last *lastRun) (bool, string) { return factsKnown(last, firstNotReadVersion) }
+
+// factsKnown reports whether the latest run is of a version from first on, so
+// that facts it does not hold were looked for.
+func factsKnown(last *lastRun, first int) (bool, string) {
 	switch {
 	case last == nil:
 		return false, reasonNotIndexed
@@ -116,7 +120,7 @@ func notReadKnown(last *lastRun) (bool, string) {
 	switch {
 	case err != nil:
 		return false, reasonVersionUnreadable
-	case n < firstNotReadVersion:
+	case n < first:
 		return false, reasonBeforePass
 	}
 	return true, ""
@@ -215,7 +219,10 @@ func readNotRead(rd *reader, last *lastRun, rules testscope.Rules, scope string)
 		if a.Area != b.Area {
 			return area[a.Area] < area[b.Area]
 		}
-		return a.Framework < b.Framework
+		if a.Framework != b.Framework {
+			return a.Framework < b.Framework
+		}
+		return a.Evidence < b.Evidence
 	})
 	return out, nil
 }

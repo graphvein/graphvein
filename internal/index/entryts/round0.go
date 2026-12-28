@@ -89,7 +89,7 @@ func Round0(t *testing.T, shard int) {
 				defer entry.SetTypeScriptFactTier(tier != tsr0.InferredOnlyTier)()
 				switch tier {
 				case entry.TierInferred:
-					defer entry.SetInferredOverride(0.85)()
+					defer entry.SetInferredOverride(0.8)()
 				case tsr0.ShippedTier, tsr0.InferredOnlyTier:
 					tsr0.Shipped = true
 					defer func() { tsr0.Shipped = false }()

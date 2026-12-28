@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -33,7 +34,7 @@ func TestDecodeCachedLeavesEntryPayload(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	opt := Options{Repository: "fixture", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "wazero")}}
+	opt := Options{Repository: "fixture", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}
 	if _, err := Emit(ctx, root, s, io.Discard, opt); err != nil {
 		t.Fatal(err)
 	}

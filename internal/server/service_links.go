@@ -373,7 +373,13 @@ func (d nameData) linkEffect(folder, service string, after config.Config) linkEf
 		k.Calls = n
 		out.Answered = append(out.Answered, k)
 	}
-	sort.Slice(out.Answered, func(i, j int) bool { return out.Answered[i].Base < out.Answered[j].Base })
+	sort.Slice(out.Answered, func(i, j int) bool {
+		a, b := out.Answered[i], out.Answered[j]
+		if a.Base != b.Base {
+			return a.Base < b.Base
+		}
+		return a.Address < b.Address
+	})
 	for k, calls := range left {
 		out.LeftOut = append(out.LeftOut, leftOutCalls{Address: k[0], Reason: k[1], Calls: calls})
 	}

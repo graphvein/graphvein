@@ -65,7 +65,7 @@ func (k SettingKey) section() string { s, _, _ := strings.Cut(k.Key, "."); retur
 func (k SettingKey) leaf() string    { _, l, _ := strings.Cut(k.Key, "."); return l }
 
 // settingKeys is the form's key table in display order (rows ST-1..ST-11,
-// then the T042 depths ST-31 and ST-32).
+// then the T042 depths ST-31 and ST-32, and ST-53).
 var settingKeys = []SettingKey{
 	{Row: "ST-1", Key: "ui.labels", Kind: SettingEnum, Choices: []string{LabelsPlain, LabelsTechnical}, Default: LabelsPlain, Applies: AppliesAtOnce},
 	{Row: "ST-2", Key: "ide.editor", Kind: SettingEnum, Choices: PresetNames(), Default: DefaultEditor, Applies: AppliesAtOnce, Shorthand: true, LockedBy: "link_template"},
@@ -82,6 +82,9 @@ var settingKeys = []SettingKey{
 	// chain start with; this browser's choice wins in the UI (ADR 0078).
 	{Row: "ST-31", Key: "ui.impact_depth", Kind: SettingInteger, Min: MinUIDepth, Max: MaxUIDepth, Default: DefaultImpactDepth, Applies: AppliesAtOnce},
 	{Row: "ST-32", Key: "ui.chain_depth", Kind: SettingInteger, Min: MinUIDepth, Max: MaxUIDepth, Default: DefaultChainDepth, Applies: AppliesAtOnce},
+	// What the repository allows of texts a model wrote (ADR 0132). There is no
+	// default: without the key nothing is ruled out, and nothing is on.
+	{Row: "ST-53", Key: UnderstandingAllowKey, Kind: SettingEnum, Choices: []string{AllowOff, AllowOverview}, Applies: AppliesAtOnce},
 }
 
 // SettingKeys returns the form's key table in display order.
@@ -252,6 +255,11 @@ func nodeValue(k SettingKey, n *yaml.Node) any {
 		return s
 	}
 	switch k.Kind {
+	case SettingEnum:
+		if s := scalar(n); k.Key != UnderstandingAllowKey || s != "false" {
+			return s
+		}
+		return AllowOff // as decodeUnderstanding reads it
 	case SettingInteger:
 		var i int
 		_ = n.Decode(&i)

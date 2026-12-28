@@ -15,6 +15,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -41,7 +42,7 @@ func TestPipelineMixedFailures(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer s.Close()
-			opt := Options{Repository: "mixed", GeneratedAt: "2026-10-08T00:00:00Z", Parser: parse.Options{Workers: workers, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+			opt := Options{Repository: "mixed", GeneratedAt: "2026-10-08T00:00:00Z", Parser: parse.Options{Workers: workers, CacheDir: parsetest.CacheDir(t)}}
 			seen := map[string]bool{}
 			extract := func(file string, source []byte, tree *parse.Node, language string) (typescript.Facts, error) {
 				seen[file] = true
@@ -91,7 +92,7 @@ func TestPipelineCancellationJoinsWorkers(t *testing.T) {
 	}
 	defer s.Close()
 	// Prime compilation before measuring goroutine lifetime.
-	opt := Options{Repository: "cancel", Parser: parse.Options{Workers: 4, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := Options{Repository: "cancel", Parser: parse.Options{Workers: 4, CacheDir: parsetest.CacheDir(t)}}
 	if err := parse.Consume(context.Background(), []parse.Job{{Language: "typescript", Source: []byte("function f() {}")}}, opt.Parser, func(int, parse.Result) {}); err != nil {
 		t.Fatal(err)
 	}

@@ -2,16 +2,16 @@ package rust
 
 import (
 	"context"
-	"path/filepath"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 func extract(t *testing.T, file, source string) facts.Facts {
 	t.Helper()
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "rust", Source: []byte(source)}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "rust", Source: []byte(source)}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil || results[0].SyntaxError {
 		t.Fatal(err, results)
 	}

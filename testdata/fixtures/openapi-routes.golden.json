@@ -2005,6 +2005,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "ANY",
         "middleware": [],
         "paths": [
@@ -2100,6 +2109,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2195,6 +2213,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2290,6 +2317,15 @@
         "framework": "express",
         "handler": "function:routes.ts#two",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2389,6 +2425,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2488,6 +2533,30 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "routes.ts",
+              "line": 16,
+              "name": "one",
+              "place": "router"
+            },
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "routes.ts",
+              "line": 16,
+              "name": "one",
+              "place": "router"
+            }
+          ],
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -2596,6 +2665,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2691,6 +2769,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2786,6 +2873,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2881,6 +2977,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -2992,6 +3097,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -3087,6 +3201,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -3199,6 +3322,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -3294,6 +3426,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -3389,6 +3530,30 @@
         "framework": "express",
         "handler": "function:routes.ts#two",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "path",
+              "file": "routes.ts",
+              "line": 11,
+              "name": "one",
+              "place": "router"
+            },
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "routes.ts",
+              "line": 11,
+              "name": "one",
+              "place": "router"
+            }
+          ],
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -3514,6 +3679,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -3609,6 +3783,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -3704,6 +3887,30 @@
         "framework": "express",
         "handler": "function:routes.ts#two",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "routes.ts",
+              "line": 18,
+              "name": "one",
+              "place": "router"
+            },
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "routes.ts",
+              "line": 18,
+              "name": "one",
+              "place": "router"
+            }
+          ],
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -3812,6 +4019,15 @@
         "framework": "express",
         "handler": "function:routes.ts#one",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -3905,6 +4121,15 @@
         "framework": "express",
         "handler": "function:tests/routes.ts#testOnly",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -4002,6 +4227,15 @@
         "framework": "express",
         "handler": "function:tests/routes.ts#testOnly",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -4099,6 +4333,10 @@
         "framework": "fastapi",
         "handler": "function:twins.py#plain",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -4250,6 +4488,10 @@
         "framework": "fastapi",
         "handler": "function:twins.py#slash",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [

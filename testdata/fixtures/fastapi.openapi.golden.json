@@ -4010,7 +4010,7 @@
         "route": "route:app/main.py#GET%20%2Funpack",
         "unknown": {
           "part": "mount_or_prefix",
-          "text": "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"
+          "text": "Graphvein can't follow every step from the app to this route, so its full path is not known"
         }
       }
     ],

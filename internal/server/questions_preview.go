@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -42,6 +41,9 @@ type previewRequest struct {
 	// Environment names the environment a typed base holds in
 	// (production when empty).
 	Environment string `json:"environment"`
+	// Prefix is the text a function puts in front of the path, beside a
+	// preset of a client wrapper question (row HR-25).
+	Prefix string `json:"prefix"`
 	// Action is "remove" to remove the question's declaration (row
 	// HR-36); empty to answer (or change the answer).
 	Action string `json:"action"`
@@ -90,7 +92,10 @@ type previewResponse struct {
 	Items    unreadList[previewItem] `json:"items"`
 	Checks   []string                `json:"checks"`
 	NotRun   []string                `json:"not_checked"`
-	Applies  string                  `json:"applies"`
+	// Next says what only the next index run shows, "" when nothing is
+	// left to say.
+	Next    string `json:"next"`
+	Applies string `json:"applies"`
 }
 
 type questionsPreviewHandler struct{ opt Options }
@@ -120,6 +125,9 @@ func (h questionsPreviewHandler) post(w http.ResponseWriter, r *http.Request) (a
 	if err := dec.Decode(&req); err != nil || dec.Decode(&struct{}{}) != io.EOF {
 		return nil, badRequest("invalid body: one JSON object with kind, key and a preset or a value expected")
 	}
+	if req.Prefix != "" && req.Kind != helpkind.ClientWrapper {
+		return nil, badRequest("prefix is for a client_wrapper answer")
+	}
 	if _, ok := helpkind.KindByID(req.Kind); !ok {
 		return nil, badRequest("kind must be one of the kind table's ids, not %q", req.Kind)
 	}
@@ -143,7 +151,7 @@ func (h questionsPreviewHandler) post(w http.ResponseWriter, r *http.Request) (a
 }
 
 func previewAnswer(ctx context.Context, opt Options, rd *reader, runs []store.Run, req previewRequest) (previewResponse, error) {
-	out := previewResponse{Kind: req.Kind, Key: req.Key, Summary: map[string]int{}, Items: listOf[previewItem](nil, 50), Checks: []string{}, NotRun: []string{"what the program does at run time is not checked"}, Applies: helpkind.AppliesNextIndexRun}
+	out := previewResponse{Kind: req.Kind, Key: req.Key, Summary: map[string]int{}, Items: listOf[previewItem](nil, 50), Checks: []string{}, NotRun: []string{"how the program behaves when it runs"}, Applies: helpkind.AppliesNextIndexRun}
 	if indexOf(runs) == nil {
 		return out, &apiError{http.StatusConflict, "not_indexed", "nothing is indexed yet"}
 	}
@@ -168,6 +176,14 @@ func previewAnswer(ctx context.Context, opt Options, rd *reader, runs []store.Ru
 		if list, err = d.ignoreQuestions(rd); err != nil {
 			return out, err
 		}
+	case helpkind.DecisionFolder:
+		if list, err = d.decisionFolderQuestions(rd); err != nil {
+			return out, err
+		}
+	case helpkind.IncludeFolder:
+		if list, err = d.includeQuestions(opt, rd, indexOf(runs)); err != nil {
+			return out, err
+		}
 	}
 	var q *helpkind.Question
 	for i := range list {
@@ -178,10 +194,16 @@ func previewAnswer(ctx context.Context, opt Options, rd *reader, runs []store.Ru
 			q = &list[i]
 		}
 	}
+	if q == nil && req.Kind == helpkind.ClientWrapper {
+		// Row HR-49: a function the user chose.
+		if q, err = d.chosenHelper(rd, req.Key); err != nil {
+			return out, err
+		}
+	}
 	if q == nil {
 		return out, &apiError{http.StatusNotFound, "question_not_found", "no open question has this kind and key in the latest index (row HR-3: the key may have changed); reload the questions"}
 	}
-	out.Checks = append(out.Checks, "the key exists in the latest index")
+	out.Checks = append(out.Checks, "the code this question asks about is in the latest index")
 	if req.Action == "remove" {
 		if err := d.previewRemove(opt, &out, q); err != nil {
 			return out, err
@@ -214,7 +236,7 @@ func previewAnswer(ctx context.Context, opt Options, rd *reader, runs []store.Ru
 			}
 		}
 		if preset == nil {
-			note := "not found in the index: no stored record suggests this value; it is previewed and written as you typed it"
+			note := "the index does not suggest this value: it is used exactly as you typed it"
 			out.Note = &note
 		}
 	}
@@ -252,11 +274,15 @@ func previewAnswer(ctx context.Context, opt Options, rd *reader, runs []store.Ru
 		}
 		d.cfgText, d.replacing = restore, ""
 	case helpkind.ClientWrapper:
-		err = d.previewWrapper(&out, q, preset)
+		err = d.previewWrapper(rd, &out, q, preset, strings.TrimSpace(req.Prefix))
 	case helpkind.Unplaced:
 		err = d.previewUnplaced(&out, q)
 	case helpkind.IgnoreFolder:
 		err = d.previewIgnore(opt, rd, &out, q)
+	case helpkind.DecisionFolder:
+		d.previewDecisionFolder(&out, q)
+	case helpkind.IncludeFolder:
+		err = d.previewInclude(opt, &out, q)
 	}
 	if err != nil {
 		return out, err
@@ -274,7 +300,7 @@ func (d *helpData) finishPreview(out *previewResponse) {
 			msg := "the edited " + config.File + " does not validate: " + perr.Error()
 			out.Refused, out.Text = &msg, nil
 		} else {
-			out.Checks = append(out.Checks, "the edited "+config.File+" validates")
+			out.Checks = append(out.Checks, config.File+" stays valid with this answer")
 		}
 	}
 }
@@ -288,7 +314,7 @@ func (d *helpData) previewRoutePrefix(out *previewResponse, q *helpkind.Question
 		refuse(out, "a prefix is / or a path starting with /, without a trailing /, a query or template syntax")
 		return nil
 	}
-	out.Checks = append(out.Checks, "the value has a prefix's form")
+	out.Checks = append(out.Checks, "the answer is a valid path")
 	var mount *struct{ reg, covers string }
 	for _, m := range d.doc.Mounts {
 		if m.Key == q.Key {
@@ -303,7 +329,7 @@ func (d *helpData) previewRoutePrefix(out *previewResponse, q *helpkind.Question
 		refuse(out, routepaths.DeclaredPrefixReasonText(routepaths.PrefixAddsNothing))
 		return nil
 	}
-	out.Checks = append(out.Checks, "the hop's registration matches the latest index")
+	out.Checks = append(out.Checks, "the latest index has the line that adds this path")
 	decl := config.RoutePrefix{Hop: q.Key, Value: out.Value, Registration: mount.reg}
 	text, err := config.SetRoutePrefix(d.cfgText, decl)
 	if err != nil {
@@ -314,7 +340,7 @@ func (d *helpData) previewRoutePrefix(out *previewResponse, q *helpkind.Question
 	out.File, out.Text, out.Class = config.File, &s, helpkind.PreviewExact
 	out.Summary["routes_placed"] = q.Gain.Parts["routes_placed"]
 	d.linkPreview(out, []config.RoutePrefix{decl}, nil, q.Key)
-	out.Checks = append(out.Checks, "every stored call was matched again with the declared paths (the link pass's matcher)")
+	out.Checks = append(out.Checks, "every call in the index was matched to the routes again with this path")
 	return nil
 }
 
@@ -332,7 +358,7 @@ func (d *helpData) previewEnvBase(out *previewResponse, q *helpkind.Question, pr
 			return nil
 		}
 	}
-	out.Checks = append(out.Checks, "the value has a base's form", "the variable's name does not look secret")
+	out.Checks = append(out.Checks, "the answer is a valid path or server address", "the variable's name does not look like a secret")
 	use := environment
 	if preset != nil && preset.Environment != "" {
 		use = preset.Environment
@@ -376,19 +402,19 @@ func (d *helpData) previewEnvBase(out *previewResponse, q *helpkind.Question, pr
 	if server > 0 {
 		// Server-side calls are placed by the value's host and port (row
 		// SI-D4), never by its path.
-		notes = append(notes, "server-side calls are placed by this address's host and port, and link only to the routes of the service there; a value without a host places none")
+		notes = append(notes, "calls made on a server link only to routes of the service at this host and port; an answer without a host links none of them")
 	}
 	if browser > 0 && !config.ValidPrefixValue(out.Value) {
 		// Row HR-23: an origin is used by try-it, and links use the path
 		// part it implies ("/" when it has none).
 		if path := config.EnvBaseLinkPath(out.Value); path == "" && server == 0 {
-			note := "this server address implies no path for links, so this answer changes no link (try-it offers it)"
+			note := "this server address has no path, so it changes no link; Try it can use it"
 			out.Note = &note
 			return nil
 		} else if path == "" {
-			notes = append(notes, "this server address implies no path for browser links, so it changes no browser call's link (try-it offers it)")
+			notes = append(notes, "this server address has no path, so it changes no link of a call made in the browser; Try it can use it")
 		} else {
-			notes = append(notes, "links use the path this server address holds after the host ("+path+"); try-it uses the whole address")
+			notes = append(notes, "links use the path after the host ("+path+"); Try it uses the whole address")
 		}
 	}
 	if server > 0 && browser > 0 && len(notes) > 0 {
@@ -403,39 +429,50 @@ func (d *helpData) previewEnvBase(out *previewResponse, q *helpkind.Question, pr
 	}
 	d.linkPreview(out, nil, []config.EnvBase{b}, "")
 	if server > 0 {
-		out.Checks = append(out.Checks, "every stored server-side call with this base was placed again with the declared value (the outbound passes' identity layer and endpoint linker)")
+		out.Checks = append(out.Checks, "every call in the index that a server makes to this address was matched again with this answer")
 	}
 	if browser > 0 || server == 0 {
-		out.Checks = append(out.Checks, "every stored call was matched again with the declared base (the link pass's matcher)")
+		out.Checks = append(out.Checks, "every call in the index was matched to the routes again with this answer")
 	}
 	return nil
 }
 
-func (d *helpData) previewWrapper(out *previewResponse, q *helpkind.Question, preset *helpkind.Preset) error {
+func (d *helpData) previewWrapper(rd *reader, out *previewResponse, q *helpkind.Question, preset *helpkind.Preset, prefix string) error {
 	if preset == nil || preset.Source != "parameter" {
 		refuse(out, "nothing to write: the function's calls stay listed as Graphvein reads them")
 		return nil
 	}
-	i, err := strconv.Atoi(preset.Value)
-	if err != nil {
-		return badRequest("argument preset %q", preset.Value)
-	}
 	info, found := d.wrappers[q.Key]
-	if !found {
+	w, known := info.answers[preset.ID]
+	if !found || !known {
 		refuse(out, "the function's request is not in the latest index")
 		return nil
 	}
-	fn, call, params := info.fn, info.call, info.params
-	parts := strings.SplitN(preset.ID, ":", 3)
-	if len(parts) != 3 {
-		return badRequest("argument preset %q", preset.ID)
+	if prefix != "" {
+		w.Prefix = strings.TrimRight(prefix, "/")
+		if !config.ValidPrefixValue(w.Prefix) {
+			refuse(out, fmt.Sprintf("%s is not a path. Enter the text in front of the path as in /api/v1.", prefix))
+			return nil
+		}
 	}
-	method, ok := wrapperMethodByID(params, i, wrapperMethodPreset(call, params), parts[2])
-	if !ok {
-		return badRequest("argument preset %q", preset.ID)
+	// One entry names the function: the first there is keeps its place, any
+	// other one is removed (row UD-C3).
+	data := d.cfgText
+	for i, o := range d.named[q.Key] {
+		if i == 0 {
+			w.Module, w.Function = o.Module, o.Function
+			continue
+		}
+		next, err := config.RemoveDeclaration(data, config.WrappersInputKey, func(n *yaml.Node) bool {
+			return config.EntryField(n, "module") == o.Module && config.EntryField(n, "function") == o.Function
+		})
+		if err != nil {
+			refuse(out, err.Error())
+			return nil
+		}
+		data = next
 	}
-	w := config.ClientWrapper{Module: fn.File, Function: fn.Name, URL: config.WrapperArgument{Argument: i}, Method: method.method}
-	text, err := config.SetClientWrapper(d.cfgText, w)
+	text, err := config.SetClientWrapper(data, w)
 	if err != nil {
 		refuse(out, err.Error())
 		return nil
@@ -443,13 +480,21 @@ func (d *helpData) previewWrapper(out *previewResponse, q *helpkind.Question, pr
 	s := string(text)
 	out.File, out.Text, out.Class = config.File, &s, helpkind.PreviewEstimated
 	out.Summary["calls_added"] = q.Gain.Parts["calls_added"]
+	name, _, _ := strings.Cut(strings.TrimPrefix(q.Evidence[0].Text, "parameter "), " ")
 	var items []previewItem
-	for _, e := range q.Evidence[2:] {
-		items = append(items, previewItem{Change: "added", Name: "a call of " + fn.Name, File: e.File, Line: e.Line})
+	if v := info.view; v != nil {
+		items = v.previewItems(d, rd, w, preset.ID)
+	} else {
+		for _, e := range q.Evidence[2:] {
+			items = append(items, previewItem{Change: "added", Name: "a call of " + name, File: e.File, Line: e.Line})
+		}
 	}
 	out.Items = listOf(items, 50)
 	out.Checks = append(out.Checks, "the function is exported and its request uses the parameter")
-	out.NotRun = append(out.NotRun, "which routes the new calls link to: each URL is the caller's argument, which the next index run evaluates (exact after the next index run)")
+	if info.view != nil {
+		out.Checks[len(out.Checks)-1] = "the function is exported, has the parameter and does not change it"
+	}
+	out.NotRun = append(out.NotRun, "which routes the new calls link to; Graphvein reads their URLs when you index again")
 	return nil
 }
 
@@ -489,7 +534,7 @@ func (d *helpData) previewUnplaced(out *previewResponse, q *helpkind.Question) e
 	}
 	if e.exact {
 		out.Class = helpkind.PreviewExact
-		out.Checks = append(out.Checks, "every call with this key is changed as the next index run changes it (the link pass's rows and matcher over the stored routes)")
+		out.Checks = append(out.Checks, "every call to this address was matched to the routes again with this answer")
 	}
 	out.Items = listOf(e.items, 50)
 	out.NotRun = append(out.NotRun, e.notRun...)
@@ -536,8 +581,8 @@ func (d *helpData) previewIgnore(opt Options, rd *reader, out *previewResponse, 
 		items = append(items, previewItem{Change: "removed", Name: e.File, File: e.File})
 	}
 	out.Items = listOf(items, 50)
-	out.Checks = append(out.Checks, "no call in the folder links (a folder whose calls link is read on purpose)", "no declaration anchors to a file in the folder")
-	out.NotRun = append(out.NotRun, "the records are removed at the next index run (exact then)")
+	out.Checks = append(out.Checks, "no call in this folder links to a route", "none of your earlier answers is about a file in this folder")
+	out.NotRun = append(out.NotRun, "the exact number of records left out, which is known when you index again")
 	return nil
 }
 
@@ -674,10 +719,10 @@ func state(r clients.CallResult) *linkState {
 // changesNothing marks the removal of a declaration that placed nothing
 // (row HR-46): the index keeps every record as it is.
 func changesNothing(out *previewResponse) {
-	note := "this declaration placed nothing in the latest index: removing it changes nothing"
+	note := "this answer changed nothing in the latest index, so removing it changes nothing"
 	out.Note = &note
 	out.Class = helpkind.PreviewExact
-	out.Checks = append(out.Checks, "no stored call was placed by this declaration")
+	out.Checks = append(out.Checks, "no call in the index depends on this answer")
 }
 
 // removeOutbound removes an outbound declaration (clients.external_bases,
@@ -1047,7 +1092,7 @@ func (d *helpData) previewRemoveOne(opt Options, out *previewResponse, q *helpki
 		if err == nil {
 			out.Class = helpkind.PreviewExact
 			d.linkPreview(out, nil, nil, q.Key)
-			out.Checks = append(out.Checks, "every stored call was matched again without the declared paths (the link pass's matcher)")
+			out.Checks = append(out.Checks, "every call in the index was matched to the routes again without this path")
 		}
 	case helpkind.EnvBase:
 		text, err = config.RemoveDeclaration(d.cfgText, config.EnvBasesInputKey, func(n *yaml.Node) bool { return config.EntryField(n, "expression") == q.Key })
@@ -1086,21 +1131,31 @@ func (d *helpData) previewRemoveOne(opt Options, out *previewResponse, q *helpki
 				changesNothing(out)
 			case browser == 0:
 				out.Class = helpkind.PreviewExact
-				out.Checks = append(out.Checks, "every stored server-side call the declaration placed was placed again without it (the outbound passes' identity layer)")
+				out.Checks = append(out.Checks, "every call a server makes to this address was matched again without this answer")
 			default:
 				out.NotRun = append(out.NotRun, "the links of the browser calls after the next index run (they return to what the code proves: exact after that run)")
 			}
 		}
 	case helpkind.ClientWrapper:
-		module, function, _ := strings.Cut(strings.TrimPrefix(q.Key, "function:"), "#")
+		// The entries that name the function, also through a re-export.
+		entries := d.named[q.Key]
+		if len(entries) == 0 {
+			entries = []config.ClientWrapper{{Module: d.wrappers[q.Key].module, Function: d.wrappers[q.Key].function}}
+		}
+		names := func(module, function string) bool {
+			return slices.ContainsFunc(entries, func(w config.ClientWrapper) bool { return w.Module == module && w.Function == function })
+		}
 		text, err = config.RemoveDeclaration(d.cfgText, config.WrappersInputKey, func(n *yaml.Node) bool {
-			return config.EntryField(n, "module") == module && config.EntryField(n, "function") == function
+			return names(config.EntryField(n, "module"), config.EntryField(n, "function"))
 		})
 		if err == nil {
 			out.Class = helpkind.PreviewEstimated
 			var items []previewItem
 			for _, c := range d.calls {
-				if m, ok := c.Attributes["declared_wrapper"].(map[string]any); ok && m["module"] == module && m["function"] == function {
+				m, _ := c.Attributes["declared_wrapper"].(map[string]any)
+				module, _ := m["module"].(string)
+				function, _ := m["function"].(string)
+				if m != nil && names(module, function) {
 					items = append(items, previewItem{Change: "removed", Record: c.Identity, Name: c.Name, File: c.File, Line: lineOf(c)})
 				}
 			}
@@ -1145,12 +1200,19 @@ func (d *helpData) previewRemoveOne(opt Options, out *previewResponse, q *helpki
 			out.Summary["calls_relabelled"] = q.Records
 			out.NotRun = append(out.NotRun, "the calls are read without the declaration at the next index run")
 		}
-	case helpkind.IgnoreFolder:
+	case helpkind.DecisionFolder:
+		text, err = config.RemoveDeclaration(d.cfgText, config.AcceptedFoldersKey, func(n *yaml.Node) bool { return config.EntryField(n, "") == q.Declared.Value })
+		out.Class = helpkind.PreviewEstimated
+		out.Summary["records_not_read"] = q.Gain.Parts["records_accepted"]
+	case helpkind.IgnoreFolder, helpkind.IncludeFolder:
 		data, rerr := readEditFile(ignoreFilePath(opt))
 		if rerr != nil {
 			return rerr
 		}
 		line := "/" + q.Key
+		if q.Kind == helpkind.IncludeFolder {
+			line = q.Declared.Value
+		}
 		var kept []string
 		found := false
 		for _, l := range strings.SplitAfter(string(data), "\n") {
@@ -1168,7 +1230,14 @@ func (d *helpData) previewRemoveOne(opt Options, out *previewResponse, q *helpki
 		out.File, out.Text, out.Class = ignoreFile, &next, helpkind.PreviewEstimated
 		out.BaseHash = editHash(data)
 		out.Diff = unifiedDiff(ignoreFile, string(data), next)
-		out.NotRun = append(out.NotRun, "the folder's files return to the index at the next index run")
+		if q.Kind == helpkind.IncludeFolder {
+			out.Next = "The next index run decides by the folder's name again whether it is read."
+		} else {
+			out.Next = "The next index run reads the folder's files again."
+		}
+		// The folder need not be in the latest index, and nothing here
+		// depends on the running program.
+		out.Checks, out.NotRun = []string{ignoreFile + " has this line"}, []string{}
 		return nil
 	}
 	if err != nil {

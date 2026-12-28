@@ -6,6 +6,7 @@ package secretmask
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -77,12 +78,18 @@ const cutPrefix = 6
 // shortened: its beginning.
 func replaceCut(data []byte, source string, literals []secretclass.Literal) []byte {
 	starts := map[[cutPrefix]byte]secretclass.Literal{}
+	// begins has a bit for the first four bytes of each prefix (beginBit):
+	// it rules out nearly every position of the payload without the map.
+	var begins [1 << 10]uint64
 	for _, l := range literals {
 		old := source[l.Start:l.End]
 		if len(old) <= cutPrefix || quoted(old) != old || !l.Strong && strings.ContainsAny(old, " /") {
 			continue
 		}
-		starts[[cutPrefix]byte([]byte(old[:cutPrefix]))] = l
+		prefix := [cutPrefix]byte([]byte(old[:cutPrefix]))
+		starts[prefix] = l
+		word, bit := beginBit(prefix[:])
+		begins[word] |= bit
 	}
 	if len(starts) == 0 {
 		return data
@@ -93,6 +100,9 @@ func replaceCut(data []byte, source string, literals []secretclass.Literal) []by
 		if data[i] == markerOpen[0] {
 			// Only a marker holds "<" (encoding/json escapes it).
 			i += bytes.Index(data[i:], []byte(markerClose)) + len(markerClose) - 1
+			continue
+		}
+		if word, bit := beginBit(data[i:]); begins[word]&bit == 0 {
 			continue
 		}
 		l, ok := starts[[cutPrefix]byte(data[i:i+cutPrefix])]
@@ -119,6 +129,13 @@ func replaceCut(data []byte, source string, literals []secretclass.Literal) []by
 	}
 	out.Write(data[last:])
 	return out.Bytes()
+}
+
+// beginBit is the place of a text's first four bytes in replaceCut's set of
+// 65,536 bits.
+func beginBit(text []byte) (word uint32, bit uint64) {
+	h := binary.LittleEndian.Uint32(text) * 2654435761 >> 16
+	return h >> 6, 1 << (h & 63)
 }
 
 func marker(start, length int) string {

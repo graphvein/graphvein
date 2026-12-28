@@ -35,14 +35,15 @@ ADR 0011. Re-export statements emit imports edges to their resolved modules.
 Since the T020 implementation (ADR 0070, extractors-41) import resolution is
 the TypeScript 6.0 compiler's, transcribed in Go over the scanned
 inventory; the claim contract `docs/lang/typescript-structure.md` (rows
-TS-C1..TS-C3 and TS-I1..TS-I7) is normative and supersedes the earlier
+TS-C1..TS-C4 and TS-I1..TS-I7) is normative and supersedes the earlier
 best-effort order of ADR 0014:
 
 - The governing configuration is the compiler's: from the file's directory
   to the root, `tsconfig.json` then `jsconfig.json`, the first whose
   program (`files`, `include`, `exclude`, `allowJs`, `references`) contains
   the file; `extends` chains include package-name bases reached through a
-  workspace link. An unread configuration (parse error, unresolvable
+  workspace link and the published configurations of a closed list, at the
+  release the lockfile names. An unread configuration (parse error, unresolvable
   `extends`, unknown option value) refuses bare specifiers and keeps only
   relative results every resolution kind agrees on.
 - `moduleResolution` node10, node16, nodenext and bundler, the file's

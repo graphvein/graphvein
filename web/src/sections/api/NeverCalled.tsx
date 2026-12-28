@@ -43,8 +43,9 @@ export const EXCLUDED_BOTH = "test calls and documentation examples are excluded
 /** NeverCalled renders the empty callers state. */
 export function NeverCalled(props: NeverCalledProps) {
   const noun = endpointNoun(props.transport, 1);
-  // Tauri keeps its M5 wording; a server action's callers are action uses.
-  const caller = props.transport === "server_action" ? callNoun(props.transport, 1) : "client call";
+  // Tauri keeps its M5 wording; a server action's callers are action uses,
+  // a remote procedure's procedure calls.
+  const caller = props.transport === "server_action" || props.transport === "rpc" ? callNoun(props.transport, 1) : "client call";
   return (
     <div className="grid justify-items-start gap-2 rounded-lg border border-dashed p-[18px] text-[13px]" data-testid="never-called">
       <div aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-never-soft text-never">

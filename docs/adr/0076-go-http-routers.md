@@ -416,7 +416,7 @@ case with the real net/http (Go 1.27.5) and gin v1.12.0 or chi v5.5.0.
   inferred at 0.3 ("not yet checked on real code") until the developer
   approves the text and an adjudication sets a band; the in-repository
   matcher, the unknown-prefix tier and the project links all cap them.
-  Revised draft text, pending developer: "the router is served from
+  Revised text: "the router is served from
   http.DefaultServeMux: assumes no package outside the module registers
   a handler on it at a path of its choosing (the standard library's own
   patterns, of net/http/pprof, expvar and net/rpc's HandleHTTP, are
@@ -515,7 +515,7 @@ The second T126 review found two classes in rows GR-O5 and GR-C7.
 
 ## Revision 5 (T126: constants of another module of the repository)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 - **Row GR-P3.** A pattern or prefix may be a string constant of another
   module of the repository. The value is read when the go command builds

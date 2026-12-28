@@ -45,6 +45,12 @@ is an editable uv path source of `ws` that the member `wscore` requires
 installed, so its namespace directory on the root still
 hides it.
 
+`meta/unixonly.py` (row PS-I8) imports `pwd`, a built-in module of Linux
+and macOS only that the root also holds as `meta/pwd.py` (python-stdlib,
+inferred), and `posix`, which only the package `mpkg` and the folder
+`scripts` hold (python-stdlib, a fact); `meta/scripts/unixrun.py` imports
+`posix` beside `meta/scripts/posix.py` (inferred).
+
 `rejected/` holds one file per rejection form.
 
 Inert names: `_build/` is copied to `build/` (a directory the scanner

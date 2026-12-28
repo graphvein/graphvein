@@ -1,0 +1,10 @@
+{
+  "name": "@acme/ui",
+  "version": "1.0.0",
+  "exports": {
+    ".": {
+      "react-native": "./src/native.ts",
+      "default": "./src/web.ts"
+    }
+  }
+}

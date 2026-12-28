@@ -1,0 +1,66 @@
+{
+  "GET /a-local": {
+    "asks": null,
+    "checks": [
+      "local_login orchestrator/main.py:38 LC-8 401 1.0"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "why": ""
+  },
+  "GET /b-remote": {
+    "asks": [
+      "remote_login asks GET /verify of users (orchestrator/main.py:21) and answers 401 when that refuses. GET /verify refuses a request without a login at users/main.py:9."
+    ],
+    "checks": [
+      "remote_login orchestrator/main.py:43 LC-29  0.3; LC-V7 {USERS_URL}/verify reaches GET /verify of users"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "why": ""
+  },
+  "GET /c-remote-guarded": {
+    "asks": [
+      "remote_login_guarded refuses a request without a login, then asks GET /verify of users (orchestrator/main.py:31). GET /verify refuses a request without a login at users/main.py:9."
+    ],
+    "checks": [
+      "remote_login_guarded orchestrator/main.py:48 LC-8 401 1.0"
+    ],
+    "reasons": null,
+    "state": "seen",
+    "why": ""
+  },
+  "GET /d-open": {
+    "asks": null,
+    "checks": null,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /orders": {
+    "asks": null,
+    "checks": null,
+    "front": [
+      "Called by 4 routes of orchestrator: 3 with a login check, 1 without: GET /d-open.",
+      "docker-compose.yml publishes no port of orders."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "none_seen",
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
+  },
+  "GET /verify": {
+    "asks": null,
+    "checks": [
+      "verify users/main.py:9 LC-3 401 1.0"
+    ],
+    "front": [
+      "Asked by the login check of 2 routes of orchestrator.",
+      "docker-compose.yml publishes no port of users."
+    ],
+    "only_behind_checks": false,
+    "reasons": null,
+    "state": "seen",
+    "why": ""
+  }
+}

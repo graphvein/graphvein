@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/indexrun"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/scan"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/storeloc"
 )
@@ -285,7 +286,7 @@ func indexCommandWithEmitter(command string, args []string, stdout, stderr io.Wr
 	}
 	summary, writes := result.Summary, result.Writes
 	fmt.Fprintf(stdout, "Files: %d %v; nodes: %d; edges: %d; diagnostics: %d; dropped: %d\nParsed: %d; reused: %d; writes: files=%d nodes=%d edges=%d deleted=%d\nTimings: scan=%s parse/extract=%s index=%s ingest=%s\n", summary.Files, summary.Languages, summary.Nodes, summary.Edges, summary.Diagnostics, summary.Dropped, summary.Parsed, summary.Reused, writes.Files, writes.Nodes, writes.Edges, writes.Deleted, summary.Scan, summary.Parse, summary.Total, result.Ingest)
-	for _, line := range parseLines(summary) {
+	for _, line := range append(parseLines(summary), leftOutLines(summary)...) {
 		fmt.Fprintln(stdout, line)
 	}
 	printLines(stdout, trailer)
@@ -319,6 +320,46 @@ func parseLines(s index.Summary) []string {
 		reason = fmt.Sprintf("parse failed, %d of them timed out", s.ParseTimedOut)
 	}
 	return append(out, fmt.Sprintf("%s not read: %s (parse_failed); counts are incomplete, see graphvein serve's Couldn't read page", fileCount(s.ParseFailed), reason))
+}
+
+// leftOutLines name the folders with source code left out because of their
+// name (ADR 0144): one line for the reader, then the first folders with the
+// line that includes each, one line for each folder of copied repositories and
+// one for each included folder that adds nothing.
+func leftOutLines(s index.Summary) []string {
+	last := scan.CopiesSummary(s.LeftOut)
+	for _, folder := range s.IncludedEmpty {
+		last = append(last, scan.AddsNothingText(folder))
+	}
+	text := scan.LeftOutSummary(s.LeftOut, s.NotChecked)
+	if text == "" {
+		return last
+	}
+	out := []string{text}
+	const shown = 3
+	more := 0
+	for i, f := range s.LeftOut {
+		switch {
+		case !f.OwnCode():
+		case i < shown && f.IncludeLine() == "":
+			out = append(out, fmt.Sprintf("  %s (%s): %s, which Graphvein doesn't read yet", f.Path, sourceFiles(f.SourceFiles), f.Detail))
+		case i < shown:
+			out = append(out, fmt.Sprintf("  %s (%s): to read it, add the line %s to .graphveinignore", f.Path, sourceFiles(f.SourceFiles), f.IncludeLine()))
+		default:
+			more++
+		}
+	}
+	if more > 0 {
+		out = append(out, fmt.Sprintf("  and %d more; GET /api/v0/unread of graphvein serve lists every folder", more))
+	}
+	return append(out, last...)
+}
+
+func sourceFiles(n int) string {
+	if n == 1 {
+		return "1 source file"
+	}
+	return fmt.Sprintf("%d source files", n)
 }
 
 // fileCount is n with "file" or "files".

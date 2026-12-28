@@ -8397,6 +8397,27 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 28,
+              "name": "handler",
+              "place": "router"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "backend.ts",
+              "line": 28,
+              "name": "handler",
+              "place": "router"
+            }
+          ],
+          "version": 1
+        },
         "method": "ANY",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -8509,6 +8530,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "ANY",
         "middleware": [],
         "paths": [
@@ -8608,6 +8633,27 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 26,
+              "name": "handler",
+              "place": "router"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "backend.ts",
+              "line": 26,
+              "name": "handler",
+              "place": "router"
+            }
+          ],
+          "version": 1
+        },
         "method": "ANY",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -8716,6 +8762,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "DELETE",
         "middleware": [],
         "paths": [
@@ -8811,6 +8861,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -8906,6 +8960,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -9001,6 +9059,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -9113,6 +9175,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -9208,6 +9274,30 @@
         "framework": "express",
         "handler": "function:backend.ts#other",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 16,
+              "name": "handler",
+              "place": "router"
+            },
+            {
+              "cause": "handler"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "backend.ts",
+              "line": 16,
+              "name": "handler",
+              "place": "router"
+            }
+          ],
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -9316,6 +9406,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -9411,6 +9505,40 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 18,
+              "name": "handler",
+              "place": "router"
+            },
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 19,
+              "name": "auth",
+              "place": "route"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "backend.ts",
+              "line": 18,
+              "name": "handler",
+              "place": "router"
+            },
+            {
+              "file": "backend.ts",
+              "line": 19,
+              "name": "auth",
+              "place": "route"
+            }
+          ],
+          "version": 1
+        },
         "method": "GET",
         "middleware": [
           "auth"
@@ -9521,6 +9649,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -9616,6 +9748,27 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 24,
+              "name": "handler",
+              "place": "router"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "backend.ts",
+              "line": 24,
+              "name": "handler",
+              "place": "router"
+            }
+          ],
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -9728,6 +9881,27 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 14,
+              "name": "auth",
+              "place": "route"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "backend.ts",
+              "line": 14,
+              "name": "auth",
+              "place": "route"
+            }
+          ],
+          "version": 1
+        },
         "method": "GET",
         "middleware": [
           "auth"
@@ -9829,6 +10003,53 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 14,
+              "name": "auth",
+              "place": "router"
+            },
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 14,
+              "name": "handler",
+              "place": "router"
+            },
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 15,
+              "name": "auth",
+              "place": "route"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "backend.ts",
+              "line": 14,
+              "name": "auth",
+              "place": "router"
+            },
+            {
+              "file": "backend.ts",
+              "line": 14,
+              "name": "handler",
+              "place": "router"
+            },
+            {
+              "file": "backend.ts",
+              "line": 15,
+              "name": "auth",
+              "place": "route"
+            }
+          ],
+          "version": 1
+        },
         "method": "GET",
         "middleware": [
           "auth"
@@ -9939,6 +10160,27 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "reasons": [
+            {
+              "cause": "function",
+              "file": "backend.ts",
+              "line": 6,
+              "name": "handler",
+              "place": "router"
+            }
+          ],
+          "state": "not_known",
+          "steps": [
+            {
+              "file": "backend.ts",
+              "line": 6,
+              "name": "handler",
+              "place": "router"
+            }
+          ],
+          "version": 1
+        },
         "method": "HEAD",
         "middleware": [],
         "mounted_middleware_unknown": [
@@ -10047,6 +10289,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "OPTIONS",
         "middleware": [],
         "paths": [
@@ -10142,6 +10388,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "PATCH",
         "middleware": [],
         "paths": [
@@ -10237,6 +10487,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [
@@ -10332,6 +10586,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "PUT",
         "middleware": [],
         "paths": [

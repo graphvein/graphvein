@@ -12,6 +12,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/projectlink"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
@@ -49,7 +50,7 @@ func indexMember(t *testing.T, s store.Store, dir, repository string) {
 	t.Helper()
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: repository, GeneratedAt: "2026-11-18T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "wazero")}}
+	opt := index.Options{Repository: repository, GeneratedAt: "2026-11-18T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	if _, err := index.Emit(ctx, dir, s, &stream, opt); err != nil {
 		t.Fatal(err)
 	}

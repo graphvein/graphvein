@@ -17,7 +17,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
-	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/generated"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
@@ -68,6 +68,18 @@ func ListsCalls(key string) bool {
 	for _, c := range Clients[:6] {
 		if c.Key == key {
 			return true
+		}
+	}
+	return false
+}
+
+// ReadsAddress reports whether a client's requests are read from the syntax
+// (rows UC-C1 to UC-C5), so that an address one writes out is the address it
+// calls. The other rows are found by a text or an import.
+func ReadsAddress(key string) bool {
+	for _, c := range Clients {
+		if c.Key == key {
+			return c.found == syntax
 		}
 	}
 	return false
@@ -156,7 +168,7 @@ func Link(in Input) (map[string][]Record, []contract.Diagnostic) {
 	// built is a file whose requests its sources in the repository make
 	// again (rows UC-X4 and UC-X6). A bundle without its sources is read
 	// as any other file.
-	built := func(file string) bool { return sources && clients.BuiltBundle(file, in.Sources[file]) }
+	built := func(file string) bool { return sources && generated.BuiltBundle(file, in.Sources[file]) }
 	markHelpers(in, built)
 	read := map[string][]contract.Span{}
 	for _, c := range in.Calls {
@@ -199,7 +211,7 @@ var scriptFile = regexp.MustCompile(`\.(?:[mc]?[jt]s|[jt]sx)$`)
 // repository holds the sources of its front end.
 func SourceCall(n contract.Node) bool {
 	status, _ := n.Attributes["status"].(string)
-	return n.Kind == "client_call" && status != "generated" && scriptFile.MatchString(n.File) && !clients.BundlePath(n.File) &&
+	return n.Kind == "client_call" && status != "generated" && scriptFile.MatchString(n.File) && !generated.BundlePath(n.File) &&
 		n.Attributes["scope"] == nil && testscope.Classify(n.File, testscope.Rules{}) != testscope.Test
 }
 
@@ -369,13 +381,20 @@ func (c *collector) script(f facts.Facts) {
 			c.call(f.Routes, call)
 		}
 	}
-	for _, m := range eventSource.FindAllStringSubmatchIndex(source, -1) {
-		if c.commented(m[0]) {
-			continue
+	if strings.Contains(source, "EventSource") {
+		for _, m := range eventSource.FindAllStringSubmatchIndex(source, -1) {
+			if c.commented(m[0]) {
+				continue
+			}
+			s := siteOf(c.value(m[2], m[0]))
+			s.Method = "GET"
+			c.addText("UC-C6", "", m[0], s)
 		}
-		s := siteOf(c.value(m[2], m[0]))
-		s.Method = "GET"
-		c.addText("UC-C6", "", m[0], s)
+	}
+	// Few files hold the name of one of the libraries, and nearly every file
+	// has imports to read.
+	if !slices.ContainsFunc(javascriptLibraries, func(name string) bool { return strings.Contains(source, name) }) {
+		return
 	}
 	for _, m := range moduleName.FindAllStringSubmatchIndex(source, -1) {
 		name := source[m[2]:m[3]]

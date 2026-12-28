@@ -412,6 +412,25 @@ func TestSummary(t *testing.T) {
 	if len(s.Verdicts) != 2 || s.Verdicts[0].Verdict != PossibleCallers || s.Verdicts[1].Count != 2 || s.UnknownAddressCount != 1 {
 		t.Errorf("%+v", s)
 	}
+	doc, err := os.ReadFile("../../docs/contract/claims/uncalled-routes.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name, key string
+		helpers   int
+	}{{"`possible_callers`", PossibleCallers, 0}, {"`clients_not_read`", ClientsNotRead, 0}, {"`clients_not_read`, with helpers", ClientsNotRead, 2}, {"`address_not_known`", AddressNotKnown, 0},
+		{"`not_checked`", NotChecked, 0}, {"`no_caller`", NoCaller, 0}, {"`linked_in_another_root`", OtherRoot, 0}} {
+		if row := "| " + c.name + " | " + severalText(c.key, 1, c.helpers) + " |\n"; !strings.Contains(strings.ReplaceAll(string(doc), "\r\n", "\n"), row) {
+			t.Errorf("the contract has no row %q", row)
+		}
+	}
+	if got := severalText(AddressNotKnown, 0, 1); got != "No linked caller found. Some helper functions that Graphvein couldn't follow may reach them." {
+		t.Errorf("%q", got)
+	}
+	if many := f.Summary([]Brief{{PossibleCallers, 2}, {PossibleCallers, 1}}).Verdicts[0]; many.Text != "No linked caller found. Some calls that Graphvein couldn't follow may reach them." || many.One != s.Verdicts[0].Text {
+		t.Errorf("%+v", many)
+	}
 	if want := "No linked caller found. Some calls could not be followed and may reach it."; s.Verdicts[0].Text != want {
 		t.Errorf("%q", s.Verdicts[0].Text)
 	}

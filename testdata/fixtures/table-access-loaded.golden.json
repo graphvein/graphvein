@@ -1,0 +1,977 @@
+[
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "Items.find",
+    "partial": false,
+    "reasons": [],
+    "rows": [],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "Items.load",
+    "partial": false,
+    "reasons": [],
+    "rows": [],
+    "writes": []
+  },
+  {
+    "assumes": [
+      "TA-V5"
+    ],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "Items.remove",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "commit_change",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P8"
+    ],
+    "writes": [
+      "item:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "commit_loop",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P8"
+    ],
+    "writes": [
+      "teams:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "commit_setattr",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P8"
+    ],
+    "writes": [
+      "item:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "commit_update",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P8"
+    ],
+    "writes": [
+      "item:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "create_first",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P4",
+      "CT-P7"
+    ],
+    "writes": [
+      "item:add",
+      "item:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "create_or_change",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:add"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "exec_first",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "teams:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "exec_loop",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "exec_loop_direct",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "exec_one_statement",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "user:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "exec_result",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "user:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "execute_scalar_one",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "teams:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "execute_scalars",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "teams:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "find_item",
+    "partial": false,
+    "reasons": [],
+    "rows": [],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "get_delete",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "get_one_delete",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "get_update",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "log",
+    "partial": false,
+    "reasons": [],
+    "rows": [],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "parameter_set_again",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": [
+      "item:add"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "read_twice",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [
+      "item"
+    ],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_change_in_other_branch",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven: no change to a column of the object was seen before add()"
+    ],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [
+      "item"
+    ],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_change_of_another",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven: no change to a column of the object was seen before add()"
+    ],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_columns",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_exec_sqlalchemy_select",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [
+      "item"
+    ],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_handed_out",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven: the object is given to log() before delete()"
+    ],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_match",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_nested",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_nested.swap",
+    "partial": false,
+    "reasons": [],
+    "rows": [],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_not_annotated",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_not_saved",
+    "partial": false,
+    "reasons": [],
+    "rows": [],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_other_session",
+    "partial": false,
+    "reasons": [],
+    "rows": [],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_parameter_of_another_class",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_rows",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_two_classes",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_two_entities",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [
+      "item"
+    ],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_unchanged",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven: no change to a column of the object was seen before add()"
+    ],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "refused_unpacked",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [
+      "TA-V5"
+    ],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "returned_change",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:add"
+    ]
+  },
+  {
+    "assumes": [
+      "TA-V5"
+    ],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "returned_delete",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:delete"
+    ]
+  },
+  {
+    "assumes": [
+      "TA-V5"
+    ],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlmodel",
+    "function": "returned_method",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "scalar",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "scalars_first",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlmodel",
+    "function": "set_again",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "item:delete",
+      "teams:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlalchemy",
+    "function": "begin_block",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P8"
+    ],
+    "writes": [
+      "users:update"
+    ]
+  },
+  {
+    "assumes": [
+      "TA-V3c"
+    ],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "class_query",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "shop:update"
+    ]
+  },
+  {
+    "assumes": [
+      "TA-V3c"
+    ],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "class_query_404",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "product:delete"
+    ]
+  },
+  {
+    "assumes": [
+      "TA-V3c"
+    ],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "class_query_get",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "product:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [
+      "employee"
+    ],
+    "fact": true,
+    "fixture": "table-access-sqlalchemy",
+    "function": "delete_manager",
+    "partial": true,
+    "reasons": [
+      "site_partial: a joined-inheritance class: the ORM also reads or writes its parent's table"
+    ],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "manager:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlalchemy",
+    "function": "query_first",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "users:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlalchemy",
+    "function": "query_get",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "users:delete"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlalchemy",
+    "function": "query_held",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": [
+      "users:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlalchemy",
+    "function": "query_loop",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P8"
+    ],
+    "writes": [
+      "items:update"
+    ]
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "refused_alias",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "refused_expunged",
+    "partial": false,
+    "reasons": [],
+    "rows": [],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "refused_generator",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "refused_generator.users",
+    "partial": false,
+    "reasons": [],
+    "rows": [],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [
+      "employee",
+      "manager"
+    ],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "refused_inherited_column",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven: the changed column may be in the table of a parent class"
+    ],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "refused_other_columns",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [
+      "users"
+    ],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "refused_plain_attribute",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven: no change to a column of the object was seen before add()"
+    ],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [
+      "shop"
+    ],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "refused_relationship",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven: no change to a column of the object was seen before add()"
+    ],
+    "rows": [
+      "CT-P7"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": false,
+    "fixture": "table-access-sqlalchemy",
+    "function": "refused_set_operation",
+    "partial": false,
+    "reasons": [
+      "object_class_unproven"
+    ],
+    "rows": [
+      "CT-P4"
+    ],
+    "writes": []
+  },
+  {
+    "assumes": [],
+    "candidates": [],
+    "fact": true,
+    "fixture": "table-access-sqlalchemy",
+    "function": "unique_scalars",
+    "partial": false,
+    "reasons": [],
+    "rows": [
+      "CT-P8"
+    ],
+    "writes": [
+      "users:update"
+    ]
+  }
+]

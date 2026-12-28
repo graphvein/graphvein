@@ -83,7 +83,9 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON((github.repository == 'graphvein/graphvein' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '["windows-2025","macos-15"]' || '["windows-2025"]') }}
-    runs-on: ${{ matrix.os }}
+    # GitHub is at times short of Apple silicon runners. The repository variable
+    # MACOS_RUNNER then names another one (macos-15-intel); the check keeps its name.
+    runs-on: ${{ matrix.os == 'macos-15' && vars.MACOS_RUNNER || matrix.os }}
     defaults:
       run:
         shell: bash
@@ -112,9 +114,10 @@ jobs:
         if: needs.changes.outputs.site_only != 'true'
         env:
           GRAPHVEIN_PYTHON_ORACLE: ${{ steps.python.outputs.python-path }}
-        # internal/index alone runs about 10 minutes on Linux, go test's
-        # default limit for a package, and longer on Windows.
-        run: bash scripts/test.sh -timeout 60m
+        # go test's default limit for a package, 10 minutes, is too close to
+        # the slowest packages (internal/index/order, internal/server) on a
+        # busy Windows or macOS runner.
+        run: bash scripts/test.sh -timeout 30m
       - name: Build
         if: needs.changes.outputs.site_only != 'true'
         run: bash scripts/build.sh
@@ -196,7 +199,7 @@ jobs:
         if: needs.changes.outputs.site_only != 'true'
         env:
           GRAPHVEIN_PYTHON_ORACLE: ${{ steps.python.outputs.python-path }}
-        run: bash scripts/test.sh -timeout 60m -v
+        run: bash scripts/test.sh -timeout 30m -v
       # The website alone changed: its own tests, a build, and the checks of
       # the public tree.
       - name: Test the website

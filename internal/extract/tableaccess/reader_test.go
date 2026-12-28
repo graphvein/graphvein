@@ -93,13 +93,13 @@ func TestReaderRefusals(t *testing.T) {
 		"select 'unterminated":                                        "unterminated string",
 		"select * from lateral foo":                                   "LATERAL form",
 		"with t as (select 1) search depth first by n set o select 1": "CTE search clause",
-		"(select 1)":                            "statement kind",
-		"values (1)":                            "statement kind values",
-		"insert into t select 1 from (select 1": "unbalanced parentheses",
-		"":                                      "no statement",
-		"insert into user (id) values (1)":      "user is a function, not a table",
-		"update current_user set x = 1":         "current_user is a function, not a table",
-		"select * from user.accounts":           "user is a function, not a table",
+		"(select 1)":                                                  "statement kind",
+		"values (1)":                                                  "statement kind values",
+		"insert into t select 1 from (select 1":                       "unbalanced parentheses",
+		"":                                                            "no statement",
+		"insert into user (id) values (1)":                            "user is a function, not a table",
+		"update current_user set x = 1":                               "current_user is a function, not a table",
+		"select * from user.accounts":                                 "user is a function, not a table",
 	}
 	for sql, want := range cases {
 		r := readSQL(sql)

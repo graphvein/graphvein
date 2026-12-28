@@ -5,7 +5,7 @@
 // ADR 0050; the base location is text), the changed fields, the proven
 // reason, the stored fields compared and the inferred move hints.
 
-import { useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useCallback, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 
 import type { ChangeItem, ItemSide } from "@/api/changes";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -14,6 +14,7 @@ import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { presentIde } from "@/lib/ide";
 import { cn } from "@/lib/utils";
+import { PeekPopover } from "@/components/PeekPopover";
 import { EditorLink } from "@/components/EditorLink";
 import { IdeCaveat, IdeMark } from "@/components/IdeParts";
 import { CauseChip, ChangeChip, LabelChip, LabelRowTag, ProvChip, RouteName, RowTag, Tag } from "@/sections/changes/chips";
@@ -72,6 +73,7 @@ function Location({ which, item }: { which: "base" | "head"; item: ChangeItem })
       ) : (
         <>
           <code className="font-mono [overflow-wrap:anywhere]">{fileLine(side.file, side.span)}</code>
+          {which === "head" && side.ide !== null && item.record === "node" && <PeekPopover id={item.identity} of={shortName(item.name)} />}
           {which === "head" && <HeadLink side={side} />}
           {which === "head" && side.ide === null && side.span !== null && (
             <span className="text-[11.5px] text-muted-foreground">no editor link: the head is not the current index, or the file changed since it was indexed</span>
@@ -292,6 +294,13 @@ export function ItemDetail({ item, tab, depth, onTab, onDepth, onOpen, back }: I
   const style = useLabelStyle();
   const row = label(style, "contractRow", item.row);
   const kind = label(style, "nodeKind", item.kind);
+  // The list was read before the impact ran, so its count can be missing or
+  // of another depth: the impact shown below gives the number itself.
+  const [reached, setReached] = useState<{ id: string; total: number } | null>(null);
+  const onTotal = useCallback((total: number) => {
+    setReached({ id: item.id, total });
+  }, [item.id]);
+  const count = reached?.id === item.id ? reached.total : item.impact_count;
   return (
     <>
       <div className="flex flex-none flex-col gap-1.5 border-b px-3 pt-2.5 pb-2">
@@ -316,10 +325,10 @@ export function ItemDetail({ item, tab, depth, onTab, onDepth, onOpen, back }: I
           ))}
         </div>
       </div>
-      <Tabs tab={tab} onTab={onTab} impact={item.impact_count} />
+      <Tabs tab={tab} onTab={onTab} impact={count} />
       <div id="change-tab-panel" role="tabpanel" aria-labelledby={`change-tab-${tab}`} className="min-h-0 min-w-0 flex-1 overflow-auto px-3.5 py-2.5 max-[599px]:overflow-visible" data-testid="item-panel">
         {tab === "change" && <ChangeTab item={item} onOpen={onOpen} />}
-        {tab === "impact" && <ImpactTab item={item} linkDepth={depth} onDepth={onDepth} />}
+        {tab === "impact" && <ImpactTab item={item} linkDepth={depth} onDepth={onDepth} onTotal={onTotal} />}
         {tab === "raw" && <RawTab item={item} />}
       </div>
     </>

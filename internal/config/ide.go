@@ -40,6 +40,11 @@ type IDE struct {
 //     the Windows path form and the column unit are not documented and are
 //     assumed to be VS Code's. Cursor's source is not public, so its links
 //     carry ColumnCaveat and are never exact (ADR 0050, Review fixes R2).
+//     Cursor was renamed to Grok Build on 2026-11-30 (forum.cursor.com topic
+//     179623): the label follows, the preset name stays, so saved choices
+//     and graphvein.yaml files keep working. Staff answers after the rename
+//     still give cursor:// links (topic 181284); they do not repeat the file
+//     form (ADR 0050, Revision 2).
 //   - jetbrains: JetBrains/intellij-community MacDistributionCustomizer.kt
 //     ("<scheme>://open?file=/some/file/path&line=0"),
 //     IdeaCommunityProperties.kt (urlSchemes "idea"), CommandLineProcessor.kt
@@ -120,8 +125,8 @@ var presets = []Preset{
 		StatusVerified, "Verified from VS Code's documentation and its URL handler.", "", "", ""},
 	{"vscode-insiders", "vscode-insiders://file{abs_url_path}:{line}:{column}", "utf16", 1, "Open in VS Code Insiders",
 		StatusVerified, "Verified from VS Code's handler, and a link was clicked on Windows.", "", "", ""},
-	{"cursor", "cursor://file{abs_url_path}:{line}:{column}", "utf16", 1, "Open in Cursor",
-		StatusPartlyVerified, "cursor://file is confirmed; line, column and the Windows path form are assumed from VS Code, so the column is marked as not exact.", "",
+	{"cursor", "cursor://file{abs_url_path}:{line}:{column}", "utf16", 1, "Open in Grok Build",
+		StatusPartlyVerified, "Grok Build is the new name of Cursor; cursor://file links were confirmed before the rename. Line, column and the Windows path form are assumed from VS Code, so the column is marked as not exact.", "",
 		CaveatColumnUnitAssumed, "column assumed"},
 	{"vscodium", "vscodium://file{abs_url_path}:{line}:{column}", "utf16", 1, "Open in VSCodium",
 		StatusVerified, "Verified from VSCodium's build script, which keeps VS Code's handler; not documented or clicked.", "", "", ""},

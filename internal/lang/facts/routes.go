@@ -1,6 +1,7 @@
 package facts
 
 import (
+	"slices"
 	"sort"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -597,6 +598,18 @@ type GivenName struct {
 	Span  contract.Span
 }
 
+// LazyLet is a module-level `let` with every value the file assigns to it.
+type LazyLet struct {
+	Name   string
+	Writes []LazyWrite
+}
+
+// LazyWrite is one assigned call and the route scope it is written in.
+type LazyWrite struct {
+	Value RouteExpr
+	Scope int
+}
+
 // RouteFacts is internal extraction metadata invalidated by the extractor version.
 type RouteFacts struct {
 	// GivenAway are the names bound to an import or a call that the file
@@ -611,7 +624,11 @@ type RouteFacts struct {
 	Defaults        []ClientDefault              `json:",omitempty"`
 	Parameters      map[string][]ClientParameter `json:",omitempty"`
 	ParameterScopes map[string]int               `json:",omitempty"`
-	URLScopes       []RouteScope                 `json:",omitempty"`
+	// Returned are the functions that the functions of Parameters return,
+	// for the rows RF-1 to RF-U of docs/extract/clients.md:
+	// `(base) => (path) => fetch(path)` has base in Parameters and path here.
+	Returned  map[string]ReturnedFunction `json:",omitempty"`
+	URLScopes []RouteScope                `json:",omitempty"`
 	// AmbientStrings names the global `declare const NAME: string`
 	// declarations of a .d.ts file (top level of a script declaration
 	// file, or inside `declare global { }`). A build tool such as webpack's
@@ -673,6 +690,14 @@ type RouteFacts struct {
 	// `exports` (T036): a `require` of the file reads it as an ESM import
 	// reads Exports. Nil when the file writes neither.
 	CommonJS *CommonJSExports `json:",omitempty"`
+	// LazyLets are the module-level `let` names that start empty (no
+	// initializer, null or undefined) and that the file gives nothing but
+	// the results of calls: a client built on first use and kept (row
+	// SB-K3 of docs/extract/supabase.md). Sorted by name.
+	LazyLets []LazyLet `json:",omitempty"`
+	// Effect is the Effect RPC payload (ADR 0137); nil when the file has
+	// nothing for it.
+	Effect *EffectSyntax `json:",omitempty"`
 
 	// source is the file's text from byte sourceAt on (SetSource): the
 	// fact cache stores an expression's Text as its length when it is
@@ -806,6 +831,13 @@ type ClientParameter struct {
 	Pattern *ParameterPattern `json:",omitempty"`
 }
 
+// ReturnedFunction is the function that every return of a function gives:
+// its parameters and its scope.
+type ReturnedFunction struct {
+	Parameters []ClientParameter `json:",omitempty"`
+	Scope      int
+}
+
 // ParameterPattern is a parameter `{ path, method = 'GET', ...rest }`: the
 // name each property is bound to, the name of the rest, and the value of an
 // argument that is not given. Written marks a pattern with a name the
@@ -815,6 +847,12 @@ type ParameterPattern struct {
 	Rest       string               `json:",omitempty"`
 	Default    RouteExpr
 	Written    bool `json:",omitempty"`
+}
+
+// Takes reports a pattern that reads the property key of its argument, by a
+// name or in the rest.
+func (p *ParameterPattern) Takes(key string) bool {
+	return p.Rest != "" || slices.ContainsFunc(p.Properties, func(q URLPatternProperty) bool { return q.Key == key })
 }
 
 // PageKey is the key function of a useSWRInfinite call: Offset is where the

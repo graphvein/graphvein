@@ -3,6 +3,7 @@ package facts
 import (
 	"cmp"
 	"encoding"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -10,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
 )
@@ -136,6 +138,7 @@ type exprEncoder struct {
 	lo, hi     int
 	entries    []exprEntry
 	ids        map[string]int
+	key        []byte // the key of the entry being looked up
 	objects    map[*RouteExpr]int
 	lists      map[listKey][]int
 	keywords   map[keywordsKey][]keywordEntry
@@ -207,17 +210,73 @@ func (enc *exprEncoder) intern(e RouteExpr) int {
 		}
 		w.Properties = refs
 	}
-	data, err := json.Marshal(w)
-	if err != nil {
-		// exprEntry holds only strings, numbers, booleans and a Span.
-		panic(fmt.Sprintf("encoding expression entry: %v", err))
-	}
-	if ref, ok := enc.ids[string(data)]; ok {
+	enc.key = w.appendKey(enc.key[:0])
+	if ref, ok := enc.ids[string(enc.key)]; ok {
 		return ref
 	}
 	enc.entries = append(enc.entries, w)
-	enc.ids[string(data)] = len(enc.entries)
+	enc.ids[string(enc.key)] = len(enc.entries)
 	return len(enc.entries)
+}
+
+// appendKey appends a text that two entries share exactly when they are
+// written as the same JSON. One is made for every expression of a file, most
+// of them for an entry the table already has.
+func (w *exprEntry) appendKey(key []byte) []byte {
+	num := func(n int) { key = binary.AppendVarint(key, int64(n)) }
+	text := func(s string) {
+		if !utf8.ValidString(s) {
+			// encoding/json writes U+FFFD for each byte that is not UTF-8.
+			s = string([]rune(s))
+		}
+		num(len(s))
+		key = append(key, s...)
+	}
+	flags := 0
+	for i, set := range []bool{w.EmptyArgs, w.Invalid, w.Spread, w.Query, w.Span != nil} {
+		if set {
+			flags |= 1 << i
+		}
+	}
+	num(flags)
+	text(w.Kind)
+	text(w.Name)
+	num(w.Offset)
+	num(w.TextLen)
+	text(w.Text)
+	num(w.Object)
+	num(len(w.Args))
+	for _, ref := range w.Args {
+		num(ref)
+	}
+	num(len(w.Keywords))
+	for _, k := range w.Keywords {
+		text(k.Name)
+		num(k.Value)
+	}
+	num(len(w.Parts))
+	for _, ref := range w.Parts {
+		num(ref)
+	}
+	num(len(w.Properties))
+	if len(w.Properties) > 0 {
+		for _, k := range slices.Sorted(maps.Keys(w.Properties)) {
+			text(k)
+			num(w.Properties[k])
+		}
+	}
+	text(w.Operator)
+	num(len(w.Keys))
+	for _, k := range w.Keys {
+		text(k)
+	}
+	if w.Span != nil {
+		num(w.Span.StartLine)
+		num(w.Span.StartColumn)
+		num(w.Span.EndLine)
+		num(w.Span.EndColumn)
+	}
+	return key
 }
 
 func (enc *exprEncoder) list(list []RouteExpr) []int {

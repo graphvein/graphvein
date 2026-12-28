@@ -10,6 +10,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -37,7 +38,7 @@ func TestDartExtractorPanicIsFileLocal(t *testing.T) {
 		return extractFile(file, source, root, language)
 	}
 	var out bytes.Buffer
-	if _, err := emit(context.Background(), root, s, &out, Options{Repository: "fixture", Parser: parse.Options{CacheDir: filepath.Join(t.TempDir(), "wazero")}}, extract); err != nil {
+	if _, err := emit(context.Background(), root, s, &out, Options{Repository: "fixture", Parser: parse.Options{CacheDir: parsetest.CacheDir(t)}}, extract); err != nil {
 		t.Fatal(err)
 	}
 	text := out.String()

@@ -1,0 +1,573 @@
+{
+  "api_version": 0,
+  "caller_assumptions": [
+    {
+      "id": "trpc_type_router",
+      "rule": "trpc_type_router",
+      "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+    }
+  ],
+  "callers": [
+    {
+      "assumes": [
+        "trpc_type_router"
+      ],
+      "edges": [
+        {
+          "confidence": 0.6,
+          "kind": "calls_procedure",
+          "provenance": "inferred"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "assumes": [
+            "trpc_type_router"
+          ],
+          "assumption_texts": [
+            "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+          ],
+          "form": "hook",
+          "framework": "trpc",
+          "method": "useQuery",
+          "path": "post.all",
+          "procedure_type": "query",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:100e9faa7796a3a63cb151970bf498d13030ef1461ddb3966defa1a7be49da63",
+        "file": "src/client/hooks.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 15,
+          "exact": true,
+          "line": 5,
+          "link": "vscode://file/{ROOT}/src/client/hooks.tsx:5:15"
+        },
+        "identity": "rpc_call:src/client/hooks.tsx#Posts.RPC%20api.post.all.useQuery",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC api.post.all.useQuery",
+        "qualified_name": "Posts.RPC api.post.all.useQuery",
+        "source_root": ".",
+        "span": {
+          "end_column": 37,
+          "end_line": 5,
+          "start_column": 14,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/hooks.tsx#Posts",
+        "kind": "function",
+        "qualified_name": "Posts"
+      },
+      "reasons": []
+    },
+    {
+      "assumes": [
+        "trpc_type_router"
+      ],
+      "edges": [
+        {
+          "confidence": 0.6,
+          "kind": "calls_procedure",
+          "provenance": "inferred"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "assumes": [
+            "trpc_type_router"
+          ],
+          "assumption_texts": [
+            "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+          ],
+          "form": "queries",
+          "framework": "trpc",
+          "method": "useQueries",
+          "path": "post.all",
+          "procedure_type": "query",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:d3d6c7f91d2ee32d1f3ebff169cc2f4cea59fcacedffdfa8439d281cf9dbc8bb",
+        "file": "src/client/hooks.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 39,
+          "exact": true,
+          "line": 33,
+          "link": "vscode://file/{ROOT}/src/client/hooks.tsx:33:39"
+        },
+        "identity": "rpc_call:src/client/hooks.tsx#Posts.RPC%20t.post.all",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC t.post.all",
+        "qualified_name": "Posts.RPC t.post.all",
+        "source_root": ".",
+        "span": {
+          "end_column": 50,
+          "end_line": 33,
+          "start_column": 38,
+          "start_line": 33
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/hooks.tsx#Posts",
+        "kind": "function",
+        "qualified_name": "Posts"
+      },
+      "reasons": []
+    },
+    {
+      "assumes": [
+        "trpc_type_router"
+      ],
+      "edges": [
+        {
+          "confidence": 0.6,
+          "kind": "calls_procedure",
+          "provenance": "inferred"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "assumes": [
+            "trpc_type_router"
+          ],
+          "assumption_texts": [
+            "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+          ],
+          "form": "options",
+          "framework": "trpc",
+          "method": "queryOptions",
+          "path": "post.all",
+          "procedure_type": "query",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:00d0c71597949e1a468b2090f78ae661ec141d074c135410065e2d600d3e49e1",
+        "file": "src/client/options.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 24,
+          "exact": true,
+          "line": 25,
+          "link": "vscode://file/{ROOT}/src/client/options.tsx:25:24"
+        },
+        "identity": "rpc_call:src/client/options.tsx#Panel.RPC%20trpc.post.all.queryOptions",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC trpc.post.all.queryOptions",
+        "qualified_name": "Panel.RPC trpc.post.all.queryOptions",
+        "source_root": ".",
+        "span": {
+          "end_column": 51,
+          "end_line": 25,
+          "start_column": 23,
+          "start_line": 25
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/options.tsx#Panel",
+        "kind": "function",
+        "qualified_name": "Panel"
+      },
+      "reasons": []
+    },
+    {
+      "edges": [
+        {
+          "confidence": 1,
+          "kind": "calls_procedure",
+          "provenance": "fact"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "form": "utils",
+          "framework": "trpc",
+          "method": "prefetch",
+          "path": "post.all",
+          "procedure_type": "query",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:69514acfd72b435b3947134eca35c23bb4de0f7881efac7a93f7b67b6af79402",
+        "file": "src/client/server-helpers.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 9,
+          "exact": true,
+          "line": 9,
+          "link": "vscode://file/{ROOT}/src/client/server-helpers.ts:9:9"
+        },
+        "identity": "rpc_call:src/client/server-helpers.ts#pageProps.RPC%20helpers.post.all.prefetch",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC helpers.post.all.prefetch",
+        "qualified_name": "pageProps.RPC helpers.post.all.prefetch",
+        "source_root": ".",
+        "span": {
+          "end_column": 35,
+          "end_line": 9,
+          "start_column": 8,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/server-helpers.ts#pageProps",
+        "kind": "function",
+        "qualified_name": "pageProps"
+      },
+      "reasons": []
+    },
+    {
+      "edges": [
+        {
+          "confidence": 1,
+          "kind": "calls_procedure",
+          "provenance": "fact"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "form": "caller",
+          "framework": "trpc",
+          "method": "prefetch",
+          "path": "post.all",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:d8033b0a6b484842968634b5d4fe245c3409773f52394c3eb8d6dffe32728ea7",
+        "file": "src/client/server-helpers.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 8,
+          "exact": true,
+          "line": 19,
+          "link": "vscode://file/{ROOT}/src/client/server-helpers.ts:19:8"
+        },
+        "identity": "rpc_call:src/client/server-helpers.ts#page.RPC%20rsc.post.all.prefetch",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC rsc.post.all.prefetch",
+        "qualified_name": "page.RPC rsc.post.all.prefetch",
+        "source_root": ".",
+        "span": {
+          "end_column": 30,
+          "end_line": 19,
+          "start_column": 7,
+          "start_line": 19
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/server-helpers.ts#page",
+        "kind": "function",
+        "qualified_name": "page"
+      },
+      "reasons": []
+    },
+    {
+      "assumes": [
+        "trpc_type_router"
+      ],
+      "edges": [
+        {
+          "confidence": 0.6,
+          "kind": "calls_procedure",
+          "provenance": "inferred"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "assumes": [
+            "trpc_type_router"
+          ],
+          "assumption_texts": [
+            "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+          ],
+          "form": "vanilla",
+          "framework": "trpc",
+          "method": "query",
+          "path": "post.all",
+          "procedure_type": "query",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:1759c9d1d5a16e31e7cd1b8e2196aa134b7cde165d90df6a65974a131f748f83",
+        "file": "src/client/vanilla.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 9,
+          "exact": true,
+          "line": 10,
+          "link": "vscode://file/{ROOT}/src/client/vanilla.ts:10:9"
+        },
+        "identity": "rpc_call:src/client/vanilla.ts#run.RPC%20client.post.all.query",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client.post.all.query",
+        "qualified_name": "run.RPC client.post.all.query",
+        "source_root": ".",
+        "span": {
+          "end_column": 31,
+          "end_line": 10,
+          "start_column": 8,
+          "start_line": 10
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/client/vanilla.ts#run",
+        "kind": "function",
+        "qualified_name": "run"
+      },
+      "reasons": []
+    },
+    {
+      "edges": [
+        {
+          "confidence": 1,
+          "kind": "calls_procedure",
+          "provenance": "fact"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "form": "caller",
+          "framework": "trpc",
+          "method": "caller",
+          "path": "article.all",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:4e3c9f8b24b2ebe78eac38264bb281adef459bdd651e27a46eec2c30e4ee6ccd",
+        "file": "src/server/calls.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 9,
+          "exact": true,
+          "line": 8,
+          "link": "vscode://file/{ROOT}/src/server/calls.ts:8:9"
+        },
+        "identity": "rpc_call:src/server/calls.ts#nightly.RPC%20caller.article.all",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC caller.article.all",
+        "qualified_name": "nightly.RPC caller.article.all",
+        "source_root": ".",
+        "span": {
+          "end_column": 28,
+          "end_line": 8,
+          "start_column": 8,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/server/calls.ts#nightly",
+        "kind": "function",
+        "qualified_name": "nightly"
+      },
+      "reasons": []
+    },
+    {
+      "edges": [
+        {
+          "confidence": 1,
+          "kind": "calls_procedure",
+          "provenance": "fact"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "form": "caller",
+          "framework": "trpc",
+          "method": "caller",
+          "path": "all",
+          "scope": "test",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:4b88ae9e9177e05e414db06175bc8675da78b1495ddb976cd2b5c9d242ef8925",
+        "file": "src/tests/post.test.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 10,
+          "exact": true,
+          "line": 6,
+          "link": "vscode://file/{ROOT}/src/tests/post.test.ts:6:10"
+        },
+        "identity": "rpc_call:src/tests/post.test.ts#testAll.RPC%20caller.all",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC caller.all",
+        "qualified_name": "testAll.RPC caller.all",
+        "source_root": ".",
+        "span": {
+          "end_column": 21,
+          "end_line": 6,
+          "start_column": 9,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/tests/post.test.ts#testAll",
+        "kind": "function",
+        "qualified_name": "testAll"
+      },
+      "reasons": []
+    }
+  ],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": true,
+  "endpoint": {
+    "attributes": {
+      "framework": "trpc",
+      "handler": null,
+      "handler_inline": true,
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
+      "path": "article.all",
+      "paths": [
+        "article.all",
+        "post.all"
+      ],
+      "procedure_type": "query",
+      "status": "rooted",
+      "transport": "trpc",
+      "version_read": "11.32.2"
+    },
+    "content_hash": "sha256:16ff5290866b0a51487ce2e36f1bbbd78407cd816c9a7d24e6f7353a024dd339",
+    "file": "src/server/routers/post.ts",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 3,
+      "exact": true,
+      "line": 9,
+      "link": "vscode://file/{ROOT}/src/server/routers/post.ts:9:3"
+    },
+    "identity": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+    "kind": "rpc_procedure",
+    "level": 4,
+    "name": "PROCEDURE all",
+    "qualified_name": "postRouter.PROCEDURE all",
+    "span": {
+      "end_column": 47,
+      "end_line": 9,
+      "start_column": 2,
+      "start_line": 9
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": null,
+    "expression": null,
+    "node": null,
+    "state": "inline"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "login_check": {
+    "assumption_ids": [],
+    "checks": [],
+    "file": "src/server/routers/post.ts",
+    "framework": "trpc",
+    "handler": "",
+    "id": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20all",
+    "kind": "rpc_procedure",
+    "line": 9,
+    "method": "query",
+    "off": [],
+    "path": "article.all",
+    "path_known": true,
+    "reads": [],
+    "reason_count": 1,
+    "reason_ids": [
+      "r-d415726d"
+    ],
+    "reasons": [
+      {
+        "cause": "mount",
+        "text": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+      }
+    ],
+    "state": "not_known",
+    "steps": [],
+    "tables_read_complete": false,
+    "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+    "tables_written": [],
+    "tables_written_by_check": [],
+    "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
+  },
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": null,
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "repository": "rpc",
+  "root": null,
+  "scope": "all",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [
+      {
+        "confidence": null,
+        "entry_tier": "fact",
+        "file": "src/server/routers/tag.ts",
+        "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20posts",
+        "kind": "rpc_procedure",
+        "line": 30,
+        "name": "PROCEDURE posts",
+        "shared": {
+          "file": "src/server/services.ts",
+          "id": "function:src/server/services.ts#loadPosts",
+          "line": 1,
+          "name": "loadPosts"
+        },
+        "steps_from_other": 1,
+        "steps_from_this": 1,
+        "tier": "fact",
+        "transport": "rpc"
+      }
+    ],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "transport": "rpc"
+}

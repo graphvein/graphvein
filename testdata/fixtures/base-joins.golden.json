@@ -6060,6 +6060,10 @@
         "framework": "express",
         "handler": null,
         "handler_inline": true,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [
@@ -6226,6 +6230,10 @@
         "framework": "express",
         "handler": null,
         "handler_inline": true,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [
@@ -6392,6 +6400,10 @@
         "framework": "express",
         "handler": null,
         "handler_inline": true,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [

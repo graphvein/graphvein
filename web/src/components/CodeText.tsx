@@ -3,15 +3,17 @@
 // pages show such a text; tooltips and accessible names, which hold no
 // markup, take plainText (lib/words.ts).
 
+import { cn } from "@/lib/utils";
 import { codeParts } from "@/lib/words";
 
-/** CodeText shows the `quoted` parts of a text as code. */
-export function CodeText({ text }: { text: string }) {
+/** CodeText shows the `quoted` parts of a text as code. className changes
+ * the look of these parts. */
+export function CodeText({ text, className }: { text: string; className?: string }) {
   return (
     <>
       {codeParts(text).map((p, i) =>
         p.code ? (
-          <code key={i} className="rounded-[4px] bg-code-bg box-decoration-clone px-[3px] font-mono text-[0.92em]">
+          <code key={i} className={cn("rounded-[4px] bg-code-bg box-decoration-clone px-[3px] font-mono text-[0.92em]", className)}>
             {p.text}
           </code>
         ) : (

@@ -327,6 +327,17 @@ describe("CLI and MCP tools tabs", () => {
     expect(detail.textContent.indexOf("Inferred: holds only if")).toBeLessThan(detail.textContent.indexOf("Program"));
   });
 
+  it("keeps the place and its buttons together on one line that does not wrap", () => {
+    const d = parseEntryDetail(structuredClone(cliInferredDetail));
+    render(<EntryDetailView d={d} depth={null} raised={false} />);
+    const place = screen.getByTestId("entry-place");
+    expect(place.className).not.toContain("flex-wrap");
+    expect(within(place).getByTestId("path-tail").textContent).toBe(`${d.endpoint.file}:${String(d.endpoint.span?.start_line)}`);
+    expect(place.querySelector("button")).not.toBeNull();
+    // The title of the place names the whole path.
+    expect(place.querySelector("[title]")?.getAttribute("title")).toBe(d.endpoint.file);
+  });
+
   it("EF-111: the detail's facts, the handler as may be handled by, callers not modelled", () => {
     const d = parseEntryDetail(structuredClone(cliInferredDetail));
     render(<EntryDetailView d={d} depth={null} raised={false} />);
@@ -342,9 +353,26 @@ describe("CLI and MCP tools tabs", () => {
 describe("Shares code with", () => {
   const route = parseEndpointDetail(structuredClone(sharesRoute));
   const depth = { depth: 6, source: "default" as const, saved: true, choose: vi.fn() };
+  const openLine = () => {
+    fireEvent.click(screen.getByTestId("shares-line"));
+  };
+
+  it("is one closed line with the count and the first entry; the choice is kept", () => {
+    const { unmount } = render(<SharesCodeSection shares={route.shares_code} self="route" depth={depth} raised={false} />);
+    const line = screen.getByTestId("shares-line");
+    expect(line.getAttribute("aria-expanded")).toBe("false");
+    expect(line.textContent).toBe("Shares code with 3 entry pointsfirst: docs-tool docs find");
+    expect(screen.queryByTestId("share-entry")).toBeNull();
+    openLine();
+    expect(screen.getAllByTestId("share-entry")).toHaveLength(3);
+    unmount();
+    render(<SharesCodeSection shares={route.shares_code} self="route" depth={depth} raised={false} />);
+    expect(screen.getByTestId("shares-line").getAttribute("aria-expanded")).toBe("true");
+  });
 
   it("EF-120: each entry with its kind, name, first shared function and steps", () => {
     render(<SharesCodeSection shares={route.shares_code} self="route" depth={depth} raised={false} />);
+    openLine();
     const entries = screen.getAllByTestId("share-entry");
     expect(entries.map((e) => e.getAttribute("data-entry"))).toEqual([
       "cli_command:main.go#CLI%20docs%20find",
@@ -366,6 +394,7 @@ describe("Shares code with", () => {
 
   it("EF-121: an inferred entry is dashed, italic, may share and carries its chip; fact entries are neither", () => {
     render(<SharesCodeSection shares={route.shares_code} self="route" depth={depth} raised={false} />);
+    openLine();
     const [inferred, ...facts] = screen.getAllByTestId("share-entry");
     expect(inferred?.getAttribute("data-tier")).toBe("inferred");
     expect(inferred?.className).toContain("border-dashed");
@@ -384,6 +413,7 @@ describe("Shares code with", () => {
     const d = parseEntryDetail(structuredClone(sharesInferred));
     expect(d.shares_code?.entries.every((e) => e.tier === "inferred")).toBe(true);
     render(<SharesCodeSection shares={d.shares_code} self="command" selfAssumptions={d.assumptions} depth={depth} raised={false} />);
+    openLine();
     expect(screen.getByTestId("shares-self-inferred").textContent).toBe(
       "This command is inferred, so each entry below may share code with it: holds if startup checks pass EA-3",
     );
@@ -401,21 +431,25 @@ describe("Shares code with", () => {
   it("EF-122: no entry is never 'shares no code'", () => {
     const empty = { depth: 1, capped: false, note: "", entries: [] };
     render(<SharesCodeSection shares={empty} self="tool" depth={depth} raised={false} />);
-    expect(screen.getByTestId("shares-none").textContent).toBe(
-      "No other entry point found within depth 1; calls Graphvein could not link are not followed, so this is not proof that none shares code.",
+    expect(screen.getByTestId("shares-none").textContent).toBe("No shared code found");
+    expect(marker(screen.getByTestId("shares-section"), "unknown")?.getAttribute("aria-label")).toBe(
+      "Graphvein found no other entry point within 1 call. It doesn't follow calls it could not link, so there may be some.",
     );
   });
 
   it("EF-123: the footer names the depth, its source and where to change it; Show more raises it", () => {
     const onMore = vi.fn();
     const { rerender } = render(<SharesCodeSection shares={route.shares_code} self="route" depth={depth} raised={false} onMore={onMore} />);
+    openLine();
     const footer = screen.getByTestId("shares-footer");
-    expect(footer.textContent).toContain("this list is a lower bound");
-    expect(footer.textContent).toContain("Depth 6 of 10 (the built-in default); change it in Settings › Chain depth");
+    expect(footer.textContent).toContain("They run code that this route runs too, within 6 calls.");
+    const note = () => marker(screen.getByTestId("shares-footer"), "unknown")?.getAttribute("aria-label");
+    expect(note()).toContain("Graphvein doesn't follow calls it could not link, so there may be more.");
+    expect(note()).toContain("Depth 6 of 10 (the built-in default); change it in Settings › Chain depth");
     fireEvent.click(screen.getByTestId("shares-more"));
     expect(onMore).toHaveBeenCalled();
     rerender(<SharesCodeSection shares={{ ...(route.shares_code ?? { capped: false, note: "", entries: [] }), depth: 10 }} self="route" depth={depth} raised onMore={onMore} />);
-    expect(screen.getByTestId("shares-footer").textContent).toContain("Depth 10 of 10 (raised for this view)");
+    expect(note()).toContain("Depth 10 of 10 (raised for this view)");
     expect(screen.queryByTestId("shares-more")).toBeNull();
   });
 

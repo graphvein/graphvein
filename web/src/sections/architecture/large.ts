@@ -81,6 +81,7 @@ export function mainFact(c: Component): string {
   const k = c.counts;
   if (k.routes > 0) return plural(k.routes, "route", "routes");
   if (k.ipc_commands > 0) return plural(k.ipc_commands, "IPC command", "IPC commands");
+  if (k.rpc_procedures > 0) return plural(k.rpc_procedures, "procedure", "procedures");
   const calls = callChips(k)[0];
   if (calls !== undefined) return calls.text;
   if (k.tables > 0) return plural(k.tables, "table", "tables");

@@ -8,11 +8,11 @@
 import { array, bool, getJSON, intOrNull, object, parseIde, parseIdeStatus, str, strOrNull, version, type IdeLink, type IdeStatus, type JSONObject, type Signal } from "@/api/endpoints";
 
 /** SearchKind is a kind of result the server searches (row JS-2). */
-export type SearchKind = "route" | "operation" | "table" | "symbol" | "file";
+export type SearchKind = "route" | "operation" | "table" | "symbol" | "file" | "decision";
 
 /** SEARCH_KINDS is the fixed kind order (row JS-11's tie-break): the
  * palette's kind chips use it, so the chips never move with the results. */
-export const SEARCH_KINDS: readonly SearchKind[] = ["route", "operation", "table", "symbol", "file"];
+export const SEARCH_KINDS: readonly SearchKind[] = ["route", "operation", "table", "symbol", "decision", "file"];
 
 export function isSearchKind(value: string): value is SearchKind {
   return (SEARCH_KINDS as readonly string[]).includes(value);
@@ -42,6 +42,8 @@ export interface SearchItem {
   qualified_name: string | null;
   source: string | null;
   language: string | null;
+  /** A decision record's number as its file writes it; null for the rest. */
+  number: string | null;
 }
 
 export interface SearchGroup {
@@ -132,6 +134,7 @@ function item(value: unknown, path: string, kind: SearchKind): SearchItem {
     qualified_name: optStr(obj, "qualified_name", path),
     source: optStr(obj, "source", path),
     language: optStr(obj, "language", path),
+    number: optStr(obj, "number", path),
   };
 }
 

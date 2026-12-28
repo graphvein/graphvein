@@ -411,6 +411,17 @@ func goChainText(c goChain) string {
 	return b.String()
 }
 
+// prefixUnread reports a route that is served, below routers that are read,
+// at a prefix whose text is not: every hop at which its path ends is one.
+func prefixUnread(mounts []mountEntry) bool {
+	for _, m := range mounts {
+		if m.Reason != "route_prefix_unresolved" || m.Covers != MountCoversHop {
+			return false
+		}
+	}
+	return len(mounts) > 0
+}
+
 // mountEntries are a pathless registration's unresolved mounts: per hop,
 // the paths composed through it (the known prefix above it in "above")
 // when the routers above it are proven, else the paths composed from the

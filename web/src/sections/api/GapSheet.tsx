@@ -17,6 +17,7 @@ import { plainText } from "@/lib/words";
 import type { RequestState } from "@/hooks/useApiRequest";
 import { cn } from "@/lib/utils";
 import { endpointLabel } from "@/sections/api/EndpointList";
+import { PeekPopover } from "@/components/PeekPopover";
 import type { Gap } from "@/sections/api/params";
 import {
   BADGE,
@@ -101,6 +102,13 @@ const EXPLANATION: Record<Gap["category"], string> = {
   never: "No stored client call is linked to these. Unresolved calls may still reach them; they may also be used by clients that are not indexed, or be dead code.",
 };
 
+/** What the categories mean for calls of remote procedures (ADR 0104). */
+const RPC_EXPLANATION: Partial<Record<Gap["category"], string>> = {
+  unmatched: "The path is known, but the router has no procedure with this path, or only one of another type.",
+  dynamic: "A part of the path is computed at runtime, so these calls are listed but not linked to a procedure.",
+  unproven: "Graphvein did not find the router these clients use, or did not read the part of it the path leads to. Each call names the reason.",
+};
+
 /** In production scope test calls are not callers (docs/cli/serve.md). */
 const NEVER_PRODUCTION =
   "No production client call is linked to these (test calls and documentation examples are excluded; turn on Include tests or Include docs examples to see them). Unresolved calls may still reach them; they may also be used by clients that are not indexed, or be dead code.";
@@ -109,7 +117,9 @@ const NEVER_PRODUCTION =
 const NEVER_PROJECT =
   "No client call of this repository and no project link from another repository is linked to these. Unresolved calls may still reach them; they may also be used by clients outside the project, or be dead code.";
 
-function explanation(category: Gap["category"], scope: Scope, project = false): string {
+function explanation(category: Gap["category"], scope: Scope, project = false, transport?: Gap["transport"]): string {
+  const own = transport === "rpc" ? RPC_EXPLANATION[category] : undefined;
+  if (own !== undefined) return own;
   if (category === "never" && project) return NEVER_PROJECT;
   return category === "never" && scope === "production" ? NEVER_PRODUCTION : EXPLANATION[category];
 }
@@ -379,7 +389,7 @@ export function GapSheet(props: GapSheetProps) {
           {props.repository} · {ofTotal}
           {props.root !== null ? ` in root ${props.root}` : ""}
           {!never && props.statuses.length > 0 ? ` · raw status ${props.statuses.map(rawLabel).join(", ")}` : ""}.{" "}
-          {explanation(gap.category, props.scope, neverScope?.project === true)}
+          {explanation(gap.category, props.scope, neverScope?.project === true, gap.transport)}
         </p>
         {props.unlisted !== undefined && props.unlisted.length > 0 && (
           <p role="note" data-testid="unlisted-statuses" className="m-0 rounded-md border border-stale/55 bg-stale/10 px-2.5 py-1.5 text-[12.5px]">
@@ -504,7 +514,10 @@ export function GapSheet(props: GapSheetProps) {
                         Show
                       </button>
                     ) : (
-                      <IdeButton ide={it.ide} status={props.ide} place={`gap:${it.key}`} />
+                      <>
+                        <PeekPopover id={it.key} of={it.title} />
+                        <IdeButton ide={it.ide} status={props.ide} place={`gap:${it.key}`} />
+                      </>
                     )}
                   </div>
                   <div className="col-span-2 grid gap-1">

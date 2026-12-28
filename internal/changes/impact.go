@@ -11,6 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/extract/routes"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/traverse"
@@ -46,11 +47,13 @@ var ErrUnknownItem = errors.New("the comparison has no item with this id")
 // (untraversed).
 var follows = []traverse.Rule{
 	rule("I1", []string{"function", "method", "class"}, "calls", store.Incoming, nil),
-	rule("I2", []string{"client_call", "ipc_call", "ui_route"}, "contains", store.Incoming, []string{"function", "method", "class", "variable"}),
+	rule("I2", []string{"client_call", "ipc_call", rpc.KindCall, "ui_route"}, "contains", store.Incoming, []string{"function", "method", "class", "variable"}),
 	rule("I3", []string{"route"}, "calls_route", store.Incoming, []string{"client_call"}),
 	rule("I3", []string{"route"}, "documents_route", store.Incoming, []string{"api_operation"}),
 	rule("I4", []string{"function", "method"}, "exposes_route", store.Outgoing, []string{"route"}),
 	rule("I4", []string{"function", "method"}, "exposes_command", store.Outgoing, []string{"ipc_command"}),
+	rule("I4", []string{"function", "method", "variable"}, rpc.EdgeExposes, store.Outgoing, []string{rpc.KindProcedure}),
+	rule("I21", []string{rpc.KindProcedure}, rpc.EdgeCalls, store.Incoming, []string{rpc.KindCall}),
 	rule("I5", []string{"ipc_command"}, "invokes_command", store.Incoming, []string{"ipc_call"}),
 	rule("I6", []string{"api_operation"}, "calls_operation", store.Incoming, []string{"client_call"}),
 	// I7: a column's referencing columns; a table's referencing columns
@@ -84,6 +87,16 @@ var follows = []traverse.Rule{
 	rule("I17", []string{"function", "method"}, "exposes_cli_command", store.Outgoing, []string{"cli_command"}),
 	rule("I18", []string{"function", "method"}, "exposes_tool", store.Outgoing, []string{"mcp_tool"}),
 	rule("I19", []string{"cli_command"}, "has_subcommand", store.Incoming, []string{"cli_command"}),
+	// I22..I25 (ADR 0130): Supabase client calls to a function of the
+	// migrations, an edge function or a storage bucket, any owner kind, and
+	// the edge function whose entry file calls a changed function or is
+	// itself changed.
+	rule("I25", []string{"db_function"}, "calls_db_function", store.Incoming, nil),
+	rule("I22", []string{"edge_function"}, "invokes_edge_function", store.Incoming, nil),
+	rule("I23", []string{"storage_bucket"}, "reads_bucket", store.Incoming, nil),
+	rule("I23", []string{"storage_bucket"}, "writes_bucket", store.Incoming, nil),
+	rule("I24", []string{"function", "method"}, "runs_function", store.Incoming, []string{"edge_function"}),
+	rule("I24", []string{"file"}, "runs_module", store.Incoming, []string{"edge_function"}),
 	// I10: imports are followed one hop only: a file reached through an
 	// import does not follow imports again.
 	rule("I10", []string{"file"}, "imports", store.Incoming, []string{"file"}),
@@ -957,7 +970,7 @@ func (t *traversal) linkAssumptions(out *ImpactResult) error {
 	byGraph := map[string][]string{}
 	for _, p := range out.Paths {
 		for _, s := range p.Steps {
-			if s.Kind == "calls_route" && s.Assumption == "" {
+			if (s.Kind == "calls_route" || s.Kind == rpc.EdgeCalls) && s.Assumption == "" {
 				byGraph[graphOf(s)] = append(byGraph[graphOf(s)], s.Source)
 			}
 		}
@@ -975,11 +988,15 @@ func (t *traversal) linkAssumptions(out *ImpactResult) error {
 	for i := range out.Paths {
 		for j := range out.Paths[i].Steps {
 			s := &out.Paths[i].Steps[j]
-			if s.Kind != "calls_route" || s.Assumption != "" {
+			if s.Kind != "calls_route" && s.Kind != rpc.EdgeCalls || s.Assumption != "" {
 				continue
 			}
 			if attrs, ok := calls[[2]string{graphOf(*s), s.Source}]; ok {
-				if list := clients.PlacedLinkAssumptions(attrs, s.Target); len(list) > 0 {
+				list := rpc.Assumptions(attrs)
+				if s.Kind == "calls_route" {
+					list = clients.PlacedLinkAssumptions(attrs, s.Target)
+				}
+				if len(list) > 0 {
 					s.LinkAssumptions, s.FromHead = list, graphOf(*s) == t.c.graph[head]
 				}
 			}

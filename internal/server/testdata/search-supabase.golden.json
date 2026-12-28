@@ -1,0 +1,137 @@
+{
+  "absence": "not_proven",
+  "api_version": 0,
+  "groups": [
+    {
+      "available": true,
+      "best_tier": "prefix",
+      "items": [
+        {
+          "file": "supabase/functions/hello/index.ts",
+          "id": "edge_function:supabase/functions/hello/index.ts#hello",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 1,
+            "link": "vscode://file/{ROOT}/supabase/functions/hello/index.ts:1:1"
+          },
+          "kind": "symbol",
+          "label": "hello",
+          "line": 1,
+          "match_key": "name",
+          "node_kind": "edge_function",
+          "qualified_name": "hello",
+          "repository": "supabase-calls",
+          "tier": "prefix"
+        }
+      ],
+      "kind": "symbol",
+      "total": 1,
+      "truncated": false,
+      "unavailable": []
+    },
+    {
+      "available": true,
+      "best_tier": "word",
+      "items": [
+        {
+          "file": "supabase/functions/hello/index.ts",
+          "id": "file:supabase/functions/hello/index.ts#supabase%2Ffunctions%2Fhello%2Findex.ts",
+          "ide": {
+            "column": 1,
+            "exact": true,
+            "line": 1,
+            "link": "vscode://file/{ROOT}/supabase/functions/hello/index.ts:1:1"
+          },
+          "kind": "file",
+          "label": "supabase/functions/hello/index.ts",
+          "language": "typescript",
+          "line": null,
+          "match_key": "path",
+          "repository": "supabase-calls",
+          "tier": "word"
+        }
+      ],
+      "kind": "file",
+      "total": 1,
+      "truncated": false,
+      "unavailable": []
+    },
+    {
+      "available": true,
+      "best_tier": null,
+      "items": [],
+      "kind": "route",
+      "total": 0,
+      "truncated": false,
+      "unavailable": []
+    },
+    {
+      "available": true,
+      "best_tier": null,
+      "items": [],
+      "kind": "operation",
+      "total": 0,
+      "truncated": false,
+      "unavailable": []
+    },
+    {
+      "available": true,
+      "best_tier": null,
+      "items": [],
+      "kind": "table",
+      "total": 0,
+      "truncated": false,
+      "unavailable": []
+    },
+    {
+      "available": true,
+      "best_tier": null,
+      "items": [],
+      "kind": "decision",
+      "total": 0,
+      "truncated": false,
+      "unavailable": []
+    }
+  ],
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "kinds": [
+    "route",
+    "operation",
+    "table",
+    "symbol",
+    "decision",
+    "file"
+  ],
+  "limit": 10,
+  "query": "hello",
+  "repository": "supabase-calls",
+  "searched": {
+    "files": 29,
+    "files_not_read": 0,
+    "indexed": true,
+    "scanner_gaps": 0
+  },
+  "totals": {
+    "decision": 0,
+    "file": 1,
+    "operation": 0,
+    "route": 0,
+    "symbol": 1,
+    "table": 0
+  }
+}

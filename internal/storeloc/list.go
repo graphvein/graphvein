@@ -19,6 +19,9 @@ type Store struct {
 	FolderFound bool
 	// Size is the bytes of index.db and its -wal file.
 	Size int64
+	// Page is true when the overview page of the user's agent is kept
+	// beside the index.
+	Page bool
 }
 
 // List returns every SQLite store this resolver knows of: the stores in
@@ -47,24 +50,13 @@ func (r *Resolver) List(folders ...string) ([]Store, error) {
 			s.FolderFound = !errors.Is(err, fs.ErrNotExist)
 		}
 		s.Size = fileSize(path) + fileSize(path+"-wal")
+		s.Page = folder != "" && r.HasPage(s.Location)
 		out = append(out, s)
 	}
 	for _, e := range f.Entries {
 		add(e.Path, OriginMapped, filepath.Join(e.Store, StoreFile))
 	}
-	var dirs []string
-	if dir, _, err := r.storesDir(f); err == nil {
-		dirs = append(dirs, dir)
-	}
-	if f.DefaultDir != "" {
-		dirs = append(dirs, f.DefaultDir)
-	}
-	if r.Portable != "" {
-		dirs = append(dirs, filepath.Join(r.Portable, StoresDirName))
-	}
-	if r.DataDir != "" {
-		dirs = append(dirs, filepath.Join(r.DataDir, "graphvein", "stores"))
-	}
+	dirs := r.storeDirs()
 	for _, dir := range dirs {
 		names, err := os.ReadDir(dir)
 		if err != nil {

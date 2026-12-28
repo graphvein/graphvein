@@ -24,6 +24,7 @@ import (
 	"github.com/graphvein/graphvein/internal/indexrun"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/postgres"
@@ -310,7 +311,7 @@ func TestChangeImpactGoldens(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		got := map[string]any{}
 
 		copyTree(t, filepath.Join(fixtureDir, "rev1"), root)
@@ -421,7 +422,7 @@ func TestLineEndingConversion(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		lf := "export function one() {\n  return 1;\n}\n\nexport function two() {\n  return one();\n}\n"
 		if err := os.MkdirAll(root, 0o755); err != nil {
 			t.Fatal(err)

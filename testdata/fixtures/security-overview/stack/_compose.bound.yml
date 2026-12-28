@@ -1,0 +1,10 @@
+# Trap: the network names the address, the entry does not.
+services:
+  db:
+    image: postgres:18
+    ports:
+      - "5434:5432"
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: 127.0.0.1

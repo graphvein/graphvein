@@ -491,6 +491,14 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 	// a constant (T029 FU-2): their routes' paths below the hop are
 	// stored for a user value.
 	var unknownMounts []expressUnknownMount
+	// earlier are the steps of earlierSteps by route, for LinkShapes.
+	earlier := map[string][]earlierStep{}
+	defer func() {
+		if modules.Notes == nil {
+			modules.Notes = map[string]any{}
+		}
+		modules.Notes[earlierKey] = earlier
+	}()
 	auth := newExpressAuth(&r, rules)
 	// mounted are the apps a `use` consumes (T035): Express
 	// serves a mounted app only below its mount (Express 4.21.1 and 5.1.0
@@ -791,6 +799,12 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		}
 		if len(unknown) > 0 {
 			attrs["mounted_middleware_unknown"] = unknown
+			for _, u := range unknown {
+				if why, _ := u["reason"].(string); strings.HasPrefix(why, "router ") || strings.HasPrefix(why, "earlier route handler") {
+					earlier[identity] = auth.earlierSteps(file, c, reg.object.key, method, pattern.Name, step)
+					break
+				}
+			}
 		}
 		if len(errorHandlers) > 0 {
 			attrs["mounted_error_handlers"] = errorHandlers

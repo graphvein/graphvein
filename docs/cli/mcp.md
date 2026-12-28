@@ -27,7 +27,8 @@ graphvein mcp --project MANIFEST [--structured-only]
   one-line text summary instead of a second, identical JSON copy in the
   text block (for clients that pass both to the model).
 - Diagnostics go to standard error; standard output carries only the
-  protocol. The session ends when the client closes standard input.
+  protocol. The session ends when the client closes standard input; requests read
+  before that are answered first.
 
 ## Tools
 
@@ -45,9 +46,11 @@ graphvein mcp --project MANIFEST [--structured-only]
 | `table` | A table's schema, and which code reads or writes it | `target` (a table), `include` (`both`, `schema`, `users`), `detail` (`compact`, `full`), `scope` (the users), `limit` (20), `cursor` (the users), `unknowns_limit`, `unknowns_cursor` (the sites that may also use it) |
 | `changes` | What did my change do to the facts? | `base` (`previous`; `run:ID`, `pin:NAME`, a stored `ref:` snapshot), `group`, `change`, `scope`, `detail`, `limit`, `cursor` |
 | `change_impact` | What does this changed item reach? | `id` or `group`, `base`, `depth` (3, at most 10), `limit`, `cursor`, `unknowns_limit`, `unknowns_cursor` |
-| `unresolved` | What could Graphvein not link? | `transport` (`http`), `status` (every status but `linked`), `file` (a file or a folder), `scope`, `detail` (`compact`, `full`), `limit`, `cursor` |
+| `unresolved` | What could Graphvein not link? | `transport` (`http`), `status` (every status but `linked`), `file` (a file or a folder), `scope`, `cause` (the whole list behind one cause of `not_read`), `detail` (`compact`, `full`), `limit`, `cursor` |
 | `overview` | What is this repository made of? | `scope`, `detail` (`compact`, `full`), `limit`, `cursor` (the components), `unknowns_limit`, `unknowns_cursor` |
 | `unknowns` | Which questions could the user answer so Graphvein reads more? (read-only; answers are confirmed in the web UI) | `kind`, `limit`, `cursor` |
+| `decisions` | Why is it built this way? The decision records kept as files | `record` (one record by its path), `names` (records that name a file or route), `status` (`accepted`, ..., `as_written`, `not_read`), `folder`, `left_out` (the files that are no records, and why), `limit`, `cursor` |
+| `security` | What do the code and the deployment files declare about security? What to look at first, in the order of the web UI's Security section; or the rows of one kind. Names, files and lines, never a value | `kind` (`login_checks`, `passwords`, `outside_systems`, `ports`, `uncalled_routes`), `state` (login checks: `none_seen` (default), `not_known`, `seen`, `declared`, `all`), `tests` (`false`), `detail` (`compact`, `full`), `limit`, `cursor` |
 | `link_changes` | Which project links changed? (project mode) | `base` (`previous`, `pass:N`), `limit`, `cursor` |
 
 Every answer is one envelope with the index freshness checked for that
@@ -115,9 +118,15 @@ every member is searched. `graphvein search` is the same search in the
 Answers are compact by default. `overview` and `unresolved` answer with at
 most about 15,000 characters: a short line per component, link, call and
 endpoint, and as many as fit on a page. In `unresolved`, `at` is the file and
-line of a call, which every tool takes as a target. `endpoints` lists each route's method,
+line of a call, which every tool takes as a target. It also says when folders
+with source code were left out because of their name, and which line of
+`.graphveinignore` includes each ([configuration](../config.md#folders-graphvein-leaves-out)).
+`endpoints` lists each route's method,
 path, declaration file and line, caller count and flags without the
-per-route shape summary; `endpoint` writes the request and response shape
+per-route shape summary; both carry the route's `login_check` (its state is
+explained in the labels, and `not_known` never means that there is none), with
+`front`, who calls the route from other services;
+`endpoint` writes the request and response shape
 as section states and item names with their types ("array<Item>",
 "object{id: integer, note?: string}", "unknown (reason)", "not read");
 `table` counts each column's claims by verification and names every
@@ -190,16 +199,19 @@ result is ever proof of absence. What each tool and field may claim is the
 
 ## Configuring a client
 
-Replace `/path/to/repo` with the repository's absolute path (on Windows,
-for example `C:/src/app`; the command is `graphvein.exe` if it is not on
-the `PATH` as `graphvein`). The snippets follow each client's documented
-format; they were not run against the clients for this release, so check
-the client's own documentation if one is refused.
+[`graphvein connect`](connect.md) sets up Claude Code, Codex, OpenCode, T3 Code
+and Google Antigravity: it shows the change for your system and your folder, and
+makes it when you say yes.
 
-**Claude Code** (unverified here): add it from the command line,
+By hand, replace `/path/to/repo` with the repository's absolute path (on
+Windows, for example `C:/src/app`). An agent that does not find `graphvein` on
+its `PATH` needs the program's full path.
+
+**Claude Code** (tried with 2.1.346 and 2.1.358 on Linux: `claude mcp list` shows it
+connected), in the repository's folder:
 
 ```
-claude mcp add graphvein -- graphvein mcp /path/to/repo
+claude mcp add --scope local graphvein -- graphvein mcp /path/to/repo
 ```
 
 or commit a project-scoped `.mcp.json` at the repository root:
@@ -215,7 +227,8 @@ or commit a project-scoped `.mcp.json` at the repository root:
 }
 ```
 
-**Codex** (unverified here): in `~/.codex/config.toml`,
+**Codex** (tried with 0.177.4 on Linux: it starts the server and lists its
+tools): in `~/.codex/config.toml`,
 
 ```toml
 [mcp_servers.graphvein]
@@ -223,20 +236,42 @@ command = "graphvein"
 args = ["mcp", "/path/to/repo"]
 ```
 
-**opencode** (unverified here): in `opencode.json`,
+**OpenCode** (tried with 1.19.6 and the beta 0.0.0-beta-17823 of version 2 on
+Linux: `opencode mcp list` shows it connected): in
+`~/.config/opencode/opencode.json`,
 
 ```json
 {
-  "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "graphvein": {
-      "type": "local",
-      "command": ["graphvein", "mcp", "/path/to/repo"],
-      "enabled": true
+    "servers": {
+      "graphvein": {
+        "type": "local",
+        "command": ["graphvein", "mcp", "/path/to/repo"]
+      }
     }
   }
 }
 ```
+
+Before 1.19.6, the entry stands directly under `mcp`, without `servers`.
+
+**T3 Code** (0.1.16 on Linux reads this entry; a session with an agent is
+unverified here): in `~/.t3/userdata/settings.json`,
+
+```json
+{
+  "mcpServers": {
+    "graphvein": {
+      "command": "graphvein",
+      "args": ["mcp", "/path/to/repo"]
+    }
+  }
+}
+```
+
+**Google Antigravity** (unverified here; the form is the one its
+[documentation](https://antigravity.google/docs/mcp) gives): in
+`~/.gemini/config/mcp_config.json`, the same `mcpServers` entry as for T3 Code.
 
 For a project, pass `--project /path/to/project` instead of the repository
 path. Postgres storage is configured through `GRAPHVEIN_POSTGRES_URL` in

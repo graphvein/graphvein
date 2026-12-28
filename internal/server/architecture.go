@@ -15,6 +15,7 @@ import (
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/packages"
+	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
@@ -42,7 +43,7 @@ type archRow struct {
 // order (the indexer rows CM-M1..CM-U1 are internal/extract/packages').
 var componentRows = []archRow{
 	{ID: "CM-S1"}, {ID: "CM-A1"}, {ID: "CM-R1"},
-	{ID: "CK1"}, {ID: "CK2"}, {ID: "CK3"}, {ID: "CK4"}, {ID: "CK5"}, {ID: "CK6"}, {ID: "CK7"}, {ID: "CK8"}, {ID: "CK9"}, {ID: "CK10"}, {ID: "CK11"}, {ID: "CK12"}, {ID: "CKD"},
+	{ID: "CK1"}, {ID: "CK2"}, {ID: "CK3"}, {ID: "CK4"}, {ID: "CK5"}, {ID: "CK6"}, {ID: "CK7"}, {ID: "CK8"}, {ID: "CK9"}, {ID: "CK10"}, {ID: "CK11"}, {ID: "CK12"}, {ID: "CK13"}, {ID: "CKD"},
 	{ID: "CV1"}, {ID: "CV2"}, {ID: "CV3"}, {ID: "CV4"}, {ID: "CVD"},
 	{ID: "CD1"}, {ID: "CD2"}, {ID: "CD3"}, {ID: "CD4"}, {ID: "CDD"},
 }
@@ -132,6 +133,10 @@ type archCounts struct {
 	ClientCalls int `json:"client_calls"`
 	IPCCommands int `json:"ipc_commands"`
 	IPCCalls    int `json:"ipc_calls"`
+	// Procedures and ProcedureCalls are the remote procedures and their
+	// calls (ADR 0104).
+	Procedures     int `json:"rpc_procedures"`
+	ProcedureCalls int `json:"rpc_calls"`
 	// WrapperCalls are client and IPC calls with status wrapper: a
 	// recognized wrapper's forwarding call, whose requests are the
 	// wrapper's call sites (counted above); neither linked nor in the
@@ -156,11 +161,13 @@ type archComponent struct {
 	Manifests  []archManifest `json:"manifests"`
 	Kinds      []string       `json:"kinds"`
 	Frameworks []string       `json:"frameworks"`
-	Visibility string         `json:"visibility"`
-	HiddenBy   *string        `json:"hidden_by"`
-	Rows       []string       `json:"rows"`
-	Markers    []archMarker   `json:"markers"`
-	Ingress    []archIngress  `json:"ingress,omitempty"`
+	// ProcedureFrameworks names the frameworks of its remote procedures.
+	ProcedureFrameworks []string      `json:"procedure_frameworks,omitempty"`
+	Visibility          string        `json:"visibility"`
+	HiddenBy            *string       `json:"hidden_by"`
+	Rows                []string      `json:"rows"`
+	Markers             []archMarker  `json:"markers"`
+	Ingress             []archIngress `json:"ingress,omitempty"`
 	// InferredKinds are the kinds the component has only under named
 	// assumptions (rows CK10 and CK11): never part of Kinds or Counts;
 	// omitted when empty.
@@ -265,7 +272,7 @@ func identityFile(id string) (string, bool) {
 }
 
 // archKinds are the node kinds the model reads besides package nodes.
-var archKinds = []string{"route", "client_call", "ipc_command", "ipc_call", "table", "dockerfile", "deploy_service", "cli_command", "mcp_tool", "external_system", identity.KindCompose}
+var archKinds = []string{"route", "client_call", "ipc_command", "ipc_call", rpc.KindProcedure, rpc.KindCall, "table", "dockerfile", "deploy_service", "cli_command", "mcp_tool", "external_system", identity.KindCompose}
 
 // buildComponents applies rows CM-A1, CM-R1, CK, CV and CD to the stored
 // facts.
@@ -555,11 +562,11 @@ func componentName(c *archComponent) string {
 // kinds applies rows CK1..CK11 and CKD.
 func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 	has := map[string]bool{}
-	frameworks := map[string]bool{}
+	frameworks, procedureFrameworks := map[string]bool{}, map[string]bool{}
 	// inferred are the non-test CLI commands and MCP tools that hold only
 	// under assumptions, by node kind (rows CK10 and CK11).
 	inferred := map[string][]contract.Node{}
-	for _, kind := range []string{"route", "client_call", "ipc_command", "ipc_call", "table", "cli_command", "mcp_tool"} {
+	for _, kind := range []string{"route", "client_call", "ipc_command", "ipc_call", rpc.KindProcedure, rpc.KindCall, "table", "cli_command", "mcp_tool"} {
 		for _, n := range m.nodesByKind[kind] {
 			if m.componentOfFile(n.File) != c.Directory {
 				continue
@@ -588,6 +595,13 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 					}
 				case "ipc_command":
 					c.Counts.IPCCommands++
+				case rpc.KindProcedure:
+					c.Counts.Procedures++
+					if f := stringAttr(n, "framework"); f != nil {
+						procedureFrameworks[rpc.Label(*f)] = true
+					}
+				case rpc.KindCall:
+					c.Counts.ProcedureCalls++
 				case "table":
 					c.Counts.Tables++
 				}
@@ -627,10 +641,17 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 		}
 		sort.Strings(c.Frameworks)
 	}
+	if has[rpc.KindProcedure] {
+		// CK13 (ADR 0104): remote procedures make a component a server too.
+		if !has["route"] {
+			add("CK13", kindServer)
+		}
+		c.ProcedureFrameworks = sortedKeys(procedureFrameworks)
+	}
 	if has["ipc_command"] {
 		add("CK2", kindTauriCore)
 	}
-	if (has["client_call"] || has["ipc_call"]) && !has["route"] {
+	if (has["client_call"] || has["ipc_call"] || has[rpc.KindCall]) && !has["route"] && !has[rpc.KindProcedure] {
 		add("CK3", kindClient)
 	}
 	if has["table"] {
@@ -1080,6 +1101,7 @@ type componentResponse struct {
 	Routes     []presentedNode   `json:"routes"`
 	Calls      []presentedNode   `json:"calls"`
 	Commands   []presentedNode   `json:"commands"`
+	Procedures []presentedNode   `json:"procedures"`
 	Tables     []presentedNode   `json:"tables"`
 	Unlinked   map[string]int    `json:"unlinked"`
 	External   []componentExtern `json:"external_packages"`
@@ -1130,14 +1152,14 @@ func computeArchitectureComponent(h *apiHandler, q url.Values) (readFunc, error)
 		}
 		p := h.newPresenter(hashes, editor)
 		out := componentResponse{Repository: h.opt.Repository, Index: indexOf(runs), Component: c, Files: []componentFile{},
-			Routes: []presentedNode{}, Calls: []presentedNode{}, Commands: []presentedNode{}, Tables: []presentedNode{}, Unlinked: map[string]int{}, External: []componentExtern{}}
+			Routes: []presentedNode{}, Calls: []presentedNode{}, Commands: []presentedNode{}, Procedures: []presentedNode{}, Tables: []presentedNode{}, Unlinked: map[string]int{}, External: []componentExtern{}}
 		for _, f := range m.files {
 			if m.fileOf[f] == id {
 				out.Files = append(out.Files, componentFile{Path: f, Test: m.testFile[f]})
 			}
 		}
-		lists := map[string]*[]presentedNode{"route": &out.Routes, "client_call": &out.Calls, "ipc_call": &out.Calls, "ipc_command": &out.Commands, "table": &out.Tables}
-		for _, kind := range []string{"route", "client_call", "ipc_call", "ipc_command", "table"} {
+		lists := map[string]*[]presentedNode{"route": &out.Routes, "client_call": &out.Calls, "ipc_call": &out.Calls, "ipc_command": &out.Commands, rpc.KindProcedure: &out.Procedures, rpc.KindCall: &out.Calls, "table": &out.Tables}
+		for _, kind := range []string{"route", "client_call", "ipc_call", rpc.KindCall, "ipc_command", rpc.KindProcedure, "table"} {
 			nodes := m.nodesByKind[kind]
 			sort.Slice(nodes, func(i, j int) bool { return lessBySite(nodes[i], nodes[j]) })
 			for _, n := range nodes {
@@ -1145,7 +1167,7 @@ func computeArchitectureComponent(h *apiHandler, q url.Values) (readFunc, error)
 					continue
 				}
 				*lists[kind] = append(*lists[kind], p.node(n))
-				if (kind == "client_call" || kind == "ipc_call") && n.Attributes["scope"] != "test" && unlinkedStatus(n) {
+				if (kind == "client_call" || kind == "ipc_call" || kind == rpc.KindCall) && n.Attributes["scope"] != "test" && unlinkedStatus(n) {
 					out.Unlinked[statusOf(n)]++
 				}
 			}

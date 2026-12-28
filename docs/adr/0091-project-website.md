@@ -206,7 +206,7 @@ third-party scripts or fonts" without qualification.
 
 ## Revision 1: listed stale media (2026-12-22)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 The Consequences above say that every extractor version change makes the
 deploy build fail until the screenshots are retaken. Since v0.4.2 there is
@@ -223,7 +223,7 @@ a missing check. The next retake empties the list.
 
 ## Revision 2: the comparison with other tools, and preview builds (2026-12-24)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 The site gets a page "How we measured" (`/how-we-measured/`) and a chart on
 the home page that compare Graphvein with two similar tools. Both are
@@ -260,7 +260,7 @@ notes; only the site build does.
 
 ## Revision 3: one command takes the pictures (2026-12-24)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 Pictures were taken by hand from the notes in the manifest, so a retake
 took long, and a caption could keep saying what the picture no longer shows.
@@ -284,7 +284,7 @@ its point still needs a person to look.
 
 ## Revision 4: the first screen and its clip (2026-12-25)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 The home page opened with a recording of 33 seconds. Its first frame said
 nothing on its own, its text was too small at the size shown, and most
@@ -320,7 +320,7 @@ Known gap: GitHub plays the animated WebP without a pause button.
 
 ## Revision 5: the home page in two forms, and the results page (2026-12-26)
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 
 - **One setting per part.** `show` in `content/home.json` switches the bars,
   the chart of the comparison and its line on tokens. The first screen is the

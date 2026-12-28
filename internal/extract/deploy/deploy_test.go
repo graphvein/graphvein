@@ -18,6 +18,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -107,7 +108,7 @@ func TestDeployComposeFixture(t *testing.T) {
 		mu.Unlock()
 	})
 	t.Cleanup(func() { deploy.SetClaimTag(nil) })
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-18T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-18T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	var first []byte
 	for run := 0; run < 2; run++ {
 		var stream bytes.Buffer
@@ -145,7 +146,7 @@ func TestDeployComposeFixture(t *testing.T) {
 	}
 	for _, form := range []string{"DC-S1/image", "DC-S1/build", "DC-S1/build-unresolved", "DC-S1/depends_on", "DC-S1/ports", "DC-S1/refused",
 		"DC-S2/other", "DC-T1/interpolated", "DC-T1/enable", "DC-T2/exposedbydefault", "DC-S1/dotenv-compose-file", "DC-S1/named", "DC-F1/stage", "DC-F1/expose", "DC-F1/refused",
-		"DCD/include", "DCD/extends", "DCD/no-services", "DCD/label", "DCD/argument", "DCD/dockerignore"} {
+		"SO-23/not-read", "DCD/no-services", "DCD/label", "DCD/argument", "DCD/dockerignore"} {
 		if !tags[form] {
 			t.Errorf("form %s is not reached by the fixture", form)
 		}

@@ -1,0 +1,86 @@
+{
+  "groups": {
+    "domain.ts#FolderRpcs": [
+      "FolderDelete"
+    ],
+    "domain.ts#UserRpcs": [
+      "UserUpdate",
+      "users.get",
+      "users.list.all"
+    ],
+    "index.ts#Rpcs": [
+      "FolderDelete",
+      "UserUpdate",
+      "users.get",
+      "users.list.all"
+    ],
+    "orders.ts#Orders": [
+      "GetOrder",
+      "WatchOrders"
+    ],
+    "orders.ts#Unread": [
+      "Hidden"
+    ],
+    "rpcs.ts#Rpcs": [
+      "FolderDelete",
+      "UserUpdate",
+      "users.get",
+      "users.list.all"
+    ]
+  },
+  "layers": {
+    "handlers.ts#UsersLive": [
+      {
+        "path": "UserUpdate",
+        "handler": "update"
+      },
+      {
+        "path": "users.get",
+        "handler": "users.get"
+      },
+      {
+        "path": "users.list.all",
+        "handler": "users.list.all"
+      }
+    ],
+    "handlers.ts#buildFolders": [
+      {
+        "path": "FolderDelete",
+        "handler": "remove"
+      }
+    ]
+  },
+  "sends": {
+    "client.ts#callNested": {
+      "sent": [
+        "users.get",
+        "users.list.all"
+      ]
+    },
+    "client.ts#callThroughLayer": {
+      "sent": [
+        "UserUpdate"
+      ]
+    },
+    "client.ts#callThroughService": {
+      "sent": [
+        "FolderDelete"
+      ]
+    },
+    "client.ts#callTopLevel": {
+      "sent": [
+        "UserUpdate"
+      ]
+    },
+    "orders.ts#callAccessor": {
+      "sent": [
+        "GetOrder",
+        "WatchOrders"
+      ]
+    },
+    "orders.ts#callNoAccessor": {
+      "sent": [],
+      "failure": "yield* (intermediate value)(intermediate value) is not iterable"
+    }
+  }
+}

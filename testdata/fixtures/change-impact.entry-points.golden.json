@@ -1143,7 +1143,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -1154,7 +1154,7 @@
       "repository": "fixture",
       "run": "\u003crun-1\u003e"
     },
-    "contract_version": "T019-r10",
+    "contract_version": "T019-r11",
     "extractor_changed": false,
     "extractor_recheck": null,
     "file_metadata_only": 0,
@@ -1215,6 +1215,17 @@
         "other_changes": 0
       },
       {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "rpc_procedures",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
         "causes": {
           "code": 8
         },
@@ -1253,6 +1264,17 @@
           "exposes_tool": 2,
           "mcp_tool": 3
         },
+        "moves": 0,
+        "other_changes": 0
+      },
+      {
+        "causes": {},
+        "changes": {},
+        "context": 0,
+        "group": "supabase",
+        "hidden_tests": 0,
+        "items": 0,
+        "kinds": {},
         "moves": 0,
         "other_changes": 0
       },
@@ -1400,7 +1422,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-71"
+        "version": "extractors-72"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],

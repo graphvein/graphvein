@@ -201,8 +201,11 @@ type Resolver struct {
 // moves both), the platform's per-user data folder and, in a portable
 // copy, its graphvein-data folder. A graphvein-data folder that cannot be
 // used is an error.
-func Default() (*Resolver, error) {
-	registry, err := workspace.DefaultPath()
+func Default() (*Resolver, error) { return in(os.Getenv) }
+
+// in is Default with another environment.
+func in(getenv func(string) string) (*Resolver, error) {
+	registry, err := workspace.PathIn(getenv)
 	if err != nil {
 		return nil, err
 	}
@@ -210,8 +213,8 @@ func Default() (*Resolver, error) {
 	if err != nil {
 		return nil, err
 	}
-	data, _ := UserDataDir(runtime.GOOS, os.Getenv)
-	r := &Resolver{StoresFile: filepath.Join(filepath.Dir(registry), StoresFileName), DataDir: data}
+	data, _ := UserDataDir(runtime.GOOS, getenv)
+	r := &Resolver{Getenv: getenv, StoresFile: filepath.Join(filepath.Dir(registry), StoresFileName), DataDir: data}
 	if st.On {
 		r.Portable = st.Dir
 	}

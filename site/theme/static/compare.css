@@ -3,9 +3,10 @@
    and places reach the page as classes (n0.., r0.., k0..) and rules the
    build appends to this file (comparison.go), because the content security
    policy allows no style attribute. */
-.cmp { --ok: #5242d6; --pt: #a094f0; --dk: #dcd9e6; --dk-l: #8b879c; --no: #c2500a; --ease: cubic-bezier(.25, .7, .2, 1); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .cmp { --ok: #8f80ff; --pt: #6052ba; --dk: #35314d; --dk-l: #8a86a0; --no: #e5772a; } }
-:root[data-theme="dark"] .cmp { --ok: #8f80ff; --pt: #6052ba; --dk: #35314d; --dk-l: #8a86a0; --no: #e5772a; }
+.cmp, .hb { --ok: var(--bar); --pt: var(--part); --dk: var(--track); --dk-l: hsl(214 11% 46%); --no: #c2500a; --on: #fff; --on-l: hsl(215 35% 11%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.cmp, .hb) { --dk-l: hsl(213 12% 62%); --no: #e5772a; --on: hsl(216 28% 7.5%); --on-l: #fff; } }
+:root[data-theme="dark"] :is(.cmp, .hb) { --dk-l: hsl(213 12% 62%); --no: #e5772a; --on: hsl(216 28% 7.5%); --on-l: #fff; }
+.cmp { --ease: cubic-bezier(.25, .7, .2, 1); }
 .cmp [hidden] { display: none !important; }
 .cmp h2 { margin: 0 0 14px; text-wrap: balance; }
 .cmp fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -22,9 +23,6 @@
 .cmp-names small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
 /* The home page: one lying bar per tool, its parts named by a key. */
-.hb { --ok: #5242d6; --pt: #a094f0; --dk: #dcd9e6; --dk-l: #6f6b82; --no: #c2500a; --on: #fff; --on-l: #15131f; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hb { --ok: #8f80ff; --pt: #6052ba; --dk: #35314d; --dk-l: #a5a1ba; --no: #e5772a; --on: #0f0e17; --on-l: #fff; } }
-:root[data-theme="dark"] .hb { --ok: #8f80ff; --pt: #6052ba; --dk: #35314d; --dk-l: #a5a1ba; --no: #e5772a; --on: #0f0e17; --on-l: #fff; }
 .hb dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .hb dt { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 16px; font-size: 15px; font-weight: 650; margin-bottom: 4px; }
 .hb dt small { font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -44,7 +42,7 @@
 /* C3: one mark per question, five to a row, seven rows. */
 .c3 { --mw: 18px; --mh: 34px; --g: 4px; --gut: 128px; --gap: 28px; --cw: calc(5 * var(--mw) + 4 * var(--g)); --ph: calc(7 * var(--mh) + 6 * var(--g)); max-width: 640px; margin: 24px 0 32px; }
 .c3 .top { display: flex; justify-content: flex-end; margin: 0 0 20px; }
-.c3 fieldset.arr { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--surface); }
+.c3 fieldset.arr { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; padding: 2px; background: var(--surface); }
 .arr label { padding: 4px 14px; border-radius: 6px; font-size: 14px; line-height: 1.5; color: var(--muted); cursor: pointer; }
 .arr label:has(:checked) { background: var(--bg); color: var(--fg); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
 .arr label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 1px; }

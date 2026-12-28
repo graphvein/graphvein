@@ -105,6 +105,12 @@ the licence step inside the `build` script itself.
   list, detail,
   callers table, never-called state, gap sheet (native `<dialog>`), split
   pane, deep-link parameters (`params.ts`, `#/api?...`), the detail tabs.
+- `src/sections/overview/agent/` the page the user's own agent wrote
+  (`#/overview?view=agent`): `AgentPage.tsx` chooses the state,
+  `Statements.tsx` and `References.tsx` draw it. Its text comes from a model
+  that read the repository, so it goes through `CodeText` only, never as
+  HTML, a link or a picture. `src/hooks/useAgentContent.ts` is the one
+  place that says whether this browser shows an agent's text.
 - `src/sections/api/flow/` the Flow tab (T016f2, ADR 0045/0046): pure
   `tiers.ts` (edge tiers), `graph.ts` (response to cards and lines, hops,
   near misses, folding, filter, peek), `measure.ts` (card sizes with the

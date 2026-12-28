@@ -391,7 +391,7 @@ func (l *goLinker) oapiBase(s *goOapiServer) (string, bool, bool) {
 	if !s.baseOK {
 		s.base = ""
 		for i, inst := range s.instances {
-			l.diagnostic(inst.at.rec.file, "route_prefix_unresolved", texts[i]+" (the generated server "+s.file+" has no one constant BaseURL for every call; no path is claimed through it)", inst.span)
+			l.diagnostic(inst.at.rec.file, "route_prefix_unresolved", texts[i]+" (the generated server "+s.file+" has no one constant BaseURL for every call)", inst.span)
 		}
 	}
 	return s.base, s.baseLit, s.baseOK

@@ -217,13 +217,15 @@ an absolute import:
    `sys.path` entry (built in, frozen, or loaded at start-up:
    `metaPathNames` in `internal/lang/python/metapath.go`, generated from
    CPython 3.14.10's `sys.builtin_module_names`, frozen modules and a
-   `-I -S` start-up's `sys.modules` on Linux by
+   `-I -S` start-up's `sys.modules` for a program file (`-c` would add
+   `linecache`) on Linux by
    `scripts/oracle/python_structure/stdlib_lists.py`; these lists, unlike
    `sys.stdlib_module_names`, differ between platforms, so
    `TestPythonMetaPathNames` compares them exactly only with 3.14.10 on
    Linux and as inclusions elsewhere): `python-stdlib`
    (PS-I5), even when the repository holds a file of the name (`sys.py`,
-   `os.py`).
+   `os.py`); for a name only Linux and macOS build in, that is an inferred
+   claim (PS-I8).
 3. The importer's script directory (PS-M1 refusal, `script_directory_module`).
    For an importer in an implicit root the refusal applies after step 4:
    only when that directory alone answers differently from the search
@@ -317,9 +319,25 @@ both fit the meaning).
 | PS-I5 | as PS-I4, the top-level name a standard-library name (`sys.stdlib_module_names`, `test`); also a meta-path name wherever the repository holds it | `imports` edge to `external:.#python-stdlib:<top-level name>` (`ecosystem: python-stdlib`, `name`) | as PS-I4; a platform name the repository supplies: D, counted (`platform_module`) | oracle |
 | PS-I6 | a module found only as a namespace package | an edge per from-name that binds a submodule file (PS-I2); none for the package itself | a namespace on the ancestor path ends the search even when another root holds a concrete package of the name (policy), or a namespace-only top-level name that is a standard-library name (CPython takes the standard package): counted (`namespace_hides_concrete`) | oracle |
 | PS-I7 | a relative import whose module is not found (or that goes above the repository), or an absolute import several other roots resolve | none; `unresolved_import` / `ambiguous_import` warning | - | oracle |
+| PS-I8 | as PS-I5, the top-level name a built-in module that CPython has on Linux and macOS but not on Windows (`posix`, `pwd`: `unixModuleNames`), and the repository holds a module of the name where Python would look for it from the importing file | `imports` edge as PS-I5, inferred: `provenance: inferred`, confidence 0.3 (no adjudicated edges yet), under the assumption "the program runs on Linux or macOS, where Python loads its built-in module `<name>` instead of `<file>`" (`<file>` is "the module of that name in this repository" when no single file is known) | the repository holds none there (no file of the name, one inside a regular package, a directory without Python files): PS-I5, a fact as before | oracle for the target; fixture for the condition |
 
 `from __future__ import ...` statements claim no edge (O-S2-8 (a)): D,
 counted (`future_import`).
+
+**Built-in modules of Linux and macOS only** (PS-I8): of the meta-path
+names, `posix` and `pwd` are the ones CPython 3.14.10 does not build in on
+Windows (its table `PC/config.c` lacks them, and neither is frozen or
+loaded at start-up there). On Windows an import of one searches `sys.path`,
+so a repository module of the name would be loaded. "Where Python would
+look for it" is the search of PS-M1 for the top-level name, and the
+importer's script directory: a module, a regular package, an unread
+candidate (`shadowed_module`), several candidates, or a namespace directory
+holding a Python file. The decision is per file and name, so every import of
+the name in a file has the same provenance. The importing file's node lists
+the assumption with the lines it holds for in the attribute
+`edge_assumptions` (id `PS-I8`), and `graphvein callers` and `graphvein
+impact` show it, as for the inferred edges of
+[typescript-structure.md](typescript-structure.md).
 
 ## Default branch D
 

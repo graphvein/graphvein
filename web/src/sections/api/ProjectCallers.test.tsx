@@ -123,9 +123,9 @@ describe("project caller editor links", () => {
   });
 
   it("names the member repository's editor from its graphvein.yaml", async () => {
-    const p = withLink("cursor://file/r/src/shared/api/api.gen.ts:40:1", { available: true, error: null, label: "Open in Cursor", editor: "cursor", source: "repository" });
+    const p = withLink("cursor://file/r/src/shared/api/api.gen.ts:40:1", { available: true, error: null, label: "Open in Grok Build", editor: "cursor", source: "repository" });
     render(
-      <EditorProvider fetcher={ideFetcher(ideInfo({ source: "repository", editor: "cursor", label: "Open in Cursor" }))}>
+      <EditorProvider fetcher={ideFetcher(ideInfo({ source: "repository", editor: "cursor", label: "Open in Grok Build" }))}>
         <ProjectCallers project={p} repository="express" />
       </EditorProvider>,
     );

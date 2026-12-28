@@ -311,6 +311,9 @@ func (m matcher) linkPathsChecked(identity, file string, span contract.Span, att
 	}
 	paths = droppedSiblings(paths)
 	for _, p := range paths {
+		if p["status"] == "linked" {
+			delete(p, ownServer)
+		}
 		if assumed, _ := p["assumes"].([]string); p["status"] == "linked" && !slices.Contains(assumed, AssumeOpenBase) && !slices.Contains(assumed, AssumeOwnServer) {
 			// The link leaves no base out.
 			for _, k := range []string{openBase, basePath, basePathFile, basePathRemoved, baseForm} {

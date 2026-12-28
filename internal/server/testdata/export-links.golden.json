@@ -1,0 +1,114 @@
+{
+  "about": [
+    {
+      "name": "Project",
+      "number": null,
+      "part": "This file",
+      "text": "fixture"
+    },
+    {
+      "name": "Code read at",
+      "number": null,
+      "part": "This file",
+      "text": "TIME"
+    },
+    {
+      "name": "Commit",
+      "number": null,
+      "part": "This file",
+      "text": "Not recorded."
+    },
+    {
+      "name": "Made by",
+      "number": null,
+      "part": "This file",
+      "text": "Graphvein test. Graphvein reads the source code of a project and lists what it declares. It does not run the code. Files are named by their path in the project."
+    },
+    {
+      "name": "What a missing entry means",
+      "number": null,
+      "part": "This file",
+      "text": "Two parts without a link between them are not proven to be independent. Graphvein lists what it could read in the code."
+    },
+    {
+      "name": "Links",
+      "number": 3,
+      "part": "Sheets",
+      "text": "The links between the parts of the project and to its databases, one row per pair and kind."
+    },
+    {
+      "name": "Found: inferred",
+      "number": null,
+      "part": "What the words mean",
+      "text": "Graphvein concluded the link, for example because an address and a route agree. The number is the confidence, from 0 to 1."
+    },
+    {
+      "name": "A1",
+      "number": 1,
+      "part": "Assumptions",
+      "text": "Origin http://localhost:4000 assumed to be this repository's server."
+    },
+    {
+      "name": "Calls without a route",
+      "number": 16,
+      "part": "What was not read",
+      "text": "16 calls lead to no route that Graphvein found. Some go to other systems, and some may be links that are missing here."
+    },
+    {
+      "name": "Addresses of calls",
+      "number": 4,
+      "part": "What was not read",
+      "text": "4 calls have an address or method that Graphvein could not read. Links can be missing."
+    }
+  ],
+  "links": [
+    {
+      "assumptions": "",
+      "back_count": 0,
+      "count": 2,
+      "found": "2 inferred (0.9)",
+      "from": "unassigned",
+      "kind": "HTTP",
+      "linked": "GET /t016d-items\nGET /t016d-api/t016d-users",
+      "middleware": "mixed",
+      "middleware_known": "differs between the links",
+      "protocol": "HTTP",
+      "protocol_known": "read in the code",
+      "tls": "not known",
+      "tls_known": "not known",
+      "to": "t016d-server"
+    },
+    {
+      "assumptions": "A1",
+      "back_count": 0,
+      "count": 8,
+      "found": "6 inferred (0.9), 1 inferred (0.7), 1 inferred (0.6)",
+      "from": "t016d-web",
+      "kind": "HTTP",
+      "linked": "GET /t016d-api/t016d-users\nGET /t016d-items\nPOST /t016d-items\nGET /t016d-items\nGET /t016d-items/{id} (as written /t016d-items/:id)\nGET /t016d-api/t016d-users\nGET /t016d-items\nGET /t016d-api/t016d-users",
+      "middleware": "mixed",
+      "middleware_known": "differs between the links",
+      "protocol": "HTTP",
+      "protocol_known": "read in the code",
+      "tls": "not known",
+      "tls_known": "not known",
+      "to": "t016d-server"
+    },
+    {
+      "assumptions": "",
+      "back_count": 0,
+      "count": 1,
+      "found": "1 inferred (0.9)",
+      "from": "t016d-ui",
+      "kind": "HTTP",
+      "linked": "GET /t016d-items/{id} (as written /t016d-items/:id)",
+      "middleware": "no route middleware (as written)",
+      "middleware_known": "as written in the code",
+      "protocol": "HTTP",
+      "protocol_known": "read in the code",
+      "tls": "not known",
+      "tls_known": "not known",
+      "to": "t016d-server"
+    }
+  ]
+}

@@ -59,6 +59,16 @@ type Options struct {
 	// StoreName is the writer store's file name in StoreDir
 	// (indexrun.Options.StoreName; "" for Postgres).
 	StoreName string
+	// PageFile is the file that keeps the overview page of the user's agent
+	// beside the index (ADR 0132); member names the repository of a project
+	// and is "" otherwise. nil when there is none.
+	PageFile func(member string) (string, error)
+	// PageLeftAside names a page file inside the indexed folder, which is not
+	// read, or "" (nil: never).
+	PageLeftAside func() string
+	// Program is the command that starts Graphvein, for the instruction a
+	// user copies into their agent; "" means graphvein.
+	Program string
 	// Assets holds the UI files: ui.Assets in production, a MapFS in tests.
 	Assets fs.FS
 	// Logger receives request rejections and handler failures; nil discards.
@@ -90,6 +100,8 @@ type Options struct {
 	// links, file states and freshness are reported as unavailable,
 	// never read from the server's working directory.
 	noCheckout bool
+	// textBudget replaces TextSearchBudget in tests of the text search.
+	textBudget time.Duration
 	// onStatus, when set (workspace servers), receives the freshness of
 	// every GET /api/v0/status answered for Repository, with the folder it
 	// checked (checkedPath), so the workspace list shows it at once instead

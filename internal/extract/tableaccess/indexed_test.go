@@ -11,6 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
@@ -63,7 +64,7 @@ func checkIndexedFixture(t *testing.T, fixture string) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { s.Close() })
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-14T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-11-14T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	var first []byte
 	for run := 0; run < 2; run++ {
 		var stream bytes.Buffer
@@ -105,4 +106,27 @@ const sqlalchemyFixture = "../../../testdata/fixtures/table-access-sqlalchemy"
 // testdata/fixtures/table-access-sqlalchemy.golden.json, cold and warm.
 func TestTableAccessSQLAlchemyFixture(t *testing.T) {
 	checkIndexedFixture(t, sqlalchemyFixture)
+}
+
+// TestSupabaseCallsFixture checks the Supabase calls fixture (rows SB-K2 to
+// SB-S3 of docs/extract/supabase.md) against
+// testdata/fixtures/supabase-calls.golden.json, cold and warm, and the
+// repositories without a Supabase project and without an npm package.
+func TestSupabaseCallsFixture(t *testing.T) {
+	checkIndexedFixture(t, "../../../testdata/fixtures/supabase-calls")
+	checkIndexedFixture(t, "../../../testdata/fixtures/supabase-calls-none")
+	checkIndexedFixture(t, "../../../testdata/fixtures/supabase-calls-edge")
+	checkIndexedFixture(t, "../../../testdata/fixtures/supabase-calls-arguments")
+}
+
+// TestSupabaseCallsLimits checks the projects whose calls must stay open and
+// the forms beside them that keep their links.
+func TestSupabaseCallsLimits(t *testing.T) {
+	checkIndexedFixture(t, "../../../testdata/fixtures/supabase-calls-limits")
+}
+
+// TestSupabaseClientsFixture checks the clients that are handed on (rows
+// SB-K4 to SB-K8 of docs/extract/supabase.md).
+func TestSupabaseClientsFixture(t *testing.T) {
+	checkIndexedFixture(t, "../../../testdata/fixtures/supabase-clients")
 }

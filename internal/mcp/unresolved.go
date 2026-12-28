@@ -12,10 +12,11 @@ import (
 
 // unresolvedArgs are the unresolved tool's arguments.
 type unresolvedArgs struct {
-	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools)"`
+	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)"`
 	Status     string `json:"status,omitempty" jsonschema:"comma-separated call statuses (default: every status but linked that the transport's summary counts)"`
 	File       string `json:"file,omitempty" jsonschema:"keep only the calls in this repository-relative file, and the endpoints without a stored caller declared in it; a folder ending in / keeps everything below it"`
 	Scope      string `json:"scope,omitempty" jsonschema:"production (default; documentation examples left out and counted), with_documentation (production with them), test, documentation (only them) or all"`
+	Cause      string `json:"cause,omitempty" jsonschema:"the whole list behind one cause of the summary's not_read (such as route_paths) instead of calls and endpoints"`
 	Detail     string `json:"detail,omitempty" jsonschema:"compact (default: a short line per call and endpoint) or full (every stored fact)"`
 	Repository string `json:"repository,omitempty" jsonschema:"project mode: the member (required when the project has several)"`
 	Limit      int    `json:"limit,omitempty" jsonschema:"entries per page (default: as many as fit a short answer, at most 50; at most 500)"`
@@ -51,6 +52,10 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 	q := url.Values{"transport": {transport}, "scope": {scope}}
 	if err := s.memberParam(e, q, in.Repository); err != nil {
 		return err
+	}
+	if in.Cause != "" {
+		e.Request["cause"] = in.Cause
+		return s.causeEntries(ctx, e, q, scope, in, offset, n)
 	}
 	raw, err := s.reader.Read(ctx, "/api/v0/api/endpoints", q)
 	if err != nil {
@@ -117,6 +122,13 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 			summary["registrations_not_read"] = m
 			e.unknown("MC-36", "registrations_not_read", str(m["text"]), nil)
 		}
+	}
+	if transport == "http" && in.File == "" && in.Status == "" && offset == 0 {
+		notRead, err := s.causesSummary(ctx, q, scope)
+		if err != nil {
+			return err
+		}
+		summary["not_read"] = notRead
 	}
 	e.Summary = summary
 	var entries []any
@@ -195,6 +207,9 @@ func unresolvedTool(ctx context.Context, s *Server, in unresolvedArgs, e *Envelo
 		if err := s.notReadNote(ctx, e, q, scope, folder, areas, "their endpoints and calls"); err != nil {
 			return err
 		}
+	}
+	if err := s.leftOutNote(ctx, e, q, scope, in.File); err != nil {
+		return err
 	}
 	e.unknown("MC-26", "recognised_calls_only", "only calls the extractors recognise are listed or counted: a request made another way (an unknown client library, a computed method) is in no list", nil)
 	e.unknown("MC-27", "no_stored_caller_not_proof", "an endpoint with no stored caller may still be called: by unlinked calls above, from outside the repository, or in a way no extractor reads", nil)
@@ -401,7 +416,7 @@ var (
 		// The calls of a server to a service or another host (outbound-http.md).
 		"language", "base_env", "base_env_default", "authority", "authority_host", "authority_host_env", "authority_port", "service_identity",
 		"unplaced_reason", "external_host", "suggested_target", "branch", "branch_assumes", "helper", "client_expression", "gateway_route", "declared_base",
-		"declared_env_base", "declared_service", "declared_request_helper", "server_side", "base_join", "may_call_one_of", "url_parameter")
+		"path", "procedure_type", "declared_type", "assumption_texts", "declared_env_base", "declared_service", "declared_request_helper", "server_side", "base_join", "may_call_one_of", "url_parameter")
 	// callAttributeOmitted are the call facts left out for size, with
 	// where they are served.
 	callAttributeOmitted = map[string]string{
@@ -422,6 +437,7 @@ var (
 		"scope":                "the endpoints tool lists the row with detail full",
 		"documented":           "the endpoints tool lists the row with detail full",
 		"shape":                "the endpoint tool shows the route's shape",
+		"login_check":          "the endpoint tool shows the route's login check",
 	}
 )
 

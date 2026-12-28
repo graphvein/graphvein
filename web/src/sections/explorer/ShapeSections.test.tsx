@@ -296,7 +296,7 @@ describe("middleware before the handler", () => {
       "Routers registered earlier, which may answer first · 2server/index.js users:9, admin:10",
       "Registered only under a condition · 1server/index.js gate:11",
     ]);
-    expect(screen.getByTestId("middleware").textContent).toContain("What the code declares, not proof that the route is protected.");
+    expect(screen.getByTestId("middleware").textContent).toContain("What the code declares. Graphvein doesn't test it.");
   });
 
   it("counts either side alone", () => {

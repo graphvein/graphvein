@@ -1,0 +1,17 @@
+on: push
+permissions:
+  id-token: write
+jobs:
+  test:
+    permissions:
+      id-token: write
+    env:
+      ADMIN_PASSWORD: planted-ci-1
+      DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - run: |
+          export PGPASSWORD=planted-ci-2
+          curl -H "token: $TOKEN" https://example.com
+          helm lint . -f judged/lint.yaml
+          authorization=$(printf '%s' 'planted-user:planted-pair-1' | base64)
+          curl -u "planted-user:$TOKEN" https://example.com

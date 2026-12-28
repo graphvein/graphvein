@@ -156,7 +156,7 @@ func TestIDEPresets(t *testing.T) {
 	want := map[string]IDE{
 		"vscode":          {"vscode", "Open in VS Code", "vscode://file{abs_url_path}:{line}:{column}", "utf16", 1},
 		"vscode-insiders": {"vscode-insiders", "Open in VS Code Insiders", "vscode-insiders://file{abs_url_path}:{line}:{column}", "utf16", 1},
-		"cursor":          {"cursor", "Open in Cursor", "cursor://file{abs_url_path}:{line}:{column}", "utf16", 1},
+		"cursor":          {"cursor", "Open in Grok Build", "cursor://file{abs_url_path}:{line}:{column}", "utf16", 1},
 		"vscodium":        {"vscodium", "Open in VSCodium", "vscodium://file{abs_url_path}:{line}:{column}", "utf16", 1},
 		"jetbrains":       {"jetbrains", "Open in IntelliJ IDEA", "idea://open?file={abs_path}&line={line}&column={column}", "utf16", 0},
 		"zed":             {"zed", "Open in Zed", "zed://file{abs_path}:{line}:{column}", "codepoint", 1},

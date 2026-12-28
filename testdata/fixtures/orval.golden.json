@@ -3,7 +3,7 @@
     {
       "code": "ts_structure_unread",
       "file": "alias/app.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (paths_target_missing=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (paths_target_missing=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -10956,6 +10956,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -11069,6 +11073,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -11198,6 +11206,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -11293,6 +11305,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -11405,6 +11421,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -11500,6 +11520,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -11595,6 +11619,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -11690,6 +11718,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -11785,6 +11817,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -11880,6 +11916,10 @@
         "framework": "express",
         "handler": "function:server.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [

@@ -238,7 +238,12 @@ additive; the project link pass (ADR 0075) matches each alternative from them. L
 writes (`/api/insights${query}`, template `/api/{}`) also has segment_starts, a list
 of {from_end, start}: the text, and the segment counted from the path's last (0).
 No link is made from it; the answers on routes without a linked caller (ADR 0114)
-compare with it. extractors-71, additive. Include trailing_slash
+compare with it. extractors-71, additive. Three more fields serve the security
+overview only (row SO-28 of docs/contract/claims/security-overview.md; extractors-72,
+additive): own_server on a path that is not linked and whose base address, or whole
+address, is empty, a path or the program's own; authority_host, the loopback host
+before a port that is not read; and on the call method_written, the method that options
+held by a name state when no method is proven. They change no status and no link. Include trailing_slash
 only when the query-truncated raw path ends in / and normalizes to a non-root
 template. Deduplicate by template and slash flag, then sort template (null last)
 and flag. More than four entries is dynamic. Node status is linked when every
@@ -1160,15 +1165,20 @@ declared parameters. Every call and link it gives carries the assumption
 | Row | Form | Claim |
 |---|---|---|
 | UD-C1 | `clients.wrappers` absent or `[]` | no declaration; every rule above unchanged, and the index inputs record nothing for the key |
-| UD-C2 | an entry that is not a mapping, has a key other than `module`, `function`, `url`, `method`, lacks one of them, or holds a value of another form: `module` not a valid repository-relative path, `function` not an identifier, `url` not an integer index 0..15 or `{argument, property}`, `method` not an HTTP token, `unknown`, `{argument, default}` or `{argument, property, default}` (`default` a token or `unknown`; a token that is no RFC 9110 token, or `CONNECT`, `TRACE`, `TRACK`, is invalid) | the entry is ignored; warning `client_wrapper_invalid` on `graphvein.yaml` naming the entry's line and the reason; the other entries and keys load |
-| UD-C3 | two or more valid entries with the same `module` and `function` | all of them ignored; `client_wrapper_invalid` naming the lines |
+| UD-C2 | an entry that is not a mapping, has a key other than `module`, `function`, `url`, `method`, `prefix`, lacks one of the first four, or holds a value of another form: `module` not a valid repository-relative path, `function` not an identifier, `url` not an integer index 0..15, `{argument, property}` or `{attribute}`, `method` not an HTTP token, `unknown`, `{argument, default}`, `{argument, property, default}` or `{attribute, default}`, an attribute in one of the two and an argument in the other, `prefix` not a path as `/api/v1` (a `/` alone or at its end included) (`default` a token or `unknown`; a token that is no RFC 9110 token, or `CONNECT`, `TRACE`, `TRACK`, is invalid) | the entry is ignored; warning `client_wrapper_invalid` on `graphvein.yaml` naming the entry's line and the reason; the other entries and keys load |
+| UD-C3 | two or more valid entries with the same `module` and `function`, or that name one function through a re-export or by two of its names | all of them ignored; `client_wrapper_invalid` naming the lines |
 | UD-R1 | a valid entry whose `module` is no indexed TypeScript/JavaScript file, or whose exported `function` resolves (module resolver `Export`, re-exports followed) to no repository callable with recorded parameters (no such export, type-only, external, ambiguous, a non-callable value) | unused; warning `client_wrapper_not_found` |
-| UD-R2 | the parameter at the URL index, or at the method's argument index, is past the function's parameters, unnamed (a destructuring pattern) or written (`ClientParameter.Written`, rows PW-1..PW-10, PW-U) | unused; warning `client_wrapper_refused` naming the parameter and why |
-| UD-R3 | the declared function is already a wrapper the source proves (rules above) | the proven wrapper's links, without the assumption; the declaration is unused; info `client_wrapper_proven` |
-| UD-I1 | a call whose stored `calls` edge targets an admitted declared function (imports, aliases, re-exports, namespace members; a same-file plain call through the function's own binding, row LF-3), in a file of any scope | a `client_call` node: `library` `declared`, `wrapper` the function identity, `declared_wrapper` `{module, function}`, `assumes` ending with `user_declared_wrapper`; identity, `url_expression` and paths from the call's own URL argument text as for wrapper-derived calls; matched by the ordinary rules (tiers, unknown-prefix tier, `clients.base_paths`, committed bundler output, test scope) at their confidences |
+| UD-R2 | the parameter at the URL index, or at the method's argument index, is past the function's parameters, unnamed (a destructuring pattern, unless row UD-I5 reads it) or written (`ClientParameter.Written`, rows PW-1..PW-10, PW-U) | unused; warning `client_wrapper_refused` naming the parameter and why |
+| UD-R3 | the declared function is already a wrapper the source proves (rules above); or a call of it has an address that rows HP-1 to HP-U read | the wrapper: its links, without the assumption, and the declaration is unused; info `client_wrapper_proven`. The call: it keeps the reading of the source, without the assumption, and the entry reads the other calls |
+| UD-I1 | a call whose stored `calls` edge targets an admitted declared function (imports, aliases, re-exports, namespace members; a same-file plain call through the function's own binding, row LF-3), in a file of any scope | a `client_call` node: `library` `declared`, `wrapper` the function identity, `declared_wrapper` `{module, function}`, `assumes` ending with `user_declared_wrapper`; identity, `url_expression` and paths from the call's own URL argument text as for wrapper-derived calls; matched by the ordinary rules (tiers, unknown-prefix tier, `clients.base_paths`, committed bundler output, test scope) at their confidences. A call outside every function is read only for an entry that uses a form of ADR 0136 (`prefix`, `attribute`, a property the function unpacks); entries of the older forms read the calls they always read |
 | UD-I2 | `url: N`: the call's argument N | the URL, evaluated by the bounded evaluator; a value it cannot fix stays `dynamic` (a leading base not followed by `/`, such as owncast's `${NEXT_PUBLIC_API_HOST}api/...`, is dynamic with a null template) |
 | UD-I3 | `url: {argument: N, property: P}`: argument N an object literal with exactly one own `P` and no spread | `P`'s value is the URL, as UD-I2 |
 | UD-I4 | the URL argument missing, a spread argument at or before the URL index, or for UD-I3 an argument that is not such an object literal | the URL is dynamic (null template), the call is still a node |
+| UD-I5 | (ADR 0136) `{argument: N, property: P}`, in `url` or `method`, where the function's parameter N is an object pattern that takes P, by a name or in its rest, and none of whose names the function writes; a pattern that does not take P, or a name of which is written, is refused (row UD-R2) | the entry P of the argument the call gives, read as rows HP-1 to HP-U read an entry: also from a constant object and through a spread, unknown when a later spread is not read or code may write the object |
+| UD-P1 | (ADR 0136) `prefix: /T`: a value of the path that starts with written text | the address is `/T`, one slash, and the path (`/api` with `/items` or `items` gives `/api/items`; a value that starts with `?` follows without a slash). The argument or attribute is read as in row UD-I5. `declared_wrapper` has `prefix`, and the assumption's text names it |
+| UD-P2 | with `prefix`: a value that starts with a name or a base address, is empty, starts with a scheme, `//` or `.`, or starts with `/T` itself | that value is not read, so the call stays `dynamic`: the function may send it without the text. The start of a value is all its written text up to the first part that is not read (`/${API}/items`) |
+| UD-E1 | (ADR 0136) `url: {attribute: A}`: an element of the declared component (a `renders` edge), with A on it, itself or in a spread that is read | a `client_call` node with `element: true` and the value of A as its path; `method: {attribute: M, default: D}` reads M the same way, D without it. A call `C(…)` of the component is no call, nor is an element of a function declared with an argument. Character references in the text of an attribute (`&amp;`, `&#101;`) are read |
+| UD-E2 | an element without A, or whose A is empty in every case | no call: the component has no address to send to. With a spread that is not read, a call whose path is `dynamic` |
 | UD-M1 | `method: TOKEN` | the method is TOKEN, normalised as row CP-2 |
 | UD-M2 | `method: unknown` | the method is dynamic |
 | UD-M3 | `method: {argument: N, default: D}` | argument N missing or `undefined`: D; a string (or number, boolean, `null`) the evaluator knows: that value, normalised as row CP-2; anything else dynamic. (T093) The argument is evaluated as the fetch method evaluator reads a method (row CP-1): an object binding that is exported or escapes (`CFG.m` of an `export const CFG`) gives an unknown method, and so does an argument row CP-7 or CP-8 makes unknown |
@@ -1182,7 +1192,12 @@ Every branch reports its row (`TestUDContract` keeps this table and the
 code table `clients.UserWrapperRows` 1:1 and checks every row has a tagged
 branch); the fixture `testdata/fixtures/user-wrappers` reaches every row
 (options method, default method, re-export, alias, written parameter,
-missing function, invalid entries).
+missing function, invalid entries), and `testdata/fixtures/user-helpers` the
+rows of ADR 0136 (UD-I5, UD-P1, UD-P2, UD-E1, UD-E2), also with a default
+export, a hook around `useSWRInfinite`, and an imported `memo` component, whose
+element has no edge to its function and which is therefore not found (row
+UD-R1). A declared function may also be called outside of every function
+(`export const items = { all: () => call({ url: '/items' }) }`).
 
 ## Destructured options wrappers (T125 DO)
 
@@ -1369,7 +1384,7 @@ not indexed.
 
 ## Wrapper objects, URL builders and document bases (T125)
 
-extractors-70 (ADR 0112, Proposed), additive. Three forms of one
+extractors-70 (ADR 0112), additive. Three forms of one
 application layout that kept a whole client invisible: the request
 wrappers exported as one default object (`request.get(url)` over
 `async function _get(url) { ... axios.get(url) ... }`), the URL builders
@@ -1478,7 +1493,7 @@ objects one `create(…)` call makes (a factory called twice) are one.
 
 ## Page addresses, build constants, class fields and interceptor writes (T137)
 
-extractors-71 (ADR 0120, Proposed). Five kinds of address the source writes
+extractors-71 (ADR 0120). Five kinds of address the source writes
 in pieces, for every frontend: a constant whose value the bundler's
 configuration holds (BV), an address relative to the page (PB), an address
 joined from a list of segments (SJ), a class field (CF) and what an axios
@@ -1536,7 +1551,7 @@ receiver.
 
 ## Base addresses that are not read
 
-extractors-71 (ADR 0120, Proposed). An address behind a base Graphvein cannot
+extractors-71 (ADR 0120). An address behind a base Graphvein cannot
 read (`axios.create({ baseURL: import.meta.env.VITE_API_URL })`) used to match
 a route as if the base were not there. These rows say when that is allowed. The
 code table is `clients.BaseRows`; `TestOpenBases` holds a program for every
@@ -1594,7 +1609,7 @@ stored address and says the first half of the text ("`API_URL` holds no path").
 
 ## Client classes and SWR fetchers (T151)
 
-extractors-71 (ADR 0125, Proposed). Two layouts that kept a whole frontend's
+extractors-71 (ADR 0125). Two layouts that kept a whole frontend's
 calls out of the map: a class around an axios instance or `fetch` whose methods
 send the requests (KC), and `useSWR(key, fetcher)` with a fetcher that is
 handed over (SK). The code table is `clients.ClientClassRows`; the fixture
@@ -1643,7 +1658,7 @@ still leaves the axios tracking, so its links name that place (row AX-U1).
 
 ## Paths handed to a function, a hook or a component (T159)
 
-extractors-71 (ADR 0128, Proposed). A request often stands in one function and
+extractors-71 (ADR 0128). A request often stands in one function and
 its path in another: `save({ path: '/name' })`, `useDiscover('/api/movies')`,
 `<Slider url="/api/tv" />`. The place that gives the path is the call. The
 wrapper rules above read a function that hands a parameter of its own straight
@@ -1679,3 +1694,18 @@ elements of a component a variable names; generated clients, `got`, `ky` and
 other libraries inside such a function; a path whose slashes the function
 removes with `replace`.
 
+## Functions that return a function
+
+extractors-72. `export const get = (base) => (path) => fetch(path)` is two
+functions. `get('/api')` gives the base and sends nothing; the function it
+returns sends the request, with the path its own caller gives. The code table
+is `clients.ReturnedFunctionRows`; the fixture
+`testdata/fixtures/client-returned-functions` has every form, and
+`TestReturnedFunctionContract` checks its calls.
+
+| Row | Form | Claim |
+|---|---|---|
+| RF-1 | `f(a)`, where f returns a function that reads the path from its own parameter | no call: a call by f's name gives f's parameters only, also where both functions end at the same place (`(base) => (path) => …`) or name the parameter alike. A path that f itself is given is read by the rules above, wherever the request stands (`(path) => () => fetch(path)`) |
+| RF-2 | `f(a)(b)`, where f's `calls` edge is known and f always returns the same function: as the body of an arrow function, or by the only `return` of its block, which ends it. The address is that function's parameter, alone or behind written text, a base address or a parameter of f | a `client_call` with f as `wrapper` and the address and method the request has with the arguments of both calls |
+| RF-3 | every call of f is one that RF-2 reads | the request inside f has the status `wrapper`; else it stays a call of its own that is not read |
+| RF-U | everything else: a returned function that is kept, handed on or stored (`const api = f(a)`), three functions in each other, an `async` or generator f, a getter, two different returned functions, a parameter the code writes, a base built in a constant of f, a spread argument | not read by these rows |

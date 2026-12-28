@@ -13,6 +13,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 )
 
@@ -198,7 +199,7 @@ func typeormCapture(t *testing.T, root string, prefixes []string) map[string]*ty
 		}
 	}
 	out := map[string]*typeormFile{}
-	options := parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}
+	options := parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}
 	err = parse.Consume(context.Background(), jobs, options, func(i int, result parse.Result) {
 		path := files[i].Record.Path
 		if result.Err != nil {

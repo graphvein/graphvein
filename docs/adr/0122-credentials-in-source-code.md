@@ -1,6 +1,6 @@
 # ADR 0122 - Credentials written in source code
 
-**Status:** Proposed
+**Status:** Accepted (delegated review, 2026-12-26; released in v0.4.3)
 **Date:** 2026-12-23
 
 ## Context

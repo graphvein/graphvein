@@ -1,6 +1,8 @@
 // Types, the hand-written guard and the request of the code peek source
 // endpoint (docs/cli/serve.md "GET /api/v0/source", ADR 0044):
-//   GET /api/v0/source?id=&context=
+//   GET /api/v0/source?id=&context=   the lines around a node
+//   GET /api/v0/source?id=&from=&mark=   a page of its file, with the parts
+//                                        a text matches (ADR 0127)
 // The highlight comes only from the server: the UI never computes a span.
 // A state this UI does not know is kept raw and treated as "no highlight,
 // show the state".
@@ -27,6 +29,7 @@ import {
   type ScopeLabel,
   type Signal,
 } from "@/api/endpoints";
+import { parseRanges, type TextPattern, type TextRange } from "@/api/searchText";
 
 /** The states the server documents. Any other string is possible from a
  * newer server and must be handled as "no highlight". */
@@ -75,6 +78,9 @@ export interface SourceView {
   /** Null unless state is exact or text_match; the guard also drops it for
    * any other state, so a view can never draw it. */
   highlight: SourceHighlight | null;
+  /** The parts of the returned lines that match the request's mark, by
+   * line; empty without one. */
+  marks: readonly { line: number; ranges: readonly TextRange[] }[];
 }
 
 export interface SourceResponse {
@@ -112,6 +118,18 @@ function parseHighlight(value: unknown, path: string): SourceHighlight | null {
     throw new ApiFormatError(`${path} ends before it starts`);
   }
   return h;
+}
+
+function parseMarks(value: unknown, path: string, first: number | null, lines: readonly string[]): SourceView["marks"] {
+  if (value === undefined || value === null) return [];
+  return array(value, path).map((v, i) => {
+    const p = `${path}[${String(i)}]`;
+    const obj = object(v, p);
+    const line = int(obj, "line", p);
+    const text = lines[line - (first ?? 1)];
+    if (text === undefined) throw new ApiFormatError(`${p}.line is not a returned line`);
+    return { line, ranges: parseRanges(obj.ranges, `${p}.ranges`, text.length) };
+  });
 }
 
 /** parseSource checks a source endpoint body. */
@@ -155,6 +173,7 @@ export function parseSource(value: unknown): SourceResponse {
       // Only exact and text_match may be drawn; a highlight next to any
       // other state (a server bug, or a future state) is dropped.
       highlight: HIGHLIGHT_STATES.includes(state) ? highlight : null,
+      marks: parseMarks(s.marks, `${p}.source.marks`, firstLine, lines),
     },
     code_calls_precision: parseScopeLabel(obj.code_calls_precision, `${p}.code_calls_precision`),
   };
@@ -169,12 +188,19 @@ export interface SourceParams {
   context: number;
   /** The editor chosen in this browser (ADR 0050); absent: none. */
   editor?: string;
+  /** A line of the node's file to show in place of its span; null shows the
+   * file from its start. */
+  line?: number | null;
+  /** The project member of the node; absent: the one selected. */
+  repository?: string;
 }
 
 /** sourcePath builds the request path. */
 export function sourcePath(p: SourceParams): string {
   const editor = p.editor !== undefined ? `&editor=${encodeURIComponent(p.editor)}` : "";
-  return `/api/v0/source?id=${encodeURIComponent(p.id)}&context=${String(p.context)}${editor}`;
+  const window = p.line === null ? "from=1" : `context=${String(p.context)}${p.line === undefined ? "" : `&line=${String(p.line)}`}`;
+  const repository = p.repository === undefined ? "" : `&repository=${encodeURIComponent(p.repository)}`;
+  return `/api/v0/source?id=${encodeURIComponent(p.id)}&${window}${editor}${repository}`;
 }
 
 /** SourceClient is what the code peek requests; tests pass their own. */
@@ -187,3 +213,29 @@ export interface SourceClient {
 export const httpSourceClient: SourceClient = {
   source: (p, o) => getJSON(sourcePath(p), parseSource, o),
 };
+
+/** PAGE_LINES is how many lines a page of a file has (the server's bound). */
+export const PAGE_LINES = 400;
+
+/** SourcePageParams ask for a page of the file of node id, from line `from`
+ * on. */
+export interface SourcePageParams {
+  id: string;
+  from: number;
+  /** The text whose matches the answer marks. */
+  mark?: TextPattern;
+  /** The project member of the node; absent: the one selected. */
+  repository?: string;
+}
+
+/** sourcePagePath builds the request path. */
+export function sourcePagePath(p: SourcePageParams): string {
+  const mark = p.mark === undefined ? "" : `&mark=${encodeURIComponent(p.mark.q)}${p.mark.regexp ? "&regexp=1" : ""}${p.mark.caseSensitive ? "&case=1" : ""}`;
+  const repository = p.repository === undefined ? "" : `&repository=${encodeURIComponent(p.repository)}`;
+  return `/api/v0/source?id=${encodeURIComponent(p.id)}&from=${String(p.from)}${mark}${repository}`;
+}
+
+/** SourcePageFetcher reads one page; tests pass their own. */
+export type SourcePageFetcher = (p: SourcePageParams, options: Signal) => Promise<SourceResponse>;
+
+export const fetchSourcePage: SourcePageFetcher = (p, o) => getJSON(sourcePagePath(p), parseSource, o);

@@ -1,0 +1,19 @@
+include:
+  - db.yml
+  - lost.yml
+services:
+  cache:
+    image: redis:8
+  silent:
+    image: mysql:9
+    network_mode: none
+    ports:
+      - "3306:3306"
+  open:
+    image: example/agent
+    network_mode: ${NETWORK:-host}
+  unknown:
+    image: example/agent
+    network_mode: ${NETWORK}
+    ports:
+      - "9200:9200"

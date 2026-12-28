@@ -15,6 +15,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 )
 
@@ -166,7 +167,7 @@ func TestCommonJSRequireOracle(t *testing.T) {
 			jobs = append(jobs, parse.Job{Language: "javascript", Source: f.Source})
 		}
 	}
-	results, err := parse.Batch(ctx, jobs, parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(ctx, jobs, parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}

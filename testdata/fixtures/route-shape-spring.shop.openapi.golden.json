@@ -1,0 +1,5133 @@
+{
+  "components": {
+    "schemas": {
+      "Customer": {
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "birthday": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "mail": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer"
+          },
+          "password": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "x-graphvein": {
+          "model": "Customer",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "src/main/java/com/example/shop/Customer.java",
+            "kind": "fact",
+            "line": 12,
+            "rule": "SH-J12"
+          }
+        }
+      },
+      "Line": {
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "replacement": {
+            "$ref": "#/components/schemas/Line"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-graphvein": {
+          "model": "Line",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "src/main/java/com/example/shop/OrderRequest.java",
+            "kind": "fact",
+            "line": 27,
+            "rule": "SH-J12"
+          }
+        }
+      },
+      "OrderRequest": {
+        "properties": {
+          "channel": {
+            "x-graphvein": {
+              "unknown": "an annotation in Channel changes how it is written"
+            }
+          },
+          "customer": {
+            "type": "string",
+            "x-graphvein": {
+              "presence": "unknown"
+            }
+          },
+          "due_date": {
+            "type": "string"
+          },
+          "extra": {
+            "x-graphvein": {
+              "unknown": "Object holds any value"
+            }
+          },
+          "labels": {
+            "type": "object"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "type": "array"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "x-graphvein": {
+              "presence": "unknown"
+            }
+          },
+          "size": {
+            "enum": [
+              "small",
+              "large"
+            ]
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "PAID",
+              "SHIPPED"
+            ]
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-graphvein": {
+          "model": "OrderRequest",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "src/main/java/com/example/shop/OrderRequest.java",
+            "kind": "fact",
+            "line": 13,
+            "rule": "SH-J12"
+          }
+        }
+      },
+      "PageOf_String": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "integer",
+            "x-graphvein": {
+              "presence": "unknown"
+            }
+          }
+        },
+        "type": "object",
+        "x-graphvein": {
+          "model": "PageOf_String",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "src/main/java/com/example/shop/PageOf.java",
+            "kind": "fact",
+            "line": 5,
+            "rule": "SH-J12"
+          }
+        }
+      },
+      "Product": {
+        "properties": {
+          "hidden": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "new": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-graphvein": {
+          "additional": "unknown",
+          "model": "Product",
+          "provenance": {
+            "chain": [],
+            "confidence": 1,
+            "file": "src/main/java/com/example/shop/Product.java",
+            "kind": "fact",
+            "line": 8,
+            "rule": "SH-J12"
+          }
+        }
+      }
+    }
+  },
+  "info": {
+    "description": "Routes registered in this repository's source, as Graphvein extracted them from its index. Graphvein ran no code and read no running server. A parameter, request body, response or security requirement that is absent was not read, which is not the same as none: each operation lists what was not read in x-graphvein.not_read. Routes Graphvein could not place on a path, forms OpenAPI cannot express and conflicting registrations are listed in the root x-graphvein, never guessed.",
+    "title": "fixture routes extracted by Graphvein",
+    "version": "unversioned"
+  },
+  "openapi": "3.1.1",
+  "paths": {
+    "/orders": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": true,
+            "schema": {
+              "enum": [
+                "OPEN",
+                "PAID",
+                "SHIPPED"
+              ]
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 29,
+                "rule": "SH-J2"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 29,
+                "rule": "SH-J2"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 30,
+                "rule": "SH-J2"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": true,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 30,
+                "rule": "SH-J2"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 30,
+                "rule": "SH-J2"
+              }
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.list",
+          "handler_expression": null,
+          "line": 28,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Customer",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Customer.java",
+                  "kind": "returned",
+                  "line": 12,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "id",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "createdAt",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "name",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "mail",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "active",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "boolean"
+                      }
+                    },
+                    {
+                      "name": "points",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "tier",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "birthday",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "number",
+                      "presence": "unknown",
+                      "schema": {
+                        "reason": "@JsonSerialize decides how the value is written",
+                        "type": "unknown"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 28,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "items": {
+                      "ref": "Customer",
+                      "type": "ref"
+                    },
+                    "type": "array"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 28,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 28,
+                  "rule": "SH-J2"
+                },
+                "standard": 5,
+                "state": "complete"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders"
+        }
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRequest"
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 48,
+                  "rule": "SH-J7"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.create",
+          "handler_expression": null,
+          "line": 46,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "OrderRequest",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderRequest.java",
+                  "kind": "fact",
+                  "line": 13,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "allowed",
+                  "fields": [
+                    {
+                      "name": "customer",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "due_date",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "quantity",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "total",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "number"
+                      }
+                    },
+                    {
+                      "name": "status",
+                      "presence": "optional",
+                      "schema": {
+                        "enum": [
+                          "OPEN",
+                          "PAID",
+                          "SHIPPED"
+                        ],
+                        "type": "enum"
+                      }
+                    },
+                    {
+                      "name": "size",
+                      "presence": "optional",
+                      "schema": {
+                        "enum": [
+                          "small",
+                          "large"
+                        ],
+                        "type": "enum"
+                      }
+                    },
+                    {
+                      "name": "channel",
+                      "presence": "optional",
+                      "schema": {
+                        "reason": "an annotation in Channel changes how it is written",
+                        "type": "unknown"
+                      }
+                    },
+                    {
+                      "name": "lines",
+                      "presence": "optional",
+                      "schema": {
+                        "items": {
+                          "ref": "Line",
+                          "type": "ref"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    {
+                      "name": "labels",
+                      "presence": "optional",
+                      "schema": {
+                        "additional": "allowed",
+                        "type": "object"
+                      }
+                    },
+                    {
+                      "name": "note",
+                      "presence": "optional",
+                      "schema": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "extra",
+                      "presence": "optional",
+                      "schema": {
+                        "reason": "Object holds any value",
+                        "type": "unknown"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              },
+              {
+                "name": "Line",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderRequest.java",
+                  "kind": "fact",
+                  "line": 27,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "allowed",
+                  "fields": [
+                    {
+                      "name": "sku",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "count",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "replacement",
+                      "presence": "optional",
+                      "schema": {
+                        "ref": "Line",
+                        "type": "ref"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              },
+              {
+                "name": "Customer",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Customer.java",
+                  "kind": "returned",
+                  "line": 12,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "id",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "createdAt",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "name",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "mail",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "active",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "boolean"
+                      }
+                    },
+                    {
+                      "name": "points",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "tier",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "birthday",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "number",
+                      "presence": "unknown",
+                      "schema": {
+                        "reason": "@JsonSerialize decides how the value is written",
+                        "type": "unknown"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 46,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "Customer",
+                    "type": "ref"
+                  },
+                  "status": "201"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 46,
+                  "rule": "SH-J7"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 46,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders"
+          },
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders"
+          }
+        ]
+      }
+    },
+    "/orders/any": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.any",
+          "handler_expression": null,
+          "line": 92,
+          "not_read": [
+            "query",
+            "header",
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fany",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 92,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "additional": "allowed",
+                    "type": "object"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "gaps": [
+                  {
+                    "cause": "whole_value",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/shop/OrderController.java",
+                        "function": "any",
+                        "line": 93
+                      }
+                    ],
+                    "text": "The code uses the headers as a whole or with a name built at run time"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 92,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "gaps": [
+                  {
+                    "cause": "whole_value",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/shop/OrderController.java",
+                        "function": "any",
+                        "line": 93
+                      }
+                    ],
+                    "text": "The code uses the query as a whole or with a name built at run time"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/any"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fany"
+          }
+        ]
+      }
+    },
+    "/orders/created": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "notify",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 58,
+                "rule": "SH-J2"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Product"
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 58,
+                  "rule": "SH-J7"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.created",
+          "handler_expression": null,
+          "line": 57,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fcreated",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Product",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Product.java",
+                  "kind": "fact",
+                  "line": 8,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "id",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "new",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "boolean"
+                      }
+                    },
+                    {
+                      "name": "hidden",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "string"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              },
+              {
+                "name": "Product_Response",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Product.java",
+                  "kind": "returned",
+                  "line": 8,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "id",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "new",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "boolean"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 59,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "Product_Response",
+                    "type": "ref"
+                  },
+                  "status": "201"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The body may be left out"
+                  }
+                ],
+                "standard": 1,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 57,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 57,
+                  "rule": "SH-J2"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/created"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fcreated"
+          }
+        ]
+      }
+    },
+    "/orders/custom": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.custom",
+          "handler_expression": null,
+          "line": 120,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fcustom",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 120,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "reason": "Failure builds on RuntimeException, which isn't in the repository",
+                    "type": "unknown"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The app's own code decides what the parameter customer (@CurrentUser) reads from the request"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The app's own code decides what the parameter customer (@CurrentUser) reads from the request"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The app's own code decides what the parameter customer (@CurrentUser) reads from the request"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 120,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The app's own code decides what the parameter customer (@CurrentUser) reads from the request"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/custom"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fcustom"
+          }
+        ]
+      }
+    },
+    "/orders/entity": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "x-graphvein": {
+                  "unknown": "@JsonNaming changes the fields of Money"
+                }
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 103,
+                  "rule": "SH-J7"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.entity",
+          "handler_expression": null,
+          "line": 102,
+          "not_read": [
+            "header",
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fentity",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 102,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "reason": "Shape is implemented by other classes, which decide its fields",
+                    "type": "unknown"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The body may be left out"
+                  }
+                ],
+                "standard": 1,
+                "state": "partial"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "gaps": [
+                  {
+                    "cause": "whole_value",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/shop/OrderController.java",
+                        "function": "entity",
+                        "line": 103
+                      }
+                    ],
+                    "text": "The code uses the headers as a whole or with a name built at run time"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 102,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/entity"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fentity"
+          }
+        ]
+      }
+    },
+    "/orders/export": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.export",
+          "handler_expression": null,
+          "line": 142,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fexport",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "text/plain",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 142,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 142,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/export"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fexport"
+          }
+        ]
+      }
+    },
+    "/orders/file": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string",
+                    "x-graphvein": {
+                      "presence": "unknown"
+                    }
+                  },
+                  "meta": {
+                    "$ref": "#/components/schemas/PageOf_String"
+                  }
+                },
+                "required": [
+                  "file",
+                  "meta"
+                ],
+                "type": "object"
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 98,
+                  "rule": "SH-J8"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.upload",
+          "handler_expression": null,
+          "line": 97,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Ffile",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "PageOf_String",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/PageOf.java",
+                  "kind": "fact",
+                  "line": 5,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "allowed",
+                  "fields": [
+                    {
+                      "name": "items",
+                      "presence": "optional",
+                      "schema": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    {
+                      "name": "total",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "access": "declared",
+                  "name": "label",
+                  "presence": "unknown",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "fact",
+                    "line": 98,
+                    "rule": "SH-J2"
+                  },
+                  "schema": {
+                    "type": "string"
+                  }
+                },
+                "row": "OG-75",
+                "section": "query",
+                "why": "whether it must be sent is not read; OpenAPI would read a missing required as optional"
+              },
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 97,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 97,
+                  "rule": "SH-J7"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 97,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 97,
+                  "rule": "SH-J2"
+                },
+                "standard": 0,
+                "state": "complete"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/file"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Ffile"
+          }
+        ]
+      }
+    },
+    "/orders/implicit": {
+      "post": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 78,
+                "rule": "SH-J3"
+              }
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.implicit",
+          "handler_expression": null,
+          "line": 77,
+          "not_read": [
+            "requestBody",
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fimplicit",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "access": "declared",
+                  "name": "count",
+                  "presence": "unknown",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "fact",
+                    "line": 78,
+                    "rule": "SH-J3"
+                  },
+                  "schema": {
+                    "type": "integer"
+                  }
+                },
+                "row": "OG-75",
+                "section": "query",
+                "why": "whether it must be sent is not read; OpenAPI would read a missing required as optional"
+              },
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 77,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "A form may carry name and count in the body instead of the query"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 77,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 77,
+                  "rule": "SH-J2"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/implicit"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fimplicit"
+          }
+        ]
+      }
+    },
+    "/orders/inherited": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.inherited",
+          "handler_expression": null,
+          "line": 131,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Finherited",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 130,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The parameters of inherited take their annotations from OrderApi, which Graphvein doesn't read for this route"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The parameters of inherited take their annotations from OrderApi, which Graphvein doesn't read for this route"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The parameters of inherited take their annotations from OrderApi, which Graphvein doesn't read for this route"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 131,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "The parameters of inherited take their annotations from OrderApi, which Graphvein doesn't read for this route"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/inherited"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Finherited"
+          }
+        ]
+      }
+    },
+    "/orders/lookup": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.lookup",
+          "handler_expression": null,
+          "line": 167,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Flookup",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 167,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "additional": "allowed",
+                    "type": "object"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 167,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/lookup"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Flookup"
+          }
+        ]
+      }
+    },
+    "/orders/maybe": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "held",
+            "required": false,
+            "schema": {
+              "x-graphvein": {
+                "unknown": "Graphvein doesn't read how text becomes Product"
+              }
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 163,
+                "rule": "SH-J2"
+              }
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.maybe",
+          "handler_expression": null,
+          "line": 162,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fmaybe",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Product",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Product.java",
+                  "kind": "returned",
+                  "line": 8,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "id",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "new",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "boolean"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 164,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "Product",
+                    "type": "ref"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              },
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 164,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "null"
+                  },
+                  "status": "410"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 162,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 162,
+                  "rule": "SH-J2"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/maybe"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fmaybe"
+          }
+        ]
+      }
+    },
+    "/orders/new": {
+      "post": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.constructed",
+          "handler_expression": null,
+          "line": 62,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fnew",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "PageOf_Product",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/PageOf.java",
+                  "kind": "returned",
+                  "line": 5,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "forbidden",
+                  "fields": [
+                    {
+                      "name": "items",
+                      "presence": "unknown",
+                      "schema": {
+                        "items": {
+                          "ref": "Product",
+                          "type": "ref"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    {
+                      "name": "total",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              },
+              {
+                "name": "Product",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Product.java",
+                  "kind": "returned",
+                  "line": 8,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "id",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "new",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "boolean"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "fact",
+                    "line": 63,
+                    "rule": "SH-J7"
+                  },
+                  "schema": {
+                    "type": "string"
+                  }
+                },
+                "row": "OG-79",
+                "section": "body",
+                "why": "its content type is not read; OpenAPI needs one"
+              },
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 66,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "null"
+                  },
+                  "status": "400"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              },
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 71,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "PageOf_Product",
+                    "type": "ref"
+                  },
+                  "status": "202"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 62,
+                  "rule": "SH-J7"
+                },
+                "standard": 0,
+                "state": "complete"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 62,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "status_not_read",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/shop/OrderController.java",
+                        "function": "constructed",
+                        "line": 69
+                      }
+                    ],
+                    "text": "Graphvein couldn't read the status sent at one place"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/new"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fnew"
+          }
+        ]
+      }
+    },
+    "/orders/point": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "x-graphvein": {
+                  "unknown": "Graphvein doesn't read how Point is created from a request"
+                }
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 126,
+                  "rule": "SH-J7"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.point",
+          "handler_expression": null,
+          "line": 125,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fpoint",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Point",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Point.java",
+                  "kind": "returned",
+                  "line": 3,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "x",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 125,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "Point",
+                    "type": "ref"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 125,
+                  "rule": "SH-J7"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 125,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/point"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fpoint"
+          }
+        ]
+      }
+    },
+    "/orders/price": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.price",
+          "handler_expression": null,
+          "line": 172,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fprice",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Price",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Price.java",
+                  "kind": "returned",
+                  "line": 5,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "forbidden",
+                  "fields": [
+                    {
+                      "name": "currency",
+                      "presence": "unknown",
+                      "schema": {
+                        "reason": "the app writes Currency in its own way (src/main/java/com/example/shop/JsonSettings.java:13)",
+                        "type": "unknown"
+                      }
+                    },
+                    {
+                      "name": "amount",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "number"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 172,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "Price",
+                    "type": "ref"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 172,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/price"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fprice"
+          }
+        ]
+      }
+    },
+    "/orders/primitive": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.primitive",
+          "handler_expression": null,
+          "line": 82,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fprimitive",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "access": "declared",
+                  "name": "page",
+                  "presence": "unknown",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "fact",
+                    "line": 83,
+                    "rule": "SH-J2"
+                  },
+                  "schema": {
+                    "type": "integer"
+                  }
+                },
+                "row": "OG-75",
+                "section": "query",
+                "why": "whether it must be sent is not read; OpenAPI would read a missing required as optional"
+              },
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 82,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "string"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 82,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 82,
+                  "rule": "SH-J2"
+                },
+                "standard": 0,
+                "state": "complete"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/primitive"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fprimitive"
+          }
+        ]
+      }
+    },
+    "/orders/raw": {
+      "post": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.raw",
+          "handler_expression": null,
+          "line": 115,
+          "not_read": [
+            "query",
+            "header",
+            "cookie",
+            "requestBody",
+            "responses",
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fraw",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [],
+            "sections": {
+              "body": {
+                "gaps": [
+                  {
+                    "cause": "request_use",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/shop/OrderController.java",
+                        "function": "raw",
+                        "line": 117
+                      }
+                    ],
+                    "text": "The code uses the request in a way Graphvein couldn't follow"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "cookie": {
+                "gaps": [
+                  {
+                    "cause": "request_use",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/shop/OrderController.java",
+                        "function": "raw",
+                        "line": 117
+                      }
+                    ],
+                    "text": "The code uses the request in a way Graphvein couldn't follow"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "gaps": [
+                  {
+                    "cause": "request_use",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/shop/OrderController.java",
+                        "function": "raw",
+                        "line": 117
+                      }
+                    ],
+                    "text": "The code uses the request in a way Graphvein couldn't follow"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 115,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "gaps": [
+                  {
+                    "cause": "request_use",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/shop/OrderController.java",
+                        "function": "raw",
+                        "line": 117
+                      }
+                    ],
+                    "text": "The code uses the request in a way Graphvein couldn't follow"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "response_use",
+                    "places": [
+                      {
+                        "file": "src/main/java/com/example/shop/OrderController.java",
+                        "function": "raw",
+                        "line": 117
+                      }
+                    ],
+                    "text": "The code uses the response in a way Graphvein couldn't follow"
+                  },
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "not_read"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/raw"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "POST",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#POST%20%2Forders%2Fraw"
+          }
+        ]
+      }
+    },
+    "/orders/search": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/Search.java",
+                "kind": "fact",
+                "line": 13,
+                "rule": "SH-J4"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "states",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "OPEN",
+                  "PAID",
+                  "SHIPPED"
+                ]
+              },
+              "type": "array"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/Search.java",
+                "kind": "fact",
+                "line": 21,
+                "rule": "SH-J4"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 88,
+                "rule": "SH-J4"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 88,
+                "rule": "SH-J4"
+              }
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 88,
+                "rule": "SH-J4"
+              }
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.search",
+          "handler_expression": null,
+          "line": 87,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fsearch",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "PageOf_Product",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/PageOf.java",
+                  "kind": "returned",
+                  "line": 5,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "forbidden",
+                  "fields": [
+                    {
+                      "name": "items",
+                      "presence": "unknown",
+                      "schema": {
+                        "items": {
+                          "ref": "Product",
+                          "type": "ref"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    {
+                      "name": "total",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              },
+              {
+                "name": "Product",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Product.java",
+                  "kind": "returned",
+                  "line": 8,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "id",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "title",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "new",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "boolean"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "access": "declared",
+                  "name": "limit",
+                  "presence": "unknown",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/Search.java",
+                    "kind": "fact",
+                    "line": 17,
+                    "rule": "SH-J4"
+                  },
+                  "schema": {
+                    "type": "integer"
+                  }
+                },
+                "row": "OG-75",
+                "section": "query",
+                "why": "whether it must be sent is not read; OpenAPI would read a missing required as optional"
+              },
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 87,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "PageOf_Product",
+                    "type": "ref"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 87,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "gaps": [
+                  {
+                    "cause": "other",
+                    "text": "Graphvein doesn't list the names of the nested values in inner of Search"
+                  }
+                ],
+                "standard": 5,
+                "state": "partial"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/search"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fsearch"
+          }
+        ]
+      }
+    },
+    "/orders/servlet": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.servlet",
+          "handler_expression": null,
+          "line": 107,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fservlet",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "access": "read_by_handler",
+                  "name": "q",
+                  "presence": "unknown",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "read_in_handler",
+                    "line": 110,
+                    "rule": "SH-J10"
+                  },
+                  "schema": null
+                },
+                "row": "OG-76",
+                "section": "query",
+                "why": "a name read in code: its type and whether it must be sent are not read"
+              },
+              {
+                "item": {
+                  "access": "read_by_handler",
+                  "name": "User-Agent",
+                  "presence": "unknown",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "read_in_handler",
+                    "line": 109,
+                    "rule": "SH-J10"
+                  },
+                  "schema": null
+                },
+                "row": "OG-76",
+                "section": "header",
+                "why": "a name read in code: its type and whether it must be sent are not read"
+              },
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 107,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "reason": "@Accessors changes the methods Lombok writes for Fluent",
+                    "type": "unknown"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 107,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other query parameters"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/servlet"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fservlet"
+          }
+        ]
+      }
+    },
+    "/orders/status": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.generic",
+          "handler_expression": null,
+          "line": 147,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fstatus",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 147,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "items": {
+                      "reason": "Graphvein couldn't find where T is declared",
+                      "type": "unknown"
+                    },
+                    "type": "array"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 147,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/status"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fstatus"
+          }
+        ]
+      }
+    },
+    "/orders/teams/{team}/members": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "team",
+            "required": true,
+            "schema": {},
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 152,
+                "rule": "SH-J1"
+              },
+              "type": "not_read"
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.members",
+          "handler_expression": null,
+          "line": 152,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fteams%2F%7Bteam%7D%2Fmembers",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Point",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Point.java",
+                  "kind": "returned",
+                  "line": 3,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "x",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 152,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "items": {
+                      "ref": "Point",
+                      "type": "ref"
+                    },
+                    "type": "array"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 152,
+                  "rule": "SH-J1"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/teams/{team}/members"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fteams%2F%7Bteam%7D%2Fmembers"
+          }
+        ]
+      }
+    },
+    "/orders/wild": {
+      "get": {
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.wild",
+          "handler_expression": null,
+          "line": 157,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fwild",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "PageOf",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/PageOf.java",
+                  "kind": "returned",
+                  "line": 5,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "forbidden",
+                  "fields": [
+                    {
+                      "name": "items",
+                      "presence": "unknown",
+                      "schema": {
+                        "items": {
+                          "reason": "the code doesn't name the type",
+                          "type": "unknown"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    {
+                      "name": "total",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 157,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "PageOf",
+                    "type": "ref"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 157,
+                  "rule": "SH-J1"
+                },
+                "standard": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/wild"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Fwild"
+          }
+        ]
+      }
+    },
+    "/orders/{id}": {
+      "delete": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 75,
+                "rule": "SH-J1"
+              }
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.remove",
+          "handler_expression": null,
+          "line": 74,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#DELETE%20%2Forders%2F%7Bid%7D",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 74,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "null"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 74,
+                  "rule": "SH-J1"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/{id}"
+        }
+      },
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 35,
+                "rule": "SH-J1"
+              }
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 35,
+                "rule": "SH-J5"
+              }
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Mode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 36,
+                "rule": "SH-J5"
+              }
+            }
+          },
+          {
+            "in": "cookie",
+            "name": "cart",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 36,
+                "rule": "SH-J6"
+              }
+            }
+          }
+        ],
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.one",
+          "handler_expression": null,
+          "line": 34,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2F%7Bid%7D",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Customer",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Customer.java",
+                  "kind": "returned",
+                  "line": 12,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "unknown",
+                  "fields": [
+                    {
+                      "name": "id",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "createdAt",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "name",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "mail",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "active",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "boolean"
+                      }
+                    },
+                    {
+                      "name": "points",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "tier",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "birthday",
+                      "presence": "unknown",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "number",
+                      "presence": "unknown",
+                      "schema": {
+                        "reason": "@JsonSerialize decides how the value is written",
+                        "type": "unknown"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 38,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "null"
+                  },
+                  "status": "404"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              },
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 41,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "null"
+                  },
+                  "status": "409"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              },
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 43,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "null"
+                  },
+                  "status": "422"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              },
+              {
+                "item": {
+                  "content_type": "application/json",
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 43,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "ref": "Customer",
+                    "type": "ref"
+                  },
+                  "status": "200"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 34,
+                  "rule": "SH-J6"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "header": {
+                "gaps": [
+                  {
+                    "cause": "unread_code",
+                    "text": "Code Graphvein didn't read may use other headers"
+                  }
+                ],
+                "standard": 2,
+                "state": "partial"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 34,
+                  "rule": "SH-J1"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/{id}"
+        }
+      },
+      "put": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "x-graphvein": {
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "src/main/java/com/example/shop/OrderController.java",
+                "kind": "fact",
+                "line": 53,
+                "rule": "SH-J1"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Customer"
+              },
+              "x-graphvein": {
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 53,
+                  "rule": "SH-J7"
+                }
+              }
+            }
+          },
+          "x-graphvein": {
+            "required": "not_read"
+          }
+        },
+        "x-graphvein": {
+          "assumptions": [],
+          "auth": {
+            "middleware": []
+          },
+          "conditional": false,
+          "confidence": 1,
+          "documented_by": [],
+          "file": "src/main/java/com/example/shop/OrderController.java",
+          "framework": "spring",
+          "handler": "method:src/main/java/com/example/shop/OrderController.java#OrderController.replace",
+          "handler_expression": null,
+          "line": 52,
+          "not_read": [
+            "operationId",
+            "summary",
+            "tags",
+            "security"
+          ],
+          "resolution": "literal",
+          "route": "route:src/main/java/com/example/shop/OrderController.java#PUT%20%2Forders%2F%7Bid%7D",
+          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "shape": {
+            "depth_cap": [],
+            "depth_limit": 6,
+            "models": [
+              {
+                "name": "Customer",
+                "provenance": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/Customer.java",
+                  "kind": "fact",
+                  "line": 12,
+                  "rule": "SH-J12"
+                },
+                "schema": {
+                  "additional": "allowed",
+                  "fields": [
+                    {
+                      "name": "id",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "createdAt",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "name",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "mail",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "password",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "active",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "boolean"
+                      }
+                    },
+                    {
+                      "name": "points",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    },
+                    {
+                      "name": "birthday",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "name": "number",
+                      "presence": "optional",
+                      "schema": {
+                        "type": "integer"
+                      }
+                    }
+                  ],
+                  "type": "object"
+                }
+              }
+            ],
+            "not_standard": [
+              {
+                "item": {
+                  "content_type": null,
+                  "provenance": {
+                    "chain": [],
+                    "confidence": 1,
+                    "file": "src/main/java/com/example/shop/OrderController.java",
+                    "kind": "returned",
+                    "line": 54,
+                    "rule": "SH-J20"
+                  },
+                  "schema": {
+                    "type": "null"
+                  },
+                  "status": "204"
+                },
+                "row": "OG-77",
+                "section": "responses",
+                "why": "the declared type of a returned value, not validated by the framework"
+              }
+            ],
+            "sections": {
+              "body": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 52,
+                  "rule": "SH-J7"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "cookie": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "header": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "path": {
+                "evidence": {
+                  "chain": [],
+                  "confidence": 1,
+                  "file": "src/main/java/com/example/shop/OrderController.java",
+                  "kind": "fact",
+                  "line": 52,
+                  "rule": "SH-J1"
+                },
+                "standard": 1,
+                "state": "complete"
+              },
+              "query": {
+                "reason": "None used in the handler. Code that runs before it may still read some.",
+                "standard": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "gaps": [
+                  {
+                    "cause": "error_handling",
+                    "text": "Errors thrown by called functions and error handlers may add responses"
+                  }
+                ],
+                "standard": 0,
+                "state": "partial"
+              },
+              "security": {
+                "standard": 0,
+                "state": "not_read"
+              }
+            },
+            "stops": {},
+            "version": 2
+          },
+          "template": "/orders/{id}"
+        }
+      },
+      "x-graphvein": {
+        "entries": [
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "DELETE",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#DELETE%20%2Forders%2F%7Bid%7D"
+          },
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "GET",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2F%7Bid%7D"
+          },
+          {
+            "assumptions": [],
+            "conditional": false,
+            "method": "PUT",
+            "resolution": "literal",
+            "route": "route:src/main/java/com/example/shop/OrderController.java#PUT%20%2Forders%2F%7Bid%7D"
+          }
+        ]
+      }
+    }
+  },
+  "x-graphvein": {
+    "conflicts": [],
+    "contract_version": 1,
+    "counts": {
+      "any_method": 0,
+      "conditional": 0,
+      "conflicts": 0,
+      "may_be_shadowed": 0,
+      "operations": 25,
+      "path_keys": 22,
+      "production_routes": 27,
+      "routes": 27,
+      "set_by_you": 0,
+      "settings_default": 0,
+      "unrepresentable": 1,
+      "unresolved": 1,
+      "with_shape": 25
+    },
+    "excluded_test": {
+      "path_entries": 0,
+      "routes": 0
+    },
+    "generator": "graphvein",
+    "group": "repository",
+    "imported_specs": [],
+    "index": {
+      "extractor": "graphvein EXTRACTOR",
+      "finished_at": "FINISHED",
+      "run": "RUN"
+    },
+    "repository": "fixture",
+    "scope": "production",
+    "shape_errors": 0,
+    "unrepresentable": [
+      {
+        "key": "/orders/files/{*}",
+        "method": "GET",
+        "reason": "optional_parameter",
+        "route": "route:src/main/java/com/example/shop/OrderController.java#GET%20%2Forders%2Ffiles%2F%2A%2A"
+      }
+    ],
+    "unresolved": [
+      {
+        "file": "src/main/java/com/example/shop/MovedController.java",
+        "keys": [
+          "route:src/main/java/com/example/shop/MovedController.java#GET%20%2F%7Bcode%7D"
+        ],
+        "line": 11,
+        "method": "GET",
+        "pattern": "/{code}",
+        "reason": "no_path",
+        "route": "route:src/main/java/com/example/shop/MovedController.java#GET%20%2F%7Bcode%7D",
+        "unknown": {
+          "part": "mount_or_prefix",
+          "text": "the start of this path is not known: the path on the class is not a fixed text Graphvein can read"
+        }
+      }
+    ],
+    "user_values": []
+  }
+}

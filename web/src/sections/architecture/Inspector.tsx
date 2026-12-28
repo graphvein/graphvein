@@ -10,6 +10,7 @@
 // AG-C2 hook: the chain of the selected node (steps, branches, folds and
 // "Open in Flow tab") renders in the `chain` slot above the evidence.
 
+import { PeekPopover } from "@/components/PeekPopover";
 import { LinkTierChip } from "@/components/precision/ProvChip";
 import { LinkAssumptionLine, LinkAssumptionMark, ProjectAssumptionLine } from "@/components/LinkAssumptions";
 import { ArrowLeftRight, ArrowRight, ChevronDown, ChevronRight, Maximize2, Minimize2, X } from "lucide-react";
@@ -86,6 +87,14 @@ function Header({ kicker, title, extra, onClose }: { kicker: string; title: Reac
     </div>
   );
 }
+
+/** The words of a component's calls without a link, by the claim row of
+ * their family (CE1 when none is listed). */
+const HTTP_UNLINKED = { call: { one: "HTTP call", many: "HTTP calls" }, target: "route" };
+const UNLINKED: Record<string, typeof HTTP_UNLINKED> = {
+  CE2: { call: { one: "Tauri call", many: "Tauri calls" }, target: "command" },
+  CE10: { call: { one: "procedure call", many: "procedure calls" }, target: "procedure" },
+};
 
 /** IdeLinkButton opens a stored location through the server-built link. */
 export function IdeLinkButton({ ide, place, compact = false }: { ide: IdeLink | null; place: string; compact?: boolean }) {
@@ -221,6 +230,7 @@ function MemberRow({ m, source, target, loading }: { m: LinkMember; source: Pres
       </span>
       <span className="inline-flex items-center gap-0.5">
       <LinkAssumptionMark list={m.assumptions} />
+      {source !== null && m.source_repository === null && <PeekPopover id={source.identity} of={source.qualified_name} />}
       {source !== null ? <IdeLinkButton ide={source.ide} place={source.identity} compact /> : loading ? <Skeleton className="h-5 w-6" /> : null}
       </span>
     </li>
@@ -399,6 +409,8 @@ function ComponentView({ data, c, model, detail, expanded, onSelectEdge, onExpan
         {k.client_calls > 0 && <Kv k="Client calls">{formatCount(k.client_calls)}</Kv>}
         {k.ipc_commands > 0 && <Kv k="IPC commands">{formatCount(k.ipc_commands)}</Kv>}
         {k.ipc_calls > 0 && <Kv k="IPC calls">{formatCount(k.ipc_calls)}</Kv>}
+        {k.rpc_procedures > 0 && <Kv k="Procedures">{formatCount(k.rpc_procedures)}</Kv>}
+        {k.rpc_calls > 0 && <Kv k="Procedure calls">{formatCount(k.rpc_calls)}</Kv>}
         {k.client_wrapper_calls > 0 && (
           <Kv k="Client calls through wrappers">
             <span title={wrapperTitle(k.client_wrapper_calls, k.client_calls, "client call", "client calls", "client call", "client calls")}>{formatCount(k.client_wrapper_calls)}</span>
@@ -512,7 +524,7 @@ export function NotProvenList({ data, items, show }: { data: ArchitectureRespons
         const n = it.entry;
         const l = n.kind === "may_also_use" && it.card !== null && n.database !== null ? label(style, "mayAlsoUse", { database: n.database, card: it.card, component: n.component !== null ? (data.components.find((c) => c.id === n.component)?.name ?? n.component) : null, count: n.count ?? 0, row: n.row }) : label(style, "notProven", { text: n.text, row: n.row });
         // Whose calls they are: without the name two entries read the same.
-        const unlinked = n.kind === "calls_not_linked" && n.component !== null && n.count !== null ? `${uniqueName(data, n.component)}: ${counted(n.count, n.row === "CE2" ? { one: "Tauri call", many: "Tauri calls" } : { one: "HTTP call", many: "HTTP calls" })} not linked to a ${n.row === "CE2" ? "command" : "route"}` : null;
+        const unlinked = n.kind === "calls_not_linked" && n.component !== null && n.count !== null ? `${uniqueName(data, n.component)}: ${counted(n.count, (UNLINKED[n.row] ?? HTTP_UNLINKED).call)} not linked to a ${(UNLINKED[n.row] ?? HTTP_UNLINKED).target}` : null;
         const src = it.hidden !== null ? label(style, "hiddenSource", it.hidden) : null;
         return (
           <li key={`${n.kind}:${n.component ?? ""}:${String(i)}`} className="rounded-md border border-dashed px-2.5 py-1.5 text-[12.5px]" title={l.title} data-kind={n.kind}>
@@ -532,7 +544,7 @@ export function NotProvenList({ data, items, show }: { data: ArchitectureRespons
 /** DbAccess is a database accessor's counts in the applied label style
  * (row 56). */
 function DbAccess({ a }: { a: Accessor }) {
-  const l = label(useLabelStyle(), "dbAccess", { reads: a.reads, builds: a.builds, writes: a.writes, mayAlsoUse: a.may_also_use });
+  const l = label(useLabelStyle(), "dbAccess", { reads: a.reads, builds: a.builds, writes: a.writes, mayAlsoUse: a.may_also_use, calls: a.calls, bucketUses: a.bucket_uses });
   return (
     <span className="ml-auto text-xs whitespace-nowrap text-muted-foreground" title={l.title}>
       {l.text}
@@ -841,6 +853,8 @@ function NodeInspector(p: InspectorProps & { n: Extract<MapNode, { type: "compon
         <Section title="Schema">
           <Kv k="Tool">{d.tool}</Kv>
           <Kv k="Tables">{formatCount(d.tables)}</Kv>
+          {d.functions > 0 && <Kv k="Functions">{formatCount(d.functions)}</Kv>}
+          {d.buckets > 0 && <Kv k="Storage buckets">{formatCount(d.buckets)}</Kv>}
         </Section>
         {d.accessors.length > 0 && (
           <Section title="Accessed by">

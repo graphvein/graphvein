@@ -36,7 +36,8 @@ type MoveResult struct {
 	Bytes int64
 	Runs  int
 	// Deleted lists the base names of the original's files that were
-	// deleted (index.db, index.db-wal, index.db-shm, index.db-lock).
+	// deleted (index.db, index.db-wal, index.db-shm, index.db-lock, and
+	// the overview page's).
 	Deleted []string
 	// Recorded is true when stores.yaml changed.
 	Recorded bool
@@ -101,6 +102,15 @@ func (r *Resolver) PlanMove(folder, destDir string, registered []string) (MovePl
 	}
 	if err := checkOwner(filepath.Dir(plan.To), from.Folder); err != nil {
 		return MovePlan{}, &RefusalError{Code: "foreign_store", Message: err.Error()}
+	}
+	pages, err := r.pagesDir(from)
+	if err != nil {
+		return MovePlan{}, err
+	}
+	for _, name := range pageFiles(pages) {
+		if at := filepath.Join(filepath.Dir(plan.To), name); fileExists(at) && !SamePath(pages, filepath.Dir(plan.To)) {
+			return MovePlan{}, refuse("page_exists", "%s already exists; Graphvein never overwrites an overview page", at)
+		}
 	}
 	return plan, nil
 }
@@ -177,7 +187,7 @@ func resolvedPath(p string) string {
 // (ADR 0041 revision 2): not_absolute, network_path, filesystem_root,
 // home_directory, inside_git, inside_folder, inside_registered,
 // not_a_directory, not_writable, unreadable, same_place, index_exists,
-// foreign_store, no_index, team_mode.
+// foreign_store, page_exists, no_index, team_mode.
 type RefusalError struct {
 	Code    string
 	Message string
@@ -299,6 +309,7 @@ type MoveOptions struct {
 // -lock files. Any failure before the record keeps the original and
 // removes the partial copy. The caller must have closed its own
 // connections to the store (on Windows an open file cannot be deleted).
+// The overview page of the user's agent moves with the index.
 func (r *Resolver) Move(ctx context.Context, plan MovePlan, opt MoveOptions) (MoveResult, error) {
 	fail := func(err error) (MoveResult, error) { return MoveResult{}, &MoveError{Err: err} }
 	if err := r.samePlace(plan); err != nil {
@@ -322,7 +333,24 @@ func (r *Resolver) Move(ctx context.Context, plan MovePlan, opt MoveOptions) (Mo
 	dir := filepath.Dir(plan.To)
 	_, statErr := os.Stat(dir)
 	createdDir := errors.Is(statErr, fs.ErrNotExist)
+	pagesFrom, err := r.pagesDir(plan.From)
+	if err != nil {
+		return fail(err)
+	}
+	var pageNames []string
+	if !SamePath(pagesFrom, dir) {
+		pageNames = pageFiles(pagesFrom)
+	}
+	unlockPages, err := lockPages(pagesFrom, pageNames)
+	if err != nil {
+		return fail(err)
+	}
+	defer func() { unlockPages() }()
+	var pages []string
 	cleanup := func() {
+		for _, p := range pages {
+			os.Remove(p)
+		}
 		os.Remove(plan.To + ".moving")
 		if createdDir {
 			os.Remove(filepath.Join(dir, FolderFile))
@@ -358,6 +386,10 @@ func (r *Resolver) Move(ctx context.Context, plan MovePlan, opt MoveOptions) (Mo
 		cleanup()
 		return fail(fmt.Errorf("restricting %s: %w", tmp, err))
 	}
+	if pages, err = copyPages(pagesFrom, dir, pageNames); err != nil {
+		cleanup()
+		return fail(err)
+	}
 	if err := os.Rename(tmp, plan.To); err != nil {
 		cleanup()
 		return fail(fmt.Errorf("putting the copy in place at %s: %w", plan.To, err))
@@ -380,6 +412,11 @@ func (r *Resolver) Move(ctx context.Context, plan MovePlan, opt MoveOptions) (Mo
 			errs = append(errs, err)
 		}
 	}
+	deleted, left := removePages(pagesFrom, pageNames, unlockPages)
+	res.Deleted, remaining = append(res.Deleted, deleted...), append(remaining, left...)
+	for _, p := range left {
+		errs = append(errs, fmt.Errorf("deleting %s", p))
+	}
 	lease.Release()
 	locker.Close()
 	lock := sqlite.LockPath(plan.From.Path)
@@ -388,6 +425,9 @@ func (r *Resolver) Move(ctx context.Context, plan MovePlan, opt MoveOptions) (Mo
 	}
 	os.Remove(lock + "-journal")
 	removeEmptyStoreDir(plan.From)
+	if len(pageNames) > 0 && plan.From.apart() {
+		removeEmptyStoreDir(Location{Origin: OriginDefault, Path: filepath.Join(pagesFrom, StoreFile)})
+	}
 	if len(remaining) > 0 {
 		return res, &MoveError{Moved: true, Remaining: remaining, Err: fmt.Errorf("the index of %s was copied to %s and recorded, but the original could not be deleted (%w); delete %s by hand, until then Graphvein refuses to use either", plan.From.Folder, plan.To, errors.Join(errs...), strings.Join(remaining, ", "))}
 	}

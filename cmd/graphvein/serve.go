@@ -132,14 +132,27 @@ func closeOnce(release func()) func() {
 // the place at holds.
 func repositoryOptions(at storeAt, root, repository string, s store.Store, locker store.IndexLocker) server.Options {
 	return server.Options{
-		Root:       root,
-		Repository: repository,
-		Store:      s,
-		Locker:     locker,
-		OpenWriter: at.openWriter,
-		StoreDir:   at.dir(),
-		StoreName:  at.name(),
+		Root:          root,
+		Repository:    repository,
+		Store:         s,
+		Locker:        locker,
+		OpenWriter:    at.openWriter,
+		StoreDir:      at.dir(),
+		StoreName:     at.name(),
+		PageFile:      at.pageFile,
+		PageLeftAside: at.pageLeftAside,
+		Program:       programPath(),
 	}
+}
+
+// programPath is this program's file, for a command line that a user copies;
+// "" when the system does not tell.
+func programPath() string {
+	p, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	return p
 }
 
 // openRegistry opens the workspace registry. Without a configuration
@@ -444,11 +457,14 @@ func projectOptions(at storeAt, project config.Project, s store.Store) (server.O
 		locker.Close()
 	}
 	return server.Options{
-		Store:      s,
-		Locker:     locker,
-		OpenWriter: at.openWriter,
-		StoreDir:   at.dir(),
-		StoreName:  at.name(),
+		Store:         s,
+		Locker:        locker,
+		OpenWriter:    at.openWriter,
+		StoreDir:      at.dir(),
+		StoreName:     at.name(),
+		PageFile:      at.pageFile,
+		PageLeftAside: at.pageLeftAside,
+		Program:       programPath(),
 		Project: &server.ProjectOptions{
 			Project:       project,
 			MemberLockers: memberLockers,

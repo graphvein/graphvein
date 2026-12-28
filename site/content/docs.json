@@ -92,8 +92,24 @@
           "title": "graphvein mcp"
         },
         {
+          "page": "docs/cli/connect.md",
+          "title": "graphvein connect"
+        },
+        {
           "page": "docs/cli/openapi.md",
           "title": "graphvein openapi"
+        },
+        {
+          "page": "docs/cli/access.md",
+          "title": "graphvein access"
+        },
+        {
+          "page": "docs/cli/export.md",
+          "title": "graphvein export"
+        },
+        {
+          "page": "docs/cli/task.md",
+          "title": "graphvein task"
         }
       ]
     },
@@ -107,6 +123,10 @@
         {
           "page": "docs/evidence/link-precision.md",
           "title": "Link precision"
+        },
+        {
+          "page": "docs/evidence/counts-v0.4.4.md",
+          "title": "Counts and samples"
         },
         {
           "page": "docs/evidence/call-binding.md",

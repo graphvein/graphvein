@@ -306,10 +306,7 @@ func ExecuteProject(ctx context.Context, s store.Store, opt ProjectOptions) (Pro
 			return out, err
 		}
 	}
-	kinds := []string{"calls"}
-	if opt.Command == "impact" {
-		kinds = append(kinds, "imports", "references")
-	}
+	kinds := walkKinds(opt.Command)
 	files := map[projectKey]bool{{target.repo, target.node.File}: true}
 	depth := opt.Depth
 	if opt.Command == "callers" && target.node.Kind == "route" && depth < 2 {

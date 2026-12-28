@@ -165,6 +165,14 @@ func TestHideLines(t *testing.T) {
 		{"a wheel", "uv.lock", "url = \"https://files.pythonhosted.org/packages/ab/cd/" + strings.Repeat("0a1b2c", 10) + "/x.whl\"", "url = \"https://files.pythonhosted.org/packages/ab/cd/" + strings.Repeat("0a1b2c", 10) + "/x.whl\""},
 		{"db.ts is no translation", "src/db.ts", "password: 'planted'", "password: '*******'"},
 		{"a translation", "src/i18n/en.ts", "password: 'planted'", "password: 'planted'"},
+		{"a workflow named like a language", ".github/workflows/ci.yml", "DB_PASSWORD: planted-value", "DB_PASSWORD: *************"},
+		{"a deployment file of two letters", "deploy/db.yml", "password: planted-value", "password: *************"},
+		{"a deployment file named like a language", "deploy/id.yml", "DB_PASSWORD: planted-value", "DB_PASSWORD: *************"},
+		{"a language in a folder with a dot", ".config/de.yml", "password: planted-value", "password: *************"},
+		{"a module named messages", "src/messages/service.ts", "password: 'planted-value'", "password: '*************'"},
+		{"a package named lang", "internal/lang/client.ts", "password: 'planted-value'", "password: '*************'"},
+		{"a translation in a folder messages", "src/messages/de.ts", "password: 'planted-value'", "password: 'planted-value'"},
+		{"a translation with a region", "app/pt-BR.yml", "password: Palavra-passe", "password: Palavra-passe"},
 		{"a translation by its name", "src/de.json", "\"password\": \"planted\"", "\"password\": \"planted\""},
 	} {
 		lines := strings.Split(c.in, "\n")

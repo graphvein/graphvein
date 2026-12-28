@@ -554,3 +554,66 @@ other goldens change only in the version string.
   on every code point.
 
 Revision 1 review notes (2026-11-25): one independent review (no A; B1 `\N{}` case folding, B2 identifiers normalising to True/False/None, B3 non-ASCII hatch project names, C1/C2 wording and oracle; all fixed); oracle CPython 3.14.6 0 gate records on the fixture, fastapi and langflow; Unicode 17 lists generated from CPython 3.15.0b4 and checked against unicodedata2 17.0.1; no corpus change; gate run 45481900427 green. Known gap: the lists are regenerated when CPython 3.15 is final; `__debug__` bindings stay PS-F3 (decision O-S2-3 (a)).
+
+## Revision 2 (2026-12-27): built-in modules of Linux and macOS only
+
+**Status of this revision:** Accepted (delegated review, 2026-12-28)
+
+### Context
+
+The meta-path rule of the review fixes (B1) claims `python-stdlib` as a
+fact for every name the reference build (Linux) serves before `sys.path`,
+also when the repository holds a file of the name. The built-in set differs
+between systems. CPython 3.14.10's table for Windows (`PC/config.c`), its
+frozen modules (`Python/frozen.c`) and the names loaded at start-up cover
+every committed meta-path name but two: `posix` and `pwd`. On Windows an
+import of one of them searches `sys.path`, so a repository `pwd.py` would be
+loaded, and the fact is wrong there.
+
+### Options considered
+
+1. Refuse the import, as a platform name (`platform_module`). Loses a link
+   that is right on Linux and macOS.
+2. Keep the link and say what it rests on. Chosen.
+3. Do so for every import of the two names. An import with no repository
+   module of the name can only mean the built-in one; it stays a fact.
+
+### Decision
+
+Row PS-I8: where the repository holds a module of the name that Python
+would find from the importing file (the PS-M1 search path or the importer's
+script directory), the `imports` edge to `python-stdlib` is inferred,
+confidence 0.3 (no adjudicated edges), under the assumption "the program
+runs on Linux or macOS, where Python loads its built-in module `<name>`
+instead of `<file>`". The file node carries it in
+`edge_assumptions`, as for the TypeScript rows MA-3, WS-3 and WS-4, so
+`callers`, `impact` and the MCP tools show it. The contract format does not
+change.
+
+A module inside a regular package, one in another file's script directory,
+and a directory of the name without Python files leave the fact: Python
+would not load them for this import, or there is nothing to load.
+
+### Results
+
+`TestPythonStructureOracle` with CPython 3.14.9 (Linux): 0 gate records on
+the fixture (103 Python files, 98 import statements) and on its parse-limit
+run. The oracle checks the edge's target; the condition and the provenance
+are checked by `TestUnixModules` and the fixture golden. The import edges of
+fastapi, kftray, miniflux and realworld are the same before and after; none
+of the indexed corpora with Python files, langflow included, holds a file or
+folder named `pwd` or `posix`.
+
+`linecache` left `metaPathNames` with this revision: the list script started
+Python with `-c`, which loads it, while a program that is a file does not. A
+repository's own `linecache.py` is now read like any other module whose name
+the standard library has too. CPython 3.14.9 run on a program file reports the
+same start-up modules but for this one.
+
+### Known gaps
+
+- The two names were read from CPython's source; no Windows interpreter was
+  run. `TestPythonMetaPathNames` compares the list with the interpreter when
+  it runs under CPython 3.14 on Windows.
+- Other systems without a `pwd` module (WebAssembly builds) are covered by
+  the wording of the assumption, not by a check.

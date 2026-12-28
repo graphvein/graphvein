@@ -12,6 +12,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/tableaccess"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
@@ -35,7 +36,7 @@ func emitDiagnostics(t *testing.T, files map[string]string) []contract.Diagnosti
 	}
 	t.Cleanup(func() { s.Close() })
 	var b bytes.Buffer
-	opt := Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "wazero")}}
+	opt := Options{Repository: "fixture", GeneratedAt: "2026-10-05T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	if _, err := Emit(context.Background(), root, s, &b, opt); err != nil {
 		t.Fatalf("index run failed: %v", err)
 	}

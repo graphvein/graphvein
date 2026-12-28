@@ -184,11 +184,11 @@ export function wrapperOf(n: PresentedNode): string | null {
 }
 
 function isCall(n: PresentedNode): boolean {
-  return n.kind === "client_call" || n.kind === "ipc_call" || n.kind === "action_call";
+  return n.kind === "client_call" || n.kind === "ipc_call" || n.kind === "action_call" || n.kind === "rpc_call";
 }
 
 function isEndpointKind(n: PresentedNode): boolean {
-  return n.kind === "route" || n.kind === "ipc_command" || n.kind === "server_action";
+  return n.kind === "route" || n.kind === "ipc_command" || n.kind === "server_action" || n.kind === "rpc_procedure";
 }
 
 /** endpointTitle is a route's method and path, or a command's name. */
@@ -200,6 +200,7 @@ export function endpointTitle(n: PresentedNode, scope?: string): { method: strin
     return { method: s(a, "method"), title: template ?? s(a, "pattern") ?? n.name };
   }
   if (n.kind === "server_action") return { method: null, title: s(a, "action") ?? n.name };
+  if (n.kind === "rpc_procedure") return { method: null, title: s(a, "path") ?? n.name };
   return { method: null, title: s(a, "command") ?? n.name };
 }
 
@@ -246,6 +247,7 @@ export function columnOf(role: string, hop: number): number {
       // A nested function sits with its container's hop (T026 AG-C3).
       return hop <= 0 ? COL.handler : hop === 1 ? COL.callees : COL.callees2;
     case "table":
+    case "resource":
       return COL.tables;
     default:
       // A role this UI does not know: drawn beside the endpoint with its
@@ -253,6 +255,9 @@ export function columnOf(role: string, hop: number): number {
       return COL.endpoint;
   }
 }
+
+/** RESOURCE_WORD names what a card of role resource is. */
+const RESOURCE_WORD: Record<string, string> = { db_function: "database function", edge_function: "edge function", storage_bucket: "bucket" };
 
 const NEAR_MISS_ROLES = new Set(["near_miss", "near_miss_owner"]);
 
@@ -263,7 +268,7 @@ function onlyNearMiss(e: FlowNodeEntry): boolean {
 }
 
 function callEdgeKinds(e: FlowEdge): boolean {
-  return e.kind === "calls_route" || e.kind === "invokes_command";
+  return e.kind === "calls_route" || e.kind === "invokes_command" || e.kind === "calls_procedure";
 }
 
 function roleStep(role: string, hop: number): string {
@@ -288,6 +293,8 @@ function roleStep(role: string, hop: number): string {
       return `nested function (contains, not a call), hop ${String(hop)}`;
     case "table":
       return `table, hop ${String(hop)}`;
+    case "resource":
+      return `function, edge function or storage bucket, hop ${String(hop)}`;
     default:
       return `role ${role}`;
   }
@@ -383,6 +390,10 @@ export function buildGraph(f: FlowResponse, o: GraphOptions): FlowGraph {
       title = n.name;
       const access = tableAccess(id, edges.map(({ e }) => e), o.labels ?? "plain");
       if (access !== null) badges.push(access);
+    }
+    if (role === "resource") {
+      title = n.name;
+      badges.push({ text: RESOURCE_WORD[n.kind] ?? n.kind.replace(/_/g, " "), tone: "never", title: "Reached through the Supabase client" });
     }
     if (n.attributes.scope === "test") badges.push({ text: "test", tone: "other", title: "Test scope" });
     const members = owner === undefined ? [id] : [id, owner.node.identity];

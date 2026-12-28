@@ -1,0 +1,4766 @@
+{
+  "beta": {
+    "Diagnostics": [],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpc.ts",
+            "span": {
+              "end_column": 36,
+              "end_line": 32,
+              "start_column": 20,
+              "start_line": 32
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/rpc.ts#callStop.RPC%20client.StopJob",
+        "target": "rpc_procedure:src/rpc.ts#Jobs.PROCEDURE%20StopJob",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpc.ts",
+            "span": {
+              "end_column": 105,
+              "end_line": 6,
+              "start_column": 2,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpc.ts#src%2Frpc.ts",
+        "target": "rpc_procedure:src/rpc.ts#Jobs.PROCEDURE%20StartJob",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpc.ts",
+            "span": {
+              "end_column": 21,
+              "end_line": 7,
+              "start_column": 2,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpc.ts#src%2Frpc.ts",
+        "target": "rpc_procedure:src/rpc.ts#Jobs.PROCEDURE%20StopJob",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpc.ts",
+            "span": {
+              "end_column": 36,
+              "end_line": 32,
+              "start_column": 20,
+              "start_line": 32
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/rpc.ts#callStop",
+        "target": "rpc_call:src/rpc.ts#callStop.RPC%20client.StopJob",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpc.ts",
+            "span": {
+              "end_column": 72,
+              "end_line": 12,
+              "start_column": 54,
+              "start_line": 12
+            }
+          }
+        ],
+        "kind": "exposes_procedure",
+        "provenance": "fact",
+        "source": "function:src/rpc.ts#startJob",
+        "target": "rpc_procedure:src/rpc.ts#Jobs.PROCEDURE%20StartJob",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "StopJob",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:06eeba76c5c6992d3f3a891e629ffce4b46efd1c8c4c58ae05de3c01a926c4cb",
+        "file": "src/rpc.ts",
+        "identity": "rpc_call:src/rpc.ts#callStop.RPC%20client.StopJob",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client.StopJob",
+        "qualified_name": "callStop.RPC client.StopJob",
+        "span": {
+          "end_column": 36,
+          "end_line": 32,
+          "start_column": 20,
+          "start_line": 32
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": "function:src/rpc.ts#startJob",
+          "handler_file": "src/rpc.ts",
+          "handler_line": 12,
+          "path": "StartJob",
+          "paths": [
+            "StartJob"
+          ],
+          "procedure_type": "request",
+          "server_paths": [
+            "/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:ef77d8be7702ab7bdd919e74508a40e80d19042ac6a2d419d855e14f1d1a5c65",
+        "file": "src/rpc.ts",
+        "identity": "rpc_procedure:src/rpc.ts#Jobs.PROCEDURE%20StartJob",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE StartJob",
+        "qualified_name": "Jobs.PROCEDURE StartJob",
+        "span": {
+          "end_column": 105,
+          "end_line": 6,
+          "start_column": 2,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/rpc.ts",
+          "handler_inline": true,
+          "handler_line": 12,
+          "path": "StopJob",
+          "paths": [
+            "StopJob"
+          ],
+          "procedure_type": "request",
+          "server_paths": [
+            "/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:4f03e98089cca893a90991cf53776bf4e3a7342ff6bcf2ccfd6af2e920ceda9a",
+        "file": "src/rpc.ts",
+        "identity": "rpc_procedure:src/rpc.ts#Jobs.PROCEDURE%20StopJob",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE StopJob",
+        "qualified_name": "Jobs.PROCEDURE StopJob",
+        "span": {
+          "end_column": 21,
+          "end_line": 7,
+          "start_column": 2,
+          "start_line": 7
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "v3": {
+    "Diagnostics": [
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/orders.ts",
+        "message": "src/orders.ts:9:22: Rpc.fromTaggedRequest(Requests.Hiddenasany) is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 34,
+              "start_column": 26,
+              "start_line": 34
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callNested.RPC%20rpc.users%5B%22list.all%22%5D",
+        "target": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20users.list.all",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 52,
+              "end_line": 33,
+              "start_column": 26,
+              "start_line": 33
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callNested.RPC%20rpc.users.get",
+        "target": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20users.get",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 44,
+              "end_line": 42,
+              "start_column": 11,
+              "start_line": 42
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughLayer.RPC%20users.UserUpdate",
+        "target": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20UserUpdate",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 94,
+              "end_line": 37,
+              "start_column": 76,
+              "start_line": 37
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughService.RPC%20rpc.FolderDelete",
+        "target": "rpc_procedure:src/domain.ts#FolderRpcs.PROCEDURE%20FolderDelete",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 27,
+              "start_column": 27,
+              "start_line": 27
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callTopLevel.RPC%20rpc.UserUpdate",
+        "target": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20UserUpdate",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/orders.ts",
+            "span": {
+              "end_column": 39,
+              "end_line": 33,
+              "start_column": 11,
+              "start_line": 33
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/orders.ts#callAccessor.RPC%20orders.GetOrder",
+        "target": "rpc_procedure:src/orders.ts#Orders.PROCEDURE%20GetOrder",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/orders.ts",
+            "span": {
+              "end_column": 33,
+              "end_line": 34,
+              "start_column": 11,
+              "start_line": 34
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/orders.ts#callAccessor.RPC%20orders.WatchOrders",
+        "target": "rpc_procedure:src/orders.ts#Orders.PROCEDURE%20WatchOrders",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/domain.ts",
+            "span": {
+              "end_column": 64,
+              "end_line": 10,
+              "start_column": 40,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/domain.ts#src%2Fdomain.ts",
+        "target": "rpc_procedure:src/domain.ts#FolderRpcs.PROCEDURE%20FolderDelete",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/domain.ts",
+            "span": {
+              "end_column": 86,
+              "end_line": 5,
+              "start_column": 2,
+              "start_line": 5
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/domain.ts#src%2Fdomain.ts",
+        "target": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20UserUpdate",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/domain.ts",
+            "span": {
+              "end_column": 59,
+              "end_line": 6,
+              "start_column": 2,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/domain.ts#src%2Fdomain.ts",
+        "target": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20users.get",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/domain.ts",
+            "span": {
+              "end_column": 110,
+              "end_line": 7,
+              "start_column": 2,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/domain.ts#src%2Fdomain.ts",
+        "target": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20users.list.all",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/orders.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 8,
+              "start_column": 36,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/orders.ts#src%2Forders.ts",
+        "target": "rpc_procedure:src/orders.ts#Orders.PROCEDURE%20GetOrder",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/orders.ts",
+            "span": {
+              "end_column": 112,
+              "end_line": 8,
+              "start_column": 69,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/orders.ts#src%2Forders.ts",
+        "target": "rpc_procedure:src/orders.ts#Orders.PROCEDURE%20WatchOrders",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 34,
+              "start_column": 26,
+              "start_line": 34
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callNested",
+        "target": "rpc_call:src/client.ts#callNested.RPC%20rpc.users%5B%22list.all%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 52,
+              "end_line": 33,
+              "start_column": 26,
+              "start_line": 33
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callNested",
+        "target": "rpc_call:src/client.ts#callNested.RPC%20rpc.users.get",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 44,
+              "end_line": 42,
+              "start_column": 11,
+              "start_line": 42
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughLayer",
+        "target": "rpc_call:src/client.ts#callThroughLayer.RPC%20users.UserUpdate",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 94,
+              "end_line": 37,
+              "start_column": 76,
+              "start_line": 37
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughService",
+        "target": "rpc_call:src/client.ts#callThroughService.RPC%20rpc.FolderDelete",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 27,
+              "start_column": 27,
+              "start_line": 27
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callTopLevel",
+        "target": "rpc_call:src/client.ts#callTopLevel.RPC%20rpc.UserUpdate",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/orders.ts",
+            "span": {
+              "end_column": 39,
+              "end_line": 33,
+              "start_column": 11,
+              "start_line": 33
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/orders.ts#callAccessor",
+        "target": "rpc_call:src/orders.ts#callAccessor.RPC%20orders.GetOrder",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/orders.ts",
+            "span": {
+              "end_column": 33,
+              "end_line": 34,
+              "start_column": 11,
+              "start_line": 34
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/orders.ts#callAccessor",
+        "target": "rpc_call:src/orders.ts#callAccessor.RPC%20orders.WatchOrders",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 86,
+              "end_line": 20,
+              "start_column": 66,
+              "start_line": 20
+            }
+          }
+        ],
+        "kind": "exposes_procedure",
+        "provenance": "fact",
+        "source": "function:src/handlers.ts#remove",
+        "target": "rpc_procedure:src/domain.ts#FolderRpcs.PROCEDURE%20FolderDelete",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 24,
+              "end_line": 13,
+              "start_column": 6,
+              "start_line": 13
+            }
+          }
+        ],
+        "kind": "exposes_procedure",
+        "provenance": "fact",
+        "source": "function:src/handlers.ts#update",
+        "target": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20UserUpdate",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "users.list.all",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:5e29c95496456f620deb09a94eda6e9f5eff2132c260e468a5b3405df3d6d253",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callNested.RPC%20rpc.users%5B%22list.all%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC rpc.users[\"list.all\"]",
+        "qualified_name": "callNested.RPC rpc.users[\"list.all\"]",
+        "span": {
+          "end_column": 49,
+          "end_line": 34,
+          "start_column": 26,
+          "start_line": 34
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "users.get",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:6ea58e339810a06e87f070c05342ab4fbcb0fcca854d7a9e0efbde0146a4f539",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callNested.RPC%20rpc.users.get",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC rpc.users.get",
+        "qualified_name": "callNested.RPC rpc.users.get",
+        "span": {
+          "end_column": 52,
+          "end_line": 33,
+          "start_column": 26,
+          "start_line": 33
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "UserUpdate",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:10f7a8f3199aa79b77e0b543f3672a2043f2b8fc68c7219f0b8d82412fe071ff",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughLayer.RPC%20users.UserUpdate",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC users.UserUpdate",
+        "qualified_name": "callThroughLayer.RPC users.UserUpdate",
+        "span": {
+          "end_column": 44,
+          "end_line": 42,
+          "start_column": 11,
+          "start_line": 42
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "FolderDelete",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:2f196b2fbcf04f39e3311c8e3512626bc95cf00a03033b19a7504ecfa4a1018d",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughService.RPC%20rpc.FolderDelete",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC rpc.FolderDelete",
+        "qualified_name": "callThroughService.RPC rpc.FolderDelete",
+        "span": {
+          "end_column": 94,
+          "end_line": 37,
+          "start_column": 76,
+          "start_line": 37
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "UserUpdate",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:0b5b66f62f5d60721a81efe7684d0d9b58e29bce405a9241e5afb0dae411babc",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callTopLevel.RPC%20rpc.UserUpdate",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC rpc.UserUpdate",
+        "qualified_name": "callTopLevel.RPC rpc.UserUpdate",
+        "span": {
+          "end_column": 58,
+          "end_line": 27,
+          "start_column": 27,
+          "start_line": 27
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "GetOrder",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:04cc5fde45b94ab65fb1d3949467ea8df2f57a27f64d43cf55f36e5ab259e291",
+        "file": "src/orders.ts",
+        "identity": "rpc_call:src/orders.ts#callAccessor.RPC%20orders.GetOrder",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC orders.GetOrder",
+        "qualified_name": "callAccessor.RPC orders.GetOrder",
+        "span": {
+          "end_column": 39,
+          "end_line": 33,
+          "start_column": 11,
+          "start_line": 33
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "WatchOrders",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:471c6610522d3cf51e7960ed9d87fdcfdda5eb433b7347cd8fcd2097874fff1e",
+        "file": "src/orders.ts",
+        "identity": "rpc_call:src/orders.ts#callAccessor.RPC%20orders.WatchOrders",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC orders.WatchOrders",
+        "qualified_name": "callAccessor.RPC orders.WatchOrders",
+        "span": {
+          "end_column": 33,
+          "end_line": 34,
+          "start_column": 11,
+          "start_line": 34
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": "function:src/handlers.ts#remove",
+          "handler_file": "src/handlers.ts",
+          "handler_line": 20,
+          "path": "FolderDelete",
+          "paths": [
+            "FolderDelete"
+          ],
+          "procedure_type": "request",
+          "server_paths": [
+            "/api/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:5da755e03f345092a8357e35977ee4d9ee30adc2480551e8293eda9a8a82d9bc",
+        "file": "src/domain.ts",
+        "identity": "rpc_procedure:src/domain.ts#FolderRpcs.PROCEDURE%20FolderDelete",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE FolderDelete",
+        "qualified_name": "FolderRpcs.PROCEDURE FolderDelete",
+        "span": {
+          "end_column": 64,
+          "end_line": 10,
+          "start_column": 40,
+          "start_line": 10
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": "function:src/handlers.ts#update",
+          "handler_file": "src/handlers.ts",
+          "handler_line": 13,
+          "path": "UserUpdate",
+          "paths": [
+            "UserUpdate"
+          ],
+          "procedure_type": "request",
+          "server_paths": [
+            "/api/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:06132398077b02ac8b557cae808329faf6be32f73b01435331eed0bf59e04d76",
+        "file": "src/domain.ts",
+        "identity": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20UserUpdate",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE UserUpdate",
+        "qualified_name": "UserRpcs.PROCEDURE UserUpdate",
+        "span": {
+          "end_column": 86,
+          "end_line": 5,
+          "start_column": 2,
+          "start_line": 5
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/handlers.ts",
+          "handler_inline": true,
+          "handler_line": 14,
+          "path": "users.get",
+          "paths": [
+            "users.get"
+          ],
+          "procedure_type": "request",
+          "server_paths": [
+            "/api/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:b65b18faed6a4c7d0f7cc115ea382c4064c8d64ad9c600aab4182d572fe86713",
+        "file": "src/domain.ts",
+        "identity": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20users.get",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE users.get",
+        "qualified_name": "UserRpcs.PROCEDURE users.get",
+        "span": {
+          "end_column": 59,
+          "end_line": 6,
+          "start_column": 2,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/handlers.ts",
+          "handler_inline": true,
+          "handler_line": 15,
+          "path": "users.list.all",
+          "paths": [
+            "users.list.all"
+          ],
+          "procedure_type": "stream",
+          "server_paths": [
+            "/api/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:fc0eb8f4647a90c5889a2d1762e551357ca22617a080fa72f99f5f0fb37b16ca",
+        "file": "src/domain.ts",
+        "identity": "rpc_procedure:src/domain.ts#UserRpcs.PROCEDURE%20users.list.all",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE users.list.all",
+        "qualified_name": "UserRpcs.PROCEDURE users.list.all",
+        "span": {
+          "end_column": 110,
+          "end_line": 7,
+          "start_column": 2,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "GetOrder",
+          "paths": [
+            "GetOrder"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:fe2ad3955f88f7bd5aec623730d6241ce207d0315b08a6e7d9efcc8a57b5173e",
+        "file": "src/orders.ts",
+        "identity": "rpc_procedure:src/orders.ts#Orders.PROCEDURE%20GetOrder",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE GetOrder",
+        "qualified_name": "Orders.PROCEDURE GetOrder",
+        "span": {
+          "end_column": 67,
+          "end_line": 8,
+          "start_column": 36,
+          "start_line": 8
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "WatchOrders",
+          "paths": [
+            "WatchOrders"
+          ],
+          "procedure_type": "stream",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:aa0c09e26b9b8bec266d8dd96a36ecfc0646e5ea4d2676c0bdc6f56a7e44cbac",
+        "file": "src/orders.ts",
+        "identity": "rpc_procedure:src/orders.ts#Orders.PROCEDURE%20WatchOrders",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE WatchOrders",
+        "qualified_name": "Orders.PROCEDURE WatchOrders",
+        "span": {
+          "end_column": 112,
+          "end_line": 8,
+          "start_column": 69,
+          "start_line": 8
+        },
+        "type": "node"
+      }
+    ]
+  },
+  "v4": {
+    "Diagnostics": [
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/lists.ts",
+        "message": "src/lists.ts:30:22: ...pushed is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/lists.ts",
+        "message": "src/lists.ts:39:20: prefixed(\"open\") is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/lists.ts",
+        "message": "src/lists.ts:39:20: usual() is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/lists.ts",
+        "message": "src/lists.ts:39:20: either(\"either\") is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_tag_unread",
+        "file": "src/lists.ts",
+        "message": "src/lists.ts:33:34: The name of this procedure, `shop.${tag}`, is computed when the code runs, so the procedure is not read.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_tag_unread",
+        "file": "src/lists.ts",
+        "message": "src/lists.ts:34:33: The name of this procedure, tag, is computed when the code runs, so the procedure is not read.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_tag_unread",
+        "file": "src/lists.ts",
+        "message": "src/lists.ts:37:9: The name of this procedure, tag, is computed when the code runs, so the procedure is not read.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/open.ts",
+        "message": "src/open.ts:11:20: ...jobs.filter((rpc)=\u003erpc._tag.startsWith(\"jobs.\")) is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/open.ts",
+        "message": "src/open.ts:40:21: ...Object.values({JobsRun,JobsStop}) is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/open.ts",
+        "message": "src/open.ts:54:47: ...Object.values(tree) is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/open.ts",
+        "message": "src/open.ts:74:22: ...remaining.filter(isBoard) is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/open.ts",
+        "message": "src/open.ts:75:21: ...remaining.filter(isOther) is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/open.ts",
+        "message": "src/open.ts:83:21: ...notes.filter((rpc)=\u003eearly(rpc)) is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      },
+      {
+        "code": "effect_rpc_group_unread",
+        "file": "src/open.ts",
+        "message": "src/open.ts:84:20: ...notes.filter((rpc)=\u003e!early(rpc)) is not read as a part of this group, so the group may have procedures that are not listed.",
+        "severity": "info",
+        "type": "diagnostic"
+      }
+    ],
+    "Edges": [
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 59,
+              "end_line": 20,
+              "start_column": 38,
+              "start_line": 20
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.get",
+        "target": "function:src/services.ts#loadUser",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 31,
+              "end_line": 12,
+              "start_column": 9,
+              "start_line": 12
+            }
+          }
+        ],
+        "kind": "calls",
+        "provenance": "fact",
+        "source": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "target": "function:src/services.ts#loadUser",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.test.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 10,
+              "start_column": 20,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.test.ts#callTest.RPC%20client.ListUsers",
+        "target": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 69,
+              "start_column": 13,
+              "start_line": 69
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callFlat.RPC%20client%28Ping%29",
+        "target": "rpc_procedure:src/rpcs.ts#Ping.PROCEDURE%20Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 54,
+              "end_line": 70,
+              "start_column": 13,
+              "start_line": 70
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callFlat.RPC%20client%28files.write%29",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.write",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 103,
+              "end_line": 59,
+              "start_column": 62,
+              "start_line": 59
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughCallback.RPC%20admin%5B%22admin.files.write%22%5D",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20admin.files.write",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 121,
+              "end_line": 33,
+              "start_column": 88,
+              "start_line": 33
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughFlatMap.RPC%20rpc%5B%22files.write%22%5D",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.write",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 19,
+              "end_line": 48,
+              "start_column": 13,
+              "start_line": 48
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughFunction.RPC%20read",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.read",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 104,
+              "end_line": 31,
+              "start_column": 89,
+              "start_line": 31
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughPipe.RPC%20rpc.ListUsers",
+        "target": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 41,
+              "end_line": 38,
+              "start_column": 28,
+              "start_line": 38
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughRunSync.RPC%20client.Ping",
+        "target": "rpc_procedure:src/rpcs.ts#Ping.PROCEDURE%20Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 104,
+              "end_line": 63,
+              "start_column": 69,
+              "start_line": 63
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughUntypedCallback.RPC%20files%5B%22files.write%22%5D",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.write",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 88,
+              "end_line": 19,
+              "start_column": 75,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughUse.RPC%20client.Ping",
+        "target": "rpc_procedure:src/rpcs.ts#Ping.PROCEDURE%20Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 25,
+              "start_column": 26,
+              "start_line": 25
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughYield.RPC%20client%5B%22users.get%22%5D",
+        "target": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.get",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 41,
+              "end_line": 26,
+              "start_column": 13,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/client.ts#callThroughYield.RPC%20client%5BMETHODS.usersWatch%5D",
+        "target": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.watch",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 78,
+              "start_column": 35,
+              "start_line": 78
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/client.ts#ping.RPC%20session.client.Ping",
+        "target": "rpc_procedure:src/rpcs.ts#Ping.PROCEDURE%20Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 75,
+              "end_line": 49,
+              "start_column": 54,
+              "start_line": 49
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/helpers.ts#callCondition.RPC%20whenReady%28Ping%29",
+        "target": "rpc_procedure:src/rpcs.ts#Ping.PROCEDURE%20Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 89,
+              "end_line": 26,
+              "start_column": 51,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/helpers.ts#callHelper.RPC%20request%28users.get%29",
+        "target": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.get",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 75,
+              "end_line": 28,
+              "start_column": 55,
+              "start_line": 28
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/helpers.ts#callHelperText.RPC%20request%28ListUsers%29",
+        "target": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 95,
+              "end_line": 47,
+              "start_column": 75,
+              "start_line": 47
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29",
+        "target": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 93,
+              "end_line": 30,
+              "start_column": 33,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/helpers.ts#callOptions.RPC%20command%28files.write%29",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.write",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 92,
+              "end_line": 61,
+              "start_column": 57,
+              "start_line": 61
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/helpers.ts#callUnreadClient.RPC%20watch%28users.watch%29",
+        "target": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.watch",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 36,
+              "end_line": 55,
+              "start_column": 13,
+              "start_line": 55
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/lists.ts#callDesk.RPC%20client%5B%22inks.list%22%5D",
+        "target": "rpc_procedure:src/lists.ts#PROCEDURE%20inks.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 80,
+              "end_line": 65,
+              "start_column": 56,
+              "start_line": 65
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/lists.ts#callFlatType.RPC%20client%28books.drop%29",
+        "target": "rpc_procedure:src/lists.ts#Books.PROCEDURE%20books.drop",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 37,
+              "end_line": 45,
+              "start_column": 13,
+              "start_line": 45
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/lists.ts#callList.RPC%20client%5B%22books.list%22%5D",
+        "target": "rpc_procedure:src/lists.ts#PROCEDURE%20books.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 46,
+              "start_column": 13,
+              "start_line": 46
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/lists.ts#callList.RPC%20client%5B%22books.save%22%5D",
+        "target": "rpc_procedure:src/lists.ts#bookRpcs.PROCEDURE%20books.save",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 47,
+              "start_column": 13,
+              "start_line": 47
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/lists.ts#callList.RPC%20client%5B%22books.watch%22%5D",
+        "target": "rpc_procedure:src/lists.ts#PROCEDURE%20books.watch",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 37,
+              "end_line": 63,
+              "start_column": 13,
+              "start_line": 63
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/open.ts#callBuilt.RPC%20client%5B%22reports.list%22%5D",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20reports.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 27,
+              "end_line": 48,
+              "start_column": 13,
+              "start_line": 48
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/open.ts#callMixed.RPC%20client.First",
+        "target": "rpc_procedure:src/open.ts#Mixed.PROCEDURE%20First",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 26,
+              "end_line": 49,
+              "start_column": 13,
+              "start_line": 49
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "fact",
+        "source": "rpc_call:src/open.ts#callMixed.RPC%20client.Last",
+        "target": "rpc_procedure:src/open.ts#Mixed.PROCEDURE%20Last",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.6,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 50,
+              "end_line": 24,
+              "start_column": 13,
+              "start_line": 24
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/open.ts#callOpen.RPC%20client%5BMETHODS.jobsRun%5D",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20jobs.run",
+        "type": "edge"
+      },
+      {
+        "confidence": 0.3,
+        "evidence": [
+          {
+            "file": "src/services-api.ts",
+            "span": {
+              "end_column": 57,
+              "end_line": 16,
+              "start_column": 20,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "calls_procedure",
+        "provenance": "inferred",
+        "source": "rpc_call:src/services-api.ts#callStorage.RPC%20storage%5B%22files.write%22%5D",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.write",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 67,
+              "end_line": 13,
+              "start_column": 48,
+              "start_line": 13
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/lists.ts#src%2Flists.ts",
+        "target": "rpc_procedure:src/lists.ts#Books.PROCEDURE%20books.drop",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 36,
+              "end_line": 11,
+              "start_column": 17,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/lists.ts#src%2Flists.ts",
+        "target": "rpc_procedure:src/lists.ts#PROCEDURE%20books.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 108,
+              "end_line": 11,
+              "start_column": 38,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/lists.ts#src%2Flists.ts",
+        "target": "rpc_procedure:src/lists.ts#PROCEDURE%20books.watch",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 45,
+              "end_line": 23,
+              "start_column": 27,
+              "start_line": 23
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/lists.ts#src%2Flists.ts",
+        "target": "rpc_procedure:src/lists.ts#PROCEDURE%20inks.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 45,
+              "end_line": 22,
+              "start_column": 27,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/lists.ts#src%2Flists.ts",
+        "target": "rpc_procedure:src/lists.ts#PROCEDURE%20pens.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 44,
+              "end_line": 28,
+              "start_column": 23,
+              "start_line": 28
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/lists.ts#src%2Flists.ts",
+        "target": "rpc_procedure:src/lists.ts#PROCEDURE%20pushed.first",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 34,
+              "end_line": 29,
+              "start_column": 12,
+              "start_line": 29
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/lists.ts#src%2Flists.ts",
+        "target": "rpc_procedure:src/lists.ts#PROCEDURE%20pushed.second",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 96,
+              "end_line": 12,
+              "start_column": 37,
+              "start_line": 12
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/lists.ts#src%2Flists.ts",
+        "target": "rpc_procedure:src/lists.ts#bookRpcs.PROCEDURE%20books.save",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 36,
+              "start_column": 30,
+              "start_line": 36
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/lists.ts#src%2Flists.ts",
+        "target": "rpc_procedure:src/lists.ts#either.PROCEDURE%20long",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 46,
+              "end_line": 37,
+              "start_column": 34,
+              "start_line": 37
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#Made.PROCEDURE%20Made",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 52,
+              "end_line": 40,
+              "start_column": 35,
+              "start_line": 40
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#Mixed.PROCEDURE%20First",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 111,
+              "end_line": 40,
+              "start_column": 95,
+              "start_line": 40
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#Mixed.PROCEDURE%20Last",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 39,
+              "end_line": 68,
+              "start_column": 16,
+              "start_line": 68
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20boards.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 64,
+              "end_line": 68,
+              "start_column": 41,
+              "start_line": 68
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20boards.save",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 88,
+              "end_line": 68,
+              "start_column": 66,
+              "start_line": 68
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20cards.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 78,
+              "end_line": 6,
+              "start_column": 16,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20jobs.run",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 43,
+              "end_line": 7,
+              "start_column": 17,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20jobs.stop",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 113,
+              "end_line": 68,
+              "start_column": 90,
+              "start_line": 68
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20labels.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 37,
+              "end_line": 81,
+              "start_column": 15,
+              "start_line": 81
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20notes.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 48,
+              "end_line": 55,
+              "start_column": 24,
+              "start_line": 55
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/open.ts#src%2Fopen.ts",
+        "target": "rpc_procedure:src/open.ts#PROCEDURE%20reports.list",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 71,
+              "end_line": 14,
+              "start_column": 2,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20admin.files.read",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 68,
+              "end_line": 15,
+              "start_column": 2,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20admin.files.write",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 71,
+              "end_line": 14,
+              "start_column": 2,
+              "start_line": 14
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.read",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 68,
+              "end_line": 15,
+              "start_column": 2,
+              "start_line": 15
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.write",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 94,
+              "end_line": 6,
+              "start_column": 17,
+              "start_line": 6
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.get",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 99,
+              "end_line": 7,
+              "start_column": 19,
+              "start_line": 7
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.watch",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 40,
+              "end_line": 9,
+              "start_column": 26,
+              "start_line": 9
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Ping.PROCEDURE%20Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 69,
+              "end_line": 19,
+              "start_column": 52,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Slim.PROCEDURE%20Extra",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 79,
+              "end_line": 22,
+              "start_column": 35,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Twice.PROCEDURE%20Same",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 125,
+              "end_line": 22,
+              "start_column": 81,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Twice.PROCEDURE%20Same%402",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 72,
+              "end_line": 25,
+              "start_column": 37,
+              "start_line": 25
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Unnamed.PROCEDURE%20Mystery",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/rpcs.ts",
+            "span": {
+              "end_column": 110,
+              "end_line": 11,
+              "start_column": 69,
+              "start_line": 11
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/rpcs.ts#src%2Frpcs.ts",
+        "target": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/unserved.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 4,
+              "start_column": 38,
+              "start_line": 4
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "file:src/unserved.ts#src%2Funserved.ts",
+        "target": "rpc_procedure:src/unserved.ts#Unserved.PROCEDURE%20Unserved",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.test.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 10,
+              "start_column": 20,
+              "start_line": 10
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.test.ts#callTest",
+        "target": "rpc_call:src/client.test.ts#callTest.RPC%20client.ListUsers",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 69,
+              "start_column": 13,
+              "start_line": 69
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callFlat",
+        "target": "rpc_call:src/client.ts#callFlat.RPC%20client%28Ping%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 54,
+              "end_line": 70,
+              "start_column": 13,
+              "start_line": 70
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callFlat",
+        "target": "rpc_call:src/client.ts#callFlat.RPC%20client%28files.write%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 103,
+              "end_line": 59,
+              "start_column": 62,
+              "start_line": 59
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughCallback",
+        "target": "rpc_call:src/client.ts#callThroughCallback.RPC%20admin%5B%22admin.files.write%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 121,
+              "end_line": 33,
+              "start_column": 88,
+              "start_line": 33
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughFlatMap",
+        "target": "rpc_call:src/client.ts#callThroughFlatMap.RPC%20rpc%5B%22files.write%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 19,
+              "end_line": 48,
+              "start_column": 13,
+              "start_line": 48
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughFunction",
+        "target": "rpc_call:src/client.ts#callThroughFunction.RPC%20read",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 104,
+              "end_line": 31,
+              "start_column": 89,
+              "start_line": 31
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughPipe",
+        "target": "rpc_call:src/client.ts#callThroughPipe.RPC%20rpc.ListUsers",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 41,
+              "end_line": 38,
+              "start_column": 28,
+              "start_line": 38
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughRunSync",
+        "target": "rpc_call:src/client.ts#callThroughRunSync.RPC%20client.Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 104,
+              "end_line": 63,
+              "start_column": 69,
+              "start_line": 63
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughUntypedCallback",
+        "target": "rpc_call:src/client.ts#callThroughUntypedCallback.RPC%20files%5B%22files.write%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 88,
+              "end_line": 19,
+              "start_column": 75,
+              "start_line": 19
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughUse",
+        "target": "rpc_call:src/client.ts#callThroughUse.RPC%20client.Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 58,
+              "end_line": 25,
+              "start_column": 26,
+              "start_line": 25
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughYield",
+        "target": "rpc_call:src/client.ts#callThroughYield.RPC%20client%5B%22users.get%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 41,
+              "end_line": 26,
+              "start_column": 13,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callThroughYield",
+        "target": "rpc_call:src/client.ts#callThroughYield.RPC%20client%5BMETHODS.usersWatch%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 97,
+              "end_line": 86,
+              "start_column": 74,
+              "start_line": 86
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#callUnmatched",
+        "target": "rpc_call:src/client.ts#callUnmatched.RPC%20%28clientasany%29.Extra",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/client.ts",
+            "span": {
+              "end_column": 56,
+              "end_line": 78,
+              "start_column": 35,
+              "start_line": 78
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/client.ts#ping",
+        "target": "rpc_call:src/client.ts#ping.RPC%20session.client.Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 75,
+              "end_line": 49,
+              "start_column": 54,
+              "start_line": 49
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/helpers.ts#callCondition",
+        "target": "rpc_call:src/helpers.ts#callCondition.RPC%20whenReady%28Ping%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 89,
+              "end_line": 26,
+              "start_column": 51,
+              "start_line": 26
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/helpers.ts#callHelper",
+        "target": "rpc_call:src/helpers.ts#callHelper.RPC%20request%28users.get%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 75,
+              "end_line": 28,
+              "start_column": 55,
+              "start_line": 28
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/helpers.ts#callHelperText",
+        "target": "rpc_call:src/helpers.ts#callHelperText.RPC%20request%28ListUsers%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 95,
+              "end_line": 47,
+              "start_column": 75,
+              "start_line": 47
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/helpers.ts#callInsideExecute",
+        "target": "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 93,
+              "end_line": 30,
+              "start_column": 33,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/helpers.ts#callOptions",
+        "target": "rpc_call:src/helpers.ts#callOptions.RPC%20command%28files.write%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/helpers.ts",
+            "span": {
+              "end_column": 92,
+              "end_line": 61,
+              "start_column": 57,
+              "start_line": 61
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/helpers.ts#callUnreadClient",
+        "target": "rpc_call:src/helpers.ts#callUnreadClient.RPC%20watch%28users.watch%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 36,
+              "end_line": 55,
+              "start_column": 13,
+              "start_line": 55
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/lists.ts#callDesk",
+        "target": "rpc_call:src/lists.ts#callDesk.RPC%20client%5B%22inks.list%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 80,
+              "end_line": 65,
+              "start_column": 56,
+              "start_line": 65
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/lists.ts#callFlatType",
+        "target": "rpc_call:src/lists.ts#callFlatType.RPC%20client%28books.drop%29",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 37,
+              "end_line": 45,
+              "start_column": 13,
+              "start_line": 45
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/lists.ts#callList",
+        "target": "rpc_call:src/lists.ts#callList.RPC%20client%5B%22books.list%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 49,
+              "end_line": 46,
+              "start_column": 13,
+              "start_line": 46
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/lists.ts#callList",
+        "target": "rpc_call:src/lists.ts#callList.RPC%20client%5B%22books.save%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/lists.ts",
+            "span": {
+              "end_column": 38,
+              "end_line": 47,
+              "start_column": 13,
+              "start_line": 47
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/lists.ts#callList",
+        "target": "rpc_call:src/lists.ts#callList.RPC%20client%5B%22books.watch%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 37,
+              "end_line": 63,
+              "start_column": 13,
+              "start_line": 63
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/open.ts#callBuilt",
+        "target": "rpc_call:src/open.ts#callBuilt.RPC%20client%5B%22reports.list%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 27,
+              "end_line": 48,
+              "start_column": 13,
+              "start_line": 48
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/open.ts#callMixed",
+        "target": "rpc_call:src/open.ts#callMixed.RPC%20client.First",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 26,
+              "end_line": 49,
+              "start_column": 13,
+              "start_line": 49
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/open.ts#callMixed",
+        "target": "rpc_call:src/open.ts#callMixed.RPC%20client.Last",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 50,
+              "end_line": 24,
+              "start_column": 13,
+              "start_line": 24
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/open.ts#callOpen",
+        "target": "rpc_call:src/open.ts#callOpen.RPC%20client%5BMETHODS.jobsRun%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/open.ts",
+            "span": {
+              "end_column": 35,
+              "end_line": 32,
+              "start_column": 13,
+              "start_line": 32
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/open.ts#callOpenUnknown",
+        "target": "rpc_call:src/open.ts#callOpenUnknown.RPC%20%28clientasany%29.Same",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/services-api.ts",
+            "span": {
+              "end_column": 57,
+              "end_line": 16,
+              "start_column": 20,
+              "start_line": 16
+            }
+          }
+        ],
+        "kind": "contains",
+        "provenance": "fact",
+        "source": "function:src/services-api.ts#callStorage",
+        "target": "rpc_call:src/services-api.ts#callStorage.RPC%20storage%5B%22files.write%22%5D",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 16,
+              "end_line": 22,
+              "start_column": 6,
+              "start_line": 22
+            }
+          }
+        ],
+        "kind": "exposes_procedure",
+        "provenance": "fact",
+        "source": "function:src/handlers.ts#ping",
+        "target": "rpc_procedure:src/rpcs.ts#Ping.PROCEDURE%20Ping",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/unserved.ts",
+            "span": {
+              "end_column": 61,
+              "end_line": 8,
+              "start_column": 47,
+              "start_line": 8
+            }
+          }
+        ],
+        "kind": "exposes_procedure",
+        "provenance": "fact",
+        "source": "function:src/unserved.ts#kept",
+        "target": "rpc_procedure:src/unserved.ts#Unserved.PROCEDURE%20Unserved",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 3,
+              "end_line": 32,
+              "start_column": 2,
+              "start_line": 30
+            }
+          }
+        ],
+        "kind": "exposes_procedure",
+        "provenance": "fact",
+        "source": "method:src/handlers.ts#%22files.write%22",
+        "target": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.write",
+        "type": "edge"
+      },
+      {
+        "confidence": 1,
+        "evidence": [
+          {
+            "file": "src/handlers.ts",
+            "span": {
+              "end_column": 26,
+              "end_line": 23,
+              "start_column": 6,
+              "start_line": 23
+            }
+          }
+        ],
+        "kind": "exposes_procedure",
+        "provenance": "fact",
+        "source": "variable:src/handlers.ts#listUsers",
+        "target": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "type": "edge"
+      }
+    ],
+    "Nodes": [
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "ListUsers",
+          "scope": "test",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:0c270aa1c09033cf6c1b5707c7f55149e156dc67fafa273bc0695742fb737300",
+        "file": "src/client.test.ts",
+        "identity": "rpc_call:src/client.test.ts#callTest.RPC%20client.ListUsers",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client.ListUsers",
+        "qualified_name": "callTest.RPC client.ListUsers",
+        "span": {
+          "end_column": 38,
+          "end_line": 10,
+          "start_column": 20,
+          "start_line": 10
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "flat",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "Ping",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:d5f37b067102550633104f74f63d24ed464753dead5e0ba8c1d1a1f366f4cc23",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callFlat.RPC%20client%28Ping%29",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client(Ping)",
+        "qualified_name": "callFlat.RPC client(Ping)",
+        "span": {
+          "end_column": 38,
+          "end_line": 69,
+          "start_column": 13,
+          "start_line": 69
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "flat",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "files.write",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:965750262b15f63ba945556252d95f0d41a9534fa6a837fa0e71e9ffd01a0e3a",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callFlat.RPC%20client%28files.write%29",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client(files.write)",
+        "qualified_name": "callFlat.RPC client(files.write)",
+        "span": {
+          "end_column": 54,
+          "end_line": 70,
+          "start_column": 13,
+          "start_line": 70
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "admin.files.write",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:6a21d5d3bdf3eb89e9e345fe99e9b77fb5adca85e1999855af9b72129f741b61",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughCallback.RPC%20admin%5B%22admin.files.write%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC admin[\"admin.files.write\"]",
+        "qualified_name": "callThroughCallback.RPC admin[\"admin.files.write\"]",
+        "span": {
+          "end_column": 103,
+          "end_line": 59,
+          "start_column": 62,
+          "start_line": 59
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "files.write",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:4a941c825b8d1fd24721759dda2b921c531c353aa2200e9ac0525ec1ad643f8f",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughFlatMap.RPC%20rpc%5B%22files.write%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC rpc[\"files.write\"]",
+        "qualified_name": "callThroughFlatMap.RPC rpc[\"files.write\"]",
+        "span": {
+          "end_column": 121,
+          "end_line": 33,
+          "start_column": 88,
+          "start_line": 33
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "files.read",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:f7e54b900917927b87915df697e1119162e255a436466fad62a9d38625880001",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughFunction.RPC%20read",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC read",
+        "qualified_name": "callThroughFunction.RPC read",
+        "span": {
+          "end_column": 19,
+          "end_line": 48,
+          "start_column": 13,
+          "start_line": 48
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "ListUsers",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:136342cc249ea0f0c43d7ce7619b871eae69eaeea862caf1abad4edd343a81de",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughPipe.RPC%20rpc.ListUsers",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC rpc.ListUsers",
+        "qualified_name": "callThroughPipe.RPC rpc.ListUsers",
+        "span": {
+          "end_column": 104,
+          "end_line": 31,
+          "start_column": 89,
+          "start_line": 31
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "Ping",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:aab1d98fef9c32730464119806bd0b5bcfab7ab31f518b9ca8d8d9c5948afc55",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughRunSync.RPC%20client.Ping",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client.Ping",
+        "qualified_name": "callThroughRunSync.RPC client.Ping",
+        "span": {
+          "end_column": 41,
+          "end_line": 38,
+          "start_column": 28,
+          "start_line": 38
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "files.write",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:593798a0a4f26a690e78b5b93992871bbaedc1e72de439f3e69e6e3d42ee71a2",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughUntypedCallback.RPC%20files%5B%22files.write%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC files[\"files.write\"]",
+        "qualified_name": "callThroughUntypedCallback.RPC files[\"files.write\"]",
+        "span": {
+          "end_column": 104,
+          "end_line": 63,
+          "start_column": 69,
+          "start_line": 63
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "Ping",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:aab1d98fef9c32730464119806bd0b5bcfab7ab31f518b9ca8d8d9c5948afc55",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughUse.RPC%20client.Ping",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client.Ping",
+        "qualified_name": "callThroughUse.RPC client.Ping",
+        "span": {
+          "end_column": 88,
+          "end_line": 19,
+          "start_column": 75,
+          "start_line": 19
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "users.get",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:126f18b8f5ae44e23410785f20e2b5446ee4390711d302565c5b9b5055b41b1c",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughYield.RPC%20client%5B%22users.get%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[\"users.get\"]",
+        "qualified_name": "callThroughYield.RPC client[\"users.get\"]",
+        "span": {
+          "end_column": 58,
+          "end_line": 25,
+          "start_column": 26,
+          "start_line": 25
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "users.watch",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:8c372c673346ecd062232da0aa037a6c4618342122a06ae1652072842459949f",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callThroughYield.RPC%20client%5BMETHODS.usersWatch%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[METHODS.usersWatch]",
+        "qualified_name": "callThroughYield.RPC client[METHODS.usersWatch]",
+        "span": {
+          "end_column": 41,
+          "end_line": 26,
+          "start_column": 13,
+          "start_line": 26
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "Extra",
+          "status": "unmatched",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:a3acedf554091fc40cb787a95004bd770ed0368aef12d120f3f0e4aa2cb8a3a0",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#callUnmatched.RPC%20%28clientasany%29.Extra",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC (clientasany).Extra",
+        "qualified_name": "callUnmatched.RPC (clientasany).Extra",
+        "span": {
+          "end_column": 97,
+          "end_line": 86,
+          "start_column": 74,
+          "start_line": 86
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_type_group"
+          ],
+          "assumption_texts": [
+            "The client is typed with the group All from src/rpcs.ts. The link assumes that the server it calls serves this group."
+          ],
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "Ping",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:e81b9c7295e09db82c835e307cfdbd8a3ddbcfbf5304ea0ef50a46d0ce73f9f0",
+        "file": "src/client.ts",
+        "identity": "rpc_call:src/client.ts#ping.RPC%20session.client.Ping",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC session.client.Ping",
+        "qualified_name": "ping.RPC session.client.Ping",
+        "span": {
+          "end_column": 56,
+          "end_line": 78,
+          "start_column": 35,
+          "start_line": 78
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_type_group",
+            "effect_rpc_condition"
+          ],
+          "assumption_texts": [
+            "The client is typed with the group All from src/rpcs.ts. The link assumes that the server it calls serves this group.",
+            "whenReady calls the procedure it is given only under a condition. The link assumes that it calls Ping here."
+          ],
+          "form": "helper",
+          "framework": "effect-rpc",
+          "method": "whenReady",
+          "path": "Ping",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:e19905d2bf981de552a62344542577e300a219c4849ef3ddbf7c83354fac19c9",
+        "file": "src/helpers.ts",
+        "identity": "rpc_call:src/helpers.ts#callCondition.RPC%20whenReady%28Ping%29",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC whenReady(Ping)",
+        "qualified_name": "callCondition.RPC whenReady(Ping)",
+        "span": {
+          "end_column": 75,
+          "end_line": 49,
+          "start_column": 54,
+          "start_line": 49
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_type_group"
+          ],
+          "assumption_texts": [
+            "The client is typed with the group All from src/rpcs.ts. The link assumes that the server it calls serves this group."
+          ],
+          "form": "helper",
+          "framework": "effect-rpc",
+          "method": "request",
+          "path": "users.get",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:84e5fac9f128312a84a1e7181993dc7b4521a894d178a2d8672a9c466eaf3075",
+        "file": "src/helpers.ts",
+        "identity": "rpc_call:src/helpers.ts#callHelper.RPC%20request%28users.get%29",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC request(users.get)",
+        "qualified_name": "callHelper.RPC request(users.get)",
+        "span": {
+          "end_column": 89,
+          "end_line": 26,
+          "start_column": 51,
+          "start_line": 26
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_type_group"
+          ],
+          "assumption_texts": [
+            "The client is typed with the group All from src/rpcs.ts. The link assumes that the server it calls serves this group."
+          ],
+          "form": "helper",
+          "framework": "effect-rpc",
+          "method": "request",
+          "path": "ListUsers",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:34eed5a0718baddce1d1c17b173c098731e53f7cdd29dfff192832c5b144b718",
+        "file": "src/helpers.ts",
+        "identity": "rpc_call:src/helpers.ts#callHelperText.RPC%20request%28ListUsers%29",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC request(ListUsers)",
+        "qualified_name": "callHelperText.RPC request(ListUsers)",
+        "span": {
+          "end_column": 75,
+          "end_line": 28,
+          "start_column": 55,
+          "start_line": 28
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_type_group"
+          ],
+          "assumption_texts": [
+            "The client is typed with the group All from src/rpcs.ts. The link assumes that the server it calls serves this group."
+          ],
+          "form": "helper",
+          "framework": "effect-rpc",
+          "method": "request",
+          "path": "ListUsers",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:34eed5a0718baddce1d1c17b173c098731e53f7cdd29dfff192832c5b144b718",
+        "file": "src/helpers.ts",
+        "identity": "rpc_call:src/helpers.ts#callInsideExecute.RPC%20request%28ListUsers%29",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC request(ListUsers)",
+        "qualified_name": "callInsideExecute.RPC request(ListUsers)",
+        "span": {
+          "end_column": 95,
+          "end_line": 47,
+          "start_column": 75,
+          "start_line": 47
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_type_group"
+          ],
+          "assumption_texts": [
+            "The client is typed with the group All from src/rpcs.ts. The link assumes that the server it calls serves this group."
+          ],
+          "form": "helper",
+          "framework": "effect-rpc",
+          "method": "command",
+          "path": "files.write",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:cf1aad27e80cc3d20d380c7abc63ef265a4f6dd335ab0866ccdd63172d2611e5",
+        "file": "src/helpers.ts",
+        "identity": "rpc_call:src/helpers.ts#callOptions.RPC%20command%28files.write%29",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC command(files.write)",
+        "qualified_name": "callOptions.RPC command(files.write)",
+        "span": {
+          "end_column": 93,
+          "end_line": 30,
+          "start_column": 33,
+          "start_line": 30
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "Graphvein did not find the client that watch calls. The link assumes that it calls users.watch, the only procedure with this name in the repository."
+          ],
+          "form": "helper",
+          "framework": "effect-rpc",
+          "method": "watch",
+          "path": "users.watch",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:b094c54156d05d29a66ce639d8b5fda774b257ca24015a2ef40fe5f17975e56b",
+        "file": "src/helpers.ts",
+        "identity": "rpc_call:src/helpers.ts#callUnreadClient.RPC%20watch%28users.watch%29",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC watch(users.watch)",
+        "qualified_name": "callUnreadClient.RPC watch(users.watch)",
+        "span": {
+          "end_column": 92,
+          "end_line": 61,
+          "start_column": 57,
+          "start_line": 61
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "inks.list",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:b3981a96def3a400a6871216075304ca0703cdca2748951f9c0da74fd9b68c43",
+        "file": "src/lists.ts",
+        "identity": "rpc_call:src/lists.ts#callDesk.RPC%20client%5B%22inks.list%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[\"inks.list\"]",
+        "qualified_name": "callDesk.RPC client[\"inks.list\"]",
+        "span": {
+          "end_column": 36,
+          "end_line": 55,
+          "start_column": 13,
+          "start_line": 55
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "flat",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "books.drop",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:3570f464512d116d35f223cfceb1f72148a1cfa6c83014b523ad59767a1377bd",
+        "file": "src/lists.ts",
+        "identity": "rpc_call:src/lists.ts#callFlatType.RPC%20client%28books.drop%29",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client(books.drop)",
+        "qualified_name": "callFlatType.RPC client(books.drop)",
+        "span": {
+          "end_column": 80,
+          "end_line": 65,
+          "start_column": 56,
+          "start_line": 65
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "books.list",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:76f81e98ed032d544346746d4e58f6108ba7d888ade89333f4bd1dd0db13ce4d",
+        "file": "src/lists.ts",
+        "identity": "rpc_call:src/lists.ts#callList.RPC%20client%5B%22books.list%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[\"books.list\"]",
+        "qualified_name": "callList.RPC client[\"books.list\"]",
+        "span": {
+          "end_column": 37,
+          "end_line": 45,
+          "start_column": 13,
+          "start_line": 45
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "books.save",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:3f0e16d4eb251c70135690321b5f22cf7f02c3b1caa31c3b12f5ce416a2bb1a6",
+        "file": "src/lists.ts",
+        "identity": "rpc_call:src/lists.ts#callList.RPC%20client%5B%22books.save%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[\"books.save\"]",
+        "qualified_name": "callList.RPC client[\"books.save\"]",
+        "span": {
+          "end_column": 49,
+          "end_line": 46,
+          "start_column": 13,
+          "start_line": 46
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "books.watch",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:393124f77276453ec17d117aa37627d4f93bb43014f410e8d245450d4249a593",
+        "file": "src/lists.ts",
+        "identity": "rpc_call:src/lists.ts#callList.RPC%20client%5B%22books.watch%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[\"books.watch\"]",
+        "qualified_name": "callList.RPC client[\"books.watch\"]",
+        "span": {
+          "end_column": 38,
+          "end_line": 47,
+          "start_column": 13,
+          "start_line": 47
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The group Reports in src/open.ts is built when the code runs. The link assumes that it contains reports.list, the only procedure with this name in the repository."
+          ],
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "reports.list",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:5a8768540fadb322f89c52fc5c9e9b127d36eb4cd9502f3433131226a7de7637",
+        "file": "src/open.ts",
+        "identity": "rpc_call:src/open.ts#callBuilt.RPC%20client%5B%22reports.list%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[\"reports.list\"]",
+        "qualified_name": "callBuilt.RPC client[\"reports.list\"]",
+        "span": {
+          "end_column": 37,
+          "end_line": 63,
+          "start_column": 13,
+          "start_line": 63
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_group_part"
+          ],
+          "assumption_texts": [
+            "A part of the group Mixed in src/open.ts is built when the code runs. The link assumes that this part leaves First as it is written."
+          ],
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "First",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:090303df4a4e3874b4d8df3dfa414c2562d72e485231ada3bb3fdf109fced5ff",
+        "file": "src/open.ts",
+        "identity": "rpc_call:src/open.ts#callMixed.RPC%20client.First",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client.First",
+        "qualified_name": "callMixed.RPC client.First",
+        "span": {
+          "end_column": 27,
+          "end_line": 48,
+          "start_column": 13,
+          "start_line": 48
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "Last",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:e13518f3feadf913f4f785ebf286cf1ac55cff4695256165f7ebb4aa00513251",
+        "file": "src/open.ts",
+        "identity": "rpc_call:src/open.ts#callMixed.RPC%20client.Last",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client.Last",
+        "qualified_name": "callMixed.RPC client.Last",
+        "span": {
+          "end_column": 26,
+          "end_line": 49,
+          "start_column": 13,
+          "start_line": 49
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The group Jobs in src/open.ts is built when the code runs. The link assumes that it contains jobs.run, the only procedure with this name in the repository."
+          ],
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "jobs.run",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:b28ccf0a4ba4187158005144ff1cb804d097e0c4254670e647eab9a9855a1bf7",
+        "file": "src/open.ts",
+        "identity": "rpc_call:src/open.ts#callOpen.RPC%20client%5BMETHODS.jobsRun%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC client[METHODS.jobsRun]",
+        "qualified_name": "callOpen.RPC client[METHODS.jobsRun]",
+        "span": {
+          "end_column": 50,
+          "end_line": 24,
+          "start_column": 13,
+          "start_line": 24
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "Same",
+          "status": "server_unproven",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:dd123d87cd3fcdde9300eafcd24c9ca9593a1d690670d446cf61e37904a7df24",
+        "file": "src/open.ts",
+        "identity": "rpc_call:src/open.ts#callOpenUnknown.RPC%20%28clientasany%29.Same",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC (clientasany).Same",
+        "qualified_name": "callOpenUnknown.RPC (clientasany).Same",
+        "span": {
+          "end_column": 35,
+          "end_line": 32,
+          "start_column": 13,
+          "start_line": 32
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_service"
+          ],
+          "assumption_texts": [
+            "The service Storage is provided at src/services-api.ts:9 and at src/services-api.ts:10. Graphvein did not read the second one. The link assumes that the program uses the first."
+          ],
+          "form": "client",
+          "framework": "effect-rpc",
+          "method": null,
+          "path": "files.write",
+          "status": "linked",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:f7e2b01206b9920a7275fa1322870f30cf2022fc645f80aa8480b9291a9ca6b3",
+        "file": "src/services-api.ts",
+        "identity": "rpc_call:src/services-api.ts#callStorage.RPC%20storage%5B%22files.write%22%5D",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC storage[\"files.write\"]",
+        "qualified_name": "callStorage.RPC storage[\"files.write\"]",
+        "span": {
+          "end_column": 57,
+          "end_line": 16,
+          "start_column": 20,
+          "start_line": 16
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/lists.ts",
+          "handler_inline": true,
+          "handler_line": 18,
+          "path": "books.drop",
+          "paths": [
+            "books.drop"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:80dac9ca29c0e67f283149134c3be7936eed692055c7ccd2af817e4d98303005",
+        "file": "src/lists.ts",
+        "identity": "rpc_procedure:src/lists.ts#Books.PROCEDURE%20books.drop",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE books.drop",
+        "qualified_name": "Books.PROCEDURE books.drop",
+        "span": {
+          "end_column": 67,
+          "end_line": 13,
+          "start_column": 48,
+          "start_line": 13
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/lists.ts",
+          "handler_inline": true,
+          "handler_line": 15,
+          "path": "books.list",
+          "paths": [
+            "books.list"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:ab29bba48ce9a78f6d66fa209db71ac5797836127e1f3f3ff8ae6edee909a3e8",
+        "file": "src/lists.ts",
+        "identity": "rpc_procedure:src/lists.ts#PROCEDURE%20books.list",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE books.list",
+        "qualified_name": "PROCEDURE books.list",
+        "span": {
+          "end_column": 36,
+          "end_line": 11,
+          "start_column": 17,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/lists.ts",
+          "handler_inline": true,
+          "handler_line": 16,
+          "path": "books.watch",
+          "paths": [
+            "books.watch"
+          ],
+          "procedure_type": "stream",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:a3b0894b73187169e832d8d1ed2d036e63e05ce22aa9353f8b8e1843f3f6365c",
+        "file": "src/lists.ts",
+        "identity": "rpc_procedure:src/lists.ts#PROCEDURE%20books.watch",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE books.watch",
+        "qualified_name": "PROCEDURE books.watch",
+        "span": {
+          "end_column": 108,
+          "end_line": 11,
+          "start_column": 38,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "inks.list",
+          "paths": [
+            "inks.list"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:72bd84ac1beb334f0b9caf090ace7585a48d950299142e1a27e9f172bca07550",
+        "file": "src/lists.ts",
+        "identity": "rpc_procedure:src/lists.ts#PROCEDURE%20inks.list",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE inks.list",
+        "qualified_name": "PROCEDURE inks.list",
+        "span": {
+          "end_column": 45,
+          "end_line": 23,
+          "start_column": 27,
+          "start_line": 23
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "pens.list",
+          "paths": [
+            "pens.list"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:92727d58b27dab7ad1f518bbf2ecbfcf0fc86946a888ae1993d1cf4555a5aa84",
+        "file": "src/lists.ts",
+        "identity": "rpc_procedure:src/lists.ts#PROCEDURE%20pens.list",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE pens.list",
+        "qualified_name": "PROCEDURE pens.list",
+        "span": {
+          "end_column": 45,
+          "end_line": 22,
+          "start_column": 27,
+          "start_line": 22
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "pushed.first",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:5d4c364dd58c03c86cd872de275d306f1e0ed95e2d7ec17a9d095bef101b7dda",
+        "file": "src/lists.ts",
+        "identity": "rpc_procedure:src/lists.ts#PROCEDURE%20pushed.first",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE pushed.first",
+        "qualified_name": "PROCEDURE pushed.first",
+        "span": {
+          "end_column": 44,
+          "end_line": 28,
+          "start_column": 23,
+          "start_line": 28
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "pushed.second",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:ff23ce9f00384f3405b9b312cbef2d1a60c7978a40b957d704f12c41b26b1f9b",
+        "file": "src/lists.ts",
+        "identity": "rpc_procedure:src/lists.ts#PROCEDURE%20pushed.second",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE pushed.second",
+        "qualified_name": "PROCEDURE pushed.second",
+        "span": {
+          "end_column": 34,
+          "end_line": 29,
+          "start_column": 12,
+          "start_line": 29
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/lists.ts",
+          "handler_inline": true,
+          "handler_line": 17,
+          "path": "books.save",
+          "paths": [
+            "books.save"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:3d7bb56ebeee835d02b819fbbfb620e3647b4598b0e57e45e260a2dd196499d4",
+        "file": "src/lists.ts",
+        "identity": "rpc_procedure:src/lists.ts#bookRpcs.PROCEDURE%20books.save",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE books.save",
+        "qualified_name": "bookRpcs.PROCEDURE books.save",
+        "span": {
+          "end_column": 96,
+          "end_line": 12,
+          "start_column": 37,
+          "start_line": 12
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "long",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:3c90cdcf7a4ccb4584fe1d48f47b7285bd48928309c4fa332754428e7afae3fa",
+        "file": "src/lists.ts",
+        "identity": "rpc_procedure:src/lists.ts#either.PROCEDURE%20long",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE long",
+        "qualified_name": "either.PROCEDURE long",
+        "span": {
+          "end_column": 46,
+          "end_line": 36,
+          "start_column": 30,
+          "start_line": 36
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "Made",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:a0b9daec492394ea4afecc733acf24220f7cccc9b49b66fb442a9ddb7f20c70d",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#Made.PROCEDURE%20Made",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE Made",
+        "qualified_name": "Made.PROCEDURE Made",
+        "span": {
+          "end_column": 46,
+          "end_line": 37,
+          "start_column": 34,
+          "start_line": 37
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_group_part"
+          ],
+          "assumption_texts": [
+            "A part of the group Mixed in src/open.ts is built when the code runs. The link assumes that this part leaves First as it is written."
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/open.ts",
+          "handler_inline": true,
+          "handler_line": 41,
+          "path": "First",
+          "paths": [
+            "First"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:deafba365aaa126b6992ad915df23479479ec3bc2927c1f55c17301a9b3bfd8f",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#Mixed.PROCEDURE%20First",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE First",
+        "qualified_name": "Mixed.PROCEDURE First",
+        "span": {
+          "end_column": 52,
+          "end_line": 40,
+          "start_column": 35,
+          "start_line": 40
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/open.ts",
+          "handler_inline": true,
+          "handler_line": 41,
+          "path": "Last",
+          "paths": [
+            "Last"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:82956fcd119d4032282e7d9d3678b8734d982330d17c06cd8a3c0098fb03cc95",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#Mixed.PROCEDURE%20Last",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE Last",
+        "qualified_name": "Mixed.PROCEDURE Last",
+        "span": {
+          "end_column": 111,
+          "end_line": 40,
+          "start_column": 95,
+          "start_line": 40
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The group Boards in src/open.ts is built when the code runs. The link assumes that it contains boards.list, the only procedure with this name in the repository."
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/open.ts",
+          "handler_inline": true,
+          "handler_line": 76,
+          "path": "boards.list",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:e4a16921f776969c3b5a89e694b03f9e603904b2549cf9ac06436c8432d37f7e",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#PROCEDURE%20boards.list",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE boards.list",
+        "qualified_name": "PROCEDURE boards.list",
+        "span": {
+          "end_column": 39,
+          "end_line": 68,
+          "start_column": 16,
+          "start_line": 68
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The group Boards in src/open.ts is built when the code runs. The link assumes that it contains boards.save, the only procedure with this name in the repository."
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/open.ts",
+          "handler_inline": true,
+          "handler_line": 76,
+          "path": "boards.save",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:aec78b1b39771be8ce141f56a77ab0db859c3de89a57acfb607a6e6e063e63ef",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#PROCEDURE%20boards.save",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE boards.save",
+        "qualified_name": "PROCEDURE boards.save",
+        "span": {
+          "end_column": 64,
+          "end_line": 68,
+          "start_column": 41,
+          "start_line": 68
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The group Cards in src/open.ts is built when the code runs. The link assumes that it contains cards.list, the only procedure with this name in the repository."
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/open.ts",
+          "handler_inline": true,
+          "handler_line": 76,
+          "path": "cards.list",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:a7f556d6d54df57d909f56d6066dc0e8cd9efecd2d3b9d954c7632183acccb40",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#PROCEDURE%20cards.list",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE cards.list",
+        "qualified_name": "PROCEDURE cards.list",
+        "span": {
+          "end_column": 88,
+          "end_line": 68,
+          "start_column": 66,
+          "start_line": 68
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The group Jobs in src/open.ts is built when the code runs. The link assumes that it contains jobs.run, the only procedure with this name in the repository."
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/open.ts",
+          "handler_inline": true,
+          "handler_line": 14,
+          "path": "jobs.run",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:e97c32d1928406634aeefeac70bcd251edd5956a38da82fce53a3e5e72cf3a9a",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#PROCEDURE%20jobs.run",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE jobs.run",
+        "qualified_name": "PROCEDURE jobs.run",
+        "span": {
+          "end_column": 78,
+          "end_line": 6,
+          "start_column": 16,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The group Jobs in src/open.ts is built when the code runs. The link assumes that it contains jobs.stop, the only procedure with this name in the repository."
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/open.ts",
+          "handler_inline": true,
+          "handler_line": 15,
+          "path": "jobs.stop",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:2f3ba08504479342fbd40a813eaf0c633870c23d3fcee690c13667840f6ee02f",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#PROCEDURE%20jobs.stop",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE jobs.stop",
+        "qualified_name": "PROCEDURE jobs.stop",
+        "span": {
+          "end_column": 43,
+          "end_line": 7,
+          "start_column": 17,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "labels.list",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:a7e06ad593a7b47cadf912ab842937396083b671b173beac456b42cdbfebca9d",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#PROCEDURE%20labels.list",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE labels.list",
+        "qualified_name": "PROCEDURE labels.list",
+        "span": {
+          "end_column": 113,
+          "end_line": 68,
+          "start_column": 90,
+          "start_line": 68
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The groups Early and Late in src/open.ts are built when the code runs. The link assumes that one of them contains notes.list, the only procedure with this name in the repository."
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/open.ts",
+          "handler_inline": true,
+          "handler_line": 85,
+          "path": "notes.list",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:38357c4765e6ca69538283e327598bdeacc2363c838021fcb8ff0876fa38ecd5",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#PROCEDURE%20notes.list",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE notes.list",
+        "qualified_name": "PROCEDURE notes.list",
+        "span": {
+          "end_column": 37,
+          "end_line": 81,
+          "start_column": 15,
+          "start_line": 81
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "assumes": [
+            "effect_rpc_tag"
+          ],
+          "assumption_texts": [
+            "The group Reports in src/open.ts is built when the code runs. The link assumes that it contains reports.list, the only procedure with this name in the repository."
+          ],
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/open.ts",
+          "handler_inline": true,
+          "handler_line": 57,
+          "path": "reports.list",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:5d546e8604f8d9ae174ed24394314a0db7d784c917085bf03993624c0d01aec2",
+        "file": "src/open.ts",
+        "identity": "rpc_procedure:src/open.ts#PROCEDURE%20reports.list",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE reports.list",
+        "qualified_name": "PROCEDURE reports.list",
+        "span": {
+          "end_column": 48,
+          "end_line": 55,
+          "start_column": 24,
+          "start_line": 55
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/handlers.ts",
+          "handler_inline": true,
+          "handler_line": 51,
+          "path": "admin.files.read",
+          "paths": [
+            "admin.files.read"
+          ],
+          "procedure_type": "stream",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:ba10ebe3e9d9b8dd55a715787fd11e317a9a2e0b5d4d1f8ba863cd3f87296ff4",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20admin.files.read",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE admin.files.read",
+        "qualified_name": "Files.PROCEDURE admin.files.read",
+        "span": {
+          "end_column": 71,
+          "end_line": 14,
+          "start_column": 2,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/handlers.ts",
+          "handler_inline": true,
+          "handler_line": 52,
+          "path": "admin.files.write",
+          "paths": [
+            "admin.files.write"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:dd7485519f0ace6f29dac48ce82325dc09b97dc8887fa18198de4cb9f9bae879",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20admin.files.write",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE admin.files.write",
+        "qualified_name": "Files.PROCEDURE admin.files.write",
+        "span": {
+          "end_column": 68,
+          "end_line": 15,
+          "start_column": 2,
+          "start_line": 15
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/handlers.ts",
+          "handler_inline": true,
+          "handler_line": 29,
+          "path": "files.read",
+          "paths": [
+            "files.read"
+          ],
+          "procedure_type": "stream",
+          "server_paths": [
+            "/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:ba10ebe3e9d9b8dd55a715787fd11e317a9a2e0b5d4d1f8ba863cd3f87296ff4",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.read",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE files.read",
+        "qualified_name": "Files.PROCEDURE files.read",
+        "span": {
+          "end_column": 71,
+          "end_line": 14,
+          "start_column": 2,
+          "start_line": 14
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": "method:src/handlers.ts#%22files.write%22",
+          "handler_file": "src/handlers.ts",
+          "handler_line": 30,
+          "path": "files.write",
+          "paths": [
+            "files.write"
+          ],
+          "procedure_type": "request",
+          "server_paths": [
+            "/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:dd7485519f0ace6f29dac48ce82325dc09b97dc8887fa18198de4cb9f9bae879",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Files.PROCEDURE%20files.write",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE files.write",
+        "qualified_name": "Files.PROCEDURE files.write",
+        "span": {
+          "end_column": 68,
+          "end_line": 15,
+          "start_column": 2,
+          "start_line": 15
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_count": 2,
+          "path": "users.get",
+          "paths": [
+            "users.get"
+          ],
+          "procedure_type": "request",
+          "server_paths": [
+            "/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:1fa6d32c58dd8ea99834aff16f33412d5fa04f2621b07ac9ff83344331323879",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.get",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE users.get",
+        "qualified_name": "PROCEDURE users.get",
+        "span": {
+          "end_column": 94,
+          "end_line": 6,
+          "start_column": 17,
+          "start_line": 6
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_count": 2,
+          "path": "users.watch",
+          "paths": [
+            "users.watch"
+          ],
+          "procedure_type": "stream",
+          "server_paths": [
+            "/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:912da5b257e9ffa76bacf22dd08a0cba432ea24c6d4cbddcaf8e43e94b73eb9a",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#PROCEDURE%20users.watch",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE users.watch",
+        "qualified_name": "PROCEDURE users.watch",
+        "span": {
+          "end_column": 99,
+          "end_line": 7,
+          "start_column": 19,
+          "start_line": 7
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": "function:src/handlers.ts#ping",
+          "handler_file": "src/handlers.ts",
+          "handler_line": 22,
+          "path": "Ping",
+          "paths": [
+            "Ping"
+          ],
+          "procedure_type": "request",
+          "server_paths": [
+            "/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:255d113819272bcb36adcc21e8278929d049170ffee2d72a7f96fc797667a36f",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Ping.PROCEDURE%20Ping",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE Ping",
+        "qualified_name": "Ping.PROCEDURE Ping",
+        "span": {
+          "end_column": 40,
+          "end_line": 9,
+          "start_column": 26,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/handlers.ts",
+          "handler_inline": true,
+          "handler_line": 41,
+          "path": "Extra",
+          "paths": [
+            "Extra"
+          ],
+          "procedure_type": "request",
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:d843eb85f6b7cb3acf72d386ce01c219a6f366ee9afa9cfaabda27daa28efc72",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Slim.PROCEDURE%20Extra",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE Extra",
+        "qualified_name": "Slim.PROCEDURE Extra",
+        "span": {
+          "end_column": 69,
+          "end_line": 19,
+          "start_column": 52,
+          "start_line": 19
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "Same",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:dc805e9aed5aa132aa1e4f78416eb2aa86796ecca97e650ae223b172924d65c1",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Twice.PROCEDURE%20Same",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE Same",
+        "qualified_name": "Twice.PROCEDURE Same",
+        "span": {
+          "end_column": 79,
+          "end_line": 22,
+          "start_column": 35,
+          "start_line": 22
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_file": "src/handlers.ts",
+          "handler_inline": true,
+          "handler_line": 55,
+          "path": "Same",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:d3fe1b415918e70f58b93defd0b51ac7d38742521c3af259509ddfe3135c744d",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Twice.PROCEDURE%20Same%402",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE Same@2",
+        "qualified_name": "Twice.PROCEDURE Same@2",
+        "span": {
+          "end_column": 125,
+          "end_line": 22,
+          "start_column": 81,
+          "start_line": 22
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "path": "Mystery",
+          "paths": [],
+          "procedure_type": null,
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:e1df68f7ed0c4528f8810e77d27b505d9d683d332768e0f286a60e29de0547c5",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Unnamed.PROCEDURE%20Mystery",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE Mystery",
+        "qualified_name": "Unnamed.PROCEDURE Mystery",
+        "span": {
+          "end_column": 72,
+          "end_line": 25,
+          "start_column": 37,
+          "start_line": 25
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": "variable:src/handlers.ts#listUsers",
+          "handler_file": "src/handlers.ts",
+          "handler_line": 23,
+          "path": "ListUsers",
+          "paths": [
+            "ListUsers"
+          ],
+          "procedure_type": "request",
+          "server_paths": [
+            "/rpc"
+          ],
+          "status": "rooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:1747fb72f6c71f4dd260b848aa4ae0b9b26ab7dd985f636c31ca0aa2b5ab0176",
+        "file": "src/rpcs.ts",
+        "identity": "rpc_procedure:src/rpcs.ts#Users.PROCEDURE%20ListUsers",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE ListUsers",
+        "qualified_name": "Users.PROCEDURE ListUsers",
+        "span": {
+          "end_column": 110,
+          "end_line": 11,
+          "start_column": 69,
+          "start_line": 11
+        },
+        "type": "node"
+      },
+      {
+        "attributes": {
+          "framework": "effect-rpc",
+          "handler": null,
+          "handler_count": 2,
+          "path": "Unserved",
+          "paths": [],
+          "procedure_type": "request",
+          "status": "unrooted",
+          "transport": "effect-rpc"
+        },
+        "content_hash": "sha256:9e79102e56009b2556c02defd1ebb3665b61c2cdd5977e253e018acd5ea92a09",
+        "file": "src/unserved.ts",
+        "identity": "rpc_procedure:src/unserved.ts#Unserved.PROCEDURE%20Unserved",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE Unserved",
+        "qualified_name": "Unserved.PROCEDURE Unserved",
+        "span": {
+          "end_column": 58,
+          "end_line": 4,
+          "start_column": 38,
+          "start_line": 4
+        },
+        "type": "node"
+      }
+    ]
+  }
+}

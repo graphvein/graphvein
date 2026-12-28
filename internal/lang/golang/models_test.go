@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"os"
-	"path/filepath"
 	"reflect"
 	"sort"
 	"strings"
@@ -12,12 +11,13 @@ import (
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // parseGo parses one Go source and extracts its facts with the payload.
 func parseGo(t *testing.T, file, source string) facts.Facts {
 	t.Helper()
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "go", Source: []byte(source)}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "go", Source: []byte(source)}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(err, results[0].Err)
 	}
@@ -367,7 +367,7 @@ func TestGoPayloadDepth(t *testing.T) {
 func TestGoCaptureFailure(t *testing.T) {
 	goCaptureFunc = func(string, *parse.Node, []facts.Import) *facts.GoFacts { panic("boom") }
 	defer func() { goCaptureFunc = captureGo }()
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "go", Source: []byte("package p\n\nfunc F() {}\n")}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "go", Source: []byte("package p\n\nfunc F() {}\n")}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil {
 		t.Fatal(err)
 	}

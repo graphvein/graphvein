@@ -2,7 +2,7 @@
 // #/overview, opened by "#/" and the sidebar's logo. It answers "what is
 // this repository" from the answers the other sections already request
 // (no new endpoint): the status, /architecture, /api/endpoints, the shell's
-// schema summary and /unread.
+// schema summary and /unread/causes.
 //
 // Precision (T061 D1): "none found in the indexed files", never "none in
 // this repository"; "not read yet" for a tool found but not read; no number
@@ -16,26 +16,35 @@ import { useState, type ReactNode } from "react";
 import { httpArchitectureClient, type ArchitectureClient, type ArchitectureResponse, type Component } from "@/api/architecture";
 import { TRANSPORT_LABEL, callNoun, endpointNoun, linkedCount, linkedPercent, neverCalledLabel, neverScoped } from "@/api/categories";
 import { httpClient, type ApiClient, type EndpointsResponse, type EntrySummary, type TransportSummary } from "@/api/endpoints";
+import { fetchOverviewPage, type OverviewPageFetcher } from "@/api/overviewPage";
 import type { SchemaSummary } from "@/api/schema";
-import { fetchUnread, type UnreadCounts, type UnreadFetcher } from "@/api/unread";
+import { httpSecurityClient, type SecurityClient } from "@/api/security";
+import type { SourceClient } from "@/api/source";
+import { fetchUnread, type Cause, type UnreadFetcher } from "@/api/unread";
 import { API_AREAS, DATA_AREAS, NotReadLines, notReadFrameworks } from "@/components/NotReadLine";
 import { ParseFailedNotice } from "@/components/ParseFailedNotice";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useApiRequest, type RequestResult, type RequestState } from "@/hooks/useApiRequest";
+import { useAgentContent } from "@/hooks/useAgentContent";
+import { useApiRequest, useKept, type RequestResult, type RequestState } from "@/hooks/useApiRequest";
 import { useLabelStyle } from "@/hooks/useLabels";
 import type { StatusView } from "@/hooks/useStatus";
 import { formatCount } from "@/lib/count";
 import { label } from "@/lib/labels";
+import { parseOverviewView, readOverviewView, writeOverviewView, type OverviewView } from "@/lib/overviewView";
 import { formatShortTime } from "@/lib/time";
+import { frameworkName } from "@/lib/rpcFrameworks";
 import { cn } from "@/lib/utils";
-import { helpHash } from "@/router";
+import { helpHash, parseHashQuery, replaceHash, useHash } from "@/router";
 import { callChips, type CountChip } from "@/sections/architecture/countWords";
 import { KindTextPlain, mainKind } from "@/sections/architecture/kindText";
 import { DEFAULT_SHOW, buildMap, endpointName, placement } from "@/sections/architecture/model";
 import { filesWhere, isEmptyTransport, noneFoundSentence } from "@/sections/api/coverage";
+import { AgentPage } from "@/sections/overview/agent/AgentPage";
+import { OverviewTabs, PANEL_ID, tabId } from "@/sections/overview/agent/OverviewTabs";
 import { schemaEntryTag } from "@/sections/schema/entry";
 import { noneTitle } from "@/sections/schema/EmptyStates";
 import { refusalReason, toolLabel } from "@/sections/schema/tools";
+import { unreadHash } from "@/sections/unread/model";
 import { LabelBanner } from "@/shell/LabelControl";
 import { useProject } from "@/shell/project";
 
@@ -110,6 +119,7 @@ export function componentChips(c: Component): CountChip[] {
   const out: CountChip[] = [];
   if (c.counts.routes > 0) out.push({ text: plural(c.counts.routes, "route", "routes") });
   if (c.counts.ipc_commands > 0) out.push({ text: plural(c.counts.ipc_commands, "IPC command", "IPC commands") });
+  if (c.counts.rpc_procedures > 0) out.push({ text: plural(c.counts.rpc_procedures, "procedure", "procedures") });
   out.push(...callChips(c.counts, false));
   if (c.counts.tables > 0) out.push({ text: plural(c.counts.tables, "table", "tables") });
   out.push({ text: plural(c.counts.files, "file", "files") });
@@ -337,16 +347,19 @@ export function callsTitle(t: TransportSummary): string | undefined {
   return `${formatCount(t.calls.total)} ${callNoun(t.transport, t.calls.total)} in all, as on the API page: ${formatCount(t.calls.total - wrapped)} ${callNoun(t.transport, t.calls.total - wrapped)} and ${formatCount(wrapped)} inside a recognized wrapper that forward its parameter (their requests are the wrapper's call sites). The Parts rows name the two apart.`;
 }
 
+/** The word before the noun where the transport's label would repeat it. */
+const KIND_WORD: Partial<Record<TransportSummary["transport"], string>> = { rpc: "", server_action: "server " };
+
 function TransportNumbers({ t, scope }: { t: TransportSummary; scope: string }) {
   const never = neverScoped(t);
   const linked = linkedCount(t.calls.by_status);
   const pct = linkedPercent(linked, t.calls.total);
-  const frameworks = t.frameworks.length > 0 ? ` · ${t.frameworks.join(", ")}` : "";
+  const frameworks = t.frameworks.length > 0 ? ` · ${t.frameworks.map(frameworkName).join(", ")}` : "";
   return (
     <div className="flex flex-wrap gap-x-8 gap-y-3" data-testid={`overview-transport-${t.transport}`}>
-      <Big value={formatCount(t.endpoint_count)} text={`${TRANSPORT_LABEL[t.transport]} ${endpointNoun(t.transport, t.endpoint_count)}${frameworks}`} />
+      <Big value={formatCount(t.endpoint_count)} text={`${KIND_WORD[t.transport] ?? `${TRANSPORT_LABEL[t.transport]} `}${endpointNoun(t.transport, t.endpoint_count)}${frameworks}`} />
       <Big value={formatCount(t.calls.total)} text={callNoun(t.transport, t.calls.total)} note={callsNote(t)} title={callsTitle(t)} />
-      <Big value={formatCount(linked)} text={`linked to ${endpointNoun(t.transport, 1) === "route" ? "a route" : `an ${endpointNoun(t.transport, 1)}`}${pct === null ? "" : ` (${String(pct)} %)`}`} tone="linked" />
+      <Big value={formatCount(linked)} text={`linked to ${t.transport === "http" ? "a route" : t.transport === "rpc" ? "a procedure" : `an ${endpointNoun(t.transport, 1)}`}${pct === null ? "" : ` (${String(pct)} %)`}`} tone="linked" />
       <Big value={formatCount(never.count)} text={`${endpointNoun(t.transport, never.count)} with ${neverCalledLabel(scope, undefined, never.project).toLowerCase()}`} />
     </div>
   );
@@ -481,6 +494,8 @@ export function InterfacesCard({ request, arch }: { request: RequestResult<Endpo
   // The API page's wording (T065): "none found" once, where it holds.
   const full = r.transports.filter((t) => !isEmptyTransport(t));
   const empty = r.transports.filter(isEmptyTransport);
+  // A repository without remote procedures says nothing about them.
+  const unfound = empty.filter((t) => t.transport !== "rpc");
   const notDrawn = arch?.not_drawn ?? {};
   const inCode: string[] = [];
   if ((notDrawn.calls ?? 0) > 0) inCode.push(plural(notDrawn.calls ?? 0, "call", "calls"));
@@ -517,7 +532,7 @@ export function InterfacesCard({ request, arch }: { request: RequestResult<Endpo
           <EntryNumbers entries={r.entry_transports} />
           <NotReadLines frameworks={notRead} />
           <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-muted-foreground">
-            <span data-testid="overview-none-found">{empty.length > 0 ? `${empty.map((t) => TRANSPORT_LABEL[t.transport]).join(", ")}: none found ${filesWhere(r.scope)}` : ""}</span>
+            <span data-testid="overview-none-found">{unfound.length > 0 ? `${unfound.map((t) => TRANSPORT_LABEL[t.transport]).join(", ")}: none found ${filesWhere(r.scope)}` : ""}</span>
             <More href="#/api">Open the API</More>
           </div>
         </>
@@ -606,50 +621,37 @@ export function DataCard({ summary, arch = null }: { summary: RequestResult<Sche
   );
 }
 
-/** unreadLines are the Could-not-read card's lines: [count, words]. A count
- * the server marks not available (null) is left out; the files lines are
- * always listed, the others only above zero. */
-export function unreadLines(c: UnreadCounts): { value: number; text: string }[] {
-  const v = (k: string): number | null => c[k] ?? null;
-  const out: { value: number; text: string }[] = [];
-  const notRead = v("files_not_read");
-  const syntax = v("files_syntax_errors");
-  if (notRead !== null) out.push({ value: notRead, text: `${notRead === 1 ? "file" : "files"} not read${syntax !== null ? ` · ${formatCount(syntax)} read with syntax errors` : ""}` });
-  const noFact = v("files_without_facts");
-  if (noFact !== null) out.push({ value: noFact, text: `${noFact === 1 ? "file" : "files"} with no fact stored` });
-  const entries = v("files_registrations_not_read");
-  if (entries !== null && entries > 0) out.push({ value: entries, text: `${entries === 1 ? "file" : "files"} with commands or MCP tools found, but not read` });
-  const dynamic = v("dynamic_calls");
-  const wrapper = v("wrapper_calls");
-  if (dynamic !== null && wrapper !== null && dynamic + wrapper > 0) {
-    out.push({ value: dynamic + wrapper, text: `client ${dynamic + wrapper === 1 ? "call" : "calls"} not resolved (${formatCount(dynamic)} dynamic, ${formatCount(wrapper)} through a wrapper)` });
-  }
-  const unplaced = v("unplaced_routes");
-  if (unplaced !== null && unplaced > 0) out.push({ value: unplaced, text: `${unplaced === 1 ? "route" : "routes"} without a full path` });
-  const sections = v("routes_with_sections_not_read");
-  if (sections !== null && sections > 0) out.push({ value: sections, text: `${sections === 1 ? "route" : "routes"} with parts of their shape not read` });
-  const unknown = v("unresolved_calls_unknown");
-  const external = v("unresolved_calls_external");
-  if (unknown !== null && unknown > 0) out.push({ value: unknown, text: `in-code ${unknown === 1 ? "call" : "calls"} to unknown code${external !== null ? ` · ${formatCount(external)} to external code` : ""}` });
-  return out;
+/** NotReadCauses is what the card shows of the page: its rows in its words. */
+interface NotReadCauses {
+  lead: string;
+  causes: Cause[];
 }
 
-function UnreadCard({ state, retry }: { state: RequestState<UnreadCounts>; retry: () => void }) {
+/** CARD_CAUSES is how many causes the card names; its link gives the others. */
+const CARD_CAUSES = 5;
+
+function UnreadCard({ state, retry }: { state: RequestState<NotReadCauses>; retry: () => void }) {
+  const line = (c: Cause) => (
+    <li key={c.id}>
+      <a href={unreadHash({ cause: c.id })} title={c.about} className={cn("rounded-[3px] outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring", c.also && "text-muted-foreground")}>
+        {c.title}
+      </a>
+    </li>
+  );
+  // In the page's order: "Also not read" stands last.
+  const causes = state.kind === "ok" ? [...state.data.causes.filter((c) => !c.also), ...state.data.causes.filter((c) => c.also)] : [];
+  const more = causes.length - CARD_CAUSES;
   return (
-    <Card title="What Graphvein could not read" testId="overview-unread">
+    <Card title="What Graphvein couldn't read" testId="overview-unread">
       {state.kind === "ok" ? (
-        <ul className="m-0 grid list-none gap-1 p-0">
-          {unreadLines(state.data).map((l) => (
-            <li key={l.text} className="grid grid-cols-[48px_1fr] gap-2">
-              <b className="text-right font-semibold tabular-nums">{formatCount(l.value)}</b>
-              <span className="text-muted-foreground">{l.text}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          {!causes.some((c) => !c.also) && <p className="m-0">{state.data.lead}</p>}
+          <ul className="m-0 grid list-none gap-1 p-0">{causes.slice(0, CARD_CAUSES).map(line)}</ul>
+        </>
       ) : (
-        <Pending request={{ state, retry }} what="The counts" />
+        <Pending request={{ state, retry }} what="The list" />
       )}
-      <More href="#/unread">Couldn&apos;t read</More>
+      <More href="#/unread">{more > 0 ? `and ${formatCount(more)} more` : "Couldn't read"}</More>
     </Card>
   );
 }
@@ -673,6 +675,24 @@ function StartHere({ routes, librariesOnly }: { routes: boolean; librariesOnly: 
   );
 }
 
+/** SecurityLine is the one line that leads to Security: the first entry of
+ * its list. It keeps its place while it is read, and is absent when the index
+ * does not hold these facts or the request fails. */
+function SecurityLine({ run, client }: { run: string | null; client: SecurityClient }) {
+  const { state } = useApiRequest(run === null ? null : JSON.stringify(["overview-security", run]), (signal) => client.overview({}, { signal }));
+  if (state.kind === "failed" || (state.kind === "ok" && !state.data.known)) return null;
+  return (
+    <p className="m-0 h-5 min-w-0 truncate text-[13px] leading-5" data-testid="overview-security">
+      {state.kind === "ok" && (
+        <a href="#/security" className="text-muted-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+          <span className="font-medium text-foreground">Security:</span> {state.data.first[0]?.title ?? "see what was read"}
+          <ArrowRight aria-hidden="true" className="ml-1 inline size-3.5" />
+        </a>
+      )}
+    </p>
+  );
+}
+
 export interface OverviewSectionProps {
   status: StatusView;
   /** The shell's schema summary request (one, shared with the sidebar). */
@@ -680,11 +700,42 @@ export interface OverviewSectionProps {
   client?: ApiClient | undefined;
   architectureClient?: ArchitectureClient | undefined;
   unreadFetcher?: UnreadFetcher | undefined;
+  /** The page the user's agent wrote, and the source its references show. */
+  pageFetcher?: OverviewPageFetcher | undefined;
+  sourceClient?: SourceClient | undefined;
+  securityClient?: SecurityClient | undefined;
+}
+
+/** useOverviewView is the view the address names, else the one this browser
+ * remembers, else the facts; choosing one writes both. */
+function useOverviewView(): { view: OverviewView; linked: boolean; choose: (view: OverviewView) => void } {
+  const named = parseOverviewView(parseHashQuery(useHash()).get("view"));
+  const [chosen, setChosen] = useState<OverviewView | null>(readOverviewView);
+  return {
+    view: named ?? chosen ?? "code",
+    linked: named === "agent",
+    choose: (view) => {
+      setChosen(view);
+      writeOverviewView(view);
+      replaceHash(`#/overview?view=${view}`);
+    },
+  };
+}
+
+/** usePoll counts the status answers: something that can change without an
+ * index run is asked for again with each of them. */
+function usePoll(status: StatusView): number {
+  const [last, setLast] = useState({ status, n: 0 });
+  if (status.kind === "ok" && status !== last.status) {
+    setLast({ status, n: last.n + 1 });
+    return last.n + 1;
+  }
+  return last.n;
 }
 
 /** OverviewSection is the #/overview page. In project mode it is the
  * member's overview (T061 open question 3). */
-export function OverviewSection({ status, summary, client = httpClient, architectureClient = httpArchitectureClient, unreadFetcher = fetchUnread }: OverviewSectionProps) {
+export function OverviewSection({ status, summary, client = httpClient, architectureClient = httpArchitectureClient, unreadFetcher = fetchUnread, pageFetcher = fetchOverviewPage, sourceClient, securityClient = httpSecurityClient }: OverviewSectionProps) {
   const project = useProject();
   const okRun = status.kind === "ok" ? (status.status.index.last_run?.finished_at ?? "") : null;
   // Every request waits for the first status and is made again for a new
@@ -695,39 +746,70 @@ export function OverviewSection({ status, summary, client = httpClient, architec
   const endpoints = useApiRequest(run === null ? null : JSON.stringify(["overview-endpoints", run]), (signal) => client.endpoints({ scope: "production", root: null }, { signal }));
   const member = project?.repository;
   const unread = useApiRequest(run === null ? null : JSON.stringify(["overview-unread", run, member ?? null]), async (signal) => {
-    const a = await unreadFetcher({ scope: "production", ...(member !== undefined ? { member } : {}) }, { signal });
-    return a.kind === "page" ? a.page.counts : a.project.totals;
+    // The card needs the words only, not the lists behind them.
+    const a = await unreadFetcher({ scope: "production", limit: 1, ...(member !== undefined ? { member } : {}) }, { signal });
+    return a.kind === "page" ? a.page : { lead: "", causes: a.members.flatMap((m) => m.causes) };
   });
+  // Whether the agent's page may be shown here is asked first and is cheap;
+  // the tab stands unless graphvein.yaml rules such text out (T165).
+  const agentContent = useAgentContent();
+  const { view, linked, choose } = useOverviewView();
+  const poll = usePoll(status);
+  const pageKey = run === null || !agentContent ? null : JSON.stringify(["overview-page-state", run, member ?? null, poll]);
+  const asked = useApiRequest(pageKey, (signal) => pageFetcher({ onlyState: true }, { signal }));
+  const pageState = useKept(asked.state, member ?? "");
+  const ruledOut = pageState.kind === "ok" && !pageState.data.allowed ? (pageState.data.reason ?? "") : null;
+  const wanted: OverviewView = agentContent && ruledOut === null ? view : "code";
+  // Until the answer is there the tabs stand only where the agent's page is
+  // asked for; the title line keeps its height either way.
+  const tabs = agentContent && ruledOut === null && (wanted === "agent" || pageState.kind === "ok" || pageState.kind === "failed");
   const s = status.kind === "ok" ? status.status : null;
   const archData = arch.state.kind === "ok" ? arch.state.data : null;
   const routes = endpoints.state.kind === "ok" && endpoints.state.data.transports.some((t) => t.transport === "http" && t.endpoint_count > 0);
   const librariesOnly = archData !== null && archData.libraries.links_in > 0 && cardLines(archData).length === 0;
-  const pending: RequestState<UnreadCounts> = unread.state.kind === "idle" ? { kind: "loading" } : unread.state;
+  const pending: RequestState<NotReadCauses> = unread.state.kind === "idle" ? { kind: "loading" } : unread.state;
   return (
-    <div className="grid gap-3.5" data-testid="overview-page">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="m-0 text-[22px] leading-tight font-semibold tracking-[-0.01em]" data-testid="overview-title">
-          {s !== null ? s.repository : <Skeleton className="inline-block h-6 w-40 align-middle" />}
-        </h1>
-        {s !== null && (
-          <span className="text-[13px] text-muted-foreground" data-testid="overview-run">
-            {s.index.last_run !== null ? `indexed ${formatShortTime(s.index.last_run.finished_at)}` : "not indexed yet"} · {s.extractor.current}
-          </span>
-        )}
-      </div>
-      {s !== null && <ParseFailedNotice count={s.index.parse_failed ?? 0} className="rounded-md border bg-dynamic-soft px-3 py-2" />}
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-3.5 max-[1100px]:grid-cols-1">
-        <div className="grid min-w-0 gap-3.5">
-          <PartsCard request={arch} />
-          <InterfacesCard request={endpoints} arch={archData} />
-          <DataCard summary={summary} arch={archData} />
+    <div className={wanted === "agent" ? "flex min-h-0 flex-1 flex-col gap-3" : "grid gap-3.5"} data-testid="overview-page">
+      <div className="flex min-h-9 flex-none flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="m-0 text-[22px] leading-tight font-semibold tracking-[-0.01em]" data-testid="overview-title">
+            {s !== null ? s.repository : <Skeleton className="inline-block h-6 w-40 align-middle" />}
+          </h1>
+          {s !== null && (
+            <span className="text-[13px] text-muted-foreground" data-testid="overview-run">
+              {s.index.last_run !== null ? `indexed ${formatShortTime(s.index.last_run.finished_at)}` : "not indexed yet"} · {s.extractor.current}
+            </span>
+          )}
         </div>
-        <div className="grid min-w-0 gap-3.5">
-          <LabelBanner />
-          <UnreadCard state={pending} retry={unread.retry} />
-          <StartHere routes={routes} librariesOnly={librariesOnly} />
-        </div>
+        {tabs && <OverviewTabs view={wanted} onView={choose} />}
       </div>
+      {linked && ruledOut !== null && ruledOut !== "" && (
+        <p className="m-0 text-[13px] [overflow-wrap:anywhere]" data-testid="overview-ruled-out">
+          {ruledOut}
+        </p>
+      )}
+      {wanted === "agent" ? (
+        <div id={PANEL_ID} role="tabpanel" aria-labelledby={tabId("agent")} className="flex min-h-0 flex-1 flex-col">
+          {run === null ? <Skeleton className="h-28 max-w-[720px]" /> : <AgentPage key={member ?? ""} poll={poll} run={run} member={member ?? null} fetcher={pageFetcher} source={sourceClient} />}
+        </div>
+      ) : (
+        <div {...(tabs ? { id: PANEL_ID, role: "tabpanel", "aria-labelledby": tabId("code") } : {})} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5">
+          {s !== null && <ParseFailedNotice count={s.index.parse_failed ?? 0} className="rounded-md border bg-dynamic-soft px-3 py-2" />}
+          <SecurityLine key={member ?? ""} run={run} client={securityClient} />
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-3.5 max-[1100px]:grid-cols-1">
+            <div className="grid min-w-0 gap-3.5">
+              <PartsCard request={arch} />
+              <InterfacesCard request={endpoints} arch={archData} />
+              <DataCard summary={summary} arch={archData} />
+            </div>
+            <div className="grid min-w-0 gap-3.5">
+              <LabelBanner />
+              <UnreadCard state={pending} retry={unread.retry} />
+              <StartHere routes={routes} librariesOnly={librariesOnly} />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

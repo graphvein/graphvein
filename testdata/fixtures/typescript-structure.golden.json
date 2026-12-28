@@ -3,7 +3,7 @@
     {
       "code": "ts_structure_unread",
       "file": "anypaths/main.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (paths_target_missing=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (paths_target_missing=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -24,7 +24,7 @@
     {
       "code": "ts_structure_unread",
       "file": "legacy/app.js",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -45,7 +45,7 @@
     {
       "code": "ts_structure_unread",
       "file": "scripts/build.ts",
-      "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (unlinked_package=1)",
+      "message": "1 TypeScript or JavaScript declaration or import is not read (unlinked_package=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -59,14 +59,14 @@
     {
       "code": "ts_structure_unread",
       "file": "src/amp.tsx",
-      "message": "3 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (syntax_error=3)",
+      "message": "3 TypeScript or JavaScript declarations or imports are not read (syntax_error=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/awaitparen.js",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (misparse=2)",
+      "message": "2 TypeScript or JavaScript declarations or imports are not read (misparse=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -87,7 +87,7 @@
     {
       "code": "ts_structure_unread",
       "file": "src/broken.ts",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (syntax_error=2)",
+      "message": "2 TypeScript or JavaScript declarations or imports are not read (syntax_error=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -108,28 +108,28 @@
     {
       "code": "ts_structure_unread",
       "file": "src/comp.js",
-      "message": "3 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (syntax_error=3)",
+      "message": "3 TypeScript or JavaScript declarations or imports are not read (syntax_error=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/decls.ts",
-      "message": "7 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (binding_pattern=2, misparse=1, namespace_member=4)",
+      "message": "7 TypeScript or JavaScript declarations or imports are not read (binding_pattern=2, misparse=1, namespace_member=4)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/externals.ts",
-      "message": "4 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (paths_target_missing=1, undeclared_package=3)",
+      "message": "4 TypeScript or JavaScript declarations or imports are not read (paths_target_missing=1, undeclared_package=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "src/imports.ts",
-      "message": "20 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (declaration_or_implementation=4, dynamic_import=2, import_attributes=1, import_equals=2, namespace_member=1, not_a_package=2, paths_target_missing=1, require_call=2, unlinked_package=2, unsupported_package=1, workspace_entry_missing=2)",
+      "message": "20 TypeScript or JavaScript declarations or imports are not read (declaration_or_implementation=4, dynamic_import=2, import_attributes=1, import_equals=2, namespace_member=1, not_a_package=2, paths_target_missing=1, require_call=2, unlinked_package=2, unsupported_package=1, workspace_entry_missing=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -150,7 +150,7 @@
     {
       "code": "file_too_large",
       "file": "src/large.js",
-      "message": "file exceeds 2097152 byte parsing limit",
+      "message": "the file is larger than 2097152 bytes, the limit for reading a file",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -178,7 +178,7 @@
     {
       "code": "ts_structure_unread",
       "file": "src/rejected-client.tsx",
-      "message": "4 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (syntax_error=4)",
+      "message": "4 TypeScript or JavaScript declarations or imports are not read (syntax_error=4)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -192,14 +192,14 @@
     {
       "code": "ts_structure_unread",
       "file": "src/typeofimport.ts",
-      "message": "3 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (syntax_error=3)",
+      "message": "3 TypeScript or JavaScript declarations or imports are not read (syntax_error=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "ts_structure_unread",
       "file": "unread/main.ts",
-      "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=2)",
+      "message": "2 TypeScript or JavaScript declarations or imports are not read (config_unread=2)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -5450,6 +5450,11 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "secret_places": {
+          "group": "code",
+          "part": "too_large",
+          "places": []
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []

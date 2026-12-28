@@ -1,0 +1,13 @@
+{
+  "extends": "@tsconfig/next/other.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

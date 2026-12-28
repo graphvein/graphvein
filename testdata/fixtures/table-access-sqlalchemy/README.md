@@ -13,6 +13,9 @@ an eager `backref(...)`, `polymorphic_load` subclasses, a mixin's
 `app/crud_eager.py` the selects and `Session.get` of them: those sites are
 partial with the loaded tables as candidates (T101 review fixes).
 
+`app/loaded.py` holds rows CT-P7 and CT-P8 (T203) over these classes and legacy
+queries; `scripts/oracle/sql_tables_loaded.sh` runs its functions.
+
 `pyproject.toml` pins SQLAlchemy 2.0.59 and Flask-SQLAlchemy 3.1.1 for the
 front end (SA-V1). The SQLAlchemy fixture oracle
 (`scripts/oracle/sql_tables_sqlalchemy.sh`) evaluates the claimed CT-P1 and

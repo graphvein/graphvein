@@ -4,7 +4,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-import { appliedTheme, readTheme, subscribeTheme, writeTheme, type AppliedTheme, type ThemeChoice } from "@/lib/themeChoice";
+import { appliedTheme, readPreset, readTheme, subscribeTheme, writePreset, writeTheme, type AppliedTheme, type PresetId, type ThemeChoice } from "@/lib/themeChoice";
 
 /** ThemeState is the choice, the theme it applies now and whether the
  * choice is saved. */
@@ -30,4 +30,27 @@ export function useTheme(): ThemeState {
     writeTheme(c);
   }, []);
   return { choice, applied, saved: saved === "saved", choose };
+}
+
+/** PresetState is this browser's colour preset and whether it is saved. */
+export interface PresetState {
+  preset: PresetId;
+  /** False when browser storage is blocked: a choice lasts for this page. */
+  saved: boolean;
+  choose: (preset: PresetId) => void;
+}
+
+function presetSnapshot(): string {
+  const s = readPreset();
+  return `${s.preset} ${s.saved ? "saved" : "memory"}`;
+}
+
+/** usePreset reads this browser's colour preset. */
+export function usePreset(): PresetState {
+  const snap = useSyncExternalStore(subscribeTheme, presetSnapshot, () => "ink saved");
+  const [preset, saved] = snap.split(" ") as [PresetId, string];
+  const choose = useCallback((p: PresetId) => {
+    writePreset(p);
+  }, []);
+  return { preset, saved: saved === "saved", choose };
 }

@@ -18,6 +18,7 @@ import { ArrowLeft, CircleAlert, Code2, Info, Lock, RefreshCw, TriangleAlert } f
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { ApiError } from "@/api/client";
+import { fetchQuestions, httpHelpersClient, httpQuestionsClient, type HelpersClient, type QuestionsClient, type QuestionsFetcher } from "@/api/questions";
 import { httpConfigClient, type Config, type ConfigClient, type ClientWrapper, type ConfigKey, type EditRequest, type EditResult, type SettingValue, type WrapperArgument } from "@/api/config";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -62,6 +63,7 @@ import { LabelSetting } from "@/shell/LabelControl";
 import { useProject } from "@/shell/project";
 import { useWorkspace } from "@/shell/workspace/WorkspaceRoot";
 import { STORAGE_ANCHOR, StorageSection } from "@/sections/settings/StorageSection";
+import { AddHelper } from "@/sections/unread/Questions";
 import { APPEARANCE_ANCHOR, AppearanceSection } from "@/sections/settings/AppearanceSection";
 import { PHASE_LABELS, slotLabel, type ReindexModel } from "@/shell/reindexModel";
 
@@ -289,6 +291,7 @@ export function SettingsSection({ status, reindex, client = httpConfigClient }: 
                 filter={filter}
                 typedEdits={typedEdits}
                 written={written}
+                onHelper={reload}
                 onDraft={(key, next) => { setDraft((d) => withDraft(d, key, next)); }}
               />
             </div>
@@ -416,6 +419,7 @@ function Form({
   filter,
   typedEdits,
   written,
+  onHelper,
   onDraft,
 }: {
   config: Config;
@@ -424,6 +428,8 @@ function Form({
   filter: Filter;
   typedEdits: boolean;
   written: boolean;
+  /** A request helper was declared: graphvein.yaml changed. */
+  onHelper: () => void;
   onDraft: (key: ConfigKey, next: SettingValue) => void;
 }) {
   const keys = visibleKeys(config, filter, draft, browser);
@@ -457,7 +463,7 @@ function Form({
               ))}
               {id === "editor" && filter === "all" && <LinkTemplateRow config={config} />}
               {id === "indexing" && filter === "all" && <IgnoreRow config={config} />}
-              {id === "matching" && filter === "all" && <WrappersRow config={config} />}
+              {id === "matching" && filter === "all" && <WrappersRow config={config} unsaved={Object.keys(draft).length > 0} onDone={onHelper} />}
               {id === "explorer" && <ElsewhereRow config={config} keyName="explorer.path_values" editor="the Explorer's path values" href={explorerEditHash("path-values")} />}
               {id === "tryit" && <ElsewhereRow config={config} keyName="tryit.environments" editor="the Explorer's try it environments" href={explorerEditHash("environments")} />}
               {id === "other" && <OtherKeys config={config} />}
@@ -645,7 +651,7 @@ function IntegerEditor({ k, value, label, onChange }: { k: ConfigKey; value: Set
           else if (Number.isInteger(v) && (k.min === null || v >= k.min) && (k.max === null || v <= k.max)) onChange(v);
         }}
       />
-      {!valid && k.min !== null && k.max !== null && <span className="text-[12px] text-stale">a whole number from {String(k.min)} to {String(k.max)}</span>}
+      {!valid && k.min !== null && k.max !== null && <span className="text-[12px] text-stale-text">a whole number from {String(k.min)} to {String(k.max)}</span>}
     </span>
   );
 }
@@ -669,7 +675,7 @@ function LinesEditor({ k, value, label, onChange }: { k: ConfigKey; value: Setti
           if (v !== undefined) onChange(v);
         }}
       />
-      {parsed === undefined && <span className="text-[12px] text-stale">Each line needs “key: value”.</span>}
+      {parsed === undefined && <span className="text-[12px] text-stale-text">Each line needs “key: value”.</span>}
     </span>
   );
 }
@@ -678,9 +684,10 @@ function LinesEditor({ k, value, label, onChange }: { k: ConfigKey; value: Setti
  * Matching instead of the other keys. */
 const WRAPPERS_KEY = "clients.wrappers";
 
-/** argumentText describes a declared argument: "argument 0" or
- * "argument 1 .method". */
+/** argumentText describes a declared argument: "argument 0",
+ * "argument 1 .method" or "attribute apiPath". */
 function argumentText(a: WrapperArgument): string {
+  if (a.attribute !== undefined) return `attribute ${a.attribute}`;
   return a.property === undefined ? `argument ${String(a.argument)}` : `argument ${String(a.argument)} .${a.property}`;
 }
 
@@ -690,20 +697,48 @@ function methodText(m: ClientWrapper["method"]): string {
   return `${argumentText(m.argument)}, default ${m.default ?? "unknown"}`;
 }
 
+/** AddDeclared adds a helper beside the list of those declared: the same
+ * list, preview and guarded write as on the Couldn't read page, where the
+ * button stands with the client calls only while some are not read. */
+function AddDeclared({ questions, client, helpers, onDone, onClose }: { questions: QuestionsFetcher; client: QuestionsClient; helpers: HelpersClient; onDone: () => void; onClose: () => void }) {
+  const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    const controller = new AbortController();
+    questions({ signal: controller.signal }).then(
+      (a) => {
+        if (!controller.signal.aborted) setAsked(new Set(a.questions.items.map((q) => q.key)));
+      },
+      () => {
+        // The list works without the mark of the functions already asked about.
+      },
+    );
+    return () => {
+      controller.abort();
+    };
+  }, [questions]);
+  return <AddHelper asked={asked} helpers={helpers} client={client} onDone={onDone} onClose={onClose} />;
+}
+
 /** WrappersRow lists the clients.wrappers declarations read-only (ADR
  * 0097): each valid one with its rule, each ignored one with the reason. */
-function WrappersRow({ config }: { config: Config }) {
+function WrappersRow({ config, unsaved, onDone, questions = fetchQuestions, client = httpQuestionsClient, helpers = httpHelpersClient }: { config: Config; unsaved: boolean; onDone: () => void; questions?: QuestionsFetcher; client?: QuestionsClient; helpers?: HelpersClient }) {
   const list = config.client_wrappers ?? [];
+  // Questions are asked about one repository, not about a project's member.
+  const single = useProject() === null;
+  const [adding, setAdding] = useState(false);
+  // The file is read again when the list is closed: until then it says what
+  // was written.
+  const [wrote, setWrote] = useState(false);
   return (
     <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-x-6 gap-y-2 py-3.5 max-[1100px]:grid-cols-1" data-testid="settings-client-wrappers">
       <div className="grid content-start gap-0.5">
-        <span className="text-[14px] font-medium">Declared client wrappers</span>
+        <span className="text-[14px] font-medium">Declared request helpers</span>
         <code className="text-[12px] text-muted-foreground">{WRAPPERS_KEY}</code>
         <span className="text-[12.5px] text-muted-foreground">
-          Functions this repository declares HTTP client wrappers. Each call through one is a client call that assumes the declaration, and every link from it says so. Applies at the next index run; edit in the YAML view.
+          Functions you named that send requests for their callers. Each call of one is listed as a client call, and its links say “declared by you”. Applies at the next index run; change or remove one on the <a href="#/unread?cause=client_calls" className="text-brand-text underline underline-offset-2">Couldn&apos;t read</a> page.
         </span>
       </div>
-      <div className="min-w-0 text-[13px]">
+      <div className="grid min-w-0 content-start gap-2 text-[13px]">
         {list.length === 0 ? (
           <span className="text-muted-foreground">none declared</span>
         ) : (
@@ -720,15 +755,22 @@ function WrappersRow({ config }: { config: Config }) {
                     <code className="text-[12px]">{w.declaration.module}</code>
                     <span className="text-muted-foreground">
                       URL {argumentText(w.declaration.url)} · method {methodText(w.declaration.method)}
+                      {w.declaration.prefix !== undefined && ` · behind ${w.declaration.prefix}`}
                     </span>
                   </>
                 ) : (
-                  <span className="text-stale">ignored: {w.problem}</span>
+                  <span className="text-stale-text">ignored: {w.problem}</span>
                 )}
               </li>
             ))}
           </ul>
         )}
+        {single && !adding && (
+          <Button size="sm" variant="outline" className="justify-self-start" disabled={unsaved} title={unsaved ? "Save or discard your changes first" : undefined} onClick={() => { setAdding(true); }} data-testid="settings-add-helper">
+            Add a helper
+          </Button>
+        )}
+        {adding && <AddDeclared questions={questions} client={client} helpers={helpers} onDone={() => { setWrote(true); }} onClose={() => { setAdding(false); if (wrote) onDone(); }} />}
       </div>
     </div>
   );
@@ -818,7 +860,7 @@ function OtherKeys({ config }: { config: Config }) {
         <div className="grid gap-1.5" data-testid="settings-project-environments">
           <span className="font-medium">Project try it environments ({config.project.file}, read-only here)</span>
           {config.project.error !== null ? (
-            <span className="text-stale">{config.project.file} does not load: {config.project.error}</span>
+            <span className="text-stale-text">{config.project.file} does not load: {config.project.error}</span>
           ) : config.project.environments.length === 0 ? (
             <span className="text-muted-foreground">none declared</span>
           ) : (
@@ -907,7 +949,7 @@ function PreviewDialog({ config, readAt, state, onClose, onApply }: { config: Co
     <Modal title="Review the change to graphvein.yaml" onClose={onClose} wide testId="settings-preview">
       {state.kind === "loading" && <Skeleton className="h-40" />}
       {state.kind === "failed" && (
-        <p role="alert" className="flex items-start gap-2 text-stale">
+        <p role="alert" className="flex items-start gap-2 text-stale-text">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-4 flex-none" />
           The server refused the edit: {state.message}. Nothing was written.
         </p>
@@ -948,7 +990,7 @@ function PreviewDialog({ config, readAt, state, onClose, onApply }: { config: Co
             </p>
           ) : (
             <div role="alert" className="grid gap-1 rounded-md border border-stale/50 px-3 py-2" data-testid="settings-preview-invalid">
-              <p className="m-0 flex items-center gap-2 font-medium text-stale">
+              <p className="m-0 flex items-center gap-2 font-medium text-stale-text">
                 <TriangleAlert aria-hidden="true" className="size-4" />
                 The result does not load; it cannot be written.
               </p>
@@ -979,7 +1021,7 @@ function ConfigErrorBox({ config, onYaml }: { config: Config; onYaml: () => void
   return (
     <div role="alert" className="grid gap-2 rounded-lg border border-stale/50 px-4 py-3 text-[13px]" data-testid="settings-config-error">
       <p className="m-0 flex items-center gap-2 font-semibold">
-        <TriangleAlert aria-hidden="true" className="size-4 text-stale" />
+        <TriangleAlert aria-hidden="true" className="size-4 text-stale-text" />
         {config.file} does not load, so no repository value is shown and the form cannot edit it.
       </p>
       <pre className="m-0 rounded-md bg-code-bg px-2 py-1 font-mono text-[12px] whitespace-pre-wrap">{config.config_error}</pre>

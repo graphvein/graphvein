@@ -279,32 +279,32 @@
   {
     "code": "ts_structure_unread",
     "file": "computed/src/routes/+page.ts",
-    "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=2)"
+    "message": "2 TypeScript or JavaScript declarations or imports are not read (config_unread=2)"
   },
   {
     "code": "ts_structure_unread",
     "file": "default/vite.config.ts",
-    "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (undeclared_package=1)"
+    "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)"
   },
   {
     "code": "ts_structure_unread",
     "file": "kit3/src/routes/+page.ts",
-    "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=1)"
+    "message": "1 TypeScript or JavaScript declaration or import is not read (config_unread=1)"
   },
   {
     "code": "ts_structure_unread",
     "file": "unpinned/src/routes/+page.ts",
-    "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=1)"
+    "message": "1 TypeScript or JavaScript declaration or import is not read (config_unread=1)"
   },
   {
     "code": "ts_structure_unread",
     "file": "vite-options/src/routes/+page.ts",
-    "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=1)"
+    "message": "1 TypeScript or JavaScript declaration or import is not read (config_unread=1)"
   },
   {
     "code": "ts_structure_unread",
     "file": "vite-options/vite.config.ts",
-    "message": "2 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (config_unread=2)"
+    "message": "2 TypeScript or JavaScript declarations or imports are not read (config_unread=2)"
   },
   {
     "confidence": 0.9,

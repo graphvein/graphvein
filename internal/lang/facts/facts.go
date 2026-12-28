@@ -100,6 +100,12 @@ type Facts struct {
 	// the file has neither a directive, an inline action nor a JSX
 	// expression attribute.
 	Actions *ActionFacts `json:",omitempty"`
+	// TRPC is the tRPC payload (ADR 0104); absent when the file has
+	// nothing for it.
+	TRPC *TRPCSyntax `json:",omitempty"`
+	// Login is the login check syntax: the functions that may run before or
+	// as a route's handler, in one form for every language.
+	Login *LoginSyntax `json:",omitempty"`
 	// Repeated keeps ambiguous callable groups so relinking cannot select a
 	// different body merely because declarations now have unique identities.
 	Repeated     map[string][]string

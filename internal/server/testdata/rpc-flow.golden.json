@@ -1,0 +1,602 @@
+{
+  "api_version": 0,
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "candidates": [],
+  "code_calls_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "counts": {
+    "callers": 3,
+    "near_misses": 0,
+    "near_misses_incomplete": 0
+  },
+  "edges": [
+    {
+      "assumptions": [
+        {
+          "id": "trpc_type_router",
+          "text": "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+        }
+      ],
+      "confidence": 0.6,
+      "evidence": [
+        {
+          "file": "src/client/hooks.tsx",
+          "span": {
+            "end_column": 24,
+            "end_line": 25,
+            "start_column": 2,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "calls_procedure",
+      "provenance": "inferred",
+      "source": "rpc_call:src/client/hooks.tsx#Posts.RPC%20posts.count.useQuery",
+      "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/client/panel.tsx",
+          "span": {
+            "end_column": 33,
+            "end_line": 13,
+            "start_column": 7,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls_procedure",
+      "provenance": "fact",
+      "source": "rpc_call:src/client/panel.tsx#prefetchImported.RPC%20page.post.count.prefetch",
+      "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/server/calls.ts",
+          "span": {
+            "end_column": 58,
+            "end_line": 35,
+            "start_column": 9,
+            "start_line": 35
+          }
+        }
+      ],
+      "kind": "calls_procedure",
+      "provenance": "fact",
+      "source": "rpc_call:src/server/calls.ts#loaded.RPC%20postRouter.createCaller%28%7Buser%3A%22cron%22%7D%29.count",
+      "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/client/hooks.tsx",
+          "span": {
+            "end_column": 24,
+            "end_line": 25,
+            "start_column": 2,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:src/client/hooks.tsx#Posts",
+      "target": "rpc_call:src/client/hooks.tsx#Posts.RPC%20posts.count.useQuery"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/client/panel.tsx",
+          "span": {
+            "end_column": 33,
+            "end_line": 13,
+            "start_column": 7,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:src/client/panel.tsx#prefetchImported",
+      "target": "rpc_call:src/client/panel.tsx#prefetchImported.RPC%20page.post.count.prefetch"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/server/calls.ts",
+          "span": {
+            "end_column": 58,
+            "end_line": 35,
+            "start_column": 9,
+            "start_line": 35
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "function:src/server/calls.ts#loaded",
+      "target": "rpc_call:src/server/calls.ts#loaded.RPC%20postRouter.createCaller%28%7Buser%3A%22cron%22%7D%29.count"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/server/routers/post.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 17,
+            "start_column": 2,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "exposes_procedure",
+      "provenance": "fact",
+      "source": "function:src/server/routers/post.ts#countPosts",
+      "target": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count"
+    }
+  ],
+  "endpoint": {
+    "attributes": {
+      "framework": "trpc",
+      "handler": "function:src/server/routers/post.ts#countPosts",
+      "login_check": {
+        "reasons": [
+          {
+            "cause": "mount"
+          },
+          {
+            "cause": "handler"
+          }
+        ],
+        "state": "not_known",
+        "version": 1
+      },
+      "path": "article.count",
+      "paths": [
+        "article.count",
+        "post.count"
+      ],
+      "procedure_type": "query",
+      "status": "rooted",
+      "transport": "trpc",
+      "version_read": "11.32.2"
+    },
+    "content_hash": "sha256:595e67cc54d08ee272c0a8efc57a6d22f193c3647b7e5e511e42ca1a5db99796",
+    "file": "src/server/routers/post.ts",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 3,
+      "exact": true,
+      "line": 17,
+      "link": "vscode://file/{ROOT}/src/server/routers/post.ts:17:3"
+    },
+    "identity": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+    "kind": "rpc_procedure",
+    "level": 4,
+    "name": "PROCEDURE count",
+    "qualified_name": "postRouter.PROCEDURE count",
+    "span": {
+      "end_column": 42,
+      "end_line": 17,
+      "start_column": 2,
+      "start_line": 17
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": {
+      "confidence": 1,
+      "kind": "exposes_procedure",
+      "provenance": "fact"
+    },
+    "expression": null,
+    "node": {
+      "attributes": {},
+      "content_hash": "sha256:c45384a1427621714aa0760c8efb148841af03bbd5cf486cd8087bc49cf05e89",
+      "file": "src/server/routers/post.ts",
+      "file_state": "unchanged",
+      "ide": {
+        "column": 1,
+        "exact": true,
+        "line": 4,
+        "link": "vscode://file/{ROOT}/src/server/routers/post.ts:4:1"
+      },
+      "identity": "function:src/server/routers/post.ts#countPosts",
+      "kind": "function",
+      "level": 4,
+      "name": "countPosts",
+      "qualified_name": "countPosts",
+      "span": {
+        "end_column": 1,
+        "end_line": 6,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    "state": "resolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-72"
+    }
+  },
+  "may_also_use": [],
+  "nodes": [
+    {
+      "hop": 0,
+      "node": {
+        "attributes": {
+          "framework": "trpc",
+          "handler": "function:src/server/routers/post.ts#countPosts",
+          "login_check": {
+            "reasons": [
+              {
+                "cause": "mount"
+              },
+              {
+                "cause": "handler"
+              }
+            ],
+            "state": "not_known",
+            "version": 1
+          },
+          "path": "article.count",
+          "paths": [
+            "article.count",
+            "post.count"
+          ],
+          "procedure_type": "query",
+          "status": "rooted",
+          "transport": "trpc",
+          "version_read": "11.32.2"
+        },
+        "content_hash": "sha256:595e67cc54d08ee272c0a8efc57a6d22f193c3647b7e5e511e42ca1a5db99796",
+        "file": "src/server/routers/post.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 3,
+          "exact": true,
+          "line": 17,
+          "link": "vscode://file/{ROOT}/src/server/routers/post.ts:17:3"
+        },
+        "identity": "rpc_procedure:src/server/routers/post.ts#postRouter.PROCEDURE%20count",
+        "kind": "rpc_procedure",
+        "level": 4,
+        "name": "PROCEDURE count",
+        "qualified_name": "postRouter.PROCEDURE count",
+        "span": {
+          "end_column": 42,
+          "end_line": 17,
+          "start_column": 2,
+          "start_line": 17
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "endpoint"
+      ]
+    },
+    {
+      "hop": 0,
+      "node": {
+        "attributes": {},
+        "content_hash": "sha256:c45384a1427621714aa0760c8efb148841af03bbd5cf486cd8087bc49cf05e89",
+        "file": "src/server/routers/post.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 4,
+          "link": "vscode://file/{ROOT}/src/server/routers/post.ts:4:1"
+        },
+        "identity": "function:src/server/routers/post.ts#countPosts",
+        "kind": "function",
+        "level": 4,
+        "name": "countPosts",
+        "qualified_name": "countPosts",
+        "span": {
+          "end_column": 1,
+          "end_line": 6,
+          "start_column": 0,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "handler"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "assumes": [
+            "trpc_type_router"
+          ],
+          "assumption_texts": [
+            "The client is typed with AppRouter from src/server/root.ts. The link assumes that the server it calls serves this router."
+          ],
+          "form": "hook",
+          "framework": "trpc",
+          "method": "useQuery",
+          "path": "post.count",
+          "procedure_type": "query",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:04ac77942b7a3abe5539c8e9ec6bab9c02f43d87abd1452719deaaf287d00c38",
+        "file": "src/client/hooks.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 3,
+          "exact": true,
+          "line": 25,
+          "link": "vscode://file/{ROOT}/src/client/hooks.tsx:25:3"
+        },
+        "identity": "rpc_call:src/client/hooks.tsx#Posts.RPC%20posts.count.useQuery",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC posts.count.useQuery",
+        "qualified_name": "Posts.RPC posts.count.useQuery",
+        "source_root": ".",
+        "span": {
+          "end_column": 24,
+          "end_line": 25,
+          "start_column": 2,
+          "start_line": 25
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "call"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "form": "caller",
+          "framework": "trpc",
+          "method": "prefetch",
+          "path": "post.count",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:f5c3d72378afb2bc086814e325bf8f66ff94f81cc8b9632db0db22816ed719ef",
+        "file": "src/client/panel.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 8,
+          "exact": true,
+          "line": 13,
+          "link": "vscode://file/{ROOT}/src/client/panel.tsx:13:8"
+        },
+        "identity": "rpc_call:src/client/panel.tsx#prefetchImported.RPC%20page.post.count.prefetch",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC page.post.count.prefetch",
+        "qualified_name": "prefetchImported.RPC page.post.count.prefetch",
+        "source_root": ".",
+        "span": {
+          "end_column": 33,
+          "end_line": 13,
+          "start_column": 7,
+          "start_line": 13
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "call"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "form": "caller",
+          "framework": "trpc",
+          "method": "caller",
+          "path": "count",
+          "status": "linked",
+          "transport": "trpc"
+        },
+        "content_hash": "sha256:648e69af513bca9dfd4e0e17bd6fc911d8692350d292419651431583f375e50b",
+        "file": "src/server/calls.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 10,
+          "exact": true,
+          "line": 35,
+          "link": "vscode://file/{ROOT}/src/server/calls.ts:35:10"
+        },
+        "identity": "rpc_call:src/server/calls.ts#loaded.RPC%20postRouter.createCaller%28%7Buser%3A%22cron%22%7D%29.count",
+        "kind": "rpc_call",
+        "level": 4,
+        "name": "RPC postRouter.createCaller({user:\"cron\"}).count",
+        "qualified_name": "loaded.RPC postRouter.createCaller({user:\"cron\"}).count",
+        "source_root": ".",
+        "span": {
+          "end_column": 58,
+          "end_line": 35,
+          "start_column": 9,
+          "start_line": 35
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "call"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "exported": true
+        },
+        "content_hash": "sha256:6b5b003e47a41b5641fb22cfae471a688879726bfb44afb63ad19ebcc385fdc4",
+        "file": "src/client/hooks.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 3,
+          "link": "vscode://file/{ROOT}/src/client/hooks.tsx:3:1"
+        },
+        "identity": "function:src/client/hooks.tsx#Posts",
+        "kind": "function",
+        "level": 4,
+        "name": "Posts",
+        "qualified_name": "Posts",
+        "span": {
+          "end_column": 1,
+          "end_line": 39,
+          "start_column": 0,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "owner"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "exported": true
+        },
+        "content_hash": "sha256:2a5215550a3a08cc7d5a1ec7d295a5a5c882f9b9eb1d11802a94860ee856cc37",
+        "file": "src/client/panel.tsx",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 12,
+          "link": "vscode://file/{ROOT}/src/client/panel.tsx:12:1"
+        },
+        "identity": "function:src/client/panel.tsx#prefetchImported",
+        "kind": "function",
+        "level": 4,
+        "name": "prefetchImported",
+        "qualified_name": "prefetchImported",
+        "span": {
+          "end_column": 1,
+          "end_line": 14,
+          "start_column": 0,
+          "start_line": 12
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "owner"
+      ]
+    },
+    {
+      "hop": 1,
+      "node": {
+        "attributes": {
+          "exported": true
+        },
+        "content_hash": "sha256:36d05b765cf70733167c72fe898bee68213203cea8b7554953e7daff7d50714f",
+        "file": "src/server/calls.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 1,
+          "exact": true,
+          "line": 33,
+          "link": "vscode://file/{ROOT}/src/server/calls.ts:33:1"
+        },
+        "identity": "function:src/server/calls.ts#loaded",
+        "kind": "function",
+        "level": 4,
+        "name": "loaded",
+        "qualified_name": "loaded",
+        "span": {
+          "end_column": 1,
+          "end_line": 36,
+          "start_column": 0,
+          "start_line": 33
+        },
+        "type": "node"
+      },
+      "omitted": {
+        "callees": 0,
+        "callers": 0
+      },
+      "roles": [
+        "owner"
+      ]
+    }
+  ],
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "repository": "rpc",
+  "root": null,
+  "scope": "production",
+  "skipped_edges": 0,
+  "tables_beyond": {
+    "functions": 0,
+    "hop": 3,
+    "may_also_use": 0,
+    "tables": 0
+  },
+  "transport": "rpc",
+  "truncated": null
+}

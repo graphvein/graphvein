@@ -10,6 +10,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // tsLanguage is the parser language of a TypeScript or JavaScript file, or
@@ -44,7 +45,7 @@ func input(t *testing.T, sources map[string]string) Input {
 		}
 	}
 	if len(jobs) > 0 {
-		results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+		results, err := parse.Batch(context.Background(), jobs, parse.Options{CacheDir: parsetest.CacheDir(t)})
 		if err != nil {
 			t.Fatal(err)
 		}

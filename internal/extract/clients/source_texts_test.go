@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // TestCalleeStart checks that the callee is read from its part of the text
@@ -32,7 +33,7 @@ func TestCalleeStart(t *testing.T) {
 
 // TestPackedSyntax packs and unpacks the trees of the TypeScript fixtures.
 func TestPackedSyntax(t *testing.T) {
-	parser := parse.NewSession(parse.Options{CacheDir: t.TempDir()})
+	parser := parse.NewSession(parse.Options{CacheDir: parsetest.CacheDir(t)})
 	defer parser.Close()
 	names := nameTable{ids: map[string]uint16{}}
 	compared := 0

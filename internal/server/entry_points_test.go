@@ -20,6 +20,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -43,7 +44,7 @@ func ingestEntryFixture(t *testing.T, root string, s store.Store) {
 	t.Helper()
 	ctx := context.Background()
 	var stream bytes.Buffer
-	opt := index.Options{Repository: entryRepo, Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: entryRepo, Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}
 	summary, err := index.Emit(ctx, root, s, &stream, opt)
 	if err != nil {
 		t.Fatal(err)
@@ -127,7 +128,7 @@ func TestEntryNotExtracted(t *testing.T) {
 		opt.Repository = entryRepo
 		restore := entrypoint.SetTransportsRead()
 		defer restore()
-		checkEntryTransports(t, opt, []string{"http", "tauri_ipc", "server_action"})
+		checkEntryTransports(t, opt, []string{"http", "tauri_ipc", "server_action", "rpc"})
 		for _, name := range []string{"cli", "mcp"} {
 			path := "/api/v0/api/endpoints?transport=" + name + "&scope=all"
 			rec := get(t, opt, http.MethodGet, path, nil)
@@ -154,7 +155,7 @@ func TestEntryNotExtracted(t *testing.T) {
 		indexRepository(t, noGo, w, repo)
 		opt = testOptions(noGo, s)
 		opt.Repository = repo
-		checkEntryTransports(t, opt, []string{"http", "tauri_ipc", "server_action"})
+		checkEntryTransports(t, opt, []string{"http", "tauri_ipc", "server_action", "rpc"})
 		for _, name := range []string{"cli", "mcp"} {
 			path := "/api/v0/api/endpoints?transport=" + name + "&scope=all"
 			rec := get(t, opt, http.MethodGet, path, nil)
@@ -177,7 +178,7 @@ func TestEntryMixedRepository(t *testing.T) {
 		ingestEntryFixture(t, root, w)
 		opt := testOptions(root, s)
 		opt.Repository = entryRepo
-		checkEntryTransports(t, opt, []string{"http", "tauri_ipc", "server_action", "cli", "mcp"})
+		checkEntryTransports(t, opt, []string{"http", "tauri_ipc", "server_action", "rpc", "cli", "mcp"})
 		for _, name := range []string{"cli", "mcp"} {
 			path := "/api/v0/api/endpoints?transport=" + name + "&scope=all"
 			rec := get(t, opt, http.MethodGet, path, nil)

@@ -98,6 +98,10 @@
       "framework": "chi",
       "handler": "function:server/api.go#h",
       "handler_inline": false,
+      "login_check": {
+        "state": "none_seen",
+        "version": 1
+      },
       "method": "GET",
       "middleware": [],
       "paths": [],
@@ -258,8 +262,33 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
+  },
+  "login_check": {
+    "assumption_ids": [],
+    "checks": [],
+    "file": "server/api.go",
+    "framework": "chi",
+    "handler": "function:server/api.go#h",
+    "id": "route:server/api.go#GET%20%2Fupb%2Finner%2F%7Bname%7D",
+    "kind": "route",
+    "line": 31,
+    "method": "GET",
+    "off": [],
+    "path": "/upb/inner/{name}",
+    "path_known": false,
+    "reads": [],
+    "reason_count": 0,
+    "reason_ids": [],
+    "reasons": [],
+    "state": "none_seen",
+    "steps": [],
+    "tables_read_complete": false,
+    "tables_unread": "Graphvein doesn't read which tables Go code uses.",
+    "tables_written": [],
+    "tables_written_by_check": [],
+    "why": "Graphvein read the handler and everything that runs before it and found no login check."
   },
   "model_tables": [],
   "near_misses": [],

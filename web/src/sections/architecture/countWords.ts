@@ -48,6 +48,7 @@ export function callChips(k: ComponentCounts, ipc = true): CountChip[] {
     }
   };
   add(k.client_calls, k.client_wrapper_calls, "client call", "client calls", "client call", "client calls");
+  if (k.rpc_calls > 0) out.push({ text: plural(k.rpc_calls, "procedure call", "procedure calls") });
   if (ipc) add(k.ipc_calls, k.ipc_wrapper_calls, "IPC call", "IPC calls", "invoke site", "invoke sites");
   return out;
 }

@@ -2,10 +2,10 @@ package rust
 
 import (
 	"context"
-	"path/filepath"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // TestPatternAttributeRecovery checks row RS-F4 on single files: a file is
@@ -29,7 +29,7 @@ func TestPatternAttributeRecovery(t *testing.T) {
 		{"not an attribute", "fn f(s: S) { let S { a, #[] b } = s; }\n", false, nil},
 		{"tuple struct pattern", "fn f(s: S) { let S(a, #[cfg(x)] b) = s; }\n", false, nil},
 	}
-	options := parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}
+	options := parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}
 	pipeline := func(ctx context.Context, jobs []parse.Job, consume func(int, parse.Result)) error {
 		return parse.Consume(ctx, jobs, options, consume)
 	}
@@ -80,7 +80,7 @@ func TestPatternAttributeRecovery(t *testing.T) {
 // MISSING token (no ERROR node) gives no RS-F4 candidate.
 func TestPatternAttributesNoErrorNode(t *testing.T) {
 	source := []byte("fn f() { let x = 1 }\n")
-	first, err := parse.Batch(context.Background(), []parse.Job{{Language: "rust", Source: source}}, parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")})
+	first, err := parse.Batch(context.Background(), []parse.Job{{Language: "rust", Source: source}}, parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)})
 	if err != nil || first[0].Err != nil {
 		t.Fatal(err, first[0].Err)
 	}

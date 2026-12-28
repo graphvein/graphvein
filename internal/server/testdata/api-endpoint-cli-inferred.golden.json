@@ -67,7 +67,7 @@
   "evidence_label": "limited evidence: checked on 6 claims",
   "handler": {
     "edge": {
-      "confidence": 0.85,
+      "confidence": 0.8,
       "kind": "exposes_cli_command",
       "provenance": "inferred"
     },
@@ -110,7 +110,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     }
   },
   "near_misses": [],
@@ -133,7 +133,7 @@
     "depth": 6,
     "entries": [
       {
-        "confidence": 0.85,
+        "confidence": 0.8,
         "entry_tier": "fact",
         "file": "go/main.go",
         "id": "cli_command:go/main.go#newRoot.CLI%20serve",

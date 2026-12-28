@@ -1,0 +1,472 @@
+{
+  "first": {
+    "detail": "`ads.planted-banner.com` in web/legacy.js:1, `pay.planted-billing.com` in svc/billing.py:7, `weather.planted-sky.com` in api/weather.ts:7, `status.planted-page.com` in src/calls.ts:5",
+    "id": "outside_systems.not_encrypted",
+    "keys": [
+      "SO-9:code:ads.planted-banner.com",
+      "SO-9:code:pay.planted-billing.com",
+      "SO-9:code:weather.planted-sky.com",
+      "SO-9:code:status.planted-page.com"
+    ],
+    "kind": "outside_systems",
+    "step": 6,
+    "title": "The code calls 4 outside systems without encryption"
+  },
+  "kind": {
+    "about": "Not read: commands such as curl, WebSocket connections, Node.js's http and https modules, and calls that a library makes by itself, such as a payment provider's.",
+    "assumptions": [
+      {
+        "confidence": 0.3,
+        "count": 4,
+        "id": "outside.base_class",
+        "judged": 0,
+        "right": 0,
+        "text": "Graphvein assumes that the base class sends the requests of the class to the address in its super(...) call."
+      },
+      {
+        "confidence": 0.3,
+        "count": 1,
+        "id": "outside.variable",
+        "judged": 0,
+        "right": 0,
+        "text": "The address is the value that the repository gives a variable. Another environment can set another address."
+      }
+    ],
+    "calls_not_known": [
+      {
+        "client": "fetch",
+        "file": "src/calls.ts",
+        "group": "code",
+        "helper": true,
+        "id": "client_call:src/calls.ts#ping.DYNAMIC%20host",
+        "key": "SO-11:src/calls.ts:: ",
+        "line": 14,
+        "row": "SO-11"
+      },
+      {
+        "client": "fetch",
+        "file": "src/own/page.ts",
+        "group": "code",
+        "id": "client_call:src/own/page.ts#unknown.GET%20%22http%22%2B%28secure%3F%22s%22%3A%22%22%29%2B%22%3A%2F%2F%22%2Bhost%2B%22%2Fa%22",
+        "key": "SO-11:src/own/page.ts::GET ",
+        "line": 24,
+        "method": "GET",
+        "row": "SO-11"
+      },
+      {
+        "client": "axios",
+        "file": "src/own/page.ts",
+        "group": "code",
+        "id": "client_call:src/own/page.ts#unknown.GET%20%22%2Freplaced%2Fadmins%22",
+        "key": "SO-11:src/own/page.ts::GET /replaced/admins",
+        "line": 26,
+        "method": "GET",
+        "path": "/replaced/admins",
+        "row": "SO-11"
+      },
+      {
+        "client": "fetch",
+        "file": "src/own/page.ts",
+        "group": "code",
+        "id": "client_call:src/own/page.ts#unknown.POST%20window.pageData.baseURL%2B%22%2Fapi%2Flogin%22",
+        "key": "SO-11:src/own/page.ts::POST ",
+        "line": 27,
+        "method": "POST",
+        "row": "SO-11"
+      },
+      {
+        "client": "fetch",
+        "file": "src/own/page.ts",
+        "group": "code",
+        "id": "client_call:src/own/page.ts#unknown.GET%20widgetUrl%28widget%29",
+        "key": "SO-11:src/own/page.ts::GET @2",
+        "line": 28,
+        "method": "GET",
+        "row": "SO-11"
+      },
+      {
+        "client": "axios",
+        "file": "src/own/self.ts",
+        "group": "code",
+        "id": "client_call:src/own/self.ts#metrics.GET%20%60http%3A%2F%2F%24%7Bprocess.env.METRICS_HOST%7C%7C%22localhost%22%7D%3A%24%7Bprocess.env.METRICS_PORT%7C%7C9100%7D%2Fmetrics%60",
+        "key": "SO-11:src/own/self.ts::GET ",
+        "line": 16,
+        "method": "GET",
+        "row": "SO-11"
+      },
+      {
+        "client": "fetch",
+        "file": "src/own/self.ts",
+        "group": "code",
+        "id": "client_call:src/own/self.ts#suffix.GET%20%60http%3A%2F%2Flocalhost%24%7Bprocess.env.SUFFIX%7D%2Fjobs%60",
+        "key": "SO-11:src/own/self.ts::GET @2",
+        "line": 21,
+        "method": "GET",
+        "row": "SO-11"
+      },
+      {
+        "client": "axios",
+        "file": "src/own/self.ts",
+        "group": "code",
+        "id": "client_call:src/own/self.ts#other.GET%20%60http%3A%2F%2F%24%7BotherAddress%28%29%7D%2Fsettings%60",
+        "key": "SO-11:src/own/self.ts::GET @3",
+        "line": 40,
+        "method": "GET",
+        "row": "SO-11"
+      },
+      {
+        "client": "axios",
+        "file": "src/refused/bases.ts",
+        "group": "code",
+        "id": "client_call:src/refused/bases.ts#ChangedParameter.load.GET%20%22%2Fx%22",
+        "key": "SO-11:src/refused/bases.ts::GET /x",
+        "line": 11,
+        "method": "GET",
+        "path": "/x",
+        "row": "SO-11"
+      },
+      {
+        "base_class": "ExternalAPI",
+        "class": "MediaAPI",
+        "file": "src/api/media.ts",
+        "group": "code",
+        "key": "SO-11:src/api/media.ts:MediaAPI: ",
+        "line": 6,
+        "node": "class:src/api/media.ts#MediaAPI",
+        "row": "SO-11"
+      }
+    ],
+    "count": 9,
+    "groups": {
+      "ci": 0,
+      "code": 9,
+      "deployment": 0,
+      "documentation": 0,
+      "example": 0,
+      "test": 1
+    },
+    "in_files": 7,
+    "kind": "outside_systems",
+    "not_known": 10,
+    "notes": [],
+    "read": {
+      "files": 22,
+      "left_out": [
+        {
+          "cause": "base_class",
+          "count": 5,
+          "files": [
+            "src/refused/classes.ts"
+          ],
+          "text": "5 classes hand an address to their base class, and Graphvein did not see the requests that use it."
+        },
+        {
+          "cause": "clients_not_read",
+          "count": 1,
+          "files": [
+            "php/report.php"
+          ],
+          "text": "1 file sends requests in a way whose addresses Graphvein does not read: a PHP HTTP client."
+        },
+        {
+          "cause": "inline_handlers",
+          "count": 4,
+          "files": [],
+          "text": "4 routes have their handler written in place, so which outside systems they call is not known."
+        }
+      ],
+      "not_read": []
+    },
+    "rows": [
+      {
+        "encryption": "not_encrypted",
+        "file": "web/legacy.js",
+        "group": "code",
+        "host": "ads.planted-banner.com",
+        "key": "SO-9:code:ads.planted-banner.com",
+        "line": 1,
+        "not_encrypted_calls": 1,
+        "places": [
+          {
+            "client": "jQuery ajax",
+            "encryption": "not_encrypted",
+            "file": "web/legacy.js",
+            "line": 1,
+            "method": "GET",
+            "origin": "http://ads.planted-banner.com",
+            "path": "/slot"
+          }
+        ],
+        "routes": [],
+        "routes_known": false,
+        "row": "SO-9"
+      },
+      {
+        "assumption": "outside.variable",
+        "confidence": 0.3,
+        "encryption": "not_encrypted",
+        "file": "svc/billing.py",
+        "group": "code",
+        "host": "pay.planted-billing.com",
+        "key": "SO-9:code:pay.planted-billing.com",
+        "line": 7,
+        "not_encrypted_calls": 1,
+        "places": [
+          {
+            "assumption": "outside.variable",
+            "client": "requests",
+            "confidence": 0.3,
+            "encryption": "not_encrypted",
+            "file": "svc/billing.py",
+            "from": "compose.yml:5",
+            "id": "client_call:svc/billing.py#invoices.GET%20os.environ%5B%22BILLING_URL%22%5D%20%2B%20%22%2Finvoices%22",
+            "line": 7,
+            "method": "GET",
+            "origin": "http://pay.planted-billing.com",
+            "path": "/invoices",
+            "provenance": "inferred",
+            "why": "The environment variable `BILLING_URL` has the value `compose.yml` gives it, naming external host `pay.planted-billing.com`."
+          }
+        ],
+        "provenance": "inferred",
+        "routes": [],
+        "routes_known": false,
+        "row": "SO-9"
+      },
+      {
+        "assumption": "outside.base_class",
+        "confidence": 0.3,
+        "encryption": "not_encrypted",
+        "file": "src/api/weather.ts",
+        "group": "code",
+        "host": "weather.planted-sky.com",
+        "key": "SO-9:code:weather.planted-sky.com",
+        "line": 7,
+        "not_encrypted_calls": 1,
+        "places": [
+          {
+            "assumption": "outside.base_class",
+            "base_class": "ExternalAPI",
+            "class": "WeatherAPI",
+            "confidence": 0.3,
+            "encryption": "not_encrypted",
+            "file": "src/api/weather.ts",
+            "line": 7,
+            "node": "class:src/api/weather.ts#WeatherAPI",
+            "origin": "http://weather.planted-sky.com",
+            "provenance": "inferred",
+            "why": "Graphvein assumes that ExternalAPI sends the requests of WeatherAPI to this address."
+          }
+        ],
+        "provenance": "inferred",
+        "routes": [],
+        "routes_known": false,
+        "row": "SO-9"
+      },
+      {
+        "encryption": "mixed",
+        "file": "src/calls.ts",
+        "group": "code",
+        "host": "status.planted-page.com",
+        "key": "SO-9:code:status.planted-page.com",
+        "line": 5,
+        "not_encrypted_calls": 1,
+        "places": [
+          {
+            "client": "axios",
+            "encryption": "not_encrypted",
+            "file": "src/calls.ts",
+            "id": "client_call:src/calls.ts#status.GET%20%22http%3A%2F%2Fstatus.planted-page.com%2Fold%22",
+            "line": 5,
+            "method": "GET",
+            "origin": "http://status.planted-page.com",
+            "path": "/old"
+          },
+          {
+            "client": "fetch",
+            "encryption": "encrypted",
+            "file": "src/calls.ts",
+            "id": "client_call:src/calls.ts#status.GET%20%22https%3A%2F%2Fstatus.planted-page.com%2Fapi%3Ftoken%3D%7Bredacted%7D%22",
+            "line": 4,
+            "method": "GET",
+            "origin": "https://status.planted-page.com",
+            "path": "/api"
+          }
+        ],
+        "routes": [],
+        "routes_known": false,
+        "row": "SO-9"
+      },
+      {
+        "encryption": "encrypted",
+        "file": "src/chat.ts",
+        "group": "code",
+        "host": "chat.planted-relay.com",
+        "key": "SO-9:code:chat.planted-relay.com",
+        "line": 10,
+        "places": [
+          {
+            "client": "node-fetch",
+            "encryption": "encrypted",
+            "file": "src/chat.ts",
+            "id": "client_call:src/chat.ts#notify.DYNAMIC%20%60https%3A%2F%2Fchat.planted-relay.com%2Fbot%24%7Btoken%7D%2FsendMessage%60",
+            "line": 10,
+            "method": "POST",
+            "origin": "https://chat.planted-relay.com",
+            "path": "/bot{token}/sendMessage"
+          },
+          {
+            "client": "node-fetch",
+            "encryption": "encrypted",
+            "file": "src/chat.ts",
+            "id": "client_call:src/chat.ts#translate.DYNAMIC%20%22https%3A%2F%2Fchat.planted-relay.com%2Ftranslate%22",
+            "line": 14,
+            "method": "POST",
+            "origin": "https://chat.planted-relay.com",
+            "path": "/translate"
+          },
+          {
+            "client": "node-fetch",
+            "encryption": "encrypted",
+            "file": "src/chat.ts",
+            "id": "client_call:src/chat.ts#forward.DYNAMIC%20%60https%3A%2F%2Fchat.planted-relay.com%2Fforward%2F%24%7Btoken%7D%60",
+            "line": 20,
+            "origin": "https://chat.planted-relay.com",
+            "path": "/forward/{token}"
+          }
+        ],
+        "routes": [],
+        "routes_known": false,
+        "row": "SO-9"
+      },
+      {
+        "encryption": "encrypted",
+        "file": "src/calls.ts",
+        "group": "code",
+        "host": "mail.planted-post.com",
+        "key": "SO-9:code:mail.planted-post.com",
+        "line": 10,
+        "places": [
+          {
+            "client": "axios",
+            "encryption": "encrypted",
+            "file": "src/calls.ts",
+            "id": "client_call:src/calls.ts#sendMail.POST%20%22https%3A%2F%2Fmail.planted-post.com%2Fsend%22",
+            "line": 10,
+            "method": "POST",
+            "origin": "https://mail.planted-post.com",
+            "path": "/send"
+          }
+        ],
+        "routes": [],
+        "routes_known": false,
+        "row": "SO-9"
+      },
+      {
+        "assumption": "outside.base_class",
+        "confidence": 0.3,
+        "encryption": "encrypted",
+        "file": "src/api/library.ts",
+        "group": "code",
+        "host": "discover.planted-films.com",
+        "key": "SO-9:code:discover.planted-films.com",
+        "line": 10,
+        "places": [
+          {
+            "assumption": "outside.base_class",
+            "base_class": "ExternalAPI",
+            "class": "LibraryAPI",
+            "confidence": 0.3,
+            "encryption": "encrypted",
+            "file": "src/api/library.ts",
+            "line": 10,
+            "method": "GET",
+            "node": "class:src/api/library.ts#LibraryAPI",
+            "origin": "https://discover.planted-films.com",
+            "path": "/library/all",
+            "provenance": "inferred",
+            "why": "Graphvein assumes that ExternalAPI sends this request of LibraryAPI to the address written in the call."
+          },
+          {
+            "assumption": "outside.base_class",
+            "base_class": "ExternalAPI",
+            "class": "LibraryAPI",
+            "confidence": 0.3,
+            "encryption": "encrypted",
+            "file": "src/api/library.ts",
+            "line": 11,
+            "method": "GET",
+            "node": "class:src/api/library.ts#LibraryAPI",
+            "origin": "https://discover.planted-films.com",
+            "path": "/library/{first}",
+            "provenance": "inferred",
+            "why": "Graphvein assumes that ExternalAPI sends this request of LibraryAPI to the address written in the call."
+          }
+        ],
+        "provenance": "inferred",
+        "routes": [],
+        "routes_known": false,
+        "row": "SO-9"
+      },
+      {
+        "assumption": "outside.base_class",
+        "confidence": 0.3,
+        "encryption": "encrypted",
+        "file": "src/api/library.ts",
+        "group": "code",
+        "host": "library.planted-films.com",
+        "key": "SO-9:code:library.planted-films.com",
+        "line": 5,
+        "places": [
+          {
+            "assumption": "outside.base_class",
+            "base_class": "ExternalAPI",
+            "class": "LibraryAPI",
+            "confidence": 0.3,
+            "encryption": "encrypted",
+            "file": "src/api/library.ts",
+            "line": 5,
+            "node": "class:src/api/library.ts#LibraryAPI",
+            "origin": "https://library.planted-films.com",
+            "provenance": "inferred",
+            "why": "Graphvein assumes that ExternalAPI sends the requests of LibraryAPI to this address."
+          }
+        ],
+        "provenance": "inferred",
+        "routes": [],
+        "routes_known": false,
+        "row": "SO-9"
+      },
+      {
+        "assumption": "outside.base_class",
+        "confidence": 0.3,
+        "encryption": "encrypted",
+        "file": "src/api/maps.ts",
+        "group": "code",
+        "host": "maps.planted-tiles.com",
+        "key": "SO-9:code:maps.planted-tiles.com",
+        "line": 6,
+        "places": [
+          {
+            "assumption": "outside.base_class",
+            "base_class": "ExternalAPI",
+            "class": "MapsAPI",
+            "confidence": 0.3,
+            "encryption": "encrypted",
+            "file": "src/api/maps.ts",
+            "line": 6,
+            "node": "class:src/api/maps.ts#MapsAPI",
+            "origin": "https://maps.planted-tiles.com",
+            "provenance": "inferred",
+            "why": "Graphvein assumes that ExternalAPI sends the requests of MapsAPI to this address."
+          }
+        ],
+        "provenance": "inferred",
+        "routes": [],
+        "routes_known": false,
+        "row": "SO-9"
+      }
+    ],
+    "text": "4 are called without encryption · 10 not known · requests in 2 files not read"
+  }
+}

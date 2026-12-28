@@ -28,6 +28,7 @@ var ReadPaths = []string{
 	"/api/v0/schema/summary",
 	"/api/v0/schema/table",
 	"/api/v0/schema/assumptions",
+	"/api/v0/schema/objects",
 	"/api/v0/changes/bases",
 	"/api/v0/changes/summary",
 	"/api/v0/changes/items",
@@ -40,13 +41,29 @@ var ReadPaths = []string{
 	// Jump-to search and the couldn't-read page (T040, rows JS-21 and
 	// CR-39): readable in process; no MCP tool reads them.
 	"/api/v0/search",
+	// The text search of the web UI (ADR 0127, row TX-17); the MCP tool
+	// search_text runs the same SearchText itself.
+	"/api/v0/search/text",
 	"/api/v0/unread",
+	// Its causes in words (ADR 0145): the MCP tool unresolved reads them.
+	unreadCausesPath,
 	// Help Graphvein read more (ADR 0108, row HR-35): the questions list
 	// only; the preview and the edits are not readable in process.
 	"/api/v0/questions",
 	// Frameworks found, not read (T124 row FN-S6): the MCP answers that
 	// cover routes, calls or a folder name what they do not cover.
 	"/api/v0/frameworks-not-read",
+	// Folders left out because of their name (ADR 0144): the MCP tool
+	// unresolved names them.
+	leftOutFoldersPath,
+	// Decision records (ADR 0138): the MCP tool decisions reads both.
+	"/api/v0/decisions",
+	"/api/v0/decision",
+	decisionsNamedPath,
+	// The security overview (ADR 0142) and the login checks (ADR 0131): the
+	// MCP tool security reads both.
+	securityPath,
+	accessPath,
 }
 
 // ReadError is a view's own error answer (its HTTP status, code and
@@ -115,6 +132,11 @@ func (r *Reader) Read(ctx context.Context, path string, q url.Values) (json.RawM
 	if !ok {
 		return nil, &ReadError{Status: http.StatusNotFound, Code: "not_found", Message: "no readable view at " + path}
 	}
+	return readHandler(ctx, h, path, q)
+}
+
+// readHandler answers GET path?q with h in process.
+func readHandler(ctx context.Context, h http.Handler, path string, q url.Values) (json.RawMessage, error) {
 	target := "/" + path[1:]
 	if len(q) > 0 {
 		target += "?" + q.Encode()

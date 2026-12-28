@@ -1,9 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import { endpointLabel, matchesFilter, noPathText, rowAriaLabel } from "@/sections/api/EndpointList";
+import { endpointLabel, filterWords, matchesFilter, noPathText, routeHits, rowAriaLabel } from "@/sections/api/EndpointList";
+import { legendText } from "@/lib/markers";
 import { endpointsGolden } from "@/test/apiFixtures";
 
 const http = endpointsGolden("api-endpoints-production").transports.find((t) => t.transport === "http");
+
+describe("routeHits", () => {
+  it("tells a route that tests mount too from one in test code", () => {
+    const row = http?.endpoints[0];
+    if (row === undefined) throw new Error("fixture changed");
+    const kinds = (r: typeof row) => routeHits(r).map((h) => h.kind);
+    expect(kinds({ ...row, scope: null, flags: ["test_paths"] })).toEqual(["test_mount"]);
+    expect(routeHits({ ...row, scope: null, flags: ["test_paths", "test_paths_only"] })).toEqual([{ kind: "test_scope", text: "Graphvein saw this route mounted in tests only." }]);
+    expect(kinds({ ...row, scope: "test", flags: ["test_paths"] })).toEqual(["test_scope"]);
+    expect(legendText("test_mount", "74 of 217")).toBe("also mounted in tests · 74 of 217");
+  });
+});
 
 describe("rowAriaLabel", () => {
   it("never says no linked caller for a server action an unread use may reach (T024b R1)", () => {
@@ -60,5 +73,15 @@ describe("routes without a path", () => {
     expect(noPathText({ ...bare, flags: ["path_withheld"] }).title).toContain("another pattern of the ServeMux");
     expect(noPathText({ ...bare, flags: ["shadowed"] })).toMatchObject({ text: "shadowed" });
     for (const flags of [["unmounted"], ["path_withheld"], ["shadowed"]]) expect(noPathText({ ...bare, flags }).text).not.toContain("mounted");
+  });
+});
+
+describe("the filter's words", () => {
+  it("names what the list holds, procedures too, and stays short", () => {
+    expect(filterWords(["http"], [])).toBe("Filter routes");
+    expect(filterWords(["http", "rpc"], [])).toBe("Filter routes and procedures");
+    expect(filterWords(["http"], ["cli"])).toBe("Filter routes and commands");
+    expect(filterWords(["http", "rpc", "server_action"], ["cli", "mcp"])).toBe("Filter routes, procedures, …");
+    expect(filterWords([], [])).toBe("Filter this list");
   });
 });

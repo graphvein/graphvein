@@ -1,7 +1,7 @@
 [
-  "diag exact.go go_routes_unread 2 Go router forms are outside the route claim contract and claim nothing (invalid_pattern=1, route_shadowed=1)",
-  "diag exact.go route_mount_unresolved ANY \"\" (an empty path below a prefix that ends with '/' or is not read, or on a root router: mux matches no request, or not provably; no path is claimed through it) at 27:1-27:22",
-  "diag exact.go route_mount_unresolved ANY \"/ex/taken\" (an earlier route of this mux router matches every request of it; no path is claimed through it) at 24:1-24:29",
+  "diag exact.go go_routes_unread Go router code is not read in 2 places (invalid_pattern=1, route_shadowed=1)",
+  "diag exact.go route_mount_unresolved ANY \"\" (its path is empty here, so gorilla/mux may send no request to it) at 27:1-27:22",
+  "diag exact.go route_mount_unresolved ANY \"/ex/taken\" (an earlier route of this router answers all its requests) at 24:1-24:29",
   "exposes function:exact.go#h -\u003e route:exact.go#ANY%20",
   "exposes function:exact.go#h -\u003e route:exact.go#ANY%20%2F",
   "exposes function:exact.go#h -\u003e route:exact.go#ANY%20%2F%402",

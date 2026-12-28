@@ -18,11 +18,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "state": "fresh"
       },
@@ -30,6 +30,7 @@
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "flag:handler_inline": "the handler is an inline function",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "service:assumed": "the route's file is in the Dockerfile folder of this Compose service, whose build context other services share (assumption SI-V7)",
         "service:known": "the route's file is in the build folder of this Compose service",
@@ -40,6 +41,10 @@
         {
           "field": "rows.documented (default value: false, 1 or null)",
           "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.login_check.why",
+          "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
         },
         {
           "field": "rows.name (when it equals method and path)",
@@ -87,6 +92,9 @@
           "framework": "express",
           "id": "route:apps/jobs/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "jobs",
@@ -103,6 +111,9 @@
           "framework": "express",
           "id": "route:apps/pay/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "pay",
@@ -119,6 +130,9 @@
           "framework": "express",
           "id": "route:cart/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "cart",
@@ -135,6 +149,9 @@
           "framework": "express",
           "id": "route:legacy/admin/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "folder:legacy",
@@ -151,6 +168,9 @@
           "framework": "express",
           "id": "route:legacy/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "folder:legacy",
@@ -167,6 +187,9 @@
           "framework": "express",
           "id": "route:reports/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "folder:reports",
@@ -183,6 +206,9 @@
           "framework": "express",
           "id": "route:tools/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "folder:tools",
@@ -199,6 +225,9 @@
           "framework": "express",
           "id": "route:user/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "user",
@@ -362,11 +391,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -376,6 +405,7 @@
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "flag:handler_inline": "the handler is an inline function",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "service:assumed": "the route's file is in the Dockerfile folder of this Compose service, whose build context other services share (assumption SI-V7)",
         "service:known": "the route's file is in the build folder of this Compose service",
@@ -386,6 +416,10 @@
         {
           "field": "rows.documented (default value: false, 1 or null)",
           "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.login_check.why",
+          "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
         },
         {
           "field": "rows.name (when it equals method and path)",
@@ -434,6 +468,9 @@
           "framework": "express",
           "id": "route:apps/pay/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "pay",
@@ -450,6 +487,9 @@
           "framework": "express",
           "id": "route:apps/pay/server.js#POST%20%2Fpay%2F%3Aid",
           "line": 8,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "POST",
           "name": "POST /pay/:id",
           "path": "/pay/{id}",
@@ -617,11 +657,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -631,6 +671,7 @@
         "claim:no stored caller": "caller_count 0: no stored call edge reaches it in this scope; never 'dead' or 'not called'",
         "flag:handler_inline": "the handler is an inline function",
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "service:assumed": "the route's file is in the Dockerfile folder of this Compose service, whose build context other services share (assumption SI-V7)",
         "service:known": "the route's file is in the build folder of this Compose service",
@@ -641,6 +682,10 @@
         {
           "field": "rows.documented (default value: false, 1 or null)",
           "how": "endpoints with detail full shows it"
+        },
+        {
+          "field": "rows.login_check.why",
+          "how": "why no login check was seen or why it is not known: call endpoint with the route, or endpoints with detail full"
         },
         {
           "field": "rows.name (when it equals method and path)",
@@ -689,6 +734,9 @@
           "framework": "express",
           "id": "route:legacy/admin/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "folder:legacy",
@@ -705,6 +753,9 @@
           "framework": "express",
           "id": "route:legacy/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "folder:legacy",
@@ -721,6 +772,9 @@
           "framework": "express",
           "id": "route:reports/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "folder:reports",
@@ -737,6 +791,9 @@
           "framework": "express",
           "id": "route:tools/server.js#GET%20%2Fhealth",
           "line": 5,
+          "login_check": {
+            "state": "none_seen"
+          },
           "method": "GET",
           "path": "/health",
           "service": "folder:tools",
@@ -905,11 +962,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -1008,11 +1065,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -1089,11 +1146,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -1105,6 +1162,7 @@
         "handler:inline": "the handler is an inline function",
         "item_kind:fact": "a typed declaration the framework enforces at run time",
         "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "service:assumed": "the route's file is in the Dockerfile folder of this Compose service, whose build context other services share (assumption SI-V7)",
         "shape:complete": "every item is known (declared by the framework or a committed spec)",
@@ -1193,6 +1251,13 @@
           "id": "route:apps/pay/server.js#POST%20%2Fpay%2F%3Aid",
           "kind": "route",
           "line": 8,
+          "login_check": {
+            "reason_count": 0,
+            "state": "none_seen",
+            "tables_read_complete": false,
+            "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "POST",
           "model_tables": [],
           "name": "POST /pay/:id",
@@ -1352,11 +1417,11 @@
         "index": {
           "commit": null,
           "contract_version": 1,
-          "extractor_current": "extractors-71",
+          "extractor_current": "extractors-72",
           "extractor_matches": true,
           "finished_at": "\u003cfinished_at\u003e",
           "indexer": "graphvein",
-          "indexer_version": "extractors-71"
+          "indexer_version": "extractors-72"
         },
         "reused": true,
         "state": "fresh",
@@ -1367,6 +1432,7 @@
         "freshness:fresh": "no file added, changed or deleted since the last index (same scan and ignore rules as indexing), as of checked_at",
         "handler:inline": "the handler is an inline function",
         "item_kind:read_in_handler": "the name is read in the handler or a function it calls; its type is not read",
+        "login_check:none_seen": "Graphvein read the handler and everything that runs before it and found no login check",
         "precision:best_effort": "no precision rule covers this scope (row D or a refusal): facts are still facts, absence is not proven",
         "service:not_known": "no single service's folder holds the route's file: folder:\u003cdir\u003e names its application folder, never a service",
         "shape:none_found": "the handler was read to its end and uses nothing here; the reason says whether the middleware before it was read too. Not a proof that the route takes none",
@@ -1455,6 +1521,13 @@
           "id": "route:reports/server.js#GET%20%2Freports",
           "kind": "route",
           "line": 8,
+          "login_check": {
+            "reason_count": 0,
+            "state": "none_seen",
+            "tables_read_complete": false,
+            "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
           "method": "GET",
           "model_tables": [],
           "name": "GET /reports",

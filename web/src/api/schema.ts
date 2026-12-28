@@ -1034,11 +1034,98 @@ export function parseAssumptions(value: unknown): AssumptionCatalogue {
   };
 }
 
+/** SchemaObjects is GET /api/v0/schema/objects: what a Supabase project
+ * has besides tables, each with the code that uses it. */
+export interface SchemaObjects {
+  api_version: number;
+  repository: string;
+  index: IndexRun | null;
+  ide: IdeStatus;
+  functions: SchemaObject[];
+  buckets: SchemaObject[];
+  edge_functions: SchemaObject[];
+}
+
+export interface SchemaObject {
+  node: PresentedNode;
+  /** The statement with a function's current body; null for the others. */
+  definition: { file: string; line: number; link: IdeLink | null } | null;
+  used_by: SchemaObjectUse[];
+  /** Calls whose name was not decided and that may mean this one. */
+  possible_users: SchemaObjectUse[];
+}
+
+export interface SchemaObjectUse {
+  id: string;
+  kind: string;
+  name: string;
+  qualified_name: string;
+  file: string;
+  line: number;
+  link: IdeLink | null;
+  test: boolean;
+  wording: string | null;
+  operations: string[];
+  methods: string[];
+  assumes: string[];
+  reason: string | null;
+}
+
+/** parseSchemaObjects checks an /objects body. */
+export function parseSchemaObjects(value: unknown): SchemaObjects {
+  const p = "objects";
+  const obj = object(value, p);
+  const optional = (o: JSONObject, key: string) => (typeof o[key] === "string" ? o[key] : null);
+  const texts = (v: unknown, path: string) => (v === undefined || v === null ? [] : strings(v, path));
+  const uses = (v: unknown, path: string): SchemaObjectUse[] =>
+    array(v, path).map((u, i) => {
+      const up = `${path}[${String(i)}]`;
+      const o = object(u, up);
+      return {
+        id: str(o, "id", up),
+        kind: str(o, "kind", up),
+        name: str(o, "name", up),
+        qualified_name: str(o, "qualified_name", up),
+        file: str(o, "file", up),
+        line: count(o, "line", up),
+        link: readLink(o.ide),
+        test: o.test === true,
+        wording: optional(o, "wording"),
+        operations: texts(o.operations, `${up}.operations`),
+        methods: texts(o.methods, `${up}.methods`),
+        assumes: texts(o.assumes, `${up}.assumes`),
+        reason: optional(o, "reason"),
+      };
+    });
+  const list = (key: string): SchemaObject[] =>
+    array(obj[key], `${p}.${key}`).map((x, i) => {
+      const xp = `${p}.${key}[${String(i)}]`;
+      const o = object(x, xp);
+      const d = o.definition === null || o.definition === undefined ? null : object(o.definition, `${xp}.definition`);
+      return {
+        node: parseNode(o.node, `${xp}.node`),
+        definition: d === null ? null : { file: str(d, "file", `${xp}.definition`), line: count(d, "line", `${xp}.definition`), link: readLink(d.ide) },
+        used_by: uses(o.used_by, `${xp}.used_by`),
+        possible_users: uses(o.possible_users, `${xp}.possible_users`),
+      };
+    });
+  return {
+    api_version: version(obj, p),
+    repository: str(obj, "repository", p),
+    index: parseIndex(obj.index, `${p}.index`),
+    ide: parseIdeStatus(obj.ide, `${p}.ide`),
+    functions: list("functions"),
+    buckets: list("buckets"),
+    edge_functions: list("edge_functions"),
+  };
+}
+
 // Requests ------------------------------------------------------------------
 
 export const SCHEMA_SUMMARY_PATH = "/api/v0/schema/summary";
 export const SCHEMA_SETS_PATH = "/api/v0/schema/sets";
 export const SCHEMA_ASSUMPTIONS_PATH = "/api/v0/schema/assumptions";
+export const SCHEMA_OBJECTS_PATH = "/api/v0/schema/objects";
 
 /** SchemaDetailParams name one table or migration. /schema/summary and
  * /schema/sets present no nodes, so only the details take an editor. */
@@ -1068,6 +1155,8 @@ export interface SchemaClient {
   table(params: SchemaDetailParams, options: Signal): Promise<TableDetail>;
   migration(params: SchemaDetailParams, options: Signal): Promise<MigrationDetail>;
   assumptions(options: Signal): Promise<AssumptionCatalogue>;
+  /** Left out by a client without them: the groups are then not shown. */
+  objects?(params: { editor?: string }, options: Signal): Promise<SchemaObjects>;
 }
 
 /** httpSchemaClient requests the server that served the page; 503
@@ -1078,4 +1167,5 @@ export const httpSchemaClient: SchemaClient = {
   table: (p, o) => getJSON(tablePath(p), parseTableDetail, o),
   migration: (p, o) => getJSON(migrationPath(p), parseMigrationDetail, o),
   assumptions: (o) => getJSON(SCHEMA_ASSUMPTIONS_PATH, parseAssumptions, o),
+  objects: (p, o) => getJSON(`${SCHEMA_OBJECTS_PATH}${p.editor !== undefined ? `?editor=${encodeURIComponent(p.editor)}` : ""}`, parseSchemaObjects, o),
 };

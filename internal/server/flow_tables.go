@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"slices"
 	"sort"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -22,7 +23,8 @@ const flowNestedDepth = 8
 
 // flowTableEdge is a stored reads_table or writes_table edge with chain
 // row CH6's wording ("reads", "may write", "builds a query on"), computed
-// from the edge and its owner's table_access entry as the chain words it.
+// from the edge and its owner's table_access entry as the chain words it,
+// or an edge of row CH16 with that row's wording.
 type flowTableEdge struct {
 	flowEdge
 	Wording string `json:"wording"`
@@ -156,8 +158,15 @@ func (b *flowBuilder) accessors() map[string]int {
 
 var tableEdgeKinds = []string{"reads_table", "writes_table"}
 
+// resourceEdgeKinds are the edges of chain row CH16 a handler-side function
+// can own, with the kind of node each reaches.
+var resourceEdgeKinds = map[string]string{
+	"calls_db_function": "db_function", "invokes_edge_function": "edge_function", "reads_bucket": "storage_bucket", "writes_bucket": "storage_bucket",
+}
+
 // addTables adds the tables the handler-side functions read or write
-// (row CH6) with role table at the accessor's hop (at least 1), and the
+// (row CH6) with role table, and the Supabase functions, edge functions and
+// buckets they reach (row CH16) with role resource, at the accessor's hop (at least 1), and the
 // stored edges.
 func (b *flowBuilder) addTables() error {
 	acc := b.accessors()
@@ -166,7 +175,16 @@ func (b *flowBuilder) addTables() error {
 		ids = append(ids, id)
 	}
 	ids = distinct(ids)
-	for _, kind := range tableEdgeKinds {
+	kinds := slices.Clone(tableEdgeKinds)
+	for kind := range resourceEdgeKinds {
+		kinds = append(kinds, kind)
+	}
+	sort.Strings(kinds)
+	for _, kind := range kinds {
+		want, role := "table", roleTable
+		if resource := resourceEdgeKinds[kind]; resource != "" {
+			want, role = resource, roleResource
+		}
 		edges, err := b.rd.edges(ids, kind, store.Outgoing)
 		if err != nil {
 			return err
@@ -189,10 +207,10 @@ func (b *flowBuilder) addTables() error {
 				b.skipped[keyOf(e)] = true
 				continue
 			}
-			if n.Kind != "table" {
+			if n.Kind != want {
 				continue
 			}
-			b.add(n, roleTable, max(hop, 1))
+			b.add(n, role, max(hop, 1))
 			b.addEdge(e)
 		}
 	}

@@ -41,9 +41,9 @@ export interface PrefixUnknownPath {
 
 /** PREFIX_REASON_TEXT words each reason, as the server does. */
 export const PREFIX_REASON_TEXT: Record<string, string> = {
-  route_prefix_unresolved: "a prefix on the way to the route is not a constant (for example read from configuration)",
-  route_mount_unresolved: "the router is reached through a mount Graphvein does not prove",
-  nextjs_base_path_unresolved: "the Next.js basePath is not read as a literal",
+  route_prefix_unresolved: "the code puts a path in front of this route that Graphvein can't read, for example one from configuration",
+  route_mount_unresolved: "Graphvein can't follow how the router of this route is mounted",
+  nextjs_base_path_unresolved: "Graphvein can't read the basePath in the Next.js configuration",
 };
 
 /** prefixReasonText is "prefix unknown: <why>" for a reason code. */
@@ -51,6 +51,13 @@ export function prefixReasonText(reason: string, own?: string): string {
   if (own !== undefined) return `prefix unknown: ${own}`;
   const t = PREFIX_REASON_TEXT[reason];
   return t === undefined ? "prefix unknown" : `prefix unknown: ${t}`;
+}
+
+/** prefixSentence says to a reader why the front of a path is not known, and
+ * what stands in its place. */
+export function prefixSentence(reason: string, own?: string): string {
+  const why = own ?? PREFIX_REASON_TEXT[reason] ?? "Graphvein can't read what stands in front of this path";
+  return `${why.charAt(0).toUpperCase()}${why.slice(1).replaceAll("`", "")}. "…" stands for it.`;
 }
 
 /** prefixSettingText names the one value the code puts in front of a path, as

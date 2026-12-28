@@ -15,7 +15,8 @@ ide: vscode
 is optional; if supplied it must be a nonempty string without NUL and without
 the substring `@ref:`, which is reserved for ref snapshots (see
 [Changes](#changes)). These are
-supported root keys alongside optional `ide`, `ui`, `clients`, `tests`, `docs`, `openapi`, `changes`, `architecture`, `index`, `explorer`, `tryit` and `egress`. Repository resolution is
+supported root keys alongside optional `ide`, `ui`, `clients`, `tests`, `docs`, `openapi`, `changes`, `architecture`, `index`, `explorer`, `access`,
+`tryit`, `understanding` and `egress`. Repository resolution is
 `--repository`, then the
 configured repository, then the absolute root's directory basename. Teammates
 can share an ID even when their checkout directories have different names.
@@ -236,6 +237,8 @@ still names the registry, and `GRAPHVEIN_STORE_DIR`, then `stores.yaml`'s
 - A `graphvein-data` that exists but cannot be written (a read-only
   drive), or a file of that name, is refused by every command with the
   reason; Graphvein never falls back to the per-user folders silently.
+- A Graphvein installed with npm cannot be made portable: an update deletes
+  everything in its folder. Use the archive of a release for that.
 - `graphvein store portable` says whether the copy is portable;
   `graphvein store portable on` makes it portable and `off` goes back
   (both show what moves and ask first; `--yes` skips the question).
@@ -281,7 +284,7 @@ ide:
 |---|---|---|---|---|---|
 | `vscode` (default) | `vscode://file{abs_url_path}:{line}:{column}` | `utf16` | 1 | Open in VS Code | `verified`: Verified from VS Code's documentation and its URL handler. |
 | `vscode-insiders` | `vscode-insiders://file{abs_url_path}:{line}:{column}` | `utf16` | 1 | Open in VS Code Insiders | `verified`: Verified from VS Code's handler, and a link was clicked on Windows. |
-| `cursor` | `cursor://file{abs_url_path}:{line}:{column}` | `utf16` | 1 | Open in Cursor | `partly_verified`: cursor://file is confirmed; line, column and the Windows path form are assumed from VS Code, so the column is marked as not exact. |
+| `cursor` | `cursor://file{abs_url_path}:{line}:{column}` | `utf16` | 1 | Open in Grok Build | `partly_verified`: Grok Build is the new name of Cursor; cursor://file links were confirmed before the rename. Line, column and the Windows path form are assumed from VS Code, so the column is marked as not exact. |
 | `vscodium` | `vscodium://file{abs_url_path}:{line}:{column}` | `utf16` | 1 | Open in VSCodium | `verified`: Verified from VSCodium's build script, which keeps VS Code's handler; not documented or clicked. |
 | `jetbrains` | `idea://open?file={abs_path}&line={line}&column={column}` | `utf16` | 0 | Open in IntelliJ IDEA | `limited`: macOS only, IntelliJ IDEA only; where a tab precedes the node on its line or the file changed since indexing, the link opens the line only (the IDE's tab size is not known). |
 | `zed` | `zed://file{abs_path}:{line}:{column}` | `codepoint` | 1 | Open in Zed | `verified`: Verified from Zed's source, including Windows; not yet clicked on Windows. |
@@ -323,6 +326,12 @@ VSCodium documents no URL format; its build script is the source.
 
 Known limits:
 
+- `cursor` is the preset of Grok Build, the name of Cursor since 2026-11-30
+  (<https://forum.cursor.com/t/179623>). The preset keeps its name, so
+  existing `graphvein.yaml` files and saved browser choices work as before,
+  and its link opens a version still named Cursor as well. After the rename
+  staff answers still give `cursor://` links
+  (<https://forum.cursor.com/t/181284>, 2026-12-23).
 - `cursor` is only partly verified. Cursor's documentation
   (<https://cursor.com/docs/reference/deeplinks>) describes only
   `cursor://anysphere.cursor-deeplink/...` prompt, command and rule links.
@@ -501,22 +510,37 @@ clients:
       function: send
       url: {argument: 0, property: url}   # an options property
       method: POST                        # always POST
+    - module: src/hooks/useApiQuery.ts
+      function: default                   # the file's default export
+      url: {argument: 0, property: path}
+      method: GET
+      prefix: /api/v1                     # put in front of every path
+    - module: src/Field.tsx
+      function: Field                     # a component
+      url: {attribute: apiPath}           # <Field apiPath="/settings/name" />
+      method: POST
 ```
 
-Each entry has exactly these four keys:
+Each entry has these four keys, and may have `prefix`:
 
 - `module`: a repository-relative TypeScript or JavaScript file; the
   function is looked up as that file exports it (re-exports followed).
 - `function`: the exported name.
 - `url`: the zero-based index of the argument that carries the URL, or
   `{argument: N, property: P}` when it is property `P` of an object
-  literal passed as argument `N`.
+  literal passed as argument `N`. For a component, `{attribute: A}`: each
+  element with the attribute `A` is a request to its value.
 - `method`: an HTTP method (`GET`, `POST`, ...), `unknown`, or
   `{argument: N, default: D}` (argument `N` is the method) or
   `{argument: N, property: P, default: D}` (property `P` of the object
-  literal passed as argument `N`); `D`, a method or `unknown`, applies when
+  literal passed as argument `N`), or for a component
+  `{attribute: A, default: D}`; `D`, a method or `unknown`, applies when
   the call leaves the argument or property out. `CONNECT`, `TRACE` and
   `TRACK` are refused.
+- `prefix` (optional): the text the function puts in front of the path, such
+  as `/api/v1`, without a `/` at its end. Path and prefix are joined with one
+  slash. A path that is a whole address or starts with the prefix already is
+  not read. The prefix holds for every call of the function.
 
 The URL must still evaluate at the call site: a URL Graphvein cannot read
 (a variable, a leading base not followed by `/`) stays dynamic, and a
@@ -527,8 +551,8 @@ function declared twice) is ignored with the diagnostic
 `client_wrapper_invalid`, naming its line; the rest of the file loads. At
 the index run, a declaration whose function is not found is reported as
 `client_wrapper_not_found`, one whose URL or method parameter is
-destructured, missing or written in the function (so the argument is not
-what it sends) as `client_wrapper_refused`, and one for a function the
+missing, written in the function (so the argument is not what it sends) or
+unpacked without the property the entry names as `client_wrapper_refused`, and one for a function the
 source already proves a wrapper as `client_wrapper_proven`; none of them
 is used. Calls that a declared function makes inside another function do
 not make that function a wrapper: declare it too. The declarations apply
@@ -538,8 +562,7 @@ and the YAML view edits them. See [client extraction](extract/clients.md#user-de
 Optional `clients.env_bases` declares the value an unresolved client base
 expression holds per environment, and which environment links use
 ([ADR 0108](adr/0108-help-graphvein-read-more.md)). It is usually written by
-answering a question of "Help Graphvein read more" on the "What Graphvein
-couldn't read" page.
+answering a question on the "What Graphvein couldn't read" page.
 
 ```yaml
 version: 1
@@ -852,6 +875,32 @@ list with a guarded edit (diff preview, the file's hash, a session token,
 loopback only, atomic write; [serve](cli/serve.md#get-and-post-apiv0explorerpath-values)),
 which keeps the file's comments and re-indents it with two spaces.
 
+## Access
+
+```yaml
+access:
+  checks:
+    - function: authenticateMcpRequest
+      file: src/lib/mcp/auth.ts
+      hash: sha256:0000000000000000000000000000000000000000000000000000000000000000
+  open:
+    - route: POST /api/send
+      reason: tracker requests come from visitors
+```
+
+Optional `access.checks` names functions you know to be a
+[login check](extract/login-checks.md) that Graphvein couldn't read: `function`
+is the qualified name (`Class.method` for a method) and `file` its path. Every
+route that calls the function shows "Login check declared by you". `hash` is
+optional: it is the function's content hash when it was marked, and the page
+says when the code changed since.
+
+Optional `access.open` names routes that are open on purpose, by method and
+path; `reason` is optional.
+
+Neither feeds the index: a change applies at once. Each list holds at most 2,000
+entries, and a repeated entry is refused.
+
 ## Changes
 
 ```yaml
@@ -983,7 +1032,7 @@ entry here after you see which routes move and the change to this file.
     out, because `localhost` is the container there; the preview says how many
     calls that is. `host.docker.internal:3000` links calls from containers
     too. A port that another service publishes or listens on is refused.
-  - An answer in "Help Graphvein read more" for a call's own base wins over an
+  - An answer on the "What Graphvein couldn't read" page for a call's own base wins over an
     address, and a link the repository's files prove is never changed by one.
 - Where Compose gives the same folder another name, both are shown and the
   folder's routes have no service until one of them is changed. Where
@@ -991,6 +1040,55 @@ entry here after you see which routes move and the change to this file.
   `name (folder/)`.
 - An entry whose folder holds no indexed file names nothing. Unknown keys
   and invalid values make the file not load.
+
+## Decision records
+
+Optional `decisions.accepted_folders`
+([ADR 0138](adr/0138-decision-records.md), rows DR-A1 to DR-A4 of
+[decision records](contract/claims/decision-records.md)) lists folders whose
+records count as accepted when they state no status, for teams where a merged
+record is an accepted one:
+
+```yaml
+version: 1
+decisions:
+  accepted_folders:
+    - text
+    - docs/rfcs
+```
+
+- A folder is written with `/`, inside the repository, without a leading or
+  trailing `/`, `.` or `..`; `.` is the whole repository. It covers its
+  subfolders. It does not make other files records.
+- What a record says about its status always wins, also a status that is empty,
+  still holds the template's text or stands in a form that Graphvein does not
+  read, such as "[superseded]" in the title. A record that another one replaces
+  does not count as accepted either. Everything that shows a declared status says "declared by
+  you".
+- Without an entry such a record reads "status not read".
+- The setting applies at the next index run. A folder that holds no record is
+  reported (`declared_folder_without_records`).
+
+## Text written by a model
+
+Optional `understanding.allow`
+([ADR 0132](adr/0132-understanding-layer-and-its-storage.md)) is the most text
+written by a model that this repository allows. Graphvein calls no model;
+the overview page comes from your own agent ([graphvein task](cli/task.md)).
+
+```yaml
+version: 1
+understanding:
+  allow: off
+```
+
+- `off` refuses `graphvein task show` and `submit` and removes the tab "Written by your agent" for
+  everybody who uses this file. `overview`, and a file without the key, allow
+  the overview page. `gaps`, `other_languages`, `all_languages` and `everything`
+  are accepted and count as `overview`.
+- It only restricts: no value turns anything on. The Settings page edits it under
+  "Your agent".
+- It applies at once and changes nothing in the index.
 
 ## Try it
 
@@ -1179,3 +1277,42 @@ sets `use_system_proxy`, the proxy named by the server's proxy
 variables. `llm` will
 additionally allow configured LLM providers; none exist yet, so today it
 permits exactly what `offline` permits. See ADR 0040.
+
+## Folders Graphvein leaves out
+
+Graphvein reads the files of a project except what `.gitignore` and the
+`.graphveinignore` in the scanned folder exclude, and folders with these names:
+
+| Name | Usually holds |
+|---|---|
+| `dist`, `target`, `build` | build output |
+| `vendor`, `vendored` | copied libraries |
+| `node_modules`, `venv`, `.venv`, `__pycache__` | installed packages |
+| `worktrees`, `.worktrees` | further checkouts of the project |
+| `.agents`, `.claude`, `.codex`, `.cursor`, `.kilo`, `.opencode` | files for coding agents |
+
+A folder whose name starts with a dot and that consists of whole copies of other
+repositories is left out too.
+
+A folder named `build` is read when it is source code: Git tracks it, it lies in
+a folder with source files, not beside a package file such as `package.json` and
+not at the top of the project, and none of its files is generated.
+
+When Git tracks source files in a folder that is left out, `graphvein index` and
+the page "What Graphvein couldn't read" say so. To read such a folder, choose "Read it" on that page, or add one
+line with its full path to `.graphveinignore`:
+
+```
+!/src/vendor/
+```
+
+- A folder that holds only files in languages Graphvein doesn't read, such as Vue,
+  is named without a line. A line for a folder in which Git tracks no file adds
+  nothing, and `graphvein index` says so.
+- The line has the form `!/<path>/`, without wildcards. `!vendor/` does not
+  include a folder.
+- It works for `build`, `dist`, `target`, `vendor`, `vendored`, `worktrees` and
+  for copied repositories.
+- The last line about a folder decides, as in Git.
+- In an included folder, and in a `build` folder that is read, Graphvein reads
+  the files Git tracks. A new file there is read after `git add`.

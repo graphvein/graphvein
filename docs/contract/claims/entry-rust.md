@@ -250,23 +250,23 @@ The evidence bands of [entry-go.md](entry-go.md) ("Inferred tier
 confidence") apply, per family and assumption set (`entry.RustInferred`,
 keyed as the Go table): 30 or more adjudicated claims, all correct:
 `checked`, the Wilson lower bound capped at 0.9; 5 to 29: `limited`,
-capped at 0.6; 0 to 4: `unchecked`, 0.3; rounded down to 0.05. A set with
+capped at 0.6; 0 to 4: `unchecked`, 0.3; rounded to one decimal. A set with
 an adjudicated wrong claim whose assumption held is withheld. The counts
 are those of the adjudication below; a record takes the lowest
 confidence and the weakest band of the sets it names.
 
 | family | set | adjudicated | wrong | evidence | confidence |
 |---|---|---|---|---|---|
-| clap | EA-1 | 27 | 0 | limited | 0.60 |
-| clap | EA-2 | 4 | 0 | unchecked | 0.30 |
-| clap | EA-3 | 31 | 0 | checked | 0.85 |
-| clap | EA-5 | 32 | 0 | checked | 0.85 |
-| clap | EA-6 | 0 | 0 | unchecked | 0.30 |
-| clap | EA-7 | 0 | 0 | unchecked | 0.30 |
-| rmcp | EA-1 | 0 | 0 | unchecked | 0.30 |
-| rmcp | EA-2 | 6 | 0 | limited | 0.60 |
-| rmcp | EA-3 | 3 | 0 | unchecked | 0.30 |
-| rmcp | EA-5 | 0 | 0 | unchecked | 0.30 |
+| clap | EA-1 | 27 | 0 | limited | 0.6 |
+| clap | EA-2 | 4 | 0 | unchecked | 0.3 |
+| clap | EA-3 | 31 | 0 | checked | 0.9 |
+| clap | EA-5 | 32 | 0 | checked | 0.9 |
+| clap | EA-6 | 0 | 0 | unchecked | 0.3 |
+| clap | EA-7 | 0 | 0 | unchecked | 0.3 |
+| rmcp | EA-1 | 0 | 0 | unchecked | 0.3 |
+| rmcp | EA-2 | 6 | 0 | limited | 0.6 |
+| rmcp | EA-3 | 3 | 0 | unchecked | 0.3 |
+| rmcp | EA-5 | 0 | 0 | unchecked | 0.3 |
 
 ### Inferred tier adjudication
 
@@ -296,16 +296,16 @@ the T104 task records (internal).
 
 | family | set | adjudicated | correct | wrong, assumption held | Wilson lower bound | evidence | confidence | corpora |
 |---|---|---|---|---|---|---|---|---|
-| clap | EA-1 | 27 | 27 | 0 | 0.8754 | limited | 0.60 | Govcraft/rust-docs-mcp-server, hcavarsan/kftray, rust-lang/crates.io |
-| clap | EA-2 | 4 | 4 | 0 | 0.5101 | unchecked | 0.30 | ajeetdsouza/zoxide |
-| clap | EA-3 | 31 | 31 | 0 | 0.8897 | checked | 0.85 | BloopAI/vibe-kanban, Govcraft/rust-docs-mcp-server, ajeetdsouza/zoxide, hcavarsan/kftray, rust-lang/crates.io |
-| clap | EA-5 | 32 | 32 | 0 | 0.8928 | checked | 0.85 | BloopAI/vibe-kanban, Govcraft/rust-docs-mcp-server, ajeetdsouza/zoxide, hcavarsan/kftray, rust-lang/crates.io |
-| clap | EA-6 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| clap | EA-7 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| rmcp | EA-1 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
-| rmcp | EA-2 | 6 | 6 | 0 | 0.6097 | limited | 0.60 | AlexsJones/llmfit |
-| rmcp | EA-3 | 3 | 3 | 0 | 0.4385 | unchecked | 0.30 | AlexsJones/llmfit |
-| rmcp | EA-5 | 0 | 0 | 0 | - | unchecked | 0.30 | none |
+| clap | EA-1 | 27 | 27 | 0 | 0.8754 | limited | 0.6 | Govcraft/rust-docs-mcp-server, hcavarsan/kftray, rust-lang/crates.io |
+| clap | EA-2 | 4 | 4 | 0 | 0.5101 | unchecked | 0.3 | ajeetdsouza/zoxide |
+| clap | EA-3 | 31 | 31 | 0 | 0.8897 | checked | 0.9 | BloopAI/vibe-kanban, Govcraft/rust-docs-mcp-server, ajeetdsouza/zoxide, hcavarsan/kftray, rust-lang/crates.io |
+| clap | EA-5 | 32 | 32 | 0 | 0.8928 | checked | 0.9 | BloopAI/vibe-kanban, Govcraft/rust-docs-mcp-server, ajeetdsouza/zoxide, hcavarsan/kftray, rust-lang/crates.io |
+| clap | EA-6 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| clap | EA-7 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| rmcp | EA-1 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
+| rmcp | EA-2 | 6 | 6 | 0 | 0.6097 | limited | 0.6 | AlexsJones/llmfit |
+| rmcp | EA-3 | 3 | 3 | 0 | 0.4385 | unchecked | 0.3 | AlexsJones/llmfit |
+| rmcp | EA-5 | 0 | 0 | 0 | - | unchecked | 0.3 | none |
 
 ### Inferred tier families
 

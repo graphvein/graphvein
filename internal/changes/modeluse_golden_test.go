@@ -8,6 +8,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/changes"
 	"github.com/graphvein/graphvein/internal/golden"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 const modelFixtureDir = "../../testdata/fixtures/change-impact-models"
@@ -31,7 +32,7 @@ func TestModelImpactGolden(t *testing.T) {
 		}
 		defer s.Close()
 		root := filepath.Join(t.TempDir(), "repo")
-		cache := filepath.Join(t.TempDir(), "cache")
+		cache := parsetest.CacheDir(t)
 		copyTree(t, filepath.Join(modelFixtureDir, "rev1"), root)
 		indexInto(t, ctx, s, root, cache)
 		d1 := dump(t, ctx, s, "fixture")

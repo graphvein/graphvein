@@ -159,6 +159,9 @@ type VerdictCount struct {
 	Verdict string `json:"verdict"`
 	Text    string `json:"text"`
 	Count   int    `json:"count"`
+	// One is what the verdict says of one route, for a list that gives every
+	// route its own text.
+	One string `json:"-"`
 }
 
 // Summary is what a list of routes says once instead of per row.
@@ -172,8 +175,35 @@ type Summary struct {
 	HelperCount         int `json:"helper_count"`
 }
 
+// several are the sentences of a verdict that is said once for many routes. The
+// text of a ClientsNotRead verdict stands in severalText.
+var several = map[string]string{
+	PossibleCallers: "No linked caller found. Some calls that Graphvein couldn't follow may reach them.",
+	AddressNotKnown: "No caller found among the calls whose path is known. The address of some other calls is not known.",
+	NotChecked:      "No linked caller found. This index does not record the client code that is not read. Index again to see whether a caller was missed.",
+	NoCaller:        "No caller found among the client calls Graphvein reads.",
+	OtherRoot:       "No linked caller in this source root. Callers are linked in another source root of this repository.",
+}
+
+// severalText is what a verdict says of more than one route, with what is said
+// about helpers.
+func severalText(key string, calls, helpers int) string {
+	const more = " Some helper functions that Graphvein couldn't follow may reach them."
+	switch {
+	case key == ClientsNotRead && helpers > 0:
+		return lead + " The repository also uses HTTP clients that Graphvein doesn't read, and helper functions it couldn't follow; they may reach them."
+	case key == ClientsNotRead:
+		return lead + " The repository also uses HTTP clients that Graphvein doesn't read; they may reach them."
+	case key == AddressNotKnown && calls == 0:
+		return lead + more
+	case helpers > 0 && (key == AddressNotKnown || key == NotChecked):
+		return several[key] + more
+	}
+	return several[key]
+}
+
 // general is what stands for the counted noun phrase of a verdict's
-// sentence when it speaks of many routes.
+// sentence when a list says it of one route.
 var general = map[string]string{PossibleCallers: "Some calls", ClientsNotRead: "HTTP clients", AddressNotKnown: "some other calls", OtherRoot: "Callers are linked"}
 
 // Summary counts briefs by verdict and lists the evidence all routes share.
@@ -187,9 +217,16 @@ func (f Facts) Summary(briefs []Brief) Summary {
 		counts[b.Verdict]++
 	}
 	for _, v := range Verdicts {
-		if counts[v.Key] > 0 {
-			out.Verdicts = append(out.Verdicts, VerdictCount{v.Key, f.scoped(sentence(v.Key, general[v.Key], all.UnknownAddressCount-all.HelperCount, all.HelperCount, "Some")), counts[v.Key]})
+		n, calls := counts[v.Key], all.UnknownAddressCount-all.HelperCount
+		if n == 0 {
+			continue
 		}
+		one := f.scoped(sentence(v.Key, general[v.Key], calls, all.HelperCount, "Some"))
+		text := one
+		if n > 1 {
+			text = f.scoped(severalText(v.Key, calls, all.HelperCount))
+		}
+		out.Verdicts = append(out.Verdicts, VerdictCount{Verdict: v.Key, Text: text, Count: n, One: one})
 	}
 	return out
 }
@@ -313,6 +350,34 @@ func (f Facts) Route(r Route) Result {
 	return out
 }
 
+// Reach counts, for each call of calls (client_call identities), the routes
+// of routes it may call: the known parts of its address and method rule out
+// the others (rows UC-X1 and UC-X2).
+func (f Facts) Reach(calls []string, routes []Route) map[string]int {
+	wanted := map[string]bool{}
+	for _, id := range calls {
+		wanted[id] = true
+	}
+	out := map[string]int{}
+	for _, m := range f.members {
+		for i := range m.calls {
+			c := &m.calls[i]
+			if !wanted[c.id] {
+				continue
+			}
+			for _, r := range routes {
+				if !methodFits(c.method, r.method) {
+					continue
+				}
+				if fit := c.fits(r, f.gateways); fit.score > 0 || fit.unknown {
+					out[c.id]++
+				}
+			}
+		}
+	}
+	return out
+}
+
 // InOtherRoot is the answer for a route that has no linked caller in the
 // source root a view is filtered by and n in the others.
 func InOtherRoot(n int) Result {
@@ -415,7 +480,7 @@ func (f Facts) scoped(text string) string {
 	if len(f.members) < 2 {
 		return text
 	}
-	return strings.NewReplacer("this repository", "this project", "This repository", "This project").Replace(text)
+	return strings.NewReplacer("this repository", "this project", "This repository", "This project", "The repository", "The project").Replace(text)
 }
 
 // clientsText is the sentence of UC-V2: the kinds of clients in plain

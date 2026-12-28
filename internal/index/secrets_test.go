@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 	"github.com/graphvein/graphvein/internal/scan"
 	"github.com/graphvein/graphvein/internal/secretmask/planted"
 	"github.com/graphvein/graphvein/internal/store"
@@ -32,7 +33,7 @@ func TestSecretsReplay(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer s.Close()
-	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-12-23T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}}
+	opt := index.Options{Repository: "fixture", GeneratedAt: "2026-12-23T00:00:00Z", Parser: parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}}
 	run := func() (string, index.Summary) {
 		var out bytes.Buffer
 		summary, err := index.Emit(ctx, root, s, &out, opt)
@@ -94,7 +95,7 @@ func TestFolderEnvironmentSecrets(t *testing.T) {
 	}
 	defer s.Close()
 	var out bytes.Buffer
-	if _, err := index.Emit(context.Background(), root, s, &out, index.Options{Repository: "fixture", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}}); err != nil {
+	if _, err := index.Emit(context.Background(), root, s, &out, index.Options{Repository: "fixture", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}}); err != nil {
 		t.Fatal(err)
 	}
 	set, byAddress := map[string]bool{}, 0
@@ -143,7 +144,7 @@ func TestSecretsOfAnotherRepositorysCache(t *testing.T) {
 	defer s.Close()
 	run := func(repository, fallback string) (string, index.Summary) {
 		var out bytes.Buffer
-		summary, err := index.Emit(ctx, root, s, &out, index.Options{Repository: repository, CacheFallback: fallback, GeneratedAt: "2026-12-23T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: filepath.Join(t.TempDir(), "cache")}})
+		summary, err := index.Emit(ctx, root, s, &out, index.Options{Repository: repository, CacheFallback: fallback, GeneratedAt: "2026-12-23T00:00:00Z", Parser: parse.Options{Workers: 1, CacheDir: parsetest.CacheDir(t)}})
 		if err != nil {
 			t.Fatal(err)
 		}

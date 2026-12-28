@@ -14,6 +14,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 // TestEntryGrammarAuditGo keeps the entry capture's kind table
@@ -121,7 +122,7 @@ func TestEntryGrammarAuditGo(t *testing.T) {
 			visit(ch, file)
 		}
 	}
-	err = parse.Consume(context.Background(), jobs, parse.Options{Workers: 2, CacheDir: filepath.Join(t.TempDir(), "cache")}, func(i int, r parse.Result) {
+	err = parse.Consume(context.Background(), jobs, parse.Options{Workers: 2, CacheDir: parsetest.CacheDir(t)}, func(i int, r parse.Result) {
 		if r.Err == nil {
 			visit(r.Root, names[i])
 		}

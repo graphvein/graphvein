@@ -76,6 +76,13 @@ const TAURI_ONLY: Record<string, Category> = {
   global_unlinked: "global",
 };
 
+/** The statuses of a remote procedure call (ADR 0104). */
+const RPC_ONLY: Record<string, Category> = {
+  type_mismatch: "unmatched",
+  server_unproven: "unproven",
+  client_unproven: "unproven",
+};
+
 /** categoryOf maps a raw status of a transport to its category. */
 export function categoryOf(transport: Transport, raw: string): Category {
   // Object.hasOwn: a status such as "constructor" or "__proto__" must not
@@ -83,6 +90,7 @@ export function categoryOf(transport: Transport, raw: string): Category {
   if (Object.hasOwn(SHARED, raw)) return SHARED[raw] ?? "other";
   if (transport === "http" && Object.hasOwn(HTTP_ONLY, raw)) return HTTP_ONLY[raw] ?? "other";
   if (transport === "tauri_ipc" && Object.hasOwn(TAURI_ONLY, raw)) return TAURI_ONLY[raw] ?? "other";
+  if (transport === "rpc" && Object.hasOwn(RPC_ONLY, raw)) return RPC_ONLY[raw] ?? "other";
   return "other";
 }
 
@@ -93,6 +101,7 @@ export function knownStatuses(transport: Transport, category: Category): string[
   for (const [raw, c] of Object.entries(SHARED)) if (c === category) out.push(raw);
   if (transport === "http") for (const [raw, c] of Object.entries(HTTP_ONLY)) if (c === category) out.push(raw);
   if (transport === "tauri_ipc") for (const [raw, c] of Object.entries(TAURI_ONLY)) if (c === category) out.push(raw);
+  if (transport === "rpc") for (const [raw, c] of Object.entries(RPC_ONLY)) if (c === category) out.push(raw);
   return out;
 }
 
@@ -274,6 +283,7 @@ export function rawLabel(raw: string): string {
 export function callNoun(transport: Transport, n: number): string {
   if (transport === "http") return n === 1 ? "client call" : "client calls";
   if (transport === "server_action") return n === 1 ? "action use" : "action uses";
+  if (transport === "rpc") return n === 1 ? "procedure call" : "procedure calls";
   return n === 1 ? "invoke site" : "invoke sites";
 }
 
@@ -281,7 +291,8 @@ export function callNoun(transport: Transport, n: number): string {
 export function endpointNoun(transport: Transport, n: number): string {
   if (transport === "http") return n === 1 ? "route" : "routes";
   if (transport === "server_action") return n === 1 ? "action" : "actions";
+  if (transport === "rpc") return n === 1 ? "procedure" : "procedures";
   return n === 1 ? "command" : "commands";
 }
 
-export const TRANSPORT_LABEL: Record<AnyTransport, string> = { http: "HTTP", tauri_ipc: "Tauri IPC", server_action: "Server actions", cli: "CLI", mcp: "MCP tools" };
+export const TRANSPORT_LABEL: Record<AnyTransport, string> = { http: "HTTP", tauri_ipc: "Tauri IPC", server_action: "Server actions", rpc: "Procedures", cli: "CLI", mcp: "MCP tools" };

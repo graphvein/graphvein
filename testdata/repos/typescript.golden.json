@@ -4,7 +4,7 @@
     "generated_at": "2026-10-05T00:00:00Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-71"
+      "version": "extractors-72"
     },
     "repository": "fixture",
     "type": "header"
@@ -1684,7 +1684,7 @@
   {
     "code": "ts_structure_unread",
     "file": "src/broken.ts",
-    "message": "1 TypeScript or JavaScript declarations or imports are outside the structural claim contract and claim nothing (syntax_error=1)",
+    "message": "1 TypeScript or JavaScript declaration or import is not read (syntax_error=1)",
     "severity": "info",
     "type": "diagnostic"
   },

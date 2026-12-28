@@ -14486,6 +14486,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "options",
+        "method_written": "POST",
         "paths": [
           {
             "candidate_count": 0,
@@ -14598,6 +14599,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "options",
+        "method_written": "GET",
         "paths": [
           {
             "candidate_count": 0,
@@ -14899,6 +14901,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "options",
+        "method_written": "POST",
         "paths": [
           {
             "candidate_count": 0,
@@ -15010,6 +15013,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "options",
+        "method_written": "POST",
         "paths": [
           {
             "candidate_count": 0,
@@ -15980,6 +15984,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "o",
+        "method_written": "PUT",
         "paths": [
           {
             "candidate_count": 0,
@@ -17663,6 +17668,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "NAV",
+        "method_written": "POST",
         "paths": [
           {
             "candidate_count": 0,
@@ -20996,6 +21002,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "BODY_HEAD",
+        "method_written": "HEAD",
         "paths": [
           {
             "candidate_count": 0,
@@ -22183,6 +22190,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "options",
+        "method_written": "PATCH",
         "paths": [
           {
             "candidate_count": 0,
@@ -22294,6 +22302,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "options",
+        "method_written": "PUT",
         "paths": [
           {
             "candidate_count": 0,
@@ -22368,6 +22377,7 @@
         "library": "fetch",
         "method": null,
         "method_expression": "EARLY",
+        "method_written": "PUT",
         "paths": [
           {
             "candidate_count": 0,
@@ -29621,6 +29631,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "DELETE",
         "middleware": [],
         "paths": [
@@ -29716,6 +29730,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "GET",
         "middleware": [],
         "paths": [
@@ -29811,6 +29829,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "PATCH",
         "middleware": [],
         "paths": [
@@ -29906,6 +29928,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "POST",
         "middleware": [],
         "paths": [
@@ -30001,6 +30027,10 @@
         "framework": "express",
         "handler": "function:backend.ts#handler",
         "handler_inline": false,
+        "login_check": {
+          "state": "none_seen",
+          "version": 1
+        },
         "method": "PUT",
         "middleware": [],
         "paths": [

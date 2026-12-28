@@ -2899,6 +2899,25 @@
       "confidence": 0.9,
       "evidence": [
         {
+          "file": "src/db/reads.ts",
+          "span": {
+            "end_column": 46,
+            "end_line": 29,
+            "start_column": 9,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "inferred",
+      "source": "function:src/db/reads.ts#serverTwice",
+      "target": "table:supabase/migrations/20240101000000_init.sql#public.subscriptions",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
           "file": "src/db/writes.ts",
           "span": {
             "end_column": 73,
@@ -7836,7 +7855,7 @@
             "candidates": null,
             "line": 38,
             "partial": false,
-            "reason": "client_unproven: profiles (a binding client the caches do not follow (destructured or reassigned))",
+            "reason": "client_unproven: profiles (`make` is no function whose result can be followed)",
             "row": "SB-T5",
             "span": {
               "end_column": 44,
@@ -7871,7 +7890,7 @@
             "candidates": null,
             "line": 33,
             "partial": false,
-            "reason": "client_unproven: profiles (a let or var binding sb)",
+            "reason": "client_unproven: profiles (`sb` is a variable that may be given another value)",
             "row": "SB-T5",
             "span": {
               "end_column": 40,
@@ -7906,7 +7925,7 @@
             "candidates": null,
             "line": 28,
             "partial": false,
-            "reason": "client_unproven: profiles (a parameter client)",
+            "reason": "client_unproven: profiles (`client` is a parameter; the client it receives is not known here)",
             "row": "SB-T5",
             "span": {
               "end_column": 44,
@@ -7980,6 +7999,22 @@
     {
       "attributes": {
         "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [],
+            "kind": "db_function",
+            "line": 6,
+            "name": "public.search_products",
+            "reason": "function_unresolved: after all migrations in supabase/migrations there is no function search_products",
+            "row": "SB-R1",
+            "span": {
+              "end_column": 47,
+              "end_line": 6,
+              "start_column": 9,
+              "start_line": 6
+            }
+          }
+        ],
         "table_access_unknown": [
           {
             "candidates": null,
@@ -8020,7 +8055,7 @@
             "candidates": null,
             "line": 49,
             "partial": false,
-            "reason": "client_unproven: profiles (a db.schema option that is no literal (process.env.SCHEMA))",
+            "reason": "client_unproven: profiles (the client's schema is not a literal (process.env.SCHEMA))",
             "row": "SB-T5",
             "span": {
               "end_column": 44,
@@ -8049,7 +8084,23 @@
     },
     {
       "attributes": {
-        "exported": true
+        "exported": true,
+        "supabase_access_unknown": [
+          {
+            "candidates": [],
+            "kind": "storage_bucket",
+            "line": 11,
+            "name": "avatars",
+            "reason": "bucket_unresolved: after all migrations and config.toml in supabase there is no bucket avatars",
+            "row": "SB-S2",
+            "span": {
+              "end_column": 63,
+              "end_line": 11,
+              "start_column": 9,
+              "start_line": 11
+            }
+          }
+        ]
       },
       "content_hash": "sha256:f5fd74bde5404a519a11c130c9b902276ed17e749dbb90e3e5af1138acaaa339",
       "file": "src/db/other.ts",
@@ -8445,20 +8496,22 @@
     {
       "attributes": {
         "exported": true,
-        "table_access_unknown": [
+        "table_access": [
           {
-            "candidates": null,
-            "line": 29,
-            "partial": false,
-            "reason": "client_unproven: subscriptions (a call of createServerTwice: a return is no proven client (a call of createServer inside a wrapper (one level only)))",
-            "row": "SB-T5",
-            "span": {
-              "end_column": 46,
-              "end_line": 29,
-              "start_column": 9,
-              "start_line": 29
-            },
-            "tool": "supabase"
+            "assumes": [
+              "SB-V1"
+            ],
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "SB-T1"
+            ],
+            "target": "table:supabase/migrations/20240101000000_init.sql#public.subscriptions",
+            "tool": "supabase",
+            "verification": "oracle"
           }
         ]
       },
@@ -8995,7 +9048,7 @@
             "candidates": null,
             "line": 44,
             "partial": false,
-            "reason": "client_unproven: profiles (a member this.db)",
+            "reason": "client_unproven: profiles (`this.db` holds something else: `db` is a parameter; the client it receives is not known here)",
             "row": "SB-T5",
             "span": {
               "end_column": 47,

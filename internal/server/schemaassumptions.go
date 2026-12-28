@@ -78,18 +78,24 @@ func buildCatalogue() {
 		return &s
 	}
 	text := func(id, raw string) string {
-		if t, ok := assumptionDisplay[id]; ok {
+		if t, ok := assumptionTexts[id]; ok {
 			return t
 		}
 		return plainText(raw)
 	}
+	title := func(id, raw string) string {
+		if t, ok := assumptionTitles[id]; ok {
+			return t
+		}
+		return raw
+	}
 	for _, a := range schema.Assumptions() {
-		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceMigrations, Title: migrationText(a.Title), Text: text(a.ID, a.Text), FoldedInto: folded(a.FoldedInto)})
+		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceMigrations, Title: title(a.ID, migrationText(a.Title)), Text: text(a.ID, a.Text), FoldedInto: folded(a.FoldedInto)})
 	}
 	// The Alembic contract (ADR 0111): its sets are migration sets, its ids
 	// (AL-) distinct from the SQL contract's.
 	for _, a := range schema.AlembicAssumptions() {
-		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceMigrations, Title: a.Title, Text: a.Text})
+		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceMigrations, Title: title(a.ID, a.Title), Text: text(a.ID, a.Text)})
 	}
 	// Model contracts, one per registered ORM front end (T018g0): their
 	// assumption ids are distinct across tools (later tools use a prefix),
@@ -98,7 +104,7 @@ func buildCatalogue() {
 	tools := models.Catalogues()
 	for _, c := range tools {
 		for _, a := range c.Assumptions {
-			catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceModels, Title: plainText(a.Title), Text: text(a.ID, a.Text), FoldedInto: folded(a.FoldedInto)})
+			catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceModels, Title: title(a.ID, plainText(a.Title)), Text: text(a.ID, a.Text), FoldedInto: folded(a.FoldedInto)})
 		}
 	}
 	// The code-to-table contract (T018h, ADR 0060): its assumptions are
@@ -106,12 +112,17 @@ func buildCatalogue() {
 	// name (the change impact panel shows them, T019b part 2). Its rows are
 	// not schema facts, so the catalogue lists no rows for this source.
 	for _, a := range tableaccess.AssumptionTexts {
-		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceTableAccess, Title: plainText(a.Title), Text: plainText(a.Text)})
+		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceTableAccess, Title: title(a.ID, plainText(a.Title)), Text: text(a.ID, a.Text)})
 	}
 	// The Supabase rows' assumption (T024c2): what `assumes: SB-V1` on a
 	// Supabase table_access entry means.
 	for _, a := range tableaccess.SupabaseAssumptionTexts {
-		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceTableAccess, Title: plainText(a.Title), Text: plainText(a.Text)})
+		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceTableAccess, Title: title(a.ID, plainText(a.Title)), Text: text(a.ID, a.Text)})
+	}
+	// The assumptions of calls to functions, edge functions and storage
+	// buckets (ADR 0130): what `assumes` on a supabase_access entry means.
+	for _, a := range tableaccess.SupabaseCallAssumptionTexts {
+		catalogue.Assumptions = append(catalogue.Assumptions, schemaAssumption{ID: a.ID, Source: sourceTableAccess, Title: title(a.ID, plainText(a.Title)), Text: text(a.ID, a.Text)})
 	}
 	for _, r := range schema.Contract() {
 		form := migrationText(r.Branch)
@@ -136,15 +147,6 @@ func buildCatalogue() {
 // modelRowsKey is the rows key of one model tool's contract rows.
 func modelRowsKey(tool string) string {
 	return sourceModels + "/" + tool
-}
-
-// assumptionDisplay replaces the served text of an assumption whose
-// document text is about the contract's revisions rather than the
-// assumption itself (T018f Revision 2, C2). The documents keep their text;
-// TestCatalogue checks the Go tables against them.
-var assumptionDisplay = map[string]string{
-	"E7": "Runtime resources the migrations need are available; now covered by E8 (History applies).",
-	"V7": "The model modules import successfully, as they do when the application runs; an import failure the source proves is reported, not assumed away.",
 }
 
 // Process markers of the contract documents that plainText removes: a

@@ -83,12 +83,12 @@ of the index inputs (ii) in a column of its own on every index run.
   choices or range, built-in default, when a change applies (`at_once` or
   `next_index_run`), whether the section may be a scalar shorthand
   (`ide: cursor`) and a key that locks it (`ide.link_template` locks
-  `ide.editor`). Thirteen keys today (rows ST-1..ST-11, ST-31 and ST-32
+  `ide.editor`). Fourteen keys today (rows ST-1..ST-11, ST-31, ST-32 and ST-53
   of [the settings claim contract](../contract/claims/settings.md)):
   `ui.labels`, `ide.editor`, `index.shape_depth`, `clients.base_paths`,
   `clients.link_generated_output`, `tests.include`, `tests.exclude`,
   `openapi.include`, `openapi.exclude`, `openapi.base_paths`,
-  `architecture.hide`, `ui.impact_depth`, `ui.chain_depth` (T042: each
+  `architecture.hide`, `ui.impact_depth`, `ui.chain_depth`, `understanding.allow` (each new key
   was one table row and one claim row). The table decides only which keys have a control and their
   JSON type; which values are valid is decided by the strict decoder
   (`config.Parse`) alone.

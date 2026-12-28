@@ -285,7 +285,8 @@
                 "declared by you in graphvein.yaml (clients.env_bases): process.env.PAY_API holds https://api.paysvc.net in production, the environment links use; the source does not prove this value"
               ],
               "identity": "declared_value",
-              "row": "SI-D4"
+              "row": "SI-D4",
+              "scheme": "https"
             },
             "status": "external",
             "template": "/v1/charges"
@@ -300,7 +301,8 @@
             "declared by you in graphvein.yaml (clients.env_bases): process.env.PAY_API holds https://api.paysvc.net in production, the environment links use; the source does not prove this value"
           ],
           "identity": "declared_value",
-          "row": "SI-D4"
+          "row": "SI-D4",
+          "scheme": "https"
         },
         "status": "external",
         "url_expression": "`${process.env.PAY_API}/v1/charges`",

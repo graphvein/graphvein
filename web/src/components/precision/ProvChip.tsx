@@ -148,7 +148,7 @@ export function useShapeKindTitle(p: { kind: string; rule: string; confidence: n
   return label(useLabelStyle(), "shapeKind", { kind: p.kind, rule: p.rule, confidence: p.confidence }).title;
 }
 
-const LINK_WORD: Record<string, string> = { http: "HTTP link", tauri_ipc: "Tauri link", server_action: "server action link", in_process: "in-process link", sql: "database link" };
+const LINK_WORD: Record<string, string> = { http: "HTTP link", tauri_ipc: "Tauri link", server_action: "server action link", rpc: "procedure link", edge_function: "edge function link", in_process: "in-process link", sql: "database link" };
 
 /** linkWording is the step between two components in words: the server
  * writes the family and the row of the link, "in_process link (CE4)". */

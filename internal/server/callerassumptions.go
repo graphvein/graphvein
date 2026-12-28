@@ -31,8 +31,14 @@ type callerAssumptions struct {
 // of returns the ids of the assumptions the link of call to route rests
 // on, and adds the ones not stated yet.
 func (c *callerAssumptions) of(call contract.Node, route string) []string {
+	return c.add(clients.PlacedLinkAssumptions(call.Attributes, route))
+}
+
+// add returns the ids of the assumptions of list and adds the ones not
+// stated yet.
+func (c *callerAssumptions) add(list []clients.LinkAssumption) []string {
 	var out []string
-	for _, a := range clients.PlacedLinkAssumptions(call.Attributes, route) {
+	for _, a := range list {
 		key := [2]string{a.ID, a.Text}
 		id := c.ids[key]
 		if id == "" {

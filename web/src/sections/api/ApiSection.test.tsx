@@ -39,7 +39,8 @@ describe("ApiSection", () => {
   it("renders every root of each transport in the card, summing to the total", async () => {
     render(<ApiSection status={ok()} client={fakeClient()} />);
     const data = endpointsGolden("api-endpoints-production");
-    for (const t of data.transports) {
+    // The fixture has no remote procedure: that transport has no card.
+    for (const t of data.transports.filter((x) => x.transport !== "rpc")) {
       const card = await screen.findByTestId(`roots-${t.transport}`);
       const want = t.roots.map((r) => r.root);
       expect([...card.querySelectorAll("[data-root]")].map((e) => e.getAttribute("data-root"))).toEqual(want);
@@ -460,7 +461,7 @@ describe("ApiSection strips (T065)", () => {
     // The long words above 1300 px, "Index of" below (CSS decides).
     expect(time.textContent).toMatch(/^Data from the index ofIndex of /);
     expect(within(time).getByText("Data from the index of").className).toContain("max-[1299px]:hidden");
-    expect(time.className).toContain("ml-auto");
+    expect(time.parentElement?.className).toContain("ml-auto");
   });
 
   it("says once that a repository without any API has none, in production scope (pdfcraft)", async () => {

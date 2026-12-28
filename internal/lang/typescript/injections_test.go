@@ -2,10 +2,10 @@ package typescript
 
 import (
 	"context"
-	"path/filepath"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/parse"
+	"github.com/graphvein/graphvein/internal/parse/parsetest"
 )
 
 func TestInjectionCaptureLexicalField(t *testing.T) {
@@ -17,7 +17,7 @@ export function enclosing() {
   class FieldScope { x = inject(Local); }
   return FieldScope;
 }`)
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(results, err)
 	}
@@ -38,7 +38,7 @@ export function named() { use(Local, { optional: ordinary() }); }
 export function namespace() { core.inject(Local, { optional: true }); }
 export function unrelated(value = ordinary()) { ordinary(Local); acquire(Local); }
 `)
-	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: filepath.Join(t.TempDir(), "cache")})
+	results, err := parse.Batch(context.Background(), []parse.Job{{Language: "typescript", Source: source}}, parse.Options{CacheDir: parsetest.CacheDir(t)})
 	if err != nil || results[0].Err != nil {
 		t.Fatal(results, err)
 	}

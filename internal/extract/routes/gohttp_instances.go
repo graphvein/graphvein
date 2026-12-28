@@ -196,7 +196,7 @@ func (l *goLinker) sharedInstances() {
 		o.escapes = append(o.escapes, site)
 		l.tag("GR-O5/one router per run")
 		if !l.counted[site+"\x00"+goEscapedRouter] {
-			l.diagnostic(out.rec.file, "route_mount_unresolved", "router used outside the function that makes it (that function may run more than once and make one router per run; no path is claimed through it)", contract.Span{StartLine: out.pos.line, StartColumn: out.pos.col, EndLine: out.pos.line, EndColumn: out.pos.col})
+			l.diagnostic(out.rec.file, "route_mount_unresolved", "router used outside the function that makes it (that function may run more than once and make one router per run)", contract.Span{StartLine: out.pos.line, StartColumn: out.pos.col, EndLine: out.pos.line, EndColumn: out.pos.col})
 		}
 		l.count(out.rec.file, site, goEscapedRouter)
 	}

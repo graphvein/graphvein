@@ -43,6 +43,15 @@ same logos: as files (assets/vscode-*.svg, assets/zed-logomark-*.png) and
 inlined as data URIs in the JavaScript bundles. Those copies are excluded
 in the same way.
 
+The website sets its headings in Source Serif 4, copyright Adobe Systems
+Incorporated, with the reserved font name "Source". The files stay under the
+SIL Open Font License, Version 1.1, whose text is beside them
+(site/theme/static/source-serif-4-OFL.txt). They are not part of the
+graphvein binary.
+
+  site/theme/static/source-serif-4-latin-600-normal.woff2
+  site/theme/static/source-serif-4-latin-ext-600-normal.woff2
+
 The names "Graphvein" and the Graphvein logo identify this project. The
 Apache License does not grant permission to use them (section 6); forks
 must use a different name.

@@ -30,15 +30,17 @@ describe("EndpointDetailView", () => {
     expect(screen.getByRole("button", { name: "Name the service of server/" })).toBeTruthy();
   });
 
-  it("shows a route whose prefix is unknown with the prefix marked, its reason and its UP callers' assumptions (T033)", () => {
+  it("shows a route whose prefix is unknown with the prefix marked, its reason and its UP callers' assumptions (T033)", async () => {
     const d = detailGolden("unknown-prefix-endpoint");
     view(d, vi.fn(), "callers");
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("…/upb/orders/{id}");
     expect(screen.getByTestId("prefix-unknown-badge").textContent).toBe("prefix unknown");
     expect(screen.queryByText("not mounted")).toBeNull();
-    const list = screen.getByTestId("prefix-unknown-paths").textContent;
-    expect(list).toContain("prefix unknown: the code puts `base` in front of this path, and Graphvein can't read its value");
-    expect(list).toContain("mount:server/api.go#API%20r.Route%28base%29");
+    // One path: the badge says why, for the pointer and the keyboard, and
+    // nothing else stands above the tabs.
+    expect(screen.queryByTestId("paths-button")).toBeNull();
+    fireEvent.focus(screen.getByTestId("prefix-unknown-badge"));
+    expect((await screen.findByRole("tooltip")).textContent).toBe("The code puts base in front of this path, and Graphvein can't read its value. \"…\" stands for it.");
     // Said once above the callers, whole on each caller's marker, never
     // by the id of a row.
     expect(screen.getByTestId("assumption-line").textContent).toMatch(/rest on 2 assumptions · Show$/);
@@ -47,9 +49,9 @@ describe("EndpointDetailView", () => {
     expect(marks.some((t) => t.startsWith("Assumes that the route is served below a prefix the code does not fix") && t.includes("and that the call's unknown base") || t.includes("The call's unknown base"))).toBe(true);
     for (const t of marks) expect(t).not.toMatch(/UP-V/);
     // Row UP-37: the Precise route label does not
-    // cover unknown-prefix paths; the "…" block marks them unverified.
+    // cover unknown-prefix paths; the mark beside the badge says so.
     expect(d.precision?.unverified).toContain("prefix-unknown paths");
-    expect(screen.getByTestId("prefix-unknown-paths").querySelector("[data-testid='unverified-prefix-unknown paths']")).not.toBeNull();
+    expect(document.querySelector("[data-testid='unverified-prefix-unknown paths']")).not.toBeNull();
   });
 
   it("shows a route whose every path an earlier mount takes as shadowed, never not mounted", () => {
@@ -104,14 +106,22 @@ describe("EndpointDetailView", () => {
     d.endpoint.attributes = { ...d.endpoint.attributes, paths: [{ template: "/agents/{id}", resolution: "literal", scope: "test" }, { template: "/api/agents/{id}", resolution: "literal" }] };
     const { unmount } = render(<EndpointDetailView detail={d} summary={undefined} openGap={vi.fn()} tab="callers" />);
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("/api/agents/{id}");
-    expect(screen.getByTestId("composed-paths").textContent).toContain("2 composed paths/agents/{id}");
+    // The paths stand behind "2 paths", closed, and open in place.
+    const button = screen.getByRole("button", { name: "2 paths" });
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getByTestId("composed-paths").textContent).toBe("");
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById(button.getAttribute("aria-controls") ?? "")?.textContent).toMatch(/^\/agents\/\{id\}literaltest.*\/api\/agents\/\{id\}literal$/);
     unmount();
     // Only a test mounts it whole, production below an unknown prefix.
     d.endpoint.attributes = { ...d.endpoint.attributes, paths: [{ template: "/agents/{id}", resolution: "literal", scope: "test" }], unresolved_prefix_paths: [{ template: "/agents/{id}", prefix_reason: "route_prefix_unresolved" }] };
     render(<EndpointDetailView detail={d} summary={undefined} openGap={vi.fn()} tab="callers" />);
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("…/agents/{id}");
     expect(screen.getByTestId("prefix-unknown-badge")).toBeTruthy();
-    expect(screen.getByTestId("composed-paths").textContent).toContain("1 composed path/agents/{id}");
+    // Open is remembered, and the path with the unknown prefix says why.
+    expect(screen.getByRole("button", { name: "2 paths" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByTestId("composed-paths").textContent).toContain('…/agents/{id}The code puts a path in front of this route that Graphvein can\'t read, for example one from configuration. "…" stands for it.');
   });
 
   it("speaks of several paths as several", () => {
@@ -143,7 +153,7 @@ describe("EndpointDetailView", () => {
     document.body.innerHTML = "";
     d.endpoint.attributes = { ...d.endpoint.attributes, paths: [{ template: path, resolution: "literal", assumptions: ["GR-V5"] }, { template: `/v2${path}`, resolution: "literal" }] };
     view(d, vi.fn(), "callers");
-    expect(screen.getByTestId("composed-paths").textContent).toContain("2 composed paths");
+    expect(screen.getByRole("button", { name: "2 paths" })).toBeTruthy();
     expect(screen.queryByTestId("composed-path-same")).toBeNull();
     // One of them is a fact: the route is one too.
     expect(screen.queryByTestId("path-inferred")).toBeNull();
@@ -226,11 +236,12 @@ describe("EndpointDetailView", () => {
     expect(items[0]?.textContent).toContain("src/a.ts:3, src/b.ts:4");
   });
 
-  it("shows a Next.js route whose basePath is not read as prefix unknown (T033 U6)", () => {
+  it("shows a Next.js route whose basePath is not read as prefix unknown (T033 U6)", async () => {
     const d = detailGolden("unknown-prefix-next-endpoint");
     view(d, vi.fn(), "callers");
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("…/api/search");
-    expect(screen.getByTestId("prefix-unknown-paths").textContent).toContain("the Next.js basePath is not read as a literal");
+    fireEvent.focus(screen.getByTestId("prefix-unknown-badge"));
+    expect((await screen.findByRole("tooltip")).textContent).toBe("Graphvein can't read the basePath in the Next.js configuration. \"…\" stands for it.");
   });
 
   it("shows the state without a linked caller with its two buttons and no dynamic call attached", () => {
@@ -284,8 +295,11 @@ describe("EndpointDetailView", () => {
 
   it("shows a documenting OpenAPI operation", () => {
     view(detailGolden("api-endpoint-route"), vi.fn(), "overview");
+    const line = screen.getByTestId("openapi-line");
+    expect(line.getAttribute("aria-expanded")).toBe("false");
+    expect(line.textContent).toMatch(/^DocumentedlistItems \S+\.(json|ya?ml):\d+$/);
+    fireEvent.click(line);
     const o = screen.getByTestId("openapi-state");
-    expect(o.textContent).toContain("Documented");
     expect(o.textContent).toContain("listItems");
     expect(o.textContent).toContain("Inferred · 0.9");
     expect(o.textContent).toContain("responses 200");
@@ -293,12 +307,12 @@ describe("EndpointDetailView", () => {
 
   it("says not in any spec, or no spec indexed", () => {
     view(detailGolden("api-endpoint-route-never"), vi.fn(), "overview");
-    expect(screen.getByTestId("openapi-state").textContent).toBe("Not in any indexed spec");
+    expect(screen.getByTestId("openapi-none").textContent).toBe("Not in any indexed spec");
   });
 
-  it("says no spec indexed when there is none", () => {
+  it("has no OpenAPI line in a repository without a description", () => {
     view(detailGolden("api-statuses-endpoint-route"), vi.fn(), "overview");
-    expect(screen.getByTestId("openapi-state").textContent).toBe("No OpenAPI spec indexed");
+    expect(screen.queryByTestId("openapi-section")).toBeNull();
   });
 
   it("renders a Tauri command with registration, handler and the wrapper footnote", () => {
@@ -310,7 +324,7 @@ describe("EndpointDetailView", () => {
     expect(detail.textContent).toContain("generate_handler! entry");
     expect(detail.textContent).toContain("app/src/commands.rs:2");
     expect(detail.textContent).toContain("Fact");
-    expect(screen.queryByTestId("openapi-state")).toBeNull();
+    expect(screen.queryByTestId("openapi-section")).toBeNull();
     // The wrapper footnote is on the Callers tab.
     expect(openGap).not.toHaveBeenCalled();
   });
@@ -323,6 +337,37 @@ describe("EndpointDetailView", () => {
     expect(detail.textContent).toContain("'use server' module");
     expect(detail.textContent).toContain("next/app/actions.ts:5");
     expect(detail.textContent).not.toContain("generate_handler!");
+  });
+
+  it("renders a remote procedure with its framework, type and other paths (ADR 0104)", () => {
+    view(detailGolden("rpc-endpoint-inline"), vi.fn(), "overview");
+    const detail = screen.getByTestId("endpoint-detail");
+    expect(screen.getByRole("heading", { name: "article.all" })).toBeTruthy();
+    expect(detail.textContent).toContain("Procedures");
+    expect(detail.textContent).toContain("tRPC");
+    expect(detail.textContent).toContain("query");
+    expect(screen.getByTitle("Also at post.all").textContent).toBe("1 more path");
+    expect(detail.textContent).toContain("Function written in the router");
+    expect(detail.textContent).not.toContain("generate_handler!");
+  });
+
+  it("shows where the handler of an Effect RPC procedure stands and what it rests on (ADR 0137)", () => {
+    view(detailGolden("effect-endpoint-inline"), vi.fn(), "overview");
+    const detail = screen.getByTestId("endpoint-detail");
+    expect(detail.textContent).toContain("Effect RPC");
+    expect(detail.textContent).toContain("procedure definition");
+    expect(detail.textContent).not.toContain("router");
+    expect(detail.textContent).toContain("src/open.ts:14");
+    expect(screen.getByTitle(/^The group Jobs in src\/open\.ts is built when the code runs/).textContent).toBe("inferred");
+  });
+
+  it("lists a remote procedure's calls and says what their links rest on", () => {
+    view(detailGolden("rpc-endpoint-handler"));
+    const detail = screen.getByTestId("endpoint-detail");
+    expect(detail.textContent).toContain("Posts");
+    expect(detail.textContent).toContain("1 of 3 callers rests on 1 assumption");
+    fireEvent.click(screen.getAllByRole("button", { name: /^Details of/ })[0] as HTMLElement);
+    expect(detail.textContent).toContain("posts.count.useQuery");
   });
 
   it("lists a server action's uses as callers", () => {

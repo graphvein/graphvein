@@ -19,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "state": "fresh"
         },
@@ -111,11 +111,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -205,11 +205,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-71",
+            "extractor_current": "extractors-72",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-71"
+            "indexer_version": "extractors-72"
           },
           "reused": true,
           "state": "fresh",
@@ -308,7 +308,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Who calls this function or route? Stored call paths up to depth (default 1, a route 2; at most 10), with provenance and confidence = weakest edge, the caps that bound, '? not modelled' ends and, for a route, near misses. An empty result with a bound cap means unknown beyond the cap, not none.",
+      "description": "Who calls this function, route, Supabase function or edge function, or uses this storage bucket? Stored call paths up to depth (default 1, a route 2; at most 10), with provenance and confidence = weakest edge, the caps that bound, '? not modelled' ends and, for a route, near misses. An empty result with a bound cap means unknown beyond the cap, not none.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -377,7 +377,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "The full path from UI code and client calls through routes and handlers to tables, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'. A step through an inferred CLI command or MCP tool says 'may' and names the assumptions to verify.",
+      "description": "The full path from UI code and client calls through routes and handlers to tables, Supabase functions, edge functions and storage buckets, up (towards callers), down (towards callees and tables) or both, from a node or a component: members per step with the edge wording, row and tier (fact or inferred with the weakest confidence), table edges with their access verification. Depth default 6, at most 10; bound caps, '? not modelled' ends and edges not followed are reported. An end is never 'unused'. A step through an inferred CLI command or MCP tool says 'may' and names the assumptions to verify.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -578,6 +578,72 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "Why is it built this way? The decision records (ADRs, RFCs, enhancement proposals) kept as files: title, status as written, date, which record replaces which, and the files, routes and services each names. names lists the records that name a file or route; record answers one record. A status without one agreed meaning is given as written. Read the file for the reasoning itself.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "folder": {
+            "description": "one record folder, as the summary lists it",
+            "type": "string"
+          },
+          "left_out": {
+            "description": "list the files of record folders that are no records, each with its reason, in place of the records",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "records, or names of one record, per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "names": {
+            "description": "only records that name this: a file path, node identity, 'METHOD /path' or a stored name",
+            "type": "string"
+          },
+          "record": {
+            "description": "path of one record: answers what it states and everything it names",
+            "type": "string"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "status": {
+            "description": "proposed, accepted, rejected, deprecated, superseded, as_written (a status with no single agreed meaning) or not_read",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "decisions",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Decision records"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "What does this route do? Handler, request and response shape by section state, callers with their stored edges and match, and near misses (candidates, never callers). target: identity, 'METHOD /path' as served, or a name. A CLI command or MCP tool states its tier first: fact, or inferred with the assumptions to verify; a fact one's inferred details come apart with theirs.",
       "inputSchema": {
         "additionalProperties": false,
@@ -684,7 +750,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
             "type": "string"
           },
           "uncalled": {
@@ -1032,6 +1098,68 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
+      "description": "What do the code and the deployment files declare about security? Without arguments: what to look at first, one entry per cause in a fixed order that is no rating (routes that write without a login check seen, places of passwords and tokens, databases Compose files publish, calls to outside systems without encryption, what decides a login check that is not known), with the counts of each kind. kind lists the rows: login_checks (state), passwords (name, file and line, never the value), outside_systems (public hosts the code calls, encrypted or not, then the calls whose address is not known), ports or uncalled_routes (no caller found, or not known). Nothing is tested: 'none seen' is never 'none', and not_known is never 'no check'.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "next_cursor of a previous page",
+            "type": "string"
+          },
+          "detail": {
+            "description": "compact (default) or full (every field of the view, all keys of an entry, the files not searched)",
+            "type": "string"
+          },
+          "kind": {
+            "description": "list the rows of one kind: login_checks, passwords, outside_systems, ports or uncalled_routes; without it the answer is what to look at first",
+            "type": "string"
+          },
+          "limit": {
+            "description": "results per page (default 50, at most 500)",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "project mode: the member (required when the project has several)",
+            "type": "string"
+          },
+          "state": {
+            "description": "login_checks only: none_seen (default), not_known, seen, declared or all",
+            "type": "string"
+          },
+          "tests": {
+            "description": "passwords, outside_systems and ports: list rows in test files too",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "name": "security",
+      "outputSchema": {
+        "required": [
+          "tool",
+          "envelope",
+          "freshness",
+          "request",
+          "summary",
+          "results",
+          "unknowns",
+          "assumptions",
+          "bounds",
+          "page",
+          "labels",
+          "omitted"
+        ],
+        "type": "object"
+      },
+      "title": "Security overview"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
       "description": "Show the current lines of a node, highlighted only when they are proven to be the indexed ones; any other state is shown with its reason.",
       "inputSchema": {
         "additionalProperties": false,
@@ -1208,7 +1336,7 @@
             "type": "string"
           },
           "kind": {
-            "description": "one kind: route_prefix, client_wrapper, env_base, unplaced_outbound or ignore_folder (default: every kind)",
+            "description": "one kind: route_prefix, client_wrapper, env_base, unplaced_outbound, ignore_folder, decision_folder or include_folder (default: every kind)",
             "type": "string"
           },
           "limit": {
@@ -1249,10 +1377,14 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "What Graphvein could not link: the calls of a transport by status (dynamic, unmatched, ambiguous, ...) with their reasons, never links, and the endpoints with no stored caller in this scope, worded only so ('no stored caller', never 'dead').",
+      "description": "What Graphvein could not link: the calls of a transport by status (dynamic, unmatched, ambiguous, ...) with their reasons, never links, and the endpoints with no stored caller in this scope, worded only so ('no stored caller', never 'dead'). The first page also says in the web UI's words what could not be read, by cause; cause gives the whole list behind one.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "cause": {
+            "description": "the whole list behind one cause of the summary's not_read (such as route_paths) instead of calls and endpoints",
+            "type": "string"
+          },
           "cursor": {
             "description": "next_cursor of a previous page",
             "type": "string"
@@ -1282,7 +1414,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, cli (CLI commands) or mcp (MCP tools)",
+            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
             "type": "string"
           }
         },

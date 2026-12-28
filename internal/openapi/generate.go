@@ -454,7 +454,7 @@ func (g *generator) candidates(r *routeInfo) []candidate {
 			Text: "the basePath of the Next.js project in " + project + " is not a literal (read from the environment or a condition)"}
 	} else {
 		u.Reason = UnresolvedNoPath
-		u.Unknown = Unknown{Part: PartMount, Text: "no chain from an app to this registration is proven: a mount, prefix or router argument on the way is not read as a constant"}
+		u.Unknown = Unknown{Part: PartMount, Text: "Graphvein can't follow every step from the app to this route, so its full path is not known"}
 		if d, ok := g.unknown[r.file+"\x00"+r.spanText]; ok {
 			u.Unknown.Diagnostic, u.Unknown.Expression, u.Unknown.Text = d.Diagnostic, d.Expression, d.Text
 		}
@@ -911,9 +911,9 @@ type diagnosticPart struct{ Diagnostic, Expression, Text string }
 
 // unknownTexts say what each diagnostic means for the route it names.
 var unknownTexts = map[string]string{
-	"route_unmounted":               "the router or app this route is registered on is not mounted on any app Graphvein can prove",
-	"route_mount_unresolved":        "the router argument of a mount on the way to this route is not read",
-	"route_prefix_unresolved":       "a prefix on the way to this route is not read as a constant",
+	"route_unmounted":               "Graphvein found no app that this route's router is mounted on",
+	"route_mount_unresolved":        "Graphvein can't follow how the router of this route is mounted",
+	"route_prefix_unresolved":       "the code puts a path in front of this route that Graphvein can't read",
 	"route_trailing_slash_unproven": "a trailing slash on the way to this route is answered differently by axum versions and the crate's axum version is not proven within the checked ones",
 }
 

@@ -80,7 +80,7 @@ export function LabelSetting({ labelledBy }: { labelledBy?: string }) {
           );
         })}
       </div>
-      {!state.saved && state.source === "browser" && <div className="text-[11px] text-stale">Not saved: lasts until the page reloads</div>}
+      {!state.saved && state.source === "browser" && <div className="text-[11px] text-stale-text">Not saved: lasts until the page reloads</div>}
     </div>
   );
 }
