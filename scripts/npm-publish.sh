@@ -15,7 +15,11 @@ if [ $# -ne 2 ]; then
   echo 'usage: bash scripts/npm-publish.sh FOLDER LIST' >&2
   exit 2
 fi
-folder=$1
+# npm takes "folder/file.tgz" for a repository on GitHub; "./" makes it a file.
+case $1 in
+  /* | ./* | ../*) folder=$1 ;;
+  *) folder=./$1 ;;
+esac
 list=$2
 wait_seconds=${NPM_PUBLISH_WAIT:-10}
 

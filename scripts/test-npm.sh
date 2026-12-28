@@ -111,6 +111,7 @@ if [ "$goos" = windows ]; then
   printf 'npm package checks passed.\n'
   exit 0
 fi
+scripts=$PWD/scripts
 mkdir "$tmp/fake" "$tmp/state"
 cat > "$tmp/fake/npm" <<'FAKE'
 #!/usr/bin/env bash
@@ -128,6 +129,10 @@ if [ "$1" = view ]; then
   printf '%s\n' "${2##*@}"
   exit 0
 fi
+case $2 in
+  /* | ./* | ../*) ;;
+  *) echo "npm would take $2 for a repository on GitHub" >&2; exit 1 ;;
+esac
 spec=$(tar -xOzf "$2" package/package.json | node -p "const p = JSON.parse(require('fs').readFileSync(0, 'utf8')); p.name + '@' + p.version")
 printf '%s\n' "$spec" "$*" | sed "s|$PACKAGES/||" >> "$STATE/log"
 : > "$STATE/$(printf '%s' "$spec" | tr '/' '+')"
@@ -158,6 +163,17 @@ publish "$tmp/list" >/dev/null
 diff "$tmp/want" "$tmp/state/log"
 publish "$tmp/list" >/dev/null
 diff "$tmp/want" "$tmp/state/log"
+
+# The npm workflow names the folder without "./". npm itself, asked with the
+# script's path, takes it for a file, and the plain path for a repository.
+rm -rf "$tmp/state" && mkdir "$tmp/state"
+(cd "$tmp" && STATE="$tmp/state" LATEST=0.0.0 PACKAGES=./packages NPM_PUBLISH_WAIT=0 PATH="$tmp/fake:$PATH" \
+  bash "$scripts/npm-publish.sh" packages list >/dev/null)
+diff "$tmp/want" "$tmp/state/log"
+(cd "$tmp" && npm publish "./packages/graphvein-0.0.0-test.tgz" --dry-run --tag next >/dev/null 2>&1) || {
+  echo 'test-npm: npm does not take the path of a package for a file' >&2
+  exit 1
+}
 
 # The tag of a version: an older release does not take the newer one's place.
 tag() { # VERSION LATEST PRERELEASE WANT
