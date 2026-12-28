@@ -151,6 +151,31 @@ func (s System) slash(p string) string {
 	return p
 }
 
+// clean is path.Clean for full paths, which on Windows start with a drive or
+// with the two slashes of a network folder.
+func (s System) clean(p string) string {
+	p = s.slash(p)
+	c := path.Clean(p)
+	switch {
+	case s.OS != "windows":
+	case strings.HasPrefix(p, "//") && len(c) > 1:
+		return "/" + c
+	case len(c) == 2 && c[1] == ':':
+		return c + "/" // "C:" alone means the current folder of that drive
+	}
+	return c
+}
+
+// parent is the folder above dir, and dir itself at the top.
+// path.Dir would go on to "." there, which names the current folder.
+func (s System) parent(dir string) string {
+	dir = s.clean(dir)
+	if s.OS == "windows" && (strings.HasSuffix(dir, ":/") || strings.LastIndex(dir, "/") == 1) {
+		return dir // a drive, or the computer of a network folder
+	}
+	return s.clean(dir[:max(strings.LastIndex(dir, "/"), 1)])
+}
+
 // native writes a path the way this system shows it. Paths are compared and
 // written to settings with forward slashes (slash); what the user reads never
 // has them on Windows, so one folder looks the same in every line.
@@ -355,11 +380,11 @@ func (s System) notes(p *Plan) {
 // project's, "" when it does not.
 func (s System) inside(file string, t Target) string {
 	in := func(file, top string) bool {
-		for dir := path.Dir(s.slash(file)); ; dir = path.Dir(dir) {
+		for dir := s.parent(file); ; dir = s.parent(dir) {
 			if s.samePath(dir, top) {
 				return true
 			}
-			if dir == path.Dir(dir) {
+			if dir == s.parent(dir) {
 				return false
 			}
 		}
@@ -380,9 +405,9 @@ func (s System) inside(file string, t Target) string {
 func (s System) upwards(t Target) []string {
 	top := s.top(t.Path)
 	var out []string
-	for dir := path.Clean(s.slash(t.Path)); ; dir = path.Dir(dir) {
+	for dir := s.clean(t.Path); ; dir = s.parent(dir) {
 		out = append(out, dir)
-		if dir == top || dir == path.Dir(dir) {
+		if dir == top || dir == s.parent(dir) {
 			return out
 		}
 	}
@@ -436,12 +461,12 @@ func (s System) leaveProject(p *Plan, found []entry) []entry {
 
 // top is the nearest folder from dir upwards that holds .git, else dir.
 func (s System) top(dir string) string {
-	dir = path.Clean(s.slash(dir))
-	for at := dir; ; at = path.Dir(at) {
+	dir = s.clean(dir)
+	for at := dir; ; at = s.parent(at) {
 		if s.Exists(at + "/.git") {
 			return at
 		}
-		if at == path.Dir(at) {
+		if at == s.parent(at) {
 			return dir
 		}
 	}

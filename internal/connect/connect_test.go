@@ -427,3 +427,82 @@ func TestApply(t *testing.T) {
 		t.Errorf("left over: %v", left)
 	}
 }
+
+// TestParent: the way up from a full path ends at the top of its drive, and
+// never at ".", which would be the current folder.
+func TestParent(t *testing.T) {
+	for _, c := range []struct {
+		os, from string
+		want     []string
+	}{
+		{"windows", `C:\Users\ada\.codex`, []string{"C:/Users/ada", "C:/Users", "C:/", "C:/"}},
+		{"windows", `D:\`, []string{"D:/"}},
+		{"windows", `D:`, []string{"D:/"}},
+		{"windows", `\\nas\src\shop`, []string{"//nas/src", "//nas", "//nas"}},
+		{"linux", "/home/ada/", []string{"/home", "/", "/"}},
+	} {
+		dir := c.from
+		for i, want := range c.want {
+			if dir = (System{OS: c.os}).parent(dir); dir != want {
+				t.Errorf("%s, %d folders above %s: %q, want %q", c.os, i+1, c.from, dir, want)
+			}
+		}
+	}
+}
+
+// TestWindowsCurrentFolder: Windows takes "." and "C:" for the current folder.
+// Run in the repository, connect once took the user's settings for a part of it.
+func TestWindowsCurrentFolder(t *testing.T) {
+	for _, cwd := range []string{"D:/src/shop", "C:/src/shop"} {
+		for _, id := range []string{"codex", "opencode", "t3-code", "antigravity", "claude"} {
+			c := computer{os: "windows", home: `C:\Users\ada`, exe: `C:\npm\graphvein.exe`, programs: everything, openCode: "1.19.6", files: map[string]string{cwd + "/.git/HEAD": ""}}
+			s := c.system()
+			s.SameFile = func(a, b string) bool {
+				here := func(p string) string {
+					if p == "." || p == "C:" && strings.HasPrefix(cwd, "C:") {
+						return cwd
+					}
+					return p
+				}
+				return here(a) == here(b)
+			}
+			p, err := s.Make(agent(t, id), Target{Path: strings.ReplaceAll(cwd, "/", `\`)}, false)
+			if err != nil || p.Manual != "" || p.State != Add {
+				t.Errorf("%s in %s: state %d, %q, %v", id, cwd, p.State, p.Manual, err)
+			}
+		}
+	}
+}
+
+// TestInsideTheRepository connects from a folder of the repository, on the
+// system the test runs on: settings in the home folder are outside it.
+func TestInsideTheRepository(t *testing.T) {
+	home, shop := t.TempDir(), filepath.Join(t.TempDir(), "shop")
+	if err := os.MkdirAll(filepath.Join(shop, "src"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, repository := range []bool{false, true} {
+		if repository {
+			if err := os.Mkdir(filepath.Join(shop, ".git"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, cwd := range []string{shop, filepath.Join(shop, "src"), home} {
+			t.Chdir(cwd)
+			s, err := ThisSystem()
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.Home, s.Getenv = home, func(string) string { return "" }
+			s.Executable = filepath.Join(home, "bin", "graphvein")
+			for _, a := range Agents {
+				if why := s.inside(s.folders(a)[0]+"/settings", Target{Path: shop}); why != "" {
+					t.Errorf("%s, Git repository %v, in %s: %s", a.ID, repository, cwd, why)
+				}
+			}
+			if why := s.inside(filepath.Join(shop, ".codex", "config.toml"), Target{Path: shop}); why == "" {
+				t.Errorf("Git repository %v, in %s: a file of the repository counts as outside", repository, cwd)
+			}
+		}
+	}
+}
