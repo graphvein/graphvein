@@ -30,10 +30,14 @@
         {
           "path": "grammars/patches/javascript-0001-jsx.diff",
           "sha256": "c168a8ddfe34bcb9ac1f17462888055a3ad32f06782fb22dd61207c996d1e4ad"
+        },
+        {
+          "path": "grammars/patches/javascript-0002-template-escapes.diff",
+          "sha256": "c029fd204a1c3eec078c0d0853aaadd8de5475756bbdf4c50169210582a575e4"
         }
       ],
       "regenerate": "src/grammar.json",
-      "parser_sha256": "8ac31ef628f624005dd44f635ca4d45c38ff70709e22c3031fd31ac84bb4df6c"
+      "parser_sha256": "6fe9e84a5e26602b260d5d9b2dc038d6fdf4a6c03b8f0ae352425e8f424cbfdd"
     },
     {
       "name": "python",
@@ -67,9 +71,18 @@
       "source_sha256": "2dc241b97872c53195e01b86542b411a3c1a6201d9c946c78d5c60c063bba1ef",
       "abi": 15,
       "license": "MIT",
-      "status": "upstream prebuilt",
-      "asset": "https://github.com/zema1/wasitter/releases/download/v0.1.0/wasitter-go.wasm",
-      "asset_sha256": "2812c281eeee4a59ab27ae71595a625c1e50619507431a8f85f03edd361ae508"
+      "status": "built in CI",
+      "parser": "src/parser.c",
+      "scanners": [],
+      "language_function": "tree_sitter_go",
+      "patches": [
+        {
+          "path": "grammars/patches/go-0001-new-expr-generic-methods.diff",
+          "sha256": "845faf2933ea2bcc1c15d7ebd817b9f77b9116a9bd158c8d1ac1a240e6057905"
+        }
+      ],
+      "regenerate": "src/grammar.json",
+      "parser_sha256": "d3fc064dd379ef8b8b6457f6ebe1a9f0f8371a89d21b9ebce440cc9138d95cf9"
     },
     {
       "name": "typescript",
@@ -89,10 +102,14 @@
         {
           "path": "grammars/patches/typescript-0001-jsx-export-type.diff",
           "sha256": "8394c9fb4438637e786bce7e2784cae0c213edcc327298946576769879d3e6b5"
+        },
+        {
+          "path": "grammars/patches/typescript-0002-type-arguments.diff",
+          "sha256": "cb2f6e5b7d48ac82c5e71835d28f3fd89cd161d9f3ac8aa80f424aaa1ca05f1d"
         }
       ],
       "regenerate": "typescript/src/grammar.json",
-      "parser_sha256": "5c30855203ef0fc19633d325cd978dacb375a325fe64ee27cfe6cc6d62643235"
+      "parser_sha256": "a5ed67d23e2b7ec39ace9f80b597c93a8020b18bb46f3968b4ef780d0d589261"
     },
     {
       "name": "tsx",
@@ -112,10 +129,14 @@
         {
           "path": "grammars/patches/tsx-0001-jsx-export-type.diff",
           "sha256": "04dc2d9c202fdfe705654fa4ea19223d83e0e7fdf7fdf68c94f6c65f6f506aac"
+        },
+        {
+          "path": "grammars/patches/tsx-0002-type-arguments.diff",
+          "sha256": "2666ceec6cfe7bbc95ef38704e90fb95e00b28dc6db8ecbc1b8b4eb9d5637d74"
         }
       ],
       "regenerate": "tsx/src/grammar.json",
-      "parser_sha256": "469c1b4646984e8b3ca79110f59d68dcc8259cd456a6c024d7d296160f561f52"
+      "parser_sha256": "0389f76c0ea039ff6e0d95e972df16adb1ec7cee177013b86314221b6194b351"
     },
     {
       "name": "java",

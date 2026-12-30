@@ -7,10 +7,10 @@ must verify loading and reproducibility before review and redistribution.
 
 | Asset | Source pin | Licence | Notice |
 | --- | --- | --- | --- |
-| JavaScript | tree-sitter/tree-sitter-javascript v0.25.0, patched (ADR 0074) | MIT | javascript-LICENSE.txt; CI javascript-LICENSES.txt |
-| TypeScript, TSX | tree-sitter/tree-sitter-typescript v0.23.2, patched (ADR 0074) | MIT | typescript-LICENSE.txt, tsx-LICENSE.txt; CI typescript-LICENSES.txt, tsx-LICENSES.txt |
+| JavaScript | tree-sitter/tree-sitter-javascript v0.25.0, patched (ADR 0074, ADR 0152) | MIT | javascript-LICENSE.txt; CI javascript-LICENSES.txt |
+| TypeScript, TSX | tree-sitter/tree-sitter-typescript v0.23.2, patched (ADR 0074, ADR 0152) | MIT | typescript-LICENSE.txt, tsx-LICENSE.txt; CI typescript-LICENSES.txt, tsx-LICENSES.txt |
 | Rust | tree-sitter/tree-sitter-rust v0.24.2 | MIT | UPSTREAM_NOTICES.txt |
-| Go | tree-sitter/tree-sitter-go v0.25.0 | MIT | UPSTREAM_NOTICES.txt |
+| Go | tree-sitter/tree-sitter-go v0.25.0, patched (ADR 0152) | MIT | go-LICENSE.txt; CI go-LICENSES.txt |
 | Python | tree-sitter/tree-sitter-python v0.25.0 | MIT | UPSTREAM_NOTICES.txt |
 | Java | tree-sitter/tree-sitter-java v0.23.5 | MIT | UPSTREAM_NOTICES.txt |
 | HTML | tree-sitter/tree-sitter-html v0.23.2 | MIT | html-LICENSE.txt; CI html-LICENSES.txt |
@@ -29,8 +29,9 @@ LLVM submodule pin. Both submodule pins are recorded in the manifest. Zig's lice
 for existing assets, not claimed as the new build toolchain's licence.
 CI also retains every nested grammar licence, including Dart's bundled
 `tree_sitter/LICENSE`. The generated parsers are used without regeneration, except JavaScript,
-TypeScript and TSX (ADR 0074): their `src/grammar.json` is modified by the
-digest-checked patches in `grammars/patches/` and regenerated with the pinned
+TypeScript, TSX (ADR 0074, ADR 0152) and Go (ADR 0152): their
+`src/grammar.json`, and for TypeScript and TSX `common/scanner.h`, are modified
+by the digest-checked patches in `grammars/patches/` and regenerated with the pinned
 tree-sitter CLI, so those modules are built from modified MIT sources; the
 upstream grant is retained unchanged. No Node package dependencies or
 bindings are linked.

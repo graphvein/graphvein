@@ -1,10 +1,10 @@
 # CI grammar builds
 
 `manifest.yaml` uses JSON syntax (valid YAML 1.2) so CI can read it with Python's
-standard library. It records all eleven languages. Only the seven `built in CI`
-entries compile; the four remaining upstream assets (Go, Python, Rust, Java)
-are unchanged in the spike and production packages. JavaScript, TypeScript
-and TSX carry patches (ADR 0074): `patches` lists each `grammars/patches/*.diff`
+standard library. It records all eleven languages. Only the eight `built in CI`
+entries compile; the three remaining upstream assets (Python, Rust, Java)
+are unchanged in the spike and production packages. JavaScript, TypeScript,
+TSX (ADR 0074, ADR 0152) and Go (ADR 0152) carry patches: `patches` lists each `grammars/patches/*.diff`
 with its SHA-256, `regenerate` names the `src/grammar.json` the patch edits,
 and `parser_sha256` is the digest the regenerated `parser.c` must have. The
 builder verifies the patch digests, applies them with `git apply`, runs the
@@ -26,7 +26,7 @@ compiler flags and ABI bridge, while avoiding the official-repository/tag-only
 registry validation. No upstream runtime patch or fork is required by this
 build path. All four upstream bindings compile `src/scanner.c`; Angular's
 `src/html.scanner.c` is empty and is not compiled. Generated parsers are already
-present, so the pinned CLI regenerates only the three patched rows above
+present, so the pinned CLI regenerates only the four patched rows above
 (TypeScript and TSX move from ABI 14 to 15; ADR 0074 shows the trees are
 unchanged on every corpus).
 
