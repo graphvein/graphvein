@@ -541,6 +541,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 	}
 	relative := axumRelative(r.unknown, adjacent)
 	paths := map[string][]pathEntry{}
+	var server []Server
 	var visit func(string, string, bool, string, testscope.Scope, map[string]bool)
 	visit = func(key, prefix string, conditional bool, resolution string, scope testscope.Scope, seen map[string]bool) {
 		if seen[key] {
@@ -548,7 +549,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 		}
 		seen[key] = true
 		defer delete(seen, key)
-		paths[key] = append(paths[key], pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Scope: scope})
+		paths[key] = append(paths[key], pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Scope: scope, servers: server})
 		for _, m := range adjacent[key] {
 			visit(m.to, axumJoinPrefix(prefix, m.prefix), conditional || m.conditional, weaker(resolution, m.resolution), chainScope(scope, m.scope), seen)
 		}
@@ -561,6 +562,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 	}
 	sort.Strings(roots)
 	for _, root := range roots {
+		server = objectServer(root, r.objectFiles[root])
 		visit(root, "", false, "literal", testscope.Classify(r.objectFiles[root], r.rules), map[string]bool{})
 	}
 	mountsAbove := axumHopsAbove(r.unknown, relative, paths)
@@ -630,6 +632,7 @@ func LinkAxumShapes(files map[string]facts.Facts, modules *rust.ModuleResolver, 
 				p.Conditional = p.Conditional || reg.object.conditional
 				key := fastapiPathKey{p.Template, p.TrailingSlash}
 				if old, ok := unique[key]; ok {
+					p.servers = uniteServers(old.servers, p.servers)
 					p.Conditional = p.Conditional && old.Conditional
 					p.Scope = mergedScope(p.Scope, old.Scope)
 					if strength(old.Resolution) > strength(p.Resolution) {

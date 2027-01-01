@@ -634,6 +634,8 @@ type pathEntry struct {
 	// via is the chain that composed the entry (entry order);
 	// never stored.
 	via []viaStep
+	// servers are the roots that composed it (ServedPaths); never stored.
+	servers []Server
 }
 
 // mergeEntryAssumptions merges the assumptions of two entries for the
@@ -641,6 +643,7 @@ type pathEntry struct {
 // states one (a chain without it claims the path without the caveat);
 // the named wrappers and earlier entries are united.
 func mergeEntryAssumptions(old *pathEntry, p pathEntry) {
+	old.servers = uniteServers(old.servers, p.servers)
 	if len(old.Assumptions) == 0 || len(p.Assumptions) == 0 {
 		old.Assumptions, old.ServedThrough, old.MayAnswerFirst, old.AliasRegistrations, old.Texts = nil, nil, nil, nil, nil
 		return
@@ -805,6 +808,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 	// blocked names, per object, the mount prefixes no row reads that a
 	// chain reached it through (T028 review).
 	blocked := map[string][]string{}
+	var server []Server
 	var visit func(string, string, bool, bool, string, testscope.Scope, []string, map[string]bool)
 	visit = func(object, prefix string, optional, conditional bool, resolution string, scope testscope.Scope, aliases []string, seen map[string]bool) {
 		if seen[object] {
@@ -812,7 +816,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		}
 		seen[object] = true
 		defer delete(seen, object)
-		paths[object] = append(paths[object], aliasEntry(pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Optional: optional, Scope: scope}, aliases))
+		paths[object] = append(paths[object], aliasEntry(pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Optional: optional, Scope: scope, servers: server}, aliases))
 		for _, m := range mounts {
 			if m.from == object {
 				res := resolution
@@ -901,6 +905,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 	}
 	sort.Strings(rootKeys)
 	for _, root := range rootKeys {
+		server = objectServer(root, r.objectFiles[root])
 		conditional := false
 		if mounted[root] {
 			conditional = served[root]
@@ -1039,7 +1044,7 @@ func LinkWithResolver(files map[string]facts.Facts, modules *typescript.ModuleRe
 		var composed []pathEntry
 		for _, p := range paths[reg.object.key] {
 			for _, alternative := range read.alternatives {
-				composed = append(composed, aliasEntry(pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional || factoryConditional, Resolution: p.Resolution, Optional: p.Optional || read.optional, Scope: chainScope(p.Scope, registrationScope), Assumptions: p.Assumptions, AliasRegistrations: p.AliasRegistrations}, reg.aliases))
+				composed = append(composed, aliasEntry(pathEntry{Template: slashes(p.Template + "/" + alternative), Conditional: p.Conditional || factoryConditional, Resolution: p.Resolution, Optional: p.Optional || read.optional, Scope: chainScope(p.Scope, registrationScope), Assumptions: p.Assumptions, AliasRegistrations: p.AliasRegistrations, servers: p.servers}, reg.aliases))
 			}
 		}
 		for _, entry := range composed {

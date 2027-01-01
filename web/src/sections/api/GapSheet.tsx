@@ -89,7 +89,7 @@ export type Grouping = "reason" | "file" | "root" | "none";
 
 const EXPLANATION: Record<Gap["category"], string> = {
   unmatched: "No route or command fits what Graphvein read of the address.",
-  possible: "A route fits what Graphvein could read of the two paths, but the start of one of them isn't known, so these calls are not linked.",
+  possible: "A route fits, but Graphvein can't read the start of a path, or code that may answer first, so these calls are not linked.",
   dynamic: "The URL, method or command name is computed at runtime, so these calls are listed but not linked to any endpoint.",
   wrapper: "Inner call sites of wrapper functions; the wrapper's call sites are listed as calls instead.",
   ambiguous: "Several endpoints match equally, so none is linked.",
@@ -147,6 +147,7 @@ const GROUP_LABEL: Record<string, string> = {
   possible_route_call: "The start of the address isn't known",
   possible_route_route: "The start of the route's path isn't known",
   possible_route_both: "The start of the address and of the route's path isn't known",
+  possible_route_server: "Code that Graphvein can't read may answer first",
 };
 
 /** routeName is the method and path in a route's id. */

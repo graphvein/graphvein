@@ -1,11 +1,17 @@
 [
   {
     "attributes": {
+      "assumes": [
+        "LF-V1"
+      ],
       "base": "none",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "LF-V1"
+          ],
           "candidate_count": 0,
           "candidates": [
             "route:studio/server.ts#GET%20%2Apath"
@@ -14,6 +20,7 @@
           "match": "exact",
           "origin": null,
           "resolution": "literal",
+          "server_assumption": "this call goes to the server in `studio/server.ts`, the only one Graphvein found for it, and its route takes any address",
           "status": "linked",
           "template": "/gm-studio/panel"
         }
@@ -38,7 +45,7 @@
     "type": "node"
   },
   {
-    "confidence": 0.9,
+    "confidence": 0.3,
     "evidence": [
       {
         "file": "studio/client.ts",
@@ -189,11 +196,17 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "LF-V1"
+      ],
       "base": "none",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "LF-V1"
+          ],
           "candidate_count": 0,
           "candidates": [
             "route:cmd/shop/main.go#ANY%20%2F"
@@ -202,6 +215,7 @@
           "match": "exact",
           "origin": null,
           "resolution": "literal",
+          "server_assumption": "this call goes to the server in `cmd/shop/main.go`, like other calls of `web`, and its route takes any address",
           "status": "linked",
           "template": "/gm-settings/theme"
         }
@@ -226,7 +240,7 @@
     "type": "node"
   },
   {
-    "confidence": 0.9,
+    "confidence": 0.3,
     "evidence": [
       {
         "file": "web/client.ts",
@@ -471,6 +485,9 @@
       "path_count": 1,
       "paths": [
         {
+          "assumes": [
+            "LF-V1"
+          ],
           "candidate_count": 0,
           "candidates": [
             "route:cmd/shop/main.go#ANY%20%2F"
@@ -478,6 +495,7 @@
           "match": "exact",
           "origins": [],
           "resolution": "literal",
+          "server_assumption": "this call goes to the server in `cmd/shop/main.go`, like other calls of `web`, and its route takes any address",
           "status": "linked",
           "template": "/gm-settings/theme"
         }
@@ -507,7 +525,7 @@
     "type": "node"
   },
   {
-    "confidence": 0.9,
+    "confidence": 0.3,
     "evidence": [
       {
         "file": "web/openapi.yaml",

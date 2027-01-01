@@ -51,6 +51,9 @@ const (
 	// PhaseStarting is opening the writer store (and migrating it), before
 	// the scan.
 	PhaseStarting = "starting"
+	// PhaseCompacting is giving back the space of an older version's parse
+	// cache: once, in the first run after an update.
+	PhaseCompacting = "compacting"
 	// PhaseWriting is ingest: the snapshot is written into the run
 	// transaction.
 	PhaseWriting = "writing"
@@ -513,7 +516,12 @@ func WithStore(ctx context.Context, lease store.IndexLease, open func(context.Co
 	if err != nil {
 		return &StoreError{Err: err}
 	}
-	if err := s.Tidy(ctx); err != nil {
+	tidy := store.WithUpkeep(ctx, func() {
+		if hooks.Progress != nil {
+			hooks.Progress(Progress{Phase: PhaseCompacting})
+		}
+	})
+	if err := s.Tidy(tidy); err != nil {
 		slog.Warn("tidying the store failed; the next graphvein index retries", "error", err)
 	}
 	// Deferred so the store also closes, under the caller's lock, when fn

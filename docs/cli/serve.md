@@ -1787,7 +1787,9 @@ latest job, never walking the repository.
 - `job.phase`, non-null until the job ends (`ended_at` set; the job
   records its outcome, then releases the lock, so a document may show an
   ended job with `held_here` for a moment, never a free lock next to a job
-  that has not ended): `starting` (opening the writer store), `scanning`, `cache`
+  that has not ended): `starting` (opening the writer store), `compacting` (only
+  in the first run after an update from v0.4.4 or older: the space of the old
+  parse cache is given back), `scanning`, `cache`
   (fact cache lookups), `parsing`, `linking` (also saving the fact cache and
   writing the snapshot file), `writing` (ingest into the run transaction),
   `committing`, `finishing` (closing the writer store, after a commit or a
@@ -2608,7 +2610,7 @@ client_call, in this order:
 | `generated_output` | status `generated` (committed bundler output, ADR 0085) | Committed bundler output; its calls are not linked (clients.link_generated_output in graphvein.yaml links them) | `generated_output` (the marker row, `GB-1` ...) |
 | `external_host` | status `external` | The call goes to a host outside this repository: there is no endpoint here to link it to | the host, else null |
 | `service_not_known` | status `unplaced` | The service the call goes to is not known: `<the reason in words>` ("the base is not read"); without a stored reason, the first part alone | the stored `unplaced_reason`, else null |
-| `possible_route_call`, `possible_route_route`, `possible_route_both` | a path entry is `unmatched` and names routes that fit the part that is read (rows PR-1 and PR-2 of docs/extract/clients.md), for the first such entry; the code says which start is not read | Graphvein can't read the start of this address. The rest fits `<route>` (or `<n>` routes); `<route>` fits, but the start of its path isn't known; Graphvein can't read the start of this address. The rest fits `<route>`, whose start isn't known either | template |
+| `possible_route_call`, `possible_route_route`, `possible_route_both`, `possible_route_server` | a path entry is `unmatched` and names routes that fit the part that is read (rows PR-1 and PR-2 of docs/extract/clients.md), for the first such entry; the code says which start is not read, or that the route takes any address and other code may answer first (row LF-4) | Graphvein can't read the start of this address. The rest fits `<route>` (or `<n>` routes); `<route>` fits, but the start of its path isn't known; Graphvein can't read the start of this address. The rest fits `<route>`, whose start isn't known either; `<route>` takes any address, but Graphvein can't read `<code>` (`<file>:<line>`) [and `<n>` more], which may answer first | template |
 | `no_matching_route` | a path entry is `unmatched` and none names such a route | No route matches this method and path | `<method> <template>` |
 | `ambiguous` | a path entry is `ambiguous` | `<n>` routes match equally (`At least <n> ...` when no count is stored and ten are listed) | template |
 | `page_call_unplaced` | an AngularJS call has an `unplaced_reason` | The service this page call reaches is not proven: the reason in words | `page_note`, else the gateway form not read |

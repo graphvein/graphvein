@@ -233,6 +233,10 @@ type goLinker struct {
 	served       map[string][]goServe
 	servedKeys   map[string]bool
 	serveBlocked map[string]bool
+	// unixMemo caches unixOnly.
+	unixMemo map[*goRecord]bool
+	// unixFields caches fieldOnUnixSocket by field.
+	unixFields map[string]bool
 	// testServed are the routers a httptest server serves in the function
 	// that makes them (row GR-C6).
 	testServed map[string]bool

@@ -95,6 +95,7 @@ export function jobRunning(job: Job | null): boolean {
 
 const PHASE_WORDS: Record<string, string> = {
   starting: "starting",
+  compacting: "compacting the index, once after the update",
   scanning: "scanning",
   cache: "fact cache",
   parsing: "parsing",

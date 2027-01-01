@@ -490,7 +490,7 @@ func predictedFile(candidate, file string) bool {
 // Generated source, when scanned, remains authoritative over this bounded model.
 // Existing client attribute maps in the context are updated when a proven
 // mutator send must become a wrapper.
-func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver, sources map[string][]byte, specs, routes []contract.Node, root string, goPrograms map[string][]string, linked []contract.Edge, rules testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
+func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver, sources map[string][]byte, specs, routes []contract.Node, root string, goPrograms map[string][]string, unread []UnreadRegistration, linked []contract.Edge, rules testscope.Rules) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 	r := &resolver{files: files, modules: modules, defaults: map[string][]baseAssignment{}, memo: map[string]memoValue{}}
 	var projects []orvalProject
 	var diagnostics []contract.Diagnostic
@@ -532,7 +532,8 @@ func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver,
 	duplicates := map[string]int{}
 	transportDiagnostics := map[string]bool{}
 	client := r.withNextBases(newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources)))
-	program := newPrograms(routes, sources, goPrograms)
+	program := newPrograms(routes, sources, goPrograms, unread)
+	client = client.withOwnServers(program)
 	var unplaced []func(talks talkers)
 	for _, file := range facts.Paths(files) {
 		d := files[file].Routes

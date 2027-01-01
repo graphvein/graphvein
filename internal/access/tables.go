@@ -60,8 +60,15 @@ func declareTables(ctx context.Context, s Reader, repository string, out *Report
 			continue
 		}
 		entries := map[string]effectrpc.TableEntry{}
+		routes, err := spellings(ctx, s, repository, tableKey)
+		if err != nil {
+			return err
+		}
 		for _, e := range stored[at].Entries {
-			entries[tableKey(e.Key)] = e
+			written := tableKey(e.Key)
+			if name := routes.of(written); name == written || entries[name].Key == "" {
+				entries[name] = e
+			}
 		}
 		used := map[string]bool{}
 		for i := range out.Rows {
@@ -88,7 +95,7 @@ func declareTables(ctx context.Context, s Reader, repository string, out *Report
 		var names []string
 		unsure := 0
 		for _, e := range stored[at].Entries {
-			if !used[tableKey(e.Key)] && len(out.Rows) > 1 {
+			if !used[routes.of(tableKey(e.Key))] && len(out.Rows) > 1 {
 				names = append(names, e.Key)
 			}
 			if e.Unsure {

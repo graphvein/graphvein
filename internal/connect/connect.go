@@ -297,7 +297,7 @@ func (s System) Installed(a Agent) bool {
 		return s.editorFound(e)
 	}
 	if x, ok := extensions[a.ID]; ok {
-		return slices.ContainsFunc(editors, func(e editor) bool { _, found := s.findExtension(x, e); return found })
+		return slices.ContainsFunc(s.hosts(), func(e editor) bool { _, found := s.findExtension(x, e); return found })
 	}
 	if a.Program != "" {
 		if _, err := s.LookPath(a.Program); err == nil {

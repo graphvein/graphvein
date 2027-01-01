@@ -108,6 +108,12 @@ type route struct {
 	// unmounted is the path of a production route that nothing readable
 	// mounts (routes.UnmountedPath), read only by row UP-27.
 	unmounted []string
+	// server is the one that a path without a literal segment is taken to belong
+	// to (row LF-4), nil when nothing has decided it.
+	server *openServer
+	// own says whether a server that a test file makes for itself answers the
+	// calls of a file (row LF-7); nil for any other route.
+	own func(file string) bool
 }
 
 // nextFramework reports the frameworks whose routes are served from the
@@ -161,6 +167,10 @@ func newMatcher(nodes []contract.Node, proofs ...map[string]string) matcher {
 	var out matcher
 	for _, n := range nodes {
 		if n.Kind != "route" {
+			continue
+		}
+		if routes.UnixSocket(n) {
+			linkTag("LF-8")
 			continue
 		}
 		r := route{identity: n.Identity}
@@ -306,9 +316,16 @@ func (m matcher) commonWords(part []string) bool {
 // NX-L4). What still has none names the routes that fit the part of the address
 // that is read (possibleRoutes).
 func (m matcher) link(identity, file string, span contract.Span, attrs map[string]any) []contract.Edge {
-	edges := m.matched(identity, file, span, attrs)
 	method, ok := attrs["method"].(string)
 	path, valid := attrs["path_template"].(string)
+	before := maps.Clone(attrs)
+	m = m.ownServers(file, attrs)
+	edges := m.matched(identity, file, span, attrs)
+	if ok && valid && len(edges) > 0 {
+		if edges = m.placeOpen(edges, method, segments(path), before, attrs); edges == nil {
+			return nil
+		}
+	}
 	if len(edges) > 0 || attrs["status"] != "unmatched" || !ok || !valid {
 		return edges
 	}

@@ -827,6 +827,9 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 			paths[j].pathEntry = l.withEarlier(identity, paths[j].pathEntry)
 		}
 		attrs := map[string]any{"framework": reg.framework, "method": reg.method, "pattern": reg.pattern, "handler": nil, "handler_inline": false, "middleware": middleware, "paths": paths}
+		if l.onUnixSocket(reg.objects) {
+			attrs[unixSocket] = "unix_socket"
+		}
 		if reg.written != "" {
 			attrs["pattern"] = reg.written
 		}

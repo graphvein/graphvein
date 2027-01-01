@@ -230,6 +230,8 @@ writes MCP servers asks for no edition.
   these agents write to their files while they run. A write also deletes
   `FILE.graphvein-PID` files older than a day whose process is gone: a stopped
   run can leave one, with the whole settings in it.
+- An editor is found by its program. Settings and extensions that an uninstalled
+  one left behind say nothing (tried on Windows, 2027-01-01).
 - The list names the editors it finds. VS Code stands there without being found
   only when VS Code Insiders is not found either.
 - In WSL the command of the editor on Windows does not count, because it reads
@@ -244,9 +246,15 @@ entry of the profile's file, and does not list one in `mcp-config.json`. The ext
 extension Cline 4.1.30 starts it. GitHub Copilot CLI 1.0.128, Kilo CLI 7.9.1 and
 the package `@cline/core` 0.2.3 list it.
 
+On Windows 11 (2027-01-01): VS Code Insiders starts the entry of the shared file and
+finds 18 tools, the extension Cline 4.1.30 lists the same 18, and Kilo Code 7.11.3 shows
+it as connected. `--remove` left Cline's file as it was, and an empty `mcp` in Kilo
+Code's. npm replaced the program while VS Code Insiders ran it: it ended without an error and
+warned that it could not delete the old one.
+
 ### Known gaps
 
-- Microsoft's own builds of VS Code, Windows and macOS were not run here.
+- The normal VS Code of Microsoft and macOS were not tried.
 - Whether the user switched the server off inside VS Code, or trusts a folder, is
   not visible in a file. For an entry in the folder the text says that VS Code
   needs the trust.

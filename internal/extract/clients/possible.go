@@ -22,6 +22,10 @@ const (
 	possibleList   = "possible_routes"
 	possibleCount  = "possible_route_count"
 	possibleUnread = "possible_route_unread"
+	// possibleMissing are, for UnreadServer, the places that may answer in the
+	// route's place, at most ten, and their number.
+	possibleMissing      = "possible_route_missing"
+	possibleMissingCount = "possible_route_missing_count"
 )
 
 // Which start is not read.
@@ -29,6 +33,9 @@ const (
 	UnreadCall  = "call"
 	UnreadRoute = "route"
 	UnreadBoth  = "both"
+	// UnreadServer: both paths are known, but the route takes any address, and
+	// code that is not read may answer first (row LF-4).
+	UnreadServer = "server"
 )
 
 // maxPossibleRoutes bounds the list an address keeps.
@@ -218,6 +225,10 @@ type Possible struct {
 	Routes []PossibleRoute
 	Count  int
 	Unread string
+	// Missing are the places that may answer in the route's place, of
+	// MissingCount.
+	Missing      []string
+	MissingCount int
 }
 
 // PossibleRoute is one route that fits. Name is its method and path; empty in an
@@ -245,17 +256,25 @@ func PossibleOf(entry map[string]any) Possible {
 		return out
 	}
 	out.Unread, _ = entry[possibleUnread].(string)
-	switch n := entry[possibleCount].(type) {
+	out.Missing = stringValues(entry[possibleMissing])
+	out.Count = max(out.Count, storedCount(entry[possibleCount]))
+	out.MissingCount = max(len(out.Missing), storedCount(entry[possibleMissingCount]))
+	return out
+}
+
+// storedCount reads a stored number, typed or decoded from JSON.
+func storedCount(v any) int {
+	switch n := v.(type) {
 	case int:
-		out.Count = max(out.Count, n)
+		return n
 	case float64:
-		out.Count = max(out.Count, int(n))
+		return int(n)
 	case json.Number:
 		if i, err := n.Int64(); err == nil {
-			out.Count = max(out.Count, int(i))
+			return int(i)
 		}
 	}
-	return out
+	return 0
 }
 
 // StatusPossible is the group of the calls that are not linked although a route
@@ -293,6 +312,15 @@ func (p Possible) Text() string {
 		what = "1 route"
 	}
 	switch p.Unread {
+	case UnreadServer:
+		if p.MissingCount == 0 {
+			return what + " takes any address, but code that Graphvein can't read may answer first"
+		}
+		first := p.Missing[0]
+		if p.MissingCount > 1 {
+			first += fmt.Sprintf(" and %d more", p.MissingCount-1)
+		}
+		return what + " takes any address, but Graphvein can't read " + first + ", which may answer first"
 	case UnreadRoute:
 		if p.Count == 1 {
 			return what + " fits, but the start of its path isn't known"

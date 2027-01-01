@@ -141,7 +141,7 @@ export function PhaseList({ job }: { job: Job }) {
   const at = known ? PHASES.indexOf(phase as (typeof PHASES)[number]) : -1;
   return (
     <>
-      {phase !== null && !known && <p data-testid="reindex-raw-phase">Current phase: {phase}</p>}
+      {phase !== null && !known && <p data-testid="reindex-raw-phase">Current phase: {PHASE_LABELS[phase] ?? phase}</p>}
       <ul className="grid gap-1" data-testid="reindex-phases">
         {listed.map((p) => {
           const i = PHASES.indexOf(p);

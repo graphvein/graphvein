@@ -203,7 +203,7 @@ var legend = map[string]map[string]string{
 		"linked":         "the call has a stored link to an endpoint",
 		"dynamic":        "the call's URL is not evaluated: not linked",
 		"unmatched":      "no route or command fits what Graphvein read of the address: not linked",
-		"possible_route": "a route fits the part of the address or of its own path that Graphvein could read, but the start of one of them is not known: not linked, the reasons name the route",
+		"possible_route": "a route fits, but the start of the address or of its path is not known, or code that Graphvein could not read may answer first: not linked, the reasons name the route",
 		"ambiguous":      "several endpoints match equally well: not linked, candidates listed",
 		"test_only":      "only a test-scope endpoint matches: not linked",
 		"external":       "the call goes to a host outside this repository: there is no endpoint here to link it to",

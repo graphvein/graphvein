@@ -210,6 +210,9 @@ func assumptionTextOf(attrs map[string]any, id string) string {
 	if id == AssumeNextBase {
 		return NextBaseText(attrs)
 	}
+	if id == AssumeOpenServer {
+		return OpenServerText(attrs)
+	}
 	if id == AssumeSamePrefix {
 		if text := SamePrefixText(attrs); text != "" {
 			return text
@@ -306,7 +309,7 @@ func storedText(v any, id string) string {
 // the matched route path entry (routes.PathAssumptionText); "" for any
 // other id.
 func AssumptionText(id string) string {
-	if id == AssumePageBase || id == AssumePageRoot || id == AssumeOpenBase || id == AssumeOwnServer || id == AssumeNextBase || id == AssumeUserDeclaredWrapper || id == AssumeVersionedDocs || id == AssumeUserDeclaredEnvBase ||
+	if id == AssumePageBase || id == AssumePageRoot || id == AssumeOpenBase || id == AssumeOwnServer || id == AssumeNextBase || id == AssumeOpenServer || id == AssumeUserDeclaredWrapper || id == AssumeVersionedDocs || id == AssumeUserDeclaredEnvBase ||
 		id == outbound.AssumeDeclaredExternal || id == outbound.AssumeDeclaredExample || id == outbound.AssumeDeclaredHelper || id == outbound.AssumeDeclaredService {
 		// Their texts name the declaration or the copy:
 		// DeclaredWrapperText, VersionedDocsText.

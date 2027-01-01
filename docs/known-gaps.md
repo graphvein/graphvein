@@ -154,7 +154,7 @@ Each item links to the decision record (ADR) that describes it in full.
 ## Routes and calls
 
 - **Only the listed frameworks give routes.** Express, FastAPI, Axum,
-  Go `net/http`, chi, gin, echo v4 and gorilla/mux, Next.js, annotated
+  Go `net/http`, chi, gin, echo v4 and gorilla/mux, Next.js, Effect, annotated
   Spring MVC controllers, Angular and Tauri are read. A gorilla/mux route with a `Host`, `Headers`,
   `Queries`, `Schemes` or `MatcherFunc` matcher, or a path variable whose
   regexp can match `/`, is listed without a path; a mux route an earlier
@@ -207,8 +207,8 @@ Each item links to the decision record (ADR) that describes it in full.
   ([ADR 0153](adr/0153-effect-http-commands-and-tools.md)).
 - **Login checks are read with limits.** The state says what the code shows, not
   what a request gets: a check in a proxy or a gateway outside the repository is
-  not part of it. gorilla/mux routes, Tauri commands and Effect RPC procedures have
-  none; an object that holds the permission of each procedure counts when
+  not part of it. gorilla/mux routes, Tauri commands, Electron messages, and the routes and RPC
+  procedures of Effect programs have none; an object that holds the permission of each procedure counts when
   `access.tables` names it. A tRPC check that a library or an unread helper makes leaves the
   procedure not known, with the line that causes it. So does an answer that code outside
   the repository gives where a login is missing. Callers through gRPC, queues or a
@@ -258,7 +258,8 @@ Each item links to the decision record (ADR) that describes it in full.
   the MCP Go SDK and mcp-go. TypeScript and JavaScript: commander (also
   with `@commander-js/extra-typings`) and yargs commands, and the tools of
   the MCP TypeScript SDK v1 (`@modelcontextprotocol/sdk`) and of its v2
-  server package (`@modelcontextprotocol/server`). Python: click and
+  server package (`@modelcontextprotocol/server`), and the commands and
+  tools of programs written with Effect. Python: click and
   Typer commands and the tools of the MCP Python SDK and FastMCP. Rust:
   clap's derive and builder and rmcp's tool routers
   ([ADR 0103](adr/0103-cli-and-tool-table-entry-points.md), Revisions 4
@@ -330,6 +331,12 @@ Each item links to the decision record (ADR) that describes it in full.
   joins, or that is kept in a package variable filled at start is not
   recognised. Links to such routes have the lowest number
   ([ADR 0124](adr/0124-routes-behind-a-configured-base-path.md)).
+- **A route that takes every address gets a call only with evidence.** A route
+  such as `/` answers a call when the call's package talks to the same server, or
+  when Graphvein found no other. The link then names this assumption. When code
+  that Graphvein can't read may answer first, there is no link
+  ([client calls](extract/clients.md), row LF-4). A server made for a login that
+  listens on a fixed port outside Go is not told from a real one.
 - **A call with a possible route is not linked.** When the start of an address
   or of a route's path is not read, equal ends prove nothing, so the call stands
   under "Possible route, not linked" with the route that fits (rows PR-1 and
@@ -743,8 +750,8 @@ Each item links to the decision record (ADR) that describes it in full.
   up to about 0.35 GB per 1,000 files for TypeScript code with many
   routes or command-line programs, and up to about 0.6 GB per 1,000 files
   for large TypeScript monorepos (one of about 9,800 files peaked at
-  5.3 GB); a re-index after a change
-  needs about as much, up to a third more (6.1 GB there; measured on
+  5.3 GB, one of 11,947 at 7.4 GB with v0.4.5); a re-index after a change
+  needs about as much, up to a third more (6.1 GB and 7.9 GB there; measured on
   Linux with four workers; other systems may differ somewhat). A re-index
   that finds nothing changed ends after its scan. Excluding vendored and
   generated folders in `.graphveinignore` reduces what is held: one

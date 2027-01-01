@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"maps"
+	"slices"
 	"strings"
 	"testing"
 
@@ -210,6 +211,74 @@ func TestOneRowPerPath(t *testing.T) {
 	want := map[string]logincheck.State{"/admin/items": logincheck.Seen, "/open/items": logincheck.NoneSeen, "admin.list": logincheck.Seen, "open.list": logincheck.NoneSeen}
 	if !maps.Equal(got, want) || len(keys) != 4 || rep.Counts[logincheck.NotKnown] != 2 || len(rep.EntryPoints()) != 2 {
 		t.Errorf("rows %v, %d keys, counts %v", got, len(keys), rep.Counts)
+	}
+}
+
+// slashNodes are routes of which some are served with a slash at the end.
+type slashNodes struct{ pathNodes }
+
+func (slashNodes) Nodes(_ context.Context, _ string, q store.Query) ([]contract.Node, error) {
+	if q.Kind != "route" {
+		return nil, nil
+	}
+	node := func(id string, paths ...any) contract.Node {
+		return contract.Node{Kind: "route", Identity: "route:" + id, Attributes: map[string]any{"method": "GET", "pattern": "/", "framework": "fastapi", "paths": paths}}
+	}
+	path := func(template string, slash bool) any {
+		return map[string]any{"template": template, "resolution": "literal", "trailing_slash": slash}
+	}
+	return []contract.Node{node("items", path("/items", true)), node("users", path("/users", false)), node("both", path("/both", false), path("/both", true)),
+		node("a", path("/pair", false)), node("b", path("/pair", true)), node("root", path("/", true))}, nil
+}
+
+// TestSlashAtTheEnd: a row has the path the route is served at, and an entry of
+// access.open may be written with or without its slash when one route fits.
+func TestSlashAtTheEnd(t *testing.T) {
+	for _, c := range []struct {
+		entries []string
+		open    []string
+		unused  int
+	}{
+		{[]string{"/items/", "/users"}, []string{"/items/", "/users"}, 0},
+		{[]string{"/items", "/users/", "/both/"}, []string{"/both", "/items/", "/users"}, 0},
+		{[]string{"/items", "/items/"}, []string{"/items/"}, 0},
+		{[]string{"/pair"}, []string{"/pair"}, 0},
+		{[]string{"/gone/"}, nil, 1},
+	} {
+		var a config.Access
+		for _, e := range c.entries {
+			a.Open = append(a.Open, config.AccessOpen{Route: "GET " + e})
+		}
+		rep, err := Read(context.Background(), slashNodes{}, "r", Options{Access: a})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var open, all []string
+		for _, r := range rep.Rows {
+			all = append(all, r.Path)
+			if r.OpenByYou != nil {
+				open = append(open, r.Path)
+			}
+		}
+		slices.Sort(open)
+		slices.Sort(all)
+		if !slices.Equal(open, c.open) || len(rep.Unused) != c.unused {
+			t.Errorf("%v: open %v, want %v; unused %+v", c.entries, open, c.open, rep.Unused)
+		}
+		if want := []string{"/", "/both", "/items/", "/pair", "/pair/", "/users"}; !slices.Equal(all, want) {
+			t.Errorf("paths %v, want %v", all, want)
+		}
+	}
+	// A page of one route alone does not take the entry of another.
+	nodes, _ := slashNodes{}.Nodes(context.Background(), "r", store.Query{Kind: "route"})
+	for _, n := range nodes {
+		row, err := One(context.Background(), slashNodes{}, "r", n, Options{Access: config.Access{Open: []config.AccessOpen{{Route: "GET /pair"}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (row.OpenByYou != nil) != (n.Identity == "route:a") {
+			t.Errorf("%s: %v", n.Identity, row.OpenByYou)
+		}
 	}
 }
 

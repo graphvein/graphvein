@@ -238,15 +238,6 @@ class View {
     return { x: Math.round((b.x + dx) * SCALE), y: Math.round((b.y + dy) * SCALE), w: w * SCALE, h: h * SCALE };
   }
 
-  // zoom enlarges the map around a card until the card is that wide.
-  async zoom(card, width) {
-    const at = async () => this.page.locator(card).first().boundingBox();
-    const b = await at();
-    await this.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    for (let i = 0; i < 60 && (await at()).width < width; i++) { await this.page.mouse.wheel(0, -40); await this.page.waitForTimeout(40); }
-    await this.settle(300);
-  }
-
   // top scrolls an element to the upper edge of its scroller, less a margin.
   async top(locator, margin = 12) {
     await locator.first().evaluate((el, m) => {

@@ -687,6 +687,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 	for _, m := range mounts {
 		adjacent[m.from] = append(adjacent[m.from], m)
 	}
+	var server []Server
 	var visit func(string, string, bool, string, testscope.Scope, map[string]bool, []viaStep)
 	visit = func(key, prefix string, conditional bool, resolution string, scope testscope.Scope, seen map[string]bool, via []viaStep) {
 		if seen[key] {
@@ -701,7 +702,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 		base := prefix
 		prefix += p.text
 		resolution = weaker(resolution, p.resolution)
-		paths[key] = append(paths[key], pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Scope: scope, via: extendVia(via, viaStep{object: key, base: base})})
+		paths[key] = append(paths[key], pathEntry{Template: prefix, Conditional: conditional, Resolution: resolution, Scope: scope, via: extendVia(via, viaStep{object: key, base: base}), servers: server})
 		for _, m := range adjacent[key] {
 			start := prefix
 			if m.fromBase {
@@ -717,6 +718,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 	for _, key := range keys {
 		own, isServed := served[key]
 		if r.objects[key].kind == "app" && (!mounted[key] || isServed) {
+			server = objectServer(key, r.objects[key].file)
 			visit(key, "", mounted[key] && own, "literal", r.objects[key].scopeLabel, map[string]bool{}, nil)
 		}
 	}

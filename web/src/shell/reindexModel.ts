@@ -163,6 +163,7 @@ export { formatCount } from "@/lib/count";
 /** PHASE_LABELS names the phases in the details list. */
 export const PHASE_LABELS: Record<string, string> = {
   starting: "Starting",
+  compacting: "Compacting the index, once after the update",
   scanning: "Scanning",
   cache: "Fact cache",
   parsing: "Parsing",

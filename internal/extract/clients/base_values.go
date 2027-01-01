@@ -1606,7 +1606,7 @@ func ownAddresses(attrs map[string]any, paths []map[string]any) map[string]any {
 
 // StripBaseReading removes from an address what rows AB-1 to AB-3 put on it.
 func StripBaseReading(entry map[string]any) {
-	for _, k := range []string{openBase, closedBase, basePath, basePathFile, basePathRemoved, baseForm, otherServer, outsideServer, routesWithoutBase, writtenSibling, ownAddress, neverSent, ownBase, callSettings, possibleList, possibleCount, possibleUnread} {
+	for _, k := range []string{openBase, closedBase, basePath, basePathFile, basePathRemoved, baseForm, otherServer, outsideServer, routesWithoutBase, writtenSibling, ownAddress, neverSent, ownBase, callSettings, possibleList, possibleCount, possibleUnread, possibleMissing, possibleMissingCount, serverAssumption} {
 		delete(entry, k)
 	}
 }

@@ -9,6 +9,121 @@ Unreleased.
 
 ## [Unreleased]
 
+## [0.4.5] - 2027-01-01
+
+After the update, run `graphvein index` once for every repository and project. It
+corrects the login checks and the links named under Fixed, and it reads everything
+that is new here.
+
+### Security
+
+- More passwords and tokens are hidden in the code view, the text search, decision
+  records and the answers to coding agents: those written over several lines or in
+  lists, in comments, in options of commands, in headers such as `Authorization`, in
+  calls, templates and SQL seeds, and in Markdown (ADR 0157). Of 108 test files with a
+  password in different forms v0.4.4 showed a value in 71. The index did not hold these
+  values, so the update alone corrects this.
+- The server's answers hold no plain hash of a file any more. With the rest of the
+  file's text it let somebody confirm a guess at a hidden password.
+
+### Added
+
+- Callers for calls outside functions, in TypeScript, JavaScript and Go: in a route
+  handler written in place, an exported constant, a class field, a test or at the top
+  of a file (ADR 0148). seerr: 2,050 of 2,724 calls in production code have their
+  target (1,152 before).
+- `new X()` leads to the class and its constructor in TypeScript and JavaScript.
+- `graphvein callers` lists the places that hand a Go function over as a value, such
+  as `m.Post("/x", handler)`, and finds a tRPC or Effect RPC procedure by the path
+  that its clients use. Gitea: 1,398 of 1,405 route handlers have such a place or a
+  caller (69 before).
+- Programs written with Effect 3 and 4: requests of the HTTP client, the routes of
+  `HttpApi` and `HttpRouter`, commands and MCP tools (ADR 0153). T3 Code: 146 routes
+  and 101 of 105 tools; opencode: 216 of 217 routes; Cap: 218 of 218;
+  kaneo: all 105 commands.
+- Messages between the windows and the main process of Electron apps, linked by the name
+  of their channel, also through preload scripts and functions of the project (ADR 0155).
+  goose: 60 of 62 messages and 127 of 127 calls of pages; VoiceStudio: 110 of 110 and 165
+  of 165; T3 Code: 139 of 148 and 121 of 121. Most links are inferred and name what they assume.
+- Express apps and routers that a project's own functions make, Next.js
+  configurations wrapped by plugins such as `withSentryConfig`, addresses in settings
+  objects such as `createEnv`, and the Prisma client of another package of the
+  repository (ADR 0151). Ghost: 336 of 417 routes (1 before); langfuse: 237 of 237
+  Next.js routes (none before) and 2,058 of 2,340 places that use a table (444 before).
+- Current syntax of TypeScript and Go: tagged templates with type arguments,
+  `typeof import("x")` as a type argument, Go 1.26 `new(expr)` and Go 1.27 methods with
+  type parameters (ADR 0152). Files with them were left out before: 190 in T3 Code,
+  134 in langfuse, 57 in Gitea and 30 in Ghost.
+- Tables from previews of Drizzle 1.0, from the `Drizzle.Schema` resource of Alchemy
+  (ADR 0059) and from the Prisma schema of a Python project. AutoGPT: 125 tables
+  (3 before).
+- `access.tables` in `graphvein.yaml`: an object of the project that holds the
+  permission of each procedure or route counts as its login check, "declared by you"
+  (ADR 0154).
+- The architecture map shows the role of each component and why it has it; databases,
+  queues and gateways that a Compose file starts; and, under "All", every repository of
+  a project on one map (ADR 0156).
+- Libraries that are found and not read are named on every page whose list they
+  shorten, with the number of files that use them, in the answers to coding agents and
+  in exported files (ADR 0147). Routes that a project registers through a router of its
+  own are counted with their file, and SQL migrations of tools such as goose and
+  golang-migrate are named with their folder.
+- The code around a password, a published port and a call to an outside system opens in
+  the Security tables, with stars for every value Graphvein recognises (ADR 0157).
+- `graphvein connect` connects VS Code, VS Code Insiders, Cline and Kilo Code (ADR
+  0129).
+- `graphvein index` writes a line for each stage in a terminal, and `--force` indexes
+  again without changes. The app has "Force re-index" and "Re-index all".
+
+### Changed
+
+- The architecture map stands in fixed layers. A card keeps its place when you select,
+  zoom or open something (ADR 0156).
+- A run that finds nothing changed ends after comparing the files (ADR 0149).
+- The app draws a page from the index at once and compares the files beside it. The
+  first answers of the Overview are saved with an index of 64 MB or more, and a
+  request is finished when its page has gone (ADR 0149).
+- The parse cache is a file of its own, `index.db-cache`, which can be deleted while no
+  index run is going on (ADR 0150). The first index run rewrites the index file without it. With
+  Postgres it stays a table.
+- A call stands under "Possible route, not linked" when one route fits it but the start
+  of an address is not known, or code that is not read may answer first. It was "unmatched" before.
+- Places of passwords found by their name have the confidence 0.6 (0.9 before), after an
+  independent sample of code, build and deployment files in which 46 of 60 held one. Stand-ins such as
+  `mock-api-key`, names of variables and examples that a script prints are not listed any more.
+- What only imports a file that calls a changed function is not counted as reached by
+  the change any more, in TypeScript, JavaScript and Python.
+
+### Fixed
+
+- A route that takes every address (`/`) got calls that were meant for another server of
+  the same repository. It gets one now only when something says that the caller talks to
+  its server, and the link names that assumption.
+- "Login check seen" on a route or tRPC procedure without one: where several callers
+  share one function that makes the routes, each path has its own result now, and a
+  check that is called without `await` counts for nothing (ADR 0131).
+- "None seen" on a route that refuses through a method or helper of the project: the
+  helper is read, or the route is "not known" and names the line.
+- Routes of an Express app that is mounted in a form Graphvein can't read had a full
+  path and "none seen". They have no full path now.
+- An OpenAPI description was linked to the routes of any repository of a project with
+  the same methods and paths. It needs evidence of its server now, or a `consumes` entry
+  (ADR 0151). Sock Shop had 13 such links, all wrong.
+- Test code under names of the project's own, such as `*.servertest.ts`, stories and
+  Rust modules under `#[cfg(test)]`, counted as production code. Graphvein reads the
+  lists of vitest, jest and Playwright and who uses a file (ADR 0146).
+- `graphvein index` ran out of memory on Rust programs with a long condition such as
+  `a && b && c ...`, from v0.4.1 on.
+- The map could fail with "Invalid hitboxes" in a large repository.
+- `graphvein serve` did not start on an index of v0.4.2 or older. It opens now and offers a re-index.
+- Try it out suggests the port that the code or the Compose file names, and a framework's
+  usual port only without one.
+- Scopes of FastAPI's `Security()` stand in the OpenAPI document.
+- A dependency from a folder of the repository was shown as a package from outside.
+- A call whose first segment is open, such as `` `${API}/${x}/edit` ``, is not linked to
+  one of several resources any more.
+- `graphvein export --format csv --out x.csv` wrote a zip under that name. The file ends in `.zip` now.
+
 ## [0.4.4] - 2026-12-28
 
 After the update, run `graphvein index` once for every repository and project. It
@@ -1206,7 +1321,8 @@ is new here.
   by platform, so they are compared exactly only on the platform they were
   generated on, and as inclusions elsewhere. Indexing is unchanged.
 
-[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.4.4...HEAD
+[Unreleased]: https://github.com/graphvein/graphvein/compare/v0.4.5...HEAD
+[0.4.5]: https://github.com/graphvein/graphvein/releases/tag/v0.4.5
 [0.4.4]: https://github.com/graphvein/graphvein/releases/tag/v0.4.4
 [0.4.3]: https://github.com/graphvein/graphvein/releases/tag/v0.4.3
 [0.4.2]: https://github.com/graphvein/graphvein/releases/tag/v0.4.2

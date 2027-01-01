@@ -28,7 +28,8 @@ change reaches, but not whether anything stops working.
 Open [API](#/api) and select the count it falls under. Unmatched: the URL is
 known, but no route matches it. Dynamic: the URL is built at runtime.
 Wrapper: the call is inside a helper function, so the helper's own call sites
-are listed instead. [What Graphvein couldn't read](#/unread) lists these and
+are listed instead. Possible route, not linked: a route fits, but Graphvein
+can't read the start of a path, or code that may answer first. [What Graphvein couldn't read](#/unread) lists these and
 the other gaps in one place.
 
 If your project sends its requests through its own function (a

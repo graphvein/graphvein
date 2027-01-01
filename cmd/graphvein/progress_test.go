@@ -20,6 +20,9 @@ func TestProgressLines(t *testing.T) {
 			return indexrun.Progress{Phase: phase, Done: done, Total: total, Unit: unit, Counted: true}
 		}
 		p.report(indexrun.Progress{Phase: index.PhaseScanning})
+		if out.Len() == 0 {
+			t.Errorf("console %v: nothing says that the first stage began", console)
+		}
 		at = at.Add(1500 * time.Millisecond)
 		p.report(counted(index.PhaseParsing, 0, 1200, "files"))
 		at = at.Add(50 * time.Millisecond) // too soon to write again
@@ -70,7 +73,7 @@ func TestProgressIsQuietWithoutATerminal(t *testing.T) {
 	if watched, console := terminal(w); !watched || console {
 		t.Errorf("the pipe of a Git Bash window: watched %v, console %v", watched, console)
 	}
-	for phase := range map[string]bool{indexrun.PhaseStarting: true, index.PhaseScanning: true, index.PhaseCache: true, index.PhaseParsing: true, index.PhaseLinking: true, indexrun.PhaseWriting: true, indexrun.PhaseCommitting: true, indexrun.PhaseFinishing: true} {
+	for phase := range map[string]bool{indexrun.PhaseStarting: true, indexrun.PhaseCompacting: true, index.PhaseScanning: true, index.PhaseCache: true, index.PhaseParsing: true, index.PhaseLinking: true, indexrun.PhaseWriting: true, indexrun.PhaseCommitting: true, indexrun.PhaseFinishing: true} {
 		if stageNames[phase] == "" {
 			t.Errorf("stage %s has no name", phase)
 		}

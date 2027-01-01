@@ -428,7 +428,7 @@ var (
 	callPathKeys = keySet("template", "resolution", "status", "candidates", "candidate_count", "conditional", "base", "match", "origin",
 		"trailing_slash", "origin_resolution", "nextjs_origin", "nextjs_rewrite", "nextjs_rewrite_destination", "nextjs_rewrite_phase", "origin_assumption", "assumes", "route_prefix",
 		"base_expression", "base_join", "page_base", "page_root", "base_setting", "base_path", "base_path_file", "base_path_removed", "base_form", "base_not_dropped", "routes_without_base",
-		"possible_routes", "possible_route_count", "possible_route_unread", "route_base_setting", "route_base_path", "route_base_path_file", "same_base_setting",
+		"possible_routes", "possible_route_count", "possible_route_unread", "possible_route_missing", "possible_route_missing_count", "server_assumption", "route_base_setting", "route_base_path", "route_base_path_file", "same_base_setting",
 		"form", "branch", "branch_assumes", "service_identity", "unplaced_reason", "external_host", "suggested_target", "base_env", "base_env_default", "authority",
 		"authority_host", "authority_host_env", "authority_port", "helper", "url_parameter", "confidence", "segment_starts", "gateway_route")
 	noCallerKeys    = keySet("id", "name", "method", "path", "prefix_unknown", "served_paths", "command", "action", "file", "line", "flags", "project_possible_caller_count", "documentation_caller_count", "uncalled", "service")

@@ -21,6 +21,12 @@ for this state is sampled.
 | seerr | 346 | 346 | 0 | 100.0% [98.9%, 100.0%] | 0.0% [0.0%, 1.1%] |
 | all three, extractors-71 | 1,412 | 1,412 | 0 | 100.0% [99.7%, 100.0%] | 0.0% [0.0%, 0.3%] |
 
+**v0.4.5 (`extractors-73`).** The index has the same 1,412 links, call by call and route by
+route. owncast has two more, both in its tests. One is right: the HLS test requests
+`/hls/...` from a running server. The other names the right route, `POST
+/api/admin/config/name`, but its unit test replaces `fetch`, so no request is sent. The two are
+not in the table.
+
 One link is one pair of a call and the route that answers it. Of the 1,412
 links, 647 are in production code (seerr 346, langflow 174, owncast 127), 760
 in langflow's documentation examples and 5 in its tests.

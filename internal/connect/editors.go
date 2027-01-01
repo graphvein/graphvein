@@ -216,11 +216,26 @@ func (s System) userFolder(e editor) string {
 	return s.env("VSCODE_APPDATA", base) + "/" + e.data + "/User"
 }
 
+// editorFound reports an editor whose program is here. Its settings and
+// extensions stay behind when it is uninstalled, so they say nothing.
 func (s System) editorFound(e editor) bool {
-	if _, ok := s.editorBuild(e); ok {
-		return true
+	_, ok := s.editorBuild(e)
+	return ok
+}
+
+// hosts are the editors whose extensions count: those that are here, or both
+// when neither was found, since one can stand in a place of its own.
+func (s System) hosts() []editor {
+	var out []editor
+	for _, e := range editors {
+		if s.editorFound(e) {
+			out = append(out, e)
+		}
 	}
-	return s.Exists(s.userFolder(e)) || s.Exists(s.slash(s.Home)+"/"+e.server)
+	if len(out) == 0 {
+		return editors
+	}
+	return out
 }
 
 // installedExtension is an extension as one editor has it.
@@ -305,7 +320,7 @@ func (s System) Variants(a Agent) []Agent {
 	}
 	var out []Agent
 	shared, needed := a, false
-	for _, e := range editors {
+	for _, e := range s.hosts() {
 		at, found := s.findExtension(x, e)
 		switch {
 		case !found:

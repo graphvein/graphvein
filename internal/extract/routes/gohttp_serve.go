@@ -45,10 +45,12 @@ type goServe struct {
 	// methods are the request methods a wrapper on the way answers
 	// itself.
 	methods []string
+	// unix: the server listens on a local socket only (row LF-8).
+	unix bool
 }
 
 func (s goServe) key() string {
-	return fmt.Sprintf("%s|%q|%s|%q|%v|%s|%s|%q|%q", s.object, s.strip, s.resolution, s.wrappers, s.conditional, s.file, s.blocked, s.via, s.methods)
+	return fmt.Sprintf("%t|%s|%q|%s|%q|%v|%s|%s|%q|%q", s.unix, s.object, s.strip, s.resolution, s.wrappers, s.conditional, s.file, s.blocked, s.via, s.methods)
 }
 
 // serving reads the serving positions of a record: the handler argument of
@@ -289,7 +291,7 @@ func (l *goLinker) serveValue(at goAt, span contract.Span, e *facts.GoExpr, st g
 			if len(st.context) > 0 && l.objects[id] != nil && l.objects[id].framework == goChi {
 				wrappers = append(append([]string(nil), wrappers...), st.context...)
 			}
-			s := goServe{object: id, strip: st.strip, resolution: st.resolution, wrappers: wrappers, conditional: st.conditional, file: at.rec.file, blocked: st.blocked, hop: st.hop, methods: goUnion(st.methods, v.methods)}
+			s := goServe{object: id, strip: st.strip, resolution: st.resolution, wrappers: wrappers, conditional: st.conditional, file: at.rec.file, blocked: st.blocked, hop: st.hop, methods: goUnion(st.methods, v.methods), unix: l.unixOnly(at.rec)}
 			if !l.servedKeys[s.key()] {
 				l.servedKeys[s.key()] = true
 				l.served[id] = append(l.served[id], s)

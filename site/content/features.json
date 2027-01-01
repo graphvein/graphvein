@@ -94,7 +94,7 @@
         {
           "heading": "The whole project on one map",
           "paras": [
-            "Architecture draws the servers, clients, programs and databases and the links between them. In a large repository it starts with short cards, so that the names can be read; zoom in or select a card for the rest."
+            "Architecture draws the apps, servers, packages, programs and databases in layers, with the links between them. Point at the icon of a card to read why Graphvein calls it a server, a web app or a package."
           ],
           "shots": [
             "architecture-langflow-light.png"
@@ -137,8 +137,7 @@
           "text": "graphvein task",
           "page": "docs/cli/task.md"
         }
-      ],
-      "new": true
+      ]
     },
     {
       "url": "/features/apis-and-callers/",
@@ -151,11 +150,11 @@
       "facts": [
         {
           "term": "Routes",
-          "text": "Express, Next.js, FastAPI, Axum, Tauri commands, Go's net/http, chi, gin, echo and gorilla/mux, and annotated Spring MVC controllers; tRPC and Effect RPC procedures."
+          "text": "Express, Next.js, FastAPI, Axum, Effect's HttpApi and HttpRouter, Go's net/http, chi, gin, echo and gorilla/mux, and annotated Spring MVC controllers; Tauri commands and Electron messages; tRPC and Effect RPC procedures."
         },
         {
           "term": "Client calls",
-          "text": "fetch, axios, Angular HttpClient, AngularJS $http behind nginx, hey-api and Orval generated clients, the Supabase JS client, useSWR, tRPC and Effect RPC clients; outgoing calls of Go, Python, Rust and Node.js code."
+          "text": "fetch, axios, Effect's HTTP client, Angular HttpClient, AngularJS $http behind nginx, hey-api and Orval generated clients, the Supabase JS client, useSWR, tRPC and Effect RPC clients; outgoing calls of Go, Python, Rust and Node.js code."
         },
         {
           "term": "Labels",
@@ -163,7 +162,7 @@
         },
         {
           "term": "Unlinked calls",
-          "text": "Counted as unmatched, dynamic or behind a wrapper. Select a count to list the calls behind it."
+          "text": "Counted as unmatched, dynamic, behind a wrapper, or with a possible route when the start of an address is not known. Select a count to list the calls behind it."
         },
         {
           "term": "No linked caller",
@@ -185,6 +184,13 @@
           ]
         },
         {
+          "heading": "Routes that a project's own functions make",
+          "paras": [
+            "Many servers make their apps and routers with functions of their own. Graphvein follows these functions for Express: in Ghost it lists {ghost-routes} of {ghost-routes-all} routes. Where the project mounts an app by a method of its own, the full path is not known, and the route says so.",
+            "Routes that a project registers through its own router type are counted with their file, so a list that is not complete never looks complete."
+          ]
+        },
+        {
           "id": "procedures",
           "heading": "tRPC and Effect RPC procedures",
           "paras": [
@@ -193,6 +199,28 @@
           ],
           "shots": [
             "api-dokploy-procedure-light.png"
+          ]
+        },
+        {
+          "id": "effect",
+          "heading": "Programs written with Effect",
+          "paras": [
+            "Graphvein reads the requests and the HTTP servers of programs written with Effect. A route stands where its handler is registered, and says where the endpoint is declared. Compared with the source, all {t3code-routes} routes in the production code of {t3code} are listed, {opencode-routes} of {opencode-routes-all} in opencode and all {cap-routes} in Cap.",
+            "A request with only a path is linked when one route has exactly this path. The link is inferred and says that the client adds nothing in front of it."
+          ],
+          "shots": [
+            "api-cap-effect-light.png"
+          ]
+        },
+        {
+          "id": "electron",
+          "heading": "Electron: from a window to the main process",
+          "paras": [
+            "The windows of an Electron app ask its main process by a named channel. Graphvein links each message to the handler of its channel, also where the page calls a function that a preload script gives it, and where the project wraps Electron's functions in its own. In goose {goose-messages} of {goose-messages-all} messages and all {goose-page} calls of pages lead to their handler.",
+            "A link to the main process is a fact only where the code shows that the handler is registered when the app starts. A link from a page names the preload script that it assumes. “No handler found” is said only when every use of ipcMain was read."
+          ],
+          "shots": [
+            "api-upscayl-electron-light.png"
           ]
         },
         {
@@ -279,6 +307,8 @@
       ],
       "limits": [
         "It does not run your code: a URL built at run time stays dynamic and unlinked.",
+        "Of Effect routes, the schemas and the login checks are not read.",
+        "Routes that a project registers through its own router type are counted, not listed.",
         "A call through a wrapper it cannot prove links only once you declare the wrapper.",
         "Of Java it reads annotated Spring MVC controllers only: no other Java framework gives routes, servlets and JSP pages are counted only, and no Java HTTP client is read.",
         "What a middleware reads or answers is read for Express, and for gin and chi middleware that is one function; not for FastAPI.",
@@ -302,13 +332,17 @@
       "icon": "architecture",
       "label": "Architecture",
       "question": "How do the parts connect?",
-      "detail": "Components, links between services, a route's path to its tables.",
+      "detail": "Components in layers, links between services, a route's path to its tables.",
       "title": "Architecture and flows",
       "lead": "The parts of a codebase and the links between them, and a route's callers, handler and the tables it may read or write.",
       "facts": [
         {
           "term": "Components",
-          "text": "Servers, clients, programs and databases, each with what it holds: routes, client calls, commands, tables."
+          "text": "Apps, servers, packages, programs, databases and queues, each with its role and what it holds: routes, client calls, commands, tables."
+        },
+        {
+          "term": "Roles",
+          "text": "Server, Web app, Worker, CLI, Package and others. The icon tells why. A role is a fact only where something proves it, such as a start command; most are inferred and marked."
         },
         {
           "term": "Links",
@@ -329,13 +363,24 @@
       ],
       "sections": [
         {
-          "heading": "The map, and what each link rests on",
+          "heading": "The map in layers, and what each link rests on",
           "paras": [
-            "Architecture draws the components and the links between them. In a large repository the cards are short, external systems stand in blocks and the libraries are folded to one line, so that the names can be read; zoom in for the details. Select a link to see its protocol, its authentication as written in the code (never claimed to be checked) and what is unknown, such as TLS."
+            "Architecture stands in layers: apps at the top, then the backend, the packages, the databases and queues, the external systems and the tooling. A card keeps its place when you select, zoom or open something. A repository with one component is drawn by its folders.",
+            "Select a link to see its protocol, its authentication as written in the code (never claimed to be checked) and what is unknown, such as TLS."
           ],
           "shots": [
             "architecture-axum-link-light.png",
             "architecture-langflow-light.png"
+          ]
+        },
+        {
+          "id": "project",
+          "heading": "Several repositories on one map",
+          "paras": [
+            "In a project, “All” shows every repository on one map. Point at a repository in the sidebar to light up its components. A database stands once for several repositories only where a file proves that they share it."
+          ],
+          "shots": [
+            "architecture-conduit-all-light.png"
           ]
         },
         {
@@ -361,7 +406,7 @@
         {
           "heading": "Programs beside the services they use",
           "paras": [
-            "A command-line program or MCP server is drawn as its own component. When every tool it registers is inferred, the box says so, with the assumptions it rests on."
+            "Command-line programs and MCP servers stand in a layer of their own. Select one to see its commands or tools, what it is linked to, and why it has its role."
           ],
           "shots": [
             "architecture-umami-mcp-light.png"
@@ -379,6 +424,7 @@
       ],
       "limits": [
         "It does not trace calls it cannot bind: calls are Best effort in every language, and an unresolved call ends a path.",
+        "Most roles are inferred, and some of those are wrong. Frameworks, tools and database images outside the lists are not recognised.",
         "An address you list is taken on your word, and it links calls of its own repository only.",
         "It reads Kubernetes plain manifests and nginx, Traefik, Envoy and Ingress routing only in the forms its audits cover; Helm templates that do not evaluate, Kustomize overlays and Secrets are not read.",
         "Authentication and TLS are shown as written or unknown, never as checked."
@@ -392,7 +438,8 @@
           "text": "Known gaps",
           "page": "docs/known-gaps.md"
         }
-      ]
+      ],
+      "new": true
     },
     {
       "url": "/features/schema-and-data/",
@@ -405,15 +452,15 @@
       "facts": [
         {
           "term": "Migrations",
-          "text": "SQL migrations, judged under Postgres rules, and Alembic migrations."
+          "text": "SQL migrations, judged under Postgres rules, and Alembic migrations. SQL migrations of other tools, such as goose, are named with their folder."
         },
         {
           "term": "Models",
-          "text": "Prisma, Drizzle, Sequelize, TypeORM, SQLModel, SQLAlchemy (declarative, Core and Flask-SQLAlchemy), Diesel, GORM, and Supabase generated types."
+          "text": "Prisma (also in Python projects), Drizzle (also the previews of its next version), Sequelize, TypeORM, SQLModel, SQLAlchemy (declarative, Core and Flask-SQLAlchemy), Diesel, GORM, and Supabase generated types."
         },
         {
           "term": "Queries",
-          "text": "sqlx, SQLModel, SQLAlchemy, Prisma, Drizzle and the Supabase JS client: which function reads or writes a table."
+          "text": "sqlx, SQLModel, SQLAlchemy, Prisma, Drizzle and the Supabase JS client: which function reads or writes a table, also through the Prisma client of another package."
         },
         {
           "term": "Supabase",
@@ -460,7 +507,8 @@
         {
           "heading": "The code that uses a table",
           "paras": [
-            "A function that queries a table is linked to it, as a read or a write. SQLAlchemy is read in its current style and in the older one with session.query and Model.query. A query that is only partly read says that it may use other tables too."
+            "A function that queries a table is linked to it, as a read or a write. SQLAlchemy is read in its current style and in the older one with session.query and Model.query. A query that is only partly read says that it may use other tables too.",
+            "Several apps of a repository often share one database package. Code that imports its Prisma client is linked to the tables: in langfuse, {langfuse-tables} of {langfuse-tables-all} places that use a table."
           ]
         },
         {
@@ -468,7 +516,7 @@
           "heading": "Supabase functions and storage",
           "paras": [
             "Calls of a Supabase client are linked to the SQL function, the edge function or the storage bucket they reach, so a change to one of them shows the code that uses it. Clients that are handed on as parameters, class fields or hook results are followed to the place that creates them.",
-            "In wacrm, {wacrm-rpc} of {wacrm-rpc-all} calls of SQL functions are linked, and {wacrm-tables} links lead from functions to tables ({wacrm-tables-before} in the release before)."
+            "In wacrm, {wacrm-rpc} of {wacrm-rpc-all} calls of SQL functions are linked, and {wacrm-tables} links lead from functions to tables."
           ],
           "shots": [
             "schema-wacrm-function-light.png"
@@ -501,8 +549,7 @@
           "text": "Known gaps: schema",
           "page": "docs/known-gaps.md"
         }
-      ],
-      "new": true
+      ]
     },
     {
       "url": "/features/cli-and-mcp/",
@@ -515,7 +562,7 @@
       "facts": [
         {
           "term": "Read now",
-          "text": "Go: cobra, the MCP Go SDK and mcp-go. Rust: clap and rmcp. TypeScript and JavaScript: commander, yargs and the MCP TypeScript SDK. Python: click, Typer, the MCP Python SDK and FastMCP."
+          "text": "Go: cobra, the MCP Go SDK and mcp-go. Rust: clap and rmcp. TypeScript and JavaScript: commander, yargs, the MCP TypeScript SDK and Effect. Python: click, Typer, the MCP Python SDK and FastMCP."
         },
         {
           "term": "Two tiers",
@@ -566,6 +613,13 @@
           ]
         },
         {
+          "id": "effect",
+          "heading": "Commands and tools of Effect programs",
+          "paras": [
+            "Commands and subcommands written with Effect's command line, and the tools that its MCP servers register, are listed like those of other TypeScript programs. In {t3code}, {t3code-tools} of {t3code-tools-all} tools are listed, and the file of each missing one is named; in kaneo all {kaneo-commands} commands are listed."
+          ]
+        },
+        {
           "heading": "Python: inferred, with the evidence behind each claim",
           "paras": [
             "Click, Typer, the MCP Python SDK and FastMCP are read, and every Python command and tool is shown as inferred. Each claim names the assumptions it rests on and how much real code its kind of claim was checked against: the MCP Python SDK's tools here are checked on {mcp-python-checked} claims, all correct."
@@ -588,6 +642,7 @@
         "It does not model who runs a command or calls a tool: no list of callers says anything about use.",
         "It does not claim TypeScript or Python commands and tools as facts: their builds and launchers vary too much to say which code runs.",
         "It does not claim a handler chosen at run time; the row says handler not proven.",
+        "Commands that no program in the repository runs are counted in their file, not listed.",
         "It does not build or run the program."
       ],
       "related": [
@@ -599,7 +654,8 @@
           "text": "Known gaps",
           "page": "docs/known-gaps.md"
         }
-      ]
+      ],
+      "new": true
     },
     {
       "url": "/features/change-impact/",
@@ -648,6 +704,14 @@
           "transcript": "graphvein-changes-impact-fastapi.txt"
         },
         {
+          "id": "callers",
+          "heading": "Callers outside functions, and of classes",
+          "paras": [
+            "Code often calls a function from no function of its own: in a route handler written in place, an exported constant, a class field or at the top of a file. Each of these is a caller, and so is the code that creates a class with new X(). In seerr, {seerr-calls} of {seerr-calls-all} calls in production code have their target; the TypeScript compiler agrees with every one.",
+            "A Go function that is handed over as a value, such as m.Post(\"/x\", handler), lists the places that hand it over. What takes it may call it, so these places stand apart from the callers."
+          ]
+        },
+        {
           "heading": "Callers of Go methods",
           "paras": [
             "A change in a Go method reaches the functions that call it, also through a field, a variable or a result whose type the code states. In miniflux, {miniflux-callers} of {miniflux-methods} methods show a caller. Calls into another module of the repository are linked where the build uses that module's folder. Calls through an interface aren't linked, so those callers are missing."
@@ -659,6 +723,7 @@
       ],
       "limits": [
         "Impact is a lower bound: calls it could not resolve are counted as possible missing callers, not followed.",
+        "A constructor that a class inherits is not followed, and neither are methods called on the new object unless its class is known.",
         "It does not tell an extractor upgrade from a code change between two runs; both are shown.",
         "The change journal is not branch-aware."
       ],
@@ -671,7 +736,8 @@
           "text": "Known gaps: change impact",
           "page": "docs/known-gaps.md"
         }
-      ]
+      ],
+      "new": true
     },
     {
       "url": "/features/security-review/",
@@ -692,7 +758,7 @@
         },
         {
           "term": "Passwords and tokens",
-          "text": "Name, file and line, never the value. Each is inferred from its name or format."
+          "text": "Name, file and line, never the value. Each is inferred from its name or format. The code around it opens with stars in place of the value."
         },
         {
           "term": "Ports and outside systems",
@@ -700,7 +766,7 @@
         },
         {
           "term": "Compared",
-          "text": "{login-seen} results “seen” and {login-none} results “none seen” on public projects, compared with the source: all right."
+          "text": "In samples on public projects {login-seen} results “seen” and {login-none} results “none seen” were compared with the source: all right. In langfuse {langfuse-login} of the {langfuse-login-all} procedures that need a login are “seen”, and none is “none seen”."
         },
         {
           "term": "To hand on",
@@ -723,6 +789,7 @@
           "heading": "Which routes check a login",
           "paras": [
             "Graphvein follows a request without a login through the middleware, the dependencies and the functions they call. A check is named with its file and line; where several stand before a route, each says which routes it covers and what it asks for beyond a login. Where code on the way is not read, or decides while the program runs, the route is “not known”, with the line that causes it.",
+            "Where one function makes the routes of several callers, each path has its own result. A check that is called without await refuses nobody, so it does not count.",
             "In seerr, {seerr-login} of {seerr-routes} routes have a check. A check that asks another service names both places. A route without a check of its own says who calls it, and whether those callers have one.",
             "Where Graphvein can't read a check, you can mark the function yourself. You see the routes that change before anything is written, and they read “declared by you”."
           ],
@@ -751,11 +818,13 @@
         {
           "heading": "Passwords, ports and outside systems",
           "paras": [
-            "Places of passwords, tokens and private keys are listed for code, deployment files and CI. Those in tests, examples and documentation are counted apart, and so are texts that ask to be replaced and keys that are public by design. In a sample of {secret-places} places on public projects, {secret-places-right} held a password, token or key.",
+            "Places of passwords, tokens and private keys are listed for code, deployment files and CI. Those in tests, examples and documentation are counted apart, and so are texts that ask to be replaced and keys that are public by design. Of {secret-places} places found by name on public projects, {secret-places-right} held a password, token or key.",
+            "A click on a row shows the lines around it. Graphvein hides every value it recognises, in this view, in the text search and in the answers to coding agents.",
             "Outside systems have one row for each host, with every place that calls it and whether the connection is encrypted. Calls whose address could not be read are counted."
           ],
           "shots": [
-            "security-seerr-outside-light.png"
+            "security-seerr-outside-light.png",
+            "security-fastapi-code-light.png"
           ]
         },
         {
@@ -772,7 +841,7 @@
       "limits": [
         "It is no scan for vulnerabilities and gives no score. It lists what the code says and tests nothing.",
         "“None seen” describes the code that was read. A check in a proxy or gateway outside the repository is not part of it.",
-        "gorilla/mux routes, Tauri commands and Effect RPC procedures have no login check result yet.",
+        "gorilla/mux routes, Tauri commands, Electron messages, and the routes and RPC procedures of Effect programs have no login check result yet. An object that holds the permission of each procedure can be named in graphvein.yaml.",
         "It does not find a password without a telling name, one put together from pieces, or one in SQL or XML. The history of the repository is not searched."
       ],
       "related": [
@@ -788,8 +857,7 @@
           "text": "Known gaps",
           "page": "docs/known-gaps.md"
         }
-      ],
-      "new": true
+      ]
     },
     {
       "url": "/features/projects/",
@@ -884,7 +952,8 @@
           "heading": "What it could not read, by cause",
           "paras": [
             "One row for each cause, those that matter most first: what is missing, what it means for the other views, and whether an answer of yours helps. A row opens the few places that matter, then the whole list, each with its code.",
-            "In hoppscotch, the first row names {hoppscotch-files} files in Vue and Svelte that Graphvein doesn't read: their routes, calls and functions are missing. Folders left out because of their name are named too and can be brought in."
+            "In hoppscotch, the first row names the libraries without a reader, such as NestJS, and another {hoppscotch-files} files in Vue and Svelte: their routes, calls and functions are missing. Folders left out because of their name are named too and can be brought in.",
+            "A library that Graphvein finds and does not read, such as Knex or Django, is named on every page whose list it shortens, with the number of files that use it. The same line stands in the answers to coding agents and in exported files."
           ],
           "shots": [
             "unread-hoppscotch-causes-light.png"
@@ -951,7 +1020,7 @@
         },
         {
           "term": "Every answer",
-          "text": "Says how fresh the index is, what bounded it, what is unknown, and what it left out and how to get it."
+          "text": "Says how fresh the index is, what bounded it, what is unknown, and what it left out and how to get it. An answer about callers names the calls it could not link."
         },
         {
           "term": "No linked caller",
@@ -971,7 +1040,8 @@
           "id": "connect",
           "heading": "Connect your agent with one command",
           "paras": [
-            "graphvein connect lists the coding agents it finds on your computer and the command that connects each: Claude Code, Codex, OpenCode, {t3code}, Google Antigravity, VS Code, Cline and Kilo Code. It shows the exact change to the agent's settings and makes it only after your yes. A copy of the settings file is kept, and --remove takes the connection out again."
+            "graphvein connect lists the coding agents it finds on your computer and the command that connects each: Claude Code, Codex, OpenCode, {t3code}, Google Antigravity, VS Code, VS Code Insiders, Cline and Kilo Code. It shows the exact change to the agent's settings and makes it only after your yes. A copy of the settings file is kept, and --remove takes the connection out again.",
+            "Current versions of VS Code, VS Code Insiders and GitHub Copilot CLI read one settings file, so one change connects all of them."
           ],
           "transcript": "connect-codex.txt"
         },
@@ -1019,7 +1089,8 @@
           "text": "Benchmark results",
           "page": "docs/evidence/benchmark/results-2026-11-24.md"
         }
-      ]
+      ],
+      "new": true
     }
   ]
 }

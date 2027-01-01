@@ -414,16 +414,18 @@ func (t *settler) rows(repository string, n *contract.Node) ([]Row, error) {
 	if err != nil {
 		return nil, err
 	}
-	var paths []string
+	var paths []servedPath
 	switch n.Kind {
 	case "route":
 		paths = productionPaths(n)
 	case "rpc_procedure":
 		if first.PathKnown {
-			paths = texts(n.Attributes["paths"])
+			for _, p := range texts(n.Attributes["paths"]) {
+				paths = append(paths, servedPath{p, p})
+			}
 		}
 	}
-	slices.Sort(paths)
+	slices.SortFunc(paths, func(a, b servedPath) int { return strings.Compare(a.stored, b.stored) })
 	if paths = slices.Compact(paths); len(paths) < 2 {
 		return []Row{first}, nil
 	}
@@ -435,18 +437,18 @@ func (t *settler) rows(repository string, n *contract.Node) ([]Row, error) {
 	for _, p := range paths {
 		row := first
 		row.joined = first.State
-		if attrs := own[p]; attrs != nil {
+		if attrs := own[p.stored]; attrs != nil {
 			one := *n
 			one.Attributes = maps.Clone(n.Attributes)
 			one.Attributes[logincheck.AttributeKey] = attrs[logincheck.AttributeKey]
-			a := t.settleAs(routeKey{repository, n.Identity + "\x00" + p}, repository, &one)
+			a := t.settleAs(routeKey{repository, n.Identity + "\x00" + p.stored}, repository, &one)
 			if t.err != nil {
 				return nil, t.err
 			}
 			row = rowOf(a, n)
 			row.joined = first.State
 		}
-		row.Path, row.PathKnown, row.Key = p, true, n.Identity+" "+p
+		row.Path, row.PathKnown, row.Key = p.shown, true, n.Identity+" "+p.stored
 		row.Checks = slices.Clone(row.Checks)
 		out = append(out, row)
 	}
@@ -509,7 +511,7 @@ func routeOf(n *contract.Node) Row {
 	row.Path = strings.TrimPrefix(text(n.Attributes, "pattern"), row.Method+" ")
 	// The first production path, as the API page shows it.
 	if paths := productionPaths(n); len(paths) > 0 {
-		row.Path, row.PathKnown = paths[0], true
+		row.Path, row.PathKnown = paths[0].shown, true
 		return row
 	}
 	if shown := routes.ShownPrefixPath(routes.PrefixUnknownPaths(n.Attributes), "production"); shown != nil {
@@ -535,24 +537,79 @@ func PartPath(pattern string) string {
 	return pattern
 }
 
+// servedPath is a full path of a route outside tests: as it is stored, and as the
+// API page shows it, with the slash at the end when the route is served only so.
+type servedPath struct{ stored, shown string }
+
 // productionPaths are the full paths a route is served at outside tests: one
-// whose Next.js basePath is not read is none (row NX-R4).
-func productionPaths(n *contract.Node) []string {
+// whose prefix isn't known is none.
+func productionPaths(n *contract.Node) []servedPath {
 	data, _ := json.Marshal(n.Attributes["paths"])
 	var paths []struct {
-		Template   string `json:"template"`
-		Scope      string `json:"scope"`
-		Resolution string `json:"resolution"`
+		Template      string `json:"template"`
+		Scope         string `json:"scope"`
+		Resolution    string `json:"resolution"`
+		TrailingSlash bool   `json:"trailing_slash"`
 	}
-	var out []string
+	var out []servedPath
 	if json.Unmarshal(data, &paths) == nil {
 		for _, p := range paths {
-			if p.Scope != "test" && p.Resolution != "unresolved" {
-				out = append(out, p.Template)
+			if p.Scope == "test" || p.Resolution == "unresolved" {
+				continue
+			}
+			served := servedPath{p.Template, p.Template}
+			if p.TrailingSlash && p.Template != "/" {
+				served.shown += "/"
+			}
+			// A path that is served in both forms is shown without the slash.
+			if i := slices.IndexFunc(out, func(o servedPath) bool { return o.stored == p.Template }); i < 0 {
+				out = append(out, served)
+			} else if !p.TrailingSlash {
+				out[i] = served
 			}
 		}
 	}
 	return out
+}
+
+// spelling finds a route by the name a declaration gives it: the method and the
+// path as the API page shows them, or with the slash at the end left out or
+// added when that leads to one route only.
+type spelling struct{ routes map[string][]string }
+
+// spellings reads the names of every route of the repository, each written by
+// name: a page that shows one route must not take the entry of another.
+func spellings(ctx context.Context, s Reader, repository string, name func(string) string) (spelling, error) {
+	nodes, err := s.Nodes(ctx, repository, store.Query{Kind: "route"})
+	if err != nil {
+		return spelling{}, fmt.Errorf("reading the routes: %w", err)
+	}
+	out := spelling{map[string][]string{}}
+	for i := range nodes {
+		for _, p := range productionPaths(&nodes[i]) {
+			key := name(text(nodes[i].Attributes, "method") + " " + p.shown)
+			if !slices.Contains(out.routes[key], nodes[i].Identity) {
+				out.routes[key] = append(out.routes[key], nodes[i].Identity)
+			}
+		}
+	}
+	return out, nil
+}
+
+// of is the name of the route that written means, written itself when there is
+// none.
+func (s spelling) of(written string) string {
+	if len(s.routes[written]) > 0 {
+		return written
+	}
+	other, slash := strings.CutSuffix(written, "/")
+	if !slash {
+		other += "/"
+	}
+	if len(s.routes[other]) == 1 {
+		return other
+	}
+	return written
 }
 
 // Own is the row's key among all rows.
@@ -598,8 +655,16 @@ func declare(ctx context.Context, s Reader, repository string, out *Report, a co
 	}
 	open := map[string]*config.AccessOpen{}
 	openUsed := map[string]bool{}
+	var names spelling
+	if len(a.Open) > 0 {
+		if names, err = spellings(ctx, s, repository, func(name string) string { return name }); err != nil {
+			return err
+		}
+	}
 	for i := range a.Open {
-		open[a.Open[i].Route] = &a.Open[i]
+		if name := names.of(a.Open[i].Route); open[name] == nil || name == a.Open[i].Route {
+			open[name] = &a.Open[i]
+		}
 	}
 	for i := range out.Rows {
 		r := &out.Rows[i]
@@ -628,7 +693,8 @@ func declare(ctx context.Context, s Reader, repository string, out *Report, a co
 		}
 	}
 	for _, o := range a.Open {
-		if !openUsed[o.Route] {
+		// Two entries may name one route, each in its own spelling.
+		if by := open[names.of(o.Route)]; !openUsed[by.Route] {
 			out.Unused = append(out.Unused, Unused{Route: o.Route, Line: o.Line, Text: fmt.Sprintf("The repository no longer has the route %s.", o.Route)})
 		}
 	}

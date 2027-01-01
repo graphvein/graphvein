@@ -491,6 +491,9 @@ type Options struct {
 	// GoPrograms are the main package directories whose build holds each
 	// Go file (golang.Programs), for row LF-4.
 	GoPrograms map[string][]string
+	// UnreadRoutes are the patterns and mounts of the program's own code that
+	// are not read (row LF-4).
+	UnreadRoutes []routes.UnreadRoute
 	// Unparsed are the files the indexer did not parse: over the size limit,
 	// or a failure.
 	Unparsed map[string]bool
@@ -727,7 +730,8 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 	match := r.withNextBases(newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources)))
 	// Row LF-4: the calls an open route of another program takes or ties
 	// are linked again once every other call has been.
-	program := newPrograms(routes, sources, options.GoPrograms)
+	program := newPrograms(routes, sources, options.GoPrograms, options.UnreadRoutes)
+	match = match.withOwnServers(program)
 	var unplaced []func(talks talkers)
 	// SWR hooks first (rows NX-L2 and SK-1 to SK-U): an inline fetcher's own
 	// request, also a provider's in another file, is the transport of the

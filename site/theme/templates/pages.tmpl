@@ -11,7 +11,7 @@
 <p>To update, install the latest version and index each repository once:</p>
 <pre class="code"><code>npm install -g graphvein@latest
 graphvein index</code></pre>
-<p><strong>Windows.</strong> First close your coding agents, and VS Code when it uses Graphvein, and stop <code>graphvein serve</code>: Windows cannot replace a program that is running.</p>{{endcheck}}
+<p><strong>Windows.</strong> First close your coding agents, and VS Code when it uses Graphvein, and stop <code>graphvein serve</code>. Otherwise npm warns that it can't delete the old program (<code>EPERM</code>), and they go on with the old version until they are started again.</p>{{endcheck}}
 <p class="muted">The npm package brings the same program as the archives below. It runs no install script, and it is published with provenance.</p>
 <h2 id="latest-release">Latest release</h2>
 <p>Download the archive for your system and the checksum file from <a href="{{.Repo}}/releases/latest">the latest release on GitHub</a>: a <code>.zip</code> file for Windows, a <code>.tar.gz</code> file for macOS and Linux, each for Intel or AMD and for Arm processors. Each archive holds the binary with the licence, the notices and the README. The release workflow builds them from the release tag; they are not code-signed.</p>

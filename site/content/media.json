@@ -12,8 +12,8 @@
     {
       "file": "overview-owncast-light.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "owncast",
       "corpus_repository": "https://github.com/owncast/owncast",
       "corpus_pin": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
@@ -24,17 +24,17 @@
       "device_scale_factor": 2,
       "theme": "light",
       "shown": "Overview of owncast: Parts, Interfaces, Data, What Graphvein could not read, Start here.",
-      "alt": "The Overview page of Graphvein on owncast: its two parts, a Go chi server and a web client linked by 127 HTTP calls, and their workspace libraries; its interfaces, 273 routes and 326 client calls of which 127 are linked; one line on what to look at first in Security; and what Graphvein could not read, one line for each cause.",
+      "alt": "The Overview page of Graphvein on owncast: its parts, the web app web and the server owncast with 127 HTTP calls between them, and the numbers of external systems and tooling; its interfaces, 273 routes and 326 client calls of which 127 are linked; the migrations of goose, which are found and not read; one line on what to look at first in Security; and what Graphvein could not read, one line for each cause.",
       "caption": "Start from one page: the parts, the interfaces, and what it couldn't read.",
       "crop": {
         "x": 484,
         "y": 116,
         "w": 2376,
-        "h": 1499
+        "h": 1579
       },
       "dark": "overview-owncast-dark.png",
       "webp": {
-        "png_sha256": "7477661df7cc8be3a2f3b6d17b93eee2cdad571f409adfd62fdec94118c43fc3",
+        "png_sha256": "1cc59fdf831f952e1b197d5044a21e701ac25c8c460d040f1891736db41be5e5",
         "widths": [
           800,
           1200,
@@ -44,7 +44,7 @@
           "x": 484,
           "y": 116,
           "w": 2376,
-          "h": 1499
+          "h": 1579
         },
         "crop_widths": [
           800,
@@ -56,8 +56,8 @@
     {
       "file": "overview-owncast-dark.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "owncast",
       "corpus_repository": "https://github.com/owncast/owncast",
       "corpus_pin": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
@@ -68,16 +68,16 @@
       "device_scale_factor": 2,
       "theme": "dark",
       "shown": "Overview of owncast: Parts, Interfaces, Data, What Graphvein could not read, Start here.",
-      "alt": "The Overview page of Graphvein on owncast: its two parts, a Go chi server and a web client linked by 127 HTTP calls, and their workspace libraries; its interfaces, 273 routes and 326 client calls of which 127 are linked; one line on what to look at first in Security; and what Graphvein could not read, one line for each cause.",
+      "alt": "The Overview page of Graphvein on owncast: its parts, the web app web and the server owncast with 127 HTTP calls between them, and the numbers of external systems and tooling; its interfaces, 273 routes and 326 client calls of which 127 are linked; the migrations of goose, which are found and not read; one line on what to look at first in Security; and what Graphvein could not read, one line for each cause.",
       "caption": "Start from one page: the parts, the interfaces, and what it couldn't read.",
       "crop": {
         "x": 484,
         "y": 116,
         "w": 2376,
-        "h": 1499
+        "h": 1579
       },
       "webp": {
-        "png_sha256": "f9aff9d1095bc5dea3610241b05e6374959e0cbc8c658600f391a9c8d654f0dc",
+        "png_sha256": "521acaedcb3178e594cc0e660ac5867fb0adcb87828d8824f6cb7625a52a834f",
         "widths": [
           800,
           1200,
@@ -87,7 +87,7 @@
           "x": 484,
           "y": 116,
           "w": 2376,
-          "h": 1499
+          "h": 1579
         },
         "crop_widths": [
           800,
@@ -99,8 +99,8 @@
     {
       "file": "api-owncast-callers-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "owncast",
       "corpus_repository": "https://github.com/owncast/owncast",
       "corpus_pin": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
@@ -111,7 +111,7 @@
       "device_scale_factor": 2,
       "theme": "light",
       "shown": "owncast, API: the summary strip, the endpoint list, GET /api/config with its Callers tab.",
-      "alt": "The API section on owncast: of 326 client calls, 127 linked, 2 unmatched, 14 dynamic and 19 behind a wrapper, and 165 routes with no linked caller in production; the route GET /api/config has two linked callers, and the one assumption both rest on is a line above them.",
+      "alt": "The API section on owncast: of 326 client calls, 127 linked, 14 dynamic, 19 behind a wrapper and 15 ambiguous, and 165 routes with no linked caller in production; the route GET /api/config has two linked callers, and the one assumption both rest on is a line above them.",
       "caption": "On a messy repository, every call it couldn't link is counted by reason.",
       "crop": {
         "x": 484,
@@ -121,7 +121,7 @@
       },
       "dark": "api-owncast-callers-dark.png",
       "webp": {
-        "png_sha256": "6ffcbdd1c2ee629ce4dc397dc846fad7b17bd49f49c48aa7b1ac3c798e8160eb",
+        "png_sha256": "6994288370a7d9ce03126a764bc549f21d67399ba618a19cc7196cfbd2a0de22",
         "widths": [
           800,
           1200,
@@ -143,8 +143,8 @@
     {
       "file": "api-owncast-callers-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "owncast",
       "corpus_repository": "https://github.com/owncast/owncast",
       "corpus_pin": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
@@ -155,7 +155,7 @@
       "device_scale_factor": 2,
       "theme": "dark",
       "shown": "owncast, API: the summary strip, the endpoint list, GET /api/config with its Callers tab.",
-      "alt": "The API section on owncast: of 326 client calls, 127 linked, 2 unmatched, 14 dynamic and 19 behind a wrapper, and 165 routes with no linked caller in production; the route GET /api/config has two linked callers, and the one assumption both rest on is a line above them.",
+      "alt": "The API section on owncast: of 326 client calls, 127 linked, 14 dynamic, 19 behind a wrapper and 15 ambiguous, and 165 routes with no linked caller in production; the route GET /api/config has two linked callers, and the one assumption both rest on is a line above them.",
       "caption": "On a messy repository, every call it couldn't link is counted by reason.",
       "crop": {
         "x": 484,
@@ -164,7 +164,7 @@
         "h": 1498
       },
       "webp": {
-        "png_sha256": "adf772a4ce99ca379ed7487e4b052f857fe05747418a35661a2fb347bec9df06",
+        "png_sha256": "de2922a8c8967df30480cbb2555e303f28a1e268eb47754c9ccb5761cc6fb464",
         "widths": [
           800,
           1200,
@@ -186,8 +186,8 @@
     {
       "file": "flow-axum-downstream-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -208,7 +208,7 @@
       },
       "dark": "flow-axum-downstream-dark.png",
       "webp": {
-        "png_sha256": "e1ca3afed39a4eae3c75ce3403b2126b049398e944e9cefd3e766588560951ca",
+        "png_sha256": "daa1cd95fa4292ee38534d48df2b121b3041e8a3a87e6115d591a748d5d41f5d",
         "widths": [
           800,
           1200,
@@ -230,8 +230,8 @@
     {
       "file": "flow-axum-downstream-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -251,7 +251,7 @@
         "h": 1472
       },
       "webp": {
-        "png_sha256": "94c75d19424a264d1b97563339f4febb5330fde563781bd0d42fc610dc02b3ec",
+        "png_sha256": "ab670799cbe66d86919cc9668a7a6b1cc1ef5ff1c757edf41c72312faac75f26",
         "widths": [
           800,
           1200,
@@ -273,8 +273,8 @@
     {
       "file": "changes-langflow-impact-light.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -290,13 +290,13 @@
       "caption": "A demo one-line edit, and what it may reach across the stack.",
       "crop": {
         "x": 1536,
-        "y": 396,
+        "y": 268,
         "w": 1324,
-        "h": 1334
+        "h": 1462
       },
       "dark": "changes-langflow-impact-dark.png",
       "webp": {
-        "png_sha256": "b90eee55a4d72480202ebec929bf37ad0ca05e00bf48aa112ca9c3587380a46f",
+        "png_sha256": "9abe6122e63e3ac566c09793298dab6398258875bac38e5befa4e13ee492aa6c",
         "widths": [
           800,
           1200,
@@ -304,9 +304,9 @@
         ],
         "crop_from": {
           "x": 1536,
-          "y": 396,
+          "y": 268,
           "w": 1324,
-          "h": 1334
+          "h": 1462
         },
         "crop_widths": [
           800,
@@ -318,8 +318,8 @@
     {
       "file": "changes-langflow-impact-dark.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -335,12 +335,12 @@
       "caption": "A demo one-line edit, and what it may reach across the stack.",
       "crop": {
         "x": 1536,
-        "y": 396,
+        "y": 268,
         "w": 1324,
-        "h": 1334
+        "h": 1462
       },
       "webp": {
-        "png_sha256": "a1587eebe6815347704d97fefa7321c3c8489f331bd2d92a41b9867f1e3b2978",
+        "png_sha256": "c6ebd82003d45071837406ea3b7965d2e39005482e7cb41085f6278e8269ed16",
         "widths": [
           800,
           1200,
@@ -348,9 +348,9 @@
         ],
         "crop_from": {
           "x": 1536,
-          "y": 396,
+          "y": 268,
           "w": 1324,
-          "h": 1334
+          "h": 1462
         },
         "crop_widths": [
           800,
@@ -362,8 +362,8 @@
     {
       "file": "architecture-axum-link-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -373,9 +373,9 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Architecture of axum in project conduit-rust, the HTTP link from react selected.",
-      "alt": "The Architecture map of a project: the React repository calls the realworld-axum-sqlx server over 27 HTTP links; the selected link shows the protocol as proven, the router's layers as written in the source and TLS as unknown.",
-      "caption": "Each link says what's proven, what's as written, and what's unknown.",
+      "shown": "Architecture of project conduit-rust, All, the HTTP link from react to axum selected.",
+      "alt": "The Architecture map of a project in three layers: the web app react, the Axum server and its database. The link from react to axum is selected; its panel lists 27 HTTP calls, the middleware that runs before the routes, TLS as not known, the inferred number 0.7 with its reason, and the calls with their lines.",
+      "caption": "A link and what it rests on: its count, the middleware before the routes, and what is not known.",
       "crop": {
         "x": 464,
         "y": 104,
@@ -384,7 +384,7 @@
       },
       "dark": "architecture-axum-link-dark.png",
       "webp": {
-        "png_sha256": "60c93ecb064568b7e2c8a6f77afe8b3edbd49bbedede4a24a23585181146b40c",
+        "png_sha256": "c3a8bdfe3a321dcf107745fd05466b92fea371983fc2321c8b841f080d82118c",
         "widths": [
           800,
           1200,
@@ -406,8 +406,8 @@
     {
       "file": "architecture-axum-link-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -417,9 +417,9 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Architecture of axum in project conduit-rust, the HTTP link from react selected.",
-      "alt": "The Architecture map of a project: the React repository calls the realworld-axum-sqlx server over 27 HTTP links; the selected link shows the protocol as proven, the router's layers as written in the source and TLS as unknown.",
-      "caption": "Each link says what's proven, what's as written, and what's unknown.",
+      "shown": "Architecture of project conduit-rust, All, the HTTP link from react to axum selected.",
+      "alt": "The Architecture map of a project in three layers: the web app react, the Axum server and its database. The link from react to axum is selected; its panel lists 27 HTTP calls, the middleware that runs before the routes, TLS as not known, the inferred number 0.7 with its reason, and the calls with their lines.",
+      "caption": "A link and what it rests on: its count, the middleware before the routes, and what is not known.",
       "crop": {
         "x": 464,
         "y": 104,
@@ -427,7 +427,7 @@
         "h": 1696
       },
       "webp": {
-        "png_sha256": "3741d9f049aef5266cd2878e6e53a32f0c31d43a0b15ce5bdeec4c2f66681230",
+        "png_sha256": "e01b0444865667dd7cbe4cf2f118a1003d7aaf93b1320290f48adeca798dd6c1",
         "widths": [
           800,
           1200,
@@ -449,8 +449,8 @@
     {
       "file": "schema-axum-article-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -471,7 +471,7 @@
       },
       "dark": "schema-axum-article-dark.png",
       "webp": {
-        "png_sha256": "19b12dfd03b426eab1bd61d58fe9f41d689d5a79b852650f86a6907f2a37b2e2",
+        "png_sha256": "df557b5086481870383c957eb37665b736f7c3b9e446054e76a2b1c3a9318ec5",
         "widths": [
           800,
           1200,
@@ -493,8 +493,8 @@
     {
       "file": "schema-axum-article-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -514,7 +514,7 @@
         "h": 1290
       },
       "webp": {
-        "png_sha256": "7e2ce245a7c75ecbb5730cc555d0ee66821006349f5b6ae371017c57c7a06ace",
+        "png_sha256": "3641454b8f4a4ea3c4cfc99c3eb3d97d0ef08345f8f79acfd5374b47c655aaea",
         "widths": [
           800,
           1200,
@@ -536,8 +536,8 @@
     {
       "file": "explorer-axum-try-it-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -558,7 +558,7 @@
       },
       "dark": "explorer-axum-try-it-dark.png",
       "webp": {
-        "png_sha256": "87c22364d8ad2113f8d4f95b841bd5ce8df3d7bd73057182d30af5ea5b8a1fbe",
+        "png_sha256": "63bed596f3ab72da65654c1e4ae866f64b8e9a49a004f9fcbe951ad2fc7e4f72",
         "widths": [
           800,
           1200,
@@ -580,8 +580,8 @@
     {
       "file": "explorer-axum-try-it-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -601,7 +601,7 @@
         "h": 1643
       },
       "webp": {
-        "png_sha256": "3abad97d22db4f4f493a70777b0024d9e47fcbfe651c525052d0b50b6f171573",
+        "png_sha256": "2364df008660796cf77d06859a6e245cf126493c7b4c0b70145e8df2146d091b",
         "widths": [
           800,
           1200,
@@ -623,8 +623,8 @@
     {
       "file": "project-axum-cross-repo-callers-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -639,13 +639,13 @@
       "caption": "Callers from another repository, with the assumption they rest on.",
       "crop": {
         "x": 1508,
-        "y": 462,
+        "y": 524,
         "w": 1338,
-        "h": 1338
+        "h": 1276
       },
       "dark": "project-axum-cross-repo-callers-dark.png",
       "webp": {
-        "png_sha256": "b5a809dfb78149eaf92008f983c0f756558dc802fafc98e733f0c93eef2c9e18",
+        "png_sha256": "803494ba22bdfb9304d3d5e3838a9bfe4fb40af3ab664d1bd6321bd4ef098b4d",
         "widths": [
           800,
           1200,
@@ -653,9 +653,9 @@
         ],
         "crop_from": {
           "x": 1508,
-          "y": 462,
+          "y": 524,
           "w": 1338,
-          "h": 1338
+          "h": 1276
         },
         "crop_widths": [
           800,
@@ -667,8 +667,8 @@
     {
       "file": "project-axum-cross-repo-callers-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -683,12 +683,12 @@
       "caption": "Callers from another repository, with the assumption they rest on.",
       "crop": {
         "x": 1508,
-        "y": 462,
+        "y": 524,
         "w": 1338,
-        "h": 1338
+        "h": 1276
       },
       "webp": {
-        "png_sha256": "36da06836bdc3f781e5d52a50945dc3778b2aa950c2a9907673a9074b377fdf8",
+        "png_sha256": "ee1482e113553707841c7747e6d9b452f42a11675830f49a0a7ba5c141b977f1",
         "widths": [
           800,
           1200,
@@ -696,9 +696,9 @@
         ],
         "crop_from": {
           "x": 1508,
-          "y": 462,
+          "y": 524,
           "w": 1338,
-          "h": 1338
+          "h": 1276
         },
         "crop_widths": [
           800,
@@ -710,20 +710,20 @@
     {
       "file": "graphvein-changes-impact-fastapi.txt",
       "kind": "terminal",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
       "shown": "What the change reaches: route (fact 1.0) -> client call -> SDK method -> AddItem -> Items (inferred 0.8), unknowns and caps.",
       "command": "graphvein changes impact 'function:backend/app/api/routes/items.py#create_item' --depth 5",
-      "caption": "Real output of v0.0.0-20261228030411-e6c50ad9cd7d on the full-stack FastAPI template, after a demo one-line edit to the create_item handler: what the change reaches."
+      "caption": "Real output of v0.4.5 on the full-stack FastAPI template, after a demo one-line edit to the create_item handler: what the change reaches."
     },
     {
       "file": "social.png",
       "kind": "derived",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "derived_from": "hero-poster.png",
       "text": "Trace any route, call or table across your stack.",
       "shown": "Social preview (1200 x 630): logo, lead and the dark hero screenshot.",
@@ -732,8 +732,8 @@
     {
       "file": "cli-gh-tree-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "cli/cli (gh)",
       "corpus_repository": "https://github.com/cli/cli",
       "corpus_pin": "aec38089147ae38264668843fa6126022c56a0e4",
@@ -744,7 +744,7 @@
       "device_scale_factor": 2,
       "theme": "light",
       "shown": "gh, API, CLI tab: the command tree.",
-      "alt": "The CLI tab of Graphvein on the GitHub CLI: the program gh and 109 of its cobra commands as a tree, with a line that says 146 more commands in 136 files were found but not read; each command is marked as registered only on some code paths and with its handler not confirmed, explained once in the legend.",
+      "alt": "The CLI tab of Graphvein on the GitHub CLI: the program gh and 109 of its Cobra commands as a tree, with a line that says 146 more commands in 136 files were found but not read; each command is marked as registered only on some code paths and with its handler not confirmed, explained once in the legend.",
       "caption": "gh: 109 commands as one tree, and 146 more that were found but not read. No handler is claimed, since none is proven.",
       "crop": {
         "x": 464,
@@ -754,7 +754,7 @@
       },
       "dark": "cli-gh-tree-dark.png",
       "webp": {
-        "png_sha256": "0942716f62241e3d50e74a359fb837b46667c7e0450764331f588f37cfa5e70f",
+        "png_sha256": "cd471cf2582799c39ad3954461a79651742979c8aed9080b5dbf82636a5e362e",
         "widths": [
           800,
           1200,
@@ -776,8 +776,8 @@
     {
       "file": "cli-gh-tree-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "cli/cli (gh)",
       "corpus_repository": "https://github.com/cli/cli",
       "corpus_pin": "aec38089147ae38264668843fa6126022c56a0e4",
@@ -788,7 +788,7 @@
       "device_scale_factor": 2,
       "theme": "dark",
       "shown": "gh, API, CLI tab: the command tree.",
-      "alt": "The CLI tab of Graphvein on the GitHub CLI: the program gh and 109 of its cobra commands as a tree, with a line that says 146 more commands in 136 files were found but not read; each command is marked as registered only on some code paths and with its handler not confirmed, explained once in the legend.",
+      "alt": "The CLI tab of Graphvein on the GitHub CLI: the program gh and 109 of its Cobra commands as a tree, with a line that says 146 more commands in 136 files were found but not read; each command is marked as registered only on some code paths and with its handler not confirmed, explained once in the legend.",
       "caption": "gh: 109 commands as one tree, and 146 more that were found but not read. No handler is claimed, since none is proven.",
       "crop": {
         "x": 464,
@@ -797,7 +797,7 @@
         "h": 1696
       },
       "webp": {
-        "png_sha256": "57f4973284e1467d52703b4d782511d5613628b208a6925b1a027d94d4477f6d",
+        "png_sha256": "10f04fb353ea0af4aa3808c5f1d11894ba579fc15aa295f78020b49a92c170a6",
         "widths": [
           800,
           1200,
@@ -819,8 +819,8 @@
     {
       "file": "mcp-slack-shares-light.png",
       "kind": "screenshot",
-      "main_commit": "f86f33b0a095",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "slack-mcp-server",
       "corpus_repository": "https://github.com/korotovsky/slack-mcp-server",
       "corpus_pin": "b88c0de3f706f4f07337c9eda7133c736d1c9524",
@@ -841,7 +841,7 @@
       },
       "dark": "mcp-slack-shares-dark.png",
       "webp": {
-        "png_sha256": "9c2f3a8de5eff8d6311cb19456d89edc8064d4e9acb80084a10f8de2f1a76300",
+        "png_sha256": "44b61508eda6aa385acff40962f00297ac33f9283f6fab0b04d10e4796a47c61",
         "widths": [
           800,
           1200,
@@ -863,8 +863,8 @@
     {
       "file": "mcp-slack-shares-dark.png",
       "kind": "screenshot",
-      "main_commit": "f86f33b0a095",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "slack-mcp-server",
       "corpus_repository": "https://github.com/korotovsky/slack-mcp-server",
       "corpus_pin": "b88c0de3f706f4f07337c9eda7133c736d1c9524",
@@ -884,7 +884,7 @@
         "h": 1683
       },
       "webp": {
-        "png_sha256": "8abdb7ad7e8ad185911f891598535f48c161a12cc54d1314fcf47fce838969dd",
+        "png_sha256": "f77c5a0419f285df3c11144d7bbe919c5045884cf749f5ee38ff9d06a91805f5",
         "widths": [
           800,
           1200,
@@ -906,8 +906,8 @@
     {
       "file": "mcp-kaneo-inferred-light.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "kaneo",
       "corpus_repository": "https://github.com/usekaneo/kaneo",
       "corpus_pin": "b832ab6ab2feac06e3e2a1bca91a468f11418fc5",
@@ -928,7 +928,7 @@
       },
       "dark": "mcp-kaneo-inferred-dark.png",
       "webp": {
-        "png_sha256": "b693318896e5b33ee369acf48eb855cbf51c2004b4b212464031fab0284d4448",
+        "png_sha256": "203e8fc00d04100fe04f6b51ee6494dd7ac2ad7648c24d845afaaa5a0ae71f1a",
         "widths": [
           800,
           1200,
@@ -950,8 +950,8 @@
     {
       "file": "mcp-kaneo-inferred-dark.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "kaneo",
       "corpus_repository": "https://github.com/usekaneo/kaneo",
       "corpus_pin": "b832ab6ab2feac06e3e2a1bca91a468f11418fc5",
@@ -971,7 +971,7 @@
         "h": 1669
       },
       "webp": {
-        "png_sha256": "bfa8cf971e61b11cf356f62ab820b3e14805e7ab2915799b65a08e3d4cc9c389",
+        "png_sha256": "11bc7a4b96237a3b3fcb170477943c7a26663efef8c8a5bde4fd167629438b10",
         "widths": [
           800,
           1200,
@@ -993,8 +993,8 @@
     {
       "file": "architecture-umami-mcp-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "umami",
       "corpus_repository": "https://github.com/umami-software/umami",
       "corpus_pin": "559e3c607c23d2c72d9bd4f6481bda428255323c",
@@ -1004,9 +1004,9 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Architecture of umami, nothing selected.",
-      "alt": "The Architecture map of umami: the MCP server package drawn beside the Next.js server and its database, with its 23 tools marked as all inferred.",
-      "caption": "umami: the MCP server beside the web server it reads from, its tools marked inferred.",
+      "shown": "Architecture of umami, the program mcp selected.",
+      "alt": "The Architecture map of umami in layers: the web app umami, the package api-client, the databases, an external system, and the program mcp, which is selected. Its panel lists its links step by step, its 23 tools in 38 files, and its role, CLI.",
+      "caption": "umami: the MCP server of the repository, selected, with its 23 tools and what it is linked to.",
       "crop": {
         "x": 464,
         "y": 104,
@@ -1015,7 +1015,7 @@
       },
       "dark": "architecture-umami-mcp-dark.png",
       "webp": {
-        "png_sha256": "ea901cd2b79f25350df6ea182ac0b55c59d29b8358cd382fb8f9e1a28301658a",
+        "png_sha256": "3ad2f48d9f8591e5967a7a123efcbb8b4cf01146b2b02dae3f7e6a8c545cca47",
         "widths": [
           800,
           1200,
@@ -1037,8 +1037,8 @@
     {
       "file": "architecture-umami-mcp-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "umami",
       "corpus_repository": "https://github.com/umami-software/umami",
       "corpus_pin": "559e3c607c23d2c72d9bd4f6481bda428255323c",
@@ -1048,9 +1048,9 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Architecture of umami, nothing selected.",
-      "alt": "The Architecture map of umami: the MCP server package drawn beside the Next.js server and its database, with its 23 tools marked as all inferred.",
-      "caption": "umami: the MCP server beside the web server it reads from, its tools marked inferred.",
+      "shown": "Architecture of umami, the program mcp selected.",
+      "alt": "The Architecture map of umami in layers: the web app umami, the package api-client, the databases, an external system, and the program mcp, which is selected. Its panel lists its links step by step, its 23 tools in 38 files, and its role, CLI.",
+      "caption": "umami: the MCP server of the repository, selected, with its 23 tools and what it is linked to.",
       "crop": {
         "x": 464,
         "y": 104,
@@ -1058,7 +1058,7 @@
         "h": 1696
       },
       "webp": {
-        "png_sha256": "88b160712f05d52f30da1ca3953cd7bfcd680988b21971e1e08841224912b171",
+        "png_sha256": "851208e87f1e42f6591be4e01be4f7fcd94e5fbdff1dc184f556a45255435fc8",
         "widths": [
           800,
           1200,
@@ -1080,8 +1080,8 @@
     {
       "file": "api-memos-all-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "memos",
       "corpus_repository": "https://github.com/usememos/memos",
       "corpus_pin": "051ece474152e12cf54a28c0b2af8eca07816421",
@@ -1102,7 +1102,7 @@
       },
       "dark": "api-memos-all-dark.png",
       "webp": {
-        "png_sha256": "473b2dc768e14c5d173595e2e58f3fc4c600026a6318fc8b97ec23169a35a977",
+        "png_sha256": "1ae7b0bbf32d3ff3d721cddf7127819eb6515c29b1c0e0aa4ef17bd16ceae5c1",
         "widths": [
           800,
           1200,
@@ -1124,8 +1124,8 @@
     {
       "file": "api-memos-all-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "memos",
       "corpus_repository": "https://github.com/usememos/memos",
       "corpus_pin": "051ece474152e12cf54a28c0b2af8eca07816421",
@@ -1145,7 +1145,7 @@
         "h": 1696
       },
       "webp": {
-        "png_sha256": "1feec5ccd536be86bd76016dccb790cf8bee66040e8381911485ddb94eca1140",
+        "png_sha256": "ff072c776382fb552c0d6d3932c28e2965daef0ed3007a121cd7211f7499c63f",
         "widths": [
           800,
           1200,
@@ -1167,8 +1167,8 @@
     {
       "file": "schema-umami-prisma-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "umami",
       "corpus_repository": "https://github.com/umami-software/umami",
       "corpus_pin": "559e3c607c23d2c72d9bd4f6481bda428255323c",
@@ -1183,13 +1183,13 @@
       "caption": "umami: tables read from a Prisma schema, each resting on stated assumptions; its migrations are found, not read.",
       "crop": {
         "x": 486,
-        "y": 214,
+        "y": 280,
         "w": 2372,
-        "h": 1586
+        "h": 1520
       },
       "dark": "schema-umami-prisma-dark.png",
       "webp": {
-        "png_sha256": "900ba18bfb43da3f88397a82aa4d6929816c51065cf01eafa844599a538f4976",
+        "png_sha256": "6974ad9e1de86ebb516cbee334de28e0a96964d7440b69ef2c32a1a7f614e6d1",
         "widths": [
           800,
           1200,
@@ -1197,9 +1197,9 @@
         ],
         "crop_from": {
           "x": 486,
-          "y": 214,
+          "y": 280,
           "w": 2372,
-          "h": 1586
+          "h": 1520
         },
         "crop_widths": [
           800,
@@ -1211,8 +1211,8 @@
     {
       "file": "schema-umami-prisma-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "umami",
       "corpus_repository": "https://github.com/umami-software/umami",
       "corpus_pin": "559e3c607c23d2c72d9bd4f6481bda428255323c",
@@ -1227,12 +1227,12 @@
       "caption": "umami: tables read from a Prisma schema, each resting on stated assumptions; its migrations are found, not read.",
       "crop": {
         "x": 486,
-        "y": 214,
+        "y": 280,
         "w": 2372,
-        "h": 1586
+        "h": 1520
       },
       "webp": {
-        "png_sha256": "d3a931554930682b77619942abcd87474294ece42e052ee4622ef6ab1a5af78d",
+        "png_sha256": "0e88b2e3d999e14cafa617e3d8ec923956ca92155d317f6fd00f7279ac2cb096",
         "widths": [
           800,
           1200,
@@ -1240,9 +1240,9 @@
         ],
         "crop_from": {
           "x": 486,
-          "y": 214,
+          "y": 280,
           "w": 2372,
-          "h": 1586
+          "h": 1520
         },
         "crop_widths": [
           800,
@@ -1254,8 +1254,8 @@
     {
       "file": "changes-fastapi-impact-light.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -1277,7 +1277,7 @@
       "demo_edit": true,
       "dark": "changes-fastapi-impact-dark.png",
       "webp": {
-        "png_sha256": "6360845cfa393991812473c6cd069be8d94ec5bb009e6b1e592c31c4c5e233e7",
+        "png_sha256": "c2723bf4e3dec0c7a3bd35dd96e97dd19b1d842f2722985e0f1ba3ba5a40fdd1",
         "widths": [
           800,
           1200,
@@ -1299,8 +1299,8 @@
     {
       "file": "changes-fastapi-impact-dark.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -1321,7 +1321,7 @@
       },
       "demo_edit": true,
       "webp": {
-        "png_sha256": "728f74c50834782505594a83875ab735c7d8f0949cd11386ca3315dddd45d452",
+        "png_sha256": "054aa06b1bcf6a1aaec8e605715841d3b6bd21269ee4646ce73e612ecacad69d",
         "widths": [
           800,
           1200,
@@ -1343,32 +1343,32 @@
     {
       "file": "mcp-endpoint-fastapi.txt",
       "kind": "terminal",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
       "command": "graphvein mcp",
       "shown": "One MCP session over stdio (graphvein mcp --structured-only): the tool endpoint with target GET /api/v1/items/, its one-line text summary and of the structured answer the fields tool, freshness.state, request (match, resolved), results[0] (method, served_paths, framework, handler, callers, callers_precision.label), unknowns and assumptions; other fields left out.",
-      "caption": "Real answer of graphvein mcp (v0.0.0-20261228030411-e6c50ad9cd7d) on the full-stack FastAPI template, abridged to the fields shown (values unchanged)."
+      "caption": "Real answer of graphvein mcp (v0.4.5) on the full-stack FastAPI template, abridged to the fields shown (values unchanged)."
     },
     {
       "file": "mcp-impact-fastapi.txt",
       "kind": "terminal",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
       "command": "graphvein mcp",
       "shown": "The same session: the tool impact with target create_item (refused as ambiguous, with both candidates), then with the identity function:backend/app/api/routes/items.py#create_item: the text summary and of the structured answer bounds[0].text, results (claim, qualified_name, kind, file, line, provenance, confidence) and the first two unknowns (kind, text); other fields left out.",
-      "caption": "Real answers of graphvein mcp (v0.0.0-20261228030411-e6c50ad9cd7d) on the full-stack FastAPI template, abridged to the fields shown (values unchanged)."
+      "caption": "Real answers of graphvein mcp (v0.4.5) on the full-stack FastAPI template, abridged to the fields shown (values unchanged)."
     },
     {
       "file": "schema-axum-assumptions-light.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -1389,7 +1389,7 @@
       },
       "dark": "schema-axum-assumptions-dark.png",
       "webp": {
-        "png_sha256": "746b92de7251d5335886c6f6e5c45fd06a68ca0cf17b705bd7dea390ea952788",
+        "png_sha256": "0661c5dd850e9db0385cc41570ea1881f057b8bbcc7381229634fb678c21e1d0",
         "widths": [
           800,
           1200,
@@ -1411,8 +1411,8 @@
     {
       "file": "schema-axum-assumptions-dark.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -1432,7 +1432,7 @@
         "h": 1586
       },
       "webp": {
-        "png_sha256": "e643f1a49b78f00f7a4c7e96bad32247f1bce8aa60800437d46dd06afab54eaf",
+        "png_sha256": "221032d1a9416aa4698ee179028474078d69c050a33801ade94f73713908e506",
         "widths": [
           800,
           1200,
@@ -1454,8 +1454,8 @@
     {
       "file": "project-conduit-view-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -1476,7 +1476,7 @@
       },
       "dark": "project-conduit-view-dark.png",
       "webp": {
-        "png_sha256": "44c7ec547e2a953d59bf7e851ce177fbdadaefb1cb2088dd51e29dfe68733d93",
+        "png_sha256": "9daa25a18ea1b5d8db67b1c8e64dad1445963e87619f11e4751f96d6f9f5d743",
         "widths": [
           800,
           1200,
@@ -1498,8 +1498,8 @@
     {
       "file": "project-conduit-view-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "react + axum (project \"conduit-rust\")",
       "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
       "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
@@ -1519,7 +1519,7 @@
         "h": 1282
       },
       "webp": {
-        "png_sha256": "1c39cb2f784cf658a90f99df183f5d02659bc581723493bac87d8a4950d9491e",
+        "png_sha256": "b76852de1cf435a82f436d052cad2597b6b228e720677cb995670db01897d15f",
         "widths": [
           800,
           1200,
@@ -1541,8 +1541,8 @@
     {
       "file": "mcp-langflow-python-light.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -1563,7 +1563,7 @@
       },
       "dark": "mcp-langflow-python-dark.png",
       "webp": {
-        "png_sha256": "3a1cc89dbe3354a6bd9ad76301f3624d31efe1c491096327544a4e5bd005d73d",
+        "png_sha256": "1e083bc17bdef2294eda2019caacd1a863ab6ecc3aeb3390fc9b4d96653c7b61",
         "widths": [
           800,
           1200,
@@ -1585,8 +1585,8 @@
     {
       "file": "mcp-langflow-python-dark.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -1606,7 +1606,7 @@
         "h": 1669
       },
       "webp": {
-        "png_sha256": "de69b087fc185604e30e5ad4d08680ec29e0649847778424349d748c92642b74",
+        "png_sha256": "01fe653031b7d9c7e457f62050d8f620342dfc48f3b4f9783da705a929318fcb",
         "widths": [
           800,
           1200,
@@ -1628,8 +1628,8 @@
     {
       "file": "cli-crates-io-rust-light.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "crates.io",
       "corpus_repository": "https://github.com/rust-lang/crates.io",
       "corpus_pin": "4e6ac5a46387d41656746507e0b6d7b5d863cddf",
@@ -1650,7 +1650,7 @@
       },
       "dark": "cli-crates-io-rust-dark.png",
       "webp": {
-        "png_sha256": "81665d02a306a60fc4174ddf04ea81a0d32ad8eac243f97abb0a554a4a56a905",
+        "png_sha256": "2429336c8c3a033e5b9c2c07d65ac5701951f0cb889d8d42c0bf0977dca51c13",
         "widths": [
           800,
           1200,
@@ -1672,8 +1672,8 @@
     {
       "file": "cli-crates-io-rust-dark.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "crates.io",
       "corpus_repository": "https://github.com/rust-lang/crates.io",
       "corpus_pin": "4e6ac5a46387d41656746507e0b6d7b5d863cddf",
@@ -1693,7 +1693,7 @@
         "h": 1669
       },
       "webp": {
-        "png_sha256": "035b23117ab782270c047d3c40473f54d695b890a57682d6f71df55fc0c3dbe5",
+        "png_sha256": "170f439b8380cd79544aad01d5a1b68009006a5ee2e03fcceb51880c8067c6c5",
         "widths": [
           800,
           1200,
@@ -1715,8 +1715,8 @@
     {
       "file": "architecture-robot-shop-services-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -1726,9 +1726,9 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Architecture of robot-shop, the link from cart to catalogue selected.",
-      "alt": "The Architecture map on robot-shop: its services from the Compose file; the web page's calls reach the user, cart, shipping and catalogue services; the cart service's call to catalogue is selected and shows its protocol as proven, its middleware as written and TLS as unknown; paypal.com is an external system.",
-      "caption": "robot-shop: its services, the web page's calls to them, and a public API as an external system.",
+      "shown": "Architecture of robot-shop, nothing selected.",
+      "alt": "The Architecture map of robot-shop in layers: the web page at the top with HTTP calls to the services shipping, cart, catalogue and user; payment calls cart and user, and cart calls catalogue; below them the databases and queues that the Compose files start, with dotted lines for declared dependencies; paypal.com as an external system; and the tooling.",
+      "caption": "robot-shop in layers: the web page, seven services, their databases and queues, and a public API.",
       "crop": {
         "x": 464,
         "y": 104,
@@ -1737,7 +1737,7 @@
       },
       "dark": "architecture-robot-shop-services-dark.png",
       "webp": {
-        "png_sha256": "4d392d9fc947df8c8b2f2afbd4790877eab4394eba01e651973709eea0bfcb0b",
+        "png_sha256": "2b454c7b3f9989d0e8a65ddfe2e7830a5200507f8de081163d1eef33b4ab2573",
         "widths": [
           800,
           1200,
@@ -1759,8 +1759,8 @@
     {
       "file": "architecture-robot-shop-services-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -1770,9 +1770,9 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Architecture of robot-shop, the link from cart to catalogue selected.",
-      "alt": "The Architecture map on robot-shop: its services from the Compose file; the web page's calls reach the user, cart, shipping and catalogue services; the cart service's call to catalogue is selected and shows its protocol as proven, its middleware as written and TLS as unknown; paypal.com is an external system.",
-      "caption": "robot-shop: its services, the web page's calls to them, and a public API as an external system.",
+      "shown": "Architecture of robot-shop, nothing selected.",
+      "alt": "The Architecture map of robot-shop in layers: the web page at the top with HTTP calls to the services shipping, cart, catalogue and user; payment calls cart and user, and cart calls catalogue; below them the databases and queues that the Compose files start, with dotted lines for declared dependencies; paypal.com as an external system; and the tooling.",
+      "caption": "robot-shop in layers: the web page, seven services, their databases and queues, and a public API.",
       "crop": {
         "x": 464,
         "y": 104,
@@ -1780,7 +1780,7 @@
         "h": 1696
       },
       "webp": {
-        "png_sha256": "0ceece84f6aa3dd2531c41523fe68c3b264015d251fbbf69fdc51e23bd7a4011",
+        "png_sha256": "978aa1e55b3424ec84010cafabdd0fb589a2c6a7c7587fb9b343aa0b01765ed1",
         "widths": [
           800,
           1200,
@@ -1802,8 +1802,8 @@
     {
       "file": "api-robot-shop-service-call-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -1824,7 +1824,7 @@
       },
       "dark": "api-robot-shop-service-call-dark.png",
       "webp": {
-        "png_sha256": "5ba9a0478d38769c1f82b772ce8d20aec8528f5b9c7f64698bedd89361c6ea84",
+        "png_sha256": "b689fe7cbee5af57c6b0fcb60fe40dfefa11fe7e3a0e9dedda77cf9588bf3ba4",
         "widths": [
           800,
           1200,
@@ -1846,8 +1846,8 @@
     {
       "file": "api-robot-shop-service-call-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -1867,7 +1867,7 @@
         "h": 1250
       },
       "webp": {
-        "png_sha256": "7a96431be45675f43aeb5dc1b19f24a3b4bc6a8814027d5c4ebe7c7966772114",
+        "png_sha256": "fb3959e9835489286e21958edbb6ad5b9e42b03fdef6f213b4871421dd585e56",
         "widths": [
           800,
           1200,
@@ -1889,8 +1889,8 @@
     {
       "file": "unread-langflow-help-light.png",
       "kind": "screenshot",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -1911,7 +1911,7 @@
       },
       "dark": "unread-langflow-help-dark.png",
       "webp": {
-        "png_sha256": "62aa497b5192068032bedbae12e9b084410348ccd82e1676ca52da84ac5e54f3",
+        "png_sha256": "e59ddd0cd9f125b69bd2fc686276cb6f59cdc61503b122aa1133411fc44597f9",
         "widths": [
           800,
           1200,
@@ -1933,8 +1933,8 @@
     {
       "file": "unread-langflow-help-dark.png",
       "kind": "screenshot",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -1954,7 +1954,7 @@
         "h": 1028
       },
       "webp": {
-        "png_sha256": "9c577fb8fa335c92f9ee18e2362ae18b6ee1c6341277e3090a073f48caf7666b",
+        "png_sha256": "178b1c9eaae1a9c80d292f86c4e598faf12b227da1857189e1ccd4aa6b6f5090",
         "widths": [
           800,
           1200,
@@ -1976,8 +1976,8 @@
     {
       "file": "unread-langflow-help-preview-light.png",
       "kind": "screenshot",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -1998,7 +1998,7 @@
       },
       "dark": "unread-langflow-help-preview-dark.png",
       "webp": {
-        "png_sha256": "fc4c4c0874dbb690d103c439788e2cb6c39657d03462709d9110d2065876d296",
+        "png_sha256": "3d9b038d4b730422c41c42b7696932b566c6f3f5e28332562447ea2cbd9cec62",
         "widths": [
           800,
           1200,
@@ -2020,8 +2020,8 @@
     {
       "file": "unread-langflow-help-preview-dark.png",
       "kind": "screenshot",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -2041,7 +2041,7 @@
         "h": 1028
       },
       "webp": {
-        "png_sha256": "583b26ae0a6670efeb5237d48587966a11628aadbfb3a16d70089ffaa05f53a6",
+        "png_sha256": "b54a7cdfc6a5cd2ea7fc146833abfb8ddd8eaa4edd765adefb8bb7256d173f70",
         "widths": [
           800,
           1200,
@@ -2063,8 +2063,8 @@
     {
       "file": "api-openwebui-callers-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "open-webui",
       "corpus_repository": "https://github.com/open-webui/open-webui",
       "corpus_pin": "f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
@@ -2085,7 +2085,7 @@
       },
       "dark": "api-openwebui-callers-dark.png",
       "webp": {
-        "png_sha256": "ab30334767af1d9d9efb93e4d598db9039f3a0dc1a5419af3be49b7c110aacd9",
+        "png_sha256": "987a4fa0dadac6d836211f6f5a2fe3441cf16980b098008d46bc1ee8e5543260",
         "widths": [
           800,
           1200,
@@ -2107,8 +2107,8 @@
     {
       "file": "api-openwebui-callers-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "open-webui",
       "corpus_repository": "https://github.com/open-webui/open-webui",
       "corpus_pin": "f8e9e6cef585b4bb83029d717ac4bef47ddb2a28",
@@ -2128,7 +2128,7 @@
         "h": 1498
       },
       "webp": {
-        "png_sha256": "f3460f717ba992a26f940e62f321d3ecd8cab8ccd2f8f5cd94c0417c2cc27251",
+        "png_sha256": "5465e03711b06446144bd5e1e291da1fb043d45d7dee2dd205a3f0309dc34244",
         "widths": [
           800,
           1200,
@@ -2150,8 +2150,8 @@
     {
       "file": "api-robot-shop-services-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2172,7 +2172,7 @@
       },
       "dark": "api-robot-shop-services-dark.png",
       "webp": {
-        "png_sha256": "f0450167ab4a9198d1e7fd6866fe471d9dcb75d8a5e737139cabe57e0a84eaba",
+        "png_sha256": "603a74f72f9b132ec410230fb4cba65f9c9e7b4d2098dbf503e21a97c2318997",
         "widths": [
           800,
           1200,
@@ -2194,8 +2194,8 @@
     {
       "file": "api-robot-shop-services-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2215,7 +2215,7 @@
         "h": 1586
       },
       "webp": {
-        "png_sha256": "41d37dff44441787dfa82feef2c76377dca96c806feb412f2a5c791ae271a9e4",
+        "png_sha256": "514aded05503491b5d6b27b789eb45b6ba3b68240948dd02f7077a5fd27f841b",
         "widths": [
           800,
           1200,
@@ -2237,8 +2237,8 @@
     {
       "file": "api-robot-shop-spring-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2259,7 +2259,7 @@
       },
       "dark": "api-robot-shop-spring-dark.png",
       "webp": {
-        "png_sha256": "7f27b2748f99a01d0c73414f504cfb39b69097bbec1052d7835977eec9efbf3f",
+        "png_sha256": "fd2c7b3e059b40bbea23439132ae473ac745e3f8821eba303474db4be2e807b5",
         "widths": [
           800,
           1200,
@@ -2281,8 +2281,8 @@
     {
       "file": "api-robot-shop-spring-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2302,7 +2302,7 @@
         "h": 1250
       },
       "webp": {
-        "png_sha256": "2fe188627eff5b6e892809b4eaec5ed4d64e3cc2586a92e5adabbcd101351738",
+        "png_sha256": "8cad99af010b133d4c970e89985c9c3b7fc9fcb294fe792eae2c1868a69e9ba2",
         "widths": [
           800,
           1200,
@@ -2324,8 +2324,8 @@
     {
       "file": "api-robot-shop-no-caller-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2346,7 +2346,7 @@
       },
       "dark": "api-robot-shop-no-caller-dark.png",
       "webp": {
-        "png_sha256": "6faed18ef97692f357c79c0ab7d6885d5989185b719d49fb49df1d616213285d",
+        "png_sha256": "b6e5ab2e782d088dcf1fbd9fab8e984f40d0ff97e5c95aabe7789f3f71af225a",
         "widths": [
           800,
           1200,
@@ -2368,8 +2368,8 @@
     {
       "file": "api-robot-shop-no-caller-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2389,7 +2389,7 @@
         "h": 1127
       },
       "webp": {
-        "png_sha256": "89e7e7bbbf426425d53b081f3192c85802da02ba33713016c4faa226148ddac6",
+        "png_sha256": "cd9b406154d48bea98345ae2875bfc985e3452a647f1c4ea51a82276132e9d99",
         "widths": [
           800,
           1200,
@@ -2411,8 +2411,8 @@
     {
       "file": "explorer-robot-shop-name-service-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2434,7 +2434,7 @@
       "demo_edit": true,
       "dark": "explorer-robot-shop-name-service-dark.png",
       "webp": {
-        "png_sha256": "6f7b996e062f18d8dc079b3d2939ea48d18d6017c1fdbe608395bc7d311c10af",
+        "png_sha256": "3be39eb3b5a0ef5389f10f5d8c850bf8233b9a9eb873a5b8c97a82f74be72e73",
         "widths": [
           800,
           1200,
@@ -2456,8 +2456,8 @@
     {
       "file": "explorer-robot-shop-name-service-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2478,7 +2478,7 @@
       },
       "demo_edit": true,
       "webp": {
-        "png_sha256": "d1927919c31128be47cf19255bb3777f2d403b88e1a4843a191a2b153cc7454c",
+        "png_sha256": "24599f060a2525c93436020acb20b8b387fc6f70e330ef35d4e8f8a0cb1e67de",
         "widths": [
           800,
           1200,
@@ -2500,8 +2500,8 @@
     {
       "file": "explorer-fastapi-operation-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -2522,7 +2522,7 @@
       },
       "dark": "explorer-fastapi-operation-dark.png",
       "webp": {
-        "png_sha256": "666612fc2c3ebe783ae694a1869ab594f3c2967d68cf55359556a915dce229e8",
+        "png_sha256": "ae5dbc3bccb07fceb6f32cf0f64bd12c33495bea3cdb8566049733a3d95a52b0",
         "widths": [
           800,
           1200,
@@ -2544,8 +2544,8 @@
     {
       "file": "explorer-fastapi-operation-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -2565,7 +2565,7 @@
         "h": 1669
       },
       "webp": {
-        "png_sha256": "77c61599eefed48183d534226a78d4ab5ae605391de7fdad51b1537384f67ce4",
+        "png_sha256": "fa8ee7ad237cafb4d9972f191f1b79096dbcbb4d7c80600320f3a69a281134e0",
         "widths": [
           800,
           1200,
@@ -2587,8 +2587,8 @@
     {
       "file": "explorer-seerr-middleware-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -2609,7 +2609,7 @@
       },
       "dark": "explorer-seerr-middleware-dark.png",
       "webp": {
-        "png_sha256": "e1e99f57c82e5427e814f5864a124c0abed597504e0882a89247bcf4b1767553",
+        "png_sha256": "85088c17f61cad0b8d6f4d290bf35d35ca2dd8093328c543c5e4d56344d607e7",
         "widths": [
           800,
           1200,
@@ -2631,8 +2631,8 @@
     {
       "file": "explorer-seerr-middleware-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -2652,7 +2652,7 @@
         "h": 1668
       },
       "webp": {
-        "png_sha256": "417d6ee95678a23dfe221481ec2462f09f5c11afbfce2419ee7b440b25f62516",
+        "png_sha256": "10c5556db6c03ed53b9554c81de6259051048a0b574333ac25de7ca2dca7fc1b",
         "widths": [
           800,
           1200,
@@ -2674,8 +2674,8 @@
     {
       "file": "schema-fastapi-alembic-light.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -2696,7 +2696,7 @@
       },
       "dark": "schema-fastapi-alembic-dark.png",
       "webp": {
-        "png_sha256": "dae8a843378e5c4e2f81e48edb72ca730f736eae7d3539f72fd9ad045b8c487a",
+        "png_sha256": "20e5894447b1c981aca4909f924a861b6e6211705ac73ac23f17978cb3fd05d0",
         "widths": [
           800,
           1200,
@@ -2718,8 +2718,8 @@
     {
       "file": "schema-fastapi-alembic-dark.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -2739,7 +2739,7 @@
         "h": 1586
       },
       "webp": {
-        "png_sha256": "ec8efe22177992b685f7bbc3343d173777f20c296ec97bca611dee7f6c6af57a",
+        "png_sha256": "e73cb9a5ed06a31fb16d1deb3938c836756a582590d9793dff79cb860dbcd897",
         "widths": [
           800,
           1200,
@@ -2761,8 +2761,8 @@
     {
       "file": "changes-miniflux-impact-light.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "miniflux",
       "corpus_repository": "https://github.com/miniflux/v2",
       "corpus_pin": "b31f7867f4a1ad9b4abfcebd376c94cecf5f1942",
@@ -2772,19 +2772,19 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Changes, DEMO EDIT (a comment added to Storage.RemoveFeed in a copy, not an upstream change): Impact at depth 5.",
-      "alt": "The Changes section on miniflux after a demo one-line edit to the method Storage.RemoveFeed: five functions that call it, directly or in two steps, and three routes whose handlers call it, among them DELETE /v1/feeds/{feedID}, each a fact with its file and line.",
+      "shown": "Changes, DEMO EDIT (a comment added to Storage.RemoveFeed in a copy, not an upstream change): Impact at depth 2.",
+      "alt": "The Changes section on miniflux after a demo one-line edit to the method Storage.RemoveFeed: five functions that call it, directly or in two steps, two places that hand one of them on as a callback, and three routes whose handlers call it, among them DELETE /v1/feeds/{feedID}. The functions and routes are facts with their file and line; the callbacks are inferred.",
       "caption": "miniflux: a demo edit to a Go method, the handlers that call it, and their routes.",
       "crop": {
         "x": 1536,
-        "y": 357,
+        "y": 268,
         "w": 1324,
-        "h": 1373
+        "h": 1462
       },
       "demo_edit": true,
       "dark": "changes-miniflux-impact-dark.png",
       "webp": {
-        "png_sha256": "4e469b54e01769355d369066c38abf3d3f790080f7e69b7bf36e1d935d69259c",
+        "png_sha256": "2a548bdadda9a1143649f59844f4c19608e177406f7c84283017e961c2e8c1e1",
         "widths": [
           800,
           1200,
@@ -2792,9 +2792,9 @@
         ],
         "crop_from": {
           "x": 1536,
-          "y": 357,
+          "y": 268,
           "w": 1324,
-          "h": 1373
+          "h": 1462
         },
         "crop_widths": [
           800,
@@ -2806,8 +2806,8 @@
     {
       "file": "changes-miniflux-impact-dark.png",
       "kind": "screenshot",
-      "main_commit": "35e0fe59271c",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "miniflux",
       "corpus_repository": "https://github.com/miniflux/v2",
       "corpus_pin": "b31f7867f4a1ad9b4abfcebd376c94cecf5f1942",
@@ -2817,18 +2817,18 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Changes, DEMO EDIT (a comment added to Storage.RemoveFeed in a copy, not an upstream change): Impact at depth 5.",
-      "alt": "The Changes section on miniflux after a demo one-line edit to the method Storage.RemoveFeed: five functions that call it, directly or in two steps, and three routes whose handlers call it, among them DELETE /v1/feeds/{feedID}, each a fact with its file and line.",
+      "shown": "Changes, DEMO EDIT (a comment added to Storage.RemoveFeed in a copy, not an upstream change): Impact at depth 2.",
+      "alt": "The Changes section on miniflux after a demo one-line edit to the method Storage.RemoveFeed: five functions that call it, directly or in two steps, two places that hand one of them on as a callback, and three routes whose handlers call it, among them DELETE /v1/feeds/{feedID}. The functions and routes are facts with their file and line; the callbacks are inferred.",
       "caption": "miniflux: a demo edit to a Go method, the handlers that call it, and their routes.",
       "crop": {
         "x": 1536,
-        "y": 357,
+        "y": 268,
         "w": 1324,
-        "h": 1373
+        "h": 1462
       },
       "demo_edit": true,
       "webp": {
-        "png_sha256": "b579b37a99a22c599d1c0a1580213271378d809dc4d8ab238136c17023adffec",
+        "png_sha256": "ef51a93ede6518bf40f282cee1630290c3f94dbb725e90a529112db585e1d9b8",
         "widths": [
           800,
           1200,
@@ -2836,9 +2836,9 @@
         ],
         "crop_from": {
           "x": 1536,
-          "y": 357,
+          "y": 268,
           "w": 1324,
-          "h": 1373
+          "h": 1462
         },
         "crop_widths": [
           800,
@@ -2850,8 +2850,8 @@
     {
       "file": "close-parts-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2861,25 +2861,25 @@
       },
       "device_scale_factor": 2,
       "theme": "light",
-      "shown": "Overview of robot-shop in a narrow window, the end of Parts.",
-      "alt": "Part of the Overview of robot-shop: the parts user and web, and the links between parts, such as web to cart with 5 calls linked.",
-      "caption": "robot-shop: parts, and the calls between them.",
+      "shown": "Overview of robot-shop in a narrow window, the start of Parts.",
+      "alt": "Part of the Overview of robot-shop: the parts by layer, the web page under Apps, and payment, shipping, cart, user, catalogue, dispatch and ratings under Backend.",
+      "caption": "robot-shop: its parts, by layer.",
       "crop": {
-        "x": 164,
-        "y": 1366,
+        "x": 156,
+        "y": 459,
         "w": 840,
         "h": 524
       },
       "dark": "close-parts-dark.png",
       "webp": {
-        "png_sha256": "4beb8034c5c2d1c7867566b0e9e5e713f4c15da975e22bc92a56f8e2fd4f0f52",
+        "png_sha256": "2db7052e96c07cc8b2a58bba03d0b6e73a2fa3aaa81dc10dad2bbd5922c17707",
         "widths": [
           800,
           1040
         ],
         "crop_from": {
-          "x": 164,
-          "y": 1366,
+          "x": 156,
+          "y": 459,
           "w": 840,
           "h": 524
         },
@@ -2892,8 +2892,8 @@
     {
       "file": "close-parts-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "robot-shop",
       "corpus_repository": "https://github.com/instana/robot-shop",
       "corpus_pin": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
@@ -2903,24 +2903,24 @@
       },
       "device_scale_factor": 2,
       "theme": "dark",
-      "shown": "Overview of robot-shop in a narrow window, the end of Parts.",
-      "alt": "Part of the Overview of robot-shop: the parts user and web, and the links between parts, such as web to cart with 5 calls linked.",
-      "caption": "robot-shop: parts, and the calls between them.",
+      "shown": "Overview of robot-shop in a narrow window, the start of Parts.",
+      "alt": "Part of the Overview of robot-shop: the parts by layer, the web page under Apps, and payment, shipping, cart, user, catalogue, dispatch and ratings under Backend.",
+      "caption": "robot-shop: its parts, by layer.",
       "crop": {
-        "x": 164,
-        "y": 1366,
+        "x": 156,
+        "y": 459,
         "w": 840,
         "h": 524
       },
       "webp": {
-        "png_sha256": "fe13bfebc4eec1d192328b5dc4f4115fa2f17cbc5da71fd8887ce62e882fcd77",
+        "png_sha256": "b433c079667f6be01ed9ba2a54b568b1ba734df085acb43506c416a022da9f46",
         "widths": [
           800,
           1040
         ],
         "crop_from": {
-          "x": 164,
-          "y": 1366,
+          "x": 156,
+          "y": 459,
           "w": 840,
           "h": 524
         },
@@ -2933,8 +2933,8 @@
     {
       "file": "close-impact-light.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -2956,7 +2956,7 @@
       "demo_edit": true,
       "dark": "close-impact-dark.png",
       "webp": {
-        "png_sha256": "0e0ccd56329ae7f8985ceb8dd5f8a84fc70cb56a31d2d1ca6a64e2b3f9a50e4b",
+        "png_sha256": "fb89495734bfe43e2b87e01f567929890d593e372d1053c1af6dd773e0c8481b",
         "widths": [
           800,
           1200,
@@ -2977,8 +2977,8 @@
     {
       "file": "close-impact-dark.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -2999,7 +2999,7 @@
       },
       "demo_edit": true,
       "webp": {
-        "png_sha256": "b0faba3d73a087d1a68b4b004bd20d5c93033a20fa2baa242ebe549b573686b2",
+        "png_sha256": "1aa85d4ae9c90e155ab1cd8221f37ad157eda5ef3ea61785f8c3f66d25b49843",
         "widths": [
           800,
           1200,
@@ -3020,8 +3020,8 @@
     {
       "file": "close-caller-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3036,20 +3036,20 @@
       "caption": "langflow: a caller, how it was matched, and its code.",
       "crop": {
         "x": 263,
-        "y": 1091,
+        "y": 1150,
         "w": 898,
         "h": 560
       },
       "dark": "close-caller-dark.png",
       "webp": {
-        "png_sha256": "0489db1b069a56aaa7ab2c34c2f4f0429efb38bc99033ab25b4882350fad3086",
+        "png_sha256": "72eea53e85f4f0b1f4caedda7fde32cc48df88b8328f584a99d5202ac9d8a740",
         "widths": [
           800,
           1200
         ],
         "crop_from": {
           "x": 263,
-          "y": 1091,
+          "y": 1150,
           "w": 898,
           "h": 560
         },
@@ -3062,8 +3062,8 @@
     {
       "file": "close-caller-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3078,19 +3078,19 @@
       "caption": "langflow: a caller, how it was matched, and its code.",
       "crop": {
         "x": 263,
-        "y": 1091,
+        "y": 1150,
         "w": 898,
         "h": 560
       },
       "webp": {
-        "png_sha256": "c4c5639897e7d6facf6e0a8388a156e7ff1b85bfa0f7765ef993b826e1234b3d",
+        "png_sha256": "a81d332ac7d6df1af59b0003a3d9529bae8f4b9337f6225bf21919cd1d1fbbce",
         "widths": [
           800,
           1200
         ],
         "crop_from": {
           "x": 263,
-          "y": 1091,
+          "y": 1150,
           "w": 898,
           "h": 560
         },
@@ -3103,8 +3103,8 @@
     {
       "file": "architecture-langflow-light.png",
       "kind": "screenshot",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3115,8 +3115,8 @@
       "device_scale_factor": 2,
       "theme": "light",
       "shown": "Architecture of langflow, nothing selected, the map fitted into the window.",
-      "alt": "The Architecture map of langflow: the frontend, with 180 client calls, has 173 HTTP links to the FastAPI server langflow-base with its 288 routes, which has 609 SQL links to a database of 45 tables; the other packages and the public APIs they call are drawn with names and counts.",
-      "caption": "langflow: the parts, the links between them, and the public APIs they call.",
+      "alt": "The Architecture map of langflow in layers: the web app src/frontend with 180 client calls at the top; the servers lfx and base, which has 288 routes; the packages; the databases and queues; 19 external systems; and a command-line program. 173 HTTP calls lead from the web app to base, and 609 uses from base to a database of 45 tables.",
+      "caption": "langflow in layers: the web app, its servers, 26 packages, the databases and the public APIs they call.",
       "crop": {
         "x": 464,
         "y": 104,
@@ -3125,7 +3125,7 @@
       },
       "dark": "architecture-langflow-dark.png",
       "webp": {
-        "png_sha256": "b180b65743c208b64bcf161eede2e2cd59490a84516daa151385d841e4a95db2",
+        "png_sha256": "52f735fa59dd007d17d4e9809f56e324de2120ce17d0abdc50bff14b8271bf60",
         "widths": [
           800,
           1200,
@@ -3147,8 +3147,8 @@
     {
       "file": "architecture-langflow-dark.png",
       "kind": "screenshot",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3159,8 +3159,8 @@
       "device_scale_factor": 2,
       "theme": "dark",
       "shown": "Architecture of langflow, nothing selected, the map fitted into the window.",
-      "alt": "The Architecture map of langflow: the frontend, with 180 client calls, has 173 HTTP links to the FastAPI server langflow-base with its 288 routes, which has 609 SQL links to a database of 45 tables; the other packages and the public APIs they call are drawn with names and counts.",
-      "caption": "langflow: the parts, the links between them, and the public APIs they call.",
+      "alt": "The Architecture map of langflow in layers: the web app src/frontend with 180 client calls at the top; the servers lfx and base, which has 288 routes; the packages; the databases and queues; 19 external systems; and a command-line program. 173 HTTP calls lead from the web app to base, and 609 uses from base to a database of 45 tables.",
+      "caption": "langflow in layers: the web app, its servers, 26 packages, the databases and the public APIs they call.",
       "crop": {
         "x": 464,
         "y": 104,
@@ -3168,7 +3168,7 @@
         "h": 1696
       },
       "webp": {
-        "png_sha256": "43905d35055202fbba7ad98db4443a44042cb896e97d29d9b57c12ffbf0d0323",
+        "png_sha256": "fffe3c3d53b447d7535be6d02ea0fc10963074cbca2ac7ac4a5efa2feda7270c",
         "widths": [
           800,
           1200,
@@ -3190,8 +3190,8 @@
     {
       "file": "tour.webm",
       "kind": "video",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3202,13 +3202,13 @@
       "device_scale_factor": 1,
       "theme": "light",
       "shown": "Recorded by scripts/hero (scenario langflow), light theme, 1440 x 900, version footer hidden.",
-      "alt": "A 27-second tour of Graphvein on langflow: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read."
+      "alt": "A 25-second tour of Graphvein on langflow: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read."
     },
     {
       "file": "tour.mp4",
       "kind": "video",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3219,13 +3219,13 @@
       "device_scale_factor": 1,
       "theme": "light",
       "shown": "Recorded by scripts/hero (scenario langflow), light theme, 1440 x 900, version footer hidden.",
-      "alt": "A 27-second tour of Graphvein on langflow: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read."
+      "alt": "A 25-second tour of Graphvein on langflow: the Overview, the Architecture map and a component's chain, a route with its frontend callers linked to it, the Flow from each caller to the handler and what it calls, and what Graphvein couldn't read."
     },
     {
       "file": "tour-poster.png",
       "kind": "screenshot",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3239,7 +3239,7 @@
       "alt": "The Overview page of Graphvein on langflow: its parts and the links between them, its interfaces with the routes and client calls linked, and what Graphvein could not read.",
       "caption": "langflow: routes, their callers and the flow between them.",
       "webp": {
-        "png_sha256": "adf97ab7ec7d9c54d90a22b7b795e0be8bc1fe68769a00964b3f770aa334ab5e",
+        "png_sha256": "c169312ca5e370a534fe6ee8815e6b06920746ca8baac1cbcddae0d8a8d29302",
         "widths": [
           800,
           1200,
@@ -3250,8 +3250,8 @@
     {
       "file": "hero-light.webm",
       "kind": "video",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3267,8 +3267,8 @@
     {
       "file": "hero-light.mp4",
       "kind": "video",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3284,8 +3284,8 @@
     {
       "file": "hero-light-narrow.webm",
       "kind": "video",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3301,8 +3301,8 @@
     {
       "file": "hero-light-narrow.mp4",
       "kind": "video",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3318,8 +3318,8 @@
     {
       "file": "hero-dark.webm",
       "kind": "video",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3335,8 +3335,8 @@
     {
       "file": "hero-dark.mp4",
       "kind": "video",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3352,8 +3352,8 @@
     {
       "file": "hero-dark-narrow.webm",
       "kind": "video",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3369,8 +3369,8 @@
     {
       "file": "hero-dark-narrow.mp4",
       "kind": "video",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3386,8 +3386,8 @@
     {
       "file": "hero-poster.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "langflow",
       "corpus_repository": "https://github.com/langflow-ai/langflow",
       "corpus_pin": "504c02fc47e76087b82b0e7cbe4186e9cdd916d4",
@@ -3412,8 +3412,8 @@
     {
       "file": "security-fastapi-first-light.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "cc68121e3",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -3434,7 +3434,7 @@
       },
       "dark": "security-fastapi-first-dark.png",
       "webp": {
-        "png_sha256": "a768b0c023220c56cb31ee48c54f0ce42b32b96a23fa8b323b50596937bdb7d3",
+        "png_sha256": "44a1a08ec1e4fd706d32bb3f009bc9870761edb0cb2432a96505b530d83650e5",
         "widths": [
           800,
           1200,
@@ -3456,8 +3456,8 @@
     {
       "file": "security-fastapi-first-dark.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "cc68121e3",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -3477,7 +3477,7 @@
         "h": 994
       },
       "webp": {
-        "png_sha256": "1cc1d3bfa69aad25226f720df3a50f40bd0a6162f74b0777c23d4761c1d28fdb",
+        "png_sha256": "114018b684b7a7f80934e62e91679cb987421a43c06e9bc43892665bcedd801f",
         "widths": [
           800,
           1200,
@@ -3499,8 +3499,8 @@
     {
       "file": "api-seerr-login-light.png",
       "kind": "screenshot",
-      "main_commit": "1148d03199f3",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -3521,7 +3521,7 @@
       },
       "dark": "api-seerr-login-dark.png",
       "webp": {
-        "png_sha256": "d9d6dc316bc1252c7fb083cc12bf275567573bc8b9b35599e3bc983269034e02",
+        "png_sha256": "f258e96e8729c80aea3ac29e7bbf56d2aa20ca8df7e03a5e8bf04a8c9611db8f",
         "widths": [
           800,
           1200,
@@ -3543,8 +3543,8 @@
     {
       "file": "api-seerr-login-dark.png",
       "kind": "screenshot",
-      "main_commit": "1148d03199f3",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -3564,7 +3564,7 @@
         "h": 1512
       },
       "webp": {
-        "png_sha256": "b126647eef25c7e27765a8b09cba4980d291d724d737ab0de5188ffb9781da75",
+        "png_sha256": "c69dfd988cb3a248b070e279c45ad6ea5d3851f239ce7d990c7b3e7748513cd7",
         "widths": [
           800,
           1200,
@@ -3586,8 +3586,8 @@
     {
       "file": "security-seerr-outside-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -3608,7 +3608,7 @@
       },
       "dark": "security-seerr-outside-dark.png",
       "webp": {
-        "png_sha256": "6e9f6f1e37fa13c76990f053d3c1475271697dc9b93ad8c1dddf9e5b00c81493",
+        "png_sha256": "8947f9e1eb821aae32289c775b03c2a81318059a07e7cf21b88e340b0b657994",
         "widths": [
           800,
           1200,
@@ -3630,8 +3630,8 @@
     {
       "file": "security-seerr-outside-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -3651,7 +3651,7 @@
         "h": 1696
       },
       "webp": {
-        "png_sha256": "3e5f84e6461650e9fc246efdea2e405b52e50ff7a9b135af5409c009eaf1a045",
+        "png_sha256": "f96f6e53b0773d2d586255755ed2b2c29fa4487da7d472d860de939683695a02",
         "widths": [
           800,
           1200,
@@ -3673,8 +3673,8 @@
     {
       "file": "export-fastapi-dialog-light.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "cc68121e3",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -3695,7 +3695,7 @@
       },
       "dark": "export-fastapi-dialog-dark.png",
       "webp": {
-        "png_sha256": "e89359dd5c6130d9571d2372b95e8c80aa668e221ba51fedc5c4bf1eb77610d3",
+        "png_sha256": "1d92de89534469c24201434583982b79a9147279be64fb147e9f98a057d9ad37",
         "widths": [
           800,
           1200,
@@ -3717,8 +3717,8 @@
     {
       "file": "export-fastapi-dialog-dark.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "cc68121e3",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -3738,7 +3738,7 @@
         "h": 954
       },
       "webp": {
-        "png_sha256": "764cc5e4d8ce2529324fe704ac8dde8f73379d6a85346b332b8afa2dc076ebee",
+        "png_sha256": "3b44692e88a0e9ad71a62a13c87c8ec6be181ddb7cde3755d5680be62e303cb5",
         "widths": [
           800,
           1200,
@@ -3760,8 +3760,8 @@
     {
       "file": "overview-agent-light.png",
       "kind": "screenshot",
-      "main_commit": "183b5e20017a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -3782,7 +3782,7 @@
       },
       "dark": "overview-agent-dark.png",
       "webp": {
-        "png_sha256": "d03164a2143c3fbf16954c2da52cde74c870fa46c7415b4da83d0209b9f5bdc6",
+        "png_sha256": "e1df0d48520bea747ffd5abd0d4e0032185f809c705270899409b637408b534c",
         "widths": [
           800,
           1200,
@@ -3804,8 +3804,8 @@
     {
       "file": "overview-agent-dark.png",
       "kind": "screenshot",
-      "main_commit": "183b5e20017a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
@@ -3825,7 +3825,7 @@
         "h": 1696
       },
       "webp": {
-        "png_sha256": "841696736259b1e097bd02b77fceaa84bf1ca4881ac47d8137d89c6981c0691c",
+        "png_sha256": "681b7531e461ab221476fd6f1c83b583f9192e28e527365253b9a3d2e8a313a4",
         "widths": [
           800,
           1200,
@@ -3847,8 +3847,8 @@
     {
       "file": "decisions-ris-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "ris-backend-service",
       "corpus_repository": "https://github.com/digitalservicebund/ris-backend-service",
       "corpus_pin": "9ac2fc31fa87d7c1e116e090a7b41e2c42c99736",
@@ -3869,7 +3869,7 @@
       },
       "dark": "decisions-ris-dark.png",
       "webp": {
-        "png_sha256": "711eaab39f9fef637b618c87fc973a6ed1f98fd414da796de5a18a51160fec77",
+        "png_sha256": "647cc5849511a0f106f9239d29f9ff8b10e5057c68585bdaa359c649514388e6",
         "widths": [
           800,
           1200,
@@ -3891,8 +3891,8 @@
     {
       "file": "decisions-ris-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "ris-backend-service",
       "corpus_repository": "https://github.com/digitalservicebund/ris-backend-service",
       "corpus_pin": "9ac2fc31fa87d7c1e116e090a7b41e2c42c99736",
@@ -3912,7 +3912,7 @@
         "h": 1696
       },
       "webp": {
-        "png_sha256": "cb19cd79f6b90ac15a6852c0398b8bbb81edabaf8700d48cd029cc1ff1877d51",
+        "png_sha256": "5604233bb11854d4d44fc092d5a39e13d56279a033f84d3adeafb6c844cc1c2f",
         "widths": [
           800,
           1200,
@@ -3934,8 +3934,8 @@
     {
       "file": "api-dokploy-procedure-light.png",
       "kind": "screenshot",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "dokploy",
       "corpus_repository": "https://github.com/dokploy/dokploy",
       "corpus_pin": "3c6d5f611389fdb0eeab9e13285ae3d6828800c0",
@@ -3956,7 +3956,7 @@
       },
       "dark": "api-dokploy-procedure-dark.png",
       "webp": {
-        "png_sha256": "e10f18c6006e4552a572259f84c941627d79197a1062a89b3f99c9133972827b",
+        "png_sha256": "c8a414a9eef888fbe4ff0def48673a341f760aa3f8c07223a48daeeb726f76fd",
         "widths": [
           800,
           1200,
@@ -3978,8 +3978,8 @@
     {
       "file": "api-dokploy-procedure-dark.png",
       "kind": "screenshot",
-      "main_commit": "7d1fb704f31a",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "dokploy",
       "corpus_repository": "https://github.com/dokploy/dokploy",
       "corpus_pin": "3c6d5f611389fdb0eeab9e13285ae3d6828800c0",
@@ -3999,7 +3999,7 @@
         "h": 1498
       },
       "webp": {
-        "png_sha256": "18f79cb3cd92bdfba53f208703c6e2de9a4145d8bf73248a018b93a242909fc2",
+        "png_sha256": "7817b10861865717b9d54a624118f9647bffc75da70eb0220f301cf2ceeb7860",
         "widths": [
           800,
           1200,
@@ -4021,8 +4021,8 @@
     {
       "file": "schema-wacrm-function-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "wacrm",
       "corpus_repository": "https://github.com/ArnasDon/wacrm",
       "corpus_pin": "d5b642f01c03696e4fa9b886e89721cfa82b1ba5",
@@ -4037,13 +4037,13 @@
       "caption": "wacrm: a SQL function of the migrations and the code that calls it.",
       "crop": {
         "x": 1508,
-        "y": 510,
+        "y": 576,
         "w": 1338,
-        "h": 831
+        "h": 830
       },
       "dark": "schema-wacrm-function-dark.png",
       "webp": {
-        "png_sha256": "eb8640641b48f9d30e4896abd6e06a1b09fe41d98c238be3f7ea9ddbd6510b13",
+        "png_sha256": "14082d6cdd5dfd7ba61bdee5c3f06103827b35111bf2f070b1117149fbd26628",
         "widths": [
           800,
           1200,
@@ -4051,9 +4051,9 @@
         ],
         "crop_from": {
           "x": 1508,
-          "y": 510,
+          "y": 576,
           "w": 1338,
-          "h": 831
+          "h": 830
         },
         "crop_widths": [
           800,
@@ -4065,8 +4065,8 @@
     {
       "file": "schema-wacrm-function-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "wacrm",
       "corpus_repository": "https://github.com/ArnasDon/wacrm",
       "corpus_pin": "d5b642f01c03696e4fa9b886e89721cfa82b1ba5",
@@ -4081,12 +4081,12 @@
       "caption": "wacrm: a SQL function of the migrations and the code that calls it.",
       "crop": {
         "x": 1508,
-        "y": 510,
+        "y": 576,
         "w": 1338,
-        "h": 831
+        "h": 830
       },
       "webp": {
-        "png_sha256": "5742437d515c9375630da041449a42fe515fab825cbe9223c20763ff885c4adf",
+        "png_sha256": "0b5f9a06a65b394901d5d716846974162b71ae7489c04bee447717e0a1be2b07",
         "widths": [
           800,
           1200,
@@ -4094,9 +4094,9 @@
         ],
         "crop_from": {
           "x": 1508,
-          "y": 510,
+          "y": 576,
           "w": 1338,
-          "h": 831
+          "h": 830
         },
         "crop_widths": [
           800,
@@ -4108,8 +4108,8 @@
     {
       "file": "jump-seerr-text-light.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -4130,7 +4130,7 @@
       },
       "dark": "jump-seerr-text-dark.png",
       "webp": {
-        "png_sha256": "2f1f734845c31f9ea2765cd17c40c6bdf26eda3807b5669f1778548440b76569",
+        "png_sha256": "fef6c1b6cd1c7ff6961762b5af1e33485a34f640d4435573c8effae0fc34aec6",
         "widths": [
           800,
           1200,
@@ -4152,8 +4152,8 @@
     {
       "file": "jump-seerr-text-dark.png",
       "kind": "screenshot",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "seerr",
       "corpus_repository": "https://github.com/seerr-team/seerr",
       "corpus_pin": "8331f36c919cf4af79ece4d308434fd8d7002390",
@@ -4173,7 +4173,7 @@
         "h": 1120
       },
       "webp": {
-        "png_sha256": "fcfaabef02e6639b6ca57e1379147d169744408445c29e5621138c24d247bc64",
+        "png_sha256": "e0eab14058e0a3218d57181b5e06609371ab2aeaa51c8599c756307b4e0abd1a",
         "widths": [
           800,
           1200,
@@ -4195,8 +4195,8 @@
     {
       "file": "unread-hoppscotch-causes-light.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "hoppscotch",
       "corpus_repository": "https://github.com/hoppscotch/hoppscotch",
       "corpus_pin": "55908a76a1d0555c9bbb5d74244c14173df95b06",
@@ -4207,8 +4207,8 @@
       "device_scale_factor": 2,
       "theme": "light",
       "shown": "Couldn't read on hoppscotch, the first cause chosen.",
-      "alt": "What Graphvein couldn't read on hoppscotch, one row for each cause with what it means: 397 files in Vue and Svelte, whose routes, calls and functions are missing, 1 folder left out because of its name, 9 client calls with an unknown address, gaps in 11 routes and 289 source files read only in part. The first cause is open: 395 Vue files and 2 Svelte files.",
-      "caption": "hoppscotch: what could not be read, one row for each cause.",
+      "alt": "What Graphvein couldn't read on hoppscotch, one row for each cause with what it means: 4 libraries without a reader, 4 places that may add routes, 397 files in Vue and Svelte, 1 folder left out because of its name, 9 client calls with an unknown address, gaps in 11 routes and 310 source files read only in part. The first cause is open: NestJS, used by 126 files, whose routes are not listed, NestJS Schedule, and two SDKs.",
+      "caption": "hoppscotch: what could not be read, one row for each cause, those that matter most first.",
       "crop": {
         "x": 484,
         "y": 116,
@@ -4217,7 +4217,7 @@
       },
       "dark": "unread-hoppscotch-causes-dark.png",
       "webp": {
-        "png_sha256": "907484e747a8977ddb984901ef2a1b46d92e9a1065a2f1ae832adf0403146437",
+        "png_sha256": "f46e5e121576776c7d9af73cec9d4c097af6bb46b8657474f7a1c7662d538b02",
         "widths": [
           800,
           1200,
@@ -4239,8 +4239,8 @@
     {
       "file": "unread-hoppscotch-causes-dark.png",
       "kind": "screenshot",
-      "main_commit": "ec62b2e6fc02",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "hoppscotch",
       "corpus_repository": "https://github.com/hoppscotch/hoppscotch",
       "corpus_pin": "55908a76a1d0555c9bbb5d74244c14173df95b06",
@@ -4251,8 +4251,8 @@
       "device_scale_factor": 2,
       "theme": "dark",
       "shown": "Couldn't read on hoppscotch, the first cause chosen.",
-      "alt": "What Graphvein couldn't read on hoppscotch, one row for each cause with what it means: 397 files in Vue and Svelte, whose routes, calls and functions are missing, 1 folder left out because of its name, 9 client calls with an unknown address, gaps in 11 routes and 289 source files read only in part. The first cause is open: 395 Vue files and 2 Svelte files.",
-      "caption": "hoppscotch: what could not be read, one row for each cause.",
+      "alt": "What Graphvein couldn't read on hoppscotch, one row for each cause with what it means: 4 libraries without a reader, 4 places that may add routes, 397 files in Vue and Svelte, 1 folder left out because of its name, 9 client calls with an unknown address, gaps in 11 routes and 310 source files read only in part. The first cause is open: NestJS, used by 126 files, whose routes are not listed, NestJS Schedule, and two SDKs.",
+      "caption": "hoppscotch: what could not be read, one row for each cause, those that matter most first.",
       "crop": {
         "x": 484,
         "y": 116,
@@ -4260,7 +4260,7 @@
         "h": 1672
       },
       "webp": {
-        "png_sha256": "c467d272183c944ad832fc75bda2d0625a5af92415d34b98ef52829d6f375c81",
+        "png_sha256": "dad555453a681563d7ff12aa65e7deeac035d7802e70fd1f6a694dc30fdcc035",
         "widths": [
           800,
           1200,
@@ -4282,14 +4282,362 @@
     {
       "file": "connect-codex.txt",
       "kind": "terminal",
-      "main_commit": "e6c50ad9cd7d",
-      "extractor_version": "extractors-72",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
       "corpus": "fastapi",
       "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
       "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
       "command": "graphvein connect codex",
       "shown": "The command in a terminal, answered with n. The home folder and the places of the program and the repository are made up; everything else is unchanged.",
       "caption": "What graphvein connect shows before it changes anything."
+    },
+    {
+      "file": "architecture-conduit-all-light.png",
+      "kind": "screenshot",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
+      "corpus": "react + axum (project \"conduit-rust\")",
+      "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
+      "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "Architecture of project conduit-rust, All.",
+      "alt": "The Architecture map of a project under All, in three layers: Apps with react, a web app with 28 client calls; Backend with axum and its 19 routes; Databases with the sqlx schema and its 5 tables. 27 HTTP calls lead from react to axum and 49 uses from axum to the database. A mark at a layer says that the roles in it are inferred.",
+      "caption": "Two repositories on one map: the web app of one, the server and the database of the other.",
+      "crop": {
+        "x": 464,
+        "y": 104,
+        "w": 2416,
+        "h": 1696
+      },
+      "dark": "architecture-conduit-all-dark.png",
+      "webp": {
+        "png_sha256": "56a92da88d4143af0167efeed0bbe39f5cbdc95270b76e9d393312ccd75d5775",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 464,
+          "y": 104,
+          "w": 2416,
+          "h": 1696
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "architecture-conduit-all-dark.png",
+      "kind": "screenshot",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
+      "corpus": "react + axum (project \"conduit-rust\")",
+      "corpus_repository": "https://github.com/yurisldk/realworld-react-fsd; https://github.com/launchbadge/realworld-axum-sqlx",
+      "corpus_pin": "react 969709a379b13935b4e1caae0ad8cad548e5879a; axum f1b25654773228297e35c292f357d33b7121a101",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "Architecture of project conduit-rust, All.",
+      "alt": "The Architecture map of a project under All, in three layers: Apps with react, a web app with 28 client calls; Backend with axum and its 19 routes; Databases with the sqlx schema and its 5 tables. 27 HTTP calls lead from react to axum and 49 uses from axum to the database. A mark at a layer says that the roles in it are inferred.",
+      "caption": "Two repositories on one map: the web app of one, the server and the database of the other.",
+      "crop": {
+        "x": 464,
+        "y": 104,
+        "w": 2416,
+        "h": 1696
+      },
+      "webp": {
+        "png_sha256": "1d4e241fa8ae09552230208be3682c72146bfed77297477818c60d70ddce6491",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 464,
+          "y": 104,
+          "w": 2416,
+          "h": 1696
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "security-fastapi-code-light.png",
+      "kind": "screenshot",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
+      "corpus": "fastapi",
+      "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
+      "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "Security of the FastAPI template, Passwords and tokens, the row SECRET_KEY open.",
+      "alt": "The table Passwords and tokens of Security on the full-stack FastAPI template, with three texts to replace in the file .env. The row SECRET_KEY is chosen and shows the lines around it: the names and the other settings can be read, and stars stand in place of SECRET_KEY and FIRST_SUPERUSER_PASSWORD.",
+      "caption": "FastAPI template: the lines around a password, with stars in place of the value.",
+      "crop": {
+        "x": 464,
+        "y": 104,
+        "w": 2416,
+        "h": 1696
+      },
+      "dark": "security-fastapi-code-dark.png",
+      "webp": {
+        "png_sha256": "3e0638be5be34f46d435868ac6ad1c4970afc925e8559f8030dad16839f68c29",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 464,
+          "y": 104,
+          "w": 2416,
+          "h": 1696
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "security-fastapi-code-dark.png",
+      "kind": "screenshot",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
+      "corpus": "fastapi",
+      "corpus_repository": "https://github.com/fastapi/full-stack-fastapi-template",
+      "corpus_pin": "1762adac607a1b29cfc4da129557780beea71616",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "Security of the FastAPI template, Passwords and tokens, the row SECRET_KEY open.",
+      "alt": "The table Passwords and tokens of Security on the full-stack FastAPI template, with three texts to replace in the file .env. The row SECRET_KEY is chosen and shows the lines around it: the names and the other settings can be read, and stars stand in place of SECRET_KEY and FIRST_SUPERUSER_PASSWORD.",
+      "caption": "FastAPI template: the lines around a password, with stars in place of the value.",
+      "crop": {
+        "x": 464,
+        "y": 104,
+        "w": 2416,
+        "h": 1696
+      },
+      "webp": {
+        "png_sha256": "f6571508417426b599f90c17ce724d515215e3c1e0e812cb61dea906e1be6601",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 464,
+          "y": 104,
+          "w": 2416,
+          "h": 1696
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "api-cap-effect-light.png",
+      "kind": "screenshot",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
+      "corpus": "Cap",
+      "corpus_repository": "https://github.com/CapSoftware/Cap",
+      "corpus_pin": "540de8a3ab9f6bf9b8908f701ac8d14b70ae03e5",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "Cap, API, HTTP: POST /api/developer/console/upload/create with its Callers tab.",
+      "alt": "The API section on Cap: 338 HTTP routes of Effect and Next.js. The Effect route POST /api/developer/console/upload/create is open on its Callers tab, with the one call that reaches it, its file and line, and the label that says how it was matched.",
+      "caption": "Cap: a route served by an Effect HttpApi, and the call that reaches it.",
+      "crop": {
+        "x": 484,
+        "y": 288,
+        "w": 2376,
+        "h": 1498
+      },
+      "dark": "api-cap-effect-dark.png",
+      "webp": {
+        "png_sha256": "daab7936e04c59dbddd45ebe4296f5e3d2f92032bee95030e9910ddc9295e553",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 484,
+          "y": 288,
+          "w": 2376,
+          "h": 1498
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "api-cap-effect-dark.png",
+      "kind": "screenshot",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
+      "corpus": "Cap",
+      "corpus_repository": "https://github.com/CapSoftware/Cap",
+      "corpus_pin": "540de8a3ab9f6bf9b8908f701ac8d14b70ae03e5",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "Cap, API, HTTP: POST /api/developer/console/upload/create with its Callers tab.",
+      "alt": "The API section on Cap: 338 HTTP routes of Effect and Next.js. The Effect route POST /api/developer/console/upload/create is open on its Callers tab, with the one call that reaches it, its file and line, and the label that says how it was matched.",
+      "caption": "Cap: a route served by an Effect HttpApi, and the call that reaches it.",
+      "crop": {
+        "x": 484,
+        "y": 288,
+        "w": 2376,
+        "h": 1498
+      },
+      "webp": {
+        "png_sha256": "830a4322c6245420a33946a0f7002af8a2c59375105a93ee43e123aa605d93ba",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 484,
+          "y": 288,
+          "w": 2376,
+          "h": 1498
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "api-upscayl-electron-light.png",
+      "kind": "screenshot",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
+      "corpus": "upscayl",
+      "corpus_repository": "https://github.com/upscayl/upscayl",
+      "corpus_pin": "a00d55fee90e0f9435d5eaa86e76700df8199af8",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "light",
+      "shown": "upscayl, API, Electron IPC: Select a Folder with its Callers tab.",
+      "alt": "The API section on upscayl, tab Electron IPC: 26 channels, and 49 of 52 messages linked to them. The channel Select a Folder is open, a fact from ipcMain.handle, with its two callers in the page, UpscaylSteps.outputHandler and Home.selectFolderHandler, each inferred at 0.6 and resting on one assumption.",
+      "caption": "upscayl: a channel that the main process handles, and the two places in the page that call it.",
+      "crop": {
+        "x": 484,
+        "y": 288,
+        "w": 2376,
+        "h": 1498
+      },
+      "dark": "api-upscayl-electron-dark.png",
+      "webp": {
+        "png_sha256": "7caa9d2995f3119c2d45515f661383fe02eb4b07dabd36b9fd4709f84223a166",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 484,
+          "y": 288,
+          "w": 2376,
+          "h": 1498
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
+    },
+    {
+      "file": "api-upscayl-electron-dark.png",
+      "kind": "screenshot",
+      "main_commit": "527674929",
+      "extractor_version": "extractors-73",
+      "corpus": "upscayl",
+      "corpus_repository": "https://github.com/upscayl/upscayl",
+      "corpus_pin": "a00d55fee90e0f9435d5eaa86e76700df8199af8",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "device_scale_factor": 2,
+      "theme": "dark",
+      "shown": "upscayl, API, Electron IPC: Select a Folder with its Callers tab.",
+      "alt": "The API section on upscayl, tab Electron IPC: 26 channels, and 49 of 52 messages linked to them. The channel Select a Folder is open, a fact from ipcMain.handle, with its two callers in the page, UpscaylSteps.outputHandler and Home.selectFolderHandler, each inferred at 0.6 and resting on one assumption.",
+      "caption": "upscayl: a channel that the main process handles, and the two places in the page that call it.",
+      "crop": {
+        "x": 484,
+        "y": 288,
+        "w": 2376,
+        "h": 1498
+      },
+      "webp": {
+        "png_sha256": "c30ac67a43ecd0889da67d4944815cd40ab8a979b5df2db40da05fbc5b731039",
+        "widths": [
+          800,
+          1200,
+          1800
+        ],
+        "crop_from": {
+          "x": 484,
+          "y": 288,
+          "w": 2376,
+          "h": 1498
+        },
+        "crop_widths": [
+          800,
+          1200,
+          1800
+        ]
+      }
     }
   ],
   "assets": [

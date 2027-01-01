@@ -1085,7 +1085,7 @@ func (l *goLinker) paths(g *goGraph, reg goRegistration) []goPathEntry {
 					l.echoMuxTemplateRefusal(reg, raw)
 					continue
 				}
-				p := goPathEntry{fastapiPathEntry: fastapiPathEntry{pathEntry: pathEntry{Template: template, Conditional: c.conditional || reg.conditional || carried, Resolution: weaker(c.resolution, reg.resolution), Scope: chainScope(c.scope, regScope)}, TrailingSlash: trailing}}
+				p := goPathEntry{fastapiPathEntry: fastapiPathEntry{pathEntry: pathEntry{Template: template, Conditional: c.conditional || reg.conditional || carried, Resolution: weaker(c.resolution, reg.resolution), Scope: chainScope(c.scope, regScope), servers: l.server(c.root)}, TrailingSlash: trailing}}
 				if len(c.assume) > 0 {
 					p.Assumptions = []string{"GR-V5"}
 					p.ServedThrough = append([]string(nil), c.assume...)

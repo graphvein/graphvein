@@ -473,7 +473,7 @@ func (p *pass) alternative(m *Member, n contract.Node, a callAttributes, path ca
 // and expression the in-repository linker used for it.
 func callSource(m *Member, n contract.Node, a callAttributes, path callPath, base, expression string) source {
 	s := source{kind: KindCallsRoute, member: m, node: n, template: *path.Template, baseExpression: expression}
-	s.call = clients.CallRequest{Method: *a.Method, Template: *path.Template, Scope: a.Scope, Base: base, OriginUnresolved: path.OriginResolution == "unresolved", TrailingSlash: path.TrailingSlash, LeftOut: clients.LeftOutBase{Setting: path.BaseSetting, Path: path.BasePath, File: path.BasePathFile, Removed: path.BasePathRemoved, Form: path.BaseForm}, BaseNotDropped: path.BaseNotDropped}
+	s.call = clients.CallRequest{Method: *a.Method, Template: *path.Template, Scope: a.Scope, Base: base, OriginUnresolved: path.OriginResolution == "unresolved", TrailingSlash: path.TrailingSlash, LeftOut: clients.LeftOutBase{Setting: path.BaseSetting, Path: path.BasePath, File: path.BasePathFile, Removed: path.BasePathRemoved, Form: path.BaseForm}, BaseNotDropped: path.BaseNotDropped, File: n.File}
 	if path.Origin != nil {
 		s.call.Origin = *path.Origin
 		s.literalOrigin = strings.ToLower(*path.Origin)

@@ -977,11 +977,13 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			Folders: identity.AppFolders(sources), Tests: tests})...)
 		goModules := golang.ModulePaths(sources)
 		goPrograms := golang.Programs(goFiles, goModules, golang.ModuleReplaces(sources, goModules))
+		// What the route readers could not read of the program's own servers.
+		unreadRoutes := routes.UnreadRoutes(tests, linkedDiagnostics, goDiagnostics, pyDiagnostics, rsDiagnostics, javaDiagnostics)
 		openapiStarted := time.Now()
 		specNodes, specEdges, specDiagnostics := openapi.Link(sources, cfg.OpenAPI, tests, openapi.LinkOptions{Matcher: clients.NewRouteMatcher(tsFiles, moduleResolver, external), BasePaths: cfg.OpenAPIBasePaths,
 			// Mapped shape items from linked committed operations (T029
 			// SH-O) join the route shapes every framework stored above.
-			Routes: external, ShapeDepth: summary.ShapeDepth, Programs: clients.NewOpenRoutes(external, sources, goPrograms),
+			Routes: external, ShapeDepth: summary.ShapeDepth, Programs: clients.NewOpenRoutes(external, sources, goPrograms, unreadRoutes),
 			Files: indexed, Listeners: openapi.ListenerFiles(identityNodes)})
 		summary.OpenAPI += time.Since(openapiStarted)
 		external = append(external, specNodes...)
@@ -1000,7 +1002,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 			return nil, nil, nil
 		})
 		linkedDiagnostics = append(linkedDiagnostics, effectRequestDiagnostics...)
-		clientNodes, clientEdges, clientDiagnostics := clients.LinkWithRoot(tsFiles, moduleResolver, external, edges, clients.Options{BasePaths: cfg.Clients.BasePaths, LinkGeneratedOutput: cfg.Clients.LinkGeneratedOutput, Wrappers: cfg.Clients.Wrappers, WrapperProblems: cfg.Clients.WrapperProblems, EnvBases: cfg.Clients.EnvBases, GoPrograms: goPrograms, Unparsed: unparsedFiles(diagnostics), Bridges: bridgeEdges, Effect: effectRequests}, sources, root, tests)
+		clientNodes, clientEdges, clientDiagnostics := clients.LinkWithRoot(tsFiles, moduleResolver, external, edges, clients.Options{BasePaths: cfg.Clients.BasePaths, LinkGeneratedOutput: cfg.Clients.LinkGeneratedOutput, Wrappers: cfg.Clients.Wrappers, WrapperProblems: cfg.Clients.WrapperProblems, EnvBases: cfg.Clients.EnvBases, GoPrograms: goPrograms, UnreadRoutes: unreadRoutes, Unparsed: unparsedFiles(diagnostics), Bridges: bridgeEdges, Effect: effectRequests}, sources, root, tests)
 		linkedDiagnostics = append(linkedDiagnostics, clientDiagnostics...)
 		// What a call provably sends (T029 W4, rows SD-1..SD-5 of
 		// docs/contract/claims/shape-differences.md); the server compares
@@ -1046,7 +1048,7 @@ func emitWithPipeline(ctx context.Context, root string, s store.Store, output io
 		angularAttributes = attrs
 		edges = append(edges, angularEdges...)
 		linkedDiagnostics = append(linkedDiagnostics, angularDiagnostics...)
-		orvalNodes, orvalEdges, orvalDiagnostics := clients.LinkOrval(tsFiles, moduleResolver, sources, specNodes, external, root, goPrograms, edges, tests)
+		orvalNodes, orvalEdges, orvalDiagnostics := clients.LinkOrval(tsFiles, moduleResolver, sources, specNodes, external, root, goPrograms, unreadRoutes, edges, tests)
 		external = append(external, orvalNodes...)
 		// ui_route nodes join after every HTTP consumer has read the node list.
 		external = append(external, angularNodes...)

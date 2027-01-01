@@ -118,6 +118,31 @@ of the same application whose whole address is a route's template is linked, wit
 the empty value as a named assumption, at 0.3 (row NX-L4). A path that a committed
 file or the code gives the variable counts in its place.
 
+## Which server a catch-all belongs to
+
+A route without a literal segment (`/`, `/{id}`, `/{*}`) takes every address. Row
+LF-4 asked whether the caller talks to the *program* that holds it. In one project a
+program serves a page for a login and a local copy of the API beside each other, and
+56 of 68 links led to one of their catch-alls, 0.9 and without an assumption.
+
+Options:
+
+1. Never link to such a route. Safe, and a page served by one small server loses its
+   only link.
+2. Compare the number of routes of each server. It says nothing about the caller.
+3. Ask for evidence of the *server*, the router at the root of the route's path, and
+   link only when no code that is not read may answer first (chosen). A call then
+   rests on the named assumption LF-V1 at 0.3, or stands under "Possible route, not
+   linked" with the code that is not read.
+
+Measured on 36 recall repositories, 27 corpora, Ghost, Gitea, langfuse, T3 Code and
+AutoGPT: only the project above had such links. All 56 were wrong and are gone; its
+12 right links stay. So no link of this kind has been judged right yet, and 0.3 stands.
+
+Two kinds of servers take no call of the program at all: one that a test file makes
+for itself answers that test and its package only (row LF-7), and a router served on
+a local socket answers no HTTP address (row LF-8).
+
 ## The Prisma client of another package
 
 Several apps of a repository often use one database package. Only the package with

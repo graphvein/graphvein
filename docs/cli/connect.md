@@ -160,6 +160,7 @@ graphvein index
 ```
 
 On Windows, first close your coding agents, and VS Code when it uses Graphvein,
-and stop `graphvein serve`: Windows cannot replace a program that is running.
+and stop `graphvein serve`. Otherwise npm warns that it can't delete the old
+program (`EPERM`), and they go on with the old version until they are started again.
 Run `graphvein index` once in every repository, so that its index holds what the
 new version reads. The connections stay as they are.

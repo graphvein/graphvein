@@ -936,7 +936,8 @@ optional: it is the function's content hash when it was marked, and the page
 says when the code changed since.
 
 Optional `access.open` names routes that are open on purpose, by method and
-path; `reason` is optional.
+path as the API page shows them; `reason` is optional. A slash at the end may be left
+out or added when that leads to one route only.
 
 Optional `access.tables` names constant objects that say what the caller of each
 procedure or route needs ([ADR 0154](adr/0154-permission-table-declared.md)):

@@ -34,7 +34,8 @@ graphvein index
 ```
 
 On Windows, first close your coding agents, and VS Code when it uses Graphvein,
-and stop `graphvein serve`: Windows cannot replace a program that is running.
+and stop `graphvein serve`. Otherwise npm warns that it can't delete the old
+program (`EPERM`), and they go on with the old version until they are started again.
 
 This package holds a small launcher. The program for your system comes in a
 package of its own, such as `@graphvein/linux-x64`: the same file as in the

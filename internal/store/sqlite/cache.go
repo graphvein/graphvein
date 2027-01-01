@@ -328,6 +328,7 @@ func removeOldCache(ctx context.Context, db *sql.DB, path string) error {
 	if err := db.QueryRowContext(ctx, "SELECT count(*) FROM (SELECT 1 FROM fact_cache LIMIT 1)").Scan(&rows); err != nil || rows == 0 {
 		return err
 	}
+	store.BeginUpkeep(ctx)
 	if _, err := db.ExecContext(ctx, "DELETE FROM fact_cache WHERE rowid<>(SELECT min(rowid) FROM fact_cache)"); err != nil {
 		return err
 	}

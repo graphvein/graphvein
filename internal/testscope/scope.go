@@ -165,6 +165,12 @@ func matchSegments(patterns, parts []string) bool {
 	return ok && matchSegments(patterns[1:], parts[1:])
 }
 
+// TestFile reports a file whose own name says that it is a test, whatever its
+// folder or the configuration says.
+func TestFile(file string) bool {
+	return testBasename.MatchString(file[strings.LastIndexByte(file, '/')+1:])
+}
+
 // ClassifyFolder is Classify for a file directly in the folder whose own
 // name says nothing: the scope of a folder no single file stands for.
 func ClassifyFolder(folder string, rules Rules) Scope { return Classify(folder+"/_", rules) }

@@ -20,6 +20,7 @@ import (
 // stageNames are the stages in run order.
 var stageNames = map[string]string{
 	indexrun.PhaseStarting:   "Starting",
+	indexrun.PhaseCompacting: "Compacting the index, once after the update",
 	index.PhaseScanning:      "Scanning",
 	index.PhaseCache:         "Fact cache",
 	index.PhaseParsing:       "Parsing",
@@ -33,8 +34,8 @@ var stageNames = map[string]string{
 const progressEvery = 200 * time.Millisecond
 
 // progressLines writes one line for each stage. On a console the line of the
-// running stage is written again with its count; elsewhere it is written once,
-// when the stage ends.
+// running stage is written again with its count; elsewhere its name is written
+// when the stage begins, and its count and time when it ends.
 type progressLines struct {
 	w       io.Writer
 	rewrite bool
@@ -78,7 +79,8 @@ func terminal(w io.Writer) (watched, console bool) {
 
 func (p *progressLines) report(r indexrun.Progress) {
 	at := p.now()
-	if r.Phase != p.stage {
+	begins := r.Phase != p.stage
+	if begins {
 		p.end()
 		p.stage, p.started, p.written = r.Phase, at, time.Time{}
 	}
@@ -93,6 +95,9 @@ func (p *progressLines) report(r indexrun.Progress) {
 		p.written = at
 		p.line("", "\r")
 	}
+	if !p.rewrite && begins {
+		fmt.Fprint(p.w, p.name())
+	}
 }
 
 // end writes the running stage's line for good.
@@ -104,18 +109,23 @@ func (p *progressLines) end() {
 	p.stage, p.width = "", 0
 }
 
+// name is the running stage's name, the stage itself for one of a later version.
+func (p *progressLines) name() string {
+	if name := stageNames[p.stage]; name != "" {
+		return name
+	}
+	return p.stage
+}
+
 func (p *progressLines) line(tail, last string) {
-	name := stageNames[p.stage]
-	if name == "" {
-		name = p.stage
+	if !p.rewrite {
+		fmt.Fprint(p.w, p.count+tail+last) // behind the name
+		return
 	}
-	text := name + p.count + tail
+	text := p.name() + p.count + tail
 	// A shorter line covers the longer one before it.
-	pad := ""
-	if p.rewrite {
-		pad = strings.Repeat(" ", max(0, p.width-len(text)))
-		p.width = len(text)
-	}
+	pad := strings.Repeat(" ", max(0, p.width-len(text)))
+	p.width = len(text)
 	fmt.Fprint(p.w, text+pad+last)
 }
 

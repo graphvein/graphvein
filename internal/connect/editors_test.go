@@ -570,6 +570,37 @@ func TestOtherProduct(t *testing.T) {
 	}
 }
 
+// TestUninstalledEditor: VS Code was uninstalled, its settings and extensions
+// are still there, and VS Code Insiders is in use.
+func TestUninstalledEditor(t *testing.T) {
+	home := `C:\Users\Ada`
+	at := "C:/Users/Ada/AppData/Local/Programs/Microsoft VS Code Insiders"
+	cmd := "@echo off\r\nsetlocal\r\n\"%~dp0..\\Code - Insiders.exe\" \"%~dp0..\\c8a9e84ff2\\resources\\app\\out\\cli.js\" %*\r\n"
+	files := map[string]string{
+		"C:/Users/Ada/AppData/Roaming/Code/User/settings.json":                                "{}",
+		"C:/Users/Ada/.vscode/argv.json":                                                      "{}",
+		"C:/Users/Ada/.vscode/extensions/saoudrizwan.claude-dev-3.89.2/package.json":          "{}",
+		"C:/Users/Ada/AppData/Roaming/Code - Insiders/User/settings.json":                     "{}",
+		"C:/Users/Ada/.vscode-insiders/extensions/saoudrizwan.claude-dev-4.1.30/package.json": "{}",
+		at + "/bin/code-insiders.cmd":                                                         cmd,
+		at + "/c8a9e84ff2/resources/app/package.json":                                         `{"version": "1.153.0-insider"}`,
+		at + "/c8a9e84ff2/resources/app/product.json":                                         `{"nameShort": "Code - Insiders"}`,
+	}
+	c := computer{os: "windows", home: home, exe: `C:\x\graphvein.exe`, programs: map[string]string{"code-insiders": at + "/bin/code-insiders"}, files: files}
+	s := c.system()
+	if s.editorFound(editors[0]) || !s.editorFound(editors[1]) {
+		t.Errorf("VS Code found: %v, Insiders found: %v", s.editorFound(editors[0]), s.editorFound(editors[1]))
+	}
+	for _, a := range s.Listed() {
+		if a.ID == "vscode" || strings.Contains(a.Name, " in VS Code") {
+			t.Errorf("the list names %s", a.Name)
+		}
+	}
+	if b, ok := s.editorBuild(editors[1]); !ok || b.version != (version{1, 153, 0}) {
+		t.Errorf("Insiders: %v %v", b, ok)
+	}
+}
+
 // TestPnpmOnWindows: the command of a global pnpm install is a .cmd file.
 func TestPnpmOnWindows(t *testing.T) {
 	c := computer{os: "windows", home: `C:\Users\Ada B`, exe: `C:\Users\Ada B\AppData\Local\pnpm\global\5\.pnpm\@graphvein+win32-x64@1.0.0\node_modules\@graphvein\win32-x64\graphvein.exe`,

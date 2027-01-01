@@ -152,7 +152,7 @@
     "type": "edge"
   },
   {
-    "confidence": 0.9,
+    "confidence": 0.3,
     "evidence": [
       {
         "file": "calls.ts",
@@ -228,7 +228,7 @@
     "type": "edge"
   },
   {
-    "confidence": 0.9,
+    "confidence": 0.3,
     "evidence": [
       {
         "file": "calls.ts",
@@ -400,11 +400,17 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "LF-V1"
+      ],
       "base": "none",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "LF-V1"
+          ],
           "candidate_count": 0,
           "candidates": [
             "route:fallback.ts#GET%20%2Apath"
@@ -413,6 +419,7 @@
           "match": "exact",
           "origin": null,
           "resolution": "literal",
+          "server_assumption": "this call goes to the server in `fallback.ts`, like other calls of this repository, and its route takes any address",
           "status": "linked",
           "template": "/t034-pages/about"
         }
@@ -783,11 +790,17 @@
   },
   {
     "attributes": {
+      "assumes": [
+        "LF-V1"
+      ],
       "base": "none",
       "library": "fetch",
       "method": "GET",
       "paths": [
         {
+          "assumes": [
+            "LF-V1"
+          ],
           "candidate_count": 0,
           "candidates": [
             "route:fallback.ts#GET%20%2Apath"
@@ -796,6 +809,7 @@
           "match": "exact",
           "origin": null,
           "resolution": "literal",
+          "server_assumption": "this call goes to the server in `fallback.ts`, like other calls of this repository, and its route takes any address",
           "status": "linked",
           "template": "/t034-pages/{slug}"
         }
