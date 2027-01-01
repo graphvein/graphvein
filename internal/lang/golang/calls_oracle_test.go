@@ -162,7 +162,7 @@ func (o *callsOracle) calls() map[string]string {
 				return
 			}
 			target := ""
-			if fn, ok := obj.(*types.Func); ok && o.byDir[path.Dir(o.position(fn).Filename)] != nil {
+			if fn, ok := obj.(*types.Func); ok && o.parsed[o.position(fn).Filename] != nil {
 				name := fn.Name()
 				recv := fn.Type().(*types.Signature).Recv()
 				if recv != nil {

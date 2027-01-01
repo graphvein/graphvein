@@ -298,5 +298,35 @@
     "path": "internal/extract/secretplaces/values.go",
     "reason": "false positive",
     "comment": "False positive: the patterns find Slack and Discord webhook addresses anywhere in a text, to report where a token stands. They decide about no host and no request."
+  },
+  {
+    "rule": "js/missing-rate-limiting",
+    "path": "testdata/fixtures/login-check-programs/e1/app.js",
+    "reason": "used in tests",
+    "comment": "Used in tests: made-up routes behind different login checks, indexed by the login check tests (TestLoginPrograms) and never executed by Graphvein. No product code uses them, and they handle no real users."
+  },
+  {
+    "rule": "go/allocation-size-overflow",
+    "path": "internal/contract/identity.go",
+    "reason": "false positive",
+    "comment": "False positive: the size is the length of a name or path already in memory plus 16. Graphvein is built for 64-bit systems only, where no text in memory comes near the largest int."
+  },
+  {
+    "rule": "go/allocation-size-overflow",
+    "path": "internal/extract/clients/calls.go",
+    "reason": "false positive",
+    "comment": "False positive: the size is the length of a file's path plus 24. Graphvein is built for 64-bit systems only, where no text in memory comes near the largest int."
+  },
+  {
+    "rule": "go/allocation-size-overflow",
+    "path": "internal/index/index.go",
+    "reason": "false positive",
+    "comment": "False positive: the size is the number of two lists that are already in memory. Graphvein is built for 64-bit systems only, where their sum can't come near the largest int."
+  },
+  {
+    "rule": "go/path-injection",
+    "path": "internal/store/sqlite/cache.go",
+    "reason": "false positive",
+    "comment": "False positive: only the size of the index file is asked. Its path is the folder the local user types to keep an index, which is the feature; it comes from a loopback peer with the session token, links resolved, system and home folders refused (ADR 0093)."
   }
 ]

@@ -266,7 +266,7 @@ func (ih *indexHandler) fingerprint(ctx context.Context) (string, error) {
 			return "", err
 		}
 		if !ih.opt.noCheckout {
-			if err := fileHash(&b, filepath.Join(ih.opt.Root, config.File)); err != nil {
+			if err := fileHash(&b, config.File, filepath.Join(ih.opt.Root, config.File)); err != nil {
 				return "", err
 			}
 		}
@@ -284,7 +284,7 @@ func (ih *indexHandler) fingerprint(ctx context.Context) (string, error) {
 			return "", err
 		}
 		if m.Checkout {
-			if err := fileHash(&b, filepath.Join(m.Path, config.File)); err != nil {
+			if err := fileHash(&b, m.Repository+"/"+config.File, filepath.Join(m.Path, config.File)); err != nil {
 				return "", err
 			}
 		}
@@ -299,17 +299,19 @@ func (ih *indexHandler) fingerprint(ctx context.Context) (string, error) {
 	return digest(b.String()), nil
 }
 
-// fileHash adds the content hash of path ("none" when it does not exist).
-func fileHash(b *strings.Builder, path string) error {
+// fileHash adds the content hash of path ("none" when it does not exist) under
+// name. The path itself has no place in a fingerprint: a run in the terminal can
+// spell the same folder in another way than the server does.
+func fileHash(b *strings.Builder, name, path string) error {
 	data, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		b.WriteString(path + "\x00none\n")
+		b.WriteString(name + "\x00none\n")
 		return nil
 	}
 	if err != nil {
 		return fmt.Errorf("reading %s: %w", path, err)
 	}
-	b.WriteString(path + "\x00" + digest(string(data)) + "\n")
+	b.WriteString(name + "\x00" + digest(string(data)) + "\n")
 	return nil
 }
 

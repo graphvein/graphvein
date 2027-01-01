@@ -186,6 +186,21 @@ func TestRunningServerUsesSavedAnswers(t *testing.T) {
 	}
 	ask("saved")
 	ask("hit")
+
+	// The same folder by another name: a link, a short name of Windows, D:\ and
+	// d:\. The run in the terminal writes it as its user typed it.
+	link := filepath.Join(t.TempDir(), "link")
+	if err := os.Symlink(root, link); err != nil {
+		t.Skipf("no links here: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "main.go"), []byte("package main\n\nfunc main() { println() }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	opt.Root = link
+	if terminalRun(t, link, opt.saveAnswers).Unchanged {
+		t.Fatal("the run found nothing to do")
+	}
+	ask("saved")
 }
 
 // TestAnswersOfSmallIndex: an index below the limit saves no answers and keeps
