@@ -17,10 +17,14 @@
       {
         "path": "grammars/patches/typescript-0001-jsx-export-type.diff",
         "sha256": "8394c9fb4438637e786bce7e2784cae0c213edcc327298946576769879d3e6b5"
+      },
+      {
+        "path": "grammars/patches/typescript-0002-type-arguments.diff",
+        "sha256": "cb2f6e5b7d48ac82c5e71835d28f3fd89cd161d9f3ac8aa80f424aaa1ca05f1d"
       }
     ],
     "regenerate": "typescript/src/grammar.json",
-    "parser_sha256": "5c30855203ef0fc19633d325cd978dacb375a325fe64ee27cfe6cc6d62643235"
+    "parser_sha256": "a5ed67d23e2b7ec39ace9f80b597c93a8020b18bb46f3968b4ef780d0d589261"
   },
   "tools": {
     "wasitter": "v0.1.0",
@@ -37,8 +41,8 @@
   "wasi_sdk_archive_sha256": "52640dde13599bf127a95499e61d6d640256119456d1af8897ab6725bcf3d89c",
   "wasitter_module_sum": "h1:Lr5vzbhL3y3kAJ+c+vJDnE0cqXBe4UNWk60GORbrxBk=",
   "wasitter_go_mod_sum": "h1:RCNgpiNkfW4iZanH3olDpm+YtSvtMvnWM1j+lVODFcM=",
-  "asset_sha256": "520278cf9f41dbb6d591e99889f25ea1faa80da4063050548eda5803d7b459e2",
-  "graphvein_commit": "04d12e211ce57e55c58c38e5b9dd0ec6d27c80ce",
-  "run_id": "44249201780",
+  "asset_sha256": "8921f5003f585206b1d967e205270b786edac6d15e312cb9de6c0a0f802d0cd5",
+  "graphvein_commit": "baf144c455b8ce7d1907b2c52b7db69c78a6e3e7",
+  "run_id": "52806275732",
   "loading_evidence": "pending T005b"
 }

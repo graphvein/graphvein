@@ -352,6 +352,9 @@ func computeSecurity(h *apiHandler, q url.Values) (readFunc, error) {
 			text := secretclass.ParseError(err).Error()
 			out.ConfigError, cfg = &text, config.Config{}
 		}
+		if cfg.Tests, err = rd.testRules(cfg.Tests); err != nil {
+			return nil, err
+		}
 		hashes, err := rd.fileHashes()
 		if err != nil {
 			return nil, err
@@ -468,7 +471,7 @@ func (rd *reader) notReadFiles(code string, wanted func(code, file string) bool)
 }
 
 func countOf(n int, one, many string) string {
-	return strconv.Itoa(n) + " " + pluralWord(n, one, many)
+	return amount(n, one, many)
 }
 
 // noneSeen is a count of zero (row SV-3): it says where nothing was seen.
@@ -534,10 +537,11 @@ type passwordRow struct {
 	// are not in the count.
 	ToReplace bool `json:"to_replace,omitempty"`
 	Public    bool `json:"public_by_design,omitempty"`
-	// IDE opens the place in the editor. No view of the page shows the line,
-	// because the line holds the value.
-	IDE   *query.IDELink `json:"ide"`
-	local bool
+	// Source is the id GET /api/v0/source shows the lines around the place by,
+	// with every value masked; IDE opens the place in the editor.
+	Source string         `json:"source,omitempty"`
+	IDE    *query.IDELink `json:"ide"`
+	local  bool
 }
 
 // order is the place of a row's class in the list.
@@ -598,6 +602,10 @@ func passwordKind(rd *reader, in securityInput) (securityKind, error) {
 			continue
 		}
 		for _, p := range objects(held["places"]) {
+			group := group
+			if inTest, _ := p["in_test"].(bool); inTest {
+				group = secretplaces.GroupTest
+			}
 			r := passwordRow{Group: group, File: n.File, Line: intOf(p["line"])}
 			r.Row, _ = p["row"].(string)
 			r.Name, _ = p["name"].(string)
@@ -637,7 +645,7 @@ func passwordKind(rd *reader, in securityInput) (securityKind, error) {
 			}
 			all = append(all, r)
 			if group != secretplaces.GroupTest || in.withTests {
-				r.IDE = in.present.link(r.File, contract.Span{StartLine: r.Line, EndLine: r.Line})
+				r.Source, r.IDE = in.present.sourceID(r.File), in.present.link(r.File, contract.Span{StartLine: r.Line, EndLine: r.Line})
 				rows = append(rows, r)
 				notes = append(notes, r.Notes)
 			}
@@ -838,8 +846,10 @@ type portRow struct {
 	Defaults []string `json:"defaults,omitempty"`
 	Unset    []string `json:"unset,omitempty"`
 	Notes    []string `json:"notes,omitempty"`
-	// IDE opens the entry in the editor.
-	IDE *query.IDELink `json:"ide"`
+	// Source is the id of the file, as on a password row; IDE opens the entry
+	// in the editor.
+	Source string         `json:"source,omitempty"`
+	IDE    *query.IDELink `json:"ide"`
 	// networkAddress says that a network of the file names the address.
 	networkAddress bool
 }
@@ -992,7 +1002,7 @@ func portKind(rd *reader, in securityInput) (securityKind, error) {
 			r.Notes = portNotes(r)
 			all = append(all, r)
 			if group != secretplaces.GroupTest || in.withTests {
-				r.IDE = in.present.link(r.File, contract.Span{StartLine: r.Line, EndLine: r.Line})
+				r.Source, r.IDE = in.present.sourceID(r.File), in.present.link(r.File, contract.Span{StartLine: r.Line, EndLine: r.Line})
 				rows = append(rows, r)
 				notes = append(notes, r.Notes)
 			}

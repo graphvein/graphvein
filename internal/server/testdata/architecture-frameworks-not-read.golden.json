@@ -226,6 +226,64 @@
       }
     ],
     "known": true,
+    "lines": [
+      {
+        "files": 0,
+        "id": "http_routes",
+        "means": "Their routes are not listed.",
+        "names": [
+          "Hono",
+          "Actix Web",
+          "Django REST framework",
+          "Fiber",
+          "Flask",
+          "Javalin",
+          "Jersey",
+          "Koa",
+          "Sanic",
+          "Slim",
+          "Spring WebFlux functional routes",
+          "Symfony"
+        ],
+        "pages": [
+          "api"
+        ],
+        "text": "Found, not read: Hono (declared in 2 manifests), Actix Web (declared in 1 manifest), Django REST framework (declared in 1 manifest), Fiber (declared in 1 manifest), Flask (declared in 1 manifest), Javalin (declared in 1 manifest), Jersey (declared in 1 manifest), Koa (declared in 1 manifest), Sanic (declared in 1 manifest), Slim (declared in 1 manifest), Spring WebFlux functional routes (declared in 1 manifest), Symfony (declared in 1 manifest).",
+        "title": "HTTP routes"
+      },
+      {
+        "files": 0,
+        "id": "rpc",
+        "means": "Their procedures are not listed.",
+        "names": [
+          "gRPC",
+          "tonic"
+        ],
+        "pages": [
+          "api"
+        ],
+        "text": "Found, not read: gRPC (declared in 1 manifest), tonic (declared in 1 manifest).",
+        "title": "Procedures"
+      },
+      {
+        "files": 0,
+        "id": "orm",
+        "means": "Their tables and queries are not shown.",
+        "names": [
+          "Doctrine ORM",
+          "Hibernate",
+          "Mongoose",
+          "MyBatis",
+          "Peewee",
+          "Spring Data JPA"
+        ],
+        "pages": [
+          "schema"
+        ],
+        "text": "Found, not read: Doctrine ORM (declared in 1 manifest), Hibernate (declared in 1 manifest), Mongoose (declared in 1 manifest), MyBatis (declared in 1 manifest), Peewee (declared in 1 manifest), Spring Data JPA (declared in 1 manifest).",
+        "title": "Tables"
+      }
+    ],
     "read_in_part": [
       {
         "declarations_not_read": 1,
@@ -462,6 +520,63 @@
       }
     ],
     "known": true,
+    "lines": [
+      {
+        "files": 0,
+        "id": "http_routes",
+        "means": "Their routes are not listed.",
+        "names": [
+          "Hono",
+          "Actix Web",
+          "Django REST framework",
+          "Fiber",
+          "Flask",
+          "Javalin",
+          "Jersey",
+          "Sanic",
+          "Slim",
+          "Spring WebFlux functional routes",
+          "Symfony"
+        ],
+        "pages": [
+          "api"
+        ],
+        "text": "Found, not read: Hono (declared in 2 manifests), Actix Web (declared in 1 manifest), Django REST framework (declared in 1 manifest), Fiber (declared in 1 manifest), Flask (declared in 1 manifest), Javalin (declared in 1 manifest), Jersey (declared in 1 manifest), Sanic (declared in 1 manifest), Slim (declared in 1 manifest), Spring WebFlux functional routes (declared in 1 manifest), Symfony (declared in 1 manifest).",
+        "title": "HTTP routes"
+      },
+      {
+        "files": 0,
+        "id": "rpc",
+        "means": "Their procedures are not listed.",
+        "names": [
+          "gRPC",
+          "tonic"
+        ],
+        "pages": [
+          "api"
+        ],
+        "text": "Found, not read: gRPC (declared in 1 manifest), tonic (declared in 1 manifest).",
+        "title": "Procedures"
+      },
+      {
+        "files": 0,
+        "id": "orm",
+        "means": "Their tables and queries are not shown.",
+        "names": [
+          "Doctrine ORM",
+          "Hibernate",
+          "Mongoose",
+          "MyBatis",
+          "Peewee",
+          "Spring Data JPA"
+        ],
+        "pages": [
+          "schema"
+        ],
+        "text": "Found, not read: Doctrine ORM (declared in 1 manifest), Hibernate (declared in 1 manifest), Mongoose (declared in 1 manifest), MyBatis (declared in 1 manifest), Peewee (declared in 1 manifest), Spring Data JPA (declared in 1 manifest).",
+        "title": "Tables"
+      }
+    ],
     "read_in_part": [
       {
         "declarations_not_read": 1,

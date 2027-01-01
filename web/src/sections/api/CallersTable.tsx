@@ -14,6 +14,7 @@ import { Fragment, useRef, type KeyboardEvent, type MouseEvent, type ReactNode, 
 import { CATEGORY_LABEL, categoryOf, endpointNoun, rawLabel } from "@/api/categories";
 import type { Caller, CallerAssumption, IdeStatus, NearMiss, PresentedNode, ScopeLabel, Transport } from "@/api/endpoints";
 import { CodeButton } from "@/components/CodeButton";
+import { RowActions } from "@/components/RowPair";
 import { AssumptionLine } from "@/components/Assumptions";
 import { MarkerLegend } from "@/components/markers/Markers";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -35,6 +36,7 @@ import {
   EdgeConfidence,
   statusOf,
 } from "@/sections/api/parts";
+import { formatCount } from "@/lib/count";
 
 /** splitCallers separates linked callers from callers whose status is not
  * exactly "linked" (grouped by raw status, in order of first appearance). */
@@ -191,6 +193,8 @@ function peekRowProps(id: string, peek: string | null, onPeek: ((id: string | nu
 
 export interface CallersTableProps {
   transport: Transport;
+  /** The endpoint's framework: an Electron handler stands for a channel. */
+  framework?: string | null;
   callers: Caller[];
   /** The answer's caller_assumptions; the callers name them by id. */
   assumptions?: readonly CallerAssumption[] | undefined;
@@ -213,7 +217,7 @@ export interface CallersTableProps {
 }
 
 /** CallersTable renders the Callers heading and table. */
-export function CallersTable({ transport, callers, assumptions, nearMisses, nearMissesIncomplete, ide, peek = null, onPeek, precision = null, conflicts, factOf }: CallersTableProps) {
+export function CallersTable({ transport, framework = null, callers, assumptions, nearMisses, nearMissesIncomplete, ide, peek = null, onPeek, precision = null, conflicts, factOf }: CallersTableProps) {
   // The flag's column width is reserved only while the switch is on, so
   // the table is unchanged without it.
   const flags = useReport().url !== null && factOf !== undefined;
@@ -225,13 +229,14 @@ export function CallersTable({ transport, callers, assumptions, nearMisses, near
   const restsOf = (c: Caller) => assumed.filter((a) => assumes.get(c.node.identity)?.includes(a.id) === true);
   const firstGap = useRef<HTMLTableRowElement>(null);
   const notFully = others.reduce((n, g) => n + g.callers.length, 0);
-  const noun = endpointNoun(transport, 1);
+  const noun = endpointNoun(transport, 1, [framework]);
   // One tab stop for all rows (roving): the peeking row, else the first.
   const ids = [...linked, ...others.flatMap((g) => g.callers), ...near].map((c) => c.node.identity);
   const tabStop = peek !== null && ids.includes(peek) ? peek : (ids[0] ?? null);
 
   const peekCell = (id: string, node: PresentedNode, name: string, fact?: () => WrongFact) => (
     <div className="flex items-center justify-end gap-0.5">
+      <RowActions active={peek === id}>
       {onPeek !== undefined && (
         <PeekButton
           of={peekName(name, node)}
@@ -243,6 +248,7 @@ export function CallersTable({ transport, callers, assumptions, nearMisses, near
         />
       )}
       <IdeButton ide={node.ide} status={ide} place={node.identity} />
+      </RowActions>
       {flags && (fact !== undefined ? <WrongFactFlag fact={fact} /> : <span className="w-6 flex-none" />)}
     </div>
   );
@@ -302,14 +308,14 @@ export function CallersTable({ transport, callers, assumptions, nearMisses, near
       <CategoryBadge transport={transport} raw={statusOf(c.node)} />
     ) : (
       <span className={cn(BADGE, TONE_CLASS.dynamic)} title={PARTLY_TITLE}>
-        {p.linked} of {p.total} addresses linked
+        {formatCount(p.linked)} of {formatCount(p.total)} addresses linked
       </span>
     );
   };
 
   const parts: string[] = [`${String(linked.length)} linked`];
   if (notFully > 0) parts.push(`${String(notFully)} partly linked`);
-  if (near.length > 0) parts.push(`${String(near.length)} ${near.length === 1 ? "near miss" : "near misses"}`);
+  if (near.length > 0) parts.push(`${formatCount(near.length)} ${near.length === 1 ? "near miss" : "near misses"}`);
 
   return (
     <div>
@@ -318,7 +324,7 @@ export function CallersTable({ transport, callers, assumptions, nearMisses, near
         <span className="text-[13px] font-normal text-muted-foreground">
           {callers.length === 0 ? "not linked; this endpoint is among their recorded candidates" : parts.join(" · ")}
         </span>
-        <FamilyChip transport={transport} which="calls" label={precision} testId="callers-precision" />
+        <FamilyChip transport={transport} frameworks={[framework]} which="calls" label={precision} testId="callers-precision" />
         {onPeek !== undefined && callers.length + near.length > 0 && (
           <TooltipProvider delayDuration={200}>
             <Tooltip>

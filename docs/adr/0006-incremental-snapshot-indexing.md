@@ -408,3 +408,33 @@ garbage it makes. An unchanged re-index does not run the pass.
   peak memory.
 - The fact cache has one more row per Python file with a payload, at the same
   total size.
+
+## Revision 4 (2026-12-31): the payload row for every language, and a promotion in place
+
+**Status of this revision:** Accepted (delegated review, 2027-01-01)
+
+### Context
+
+A re-index after one changed file runs the entry point pass of that file's
+language again, and a first index runs every pass. For TypeScript, Go and Rust
+each reading of a payload decoded the file's whole row, so the cache of a
+repository was read and gone over twice: 24 s of processor time on a first
+index of 12,000 TypeScript files. Revision 3 left these languages out because
+their payloads are read only once per run.
+
+A first index also wrote each row twice. A staged row (ADR 0094 Revision 3)
+gets its final version when its file is linked, and SQLite writes a row whose
+length changes anew, with its facts: 17 s and 3 GB for the same repository.
+
+### Decision
+
+- The payloads of TypeScript, Go and Rust files are rows at
+  `store.EntryCachePath(f)` too, under the rules of Revision 3. A row that still
+  holds its payload is a cache miss.
+- The staging version has the length of the version it becomes (`+` in place of
+  the first character). SQLite then changes the row in place and writes one page.
+
+### Consequences
+
+- No output changes. The measurements are in the task record (internal).
+- The fact cache has one more row for most code files, at the same total size.

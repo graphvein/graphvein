@@ -70,13 +70,21 @@ func (c *changesState) fileHashes(ctx context.Context, opt Options, runs []store
 // freshness returns the working tree's freshness against the latest run,
 // as /api/v0/status computes it, reusing a check younger than
 // freshnessReuse made for the same index state. Concurrent requests wait
-// for one check instead of walking the tree each.
-func (c *changesState) freshness(ctx context.Context, opt Options, runs []store.Run) freshnessStatus {
-	c.mu.Lock()
+// for one check instead of walking the tree each. Without wait it makes no
+// check and waits for none.
+func (c *changesState) freshness(ctx context.Context, opt Options, runs []store.Run, wait bool) freshnessStatus {
+	if wait {
+		c.mu.Lock()
+	} else if !c.mu.TryLock() {
+		return opt.notCompared(runs)
+	}
 	defer c.mu.Unlock()
 	c.reset(runKey(runs))
 	if c.fresh != nil && time.Since(c.checked) < freshnessReuse {
 		return *c.fresh
+	}
+	if !wait {
+		return opt.notCompared(runs)
 	}
 	checkedAt := opt.now()
 	started := time.Now()

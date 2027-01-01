@@ -1,0 +1,20 @@
+A list and an object that another file changes.
+-- names.js --
+exports.names = ["own"];
+exports.table = { own: "table:own" };
+-- more.js --
+const { names, table } = require("./names.js");
+names.push("other");
+table.extra = "table:extra";
+-- main.js --
+const { ipcMain } = require("electron");
+const { names, table } = require("./names.js");
+require("./more.js");
+for (const channel of names) ipcMain.handle(channel, () => channel);
+for (const channel of Object.values(table)) ipcMain.handle(channel, () => channel);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("own");
+exports.call2 = () => ipcRenderer.invoke("other");
+exports.call3 = () => ipcRenderer.invoke("table:own");
+exports.call4 = () => ipcRenderer.invoke("table:extra");

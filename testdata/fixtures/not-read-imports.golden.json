@@ -1,0 +1,497 @@
+{
+  "Diagnostics": [
+    {
+      "code": "framework_not_read",
+      "file": "app/package.json",
+      "message": "app/package.json declares @aws-sdk/* (AWS, outside system), @effect/sql-* (Effect SQL, ORM), bullmq (BullMQ, background jobs and queues), fastify (Fastify, HTTP routes), knex (Knex, ORM), stripe (Stripe, outside system); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "app/package.json",
+      "message": "app/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "app/src/payments.ts",
+      "message": "app/src/payments.ts uses AWS (outside system), Stripe (outside system). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "app/src/report.ts",
+      "message": "app/src/report.ts uses pg (database queries), TypeORM (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "app/src/tables.js",
+      "message": "app/src/tables.js uses BullMQ (background jobs and queues), Knex (ORM). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "app/test/server.test.ts",
+      "message": "app/test/server.test.ts uses Fastify (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "desktop/src/main.ts",
+      "message": "desktop/src/main.ts uses Electron (messages between processes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "go/go.mod",
+      "message": "go/go.mod declares github.com/go-co-op/gocron (gocron, background jobs and queues), xorm.io/xorm (xorm, ORM); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "go/main.go",
+      "message": "go/main.go uses gocron (background jobs and queues), xorm (ORM). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "java/Jobs.java",
+      "message": "java/Jobs.java uses Spring scheduling (background jobs and queues). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "py/raw.py",
+      "message": "py/raw.py uses psycopg2 (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "py/requirements.txt",
+      "message": "py/requirements.txt declares celery (Celery, background jobs and queues), google-cloud-* (Google Cloud, outside system); Graphvein does not read these frameworks, so nothing from them is shown (this does not say they are used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "py/tasks.py",
+      "message": "py/tasks.py uses Celery (background jobs and queues), Google Cloud (outside system). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "rs/Cargo.toml",
+      "message": "rs/Cargo.toml declares tokio-cron-scheduler (tokio-cron-scheduler, background jobs and queues); Graphvein does not read this framework, so nothing from it is shown (this does not say it is used)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "rs/src/main.rs",
+      "message": "rs/src/main.rs uses tokio-cron-scheduler (background jobs and queues). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "worker/src/index.ts",
+      "message": "worker/src/index.ts is the Cloudflare Worker of worker/wrangler.jsonc. Graphvein doesn't read which requests its fetch function answers.",
+      "severity": "info",
+      "type": "diagnostic"
+    }
+  ],
+  "Nodes": [
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "outside",
+            "framework": "AWS",
+            "package": "@aws-sdk/*"
+          },
+          {
+            "area": "orm",
+            "framework": "Effect SQL",
+            "package": "@effect/sql-*"
+          },
+          {
+            "area": "jobs",
+            "framework": "BullMQ",
+            "package": "bullmq"
+          },
+          {
+            "area": "http_routes",
+            "framework": "Fastify",
+            "package": "fastify"
+          },
+          {
+            "area": "orm",
+            "framework": "Knex",
+            "package": "knex"
+          },
+          {
+            "area": "outside",
+            "framework": "Stripe",
+            "package": "stripe"
+          },
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "app/package.json",
+      "identity": "file:app/package.json#app%2Fpackage.json",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "outside",
+            "evidence": "import",
+            "framework": "AWS",
+            "manifest": "app/package.json",
+            "package": "@aws-sdk/*"
+          },
+          {
+            "area": "outside",
+            "evidence": "import",
+            "framework": "Stripe",
+            "manifest": "app/package.json",
+            "package": "stripe"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "app/src/payments.ts",
+      "identity": "file:app/src/payments.ts#app%2Fsrc%2Fpayments.ts",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "evidence": "import",
+            "framework": "pg",
+            "manifest": "app/package.json",
+            "package": "pg"
+          },
+          {
+            "area": "queries",
+            "evidence": "import",
+            "framework": "TypeORM",
+            "manifest": "app/package.json",
+            "package": "typeorm"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "app/src/report.ts",
+      "identity": "file:app/src/report.ts#app%2Fsrc%2Freport.ts",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "jobs",
+            "evidence": "import",
+            "framework": "BullMQ",
+            "manifest": "app/package.json",
+            "package": "bullmq"
+          },
+          {
+            "area": "orm",
+            "evidence": "import",
+            "framework": "Knex",
+            "manifest": "app/package.json",
+            "package": "knex"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "app/src/tables.js",
+      "identity": "file:app/src/tables.js#app%2Fsrc%2Ftables.js",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "Fastify",
+            "manifest": "app/package.json",
+            "package": "fastify"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "app/test/server.test.ts",
+      "identity": "file:app/test/server.test.ts#app%2Ftest%2Fserver.test.ts",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "messages",
+            "evidence": "import",
+            "framework": "Electron",
+            "manifest": "desktop/package.json",
+            "package": "electron"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "desktop/src/main.ts",
+      "identity": "file:desktop/src/main.ts#desktop%2Fsrc%2Fmain.ts",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "jobs",
+            "framework": "gocron",
+            "package": "github.com/go-co-op/gocron"
+          },
+          {
+            "area": "orm",
+            "framework": "xorm",
+            "package": "xorm.io/xorm"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "go/go.mod",
+      "identity": "file:go/go.mod#go%2Fgo.mod",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "jobs",
+            "evidence": "import",
+            "framework": "gocron",
+            "manifest": "go/go.mod",
+            "package": "github.com/go-co-op/gocron"
+          },
+          {
+            "area": "orm",
+            "evidence": "import",
+            "framework": "xorm",
+            "manifest": "go/go.mod",
+            "package": "xorm.io/xorm"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "go/main.go",
+      "identity": "file:go/main.go#go%2Fmain.go",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "jobs",
+            "evidence": "import",
+            "framework": "Spring scheduling",
+            "package": "org.springframework:spring-context"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "java/Jobs.java",
+      "identity": "file:java/Jobs.java#java%2FJobs.java",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "evidence": "import",
+            "framework": "psycopg2",
+            "package": "psycopg2"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "py/raw.py",
+      "identity": "file:py/raw.py#py%2Fraw.py",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "jobs",
+            "framework": "Celery",
+            "package": "celery"
+          },
+          {
+            "area": "outside",
+            "framework": "Google Cloud",
+            "package": "google-cloud-*"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "py/requirements.txt",
+      "identity": "file:py/requirements.txt#py%2Frequirements.txt",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "jobs",
+            "evidence": "import",
+            "framework": "Celery",
+            "manifest": "py/requirements.txt",
+            "package": "celery"
+          },
+          {
+            "area": "outside",
+            "evidence": "import",
+            "framework": "Google Cloud",
+            "manifest": "py/requirements.txt",
+            "package": "google-cloud-*"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "py/tasks.py",
+      "identity": "file:py/tasks.py#py%2Ftasks.py",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "jobs",
+            "framework": "tokio-cron-scheduler",
+            "package": "tokio-cron-scheduler"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "rs/Cargo.toml",
+      "identity": "file:rs/Cargo.toml#rs%2FCargo.toml",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "jobs",
+            "evidence": "import",
+            "framework": "tokio-cron-scheduler",
+            "manifest": "rs/Cargo.toml",
+            "package": "tokio-cron-scheduler"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "rs/src/main.rs",
+      "identity": "file:rs/src/main.rs#rs%2Fsrc%2Fmain.rs",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    },
+    {
+      "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "code",
+            "framework": "Cloudflare Workers",
+            "package": "wrangler.jsonc"
+          }
+        ]
+      },
+      "content_hash": "",
+      "file": "worker/src/index.ts",
+      "identity": "file:worker/src/index.ts#worker%2Fsrc%2Findex.ts",
+      "kind": "file",
+      "level": 0,
+      "name": "",
+      "qualified_name": "",
+      "type": ""
+    }
+  ]
+}

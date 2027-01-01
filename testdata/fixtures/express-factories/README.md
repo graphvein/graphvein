@@ -26,8 +26,8 @@ Express "Router factories (T127)", rows EF-1..EF-5):
 - F6 a registration after an early `return`: `/f6/after` conditional,
   `/f6/before` unconditional.
 - F7 a registration outside the body on one call's router
-  (`const f7 = makeSync("f7"); f7.get("/extra", ...)`): `GET /extra` keeps
-  no path (`route_unmounted` says why); the body's `/f7/ping` stays.
+  (`const f7 = makeSync("f7"); f7.get("/extra", ...)`): `/f7/extra`, beside
+  the body's `/f7/ping`.
 - F8 one factory mounted twice: `/f8a/ping` and `/f8b/ping`; neither has
   `/extra`.
 
@@ -38,3 +38,4 @@ Refused (`web/refused/`), each a `route_mount_unresolved` and no path:
 - R3 an async generator, awaited (a generator object).
 - R4 a body that does not end with a `return`.
 - R5 a body returning one of two routers.
+- R6 a body that replaces the router's `get`.

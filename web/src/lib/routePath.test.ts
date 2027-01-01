@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chosenPath, isFullPathEntry, pathAssumptions, pathAssumptionTitle, prefixDisplay, prefixReasonText, prefixUnknownPaths, servedPath, shadowedPaths, shownRoutePath } from "@/lib/routePath";
+import { chosenPath, isFullPathEntry, pathAssumptions, pathAssumptionTitle, prefixDisplay, prefixReasonText, prefixSentence, prefixUnknownPaths, servedPath, shadowedPaths, shownRoutePath } from "@/lib/routePath";
 
 describe("servedPath (T025 revision)", () => {
   it("restores a FastAPI trailing slash and keeps the root", () => {
@@ -33,6 +33,12 @@ describe("unknown-prefix paths (T033 UP-29, NX-R4 under U6)", () => {
     expect(isFullPathEntry({ template: "/api/search", resolution: "unresolved" })).toBe(false);
     expect(isFullPathEntry({ template: "/api/known", resolution: "literal" })).toBe(true);
   });
+  it("keeps what a path with an unknown prefix rests on", () => {
+    const [p] = prefixUnknownPaths({ paths: [{ template: "/api/x", resolution: "unresolved", assumptions: ["NX-V4"] }], prefix_unknown_reason: "Graphvein could not read the configuration in web/next.config.js, which can set a basePath" });
+    expect(p?.assumptions?.map((a) => a.full)).toEqual(["no unread Next.js setting changes pageExtensions"]);
+    expect(prefixSentence(p?.reason ?? "", p?.text)).toBe('Graphvein could not read the configuration in web/next.config.js, which can set a basePath. "…" stands for it.');
+  });
+
   it("names the value in front of the path", () => {
     const attrs = { paths: [], unresolved_prefix_paths: [{ template: "/cart", prefix: "unresolved", prefix_reason: "route_prefix_unresolved", prefix_setting: "cfg.BaseURL", hop: "mount:main.go#main%20cfg.BaseURL" }] };
     const [p] = prefixUnknownPaths(attrs);

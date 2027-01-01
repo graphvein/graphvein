@@ -1,9 +1,30 @@
 {
   "diagnostics": [
     {
+      "code": "local_dependency_not_followed",
+      "file": "ignored/app/main.go",
+      "message": "ignored/app/main.go imports example.test/ignored/mid from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "ignored/mid/mid.go",
+      "message": "ignored/mid/mid.go imports example.test/ignored/lib from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "ignored/mid/mid.go",
       "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "ignored/mid/mid_test.go",
+      "message": "ignored/mid/mid_test.go imports example.test/ignored/lib from a folder of this repository. Graphvein doesn't follow this import.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -15,9 +36,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "local_dependency_not_followed",
+      "file": "inner/main.go",
+      "message": "inner/main.go imports example.test/inner/app/part from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "inner/main.go",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "library/kit/kit.go",
+      "message": "library/kit/kit.go imports example.test/library/lib from a folder of this repository. Graphvein doesn't follow this import.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -29,9 +64,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "local_dependency_not_followed",
+      "file": "library/kit/kit_test.go",
+      "message": "library/kit/kit_test.go imports example.test/library/lib from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "longer/app/main.go",
       "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "nested/in/app/main.go",
+      "message": "nested/in/app/main.go imports example.test/nested/lib from a folder of this repository. Graphvein doesn't follow this import.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -50,9 +99,51 @@
       "type": "diagnostic"
     },
     {
+      "code": "local_dependency_not_followed",
+      "file": "partial/one/main.go",
+      "message": "partial/one/main.go imports example.test/partial/mid from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "partial/one/own.go",
+      "message": "partial/one/own.go imports example.test/partial/lib from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "partial/two/main.go",
+      "message": "partial/two/main.go imports example.test/partial/mid from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "renamed/app/main.go",
+      "message": "renamed/app/main.go imports example.test/renamed/lib from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "renamed/app/main.go",
       "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "replaced/app/in_test.go",
+      "message": "replaced/app/in_test.go imports example.test/replaced/lib from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "replaced/app/main.go",
+      "message": "replaced/app/main.go imports example.test/replaced/lib from a folder of this repository. Graphvein doesn't follow this import.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -64,9 +155,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "local_dependency_not_followed",
+      "file": "replaced/chain/main.go",
+      "message": "replaced/chain/main.go imports example.test/replaced/mid from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "required/app/main.go",
       "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "suffix/app/main.go",
+      "message": "suffix/app/main.go imports example.test/suffix/lib/v2 from a folder of this repository. Graphvein doesn't follow this import.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -78,9 +183,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "local_dependency_not_followed",
+      "file": "twice/app/main.go",
+      "message": "twice/app/main.go imports example.test/twice/lib from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "twice/app/main.go",
       "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "versions/app/main.go",
+      "message": "versions/app/main.go imports example.test/versions/lib from a folder of this repository. Graphvein doesn't follow this import.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -92,9 +211,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "local_dependency_not_followed",
+      "file": "work/app/main.go",
+      "message": "work/app/main.go imports example.test/work/lib from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "work/app/main.go",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "workreplace/app/main.go",
+      "message": "workreplace/app/main.go imports example.test/workreplace/lib from a folder of this repository. Graphvein doesn't follow this import.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -774,6 +907,329 @@
       "provenance": "fact",
       "source": "function:workreplace/app/main.go#main",
       "target": "method:workreplace/lib/lib.go#Store.Load",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "ignored/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:ignored/lib/lib.go#Default",
+      "target": "function:ignored/lib/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "inner/part/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:inner/part/lib.go#Default",
+      "target": "function:inner/part/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "library/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:library/lib/lib.go#Default",
+      "target": "function:library/lib/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "longer/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:longer/lib/lib.go#Default",
+      "target": "function:longer/lib/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "longer/lib/sub/sub.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:longer/lib/sub/sub.go#Default",
+      "target": "function:longer/lib/sub/sub.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "nested/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:nested/lib/lib.go#Default",
+      "target": "function:nested/lib/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "partial/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:partial/lib/lib.go#Default",
+      "target": "function:partial/lib/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "renamed/fork/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:renamed/fork/lib.go#Default",
+      "target": "function:renamed/fork/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "replaced/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:replaced/lib/lib.go#Default",
+      "target": "function:replaced/lib/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "required/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:required/lib/lib.go#Default",
+      "target": "function:required/lib/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "suffix/second/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:suffix/second/lib.go#Default",
+      "target": "function:suffix/second/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "twice/a/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:twice/a/lib.go#Default",
+      "target": "function:twice/a/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "twice/b/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:twice/b/lib.go#Default",
+      "target": "function:twice/b/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "versions/fork/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:versions/fork/lib.go#Default",
+      "target": "function:versions/fork/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "versions/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:versions/lib/lib.go#Default",
+      "target": "function:versions/lib/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "work/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:work/lib/lib.go#Default",
+      "target": "function:work/lib/lib.go#New",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "workreplace/lib/lib.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 14,
+            "start_column": 14,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:workreplace/lib/lib.go#Default",
+      "target": "function:workreplace/lib/lib.go#New",
       "type": "edge"
     },
     {
@@ -3383,120 +3839,6 @@
       "confidence": 1,
       "evidence": [
         {
-          "file": "ignored/app/main.go",
-          "span": {
-            "end_column": 33,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:ignored/app/main.go#ignored%2Fapp%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Fignored%2Fmid",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "ignored/mid/mid.go",
-          "span": {
-            "end_column": 33,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:ignored/mid/mid.go#ignored%2Fmid%2Fmid.go",
-      "target": "external:.#go%3Aexample.test%2Fignored%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "ignored/mid/mid_test.go",
-          "span": {
-            "end_column": 33,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:ignored/mid/mid_test.go#ignored%2Fmid%2Fmid_test.go",
-      "target": "external:.#go%3Aexample.test%2Fignored%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "inner/main.go",
-          "span": {
-            "end_column": 36,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:inner/main.go#inner%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Finner%2Fapp%2Fpart",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "library/kit/kit.go",
-          "span": {
-            "end_column": 33,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:library/kit/kit.go#library%2Fkit%2Fkit.go",
-      "target": "external:.#go%3Aexample.test%2Flibrary%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "library/kit/kit_test.go",
-          "span": {
-            "end_column": 33,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:library/kit/kit_test.go#library%2Fkit%2Fkit_test.go",
-      "target": "external:.#go%3Aexample.test%2Flibrary%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
           "file": "longer/app/main.go",
           "span": {
             "end_column": 36,
@@ -3516,25 +3858,6 @@
       "confidence": 1,
       "evidence": [
         {
-          "file": "nested/in/app/main.go",
-          "span": {
-            "end_column": 32,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:nested/in/app/main.go#nested%2Fin%2Fapp%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Fnested%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
           "file": "partial/mid/mid.go",
           "span": {
             "end_column": 33,
@@ -3548,139 +3871,6 @@
       "provenance": "fact",
       "source": "file:partial/mid/mid.go#partial%2Fmid%2Fmid.go",
       "target": "external:.#go%3Aexample.test%2Fpartial%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "partial/one/main.go",
-          "span": {
-            "end_column": 33,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:partial/one/main.go#partial%2Fone%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Fpartial%2Fmid",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "partial/one/own.go",
-          "span": {
-            "end_column": 33,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:partial/one/own.go#partial%2Fone%2Fown.go",
-      "target": "external:.#go%3Aexample.test%2Fpartial%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "partial/two/main.go",
-          "span": {
-            "end_column": 33,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:partial/two/main.go#partial%2Ftwo%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Fpartial%2Fmid",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "renamed/app/main.go",
-          "span": {
-            "end_column": 33,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:renamed/app/main.go#renamed%2Fapp%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Frenamed%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "replaced/app/in_test.go",
-          "span": {
-            "end_column": 34,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:replaced/app/in_test.go#replaced%2Fapp%2Fin_test.go",
-      "target": "external:.#go%3Aexample.test%2Freplaced%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "replaced/app/main.go",
-          "span": {
-            "end_column": 34,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:replaced/app/main.go#replaced%2Fapp%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Freplaced%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "replaced/chain/main.go",
-          "span": {
-            "end_column": 36,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:replaced/chain/main.go#replaced%2Fchain%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Freplaced%2Fmid",
       "type": "edge"
     },
     {
@@ -3720,161 +3910,10 @@
       "source": "file:required/app/main.go#required%2Fapp%2Fmain.go",
       "target": "external:.#go%3Aexample.test%2Frequired%2Flib",
       "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "suffix/app/main.go",
-          "span": {
-            "end_column": 35,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:suffix/app/main.go#suffix%2Fapp%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Fsuffix%2Flib%2Fv2",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "twice/app/main.go",
-          "span": {
-            "end_column": 31,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:twice/app/main.go#twice%2Fapp%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Ftwice%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "versions/app/main.go",
-          "span": {
-            "end_column": 34,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:versions/app/main.go#versions%2Fapp%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Fversions%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "work/app/main.go",
-          "span": {
-            "end_column": 30,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:work/app/main.go#work%2Fapp%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Fwork%2Flib",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "workreplace/app/main.go",
-          "span": {
-            "end_column": 37,
-            "end_line": 3,
-            "start_column": 7,
-            "start_line": 3
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:workreplace/app/main.go#workreplace%2Fapp%2Fmain.go",
-      "target": "external:.#go%3Aexample.test%2Fworkreplace%2Flib",
-      "type": "edge"
     }
   ],
   "files": null,
   "nodes": [
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/ignored/lib"
-      },
-      "content_hash": "sha256:873de509c0b8a10fb49d6a77e706c84429b49e7adae7098461597ad03b298c20",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fignored%2Flib",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/ignored/lib",
-      "qualified_name": "go:example.test/ignored/lib",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/ignored/mid"
-      },
-      "content_hash": "sha256:57943730fd195d216c952751fcd1e788da6c9a3c876c499005045cdfe2588554",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fignored%2Fmid",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/ignored/mid",
-      "qualified_name": "go:example.test/ignored/mid",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/inner/app/part"
-      },
-      "content_hash": "sha256:3f62c44898e18785f4c85d8edde411dca7c30e609087d62e66ceb1ffcd90d5fb",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Finner%2Fapp%2Fpart",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/inner/app/part",
-      "qualified_name": "go:example.test/inner/app/part",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/library/lib"
-      },
-      "content_hash": "sha256:f5b05cefa5d737afcdf3b54ffca6c2b3e082d1fe5e55c49bfc6936253bfd7865",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Flibrary%2Flib",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/library/lib",
-      "qualified_name": "go:example.test/library/lib",
-      "type": "node"
-    },
     {
       "attributes": {
         "ecosystem": "go",
@@ -3887,20 +3926,6 @@
       "level": 1,
       "name": "example.test/longer/lib/sub",
       "qualified_name": "go:example.test/longer/lib/sub",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/nested/lib"
-      },
-      "content_hash": "sha256:0bb5f6c95fe64ccf9983845f0b84ec3bc71f06050bd0360553aa4ce31bfb05a6",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fnested%2Flib",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/nested/lib",
-      "qualified_name": "go:example.test/nested/lib",
       "type": "node"
     },
     {
@@ -3920,34 +3945,6 @@
     {
       "attributes": {
         "ecosystem": "go",
-        "name": "example.test/partial/mid"
-      },
-      "content_hash": "sha256:b98426cbea59567b0895674b9c1005e7cd321bb8ae8008e5f9734017e05042af",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fpartial%2Fmid",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/partial/mid",
-      "qualified_name": "go:example.test/partial/mid",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/renamed/lib"
-      },
-      "content_hash": "sha256:4c3171315dad5419dbc9398dac447bcf4ca76dea763767cc4094e4de1bd84e2d",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Frenamed%2Flib",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/renamed/lib",
-      "qualified_name": "go:example.test/renamed/lib",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
         "name": "example.test/replaced/lib"
       },
       "content_hash": "sha256:593ba3852a275eb880390048bec16c44ccbae39f854611c9e2b47cb9329cc5d5",
@@ -3962,20 +3959,6 @@
     {
       "attributes": {
         "ecosystem": "go",
-        "name": "example.test/replaced/mid"
-      },
-      "content_hash": "sha256:89edfc49b86c207e0e3f2c982529b1ddf4c5b92b1bc47e2f8d129f031be6c753",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Freplaced%2Fmid",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/replaced/mid",
-      "qualified_name": "go:example.test/replaced/mid",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
         "name": "example.test/required/lib"
       },
       "content_hash": "sha256:26bc36f2d3b88538a141cdf1d290ee39e8bebde47e648794c3cc74ea4d2712af",
@@ -3985,76 +3968,6 @@
       "level": 1,
       "name": "example.test/required/lib",
       "qualified_name": "go:example.test/required/lib",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/suffix/lib/v2"
-      },
-      "content_hash": "sha256:074507f3e8d016af7bd4d24eb4fb1f30b443764351bcdddfbb5da465b3ba6931",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fsuffix%2Flib%2Fv2",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/suffix/lib/v2",
-      "qualified_name": "go:example.test/suffix/lib/v2",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/twice/lib"
-      },
-      "content_hash": "sha256:7f71cceda5c686675ebbac65aedbe7b9f668f3b98cff2d800349229937622e76",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Ftwice%2Flib",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/twice/lib",
-      "qualified_name": "go:example.test/twice/lib",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/versions/lib"
-      },
-      "content_hash": "sha256:f3141067d0dddd5898e87ff51f4f6211d46c030ad980d874bc75bc9eade3a14c",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fversions%2Flib",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/versions/lib",
-      "qualified_name": "go:example.test/versions/lib",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/work/lib"
-      },
-      "content_hash": "sha256:4510fb5b2b770f220ab30cda7381b567b48eb0fd1ea469218a235c5445804527",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fwork%2Flib",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/work/lib",
-      "qualified_name": "go:example.test/work/lib",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
-        "name": "example.test/workreplace/lib"
-      },
-      "content_hash": "sha256:94aac7dcbb9f494fb62e37b6b60328833f949cb6f153a1729c15292d1e01a83e",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fworkreplace%2Flib",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/workreplace/lib",
-      "qualified_name": "go:example.test/workreplace/lib",
       "type": "node"
     },
     {
@@ -4193,6 +4106,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -4270,6 +4184,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -4369,6 +4284,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -4490,6 +4406,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -4618,6 +4535,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -4663,6 +4583,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -4725,6 +4646,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -4858,6 +4782,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -5023,6 +4948,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -5174,6 +5100,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -5361,6 +5288,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -5490,6 +5418,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -5633,6 +5562,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -5762,6 +5692,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -5935,6 +5866,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -5967,6 +5899,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -6056,6 +5991,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -6088,6 +6024,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -7435,6 +7374,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "ignored/lib",
         "ecosystem": "go",
         "main_files": [],
@@ -7457,6 +7397,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "ignored/mid",
         "ecosystem": "go",
         "main_files": [],
@@ -7503,6 +7444,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "inner/part",
         "ecosystem": "go",
         "main_files": [],
@@ -7525,6 +7467,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "library/kit",
         "ecosystem": "go",
         "main_files": [],
@@ -7547,6 +7490,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "library/lib",
         "ecosystem": "go",
         "main_files": [],
@@ -7593,6 +7537,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "longer/lib",
         "ecosystem": "go",
         "main_files": [],
@@ -7639,6 +7584,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "nested/lib",
         "ecosystem": "go",
         "main_files": [],
@@ -7661,6 +7607,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "partial/lib",
         "ecosystem": "go",
         "main_files": [],
@@ -7683,6 +7630,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "partial/mid",
         "ecosystem": "go",
         "main_files": [],
@@ -7777,6 +7725,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "renamed/fork",
         "ecosystem": "go",
         "main_files": [],
@@ -7847,6 +7796,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "replaced/lib",
         "ecosystem": "go",
         "main_files": [],
@@ -7869,6 +7819,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "replaced/mid",
         "ecosystem": "go",
         "main_files": [],
@@ -7915,6 +7866,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "required/lib",
         "ecosystem": "go",
         "main_files": [],
@@ -7961,6 +7913,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "suffix/second",
         "ecosystem": "go",
         "main_files": [],
@@ -7983,6 +7936,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "twice/a",
         "ecosystem": "go",
         "main_files": [],
@@ -8029,6 +7983,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "twice/b",
         "ecosystem": "go",
         "main_files": [],
@@ -8075,6 +8030,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "versions/fork",
         "ecosystem": "go",
         "main_files": [],
@@ -8097,6 +8053,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "versions/lib",
         "ecosystem": "go",
         "main_files": [],
@@ -8143,6 +8100,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "work/lib",
         "ecosystem": "go",
         "main_files": [],
@@ -8189,6 +8147,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "workreplace/lib",
         "ecosystem": "go",
         "main_files": [],

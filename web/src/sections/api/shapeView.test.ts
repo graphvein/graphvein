@@ -98,7 +98,7 @@ describe("the security-scheme rule (T029, OX-41)", () => {
   it("reads a FastAPI security dependency's class when no stored scheme describes it", () => {
     const attributes = { security_dependencies: [{ class: "APIKeyHeader", scheme_name: "key", chain: [{ file: "app/deps.py", span: { start_line: 12 } }] }] };
     const reads = shapeSchemeReads(null, { ...facts, attributes });
-    expect(reads).toEqual([{ scheme: "key", location: "header", name: null, provenance: { ...fact, rule: "fastapi registration", file: "app/deps.py", line: 12 } }]);
+    expect(reads).toEqual([{ scheme: "key", location: "header", name: null, provenance: { ...fact, rule: "FastAPI registration", file: "app/deps.py", line: 12 } }]);
     // Without a shape the section stays not read; the name the scheme
     // reads is listed, as "name not stored".
     const v = routeShapeViews(null, { ...facts, attributes });

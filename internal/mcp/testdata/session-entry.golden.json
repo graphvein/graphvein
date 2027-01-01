@@ -19,11 +19,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "state": "fresh"
         },
@@ -178,11 +178,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -309,11 +309,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -409,11 +409,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -575,11 +575,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -733,11 +733,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -871,11 +871,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1020,7 +1020,18 @@
         "name": "overview"
       },
       "envelope": {
-        "assumptions": [],
+        "assumptions": [
+          {
+            "id": "project_link",
+            "row": "MC-18",
+            "text": "The role assumes that it helps to build and run the other components."
+          },
+          {
+            "id": "project_link",
+            "row": "MC-18",
+            "text": "The role assumes that people start it from a command line."
+          }
+        ],
         "bounds": [],
         "envelope": 1,
         "freshness": {
@@ -1031,11 +1042,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -1078,6 +1089,8 @@
               "unassigned_files"
             ],
             "name": "unassigned",
+            "role": "Tooling",
+            "role_inferred": true,
             "state": "unassigned"
           },
           {
@@ -1089,7 +1102,8 @@
               "binary",
               "cli"
             ],
-            "name": "example.com/entrytool"
+            "name": "example.com/entrytool",
+            "role": "CLI"
           },
           {
             "counts": {
@@ -1099,7 +1113,9 @@
             "kinds": [
               "binary"
             ],
-            "name": "entry-js"
+            "name": "entry-js",
+            "role": "CLI",
+            "role_inferred": true
           },
           {
             "counts": {
@@ -1110,7 +1126,9 @@
               "binary",
               "mcp_server"
             ],
-            "name": "entry-py"
+            "name": "entry-py",
+            "role": "CLI",
+            "role_inferred": true
           },
           {
             "counts": {
@@ -1120,7 +1138,9 @@
             "kinds": [
               "binary"
             ],
-            "name": "entry-rs"
+            "name": "entry-rs",
+            "role": "CLI",
+            "role_inferred": true
           }
         ],
         "summary": {
@@ -1648,7 +1668,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+            "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
             "type": "string"
           },
           "uncalled": {
@@ -2312,7 +2332,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
+            "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
             "type": "string"
           }
         },

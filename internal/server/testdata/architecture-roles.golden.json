@@ -1,0 +1,1496 @@
+{
+  "project": {
+    "components": [
+      {
+        "id": "shop-web:.",
+        "layer": "apps",
+        "name": "web",
+        "repository": "shop-web",
+        "role": {
+          "evidence": [
+            "Starts with next dev (package.json)",
+            "Depends on next (package.json)"
+          ],
+          "id": "web_app",
+          "label": "Web app",
+          "row": "CR-A4"
+        },
+        "start": {
+          "command": "next dev",
+          "file": "package.json"
+        }
+      },
+      {
+        "id": "shop-api:.",
+        "layer": "backend",
+        "name": "api",
+        "repository": "shop-api",
+        "role": {
+          "evidence": [
+            "Serves 1 route",
+            "Starts with node s.js (package.json)"
+          ],
+          "id": "server",
+          "label": "Server",
+          "row": "CR-S1"
+        },
+        "start": {
+          "command": "node s.js",
+          "file": "package.json"
+        }
+      },
+      {
+        "id": "shop-kit:.",
+        "layer": "packages",
+        "name": "@shop/kit",
+        "repository": "shop-kit",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_package",
+              "text": "The role assumes that other programs import it."
+            }
+          ],
+          "evidence": [
+            "Offers its code to other programs (package.json)"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P2"
+        }
+      },
+      {
+        "id": "shop-infra:.",
+        "layer": "cli_infrastructure",
+        "name": "shop-infra",
+        "repository": "shop-infra",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_infrastructure",
+              "text": "The role assumes that it creates resources of a provider or starts what others run on."
+            }
+          ],
+          "evidence": [
+            "Its Compose files start 2 images (compose.yaml)"
+          ],
+          "id": "infrastructure",
+          "label": "Infrastructure",
+          "row": "CR-I2"
+        }
+      }
+    ],
+    "declared": [
+      {
+        "assumptions": [
+          {
+            "id": "compose_of_member",
+            "text": "compose.yaml of shop-api waits for services that shop-infra defines. The Compose files are assumed to be used together."
+          }
+        ],
+        "id": "declared:shop-api:.-\u003eshop-infra:service:db",
+        "kinds": [
+          "depends_on"
+        ],
+        "row": "PW-4",
+        "source": "shop-api:.",
+        "target": "shop-infra:service:db",
+        "texts": [
+          "depends_on in shop-api/compose.yaml"
+        ]
+      },
+      {
+        "assumptions": [
+          {
+            "id": "compose_of_member",
+            "text": "compose.yaml of shop-api waits for services that shop-infra defines. The Compose files are assumed to be used together."
+          }
+        ],
+        "id": "declared:shop-api:.-\u003eshop-infra:service:redis",
+        "kinds": [
+          "depends_on"
+        ],
+        "row": "PW-4",
+        "source": "shop-api:.",
+        "target": "shop-infra:service:redis",
+        "texts": [
+          "depends_on in shop-api/compose.yaml"
+        ]
+      },
+      {
+        "assumptions": [
+          {
+            "id": "package_of_member",
+            "text": "The package @shop/kit is assumed to be built from shop-kit."
+          }
+        ],
+        "id": "declared:shop-web:.-\u003eshop-kit:.",
+        "imports": 1,
+        "kinds": [
+          "package"
+        ],
+        "row": "PW-3",
+        "source": "shop-web:.",
+        "target": "shop-kit:.",
+        "texts": [
+          "@shop/kit in shop-web/package.json"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "assumptions": [
+          "declared in graphvein-project.yaml: `shop-web` consumes `shop-api`; VITE_API holds no path"
+        ],
+        "back_count": 0,
+        "count": 1,
+        "id": "http:shop-web:.-\u003eshop-api:.",
+        "repository": "shop-api",
+        "row": "PW-2",
+        "weakest": "inferred 0.8"
+      }
+    ],
+    "not_proven": [
+      {
+        "component": "shop-api:.",
+        "count": 1,
+        "file": "shop-api/compose.yaml",
+        "kind": "service_not_found",
+        "reason": "no file of the repository defines it",
+        "row": "PW-4",
+        "service": "storage",
+        "text": "storage (shop-api/compose.yaml) is defined in no file of its repository"
+      }
+    ],
+    "prefix": "shop-",
+    "project_name": "shop",
+    "repositories": [
+      {
+        "name": "web",
+        "repository": "shop-web",
+        "state": "indexed"
+      },
+      {
+        "name": "api",
+        "repository": "shop-api",
+        "state": "indexed"
+      },
+      {
+        "name": "kit",
+        "repository": "shop-kit",
+        "state": "indexed"
+      },
+      {
+        "name": "infra",
+        "repository": "shop-infra",
+        "state": "indexed"
+      },
+      {
+        "name": "old",
+        "reason": "no checkout path",
+        "repository": "shop-old",
+        "state": "not_indexed"
+      }
+    ],
+    "services": [
+      {
+        "files": [
+          "compose.own.yaml"
+        ],
+        "id": "shop-api:service:redis",
+        "images": [
+          "redis"
+        ],
+        "layer": "data",
+        "name": "redis",
+        "repository": "shop-api",
+        "role": {
+          "evidence": [
+            "Runs the image redis",
+            "Defined in compose.own.yaml"
+          ],
+          "id": "database",
+          "label": "Database",
+          "row": "CR-D2"
+        }
+      },
+      {
+        "files": [
+          "compose.yaml"
+        ],
+        "id": "shop-infra:service:db",
+        "images": [
+          "postgres:18"
+        ],
+        "layer": "data",
+        "name": "db",
+        "repository": "shop-infra",
+        "role": {
+          "evidence": [
+            "Runs the image postgres:18",
+            "Defined in compose.yaml"
+          ],
+          "id": "database",
+          "label": "Database",
+          "row": "CR-D2"
+        }
+      },
+      {
+        "files": [
+          "compose.yaml"
+        ],
+        "id": "shop-infra:service:redis",
+        "images": [
+          "redis"
+        ],
+        "layer": "data",
+        "name": "redis",
+        "repository": "shop-infra",
+        "role": {
+          "evidence": [
+            "Runs the image redis",
+            "Defined in compose.yaml"
+          ],
+          "id": "database",
+          "label": "Database",
+          "row": "CR-D2"
+        }
+      }
+    ]
+  },
+  "roles": {
+    "components": [
+      {
+        "id": ".",
+        "layer": "tooling",
+        "name": "roles",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_tooling",
+              "text": "The role assumes that it helps to build and run the other components."
+            }
+          ],
+          "evidence": [
+            "Lists the packages of the workspace (pnpm-workspace.yaml)"
+          ],
+          "id": "tooling",
+          "label": "Tooling",
+          "row": "CR-T5"
+        }
+      },
+      {
+        "id": "api",
+        "layer": "backend",
+        "name": "api",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_server",
+              "text": "The role assumes that it answers requests."
+            }
+          ],
+          "evidence": [
+            "Serves 1 route",
+            "Starts with node s.js (api/package.json)"
+          ],
+          "id": "server",
+          "label": "Server",
+          "row": "CR-S1"
+        },
+        "start": {
+          "command": "node s.js",
+          "file": "api/package.json"
+        }
+      },
+      {
+        "id": "attic",
+        "layer": "other",
+        "name": "attic",
+        "role": {
+          "evidence": [
+            "Holds 1 file with program code in the top folder"
+          ],
+          "id": "unknown",
+          "label": "Role not known",
+          "row": "CR-UD"
+        }
+      },
+      {
+        "id": "checks",
+        "layer": "tooling",
+        "name": "checks",
+        "role": {
+          "evidence": [
+            "All its files are test files"
+          ],
+          "id": "tests",
+          "label": "Tests",
+          "row": "CR-T1"
+        }
+      },
+      {
+        "id": "cli",
+        "layer": "cli_infrastructure",
+        "name": "example.org/cli",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_cli",
+              "text": "The role assumes that people start it from a command line."
+            }
+          ],
+          "evidence": [
+            "Holds a program (cli/main.go)"
+          ],
+          "id": "cli",
+          "label": "CLI",
+          "row": "CR-C1"
+        }
+      },
+      {
+        "id": "cloud",
+        "layer": "backend",
+        "name": "cloud",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_by_dependency",
+              "text": "The role assumes that it runs as a Cloudflare Worker, because it depends on @cloudflare/workers-types."
+            }
+          ],
+          "evidence": [
+            "Deployed with alchemy deploy (cloud/package.json)",
+            "Depends on @cloudflare/workers-types (cloud/package.json)"
+          ],
+          "id": "worker",
+          "label": "Worker",
+          "row": "CR-W1"
+        }
+      },
+      {
+        "id": "desk",
+        "layer": "apps",
+        "name": "desk",
+        "role": {
+          "evidence": [
+            "Runs Electron with electron . (desk/package.json)"
+          ],
+          "id": "desktop_app",
+          "label": "Desktop app",
+          "row": "CR-A1"
+        },
+        "start": {
+          "command": "electron .",
+          "file": "desk/package.json"
+        }
+      },
+      {
+        "id": "drawing",
+        "layer": "packages",
+        "name": "drawing",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_package",
+              "text": "The role assumes that other programs import it."
+            }
+          ],
+          "evidence": [
+            "Offers its code to other programs (drawing/package.json)"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P2"
+        }
+      },
+      {
+        "id": "edge",
+        "layer": "backend",
+        "name": "edge",
+        "role": {
+          "evidence": [
+            "Deployed with edge/wrangler.toml"
+          ],
+          "id": "worker",
+          "label": "Worker",
+          "row": "CR-W1"
+        }
+      },
+      {
+        "id": "examples/shop",
+        "layer": "tooling",
+        "name": "shop-example",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_by_name",
+              "text": "The role assumes that the name \"examples\" says what it is for."
+            }
+          ],
+          "evidence": [
+            "Stands in examples/"
+          ],
+          "id": "example",
+          "label": "Example",
+          "row": "CR-T2"
+        },
+        "start": {
+          "command": "next dev",
+          "file": "examples/shop/package.json"
+        }
+      },
+      {
+        "id": "fiber",
+        "layer": "backend",
+        "name": "example.org/fiber",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_by_dependency",
+              "text": "The role assumes that it answers requests with the library it imports."
+            }
+          ],
+          "evidence": [
+            "Imports Fiber (fiber/main.go)",
+            "Holds a program (fiber/main.go)"
+          ],
+          "id": "server",
+          "label": "Server",
+          "row": "CR-S2"
+        }
+      },
+      {
+        "id": "keys",
+        "layer": "cli_infrastructure",
+        "name": "keys",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_infrastructure",
+              "text": "The role assumes that it creates resources of a provider or starts what others run on."
+            }
+          ],
+          "evidence": [
+            "Deployed with alchemy deploy --stage prod (keys/package.json)"
+          ],
+          "id": "infrastructure",
+          "label": "Infrastructure",
+          "row": "CR-I1"
+        }
+      },
+      {
+        "id": "messages",
+        "layer": "apps",
+        "name": "messages",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_by_messages",
+              "text": "The role assumes that the code that handles Electron messages is a desktop app, though no start of one was found."
+            }
+          ],
+          "evidence": [
+            "Handles Electron messages"
+          ],
+          "id": "desktop_app",
+          "label": "Desktop app",
+          "row": "CR-A6"
+        }
+      },
+      {
+        "id": "ngspace",
+        "layer": "other",
+        "name": "ngspace",
+        "role": {
+          "evidence": [
+            "Holds 1 file with program code in the top folder"
+          ],
+          "id": "unknown",
+          "label": "Role not known",
+          "row": "CR-UD"
+        },
+        "start": {
+          "command": "ng serve",
+          "file": "ngspace/package.json"
+        }
+      },
+      {
+        "id": "packages/client",
+        "layer": "client_packages",
+        "name": "client",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_package",
+              "text": "The role assumes that other programs import it."
+            }
+          ],
+          "evidence": [
+            "Offers its code to other programs (packages/client/package.json)"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P2"
+        }
+      },
+      {
+        "id": "packages/eslint-config",
+        "layer": "tooling",
+        "name": "@x/eslint-config",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_by_name",
+              "text": "The role assumes that the name \"eslint-config\" says what it is for."
+            }
+          ],
+          "evidence": [
+            "Named eslint-config"
+          ],
+          "id": "tooling",
+          "label": "Tooling",
+          "row": "CR-T4"
+        }
+      },
+      {
+        "id": "packages/form",
+        "layer": "packages",
+        "name": "form",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_package",
+              "text": "The role assumes that other programs import it."
+            }
+          ],
+          "evidence": [
+            "Offers its code to other programs (packages/form/package.json)"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P2"
+        },
+        "start": {
+          "command": "vite",
+          "file": "packages/form/package.json"
+        }
+      },
+      {
+        "id": "packages/health",
+        "layer": "packages",
+        "name": "health",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_package",
+              "text": "The role assumes that other programs import it."
+            }
+          ],
+          "evidence": [
+            "Offers its code to other programs (packages/health/package.json)",
+            "Registers 1 route"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P1"
+        }
+      },
+      {
+        "id": "packages/icons",
+        "layer": "packages",
+        "name": "icons",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_by_name",
+              "text": "The role assumes that the name \"packages\" says what it is for."
+            }
+          ],
+          "evidence": [
+            "Stands in packages/"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P2"
+        }
+      },
+      {
+        "id": "packages/native-view",
+        "layer": "packages",
+        "name": "native-view",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_package",
+              "text": "The role assumes that other programs import it."
+            }
+          ],
+          "evidence": [
+            "Offers its code to other programs (packages/native-view/package.json)"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P2"
+        }
+      },
+      {
+        "id": "packages/ui-kit",
+        "layer": "packages",
+        "name": "ui-kit",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_package",
+              "text": "The role assumes that other programs import it."
+            }
+          ],
+          "evidence": [
+            "Declared as a dependency by 1 component"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P2"
+        },
+        "start": {
+          "command": "vite",
+          "file": "packages/ui-kit/package.json"
+        }
+      },
+      {
+        "id": "page",
+        "layer": "apps",
+        "name": "page",
+        "role": {
+          "evidence": [
+            "Starts with next dev (page/package.json)",
+            "Depends on next (page/package.json)"
+          ],
+          "id": "web_app",
+          "label": "Web app",
+          "row": "CR-A4"
+        },
+        "start": {
+          "command": "next dev",
+          "file": "page/package.json"
+        }
+      },
+      {
+        "id": "phone",
+        "layer": "apps",
+        "name": "phone",
+        "role": {
+          "evidence": [
+            "Starts with expo start (phone/package.json)"
+          ],
+          "id": "mobile_app",
+          "label": "Mobile app",
+          "row": "CR-A2"
+        },
+        "start": {
+          "command": "expo start",
+          "file": "phone/package.json"
+        }
+      },
+      {
+        "id": "phone/modules/camera",
+        "layer": "native_modules",
+        "name": "camera",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_by_place",
+              "text": "The role assumes that a package in the folder of a mobile app is a part of it."
+            }
+          ],
+          "evidence": [
+            "Stands in the folder of phone"
+          ],
+          "id": "native_module",
+          "label": "Native module",
+          "row": "CR-N1"
+        }
+      },
+      {
+        "id": "pins",
+        "layer": "tooling",
+        "name": "example.org/pins",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_tooling",
+              "text": "The role assumes that it helps to build and run the other components."
+            }
+          ],
+          "evidence": [
+            "Its Go module holds go.mod and 1 other file"
+          ],
+          "id": "tooling",
+          "label": "Tooling",
+          "row": "CR-T6"
+        }
+      },
+      {
+        "id": "shapes",
+        "layer": "packages",
+        "name": "shapes",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_package",
+              "text": "The role assumes that other programs import it."
+            }
+          ],
+          "evidence": [
+            "Its code is used by 1 component"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P2"
+        }
+      },
+      {
+        "id": "single",
+        "layer": "apps",
+        "name": "single",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_web_app",
+              "text": "The role assumes that people open it in a browser."
+            }
+          ],
+          "evidence": [
+            "Its page is single/index.html",
+            "Depends on react-dom (single/package.json)"
+          ],
+          "id": "web_app",
+          "label": "Web app",
+          "row": "CR-A5"
+        }
+      },
+      {
+        "id": "site",
+        "layer": "apps",
+        "name": "site",
+        "role": {
+          "evidence": [
+            "Starts with astro dev (site/package.json)"
+          ],
+          "id": "website",
+          "label": "Website",
+          "row": "CR-A3"
+        },
+        "start": {
+          "command": "astro dev",
+          "file": "site/package.json"
+        }
+      },
+      {
+        "id": "tauri",
+        "layer": "apps",
+        "name": "tauri-core",
+        "role": {
+          "evidence": [
+            "Built with Tauri (tauri/tauri.conf.json)"
+          ],
+          "id": "desktop_app",
+          "label": "Desktop app",
+          "row": "CR-A1"
+        }
+      },
+      {
+        "id": "text",
+        "layer": "packages",
+        "name": "example.org/text",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_package",
+              "text": "The role assumes that other programs import it."
+            }
+          ],
+          "evidence": [
+            "Offers its code to other programs (text/go.mod)"
+          ],
+          "id": "package",
+          "label": "Package",
+          "row": "CR-P2"
+        }
+      },
+      {
+        "id": "tools/release",
+        "layer": "tooling",
+        "name": "release-tool",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_by_name",
+              "text": "The role assumes that the name \"tools\" says what it is for."
+            }
+          ],
+          "evidence": [
+            "Stands in tools/"
+          ],
+          "id": "tooling",
+          "label": "Tooling",
+          "row": "CR-T3"
+        }
+      },
+      {
+        "id": "unread",
+        "layer": "other",
+        "name": "unread",
+        "role": {
+          "evidence": [
+            "Its manifest could not be read"
+          ],
+          "id": "unknown",
+          "label": "Role not known",
+          "row": "CR-U1"
+        }
+      },
+      {
+        "id": "worker",
+        "layer": "backend",
+        "name": "worker",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_worker_queue",
+              "text": "The program depends on bullmq. The role assumes that it takes jobs from a queue."
+            }
+          ],
+          "evidence": [
+            "Named worker",
+            "Depends on bullmq (worker/package.json)",
+            "Starts with node w.js (worker/package.json)"
+          ],
+          "id": "worker",
+          "label": "Worker",
+          "row": "CR-W2"
+        },
+        "start": {
+          "command": "node w.js",
+          "file": "worker/package.json"
+        }
+      }
+    ],
+    "declared": [
+      {
+        "id": "declared:page-\u003epackages/ui-kit",
+        "kinds": [
+          "package"
+        ],
+        "row": "CE12",
+        "source": "page",
+        "target": "packages/ui-kit",
+        "texts": [
+          "ui-kit in page/package.json"
+        ]
+      }
+    ],
+    "links": [
+      {
+        "back_count": 0,
+        "count": 1,
+        "id": "http:packages/client-\u003eapi",
+        "row": "CE1",
+        "weakest": "inferred 0.9"
+      },
+      {
+        "back_count": 0,
+        "count": 2,
+        "id": "in_process:drawing-\u003eshapes",
+        "row": "CE4",
+        "weakest": "fact"
+      }
+    ],
+    "not_proven": [
+      {
+        "component": "unread",
+        "count": 1,
+        "kind": "component_unread",
+        "row": "CM-U1",
+        "text": "kind unknown: manifest unread"
+      },
+      {
+        "component": "attic",
+        "count": 1,
+        "kind": "calls_not_linked",
+        "row": "CE1",
+        "text": "not linked (1): http calls without a stored link"
+      }
+    ],
+    "services": []
+  },
+  "roles-containers": {
+    "components": [
+      {
+        "id": ".",
+        "layer": "tooling",
+        "name": "unassigned",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_tooling",
+              "text": "The role assumes that it helps to build and run the other components."
+            }
+          ],
+          "evidence": [
+            "Holds settings, scripts and texts beside the components"
+          ],
+          "id": "tooling",
+          "label": "Tooling",
+          "row": "CR-T5"
+        }
+      },
+      {
+        "id": "dispatch",
+        "layer": "backend",
+        "name": "dispatch",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_worker_compose",
+              "text": "The service dispatch waits for the queue rabbitmq. The role assumes that it takes messages from it."
+            }
+          ],
+          "evidence": [
+            "compose.yaml starts it after rabbitmq"
+          ],
+          "id": "worker",
+          "label": "Worker",
+          "row": "CR-W3"
+        }
+      },
+      {
+        "id": "listen",
+        "layer": "backend",
+        "name": "listen",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_server",
+              "text": "The role assumes that it answers requests."
+            }
+          ],
+          "evidence": [
+            "Listens on port 8080 (listen/Dockerfile)",
+            "compose.yaml builds it as listen"
+          ],
+          "id": "server",
+          "label": "Server",
+          "row": "CR-S2"
+        }
+      },
+      {
+        "id": "nightly",
+        "layer": "backend",
+        "name": "nightly",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_service",
+              "text": "The role assumes that it keeps running as a service."
+            }
+          ],
+          "evidence": [
+            "compose.yaml builds it as nightly"
+          ],
+          "id": "service",
+          "label": "Service",
+          "row": "CR-S4"
+        }
+      },
+      {
+        "id": "pages",
+        "layer": "backend",
+        "name": "pages",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_server",
+              "text": "The role assumes that it answers requests."
+            }
+          ],
+          "evidence": [
+            "Runs on the image php:8.4-apache (pages/Dockerfile)"
+          ],
+          "id": "server",
+          "label": "Server",
+          "row": "CR-S3"
+        }
+      },
+      {
+        "id": "store",
+        "layer": "data",
+        "name": "store",
+        "role": {
+          "evidence": [
+            "Built on the image postgres:18 (store/Dockerfile)"
+          ],
+          "id": "database",
+          "label": "Database",
+          "row": "CR-D1"
+        }
+      }
+    ],
+    "declared": [
+      {
+        "id": "declared:dispatch-\u003eservice:rabbitmq",
+        "kinds": [
+          "depends_on"
+        ],
+        "row": "CE12",
+        "source": "dispatch",
+        "target": "service:rabbitmq",
+        "texts": [
+          "depends_on in compose.yaml"
+        ]
+      },
+      {
+        "id": "declared:listen-\u003eservice:redis",
+        "kinds": [
+          "depends_on"
+        ],
+        "row": "CE12",
+        "source": "listen",
+        "target": "service:redis",
+        "texts": [
+          "depends_on in compose.yaml"
+        ]
+      },
+      {
+        "id": "declared:listen-\u003estore",
+        "kinds": [
+          "depends_on"
+        ],
+        "row": "CE12",
+        "source": "listen",
+        "target": "store",
+        "texts": [
+          "depends_on in compose.yaml"
+        ]
+      },
+      {
+        "id": "declared:nightly-\u003elisten",
+        "kinds": [
+          "depends_on"
+        ],
+        "row": "CE12",
+        "source": "nightly",
+        "target": "listen",
+        "texts": [
+          "depends_on in compose.yaml"
+        ]
+      },
+      {
+        "id": "declared:pages-\u003estore",
+        "kinds": [
+          "depends_on"
+        ],
+        "row": "CE12",
+        "source": "pages",
+        "target": "store",
+        "texts": [
+          "depends_on in compose.yaml"
+        ]
+      }
+    ],
+    "links": [],
+    "not_proven": [
+      {
+        "count": 1,
+        "file": "compose.yaml",
+        "kind": "service_not_mapped",
+        "reason": "image only, no build",
+        "row": "CD3",
+        "service": "mail",
+        "text": "? not mapped: compose service mail (compose.yaml): image only, no build"
+      }
+    ],
+    "services": [
+      {
+        "files": [
+          "compose.yaml"
+        ],
+        "id": "service:proxy",
+        "images": [
+          "traefik:v3"
+        ],
+        "layer": "backend",
+        "name": "proxy",
+        "role": {
+          "evidence": [
+            "Runs the image traefik:v3",
+            "Defined in compose.yaml"
+          ],
+          "id": "gateway",
+          "label": "Gateway",
+          "row": "CR-D2"
+        }
+      },
+      {
+        "files": [
+          "compose.yaml"
+        ],
+        "id": "service:rabbitmq",
+        "images": [
+          "rabbitmq:4-management"
+        ],
+        "layer": "data",
+        "name": "rabbitmq",
+        "role": {
+          "evidence": [
+            "Runs the image rabbitmq:4-management",
+            "Defined in compose.yaml"
+          ],
+          "id": "queue",
+          "label": "Queue",
+          "row": "CR-D2"
+        }
+      },
+      {
+        "files": [
+          "compose.yaml"
+        ],
+        "id": "service:redis",
+        "images": [
+          "redis:8"
+        ],
+        "label": "redis · redis:8",
+        "layer": "data",
+        "name": "redis",
+        "role": {
+          "evidence": [
+            "Runs the image redis:8",
+            "Defined in compose.yaml"
+          ],
+          "id": "database",
+          "label": "Database",
+          "row": "CR-D2"
+        }
+      },
+      {
+        "files": [
+          "listen/compose.yaml"
+        ],
+        "id": "service:redis (redis)",
+        "images": [
+          "redis:7"
+        ],
+        "label": "redis · redis:7",
+        "layer": "data",
+        "name": "redis",
+        "role": {
+          "evidence": [
+            "Runs the image redis:7",
+            "Defined in listen/compose.yaml"
+          ],
+          "id": "database",
+          "label": "Database",
+          "row": "CR-D2"
+        }
+      }
+    ]
+  },
+  "roles-folders": {
+    "components": [
+      {
+        "id": ".",
+        "layer": "cli_infrastructure",
+        "name": "example.org/one",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_cli",
+              "text": "The role assumes that people start it from a command line."
+            }
+          ],
+          "evidence": [
+            "Holds a program (main.go)"
+          ],
+          "id": "cli",
+          "label": "CLI",
+          "row": "CR-C1"
+        }
+      }
+    ],
+    "declared": [],
+    "folders": {
+      "component": ".",
+      "components": [
+        {
+          "functions": 1,
+          "id": ".",
+          "layer": "folders",
+          "name": "main.go",
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          },
+          "subfolders": [
+            {
+              "calls_in": 0,
+              "calls_out": 2,
+              "files": 1,
+              "functions": 1,
+              "name": "."
+            }
+          ]
+        },
+        {
+          "id": "docs",
+          "layer": "other_folders",
+          "name": "docs",
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          }
+        },
+        {
+          "functions": 1,
+          "id": "models",
+          "layer": "folders",
+          "name": "models",
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          },
+          "subfolders": [
+            {
+              "calls_in": 2,
+              "calls_out": 0,
+              "files": 1,
+              "functions": 1,
+              "name": "."
+            }
+          ]
+        },
+        {
+          "functions": 1,
+          "id": "routers/api",
+          "layer": "folders",
+          "name": "routers/api",
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          },
+          "subfolders": [
+            {
+              "calls_in": 2,
+              "calls_out": 2,
+              "files": 1,
+              "functions": 1,
+              "name": "."
+            }
+          ]
+        },
+        {
+          "functions": 1,
+          "id": "routers/web",
+          "layer": "folders",
+          "name": "routers/web",
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          },
+          "subfolders": [
+            {
+              "calls_in": 2,
+              "calls_out": 5,
+              "files": 1,
+              "functions": 1,
+              "name": "."
+            }
+          ]
+        },
+        {
+          "between": [
+            {
+              "count": 2,
+              "source": "orders",
+              "target": "mail"
+            }
+          ],
+          "functions": 3,
+          "id": "services",
+          "layer": "folders",
+          "name": "services",
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          },
+          "subfolders": [
+            {
+              "calls_in": 5,
+              "calls_out": 2,
+              "files": 1,
+              "functions": 2,
+              "name": "orders"
+            },
+            {
+              "calls_in": 0,
+              "calls_out": 0,
+              "files": 1,
+              "functions": 1,
+              "name": "mail"
+            }
+          ]
+        },
+        {
+          "id": "tests",
+          "layer": "tooling",
+          "name": "tests",
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          }
+        }
+      ],
+      "links": [
+        {
+          "back_count": 0,
+          "count": 2,
+          "id": "in_process:.-\u003erouters/web",
+          "row": "CE4",
+          "weakest": "fact"
+        },
+        {
+          "back_count": 0,
+          "count": 2,
+          "id": "in_process:routers/api-\u003eservices",
+          "row": "CE4",
+          "weakest": "fact"
+        },
+        {
+          "back_count": 0,
+          "count": 2,
+          "id": "in_process:routers/web-\u003erouters/api",
+          "row": "CE4",
+          "weakest": "fact"
+        },
+        {
+          "back_count": 0,
+          "count": 3,
+          "id": "in_process:routers/web-\u003eservices",
+          "row": "CE4",
+          "weakest": "fact"
+        },
+        {
+          "back_count": 0,
+          "count": 2,
+          "id": "in_process:services-\u003emodels",
+          "row": "CE4",
+          "weakest": "fact"
+        }
+      ]
+    },
+    "links": [],
+    "not_proven": [],
+    "services": []
+  },
+  "roles-infra": {
+    "components": [
+      {
+        "id": ".",
+        "layer": "cli_infrastructure",
+        "name": "roles-infra",
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_infrastructure",
+              "text": "The role assumes that it creates resources of a provider or starts what others run on."
+            }
+          ],
+          "evidence": [
+            "Its Compose files start 3 images (compose.yaml)"
+          ],
+          "id": "infrastructure",
+          "label": "Infrastructure",
+          "row": "CR-I2"
+        }
+      }
+    ],
+    "declared": [],
+    "links": [],
+    "not_proven": [],
+    "services": [
+      {
+        "files": [
+          "compose.yaml"
+        ],
+        "id": "service:db",
+        "images": [
+          "postgres:18"
+        ],
+        "layer": "data",
+        "name": "db",
+        "role": {
+          "evidence": [
+            "Runs the image postgres:18",
+            "Defined in compose.yaml"
+          ],
+          "id": "database",
+          "label": "Database",
+          "row": "CR-D2"
+        }
+      },
+      {
+        "files": [
+          "compose.yaml"
+        ],
+        "id": "service:queue",
+        "images": [
+          "rabbitmq:4"
+        ],
+        "layer": "data",
+        "name": "queue",
+        "role": {
+          "evidence": [
+            "Runs the image rabbitmq:4",
+            "Defined in compose.yaml"
+          ],
+          "id": "queue",
+          "label": "Queue",
+          "row": "CR-D2"
+        }
+      },
+      {
+        "files": [
+          "compose.yaml"
+        ],
+        "id": "service:redis",
+        "images": [
+          "redis"
+        ],
+        "layer": "data",
+        "name": "redis",
+        "role": {
+          "evidence": [
+            "Runs the image redis",
+            "Defined in compose.yaml"
+          ],
+          "id": "database",
+          "label": "Database",
+          "row": "CR-D2"
+        }
+      }
+    ]
+  }
+}

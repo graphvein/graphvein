@@ -403,6 +403,7 @@ func (t *transaction) registerRefSnapshot(ctx context.Context) error {
 			if err := dropNamespace(ctx, t.tx, ns.Repository, e.Namespace); err != nil {
 				return err
 			}
+			t.dropped = append(t.dropped, e.Namespace)
 		}
 	}
 	return nil
@@ -621,5 +622,6 @@ func (s *DB) DropRefSnapshot(ctx context.Context, repo, namespace string) error 
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("dropping ref snapshot %s: %w", namespace, err)
 	}
+	s.forgetCache(ctx, namespace)
 	return nil
 }

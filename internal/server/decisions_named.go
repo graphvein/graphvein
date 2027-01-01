@@ -10,8 +10,8 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/decision"
+	"github.com/graphvein/graphvein/internal/extract/secretplaces"
 	"github.com/graphvein/graphvein/internal/query"
-	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -143,14 +143,15 @@ type decisionText struct {
 // maxDecisionText bounds a record's text in an answer.
 const maxDecisionText = 1 << 20
 
-func readDecisionText(root, file string, hashes map[string]string) *decisionText {
-	files := &confinedReader{root: root, hashes: hashes, reads: map[string]fileRead{}}
+func readDecisionText(ctx context.Context, opt Options, file string, hashes map[string]string) *decisionText {
+	files := &confinedReader{root: opt.Root, hashes: hashes, reads: map[string]fileRead{}}
 	r := files.read(file)
 	if r.state != "" {
 		return &decisionText{State: r.state}
 	}
 	out := &decisionText{}
-	if contract.ContentHash(r.data) != hashes[file] {
+	hash := contract.ContentHash(r.data)
+	if hash != hashes[file] {
 		out.State = sourceChanged
 	}
 	lines := newSourceText(r.data).lines
@@ -161,7 +162,8 @@ func readDecisionText(root, file string, hashes map[string]string) *decisionText
 			break
 		}
 	}
+	view := hiddenOf(opt.Store, opt.Repository).view(ctx, file, hash, secretplaces.Text(r.data))
 	// Credentials are shown as "*", as in the source view (ADR 0122).
-	out.Text = strings.TrimPrefix(strings.Join(secretclass.HideLines(file, lines, 1, len(lines)), "\n"), bom)
+	out.Text = strings.Join(view.Lines(1, len(lines)), "\n")
 	return out
 }

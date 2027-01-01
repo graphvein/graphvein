@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -31,7 +32,18 @@ func ThisSystem() (System, error) {
 	return System{
 		OS: runtime.GOOS, Home: home, Executable: exe,
 		Getenv: os.Getenv, ReadFile: os.ReadFile, LookPath: exec.LookPath,
-		Exists:  func(p string) bool { _, err := os.Stat(p); return err == nil },
+		Exists: func(p string) bool { _, err := os.Stat(p); return err == nil },
+		List: func(folder string) (names []string) {
+			entries, err := os.ReadDir(folder)
+			if err != nil {
+				return nil
+			}
+			names = []string{}
+			for _, e := range entries {
+				names = append(names, e.Name())
+			}
+			return names
+		},
 		Resolve: resolve,
 		Abs: func(p string) string {
 			if abs, err := filepath.Abs(p); err == nil {
@@ -193,15 +205,38 @@ func (p Plan) write(now time.Time) (string, error) {
 	}
 	// A whole new file takes the old one's place, so the agent never reads
 	// half of it.
+	sweep(file, now)
 	next := fmt.Sprintf("%s.graphvein-%d", file, os.Getpid())
 	if err := create(next, p.After, mode); err != nil {
 		return backup, fmt.Errorf("writing %s: %w", p.shown(p.File), err)
+	}
+	// The agent may have written while the copy was made.
+	if now, err := os.ReadFile(file); p.New != errors.Is(err, fs.ErrNotExist) || !p.New && !bytes.Equal(now, p.Before) {
+		_ = os.Remove(next)
+		return backup, fmt.Errorf("%s changed in the meantime; run the command again", p.shown(p.File))
 	}
 	if err := os.Rename(next, file); err != nil {
 		_ = os.Remove(next)
 		return backup, fmt.Errorf("writing %s: %w", p.shown(p.File), err)
 	}
 	return backup, nil
+}
+
+// sweep deletes the new files that stopped runs left beside a settings file:
+// FILE.graphvein-PID, older than a day, whose process is gone. They hold the
+// whole settings.
+func sweep(file string, now time.Time) {
+	entries, _ := os.ReadDir(filepath.Dir(file))
+	for _, e := range entries {
+		text, ok := strings.CutPrefix(e.Name(), filepath.Base(file)+".graphvein-")
+		pid, err := strconv.Atoi(text)
+		if !ok || err != nil || pid <= 0 || strconv.Itoa(pid) != text || !e.Type().IsRegular() || running(pid) {
+			continue
+		}
+		if info, err := e.Info(); err == nil && now.Sub(info.ModTime()) > 24*time.Hour {
+			_ = os.Remove(filepath.Join(filepath.Dir(file), e.Name()))
+		}
+	}
 }
 
 // create writes a file that must not exist yet.

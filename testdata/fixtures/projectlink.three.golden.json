@@ -73,40 +73,6 @@
         "repository": "backend",
         "run": "\u003crun of backend\u003e"
       }
-    },
-    {
-      "assumption": "matched across project repositories; base URL not proven; origin https://partner.example.com assumed to be backend's server",
-      "attributes": {
-        "match": "exact",
-        "row": "PL-L5",
-        "template": "/t022/orders"
-      },
-      "confidence": 0.7,
-      "evidence": [
-        {
-          "file": "openapi.yaml",
-          "span": {
-            "end_column": 12,
-            "end_line": 11,
-            "start_column": 4,
-            "start_line": 11
-          }
-        }
-      ],
-      "kind": "documents_route",
-      "provenance": "inferred",
-      "source": {
-        "content_hash": "sha256:009a7e565011caad92a99f5f8afa5bcfd9714cb5eb4bb77d2dbf9db43f38e0f8",
-        "identity": "api_operation:openapi.yaml#POST%20%2Ft022%2Forders",
-        "repository": "frontend",
-        "run": "\u003crun of frontend\u003e"
-      },
-      "target": {
-        "content_hash": "sha256:52d9d531022e7a0c147081bb9431663189d957e6937e46e86b0ae2ebb495ea0f",
-        "identity": "route:server.ts#POST%20%2Ft022%2Forders",
-        "repository": "backend",
-        "run": "\u003crun of backend\u003e"
-      }
     }
   ],
   "members": [
@@ -343,7 +309,8 @@
       "candidate_count": 0,
       "candidates": [],
       "kind": "documents_route",
-      "row": "PL-R8",
+      "reason": "No call generated from this API description is linked to another repository, so its server is not known. If another repository serves it, name that repository under consumes in graphvein-project.yaml.",
+      "row": "PL-R17",
       "source": {
         "identity": "api_operation:openapi.yaml#GET%20%2Ft022%2Fmissing",
         "repository": "frontend"
@@ -364,12 +331,13 @@
         }
       ],
       "kind": "documents_route",
-      "row": "PL-R11",
+      "reason": "No call generated from this API description is linked to another repository, so its server is not known. If another repository serves it, name that repository under consumes in graphvein-project.yaml.",
+      "row": "PL-R17",
       "source": {
         "identity": "api_operation:openapi.yaml#GET%20%2Ft022%2Fusers",
         "repository": "frontend"
       },
-      "status": "ambiguous",
+      "status": "unmatched",
       "template": "/t022/users"
     },
     {
@@ -381,16 +349,13 @@
         }
       ],
       "kind": "documents_route",
-      "row": "PL-L5",
+      "reason": "No call generated from this API description is linked to another repository, so its server is not known. If another repository serves it, name that repository under consumes in graphvein-project.yaml.",
+      "row": "PL-R17",
       "source": {
         "identity": "api_operation:openapi.yaml#POST%20%2Ft022%2Forders",
         "repository": "frontend"
       },
-      "status": "linked",
-      "target": {
-        "identity": "route:server.ts#POST%20%2Ft022%2Forders",
-        "repository": "backend"
-      },
+      "status": "unmatched",
       "template": "/t022/orders"
     }
   ]

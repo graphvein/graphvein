@@ -52,7 +52,7 @@
     {
       "code": "schema_model_not_proven",
       "file": "v1/package.json",
-      "message": "v1/package.json: drizzle-orm 1.0.0-rc.1: the claim contract is verified for drizzle-orm 0.x only; no claim is made until a corpus pins 1.0",
+      "message": "v1/package.json: drizzle-orm 1.0.0-rc.1: only drizzle-orm 0.x is read, and a preview of 1.0.0 that the lockfile pins together with a preview of drizzle-kit; no claim is made",
       "severity": "info",
       "type": "diagnostic"
     },

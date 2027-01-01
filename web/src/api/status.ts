@@ -6,7 +6,13 @@ import { readIndexSettings, type IndexSettings } from "@/api/indexSettings";
 /** The freshness states the UI understands. The server may add states in
  * later versions; parseStatus maps anything else to "unknown", so an
  * unexpected answer is never shown as fresh. */
-export type FreshnessState = "fresh" | "stale" | "not_indexed" | "unknown";
+export type FreshnessState = "fresh" | "stale" | "not_indexed" | "unknown" | "checking";
+
+/** CheckProgress counts the files that a running check has compared. */
+export interface CheckProgress {
+  checked: number;
+  total: number;
+}
 
 export interface Extractor {
   current: string;
@@ -30,6 +36,9 @@ export interface Freshness {
   changed_count: number | null;
   changed_files: string[];
   changed_files_truncated: boolean;
+  /** Only while state is "checking" and a check runs; changed_count and
+   * changed_files are then what it has found so far. */
+  progress?: CheckProgress;
   error?: string;
   /** Whether graphvein.yaml's index settings changed since the last run
    * (ADR 0088); absent when the server did not send it, which proves
@@ -43,8 +52,9 @@ export interface Status {
   server_version: string;
   extractor: Extractor;
   /** parse_failed counts the files the run could not parse (T074); the
-   * server omits it when zero, and so does this type. */
-  index: { indexed: boolean; last_run: LastRun | null; parse_failed?: number };
+   * server omits it when zero, and so does this type. checked_at is when a
+   * later re-index found nothing changed and kept the run. */
+  index: { indexed: boolean; last_run: LastRun | null; parse_failed?: number; checked_at?: string };
   freshness: Freshness;
 }
 
@@ -135,7 +145,7 @@ function parseLastRun(value: unknown): LastRun | null {
   return run;
 }
 
-const KNOWN_STATES: readonly string[] = ["fresh", "stale", "not_indexed", "unknown"];
+const KNOWN_STATES: readonly string[] = ["fresh", "stale", "not_indexed", "unknown", "checking"];
 
 function parseFreshness(value: unknown): Freshness {
   const obj = object(value, "freshness");
@@ -157,6 +167,10 @@ function parseFreshness(value: unknown): Freshness {
     changed_files: files,
     changed_files_truncated: boolean(obj, "changed_files_truncated", "freshness"),
   };
+  if (obj.progress !== undefined) {
+    const p = object(obj.progress, "freshness.progress");
+    freshness.progress = { checked: number(p, "checked", "freshness.progress"), total: number(p, "total", "freshness.progress") };
+  }
   if (obj.error !== undefined) freshness.error = string(obj, "error", "freshness");
   if (obj.settings !== undefined && obj.settings !== null) {
     freshness.settings = readIndexSettings(obj.settings, "freshness.settings", (m) => new StatusFormatError(m));
@@ -190,6 +204,7 @@ export function parseStatus(value: unknown): Status {
       indexed: boolean(index, "indexed", "index"),
       last_run: parseLastRun(index.last_run),
       ...(index.parse_failed !== undefined ? { parse_failed: number(index, "parse_failed", "index") } : {}),
+      ...(index.checked_at !== undefined ? { checked_at: string(index, "checked_at", "index") } : {}),
     },
     freshness: parseFreshness(obj.freshness),
   };

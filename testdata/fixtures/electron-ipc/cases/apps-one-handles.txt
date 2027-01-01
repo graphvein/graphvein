@@ -1,0 +1,21 @@
+Two apps of which one has a handler.
+run: apps/one apps/two
+-- package.json --
+{ "name": "root", "private": true }
+-- apps/one/package.json --
+{ "name": "one", "main": "main.js", "devDependencies": { "electron": "45.8.1" } }
+-- apps/two/package.json --
+{ "name": "two", "main": "main.js", "devDependencies": { "electron": "45.8.1" } }
+-- apps/one/main.js --
+const { app, BrowserWindow, ipcMain } = require("electron");
+app.on("window-all-closed", () => app.quit());
+ipcMain.handle("x", () => 1);
+-- apps/two/main.js --
+const { app, BrowserWindow, ipcMain } = require("electron");
+app.on("window-all-closed", () => app.quit());
+-- apps/one/preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+-- apps/two/preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");

@@ -292,7 +292,7 @@ type tsProg struct {
 	// consumed holds, per expression owner, name and role, how many
 	// occurrences the evaluator read (closed world).
 	consumed map[tsConsKey]int
-	counting map[tsConsKey]int
+	counting map[tsConsOwner]map[tsConsKey]int
 	// recObjs holds the library objects each record's evaluation read.
 	recObjs map[tsRecKey]map[*tsObj]bool
 	// evaluated marks the records whose body ran at least once; post the
@@ -382,6 +382,12 @@ type tsConsKey struct {
 	owner int
 	name  string
 	role  string
+}
+
+// tsConsOwner is what resetCounting counts anew.
+type tsConsOwner struct {
+	file       string
+	rec, owner int
 }
 
 // tsCtx is the context of one evaluation step.
@@ -803,9 +809,15 @@ func (p *tsPass) note(ctx tsCtx, name, role string) {
 		return
 	}
 	k := tsConsKey{ctx.f.path, ctx.rec, ctx.owner, name, role}
-	p.prog.counting[k]++
-	if p.prog.counting[k] > p.prog.consumed[k] {
-		p.prog.consumed[k] = p.prog.counting[k]
+	owner := tsConsOwner{k.file, k.rec, k.owner}
+	counting := p.prog.counting[owner]
+	if counting == nil {
+		counting = map[tsConsKey]int{}
+		p.prog.counting[owner] = counting
+	}
+	counting[k]++
+	if counting[k] > p.prog.consumed[k] {
+		p.prog.consumed[k] = counting[k]
 	}
 }
 
@@ -1079,7 +1091,7 @@ func (p *tsPass) runDispatch(entry string, d *tsDispatch) {
 
 // startProgram resets the program state for a run of entry.
 func (p *tsPass) startProgram(entry string) {
-	p.prog = &tsProg{entry: entry, mods: map[string]*tsMod{}, consumed: map[tsConsKey]int{}, counting: map[tsConsKey]int{},
+	p.prog = &tsProg{entry: entry, mods: map[string]*tsMod{}, consumed: map[tsConsKey]int{}, counting: map[tsConsOwner]map[tsConsKey]int{},
 		recObjs: map[tsRecKey]map[*tsObj]bool{}, taken: map[*tsEnv]map[int]bool{}, emitted: map[string]bool{}, evaluated: map[tsRecKey]bool{}, post: map[tsRecKey]bool{}, stack: map[tsRecKey]int{},
 		programs: map[string]*tsObj{}, files: map[string]bool{}, singletons: map[string]*tsSingleton{}}
 	p.prog.mode = p.cjsMode(entry)
@@ -2050,11 +2062,7 @@ func (p *tsPass) ownerIndex(f *tsFile, rec, kind, idx int) int {
 // resetCounting starts a new evaluation of an owner: its occurrence
 // counts restart (the maximum over evaluations is kept).
 func (p *tsPass) resetCounting(f *tsFile, rec, owner int) {
-	for k := range p.prog.counting {
-		if k.file == f.path && k.rec == rec && k.owner == owner {
-			delete(p.prog.counting, k)
-		}
-	}
+	delete(p.prog.counting, tsConsOwner{f.path, rec, owner})
 }
 
 // valueOf evaluates a binding's or return's value. An await whose tree

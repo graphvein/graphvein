@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -83,7 +84,7 @@ func TestNotReadContract(t *testing.T) {
 	var docFrameworks, codeFrameworks [][]string
 	docFrameworks = tableRows(t, "Framework table", "FN-F")
 	for _, f := range notread.Frameworks {
-		codeFrameworks = append(codeFrameworks, []string{f.ID, f.Ecosystem, f.Package, f.Label, f.Area})
+		codeFrameworks = append(codeFrameworks, []string{f.ID, f.Ecosystem, f.Package, f.Label, f.Area, f.Modules, shownBy(f)})
 	}
 	if !reflect.DeepEqual(docFrameworks, codeFrameworks) {
 		t.Errorf("framework table and code differ:\ntable %v\ncode  %v", docFrameworks, codeFrameworks)
@@ -91,6 +92,13 @@ func TestNotReadContract(t *testing.T) {
 	var docCode []string
 	for _, r := range tableRows(t, "Found in code", "FN-E") {
 		docCode = append(docCode, r[0])
+	}
+	var docImports []string
+	for _, r := range tableRows(t, "Found by an import", "FN-") {
+		docImports = append(docImports, r[0])
+	}
+	if !reflect.DeepEqual(docImports, notread.ImportRows) {
+		t.Errorf("found by an import: table %v, code %v", docImports, notread.ImportRows)
 	}
 	if !reflect.DeepEqual(docCode, notread.CodeRows) {
 		t.Errorf("found in code: table %v, code %v", docCode, notread.CodeRows)
@@ -114,15 +122,16 @@ func TestNotReadContract(t *testing.T) {
 	ids := map[string]bool{}
 	packages := map[string]bool{}
 	for _, f := range notread.Frameworks {
-		if ids[f.ID] || packages[f.Ecosystem+" "+f.Package] {
-			t.Errorf("row %s repeats an id or a package", f.ID)
+		key := f.Ecosystem + " " + f.Package + " " + f.Area
+		if ids[f.ID] || packages[key] {
+			t.Errorf("row %s repeats an id or a package of its area", f.ID)
 		}
-		ids[f.ID], packages[f.Ecosystem+" "+f.Package] = true, true
+		ids[f.ID], packages[key] = true, true
 		if !areas[f.Area] || f.Label == "" {
 			t.Errorf("row %s: area %q label %q", f.ID, f.Area, f.Label)
 		}
 		for _, r := range notread.Read[f.Ecosystem] {
-			if r == f.Package {
+			if r == f.Package && f.Area != notread.AreaQueries {
 				t.Errorf("row %s: %s is read by Graphvein", f.ID, f.Package)
 			}
 		}
@@ -130,6 +139,11 @@ func TestNotReadContract(t *testing.T) {
 	// Every row is matched by a manifest of its ecosystem that declares
 	// only its package, and its message names the area in words.
 	for _, f := range notread.Frameworks {
+		if f.ImportOnly {
+			continue
+		}
+		rowPackage := f.Package
+		f.Package = strings.ReplaceAll(f.Package, "*", "x")
 		var file, source string
 		switch f.Ecosystem {
 		case "npm":
@@ -147,7 +161,8 @@ func TestNotReadContract(t *testing.T) {
 			file, source = "composer.json", `{"require":{`+quotedKeys([]string{f.Package})+`}}`
 		}
 		diags, entries, _ := notread.Link(map[string][]byte{file: []byte(source)})
-		if len(diags) != 1 || len(entries[file]) != 1 || entries[file][0].Package != f.Package {
+		at := slices.IndexFunc(entries[file], func(e notread.Entry) bool { return e.Area == f.Area })
+		if len(diags) != 1 || at < 0 || entries[file][at].Package != rowPackage {
 			t.Errorf("row %s: a manifest declaring only %s gives %v", f.ID, f.Package, entries)
 			continue
 		}
@@ -172,6 +187,16 @@ func TestNotReadContract(t *testing.T) {
 			t.Errorf("%s read list matched: %v", eco, diags)
 		}
 	}
+}
+
+func shownBy(f notread.Framework) string {
+	switch {
+	case f.Driver:
+		return "driver"
+	case f.ImportOnly:
+		return "import"
+	}
+	return ""
 }
 
 func quotedKeys(list []string) string {
@@ -210,7 +235,7 @@ func TestNotReadForms(t *testing.T) {
 		{"npm invalid", "package.json", `{"dependencies":{"hono":"1"}`, nil},
 		{"npm array", "package.json", `["hono"]`, nil},
 		{"npm exact names", "package.json", `{"dependencies":{"Hono":"1","hono-router":"1","@hono/node-server":"1"}}`, nil},
-		{"pyproject", "pyproject.toml", "[project]\nname='p'\ndependencies=['Flask>=2', 'django ; python_version>\"3\"']\n[dependency-groups]\ndev=['Peewee']\n[tool.poetry.dependencies]\npython='^3.11'\nTornado='6'\n[tool.poetry.dev-dependencies]\nfalcon='1'\n", []string{"django", "falcon", "flask", "peewee", "tornado"}},
+		{"pyproject", "pyproject.toml", "[project]\nname='p'\ndependencies=['Flask>=2', 'django ; python_version>\"3\"']\n[dependency-groups]\ndev=['Peewee']\n[tool.poetry.dependencies]\npython='^3.11'\nTornado='6'\n[tool.poetry.dev-dependencies]\nfalcon='1'\n", []string{"django", "django", "falcon", "flask", "peewee", "tornado"}},
 		{"pyproject invalid", "pyproject.toml", "[project\n", nil},
 		{"requirements", "requirements/prod.txt", "flask\n", nil},
 		{"requirements rules", "sub/requirements.txt", "# c\n-r other.txt\n--hash=sha256:x\n./local/flask\n/abs/flask\ngit+https://x/flask.git\nQuart==0.19 # pinned\ntortoise_orm[accel]\n", []string{"quart", "tortoise-orm"}},

@@ -15,6 +15,7 @@
 package logincheck
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"reflect"
@@ -210,6 +211,9 @@ type Result struct {
 	Off []Switched `json:"off,omitempty"`
 	// Opened is set when the code opens the route on purpose.
 	Opened *Opening `json:"opened,omitempty"`
+	// Outside is the package of a handler whose code is not in the repository
+	// and that is known to ask for no login, or OutsideFiles.
+	Outside string `json:"outside,omitempty"`
 	// Steps is all that runs before or in the handler, for marking one of
 	// it as a login check (LC-23).
 	Steps []Step `json:"steps,omitempty"`
@@ -326,6 +330,13 @@ func (w *Way) Open(o Opening) { w.result.Opened = &o }
 // seen".
 func (w *Way) ReadToEnd() { w.read = true }
 
+// OutsideFiles stands for a handler of a library that serves files.
+const OutsideFiles = "files"
+
+// ReadToPackage is ReadToEnd for a handler whose code is not in the
+// repository: pkg is its package, or OutsideFiles.
+func (w *Way) ReadToPackage(pkg string) { w.read, w.result.Outside = true, pkg }
+
 // Result decides the state (section "States" of the contract): a check
 // that holds wins, then anything unread, then none seen.
 func (w *Way) Result() Result {
@@ -341,6 +352,9 @@ func (w *Way) Result() Result {
 		r.Reasons = []Reason{{Cause: CauseUnread}}
 	default:
 		r.State = NoneSeen
+	}
+	if r.State != NoneSeen {
+		r.Outside = ""
 	}
 	if r.State == Seen {
 		// An opening beside a check that holds states nothing.
@@ -402,6 +416,9 @@ func Join(ways ...Result) Result {
 		out.State = Seen
 	case none == len(ways):
 		out.State = NoneSeen
+		if out.Outside = ways[0].Outside; has(ways, func(w Result) bool { return w.Outside != out.Outside }) {
+			out.Outside = ""
+		}
 	default:
 		out.State = NotKnown
 		// A check on some ways only is no check of the route.
@@ -488,6 +505,11 @@ func Read(attrs map[string]any, framework string) (Result, error) {
 }
 
 func withTexts(r Result) Result {
+	// What can check a login decides, so it stands before a step whose name
+	// says that it does something else.
+	slices.SortStableFunc(r.Reasons, func(a, b Reason) int {
+		return cmp.Compare(a.Rank(), b.Rank())
+	})
 	for i := range r.Reasons {
 		r.Reasons[i].Text = ReasonText(r.Reasons[i])
 	}
@@ -500,4 +522,53 @@ func Redirect(to string) string {
 		return "redirect"
 	}
 	return "redirect to " + to
+}
+
+// ByPathKey holds the results of a route or procedure that is reached by
+// several paths with different results; AttributeKey then holds what is known of
+// all of them together.
+const ByPathKey = "login_check_by_path"
+
+// PathResult is the result of one path (row LC-53).
+type PathResult struct {
+	Path  string `json:"path"`
+	Check Result `json:"check"`
+}
+
+// StoreByPath stores the results of the paths, unless they are all the same.
+func StoreByPath(attrs map[string]any, list []PathResult) {
+	written := map[string]bool{}
+	var out []map[string]any
+	for _, p := range list {
+		one := map[string]any{}
+		Store(one, p.Check)
+		data, _ := json.Marshal(one[AttributeKey])
+		written[string(data)] = true
+		out = append(out, map[string]any{"path": p.Path, "check": one[AttributeKey]})
+	}
+	if len(written) > 1 {
+		attrs[ByPathKey] = out
+	}
+}
+
+// ByPath are the stored results of the paths, as attributes that Read takes;
+// nil when every path has the same.
+func ByPath(attrs map[string]any) (map[string]map[string]any, error) {
+	v, ok := attrs[ByPathKey]
+	if !ok {
+		return nil, nil
+	}
+	data, err := json.Marshal(v)
+	if err != nil {
+		return nil, fmt.Errorf("reading the login checks by path: %w", err)
+	}
+	var list []PathResult
+	if err := json.Unmarshal(data, &list); err != nil {
+		return nil, fmt.Errorf("reading the login checks by path: %w", err)
+	}
+	out := map[string]map[string]any{}
+	for _, p := range list {
+		out[p.Path] = map[string]any{AttributeKey: p.Check}
+	}
+	return out, nil
 }

@@ -1,0 +1,20 @@
+{
+  "name": "@x/ui",
+  "type": "module",
+  "scripts": { "build": "vite build" },
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./hooks/*": {
+      "source": "./src/hooks/*.ts",
+      "import": { "types": "./types/hooks/*.d.ts", "default": "./dist/hooks/*.js" }
+    },
+    "./gone": {
+      "source": "./src/gone.ts",
+      "import": "./dist/gone.js"
+    }
+  }
+}

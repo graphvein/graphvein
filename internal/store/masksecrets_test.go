@@ -168,11 +168,6 @@ func TestSQLiteFileHoldsNoTrace(t *testing.T) {
 		t.Fatal(err)
 	}
 	mustWrite(t, s, "r", secretGraph(password, 1))
-	for i := 0; i < 50; i++ {
-		if err := s.SaveFactCache(ctx, "r", fmt.Sprint(i), "h", "v", bytes.Repeat([]byte(password), 200)); err != nil {
-			t.Fatal(err)
-		}
-	}
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -194,6 +189,10 @@ func TestSQLiteFileHoldsNoTrace(t *testing.T) {
 	}
 	if version("") != 1 {
 		t.Error("a new store is not marked clean")
+	}
+	// That version kept its parse cache in the index.
+	for i := 0; i < 50; i++ {
+		version(fmt.Sprintf("INSERT INTO fact_cache(repository,path,content_hash,version,payload) VALUES('r','%d','h','v','%s')", i, strings.Repeat(password, 200)))
 	}
 	version("PRAGMA user_version=0")
 	version("ALTER TABLE index_runs DROP COLUMN credentials_masked")

@@ -9,7 +9,7 @@ package facts
 
 // LoginVersion identifies the payload format. Readers treat any other
 // version as a cache miss.
-const LoginVersion = 5
+const LoginVersion = 8
 
 // LoginSyntax is one file's login check syntax.
 type LoginSyntax struct {
@@ -144,9 +144,38 @@ type LoginFunction struct {
 	// Decorators are the names of a Python function's decorators, "?" for one
 	// that is no name or call of a name.
 	Decorators []string `json:"d,omitempty"`
+	// Aside marks a TypeScript function of several statements that is kept only
+	// because it may refuse: neither its name nor its parameters speak of a
+	// request or a login.
+	Aside bool `json:"y,omitempty"`
 	// Cut says that the body is not kept to its end.
 	Cut bool `json:"x,omitempty"`
+	// Async is how the function runs: LoginPlain, or one of the other three.
+	Async int `json:"w,omitempty"`
 }
+
+// How a function runs (row LC-51).
+const (
+	LoginPlain = iota
+	// LoginAsync gives a promise and runs to its end at once; LoginWaits may go
+	// on after its caller.
+	LoginAsync
+	LoginWaits
+	// LoginCoroutine is a Python function that only runs when something waits
+	// for it.
+	LoginCoroutine
+)
+
+// What happens to the promise or coroutine of a call (LoginExpr.P).
+const (
+	LoginAwaited = iota
+	// LoginLoose: nothing waits for it.
+	LoginLoose
+	// LoginGiven: other code gets it, which may wait for it.
+	LoginGiven
+	// LoginHanded: the function returns it, so its caller decides.
+	LoginHanded
+)
 
 // LoginParam is a parameter with its type as written. Keys are the names an
 // object pattern binds.
@@ -239,6 +268,8 @@ type LoginExpr struct {
 	// the object is missing; on a name or an object it marks Go's &name and
 	// &T{}.
 	Q bool `json:"q,omitempty"`
+	// P is what happens to the promise of a call.
+	P int `json:"w,omitempty"`
 }
 
 // Dotted is a name or a member chain of names ("a.b.c"), "" for any other

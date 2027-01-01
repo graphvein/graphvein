@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -43,12 +44,14 @@ func loginKind(rd *reader, in securityInput) (securityKind, error) {
 	login := &securityLogin{NoneSeen: rep.Counts[logincheck.NoneSeen], NotKnown: rep.Counts[logincheck.NotKnown], Seen: rep.Counts[logincheck.Seen], Declared: rep.Counts[logincheck.Declared],
 		OpenOnPurpose: rep.OpenOnPurpose, WritesComplete: true}
 	files := map[string]bool{}
-	for _, r := range rep.Rows {
+	points := rep.EntryPoints()
+	for _, paths := range points {
+		r := paths[0]
 		files[r.File] = true
-		if r.OnlyBehindChecks() {
+		if !slices.ContainsFunc(paths, func(p access.Row) bool { return !p.OnlyBehindChecks() }) {
 			login.OnlyBehindChecks++
 		}
-		if r.State != logincheck.NoneSeen {
+		if r.StateOfAll(paths) != logincheck.NoneSeen {
 			continue
 		}
 		if len(r.Tables) > 0 {
@@ -57,11 +60,20 @@ func loginKind(rd *reader, in securityInput) (securityKind, error) {
 			login.WritesComplete = false
 		}
 	}
-	out.Login, out.Count, out.InFiles, out.NotKnown = login, len(rep.Rows), len(files), login.NotKnown
+	out.Login, out.Count, out.InFiles, out.NotKnown = login, len(points), len(files), login.NotKnown
 	out.Text = "No routes seen outside tests in " + countOf(len(in.files), "file", "files") + "."
-	if len(rep.Rows) > 0 {
+	if len(rep.Rows) == 0 {
+		n, err := readNotRead(rd, indexOf(in.runs), in.tests, scopeProduction)
+		if err != nil {
+			return out, err
+		}
+		if left := n.of(notReadIn[httpTransport.Name]...); left != nil {
+			out.Text = left.Text
+			out.Read.LeftOut = append(out.Read.LeftOut, routesLeftOut(left))
+		}
+	} else {
 		one, many := nounOfRows(rep.Rows)
-		out.Text = countOf(len(rep.Rows), one, many)
+		out.Text = countOf(len(points), one, many)
 	}
 	out.entries = firstRoutes(rep.Rows, in)
 	return out, nil
@@ -96,7 +108,7 @@ func nounOfRows(rows []access.Row) (string, string) {
 func loginEntry(step int, id, title string, rows []access.Row) securityEntry {
 	e := securityEntry{ID: loginChecksKind + "." + id, Step: step, Kind: loginChecksKind, Title: title}
 	for _, r := range rows {
-		e.Keys = append(e.Keys, r.ID)
+		e.Keys = append(e.Keys, r.Own())
 	}
 	return e
 }
@@ -138,19 +150,19 @@ func firstWrites(rows []access.Row) []securityEntry {
 		}
 		out := firstOf(names)
 		if behind > 0 {
-			out = fmt.Sprintf("%d called only behind a check · %s", behind, out)
+			out = fmt.Sprintf("%s called only behind a check · %s", thousands(behind), out)
 		}
 		return out
 	}
 	var out []securityEntry
-	if n := len(writes); n > 0 {
+	if n := entryCount(writes); n > 0 {
 		text := detail(writes)
 		one, many := nounOfRows(writes)
 		e := loginEntry(stepRoutes, "writes", countOf(n, one+" writes", many+" write")+" to a table, and no login check was seen", writes)
 		e.Detail = text
 		out = append(out, e)
 	}
-	if n := len(unread); n > 0 {
+	if n := entryCount(unread); n > 0 {
 		text := detail(unread)
 		one, many := nounOfRows(unread)
 		method := ""
@@ -163,11 +175,21 @@ func firstWrites(rows []access.Row) []securityEntry {
 				method = ""
 			}
 		}
-		e := loginEntry(stepRoutes, "writes_not_read", fmt.Sprintf("No login check was seen on %d %s%s, and what %s isn't known", n, method, pluralWord(n, one, many), pluralWord(n, "it writes", "they write")), unread)
+		e := loginEntry(stepRoutes, "writes_not_read", fmt.Sprintf("No login check was seen on %s %s%s, and what %s isn't known", thousands(n), method, pluralWord(n, one, many), pluralWord(n, "it writes", "they write")), unread)
 		e.Detail, e.last = text, true
 		out = append(out, e)
 	}
 	return out
+}
+
+// entryCount counts routes, actions and procedures: one with several paths has
+// a row for each and counts once.
+func entryCount(rows []access.Row) int {
+	seen := map[string]bool{}
+	for _, r := range rows {
+		seen[r.ID] = true
+	}
+	return len(seen)
 }
 
 // firstUndecided is step 7: one entry per thing that decides whether a route
@@ -206,9 +228,9 @@ func firstUndecided(rows []access.Row) []securityEntry {
 	}
 	var out []securityEntry
 	for _, c := range order {
-		n := len(c.rows)
+		n := entryCount(c.rows)
 		one, many := nounOfRows(c.rows)
-		who := fmt.Sprintf("%d %s ask", n, many)
+		who := fmt.Sprintf("%s %s ask", thousands(n), many)
 		if n == 1 {
 			who = c.rows[0].Name() + " asks"
 			if one != "route" {
@@ -243,7 +265,7 @@ func named(r logincheck.Reason, of access.Row) bool {
 // entry.
 func aboutThese(text string, n int, one, many string) string {
 	if n == 1 {
-		return strings.ReplaceAll(text, "this route", "this "+one)
+		return strings.NewReplacer("this route", "this "+one, "routes yet", many+" yet").Replace(text)
 	}
-	return strings.NewReplacer("the handler to its end. It may hold", "their handlers to the end. They may hold", "this route's router", "these "+many+"' router", "this route is one of them", "these "+many+" are among them", "this route", "these "+many).Replace(text)
+	return strings.NewReplacer("the handler to its end. It may hold", "their handlers to the end. They may hold", "this route's router", "these "+many+"' router", "this route is one of them", "these "+many+" are among them", "this route", "these "+many, "routes yet", many+" yet").Replace(text)
 }

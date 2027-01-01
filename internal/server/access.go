@@ -14,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/logincheck"
+	"github.com/graphvein/graphvein/internal/openapi"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -48,6 +49,15 @@ type accessResponse struct {
 // the user's marks, and the links of the project it serves.
 func (o Options) accessOptions(ctx context.Context, marks config.Access) (access.Options, error) {
 	out := access.Options{Access: marks}
+	if len(marks.Checks) > 0 {
+		m, err := NewTextMarks(ctx, o.Store, o.Repository, o.Root)
+		if err != nil {
+			return out, err
+		}
+		if out.Access, err = m.Access(marks); err != nil {
+			return out, err
+		}
+	}
 	if o.project == nil {
 		return out, nil
 	}
@@ -192,6 +202,10 @@ func (h accessPreviewHandler) preview(ctx context.Context, rd *reader, req acces
 	if err != nil && len(data) > 0 {
 		return out, &apiError{http.StatusConflict, "invalid_config", config.File + " does not load; fix it in the Settings YAML view first: " + err.Error()}
 	}
+	marks, err := NewTextMarks(ctx, rd.s, h.opt.Repository, h.opt.Root)
+	if err != nil {
+		return out, err
+	}
 	next := data
 	switch req.Op {
 	case "mark":
@@ -212,7 +226,10 @@ func (h accessPreviewHandler) preview(ctx context.Context, rd *reader, req acces
 		if len(nodes) == 0 {
 			return out, &apiError{http.StatusNotFound, "function_not_found", "the index has no function " + req.Function + " in " + req.File}
 		}
-		c.Hash = nodes[0].ContentHash
+		var ok bool
+		if c.Hash, ok = marks.Of(nodes[0]); !ok {
+			return out, &apiError{http.StatusConflict, "file_changed", req.File + " changed since the last index. Index again, then mark the function."}
+		}
 		next, err = config.SetAccessCheck(data, c)
 		if err != nil {
 			return out, badRequest("%v", err)
@@ -232,6 +249,17 @@ func (h accessPreviewHandler) preview(ctx context.Context, rd *reader, req acces
 	default:
 		return out, badRequest("op must be mark, unmark, open or close, not %q", req.Op)
 	}
+	mounts := []openapi.Mount{}
+	if len(before.Routes.Prefixes) > 0 || len(before.Explorer.PathValues) > 0 {
+		doc, err := generateDocument(ctx, h.opt)
+		if err != nil {
+			return out, err
+		}
+		mounts = doc.Mounts
+	}
+	if next, err = marks.Renew(next, stillThere(before, next), mounts); err != nil {
+		return out, err
+	}
 	after, err := config.Parse(config.File, next)
 	if err != nil {
 		return out, badRequest("the mark is refused: %v", err)
@@ -244,7 +272,9 @@ func (h accessPreviewHandler) preview(ctx context.Context, rd *reader, req acces
 	if err != nil {
 		return out, err
 	}
-	opt.Access = after.Access
+	if opt.Access, err = marks.Access(after.Access); err != nil {
+		return out, err
+	}
 	b, err := access.Read(ctx, rd.s, h.opt.Repository, opt)
 	if err != nil {
 		return out, err
@@ -268,6 +298,15 @@ func (h accessPreviewHandler) preview(ctx context.Context, rd *reader, req acces
 	out.BaseHash, out.Text = manifestHash(data), string(next)
 	out.Diff = unifiedDiff(config.File, string(data), string(next))
 	return out, nil
+}
+
+// stillThere is the edited configuration, or the one before when the edit does
+// not load, which the caller refuses then.
+func stillThere(before config.Config, next []byte) config.Config {
+	if after, err := config.Parse(config.File, next); err == nil {
+		return after
+	}
+	return before
 }
 
 // addLoginChecks adds the login check of each route, action or procedure to

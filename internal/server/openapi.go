@@ -14,12 +14,16 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 
 	"github.com/graphvein/graphvein/internal/config"
+	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/openapi"
+	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/routeservice"
+	"github.com/graphvein/graphvein/internal/shownhash"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -246,6 +250,15 @@ func readDocumentInput(ctx context.Context, opt Options, services bool, use func
 		if err != nil {
 			return err
 		}
+		if len(in.PathValues) > 0 {
+			marks, err := NewTextMarks(ctx, opt.Store, opt.Repository, opt.Root)
+			if err == nil {
+				err = marks.Document(&in)
+			}
+			if err != nil {
+				return err
+			}
+		}
 		if services {
 			if in.Services, err = routeservice.Read(ctx, opt.Store, opt.Repository, cfg.ServiceFolders); err != nil {
 				return err
@@ -341,6 +354,11 @@ type explorerValuesResponse struct {
 	// prefix for, with the number of routes below each (rows OG-94,
 	// OG-95).
 	Mounts []openapi.Mount `json:"mounts"`
+	// PlaceLinks are the editor links of the places the page lists, by
+	// "file:line": the routes and hops above, and the routes that answer every
+	// method. IDE is their state. Both are absent without a link.
+	IDE        *ideStatus                `json:"ide,omitempty"`
+	PlaceLinks map[string]*query.IDELink `json:"place_links,omitempty"`
 }
 
 func (h explorerValuesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -385,6 +403,10 @@ func (h explorerValuesHandler) readConfig() ([]byte, bool, error) {
 }
 
 func (h explorerValuesHandler) get(w http.ResponseWriter, r *http.Request) error {
+	editor, err := editorParam(r.URL.Query())
+	if err != nil {
+		return err
+	}
 	out := explorerValuesResponse{File: config.File, Token: h.token, Values: []openapi.UserValue{}, Unresolved: []openapi.Unresolved{}, Mounts: []openapi.Mount{}}
 	if h.opt.noCheckout {
 		e := h.opt.noCheckoutError("editing path values in graphvein.yaml")
@@ -402,7 +424,26 @@ func (h explorerValuesHandler) get(w http.ResponseWriter, r *http.Request) error
 	}
 	out.Values, out.Unresolved = doc.X.UserValues, doc.X.Unresolved
 	if doc.Mounts != nil {
-		out.Mounts = doc.Mounts
+		out.Mounts = slices.Clone(doc.Mounts)
+		for i := range out.Mounts {
+			out.Mounts[i].Registration = shownhash.Of(out.Mounts[i].Registration)
+		}
+	}
+	var places []string
+	for _, u := range out.Unresolved {
+		places = append(places, shapeLinkKey(u.File, u.Line))
+	}
+	for _, m := range out.Mounts {
+		places = append(places, shapeLinkKey(m.File, m.Line))
+	}
+	for _, item := range doc.Paths {
+		for _, a := range item.X.AnyMethod {
+			places = append(places, shapeLinkKey(a.File, a.Line))
+		}
+	}
+	rd := &reader{ctx: r.Context(), s: h.opt.Store, repo: h.opt.Repository}
+	if out.IDE, out.PlaceLinks, err = (&apiHandler{opt: h.opt}).linksOf(rd, editor, places); err != nil {
+		return err
 	}
 	writeJSON(w, http.StatusOK, out)
 	return nil
@@ -497,6 +538,19 @@ func (h explorerValuesHandler) post(w http.ResponseWriter, r *http.Request) erro
 	}
 	out := explorerEditResponse{BaseHash: base, Problems: []string{}, Changes: []string{}}
 	next := data
+	if before, perr := config.Parse(config.File, data); perr == nil && len(data) > 0 {
+		marks, err := NewTextMarks(r.Context(), h.opt.Store, h.opt.Repository, h.opt.Root)
+		if err != nil {
+			return err
+		}
+		doc, err := generateDocument(r.Context(), h.opt)
+		if err != nil {
+			return err
+		}
+		if next, err = marks.Renew(next, before, doc.Mounts); err != nil {
+			return err
+		}
+	}
 	for i, op := range req.Operations {
 		var change string
 		if op.Op == "set" {
@@ -508,9 +562,9 @@ func (h explorerValuesHandler) post(w http.ResponseWriter, r *http.Request) erro
 			change = fmt.Sprintf("sets the path value of %s to %q (shown as set by you)", op.Key, *op.Value)
 			switch {
 			case registration != "" && strings.HasPrefix(op.Key, config.PathValueMountPrefix):
-				change += "; records the hop's registration " + registration + " so the value is not used if the hop changes"
+				change += "; records the hop's text, so the value is not used if the hop changes"
 			case registration != "":
-				change += "; records the registration " + registration + " because the key ends with a declaration-order ordinal"
+				change += "; records the route's text, because the key ends with a number that counts the declarations"
 			}
 		} else {
 			next, err = config.RemoveExplorerPathValue(next, op.Key)
@@ -578,7 +632,14 @@ func (h explorerValuesHandler) registration(ctx context.Context, key, value stri
 			return "", &apiError{http.StatusBadRequest, "invalid_value", "route " + key + " has a registration with the same text in " + nodes[0].File + " (" + n.Identity + "), so a value cannot be tied to it"}
 		}
 	}
-	return nodes[0].ContentHash, nil
+	marks, err := NewTextMarks(ctx, h.opt.Store, h.opt.Repository, h.opt.Root)
+	if err != nil {
+		return "", err
+	}
+	// Without the text the index read, whether it has a hidden part is not
+	// known: the value is kept without a hash, and the document says so.
+	hash, _ := marks.Of(nodes[0])
+	return hash, nil
 }
 
 // mountRegistration is the stored hash of the mount hop a mount key names
@@ -600,6 +661,13 @@ func (h explorerValuesHandler) mountRegistration(ctx context.Context, key, value
 		}
 		if m.Covers == openapi.MountCoversNothing && value != "/" {
 			return "", &apiError{http.StatusBadRequest, "invalid_value", "the hop " + key + " adds no prefix Graphvein could not read: the paths below it are the served paths, so the only value is / (it passes them on)"}
+		}
+		marks, err := NewTextMarks(ctx, h.opt.Store, h.opt.Repository, h.opt.Root)
+		if err != nil {
+			return "", err
+		}
+		if marks.Hides(m.File) {
+			return routes.ShownRegistration(m.Key, m.Hop), nil
 		}
 		return m.Registration, nil
 	}

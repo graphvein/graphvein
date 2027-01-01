@@ -65,5 +65,26 @@ describe("endpoint list rows (T073)", () => {
     list(group(1, 4));
     expect(screen.getByTestId("group-path-assumed").textContent).toBe("path rests on an assumption · 1 of 4");
     expect(document.querySelectorAll('[data-marker="path_assumed"]')).toHaveLength(1);
-});
+  });
+
+  const prefixed = (assumptions: string[]) => (r: EndpointRow): EndpointRow =>
+    r.transport !== "http"
+      ? r
+      : { ...r, path: null, flags: assumptions.length > 0 ? ["path_assumed", "prefix_unresolved"] : ["prefix_unresolved"], prefix_unknown: { path: `…${r.name}`, reason: "nextjs_base_path_unresolved", reason_text: "prefix unknown: why", hop: null, count: 1, assumptions } };
+  const texts = [{ id: "NX-V4", text: "no unread Next.js setting changes pageExtensions" }];
+
+  it("says an assumption of every path once above the list, not on the rows", () => {
+    const g = group(0, 3);
+    list({ ...g, path_assumptions: texts, endpoints: g.endpoints.map(prefixed(["NX-V4"])) });
+    expect(screen.getByTestId("assumption-line").textContent).toBe("All 3 routes assume that no unread Next.js setting changes pageExtensions.");
+    expect(document.querySelectorAll('[data-marker="path_assumed"]')).toHaveLength(0);
+    expect(screen.queryByTestId("group-path-assumed")).toBeNull();
+  });
+
+  it("marks the rows when only some paths rest on it", () => {
+    const g = group(0, 3);
+    list({ ...g, path_assumptions: texts, endpoints: g.endpoints.map((r, i) => prefixed(i < 2 ? ["NX-V4"] : [])(r)) });
+    expect(screen.getByTestId("assumption-line").textContent).toContain("2 of 3 routes");
+    expect(document.querySelectorAll('[data-marker="path_assumed"]')).toHaveLength(2);
+  });
 });

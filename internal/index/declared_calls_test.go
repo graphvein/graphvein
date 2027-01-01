@@ -34,12 +34,13 @@ export function Lnk({ to }: { to: string }) { return <button onClick={() => clie
 	"web/calls.tsx": `import { get, proven, maybe, Lnk } from './api';
 const API = 'api';
 export const inside = () => get('/items');
-export const table = { a: () => get('/other'), b: () => proven('/other') };
+export const table = { a: () => get('/other') };
 export const parts = () => get(` + "`/${API}/items`" + `);
 export const added = () => get('/' + 'api/items');
 export const known = () => maybe('/api/items');
 export const short = () => maybe('/items');
 export const Page = () => <Lnk to="/it&#101;ms?a=1&amp;b=2" />;
+export const held = { b: () => proven('/other') };
 `,
 }
 
@@ -90,7 +91,7 @@ func TestDeclaredCalls(t *testing.T) {
 	}
 	const old = "{module: web/api.tsx, function: get, url: 0, method: GET}"
 	const prefixed = "{module: web/api.tsx, function: get, url: 0, method: GET, prefix: /api}"
-	plain := map[int]string{7: "linked GET /api/items", 8: "linked GET /api/items"}
+	plain := map[int]string{7: "linked GET /api/items", 8: "linked GET /api/items", 10: "linked GET /other"}
 	with := func(more map[int]string) map[int]string {
 		out := map[int]string{}
 		for _, m := range []map[int]string{plain, more} {
@@ -107,10 +108,9 @@ func TestDeclaredCalls(t *testing.T) {
 		problem string
 	}{
 		{"no entry", nil, plain, ""},
-		// The call outside functions (line 4) stays as it was read before.
-		{"an entry of the older form", []string{old}, with(map[int]string{3: "linked GET /items declared", 5: "linked GET /api/items declared", 6: "linked GET /api/items declared"}), ""},
-		// Lines 5 and 6 hold the text already, written in parts; line 4 has
-		// the declared call alone, not the one of the function beside it.
+		// The call outside functions (line 4) is read as any other.
+		{"an entry of the older form", []string{old}, with(map[int]string{3: "linked GET /items declared", 4: "linked GET /other declared", 5: "linked GET /api/items declared", 6: "linked GET /api/items declared"}), ""},
+		// Lines 5 and 6 hold the text already, written in parts.
 		{"a text in front of the path", []string{prefixed}, with(map[int]string{3: "linked GET /api/items declared", 4: "unmatched declared", 5: "dynamic declared", 6: "dynamic declared"}), ""},
 		{"a call the source reads keeps its reading", []string{"{module: web/api.tsx, function: maybe, url: 0, method: GET, prefix: /api}"}, plain, ""},
 		{"an attribute with character references", []string{"{module: web/api.tsx, function: Lnk, url: {attribute: to}, method: GET}"}, with(map[int]string{9: "linked GET /items declared"}), ""},

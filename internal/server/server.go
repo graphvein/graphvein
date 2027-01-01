@@ -12,7 +12,9 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -100,13 +102,18 @@ type Options struct {
 	// links, file states and freshness are reported as unavailable,
 	// never read from the server's working directory.
 	noCheckout bool
+	// files remembers the files that were read for the freshness.
+	files *fileChecks
+	// answersFrom replaces answersFromSize in tests; 0 is the constant.
+	answersFrom int64
 	// textBudget replaces TextSearchBudget in tests of the text search.
 	textBudget time.Duration
 	// onStatus, when set (workspace servers), receives the freshness of
 	// every GET /api/v0/status answered for Repository, with the folder it
-	// checked (checkedPath), so the workspace list shows it at once instead
-	// of after the next background check.
-	onStatus func(repository, path string, f freshnessStatus)
+	// checked (checkedPath) and whether another version made the index, so
+	// the workspace list shows it at once instead of after the next
+	// background check.
+	onStatus func(repository, path string, f freshnessStatus, outdated bool)
 }
 
 // checkedPath is the folder a freshness check of these options is for:
@@ -135,13 +142,60 @@ func (o Options) freshness(ctx context.Context) ([]string, error) {
 	if o.noCheckout {
 		return nil, errNoCheckout
 	}
-	return index.Freshness(ctx, o.Root, o.Repository, o.Store)
+	return o.files.changed(ctx, o.Root, o.Repository, o.Store)
+}
+
+// fileChecks are the file checks of a server, one for each checkout, so that
+// the page, the workspace list and the change report share what was read.
+type fileChecks struct {
+	// making counts the views being made from the index: the page waits for
+	// them, so a check leaves them the disk (index.FileCheck.Busy).
+	making atomic.Int64
+
+	mu     sync.Mutex
+	byRoot map[string]*index.FileCheck
+}
+
+// urgent notes that an answer the page waits for is made, until done is called.
+func (f *fileChecks) urgent() (done func()) {
+	if f == nil {
+		return func() {}
+	}
+	f.making.Add(1)
+	return func() { f.making.Add(-1) }
+}
+
+// of is the check of root; without f it is one that remembers nothing.
+func (f *fileChecks) of(root string) *index.FileCheck {
+	if f == nil {
+		return index.NewFileCheck()
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	c := f.byRoot[root]
+	if c == nil {
+		c = index.NewFileCheck()
+		c.Busy = func() bool { return f.making.Load() > 0 }
+		if f.byRoot == nil {
+			f.byRoot = map[string]*index.FileCheck{}
+		}
+		f.byRoot[root] = c
+	}
+	return c
+}
+
+func (f *fileChecks) changed(ctx context.Context, root, repository string, s store.Store) ([]string, error) {
+	changed, _, err := f.of(root).Changed(ctx, root, repository, s)
+	return changed, err
 }
 
 // loadConfig reads the repository's graphvein.yaml. A project member
 // without a checkout has none here and gets the defaults, as a repository
 // without the file does: its settings are unknown, never another
 // directory's.
+//
+// Its test rules are the user's own: whoever sorts code by them adds the files
+// of the last index run with reader.testRules.
 func (o Options) loadConfig() (config.Config, error) {
 	if o.noCheckout {
 		return config.Defaults(), nil
@@ -219,12 +273,16 @@ func Listen(ctx context.Context, addr string, opt Options) (*Server, error) {
 		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			handlers.Add(1)
 			defer handlers.Done()
+			if strings.HasPrefix(r.URL.Path, "/api/") {
+				// The first answers after a start can take minutes on a slow
+				// disk: the time limit starts when the answer is written.
+				_ = http.NewResponseController(w).SetWriteDeadline(time.Time{})
+			}
 			handler.ServeHTTP(w, r)
 		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		// A freshness walk on a large repository can take seconds; the
-		// request context still cancels it when the client leaves.
+		// For the files of the page; API answers set their own.
 		WriteTimeout:   2 * time.Minute,
 		IdleTimeout:    60 * time.Second,
 		MaxHeaderBytes: 32 << 10,

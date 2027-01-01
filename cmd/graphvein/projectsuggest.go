@@ -106,6 +106,9 @@ func printSuggestions(w io.Writer, r projectsuggest.Result) {
 		for _, e := range p.Evidence {
 			fmt.Fprintf(w, "       %s\n", evidenceText(e))
 		}
+		if p.Question != "" {
+			fmt.Fprintf(w, "       %s %s\n", p.Question, p.Caution)
+		}
 	}
 	fmt.Fprintf(w, "Unmatched evidence (%d):\n", len(r.Unmatched))
 	for _, u := range r.Unmatched {

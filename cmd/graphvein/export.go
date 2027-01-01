@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/export"
@@ -62,7 +63,7 @@ func exportCommand(args []string, stdout, stderr io.Writer) int {
 	var s store.Store
 	if *project != "" {
 		var err error
-		if s, opt.Repository, _, _, err = openProjectMember(ctx, *project, *repo, override != nil); err != nil {
+		if s, opt.Repository, _, _, _, err = openProjectMember(ctx, *project, *repo, override != nil); err != nil {
 			fmt.Fprintln(stderr, err)
 			return 2
 		}
@@ -125,11 +126,26 @@ func exportCommand(args []string, stdout, stderr io.Writer) int {
 		}
 		return 0
 	}
-	if err := saveExport(*out, file); err != nil {
+	name, zipped := *out, filepath.Ext(file.Name) == ".zip"
+	if ext := filepath.Ext(name); zipped && name != "" && !strings.EqualFold(ext, ".zip") {
+		// The name is not a zip's, but there is one CSV file for each sheet: the
+		// zip gets the name of a zip, and replaces nothing under it.
+		if strings.EqualFold(ext, ".csv") {
+			name = strings.TrimSuffix(name, ext)
+		}
+		file.Name, name = name+".zip", ""
+	}
+	if err := saveExport(name, file); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
-	if *out == "" {
+	switch {
+	case zipped:
+		if name == "" {
+			name = file.Name
+		}
+		fmt.Fprintf(stdout, "Saved %s (one CSV file per sheet; --sheet KEY writes a single CSV file)\n", name)
+	case *out == "":
 		fmt.Fprintln(stdout, "Saved "+file.Name)
 	}
 	return 0

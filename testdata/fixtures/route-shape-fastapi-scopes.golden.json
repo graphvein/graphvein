@@ -1,0 +1,113 @@
+{
+  "/bearer": {
+    "reason": "HTTPBearer: Security() lists scopes, but only OAuth2 and OpenID Connect schemes have scopes; middleware is not read",
+    "requires": []
+  },
+  "/both": {
+    "reason": "middleware is not read",
+    "requires": [
+      {
+        "name": "OAuth2PasswordBearer",
+        "scopes": [
+          "notes:write",
+          "notes:read"
+        ]
+      }
+    ]
+  },
+  "/both-plain": {
+    "reason": "middleware is not read",
+    "requires": [
+      {
+        "name": "OAuth2PasswordBearer",
+        "scopes": [
+          "notes:read"
+        ]
+      }
+    ]
+  },
+  "/empty": {
+    "reason": "middleware is not read",
+    "requires": [
+      {
+        "name": "OAuth2PasswordBearer",
+        "scopes": []
+      }
+    ]
+  },
+  "/listed": {
+    "reason": "middleware is not read",
+    "requires": [
+      {
+        "name": "OAuth2PasswordBearer",
+        "scopes": [
+          "notes:read"
+        ]
+      }
+    ]
+  },
+  "/named": {
+    "reason": "OAuth2PasswordBearer: Security() takes scopes from a variable or an expression, so they are not known; middleware is not read",
+    "requires": []
+  },
+  "/nested": {
+    "reason": "middleware is not read",
+    "requires": [
+      {
+        "name": "OAuth2PasswordBearer",
+        "scopes": [
+          "notes:read"
+        ]
+      }
+    ]
+  },
+  "/nested-twice": {
+    "reason": "middleware is not read",
+    "requires": [
+      {
+        "name": "OAuth2PasswordBearer",
+        "scopes": [
+          "notes:read",
+          "notes:write"
+        ]
+      }
+    ]
+  },
+  "/own": {
+    "reason": "middleware is not read",
+    "requires": [
+      {
+        "name": "OAuth2PasswordBearer",
+        "scopes": [
+          "notes:read",
+          "notes:write"
+        ]
+      }
+    ]
+  },
+  "/parameter": {
+    "reason": "middleware is not read",
+    "requires": [
+      {
+        "name": "OAuth2PasswordBearer",
+        "scopes": [
+          "notes:read",
+          "notes:write"
+        ]
+      }
+    ]
+  },
+  "/plain": {
+    "reason": "middleware is not read",
+    "requires": [
+      {
+        "name": "OAuth2PasswordBearer",
+        "scopes": []
+      }
+    ]
+  },
+  "/unpacked": {
+    "reason": "OAuth2PasswordBearer: Security() takes scopes from a variable or an expression, so they are not known; middleware is not read",
+    "requires": []
+  }
+}

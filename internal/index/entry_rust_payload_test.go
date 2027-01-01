@@ -1,6 +1,7 @@
 package index_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -53,11 +54,13 @@ func TestRsEntryPayloadVersionCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	var rf facts.RustFacts
-	if err := json.Unmarshal(cached["Rust"], &rf); err != nil {
+	if err := json.Unmarshal(unmarked(cached["Rust"]), &rf); err != nil {
 		t.Fatal(err)
 	}
-	if rf.EntryVersion != facts.RsEntryVersion || rf.Entry == nil || rf.Entry.Gate != facts.RsGateLibrary {
-		t.Fatalf("the cached payload holds no entry syntax: %+v", rf)
+	var entry facts.RsEntry
+	payloadRow(t, s, "src/main.rs", hash, version, &entry)
+	if rf.EntryVersion != facts.RsEntryVersion || entry.Gate != facts.RsGateLibrary {
+		t.Fatalf("the cached payload holds no entry syntax: %+v %+v", rf, entry)
 	}
 	rf.EntryVersion, rf.Entry = facts.RsEntryVersion-1, nil
 	if cached["Rust"], err = json.Marshal(rf); err != nil {
@@ -79,7 +82,7 @@ func TestRsEntryPayloadVersionCache(t *testing.T) {
 	}
 	cached = nil
 	rf = facts.RustFacts{}
-	if json.Unmarshal(data, &cached) != nil || json.Unmarshal(cached["Rust"], &rf) != nil || rf.EntryVersion != facts.RsEntryVersion || rf.Entry == nil {
+	if json.Unmarshal(data, &cached) != nil || json.Unmarshal(unmarked(cached["Rust"]), &rf) != nil || rf.EntryVersion != facts.RsEntryVersion || !bytes.Contains(cached["Rust"], []byte(`"Entry":true`)) {
 		t.Fatalf("the re-extracted payload holds no entry syntax: %+v", rf)
 	}
 }

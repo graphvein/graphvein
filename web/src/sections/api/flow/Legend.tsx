@@ -30,6 +30,7 @@ import { DeclaredSample } from "@/components/DeclaredLink";
 import { useLabelStyle } from "@/hooks/useLabels";
 import type { LabelStyle } from "@/lib/labelChoice";
 import { label, RANK_NOTE, type WordedTier } from "@/lib/labels";
+import { formatCount } from "@/lib/count";
 
 /** UNWORDED is the legend text of the tiers T025 did not reword; the
  * fact, exact and suffix chips come from the label table (legendText). */
@@ -68,7 +69,7 @@ function sentence(detail: string): string {
 
 /** lines words a chip's count with its unit. */
 export function lines(n: number): string {
-  return `${String(n)} ${n === 1 ? "line" : "lines"}`;
+  return `${formatCount(n)} ${n === 1 ? "line" : "lines"}`;
 }
 
 /** Sample draws a short line in a tier's style. */
@@ -89,6 +90,8 @@ export interface LegendProps {
   /** T020: the route or command family's and the calls' labels from
    * /flow; absent or null: no chip. */
   transport?: Transport;
+  /** The frameworks of the endpoint: Electron has channels and messages. */
+  frameworks?: readonly (string | null)[];
   precision?: ScopeLabel | null;
   callersPrecision?: ScopeLabel | null;
   /** T020 O-S1-5: the label of the code `calls` edges (the handler's call
@@ -148,7 +151,7 @@ function hasChip(...labels: (ScopeLabel | null)[]): boolean {
 
 /** Legend renders the strip below the canvas and, behind its Legend
  * button, the full legend. */
-export function Legend({ counts, tiers, onToggle, onGap, transport = "http", precision = null, callersPrecision = null, codeCallsPrecision = null, defaultOpen = false, declared = 0 }: LegendProps) {
+export function Legend({ counts, tiers, onToggle, onGap, transport = "http", frameworks = [], precision = null, callersPrecision = null, codeCallsPrecision = null, defaultOpen = false, declared = 0 }: LegendProps) {
   const style = useLabelStyle();
   const textOf = (t: Tier) => legendText(style, t);
   const [open, setOpen] = useState(defaultOpen);
@@ -223,8 +226,8 @@ export function Legend({ counts, tiers, onToggle, onGap, transport = "http", pre
           {hasChip(precision, callersPrecision, codeCallsPrecision) && (
             <span className="flex flex-wrap items-center gap-1.5" data-testid="flow-legend-precision-all">
               <b className="text-[13px] font-semibold">Precision</b>
-              <FamilyChip transport={transport} which="endpoints" label={precision} testId="flow-precision" />
-              <FamilyChip transport={transport} which="calls" label={callersPrecision} testId="legend-callers-precision" />
+              <FamilyChip transport={transport} frameworks={frameworks} which="endpoints" label={precision} testId="flow-precision" />
+              <FamilyChip transport={transport} frameworks={frameworks} which="calls" label={callersPrecision} testId="legend-callers-precision" />
               <PrecisionChip state={scopeChip(codeCallsPrecision)} scope={familyName("code_calls")} focus={{ column: column(codeCallsPrecision, "code_calls") }} testId="legend-code-calls-precision" />
               <span className="text-muted-foreground">other cards: their file&apos;s label, in the code peek</span>
             </span>
@@ -255,7 +258,7 @@ export function Legend({ counts, tiers, onToggle, onGap, transport = "http", pre
         {hasChip(callersPrecision, codeCallsPrecision) && (
           <span className="ml-3 inline-flex flex-wrap items-center gap-1.5 @max-[1000px]/legend:hidden" data-testid="flow-legend-precision">
             <b className="text-[13px] font-semibold">Precision</b>
-            <FamilyChip transport={transport} which="calls" label={callersPrecision} testId="flow-callers-precision" />
+            <FamilyChip transport={transport} frameworks={frameworks} which="calls" label={callersPrecision} testId="flow-callers-precision" />
             <PrecisionChip state={scopeChip(codeCallsPrecision)} scope={familyName("code_calls")} focus={{ column: column(codeCallsPrecision, "code_calls") }} testId="flow-code-calls-precision" />
           </span>
         )}

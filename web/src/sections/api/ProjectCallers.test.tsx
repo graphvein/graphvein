@@ -95,6 +95,15 @@ describe("cross-repository callers (T022 B9)", () => {
 // like every other editor link: the server builds them with editor= and
 // the member's graphvein.yaml and says how (ide_status); the view uses that
 // status and the shared first-click chooser.
+describe("API descriptions without a known server", () => {
+  it("names them where the linked ones stand, with a shared reason once", () => {
+    const reason = "No call generated from this API description is linked to another repository.";
+    const op = (repository: string) => ({ repository, identity: `api_operation:${repository}`, file: "openapi.yaml", name: "GET /customers", reason });
+    render(<ProjectCallers project={{ ...projectEndpoint(), unplaced_operations: [op("user"), op("cards")] }} repository="express" />);
+    expect(screen.getByTestId("unplaced-operations").textContent).toBe(`Same method and path, not linked: useropenapi.yamlcardsopenapi.yaml${reason}`);
+  });
+});
+
 describe("project caller editor links", () => {
   function withLink(link: string, status: IdeStatus) {
     const p = projectEndpoint();

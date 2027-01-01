@@ -1,0 +1,20 @@
+A preload script that chooses by a switch.
+-- main.js --
+const { ipcMain } = require("electron");
+ipcMain.on("good", () => 1);
+ipcMain.on("bad", () => 1);
+-- preload.js --
+const { contextBridge, ipcRenderer } = require("electron");
+contextBridge.exposeInMainWorld("api", {
+  send: (channel) => {
+    switch (channel) {
+      case "bad":
+        return;
+      default:
+        ipcRenderer.send(channel);
+    }
+  },
+});
+-- page.js --
+function callGood() { return window.api.send("good"); }
+function callBad() { return window.api.send("bad"); }

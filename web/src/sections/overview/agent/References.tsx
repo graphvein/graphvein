@@ -9,6 +9,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { GONE, CURRENT, type OverviewPage, type PageDocument, type PageRef, type PageStatement } from "@/api/overviewPage";
 import type { SourceClient } from "@/api/source";
 import { CodePeek } from "@/components/CodePeek";
+import { RowActions } from "@/components/RowPair";
 import { MarkerIcon } from "@/components/markers/Markers";
 import { PathTail } from "@/components/PathTail";
 import { cn } from "@/lib/utils";
@@ -71,7 +72,11 @@ function Row({ r, ide, on, tabStop, onPick, register }: RowProps) {
         </span>
       </button>
       {r.state !== CURRENT && r.reason !== null && <MarkerIcon hit={{ kind: "agent_text_changed", text: r.reason }} active={on} focusable />}
-      {r.file !== null && !gone && <IdeButton ide={r.ide} status={ide} place={`${r.file}:${String(r.line ?? 1)}`} />}
+      {r.file !== null && !gone && (
+        <RowActions active={on}>
+          <IdeButton ide={r.ide} status={ide} place={`${r.file}:${String(r.line ?? 1)}`} />
+        </RowActions>
+      )}
     </li>
   );
 }

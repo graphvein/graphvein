@@ -278,6 +278,12 @@ printf '%s\n' 'An intro paragraph.' '' '- A bullet.' > "$t/notes.md"
 expect_fail "the body must be a list of short '- ' bullets" export_public --body "$t/notes.md" T002 "$pub" 'Add C'
 printf -- '- %s.\n' one two three four five six seven > "$t/notes.md"
 expect_fail 'more than six bullets' export_public --body "$t/notes.md" T002 "$pub" 'Add C'
+printf '%s\n' '- Let the maintainer publish by hand.' > "$t/notes.md"
+expect_fail 'names the maintainer in the third person or a script' export_public --body "$t/notes.md" T002 "$pub" 'Add C'
+printf '%s\n' '- Fix test-npm.sh on Windows.' > "$t/notes.md"
+expect_fail 'names the maintainer in the third person or a script' export_public --body "$t/notes.md" T002 "$pub" 'Add C'
+printf '%s\n' '- Add C.' '- Calls of C are listed.' > "$t/notes.md"
+expect_fail 'does not start with a verb' export_public --body "$t/notes.md" T002 "$pub" 'Add C'
 printf '%s\n' '- Add the C' '  function.' '' '- Remove a.go.' '- Keep' 'B.' '' '' > "$t/notes.md"
 export_public --body "$t/notes.md" T002 "$pub" 'Add C' > "$t/out.txt" 2>&1 || fail "second export"
 grep -qF 'gh pr create' "$t/out.txt" || fail "no pull request command"

@@ -1,0 +1,13 @@
+A factory that calls itself.
+-- main.js --
+const { ipcMain } = require("electron");
+const make = (prefix) => ({
+  sub: (name) => make(`${prefix}:${name}`),
+  add: (name) => ipcMain.handle(`${prefix}:${name}`, () => 1),
+});
+make("a").add("x");
+make("a").sub("b").add("y");
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("a:x");
+exports.call2 = () => ipcRenderer.invoke("a:b:y");

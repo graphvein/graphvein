@@ -22,9 +22,16 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "backend.ts",
+      "message": "7 calls could not be resolved without a type checker (external=1, unknown=6)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "nextjs_config_unread",
       "file": "cfgfunc/next.config.js",
-      "message": "not a literal value: basePath, trailingSlash, pageExtensions",
+      "message": "Graphvein could not read these settings: basePath, trailingSlash",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -52,7 +59,7 @@
     {
       "code": "nextjs_config_unread",
       "file": "cfgphase/next.config.js",
-      "message": "not a literal value: basePath, trailingSlash, pageExtensions",
+      "message": "Graphvein could not read these settings: basePath, trailingSlash",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -60,6 +67,13 @@
       "code": "nextjs_rewrites_unread",
       "file": "cfgphase/next.config.js",
       "message": "rewrites are not a literal list of source and destination strings; they are not applied (assumption NX-V1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cfgphase/next.config.js",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -73,7 +87,7 @@
     {
       "code": "nextjs_config_unread",
       "file": "cfgrequire/next.config.js",
-      "message": "not a literal value: basePath, trailingSlash, pageExtensions",
+      "message": "Graphvein could not read these settings: basePath, trailingSlash",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -81,6 +95,13 @@
       "code": "nextjs_rewrites_unread",
       "file": "cfgrequire/next.config.js",
       "message": "rewrites are not a literal list of source and destination strings; they are not applied (assumption NX-V1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cfgrequire/next.config.js",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -94,7 +115,7 @@
     {
       "code": "nextjs_config_unread",
       "file": "cfgspread/next.config.mjs",
-      "message": "not a literal value: basePath, trailingSlash, pageExtensions",
+      "message": "Graphvein could not read these settings: basePath, trailingSlash",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -110,13 +131,6 @@
       "file": "cfgspread/pages/index.jsx",
       "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "symlink",
-      "file": "envlink/.env.production",
-      "message": "symbolic link: not followed",
-      "severity": "warning",
       "type": "diagnostic"
     },
     {
@@ -142,6 +156,25 @@
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "cfgfunc/next.config.js",
+          "span": {
+            "end_column": 35,
+            "end_line": 7,
+            "start_column": 29,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:cfgfunc/next.config.js#cfgfunc%2Fnext.config.js",
+      "target": "function:cfgfunc/next.config.js#base",
+      "type": "edge"
+    },
     {
       "confidence": 0.9,
       "evidence": [
@@ -2882,7 +2915,7 @@
           "places": [
             {
               "assumes": "by_name",
-              "confidence": 0.9,
+              "confidence": 0.6,
               "form": "fixed_value",
               "line": 4,
               "name": "NEXT_PUBLIC_SECRET_TOKEN",
@@ -2892,7 +2925,7 @@
             },
             {
               "assumes": "by_name",
-              "confidence": 0.9,
+              "confidence": 0.6,
               "form": "fixed_value",
               "line": 10,
               "name": "PRIVATE_DB_PASSWORD",
@@ -3099,10 +3132,103 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 29,
+            "line": 4,
+            "to": "app.get"
+          },
+          {
+            "column": 30,
+            "line": 5,
+            "to": "app.post"
+          },
+          {
+            "column": 22,
+            "line": 6,
+            "to": "app.get"
+          },
+          {
+            "column": 24,
+            "line": 7,
+            "to": "app.get"
+          },
+          {
+            "column": 18,
+            "line": 8,
+            "to": "app.get"
+          },
+          {
+            "column": 24,
+            "line": 9,
+            "to": "app.get"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 6,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 37,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 38,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 30,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 32,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 26,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 32,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 9
+            }
+          }
+        ]
       },
       "content_hash": "sha256:d1f7f1735df605e47247dbf96e035eeb6351423a1f9f454d4be2ac00f81e08f1",
       "file": "backend.ts",
@@ -3243,7 +3369,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -3331,7 +3457,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },

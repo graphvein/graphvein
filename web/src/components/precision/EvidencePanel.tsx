@@ -84,7 +84,7 @@ function RunLine({ data }: { data: PrecisionResponse }) {
   } else if (run.refusal === "external_indexer") {
     text = (
       <>
-        Built by <b className="font-semibold">{data.index?.indexer.name ?? data.files?.reported_by ?? "an external indexer"}</b> (external indexer, ADR 0010). File labels are shown as
+        Built by <b className="font-semibold">{data.index?.indexer.name ?? data.files?.reported_by ?? "an external indexer"}</b> (an external indexer). File labels are shown as
         that indexer reported them; Graphvein did not check them, and no scope in this run is Precise.
       </>
     );

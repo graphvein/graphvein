@@ -42,7 +42,7 @@
     "unknown_calls_in_result_files": 0
   },
   {
-    "blind_spot_data": false,
+    "blind_spot_data": true,
     "bounds": [
       {
         "beyond": 1,
@@ -74,8 +74,23 @@
       "indexed": true
     },
     "nodes": [],
-    "possibly_missing_call_sites": [],
-    "possibly_missing_callers": 0,
+    "possibly_missing_call_sites": [
+      {
+        "caller": "function:blind.go#blind",
+        "file": "blind.go",
+        "matches": [
+          "function:helper/help.go#Help"
+        ],
+        "name": "Help",
+        "span": {
+          "end_column": 11,
+          "end_line": 4,
+          "start_column": 1,
+          "start_line": 4
+        }
+      }
+    ],
+    "possibly_missing_callers": 1,
     "results": [
       {
         "distance": 1,
@@ -1367,6 +1382,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {

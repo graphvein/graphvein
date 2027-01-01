@@ -72,7 +72,8 @@ func TestDrizzleFixture(t *testing.T) {
 		t.Fatal("no column was emitted")
 	}
 	for _, r := range Contract {
-		if r.ID != "DR-V" && !tags.Rows[r.ID] {
+		if r.ID != "DR-V" && r.ID != "DR-K4" && !tags.Rows[r.ID] {
+			// DR-K4: TestPreview.
 			t.Errorf("row %s is never reached by the fixture", r.ID)
 		}
 	}

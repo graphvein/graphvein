@@ -252,7 +252,7 @@ func sqliteOpen(ctx context.Context, e workspace.Entry, create bool) (*Workspace
 
 // fakeProjectReindex reports every member checkout committed and one
 // link pass, without indexing.
-func fakeProjectReindex(_ context.Context, p config.Project, _ bool, progress func(string, indexrun.Progress)) ProjectRun {
+func fakeProjectReindex(_ context.Context, p config.Project, _ RunRequest, progress func(string, indexrun.Progress)) ProjectRun {
 	out := ProjectRun{Pass: &store.ProjectLinkRun{Seq: 1}}
 	for _, m := range p.Members {
 		progress(m.Repository, indexrun.Progress{Phase: "parsing", Counted: true, Done: 1, Total: 2, Unit: "files"})
@@ -510,7 +510,7 @@ func TestWorkspaceBackgroundChecks(t *testing.T) {
 	}
 	// An older answer (a background check that started before the
 	// request) never replaces a newer one.
-	f.ws.recordStatus(ids["fresh"], nil, "fresh", "", freshnessStatus{State: stateFresh, CheckedAt: fixedNow().UTC().Format(time.RFC3339Nano)})
+	f.ws.recordStatus(ids["fresh"], nil, "fresh", "", freshnessStatus{State: stateFresh, CheckedAt: fixedNow().UTC().Format(time.RFC3339Nano)}, false)
 	if it := f.item(ids["fresh"]); it.Freshness.State != stateStale {
 		t.Fatalf("an older answer replaced a newer one: %+v", it.Freshness)
 	}
@@ -525,15 +525,15 @@ func TestWorkspaceBackgroundChecks(t *testing.T) {
 	at := func(m int) string {
 		return fixedNow().Add(time.Duration(m) * time.Minute).UTC().Format(time.RFC3339Nano)
 	}
-	f.ws.recordStatus("shop~1", po, "api", "", freshnessStatus{State: stateFresh, CheckedAt: at(1)})
+	f.ws.recordStatus("shop~1", po, "api", "", freshnessStatus{State: stateFresh, CheckedAt: at(1)}, false)
 	if c := check("shop~1"); c.doc.State != stateUnknown || c.members["api"].State != stateFresh {
 		t.Fatalf("one member checked: %+v", c)
 	}
-	f.ws.recordStatus("shop~1", po, "web", "", freshnessStatus{State: stateFresh, CheckedAt: at(2)})
+	f.ws.recordStatus("shop~1", po, "web", "", freshnessStatus{State: stateFresh, CheckedAt: at(2)}, false)
 	if c := check("shop~1"); c.doc.State != stateFresh || c.doc.CheckedAt != at(1) {
 		t.Fatalf("both members fresh: %+v", c)
 	}
-	f.ws.recordStatus("shop~1", po, "web", "", freshnessStatus{State: stateStale, CheckedAt: at(3)})
+	f.ws.recordStatus("shop~1", po, "web", "", freshnessStatus{State: stateStale, CheckedAt: at(3)}, false)
 	if c := check("shop~1"); c.doc.State != stateStale {
 		t.Fatalf("a member stale: %+v", c)
 	}
@@ -767,7 +767,7 @@ func TestWorkspaceCacheBounds(t *testing.T) {
 	}
 	defer s.Close()
 	budget := &cacheBudget{limit: 250}
-	ih := &indexHandler{opt: Options{Repository: "r", Store: s, noCheckout: true}}
+	ih := &indexHandler{opt: Options{Repository: "r", Store: s, noCheckout: true}, flights: newFlights()}
 	c := newAnswerCache(ih, budget)
 	c.limit = 200
 	for i := 0; i < 5; i++ {

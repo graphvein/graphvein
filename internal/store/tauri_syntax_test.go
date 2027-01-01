@@ -59,7 +59,7 @@ func TestTauriCommandSyntaxRoundTrip(t *testing.T) {
 						t.Fatal(err)
 					}
 					var cached facts.Facts
-					if err := json.Unmarshal(data, &cached); err != nil || !cached.Tauri.Valid() {
+					if err := json.Unmarshal(unmarked(data), &cached); err != nil || !cached.Tauri.Valid() {
 						t.Fatal(f.Path, err)
 					}
 					if cached.Tauri != nil {
@@ -74,4 +74,10 @@ func TestTauriCommandSyntaxRoundTrip(t *testing.T) {
 			}
 		})
 	})
+}
+
+// unmarked is a file's cached facts without the mark that the entry point
+// payload has a row of its own.
+func unmarked(data []byte) []byte {
+	return bytes.ReplaceAll(data, []byte(`"Entry":true`), []byte(`"Entry":null`))
 }

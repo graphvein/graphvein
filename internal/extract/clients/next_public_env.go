@@ -5,9 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"path"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -16,6 +14,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/lang/facts"
+	"github.com/graphvein/graphvein/internal/outside"
 	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
@@ -176,15 +175,14 @@ func readWorkingEnv(root, p string) (src []byte, present, ok bool) {
 	if root == "" {
 		return nil, false, false
 	}
-	full := filepath.Join(root, filepath.FromSlash(p))
-	info, err := os.Lstat(full)
+	info, err := outside.Lstat(root, p)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, false, false
 	}
 	if err != nil || !info.Mode().IsRegular() || info.Size() > 1<<20 {
 		return nil, true, false
 	}
-	raw, err := os.ReadFile(full)
+	raw, err := outside.ReadFile(root, p)
 	if err != nil || !utf8.Valid(raw) || bytes.IndexByte(raw, 0) >= 0 {
 		return nil, true, false
 	}

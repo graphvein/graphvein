@@ -65,15 +65,17 @@ var refusalForms = []refusalForm{
 	// prisma/discover.go: "<package.json>: no Prisma schema is proven for
 	// this package: <why>".
 	{"prisma-package", "prisma", codeModelNotProven, msgHas(": no Prisma schema is proven for this package: ")},
-	// prisma/discover.go: "<n> .prisma file(s) are outside every
-	// discovered Prisma schema and not read: <files>".
-	{"prisma-outside", "prisma", codeModelUnread, msgHas(" .prisma file(s) are outside every discovered Prisma schema and not read: ")},
+	// prisma/discover.go: "<n> .prisma file(s) not read, because ...:
+	// <files>".
+	{"prisma-outside", "prisma", codeModelUnread, msgHas(" .prisma file(s) not read, because no package.json or pyproject.toml beside them shows a version of Prisma that Graphvein reads: ")},
+	// The same of an index made before extractors-73.
+	{"prisma-outside-73", "prisma", codeModelUnread, msgHas(" .prisma file(s) are outside every discovered Prisma schema and not read: ")},
 	// prisma/schema.go: "<file>:<line>: provider mongodb: collections are
 	// out of scope, no table is claimed".
 	{"prisma-mongodb", "prisma", codeModelUnread, msgEnds(": provider mongodb: collections are out of scope, no table is claimed")},
-	// drizzle/discover.go: "<package.json>: drizzle-orm <v>: the claim
-	// contract is verified for drizzle-orm 0.x only; ...".
-	{"drizzle-version", "drizzle", codeModelNotProven, msgHas(": drizzle-orm ", ": the claim contract is verified for drizzle-orm 0.x only")},
+	// drizzle/discover.go: "<package.json>: drizzle-orm <v>: only
+	// drizzle-orm 0.x is read, ...".
+	{"drizzle-version", "drizzle", codeModelNotProven, msgHas(": drizzle-orm ", ": only drizzle-orm 0.x is read")},
 	// drizzle/discover.go: "no Drizzle schema is proven for <config>: <why>".
 	{"drizzle-config", "drizzle", codeModelNotProven, func(_, m string) bool { return strings.HasPrefix(m, "no Drizzle schema is proven for ") }},
 	// drizzle/config.go (apply) via discover.go: a config with a dialect

@@ -19,7 +19,7 @@ export interface EntryTag {
 }
 
 function plural(n: number, one: string, many: string): string {
-  return `${String(n)} ${n === 1 ? one : many}`;
+  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 }
 
 /** UNKNOWN_TITLE names each summary unknown_reason for the tooltip. */
@@ -50,12 +50,14 @@ export function schemaEntryTag(summary: SchemaSummary | null): EntryTag | null {
   if (f === "none") {
     // T018f: a tool found but not read is never "none found".
     const unread = summary.unread_tools ?? [];
+    // Nor is a database library (row FN-S13).
     // T070: a model source found and refused is never "none found".
     const refused = summary.refused_sources ?? [];
     if (refused.length > 0) {
       return { text: "not read", tone: "muted", title: `${joinNames([...new Set(refused.map((r) => toolLabel(r.tool)))])} models found, not read (the Schema view gives the reason)` };
     }
     if (unread.length > 0) return { text: "not read yet", tone: "muted", title: `${unread.some((t) => t.tool === "alembic") ? "Alembic migrations" : unread.some((t) => t.tool === "prisma-migrate") ? "Prisma migrations" : unread.some((t) => t.tool === "drizzle-kit") ? "Drizzle migrations" : "Migrations"} found that Graphvein does not read yet` };
+    if (summary.not_read !== undefined) return { text: "not read", tone: "muted", title: summary.not_read.text };
     return { text: "none found", tone: "muted", title: "No sqlx migration set among the indexed manifests (this does not mean there is no database)" };
   }
   if (f !== "sets") {

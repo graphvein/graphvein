@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -20,6 +21,7 @@ func fixtureLines(t *testing.T, fixture string, kinds, codes []string) []string 
 	if err := os.CopyFS(root, os.DirFS("../../testdata/fixtures/"+fixture)); err != nil {
 		t.Fatal(err)
 	}
+	restoreInert(t, root)
 	s, opt := open(t), options(t)
 	emit(t, root, s, opt)
 	snapshot, err := s.Dump(context.Background(), "fixture")
@@ -29,6 +31,21 @@ func fixtureLines(t *testing.T, fixture string, kinds, codes []string) []string 
 	out := snapshotLines(snapshot, kinds, codes)
 	golden.Check(t, "../../testdata/fixtures/"+fixture+".golden.json", out)
 	return out
+}
+
+// restoreInert gives files stored under an inert name (openapi.yaml.fixture)
+// their real one.
+func restoreInert(t *testing.T, root string) {
+	t.Helper()
+	err := filepath.WalkDir(root, func(file string, _ os.DirEntry, err error) error {
+		if live, inert := strings.CutSuffix(file, ".fixture"); err == nil && inert {
+			return os.Rename(file, live)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
 }
 
 func snapshotLines(snapshot store.Snapshot, kinds, codes []string) []string {
@@ -114,5 +131,40 @@ func TestLoneAnyOperation(t *testing.T) {
 		"openapi_coverage: docs/shop.json: OpenAPI coverage: 2 operations; linked=2, ambiguous=0, unmatched=0, test_only=0, unresolved=0",
 		"openapi_coverage: engine/openapi.json: OpenAPI coverage: 3 operations; linked=0, ambiguous=0, unmatched=3, test_only=0, unresolved=0",
 		"openapi_coverage: partner/openapi.json: OpenAPI coverage: 2 operations; linked=0, ambiguous=0, unmatched=1, test_only=1, unresolved=0",
+	})
+}
+
+// TestDescriptionsOfServerPackages indexes the openapi-server-packages fixture
+// (row OA-R2): a server's routes in packages that its manifest names.
+func TestDescriptionsOfServerPackages(t *testing.T) {
+	got := fixtureLines(t, "openapi-server-packages", []string{"documents_route"}, []string{"openapi_coverage"})
+	wantLines(t, got, []string{
+		"documents_route: api_operation:apps/api/openapi.yaml#GET%20%2Ft212p%2Fhealth -> route:apps/api/index.ts#GET%20%2Ft212p%2Fhealth",
+		"documents_route: api_operation:apps/api/openapi.yaml#GET%20%2Ft212p%2Fusers%2Flist -> route:packages/users/index.ts#GET%20%2Flist",
+		"documents_route: api_operation:apps/api/openapi.yaml#GET%20%2Ft212p%2Fusers%2Forders%2Fopen -> route:packages/orders/index.ts#GET%20%2Fopen",
+		"documents_route: api_operation:apps/stock/openapi.yaml#GET%20%2Ft212p%2Fstock%2Fhealth -> route:apps/stock/index.js#GET%20%2Ft212p%2Fstock%2Fhealth",
+		"documents_route: api_operation:spring/app/openapi.yaml#GET%20%2Ft212p%2Fcarts -> route:spring/web/src/main/java/t212p/CartController.java#GET%20%2Ft212p%2Fcarts",
+		"documents_route: api_operation:spring/app/openapi.yaml#GET%20%2Ft212p%2Fcarts%2Fhealth -> route:spring/app/src/main/java/t212p/App.java#GET%20%2Ft212p%2Fcarts%2Fhealth",
+		"openapi_coverage: apps/api/openapi.yaml: OpenAPI coverage: 3 operations; linked=3, ambiguous=0, unmatched=0, test_only=0, unresolved=0",
+		"openapi_coverage: apps/stock/openapi.yaml: OpenAPI coverage: 2 operations; linked=1, ambiguous=0, unmatched=1, test_only=0, unresolved=0",
+		"openapi_coverage: spring/app/openapi.yaml: OpenAPI coverage: 2 operations; linked=2, ambiguous=0, unmatched=0, test_only=0, unresolved=0",
+	})
+}
+
+// TestDescriptionsOfSeveralServers indexes the openapi-several-servers
+// fixture (row OA-R2).
+func TestDescriptionsOfSeveralServers(t *testing.T) {
+	got := fixtureLines(t, "openapi-several-servers", []string{"documents_route"}, []string{"openapi_coverage"})
+	const users, invoices = "route:gateway/server.js#GET%20%2Ft212s%2Fusers", "route:gateway/server.js#GET%20%2Ft212s%2Finvoices"
+	wantLines(t, got, []string{
+		"documents_route: api_operation:docs/openapi.yaml#GET%20%2Ft212s%2Finvoices -> " + invoices,
+		"documents_route: api_operation:docs/openapi.yaml#GET%20%2Ft212s%2Fusers -> " + users,
+		"documents_route: api_operation:shop/api/openapi.yaml#GET%20%2Ft212s%2Forders -> route:shop/server.js#GET%20%2Ft212s%2Forders",
+		"documents_route: api_operation:web/openapi.yaml#GET%20%2Ft212s%2Fusers -> " + users,
+		"openapi_coverage: billing/api-spec/openapi.yaml: OpenAPI coverage: 1 operation; linked=0, ambiguous=0, unmatched=1, test_only=0, unresolved=0",
+		"openapi_coverage: docs/openapi.yaml: OpenAPI coverage: 2 operations; linked=2, ambiguous=0, unmatched=0, test_only=0, unresolved=0",
+		"openapi_coverage: shop/api/openapi.yaml: OpenAPI coverage: 2 operations; linked=1, ambiguous=0, unmatched=1, test_only=0, unresolved=0",
+		"openapi_coverage: user/apispec/openapi.yaml: OpenAPI coverage: 1 operation; linked=0, ambiguous=0, unmatched=1, test_only=0, unresolved=0",
+		"openapi_coverage: web/openapi.yaml: OpenAPI coverage: 1 operation; linked=1, ambiguous=0, unmatched=0, test_only=0, unresolved=0",
 	})
 }

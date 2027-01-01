@@ -331,10 +331,15 @@ type RelatedRaw struct {
 
 // GroupCount counts one group's items and what was counted but not listed.
 type GroupCount struct {
-	Group   string         `json:"group"`
-	Items   int            `json:"items"`
-	Changes map[string]int `json:"changes"`
-	Causes  map[string]int `json:"causes"`
+	Group string `json:"group"`
+	// Framework says for the group of the IPC records that they are channels
+	// and messages of an Electron app ("electron"), or both these and Tauri's
+	// ("mixed").
+	Framework string `json:"framework,omitempty"`
+	ipc       string
+	Items     int            `json:"items"`
+	Changes   map[string]int `json:"changes"`
+	Causes    map[string]int `json:"causes"`
 	// Moves are records equal under projection (G2).
 	Moves int `json:"moves"`
 	// OtherChanges are differences outside the row's user-level fields.

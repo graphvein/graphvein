@@ -2,7 +2,6 @@ package routes
 
 import (
 	"fmt"
-	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -546,6 +545,7 @@ func (h *loginHost) Call(c *logincheck.Call) (logincheck.Effect, bool) {
 					if a := arg(0); a.K == logincheck.Text && logincheck.CredentialName(a.S) {
 						return does(missing(true))
 					}
+					return does(logincheck.Value{Held: arg(0).K != logincheck.Text})
 				}
 				return does(logincheck.Value{})
 			case goThingURL:
@@ -627,12 +627,18 @@ func (h *loginHost) ginCall(c *logincheck.Call) (logincheck.Effect, bool) {
 		return logincheck.Effect{Refuse: goWriteStatus(c.Args, 0)}, true
 	case "JSON", "IndentedJSON", "PureJSON", "SecureJSON", "AsciiJSON", "JSONP", "XML", "YAML", "TOML", "ProtoBuf", "String", "HTML", "Data", "DataFromReader", "Render", "Status":
 		return logincheck.Effect{Send: goWriteStatus(c.Args, 0)}, true
+	case "Negotiate":
+		return logincheck.Effect{Send: goWriteStatus(c.Args, 0)}, true
+	case "Error":
+		// A middleware that looks at c.Errors may answer with it.
+		return logincheck.Effect{Set: map[string]logincheck.Value{goErrorsHeld: {K: logincheck.Present}}}, true
 	case "Redirect":
 		return logincheck.Effect{Send: goSends(c, 1)}, true
 	case "GetHeader":
 		if cred {
 			return does(missing(true))
 		}
+		return does(logincheck.Value{Held: len(c.Args) > 0 && c.Args[0].K != logincheck.Text})
 	case "Query", "DefaultQuery":
 		return does(logincheck.Query(name))
 	case "GetQuery":
@@ -675,6 +681,48 @@ func (h *loginHost) ginCall(c *logincheck.Call) (logincheck.Effect, bool) {
 	}
 	return does(logincheck.Value{})
 }
+
+// goErrorsHeld marks in the request's store that gin's c.Error was called.
+const goErrorsHeld = "\x00gin.Errors"
+
+// ginEnds gives a way that ends with an error held by gin and without an
+// answer an unknown status: another middleware answers it.
+func ginEnds(ends []logincheck.End) []logincheck.End {
+	for i := range ends {
+		e := &ends[i]
+		if _, held := e.State[goErrorsHeld]; held && e.Without && e.Kind == logincheck.EndReturn && e.Status == "" {
+			e.Status = logincheck.StatusUnknown
+		}
+	}
+	return ends
+}
+
+// render is a call of go-chi/render, which answers with the status that
+// render.Status stored for the request, else with 200. What render.Render
+// answers stands in the method of the value it is given.
+func (h *loginHost) render(c *logincheck.Call, name string) (logincheck.Effect, bool) {
+	status := "200"
+	if v, ok := c.State[goRenderStatus]; ok {
+		status = goWriteStatus([]logincheck.Value{v}, 0)
+	}
+	switch name {
+	case "Status":
+		v := logincheck.Value{}
+		if len(c.Args) > 1 {
+			v = c.Args[1]
+		}
+		return logincheck.Effect{Set: map[string]logincheck.Value{goRenderStatus: v}}, true
+	case "NoContent":
+		return logincheck.Effect{Send: "204"}, true
+	case "JSON", "PlainText", "HTML", "Data", "XML":
+		return logincheck.Effect{Send: status}, true
+	case "Render", "RenderList", "Respond", "DefaultResponder":
+		return logincheck.Effect{Send: logincheck.StatusUnknown}, true
+	}
+	return does(logincheck.Value{})
+}
+
+const goRenderStatus = "\x00render.Status"
 
 // library is a call of a package outside the repository.
 func (h *loginHost) library(c *logincheck.Call, p string) (logincheck.Effect, bool) {
@@ -779,6 +827,9 @@ func (h *loginHost) library(c *logincheck.Call, p string) (logincheck.Effect, bo
 	}
 	if pkg == "github.com/deluan/rest" && (name == "RespondWithError" || name == "RespondWithJSON") {
 		return logincheck.Effect{Send: goWriteStatus(c.Args, 1)}, true
+	}
+	if pkg == "github.com/go-chi/render" {
+		return h.render(c, name)
 	}
 	if goQuiet(pkg) {
 		cred := false
@@ -1173,6 +1224,9 @@ func (h *loginHost) follow(f *logincheck.Function, args []logincheck.Value, stat
 		if a.S == goThingEcho {
 			return echoEnds(ends), ok
 		}
+		if a.S == goThingGin {
+			return ginEnds(ends), ok
+		}
 	}
 	return ends, ok
 }
@@ -1219,6 +1273,9 @@ func addJudged(way *logincheck.Way, s logincheck.Step, all []logincheck.Judged, 
 		if other.Cause == logincheck.CauseFunction && len(other.Unread) > 0 {
 			// What it hands the request to is what is not read.
 			way.AddStep(s)
+			if other.Refuses {
+				way.AddReason(logincheck.CauseSomeCases, s, "")
+			}
 			for _, u := range other.Unread {
 				way.AddReason(u.Cause, logincheck.Step{Name: u.Name, Function: u.Function, File: u.File, Line: u.Line, Place: s.Place}, u.Detail)
 			}
@@ -1495,7 +1552,7 @@ func goRecordNames(r *goRecord, name string) bool {
 // (LC-7), then the handler itself.
 func (h *loginHost) handler(way *logincheck.Way, reg *goRegistration, at goAt, state map[string]logincheck.Value, unread bool) {
 	if reg.static != "" {
-		way.ReadToEnd()
+		way.ReadToPackage(logincheck.OutsideFiles)
 		return
 	}
 	if reg.handler == nil || reg.oapi != nil {
@@ -1504,16 +1561,38 @@ func (h *loginHost) handler(way *logincheck.Way, reg *goRegistration, at goAt, s
 	}
 	e, more := h.wrappers(way, reg.handler, at, reg.call.Span, reg.file, logincheck.PlaceRoute, state, unread)
 	unread = unread || more
+	for depth := 0; depth < 4; depth++ {
+		inner := h.handedOn(at, e, reg.call.Span)
+		if inner == nil {
+			break
+		}
+		e, more = h.wrappers(way, inner, at, reg.call.Span, reg.file, logincheck.PlaceRoute, state, unread)
+		unread = unread || more
+	}
 	vs := h.value(at, e, reg.call.Span)
 	if len(vs) != 1 || vs[0].K != logincheck.Func {
 		name := goExprText(e)
 		if len(vs) == 1 && strings.HasPrefix(vs[0].S, goExternal) {
-			p := strings.TrimSuffix(strings.TrimPrefix(vs[0].S, goExternal), "()")
-			if i := strings.LastIndex(p, "."); i > strings.LastIndex(p, "/") && goQuiet(p[:i]) {
-				way.ReadToEnd()
+			p, called := strings.CutSuffix(strings.TrimPrefix(vs[0].S, goExternal), "()")
+			pkg := p
+			if i := strings.LastIndex(p, "."); i > strings.LastIndex(p, "/") {
+				pkg = p[:i]
+			}
+			switch {
+			case called && (p == "net/http.FileServer" || p == "net/http.FileServerFS"):
+				way.ReadToPackage(logincheck.OutsideFiles)
+				return
+			case called && p != "net/http.NotFoundHandler" && p != "net/http.RedirectHandler" && goQuiet(pkg):
+				// What a package makes may run code of the repository: a
+				// router, or a wrapper around a handler.
+				way.AddReason(logincheck.CauseHandler, logincheck.Step{}, "")
 				return
 			}
-			way.AddReason(logincheck.CauseLibrary, logincheck.Step{Name: name, File: reg.file, Line: reg.call.Span.StartLine, Place: logincheck.PlaceRoute}, path.Dir(p+"/"))
+			if pkg != p && goQuiet(pkg) {
+				way.ReadToPackage(pkg)
+				return
+			}
+			way.AddReason(logincheck.CauseLibrary, logincheck.Step{Name: name, File: reg.file, Line: reg.call.Span.StartLine, Place: logincheck.PlaceRoute}, pkg)
 			return
 		}
 		way.AddReason(logincheck.CauseHandler, logincheck.Step{}, "")
@@ -1529,6 +1608,27 @@ func (h *loginHost) handler(way *logincheck.Way, reg *goRegistration, at goAt, s
 	j := logincheck.Judge(ends, ok, logincheck.Handler)
 	j.Ask(ends, logincheck.Handler, func(y logincheck.Reply) ([]logincheck.End, bool) { return h.follow(f, args, state, y) })
 	addHandler(way, h, f, args, state, j, unread)
+}
+
+// goHandsOn are wrappers of the standard library that ask for no login and run
+// the handler they get, by the argument that is the handler.
+var goHandsOn = map[string]int{"net/http.StripPrefix": 1, "net/http.TimeoutHandler": 0, "net/http.MaxBytesHandler": 0, "net/http.AllowQuerySemicolons": 0}
+
+// handedOn is the handler inside a wrapper of goHandsOn, nil for anything
+// else.
+func (h *loginHost) handedOn(at goAt, e *facts.GoExpr, span contract.Span) *facts.GoExpr {
+	if e == nil || e.Kind != facts.GoCall || e.Callee == nil {
+		return nil
+	}
+	vs := h.value(at, e.Callee, span)
+	if len(vs) != 1 {
+		return nil
+	}
+	p, external := strings.CutPrefix(vs[0].S, goExternal)
+	if i, ok := goHandsOn[p]; external && ok && i < len(e.Args) {
+		return &e.Args[i]
+	}
+	return nil
 }
 
 // addHandler ends the way with what the handler does.
@@ -1548,6 +1648,11 @@ func addHandler(way *logincheck.Way, h logincheck.Host, f *logincheck.Function, 
 		way.AddJudged(s, "LC-3", j)
 	case logincheck.Undecided:
 		if j.Cause == logincheck.CauseFunction && len(j.Unread) > 0 {
+			if j.Refuses {
+				at := s
+				at.Place = logincheck.PlaceRoute
+				way.AddReason(logincheck.CauseSomeCases, at, "")
+			}
 			for _, u := range j.Unread {
 				place := logincheck.PlaceHandler
 				if u.File != f.File {

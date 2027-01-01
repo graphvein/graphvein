@@ -17,6 +17,10 @@ func (p Plan) Write(w io.Writer, s System) {
 	switch p.State {
 	case Connected:
 		switch {
+		case p.Open != "":
+			fmt.Fprintf(w, "%s has %s as %q, but it is not certain that %s uses it: %s. %s\n", name, what, p.Name, name, p.Open, p.advice)
+		case p.offFile != "":
+			fmt.Fprintf(w, "%s has %s as %q, but it is switched off in %s.\n", name, what, p.Name, p.shown(p.offFile))
 		case p.Off:
 			fmt.Fprintf(w, "%s has %s as %q, but it is switched off there.\n", name, what, p.Name)
 		case p.Pending:
@@ -24,8 +28,11 @@ func (p Plan) Write(w io.Writer, s System) {
 		default:
 			fmt.Fprintf(w, "%s is connected to %s as %q.\n", name, what, p.Name)
 		}
+		for _, n := range p.about {
+			fmt.Fprintln(w, n)
+		}
 		p.writeUnread(w)
-		fmt.Fprintf(w, "Check:  %s\nUndo:   %s\n", p.Agent.Check, s.again(p, true))
+		fmt.Fprintf(w, "Check:  %s%s\nUndo:   %s\n", p.Agent.Check, p.Agent.then, s.again(p, true))
 		return
 	case Absent:
 		files, has, certainly := p.shown(p.File), "has", ""
@@ -39,6 +46,9 @@ func (p Plan) Write(w io.Writer, s System) {
 			certainly = "certainly "
 		}
 		fmt.Fprintf(w, "%s %s no entry that %sstarts %s.\n", files, has, certainly, s.server(p.Target))
+		for _, n := range p.Stays {
+			fmt.Fprintln(w, n)
+		}
 		p.WriteUnclear(w)
 		return
 	}
@@ -49,13 +59,19 @@ func (p Plan) Write(w io.Writer, s System) {
 	}
 	fmt.Fprintln(w)
 	switch {
+	case p.Refused != "":
+		fmt.Fprintln(w, p.Refused)
+		return
 	case p.Install:
-		launch := s.Launch()
+		launch, first := s.Launch(), ""
+		if len(launch) == 1 {
+			launch, first = []string{"pnpm"}, "  pnpm remove -g graphvein\n"
+		}
 		c := []string{"graphvein", "connect", p.Agent.ID}
 		if p.Target.Project {
 			c = append(c, "--project")
 		}
-		fmt.Fprintf(w, "Install Graphvein first:\n\n  npm install -g graphvein\n  %s\n\n", s.shell(append(c, s.typed(p.Target.Path))))
+		fmt.Fprintf(w, "Install Graphvein first:\n\n%s  npm install -g graphvein\n  %s\n\n", first, s.shell(append(c, s.typed(p.Target.Path))))
 		fmt.Fprintf(w, "On Windows, not every agent can start Graphvein through %s.\n", launch[0])
 		return
 	case len(p.Commands) > 0:
@@ -81,7 +97,7 @@ func (p Plan) Write(w io.Writer, s System) {
 			fmt.Fprintf(w, "  %s\n", line)
 		}
 	}
-	if p.State != Remove || len(p.Stays)+len(p.Unclear)+len(p.Unread) > 0 {
+	if p.State != Remove || len(p.Notes)+len(p.Stays)+len(p.Unclear)+len(p.Unread) > 0 {
 		fmt.Fprintln(w)
 	}
 	if p.missing != "" {
@@ -90,6 +106,8 @@ func (p Plan) Write(w io.Writer, s System) {
 	if p.State != Remove {
 		top := s.top(p.Target.Path)
 		switch {
+		case p.offFile != "":
+			fmt.Fprintf(w, "The entry is switched off in %s, and this change leaves it switched off.\n", p.shown(p.offFile))
 		case p.Off:
 			fmt.Fprintf(w, "The entry is switched off there, and this change leaves it switched off.\n")
 		case p.everyDir:
@@ -105,7 +123,7 @@ func (p Plan) Write(w io.Writer, s System) {
 	}
 	p.WriteUnclear(w)
 	if p.State != Remove {
-		fmt.Fprintf(w, "Check:  %s, after a restart of %s\nUndo:   %s\n", p.Agent.Check, name, s.again(p, true))
+		fmt.Fprintf(w, "Check:  %s, after %s%s\nUndo:   %s\n", p.Agent.Check, p.Agent.reload(), p.Agent.then, s.again(p, true))
 	}
 }
 
@@ -135,6 +153,9 @@ func (p Plan) ByHand(s System) string {
 		}
 		return fmt.Sprintf("%s. To disconnect, delete %s yourself.", capital(p.Manual), what)
 	}
+	if p.advice != "" {
+		return capital(p.Manual) + ". " + p.advice
+	}
 	if p.maybe {
 		return fmt.Sprintf("Nothing was changed: %s. If it does not, please make this change yourself.", p.Manual)
 	}
@@ -146,13 +167,25 @@ func (p Plan) ByHand(s System) string {
 func (p Plan) Done() string {
 	switch {
 	case p.State != Remove && p.Off:
-		return fmt.Sprintf("Done. The entry %q is still switched off in %s; switch it on to use Graphvein.", p.Name, p.shown(p.File))
+		in := p.File
+		if p.offFile != "" {
+			in = p.offFile
+		}
+		return fmt.Sprintf("Done. The entry %q is still switched off in %s; switch it on to use Graphvein.", p.Name, p.shown(in))
 	case p.State != Remove:
-		return fmt.Sprintf("Done. Restart %s to use Graphvein.", p.Agent.Name)
+		return fmt.Sprintf("Done. %s to use Graphvein.", p.Agent.now())
 	case len(p.Stays)+len(p.Unclear) > 0:
 		return fmt.Sprintf("Done. Removed %s from %s. The other entries named above are still there.", entriesText(p.Names), p.shown(p.File))
 	}
-	return fmt.Sprintf("Done. Removed %s from %s. Restart %s to apply it.", entriesText(p.Names), p.shown(p.File), p.Agent.Name)
+	return fmt.Sprintf("Done. Removed %s from %s. %s to apply it.", entriesText(p.Names), p.shown(p.File), p.Agent.now())
+}
+
+// now is what the user does after a change.
+func (a Agent) now() string {
+	if a.restart != "" {
+		return "Run " + a.restart
+	}
+	return "Restart " + a.Name
 }
 
 // holding are the unclear entries whose text holds the target's path: a new

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { ABSENT_GLYPH, MARKER_ORDER, MARKERS } from "@/lib/markers";
 import { CHANGE_GLYPHS } from "@/sections/changes/chips";
-import { MarkerHelp, markerHelpRows } from "@/sections/help/MarkerHelp";
+import { MarkerHelp, mapHelpRows, markerHelpRows } from "@/sections/help/MarkerHelp";
 
 describe("Help icon table (T117 A')", () => {
   it("has one row per marker, in column order, then the dash and the change signs", () => {
@@ -31,5 +31,13 @@ describe("Help icon table (T117 A')", () => {
     // Absent and unknown never look alike.
     expect(within(table.querySelector('[data-marker="unknown"]') as HTMLElement).queryByText(ABSENT_GLYPH)).toBeNull();
     expect(screen.getByTestId("help-icons").textContent).toContain("callers not modelled: invoked from outside the repository");
+  });
+
+  it("names every icon of the architecture map once", () => {
+    render(<MarkerHelp />);
+    const words = mapHelpRows().map((r) => r.words);
+    expect(new Set(words).size).toBe(words.length);
+    expect(words).toEqual(expect.arrayContaining(["Web app", "CLI", "Role not known", "Calls not linked"]));
+    expect(screen.getByTestId("help-map-icons").children).toHaveLength(words.length);
   });
 });

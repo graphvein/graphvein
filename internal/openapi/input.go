@@ -34,6 +34,11 @@ type Input struct {
 	SpecOperations []contract.Node
 	// PathValues are the user's explorer.path_values from graphvein.yaml.
 	PathValues []config.PathValue
+	// Shown are the hashes graphvein.yaml may keep for routes whose text has a
+	// hidden part, by identity, and Hides reports a file with one; both nil when
+	// nothing is known (row HM-7).
+	Shown map[string]string
+	Hides func(file string) bool
 	// Servers are the configured try-it environments (row OG-5, built by
 	// Servers); a base URL inferred from code is never one.
 	Servers []Server

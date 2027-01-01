@@ -32,7 +32,7 @@ var Foundation = Table{
 }
 
 // Tables lists the foundation table and each family's table.
-var Tables = []*Table{&Foundation, &TypeScriptTable, &PythonTable, &GoTable, &RustTable, &DeclaredTable}
+var Tables = []*Table{&Foundation, &TypeScriptTable, &EffectTable, &PythonTable, &GoTable, &RustTable, &DeclaredTable}
 
 var tagHook func(row string)
 

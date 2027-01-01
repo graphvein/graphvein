@@ -20,7 +20,7 @@ def compare(first, second):
     verified(first)
     verified(second)
     results = []
-    for name in ("html", "angular", "c_sharp", "dart", "javascript", "typescript", "tsx"):
+    for name in ("html", "angular", "c_sharp", "dart", "javascript", "typescript", "tsx", "go"):
         a = (first / f"wasitter-{name}.wasm").read_bytes()
         b = (second / f"wasitter-{name}.wasm").read_bytes()
         records = [json.loads((directory / f"{name}-build.json").read_text()) for directory in (first, second)]

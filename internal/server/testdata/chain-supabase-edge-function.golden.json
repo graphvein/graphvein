@@ -80,6 +80,48 @@
           {
             "file": "supabase/functions/report/main.ts",
             "span": {
+              "end_column": 38,
+              "end_line": 9,
+              "start_column": 18,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "file:supabase/functions/report/main.ts#supabase%2Ffunctions%2Freport%2Fmain.ts",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:supabase/functions/_shared/client.ts#reply",
+        "wording": "calls"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/report/main.ts",
+            "span": {
+              "end_column": 37,
+              "end_line": 9,
+              "start_column": 30,
+              "start_line": 9
+            }
+          }
+        ],
+        "from": "file:supabase/functions/report/main.ts#supabase%2Ffunctions%2Freport%2Fmain.ts",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
+        "to": "function:supabase/functions/report/main.ts#build",
+        "wording": "calls"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [
+          {
+            "file": "supabase/functions/report/main.ts",
+            "span": {
               "end_column": 77,
               "end_line": 5,
               "start_column": 25,
@@ -95,13 +137,7 @@
         "wording": "reads bucket"
       }
     ],
-    "ends": [
-      {
-        "member": "function:supabase/functions/_shared/client.ts#reply",
-        "row": "CH11",
-        "text": "? not modelled: no stored callee; supabase/functions/_shared/client.ts has 1 calls the indexer could not resolve, not followed (this function's calls may be among them)"
-      }
-    ],
+    "ends": [],
     "hidden_test": 0,
     "members": 4,
     "not_followed": {
@@ -231,7 +267,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "map": {

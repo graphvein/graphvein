@@ -21,6 +21,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/outboundlink"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/helpkind"
+	"github.com/graphvein/graphvein/internal/openapi"
 	"github.com/graphvein/graphvein/internal/secretclass"
 	"github.com/graphvein/graphvein/internal/store"
 	"go.yaml.in/yaml/v3"
@@ -315,23 +316,29 @@ func (d *helpData) previewRoutePrefix(out *previewResponse, q *helpkind.Question
 		return nil
 	}
 	out.Checks = append(out.Checks, "the answer is a valid path")
-	var mount *struct{ reg, covers string }
-	for _, m := range d.doc.Mounts {
+	var mount *openapi.Mount
+	for i, m := range d.doc.Mounts {
 		if m.Key == q.Key {
-			mount = &struct{ reg, covers string }{m.Registration, m.Covers}
+			mount = &d.doc.Mounts[i]
 		}
 	}
 	if mount == nil {
 		refuse(out, "the hop is not in the latest index")
 		return nil
 	}
-	if mount.covers == routepaths.MountCoversNothing && out.Value != "/" {
+	if mount.Covers == routepaths.MountCoversNothing && out.Value != "/" {
 		refuse(out, routepaths.DeclaredPrefixReasonText(routepaths.PrefixAddsNothing))
 		return nil
 	}
 	out.Checks = append(out.Checks, "the latest index has the line that adds this path")
-	decl := config.RoutePrefix{Hop: q.Key, Value: out.Value, Registration: mount.reg}
+	decl := config.RoutePrefix{Hop: q.Key, Value: out.Value, Registration: mount.Registration}
+	if d.marks.Hides(mount.File) {
+		decl.Registration = routepaths.ShownRegistration(mount.Key, mount.Hop)
+	}
 	text, err := config.SetRoutePrefix(d.cfgText, decl)
+	if err == nil {
+		text, err = d.marks.Renew(text, d.cfg, d.doc.Mounts)
+	}
 	if err != nil {
 		refuse(out, err.Error())
 		return nil
@@ -542,8 +549,12 @@ func (d *helpData) previewUnplaced(out *previewResponse, q *helpkind.Question) e
 }
 
 func (d *helpData) previewIgnore(opt Options, rd *reader, out *previewResponse, q *helpkind.Question) error {
+	noun := "folder"
+	if !strings.HasSuffix(q.Key, "/") {
+		noun = "file"
+	}
 	if out.Value != "yes" {
-		refuse(out, "nothing to write: the folder stays in the index")
+		refuse(out, "nothing to write: the "+noun+" stays in the index")
 		return nil
 	}
 	folder := q.Key
@@ -551,7 +562,7 @@ func (d *helpData) previewIgnore(opt Options, rd *reader, out *previewResponse, 
 	// declaration anchors to.
 	for _, w := range d.cfg.Clients.Wrappers {
 		if strings.HasPrefix(w.Module, folder) {
-			refuse(out, "clients.wrappers declares a function in "+w.Module+", inside this folder")
+			refuse(out, "clients.wrappers declares a function in "+w.Module+", inside this "+noun)
 			return nil
 		}
 	}
@@ -559,7 +570,7 @@ func (d *helpData) previewIgnore(opt Options, rd *reader, out *previewResponse, 
 	if err != nil {
 		return err
 	}
-	line := "/" + folder
+	line := ignoreLine(folder)
 	text := string(data)
 	for _, l := range strings.Split(text, "\n") {
 		if strings.TrimSpace(l) == line || strings.TrimSpace(l) == strings.TrimSuffix(line, "/") {
@@ -581,7 +592,7 @@ func (d *helpData) previewIgnore(opt Options, rd *reader, out *previewResponse, 
 		items = append(items, previewItem{Change: "removed", Name: e.File, File: e.File})
 	}
 	out.Items = listOf(items, 50)
-	out.Checks = append(out.Checks, "no call in this folder links to a route", "none of your earlier answers is about a file in this folder")
+	out.Checks = append(out.Checks, "no call in this "+noun+" links to a route", "none of your earlier answers is about "+map[string]string{"folder": "a file in this folder", "file": "this file"}[noun])
 	out.NotRun = append(out.NotRun, "the exact number of records left out, which is known when you index again")
 	return nil
 }
@@ -1209,7 +1220,7 @@ func (d *helpData) previewRemoveOne(opt Options, out *previewResponse, q *helpki
 		if rerr != nil {
 			return rerr
 		}
-		line := "/" + q.Key
+		line := ignoreLine(q.Key)
 		if q.Kind == helpkind.IncludeFolder {
 			line = q.Declared.Value
 		}
@@ -1234,6 +1245,9 @@ func (d *helpData) previewRemoveOne(opt Options, out *previewResponse, q *helpki
 			out.Next = "The next index run decides by the folder's name again whether it is read."
 		} else {
 			out.Next = "The next index run reads the folder's files again."
+			if !strings.HasSuffix(q.Key, "/") {
+				out.Next = "The next index run reads the file again."
+			}
 		}
 		// The folder need not be in the latest index, and nothing here
 		// depends on the running program.

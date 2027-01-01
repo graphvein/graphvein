@@ -1046,7 +1046,7 @@ type PortableState =
   | { kind: "failed"; check: StoreCheck; code: string; message: string };
 
 function plural(n: number, one: string, many: string): string {
-  return n === 1 ? `1 ${one}` : `${String(n)} ${many}`;
+  return n === 1 ? `1 ${one}` : `${n.toLocaleString("en-US")} ${many}`;
 }
 
 /** PortableDialog previews and runs a portable switch (WS-60): the

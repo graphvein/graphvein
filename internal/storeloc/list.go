@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"sort"
 
+	"github.com/graphvein/graphvein/internal/store/sqlite"
 	"github.com/graphvein/graphvein/internal/workspace"
 )
 
@@ -17,7 +18,7 @@ type Store struct {
 	// was moved, renamed or deleted); the store stays until the user
 	// removes it (graphvein store list says "not found").
 	FolderFound bool
-	// Size is the bytes of index.db and its -wal file.
+	// Size is the bytes of the index and its parse cache (sqlite.Files).
 	Size int64
 	// Page is true when the overview page of the user's agent is kept
 	// beside the index.
@@ -49,7 +50,7 @@ func (r *Resolver) List(folders ...string) ([]Store, error) {
 			_, err := os.Stat(folder)
 			s.FolderFound = !errors.Is(err, fs.ErrNotExist)
 		}
-		s.Size = fileSize(path) + fileSize(path+"-wal")
+		s.Size = sqlite.Size(path)
 		s.Page = folder != "" && r.HasPage(s.Location)
 		out = append(out, s)
 	}

@@ -1,0 +1,1 @@
+{ "name": "effect-http-v4", "private": true, "type": "module", "bin": { "effect-http": "src/main.ts" }, "dependencies": { "effect": "4.2.1" } }

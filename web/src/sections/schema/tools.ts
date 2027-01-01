@@ -18,6 +18,9 @@ const LABELS: Record<string, string> = {
   sequelize: "Sequelize",
   typeorm: "TypeORM",
   diesel: "Diesel",
+  sqlmodel: "SQLModel",
+  sqlalchemy: "SQLAlchemy",
+  django: "Django",
 };
 
 /** toolLabel is a schema tool's name for a reader ("Prisma" for
@@ -25,6 +28,16 @@ const LABELS: Record<string, string> = {
  * gorm-v1); an unknown tool is shown as sent. */
 export function toolLabel(tool: string): string {
   return LABELS[tool] ?? tool;
+}
+
+/** FILES names the files a tool's models are written in. */
+const FILES: Record<string, string> = { sqlmodel: "Python", sqlalchemy: "Python", django: "Python", drizzle: "TypeScript", typeorm: "TypeScript", sequelize: "TypeScript or JavaScript", supabase_types: "TypeScript", prisma: "Prisma", gorm: "Go", diesel: "Rust" };
+
+/** modelFiles is "TypeScript files" for Drizzle, "files" for a tool it does
+ * not know. */
+export function modelFiles(tool: string | null): string {
+  const kind = tool === null ? undefined : FILES[tool];
+  return kind === undefined ? "files" : `${kind} files`;
 }
 
 /** MIGRATION_TOOLS are the unread_tools ids that name migrations (every

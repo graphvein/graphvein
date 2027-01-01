@@ -1,0 +1,15 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+edit_session = { path = "vendor/es" }
+local = { path = "libs/local" }
+patched = "1"
+patched2 = "1"
+serde = "1"
+
+[patch.crates-io]
+patched = { path = "vendor/patched" }
+patched2 = { path = "crates/patched2" }

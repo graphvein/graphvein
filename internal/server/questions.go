@@ -218,6 +218,7 @@ type helpData struct {
 	cfg      config.Config
 	cfgErr   error
 	cfgText  []byte
+	marks    *TextMarks
 	hashes   map[string]string
 	routes   []contract.Node
 	calls    []contract.Node
@@ -406,6 +407,9 @@ func loadHelpData(ctx context.Context, opt Options, rd *reader) (*helpData, erro
 		return nil, err
 	}
 	d.read = &confinedReader{root: opt.Root, hashes: d.hashes, reads: map[string]fileRead{}}
+	if d.marks, err = NewTextMarks(ctx, rd.s, opt.Repository, opt.Root); err != nil {
+		return nil, err
+	}
 	if opt.noCheckout {
 		d.cfg = config.Defaults()
 	} else {
@@ -415,6 +419,9 @@ func loadHelpData(ctx context.Context, opt Options, rd *reader) (*helpData, erro
 		}
 		d.cfgText = data
 		d.cfg, d.cfgErr = opt.loadConfig()
+	}
+	if d.cfg.Tests, err = rd.testRules(d.cfg.Tests); err != nil {
+		return nil, err
 	}
 	if d.routes, err = rd.nodes("route"); err != nil {
 		return nil, err
@@ -755,7 +762,7 @@ func (d *helpData) routePrefixQuestions() []helpkind.Question {
 		q.Gain = helpkind.Gain{Unit: helpkind.UnitReadsMore, Method: "route_prefix.v1", Total: m.Routes + links, Parts: map[string]int{"routes_placed": m.Routes, "links_changed": links}}
 		if p, ok := declared[m.Key]; ok {
 			q.Declared = &helpkind.Declared{Value: p.Value, Line: p.Line, Used: true}
-			if p.Registration != m.Registration {
+			if !routepaths.FitsRegistration(p.Registration, m.Registration, m.Key, m.Hop) {
 				reason := routepaths.DeclaredPrefixReasonText(routepaths.PrefixChanged)
 				q.Declared.Used, q.Declared.Reason = false, &reason
 			}
@@ -2633,80 +2640,134 @@ const (
 
 // Leave out folder (rows HR-29, HR-30): build output and copies only.
 
-var bundleName = regexp.MustCompile(`(\.min\.js$|\.bundle\.js$|/chunks/|_next/static/|(^|/)versioned_docs/version-[^/]+/)`)
+var bundleName = regexp.MustCompile(`(\.min\.js$|\.bundle\.js$|/chunks/(?:.*/)?[^/]+\.(?:[cm]?js|css|map)$|_next/static/|(^|/)versioned_docs/version-[^/]+/)`)
 
-// ignoreFolder is the folder (at most two path segments) of a file.
-func ignoreFolder(p string) string {
-	parts := strings.Split(path.Dir(p), "/")
-	if len(parts) > 2 {
-		parts = parts[:2]
+// What a file or folder looks like when it is offered to be left out. The
+// second text is the one for a single file.
+var (
+	looksBundled   = [2]string{"bundled files (.min.js, chunks/, _next/static/)", "a bundled file (.min.js, chunks/, _next/static/)"}
+	looksVersioned = [2]string{"a versioned copy of the documentation", "a versioned copy of the documentation"}
+	looksGenerated = [2]string{"committed bundler output: their calls are recorded, not linked", "committed bundler output: its calls are recorded, not linked"}
+)
+
+// maxIgnoredFiles bounds the questions about a single file, the ones with most
+// records first: each adds little.
+const maxIgnoredFiles = 20
+
+// leaveOut is a folder or a file to be left out, with every file that its line
+// takes out of the index.
+type leaveOut struct {
+	// key is what the line names below its first "/": a folder ends in "/".
+	key   string
+	files []string
+	looks [2]string
+}
+
+func (l leaveOut) folder() bool { return strings.HasSuffix(l.key, "/") }
+
+// ignoreLine is the line of the root .graphveinignore that leaves out key and
+// nothing else: the characters of a pattern are escaped ("web/[id]/").
+func ignoreLine(key string) string {
+	return "/" + strings.NewReplacer(`\`, `\\`, `*`, `\*`, `?`, `\?`, `[`, `\[`).Replace(key)
+}
+
+// ignoredKey is the file or folder such a line names, "" for any other line.
+func ignoredKey(line string) string {
+	key, ok := strings.CutPrefix(line, "/")
+	if !ok {
+		return ""
 	}
-	return strings.Join(parts, "/")
+	if key = strings.NewReplacer(`\\`, `\`, `\*`, `*`, `\?`, `?`, `\[`, `[`).Replace(key); ignoreLine(key) != line {
+		return ""
+	}
+	return key
+}
+
+// leaveOuts gives each file that looks like build output or a copy the
+// lowest folder that holds only such files, all of them as far up as that is
+// true, or the file itself (row HR-29).
+func leaveOuts(files []string, looks map[string][2]string) []leaveOut {
+	below, output := map[string]int{}, map[string]int{}
+	above := func(p string, each func(dir string)) {
+		for dir := path.Dir(p); dir != "." && dir != "/"; dir = path.Dir(dir) {
+			each(dir)
+		}
+	}
+	for _, p := range files {
+		_, is := looks[p]
+		above(p, func(dir string) {
+			if below[dir]++; is {
+				output[dir]++
+			}
+		})
+	}
+	by := map[string]*leaveOut{}
+	for _, p := range files {
+		l, is := looks[p]
+		if !is {
+			continue
+		}
+		key, count := p, 0
+		above(p, func(dir string) {
+			// A folder with no further file is the same folder one step up.
+			if below[dir] == output[dir] && output[dir] > count {
+				key, count = dir+"/", output[dir]
+			}
+		})
+		if by[key] == nil {
+			by[key] = &leaveOut{key: key, looks: l}
+		}
+		by[key].files = append(by[key].files, p)
+	}
+	out := make([]leaveOut, 0, len(by))
+	for _, l := range by {
+		sort.Strings(l.files)
+		out = append(out, *l)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].key < out[j].key })
+	return out
 }
 
 func (d *helpData) ignoreQuestions(rd *reader) ([]helpkind.Question, error) {
-	folders := map[string]map[string]bool{}
-	why := map[string]string{}
-	add := func(file, reason string) {
-		f := ignoreFolder(file)
-		if f == "." {
-			return
-		}
-		if folders[f] == nil {
-			folders[f] = map[string]bool{}
-		}
-		folders[f][file] = true
-		if why[f] == "" {
-			why[f] = reason
-		}
-	}
+	looks := map[string][2]string{}
 	linked := map[string]bool{}
 	for _, c := range d.calls {
-		f := ignoreFolder(c.File)
-		if statusOf(c) == "linked" {
-			linked[f] = true
-		}
-		if statusOf(c) == "generated" {
-			add(c.File, "committed bundler output: their calls are recorded, not linked")
+		switch statusOf(c) {
+		case "linked":
+			linked[c.File] = true
+		case "generated":
+			looks[c.File] = looksGenerated
 		}
 	}
+	files := make([]string, 0, len(d.files))
 	for _, f := range d.files {
-		if bundleName.MatchString(f.Path) {
-			reason := "bundled files (.min.js, chunks/, _next/static/)"
+		files = append(files, f.Path)
+		if _, ok := looks[f.Path]; !ok && bundleName.MatchString(f.Path) {
+			looks[f.Path] = looksBundled
 			if strings.Contains(f.Path, "versioned_docs/") {
-				reason = "a versioned copy of the documentation"
+				looks[f.Path] = looksVersioned
 			}
-			add(f.Path, reason)
 		}
 	}
-	names := make([]string, 0, len(folders))
-	for f := range folders {
-		names = append(names, f)
-	}
-	sort.Strings(names)
 	var asked []string
 	for _, l := range strings.Split(string(d.ignoreText), "\n") {
 		if f := includeLine(l); f != "" {
 			asked = append(asked, f)
 		}
 	}
-	var out []helpkind.Question
-	for _, f := range names {
-		if linked[f] {
-			// Row HR-30: a folder whose calls link is read on purpose.
+	var out, single []helpkind.Question
+	for _, l := range leaveOuts(files, looks) {
+		if slices.ContainsFunc(l.files, func(p string) bool { return linked[p] }) {
+			// Row HR-30: code whose calls link is read on purpose.
 			continue
 		}
+		f := strings.TrimSuffix(l.key, "/")
 		if slices.ContainsFunc(asked, func(a string) bool { return a == f || strings.HasPrefix(f, a+"/") || strings.HasPrefix(a, f+"/") }) {
-			// So is one the user asked to read (row HR-53).
+			// So is a folder the user asked to read (row HR-53).
 			continue
 		}
-		files := make([]string, 0, len(folders[f]))
-		for p := range folders[f] {
-			files = append(files, p)
-		}
-		sort.Strings(files)
 		records := 0
-		for i, p := range files {
+		for i, p := range l.files {
 			if i >= 2000 {
 				break
 			}
@@ -2716,46 +2777,63 @@ func (d *helpData) ignoreQuestions(rd *reader) ([]helpkind.Question, error) {
 			}
 			records += len(nodes)
 		}
-		q := helpkind.Question{Kind: helpkind.IgnoreFolder, Key: f + "/", Records: records, Presets: []helpkind.Preset{}, Hidden: []helpkind.Hidden{}, Notes: []string{}, DependsOn: []string{}}
-		q.Question = fmt.Sprintf("Should Graphvein leave out `%s/`? Its %d %s like %s.", f, len(files), pluralWord(len(files), "file looks", "files look"), why[f])
-		for i, p := range files {
+		n := len(l.files)
+		q := helpkind.Question{Kind: helpkind.IgnoreFolder, Key: l.key, Records: records, Presets: []helpkind.Preset{}, Hidden: []helpkind.Hidden{}, Notes: []string{}, DependsOn: []string{}}
+		for i, p := range l.files {
 			if i < 3 {
 				q.Evidence = append(q.Evidence, helpkind.Evidence{File: p, Text: "indexed file"})
 			}
 		}
-		q.Presets = []helpkind.Preset{{ID: "yes", Value: "yes", Label: "Yes: leave " + f + "/ out of the index", Source: "choice", Count: records, Evidence: []helpkind.Evidence{}},
-			{ID: "no", Value: "no", Label: "No: it is part of the program", Source: "choice", Evidence: []helpkind.Evidence{}}}
+		q.Question = fmt.Sprintf("Should Graphvein leave out `%s`? Its %s files look like %s.", l.key, thousands(n), l.looks[0])
+		if n == 1 {
+			q.Question = fmt.Sprintf("Should Graphvein leave out `%s`? Its only file looks like %s.", l.key, l.looks[1])
+		}
 		q.Answer = helpkind.Answer{Form: "yes_no", Hint: "Choose yes when the folder is build output or a copy, not code to map.",
-			Example: "yes", Result: fmt.Sprintf("the next index run skips the %d %s in %s/", len(files), pluralWord(len(files), "file", "files"), f),
-			More: "A yes writes the line /" + f + "/ to .graphveinignore; the folder's records leave the map at the next index run."}
-		q.Gain = helpkind.Gain{Unit: helpkind.UnitLeftOut, Method: "ignore_folder.v1", Total: records, Parts: map[string]int{"records_left_out": records, "files": len(files)}}
-		for i, l := range strings.Split(string(d.ignoreText), "\n") {
-			if t := strings.TrimSpace(l); t == "/"+f+"/" || t == "/"+f {
+			Example: "yes", Result: fmt.Sprintf("the next index run skips the %s %s in %s", thousands(n), pluralWord(n, "file", "files"), l.key),
+			More: "A yes writes the line " + ignoreLine(l.key) + " to .graphveinignore; the folder's records leave the map at the next index run."}
+		if !l.folder() {
+			q.Question = fmt.Sprintf("Should Graphvein leave out `%s`? It looks like %s.", l.key, l.looks[1])
+			q.Answer.Hint = "Choose yes when the file is build output or a copy, not code to map."
+			q.Answer.Result = "the next index run skips " + l.key + " and no other file"
+			q.Answer.More = "A yes writes the line " + ignoreLine(l.key) + " to .graphveinignore; the file's records leave the map at the next index run."
+		}
+		q.Presets = []helpkind.Preset{{ID: "yes", Value: "yes", Label: "Yes: leave " + l.key + " out of the index", Source: "choice", Count: records, Evidence: []helpkind.Evidence{}},
+			{ID: "no", Value: "no", Label: "No: it is part of the program", Source: "choice", Evidence: []helpkind.Evidence{}}}
+		q.Gain = helpkind.Gain{Unit: helpkind.UnitLeftOut, Method: "ignore_folder.v2", Total: records, Parts: map[string]int{"records_left_out": records, "files": n}}
+		for i, line := range strings.Split(string(d.ignoreText), "\n") {
+			if t := strings.TrimSpace(line); t == ignoreLine(l.key) || t == ignoreLine(f) {
 				reason := "written; the files leave the index at the next index run"
 				q.Declared = &helpkind.Declared{Value: "yes", Line: i + 1, Used: true, Reason: &reason}
 			}
 		}
-		out = append(out, q)
+		if l.folder() || q.Declared != nil {
+			out = append(out, q)
+		} else {
+			single = append(single, q)
+		}
 	}
+	sort.SliceStable(single, func(i, j int) bool { return single[i].Records > single[j].Records })
+	out = append(out, single[:min(len(single), maxIgnoredFiles)]...)
 	// Answered: a root .graphveinignore line of the form the panel writes
-	// (/<folder>/, at most two segments) under which no file is stored
-	// (row HR-36), so the answer can be removed.
+	// (/<folder>/, or /<file> with the name of a bundle) under which no file is
+	// stored (row HR-36), so the answer can be removed.
 	stored := map[string]bool{}
 	for _, f := range d.files {
+		stored[f.Path] = true
 		for dir := path.Dir(f.Path); dir != "." && dir != "/"; dir = path.Dir(dir) {
 			stored[dir] = true
 		}
 	}
 	for i, l := range strings.Split(string(d.ignoreText), "\n") {
 		t := strings.TrimSpace(l)
-		if !strings.HasPrefix(t, "/") || !strings.HasSuffix(t, "/") || len(t) < 3 {
+		key := ignoredKey(t)
+		if !strings.HasSuffix(key, "/") && !bundleName.MatchString(key) || len(key) < 2 {
 			continue
 		}
-		folder := strings.Trim(t, "/")
-		if strings.Count(folder, "/") > 1 || strings.ContainsAny(folder, "*?[]!") || stored[folder] {
+		if stored[strings.TrimSuffix(key, "/")] {
 			continue
 		}
-		out = append(out, helpkind.Question{Kind: helpkind.IgnoreFolder, Key: folder + "/", Question: folder + "/ is left out of the index (" + ignoreFile + ").",
+		out = append(out, helpkind.Question{Kind: helpkind.IgnoreFolder, Key: key, Question: key + " is left out of the index (" + ignoreFile + ").",
 			Evidence: []helpkind.Evidence{{File: ignoreFile, Line: intPtr(i + 1), Text: t}}, Presets: []helpkind.Preset{}, Hidden: []helpkind.Hidden{}, Notes: []string{}, DependsOn: []string{},
 			Answer: helpkind.Answer{Form: "yes_no"}, Gain: helpkind.Gain{Unit: helpkind.UnitLeftOut, Method: "ignore_folder.v1", Parts: map[string]int{}},
 			Declared: &helpkind.Declared{Value: "yes", Line: i + 1, Used: true}})

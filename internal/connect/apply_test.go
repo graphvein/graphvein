@@ -4,7 +4,9 @@ package connect
 
 import (
 	"bytes"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -114,5 +116,43 @@ func TestClaudeFails(t *testing.T) {
 	}
 	if log, _ := os.ReadFile(filepath.Join(dir, "log")); string(log) != "remove 1\nadd 1\n" {
 		t.Errorf("%q", log)
+	}
+}
+
+// TestSweep: a write takes away what a stopped run left beside the file, and
+// nothing else.
+func TestSweep(t *testing.T) {
+	dir := t.TempDir()
+	gone := exec.Command("true")
+	if err := gone.Run(); err != nil {
+		t.Fatal(err)
+	}
+	dead, now := gone.Process.Pid, time.Now()
+	old := now.Add(-25 * time.Hour)
+	file := filepath.Join(dir, "config.toml")
+	put(t, file, "a", 0o600)
+	stay := map[string]time.Time{
+		fmt.Sprintf("config.toml.graphvein-%d", os.Getpid()): old, // runs
+		fmt.Sprintf("config.toml.graphvein-0%d", dead):       old,
+		fmt.Sprintf("config.toml.graphvein-%d.bak", dead):    old,
+		fmt.Sprintf("other.toml.graphvein-%d", dead):         old,
+		"config.toml.before-graphvein-20261227-100000":       old,
+		fmt.Sprintf("config.toml.graphvein-%d", dead):        now, // today
+	}
+	for _, age := range []time.Time{now, old} {
+		stay[fmt.Sprintf("config.toml.graphvein-%d", dead)] = age
+		for name, at := range stay {
+			put(t, filepath.Join(dir, name), "x", 0o600)
+			if err := os.Chtimes(filepath.Join(dir, name), at, at); err != nil {
+				t.Fatal(err)
+			}
+		}
+		sweep(file, now)
+		for name := range stay {
+			_, err := os.Stat(filepath.Join(dir, name))
+			if goes := name == fmt.Sprintf("config.toml.graphvein-%d", dead) && age == old; (err != nil) != goes {
+				t.Errorf("%s from %s: %v", name, age, err)
+			}
+		}
 	}
 }

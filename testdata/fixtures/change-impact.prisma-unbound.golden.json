@@ -110,6 +110,59 @@
             "confidence": 0.9,
             "distance": 1,
             "kind": "function",
+            "node": "function:src/raw.ts#rawTyped",
+            "provenance": "inferred",
+            "relation": "I8",
+            "seed": "table:prisma/schema.prisma#Tag",
+            "steps": [
+              {
+                "access": {
+                  "assumes": [
+                    "TA-V1",
+                    "TA-V3a"
+                  ],
+                  "column_use": null,
+                  "operations": [
+                    "select"
+                  ],
+                  "role": "executes",
+                  "rows": [
+                    "CT-Q1",
+                    "CT-Q2",
+                    "CT-R3"
+                  ],
+                  "tool": "sql",
+                  "verification": "oracle",
+                  "verification_wording": "verified by an oracle"
+                },
+                "confidence": 0.9,
+                "evidence": [
+                  {
+                    "file": "src/raw.ts",
+                    "span": {
+                      "end_column": 56,
+                      "end_line": 30,
+                      "start_column": 9,
+                      "start_line": 30
+                    }
+                  }
+                ],
+                "kind": "reads_table",
+                "provenance": "inferred",
+                "relation": "I8",
+                "removed": false,
+                "source": "function:src/raw.ts#rawTyped",
+                "target": "table:prisma/schema.prisma#Tag",
+                "via": null
+              }
+            ],
+            "wording": "may read this table"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.9,
+            "distance": 1,
+            "kind": "function",
             "node": "function:src/relations.ts#refusals",
             "provenance": "inferred",
             "relation": "I8",
@@ -401,6 +454,7 @@
           {
             "found": [
               "function:src/raw.ts#raw",
+              "function:src/raw.ts#rawTyped",
               "function:src/relations.ts#refusals",
               "function:src/users.ts#inTransaction",
               "method:src/users.ts#UserService.reads",
@@ -641,7 +695,7 @@
             }
           ],
           "untraversed": {
-            "contains": 7
+            "contains": 8
           }
         }
       },
@@ -715,6 +769,59 @@
               }
             ],
             "wording": "may write this table"
+          },
+          {
+            "claim": "may depend on",
+            "confidence": 0.9,
+            "distance": 1,
+            "kind": "function",
+            "node": "function:src/raw.ts#rawTyped",
+            "provenance": "inferred",
+            "relation": "I8",
+            "seed": "column:prisma/schema.prisma#Tag.label",
+            "steps": [
+              {
+                "access": {
+                  "assumes": [
+                    "TA-V1",
+                    "TA-V3a"
+                  ],
+                  "column_use": "not_extracted",
+                  "operations": [
+                    "select"
+                  ],
+                  "role": "executes",
+                  "rows": [
+                    "CT-Q1",
+                    "CT-Q2",
+                    "CT-R3"
+                  ],
+                  "tool": "sql",
+                  "verification": "oracle",
+                  "verification_wording": "verified by an oracle"
+                },
+                "confidence": 0.9,
+                "evidence": [
+                  {
+                    "file": "src/raw.ts",
+                    "span": {
+                      "end_column": 56,
+                      "end_line": 30,
+                      "start_column": 9,
+                      "start_line": 30
+                    }
+                  }
+                ],
+                "kind": "reads_table",
+                "provenance": "inferred",
+                "relation": "I8",
+                "removed": false,
+                "source": "function:src/raw.ts#rawTyped",
+                "target": "table:prisma/schema.prisma#Tag",
+                "via": null
+              }
+            ],
+            "wording": "may read this table"
           },
           {
             "claim": "may depend on",
@@ -1012,6 +1119,7 @@
           {
             "found": [
               "function:src/raw.ts#raw",
+              "function:src/raw.ts#rawTyped",
               "function:src/relations.ts#refusals",
               "function:src/users.ts#inTransaction",
               "method:src/users.ts#UserService.reads",
@@ -1115,7 +1223,7 @@
             }
           ],
           "untraversed": {
-            "contains": 7
+            "contains": 8
           }
         }
       },
@@ -1153,7 +1261,7 @@
       "hints": [],
       "id": "column:prisma/schema.prisma#Tag.label",
       "identity": "column:prisma/schema.prisma#Tag.label",
-      "impact_count": 6,
+      "impact_count": 7,
       "kind": "column",
       "labels": [],
       "name": "Tag.label",
@@ -1209,7 +1317,7 @@
       "hints": [],
       "id": "table:prisma/schema.prisma#Tag",
       "identity": "table:prisma/schema.prisma#Tag",
-      "impact_count": 7,
+      "impact_count": 8,
       "kind": "table",
       "labels": [],
       "name": "Tag",
@@ -1270,7 +1378,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -1525,7 +1633,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],

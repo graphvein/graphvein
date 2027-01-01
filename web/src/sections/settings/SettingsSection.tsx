@@ -66,6 +66,7 @@ import { STORAGE_ANCHOR, StorageSection } from "@/sections/settings/StorageSecti
 import { AddHelper } from "@/sections/unread/Questions";
 import { APPEARANCE_ANCHOR, AppearanceSection } from "@/sections/settings/AppearanceSection";
 import { PHASE_LABELS, slotLabel, type ReindexModel } from "@/shell/reindexModel";
+import { formatCount } from "@/lib/count";
 
 /** SettingsReindex is the shell's one re-index run (the same run the
  * top-bar control shows). */
@@ -927,7 +928,7 @@ function SaveBar({ count, words, onDiscard, onReview }: { count: number; words: 
         <>
           <span aria-hidden="true" className="size-2 flex-none rounded-full bg-brand" />
           <b className="font-semibold whitespace-nowrap" data-testid="settings-unsaved-count">
-            {count === 1 ? "1 change" : `${String(count)} changes`} to graphvein.yaml
+            {count === 1 ? "1 change" : `${formatCount(count)} changes`} to graphvein.yaml
           </b>
           <span className="min-w-0 truncate text-muted-foreground">{words}</span>
           <span className="flex-1" />

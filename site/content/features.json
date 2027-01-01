@@ -971,7 +971,7 @@
           "id": "connect",
           "heading": "Connect your agent with one command",
           "paras": [
-            "graphvein connect lists the coding agents it finds on your computer and the command that connects each: Claude Code, Codex, OpenCode, {t3code} and Google Antigravity. It shows the exact change to the agent's settings and makes it only after your yes. A copy of the settings file is kept, and --remove takes the connection out again."
+            "graphvein connect lists the coding agents it finds on your computer and the command that connects each: Claude Code, Codex, OpenCode, {t3code}, Google Antigravity, VS Code, Cline and Kilo Code. It shows the exact change to the agent's settings and makes it only after your yes. A copy of the settings file is kept, and --remove takes the connection out again."
           ],
           "transcript": "connect-codex.txt"
         },

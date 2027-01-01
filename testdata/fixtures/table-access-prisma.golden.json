@@ -16,8 +16,15 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "src/db.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "src/raw.ts",
-      "message": "15 calls could not be resolved without a type checker (external=2, unknown=13)",
+      "message": "17 calls could not be resolved without a type checker (external=2, unknown=15)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -31,7 +38,7 @@
     {
       "code": "unresolved_calls",
       "file": "src/users.ts",
-      "message": "29 calls could not be resolved without a type checker (external=0, unknown=29)",
+      "message": "30 calls could not be resolved without a type checker (external=0, unknown=30)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -187,6 +194,44 @@
       "provenance": "fact",
       "source": "file:src/raw.ts#src%2Fraw.ts",
       "target": "function:src/raw.ts#rawRefusals",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/raw.ts",
+          "span": {
+            "end_column": 1,
+            "end_line": 31,
+            "start_column": 0,
+            "start_line": 28
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/raw.ts#src%2Fraw.ts",
+      "target": "function:src/raw.ts#rawTyped",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/raw.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 27,
+            "start_column": 0,
+            "start_line": 27
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:src/raw.ts#src%2Fraw.ts",
+      "target": "type_alias:src/raw.ts#Named",
       "type": "edge"
     },
     {
@@ -1203,6 +1248,44 @@
       "provenance": "inferred",
       "source": "function:src/raw.ts#raw",
       "target": "table:prisma/schema.prisma#_PostToTag",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "src/raw.ts",
+          "span": {
+            "end_column": 108,
+            "end_line": 29,
+            "start_column": 8,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "inferred",
+      "source": "function:src/raw.ts#rawTyped",
+      "target": "table:prisma/schema.prisma#Post",
+      "type": "edge"
+    },
+    {
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "src/raw.ts",
+          "span": {
+            "end_column": 56,
+            "end_line": 30,
+            "start_column": 9,
+            "start_line": 30
+          }
+        }
+      ],
+      "kind": "reads_table",
+      "provenance": "inferred",
+      "source": "function:src/raw.ts#rawTyped",
+      "target": "table:prisma/schema.prisma#Tag",
       "type": "edge"
     },
     {
@@ -5616,6 +5699,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -5703,7 +5789,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -5726,7 +5812,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
-        "unresolved_calls_unknown": 13,
+        "unresolved_calls_unknown": 15,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:src/raw.ts#raw",
@@ -5857,10 +5943,30 @@
               "start_column": 8,
               "start_line": 23
             }
+          },
+          {
+            "caller": "function:src/raw.ts#rawTyped",
+            "name": "$queryRaw",
+            "span": {
+              "end_column": 108,
+              "end_line": 29,
+              "start_column": 8,
+              "start_line": 29
+            }
+          },
+          {
+            "caller": "function:src/raw.ts#rawTyped",
+            "name": "$queryRaw",
+            "span": {
+              "end_column": 56,
+              "end_line": 30,
+              "start_column": 9,
+              "start_line": 30
+            }
           }
         ]
       },
-      "content_hash": "sha256:f4c0fce14de979ec1373912ce7120f7030c2645d5e4f9228a60daac2d4e75dc0",
+      "content_hash": "sha256:67552e28460a6ccd311dad18348d34da79dbf33fdb0c2b85b939a91e44b8aa0a",
       "file": "src/raw.ts",
       "identity": "file:src/raw.ts#src%2Fraw.ts",
       "kind": "file",
@@ -5869,7 +5975,7 @@
       "qualified_name": "src/raw.ts",
       "span": {
         "end_column": 0,
-        "end_line": 25,
+        "end_line": 32,
         "start_column": 0,
         "start_line": 1
       },
@@ -6192,7 +6298,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 29,
+        "unresolved_calls_unknown": 30,
         "unresolved_unknown_call_sites": [
           {
             "caller": "method:src/users.ts#UserService.reads",
@@ -6482,6 +6588,16 @@
               "end_line": 60,
               "start_column": 2,
               "start_line": 60
+            }
+          },
+          {
+            "caller": "variable:src/users.ts#allTags",
+            "name": "findMany",
+            "span": {
+              "end_column": 44,
+              "end_line": 64,
+              "start_column": 23,
+              "start_line": 64
             }
           }
         ]
@@ -6811,6 +6927,65 @@
         "end_line": 24,
         "start_column": 0,
         "start_line": 16
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "exported": true,
+        "table_access": [
+          {
+            "assumes": [
+              "TA-V1",
+              "TA-V3a"
+            ],
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-Q1",
+              "CT-Q2",
+              "CT-R3"
+            ],
+            "target": "table:prisma/schema.prisma#Post",
+            "tool": "sql",
+            "verification": "oracle"
+          },
+          {
+            "assumes": [
+              "TA-V1",
+              "TA-V3a"
+            ],
+            "kind": "reads_table",
+            "operations": [
+              "select"
+            ],
+            "role": "executes",
+            "rows": [
+              "CT-Q1",
+              "CT-Q2",
+              "CT-R3"
+            ],
+            "target": "table:prisma/schema.prisma#Tag",
+            "tool": "sql",
+            "verification": "oracle"
+          }
+        ]
+      },
+      "content_hash": "sha256:02d69d20d0fa48f9cc0a013937346a8c54e98de37a60486605fcbd158aebe77f",
+      "file": "src/raw.ts",
+      "identity": "function:src/raw.ts#rawTyped",
+      "kind": "function",
+      "level": 4,
+      "name": "rawTyped",
+      "qualified_name": "rawTyped",
+      "span": {
+        "end_column": 1,
+        "end_line": 31,
+        "start_column": 0,
+        "start_line": 28
       },
       "type": "node"
     },
@@ -7775,7 +7950,8 @@
         "dependencies": [],
         "directory": "other",
         "ecosystem": "npm",
-        "name": "other"
+        "name": "other",
+        "private": true
       },
       "content_hash": "sha256:e508f9b65beffa79d0189b4839a1f620c8ea07ea847d004bf18082d680c227d3",
       "file": "other/package.json",
@@ -7798,9 +7974,13 @@
           "@prisma/client",
           "prisma"
         ],
+        "dev_dependencies": [
+          "prisma"
+        ],
         "directory": ".",
         "ecosystem": "npm",
         "name": "table-access-prisma",
+        "private": true,
         "workspaces": [
           "other"
         ]
@@ -8353,6 +8533,23 @@
         "end_line": 34,
         "start_column": 0,
         "start_line": 34
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:e8523a59f8877768097835203c7f70b302c2ba930b8690874ed12b40938ab7e0",
+      "file": "src/raw.ts",
+      "identity": "type_alias:src/raw.ts#Named",
+      "kind": "type_alias",
+      "level": 4,
+      "name": "Named",
+      "qualified_name": "Named",
+      "span": {
+        "end_column": 30,
+        "end_line": 27,
+        "start_column": 0,
+        "start_line": 27
       },
       "type": "node"
     },

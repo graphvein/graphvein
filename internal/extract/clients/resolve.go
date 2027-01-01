@@ -47,21 +47,9 @@ type resolver struct {
 	// (built on first use; docs/extract/clients.md "Build-time constant
 	// bases").
 	ambient map[string]bool
-	// importerWrites holds the module-level bindings another module
-	// member-writes (row CP-8), keyed by file and local name; a file key
-	// with an empty name marks every binding of a module written through
-	// a namespace import. Built on first use.
-	importerWrites map[[2]string]bool
-	// importerAliases holds the member paths another module may write
-	// through an alias or a member call (row CP-8, T094), keyed as
-	// importerWrites. Built with it.
-	importerAliases map[[2]string][]facts.MemberPath
-	importerEscapes map[[2]string]bool
-	// importerBeyondCall marks the escapes of importerEscapes that are not
-	// member calls alone; importerMemberCalls lists the names importers
-	// call as `O.m(…)` (row UB-2). Built with importerWrites.
-	importerBeyondCall  map[[2]string]bool
-	importerMemberCalls map[[2]string][]string
+	// importing is what other modules do with a module's bindings. Built on
+	// first use (indexImporters).
+	importing *importerIndex
 	// woRules, woWritten, woReached, woUnread, woFunctions and woLoaded serve the
 	// wrapper object rows (wrapper_objects.go): the test-scope rules, the
 	// places of production importers that write a module's default object
@@ -78,6 +66,8 @@ type resolver struct {
 	// texts are the masked texts and import statements of the files read so
 	// far (source_texts.go).
 	texts *sourceTexts
+	// effects are the requests of Effect's HTTP client.
+	effects map[string]EffectRequest
 	// unparsed are the files whose text no reading of whole files looks at,
 	// since the indexer did not parse them; parsed keeps parsedSources.
 	unparsed map[string]bool
@@ -263,12 +253,12 @@ func (r *resolver) binding(file string, scope int, name string) (facts.RouteBind
 	return facts.RouteBinding{}, 0, false
 }
 
-func (r *resolver) imported(b typescript.ExportBinding, depth int, seen map[string]bool) object {
+func (r *resolver) imported(b typescript.ExportBinding, depth int, seen resolving) object {
 	if b.Ambiguous {
 		return object{}
 	}
 	if b.External {
-		return object{kind: "external", file: b.File, name: b.Name}
+		return object{kind: "external", file: b.File, name: defaultExport(b.File, b.Name)}
 	}
 	if b.Namespace {
 		return object{kind: "namespace", file: b.File}
@@ -279,11 +269,21 @@ func (r *resolver) imported(b typescript.ExportBinding, depth int, seen map[stri
 	return object{}
 }
 
-func (r *resolver) resolve(file string, scope int, e expr, depth int, seen map[string]bool) object {
+// resolving are the expressions being resolved, to stop at a circle.
+type resolving map[resolved]bool
+
+type resolved struct {
+	file       string
+	scope      int
+	kind, name string
+	offset     int
+}
+
+func (r *resolver) resolve(file string, scope int, e expr, depth int, seen resolving) object {
 	if seen == nil {
-		seen = map[string]bool{}
+		seen = resolving{}
 	}
-	key := fmt.Sprintf("%s:%d:%s:%s:%d", file, scope, e.Kind, e.Name, e.Offset)
+	key := resolved{file, scope, e.Kind, e.Name, int(e.Offset)}
 	if seen[key] {
 		return object{}
 	}
@@ -324,7 +324,7 @@ func (r *resolver) resolve(file string, scope int, e expr, depth int, seen map[s
 			if v.name == "*" {
 				v.name = e.Name
 			} else {
-				v.name += "." + e.Name
+				v.name = defaultExport(v.file, v.name+"."+e.Name)
 			}
 			return v
 		}
@@ -412,6 +412,19 @@ func (r *resolver) resolve(file string, scope int, e expr, depth int, seen map[s
 	return object{}
 }
 
+// defaultExport is the name of an export without the second "default" of
+// require("axios").default: axios, got, ky and node-fetch give their default
+// export under this name too (axios: module.exports.default = axios).
+func defaultExport(library, name string) string {
+	switch library {
+	case "axios", libraryGot, libraryKy, libraryNodeFetch:
+		if rest, ok := strings.CutPrefix(name, "default.default"); ok && (rest == "" || rest[0] == '.') {
+			return "default" + rest
+		}
+	}
+	return name
+}
+
 func isAxios(v object) bool {
 	return v.kind == "axios" || v.kind == "external" && v.file == "axios" && v.name == "default"
 }
@@ -478,6 +491,10 @@ func (r *resolver) importLiteral(b typescript.ExportBinding, seen map[string]boo
 }
 
 func envMember(e expr) bool {
+	if e.Kind == pageSettingKind {
+		// Row ES-2: a value from outside the code, as an environment member.
+		return true
+	}
 	if e.Kind != "member_expression" || e.Object == nil {
 		return false
 	}

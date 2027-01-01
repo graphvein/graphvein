@@ -379,6 +379,8 @@ type Unresolved struct {
 	// (reason unresolved_base).
 	TemplatesAfterBase []string `json:"templates_after_base,omitempty"`
 	Unknown            Unknown  `json:"unknown"`
+	// Assumptions are what the known part of the path rests on.
+	Assumptions []Assumption `json:"assumptions,omitempty"`
 	// Keys are the explorer.path_values keys that would supply the
 	// unknown part, most specific first.
 	Keys []string `json:"keys"`

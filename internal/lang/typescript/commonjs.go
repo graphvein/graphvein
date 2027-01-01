@@ -1,14 +1,16 @@
 package typescript
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
 )
 
-// cacheCommonJS records the CommonJS exports a file writes at its top level
-// (T036, rows CJ-E1..CJ-E5 of docs/extract/routes.md): `module.exports = E`
+// cacheCommonJS records the CommonJS exports a file writes at its top level, or
+// at that of one function that runs at once (row CJ-E7, moduleBodies)
+// (T036, rows CJ-E1..CJ-E7 of docs/extract/routes.md): `module.exports = E`
 // and `exports.n = E` / `module.exports.n = E` as statements of the program
 // itself. Every other write of the exports object (inside a function or a
 // branch, a second write of one name, `exports = E`, a computed member,
@@ -31,13 +33,16 @@ func cacheCommonJS(root *parse.Node, r *facts.RouteFacts) {
 	// mixable stays true while every member write is
 	// `module.exports.n = E` after the one module write (row CJ-E5).
 	mixable := true
-	for _, statement := range root.Children {
+	// in is the function that a statement stands in (row CJ-E7), from the one of
+	// the first write: writes in two places are not read.
+	var in, from *moduleBody
+	statement := func(statement *parse.Node) {
 		if statement.Kind == "export_statement" {
 			esm = true
-			continue
+			return
 		}
 		if statement.Kind != "expression_statement" {
-			continue
+			return
 		}
 		for _, a := range statement.Children {
 			if a.Kind != "assignment_expression" {
@@ -48,7 +53,10 @@ func cacheCommonJS(root *parse.Node, r *facts.RouteFacts) {
 				continue
 			}
 			recorded[a.Start] = true
-			written = true
+			if written && from != in {
+				out.Unread = true
+			}
+			written, from = true, in
 			value := routeExpr(a.Fields["right"])
 			switch {
 			case target == "module" && member == "":
@@ -72,6 +80,22 @@ func cacheCommonJS(root *parse.Node, r *facts.RouteFacts) {
 				// `exports = E` rebinds the local name only.
 				out.Unread = true
 			}
+		}
+	}
+	for _, c := range root.Children {
+		statement(c)
+	}
+	bodies := moduleBodies(root)
+	for i := range bodies {
+		in = &bodies[i]
+		for _, c := range in.statements {
+			statement(c)
+		}
+	}
+	if from != nil {
+		out.Scope = slices.IndexFunc(r.Scopes, func(s facts.RouteScope) bool { return s.Function && s.Start == int(from.function.Start) })
+		if out.Scope <= 0 {
+			out.Scope, out.Unread = 0, true
 		}
 	}
 	var walk func(*parse.Node)
@@ -115,7 +139,7 @@ func cacheCommonJS(root *parse.Node, r *facts.RouteFacts) {
 			out.Unread = true
 		}
 	}
-	if written && !out.Unread && exportsHandedOn(root, out, recorded) {
+	if written && !out.Unread && exportsHandedOn(root, out, recorded, bodies, from) {
 		out.Unread = true
 	}
 	if written {
@@ -228,4 +252,31 @@ func requireDestructure(pattern, value *parse.Node, bind func(name string, b fac
 		}
 	}
 	return true
+}
+
+// exportedFunctions keeps the functions that are written as the module value or
+// one of its members (row CJ-E6); written are all of the file, by offset.
+func exportedFunctions(exports *facts.CommonJSExports, written map[int]facts.ExportedFunction) {
+	if exports == nil || exports.Unread {
+		return
+	}
+	keep := func(e facts.RouteExpr) {
+		f, ok := written[e.Offset]
+		if !ok || e.Kind != "arrow_function" && e.Kind != "function_expression" {
+			return
+		}
+		if exports.Functions == nil {
+			exports.Functions = map[int]facts.ExportedFunction{}
+		}
+		exports.Functions[e.Offset] = f
+	}
+	if exports.Module != nil {
+		keep(*exports.Module)
+		for _, e := range exports.Module.Properties() {
+			keep(e)
+		}
+	}
+	for _, e := range exports.Members {
+		keep(e)
+	}
 }

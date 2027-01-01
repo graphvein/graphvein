@@ -288,7 +288,7 @@ export function entryTypedName(r: CliEndpointRow | McpEndpointRow): string {
  * languages without a fact tier: TypeScript and JavaScript (developer
  * decision 2026-12-10; ADR 0103 Revision 4) and Python (ADR 0103
  * Revision 5), whose records are all inferred. */
-const NO_FACT_TIER = new Set(["commander", "yargs", "mcp_typescript", "click", "typer", "mcp_python", "fastmcp"]);
+const NO_FACT_TIER = new Set(["commander", "yargs", "effect", "mcp_typescript", "click", "typer", "mcp_python", "fastmcp"]);
 
 /** withoutFactTier is true for a record of a language without a fact
  * tier (its framework or library is in NO_FACT_TIER). */
@@ -316,8 +316,8 @@ export function languageList(families: readonly string[]): string {
 /** EntryNone is how a CLI or MCP transport with no fact record reads
  * (row EF-126): "none found" when every language of the repository that
  * has a family is read, else "none in Go" with the code not read named
- * in the title; "found, not read" when the code registers some that no
- * record holds (row EF-129); never a bare 0. */
+ * in the title; "not read" when some were found that no record holds
+ * (rows EF-129 and FN-S13); never a bare 0. */
 export interface EntryNone {
   text: string;
   title: string;
@@ -334,16 +334,16 @@ export function entryNone(s: EntrySummary): EntryNone | null {
   const inferred = empty
     ? ""
     : ` (${String(s.inferred_count)} inferred, holding only under named assumptions)`;
-  if (s.registrations_not_read !== null) {
+  if (s.not_read !== null) {
     return {
-      text: empty ? "found, not read" : "no fact",
-      title: `${s.registrations_not_read}${inferred}.`,
+      text: empty ? "not read" : "none certain",
+      title: `${s.not_read.text}${inferred}`,
       empty: false,
     };
   }
   if (s.partial === null) {
     return {
-      text: empty ? "none found" : "no fact",
+      text: empty ? "none found" : "none certain",
       title: `No ${what} found in the code read${inferred}: Graphvein reads every language of this repository for them.`,
       empty,
     };
@@ -351,7 +351,7 @@ export function entryNone(s: EntrySummary): EntryNone | null {
   const read = languageList(s.languages_read);
   const unread = languageList(s.languages_not_read);
   return {
-    text: `${empty ? "none" : "no fact"} in ${read === "" ? "code read" : read}`,
+    text: `${empty ? "none" : "none certain"} in ${read === "" ? "code read" : read}`,
     title:
       `No ${what} found in ${read === "" ? "the code read" : `${read} code`}${inferred}; ` +
       `${unread === "" ? "other" : unread} code is not read for them, so this is not "none".`,

@@ -1,0 +1,49 @@
+{
+  "a1": [],
+  "a2": [
+    "src/lib/a.check.js runner_list"
+  ],
+  "b1": [],
+  "c1": [],
+  "c2": [],
+  "c3": [],
+  "d1": [],
+  "e1": [],
+  "g1": [],
+  "g2": [],
+  "h1": [],
+  "h2": [],
+  "h3": [],
+  "h4": [],
+  "h5": [],
+  "r1": [],
+  "s1": [
+    "e2e/Dockerfile test_folder",
+    "e2e/global-setup.ts test_folder",
+    "e2e/pages/login.ts test_folder",
+    "e2e/stub/other.js test_folder",
+    "e2e/stub/server.js test_folder"
+  ],
+  "s1b": [
+    "e2e/global-setup.ts test_folder",
+    "e2e/pages/login.ts test_folder",
+    "e2e/stub/other.js test_folder",
+    "e2e/stub/server.js test_folder"
+  ],
+  "s2": [
+    "packages/api/src/testing/data.ts used_by_tests"
+  ],
+  "s3": [
+    "e2e/page.ts test_folder",
+    "e2e/playwright.config.ts test_folder"
+  ],
+  "tc1": [],
+  "tc2": [],
+  "tc3": [
+    "packages/a/src/z.ts runner_list",
+    "packages/c/src/integrations/slack.ts test_folder"
+  ],
+  "tc4": [],
+  "tc5": [],
+  "y1": []
+}

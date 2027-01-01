@@ -16,6 +16,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
@@ -436,6 +437,10 @@ func (l *linker) finish() {
 		for path, p := range l.flatten(r).procedures {
 			if p.paths != nil {
 				p.paths[path] = true
+				if p.builders == nil {
+					p.builders = map[string]logincheck.Builders{}
+				}
+				p.builders[path] = l.flatten(r).builders[path]
 			}
 		}
 	}

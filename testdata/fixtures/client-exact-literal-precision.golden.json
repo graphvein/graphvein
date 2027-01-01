@@ -2,6 +2,20 @@
   "diagnostics": [
     {
       "code": "unresolved_calls",
+      "file": "backend.ts",
+      "message": "5 calls could not be resolved without a type checker (external=1, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "fallback.ts",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "frontend.ts",
       "message": "10 calls could not be resolved without a type checker (external=10, unknown=0)",
       "severity": "info",
@@ -785,6 +799,14 @@
             "conditional": false,
             "match": null,
             "origin": null,
+            "possible_route_count": 1,
+            "possible_route_unread": "call",
+            "possible_routes": [
+              {
+                "id": "route:backend.ts#GET%20%2F%3Aorg%2Ft017b-settings",
+                "name": "GET /{org}/t017b-settings"
+              }
+            ],
             "resolution": "literal",
             "status": "unmatched",
             "template": "/account/t017b-settings"
@@ -1160,10 +1182,73 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 39,
+            "line": 4,
+            "to": "app.get"
+          },
+          {
+            "column": 44,
+            "line": 5,
+            "to": "app.get"
+          },
+          {
+            "column": 34,
+            "line": 6,
+            "to": "app.get"
+          },
+          {
+            "column": 32,
+            "line": 7,
+            "to": "app.get"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 4,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 47,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 52,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 42,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 40,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          }
+        ]
       },
       "content_hash": "sha256:ceb3cb309a881232dc94bef5d3477c0a44a8eb35101c0c55d30b8a5fb4a39cf2",
       "file": "backend.ts",
@@ -1182,10 +1267,43 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 16,
+            "line": 4,
+            "to": "app.get"
+          },
+          {
+            "column": 13,
+            "line": 5,
+            "to": "app.all"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 25,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "all",
+            "span": {
+              "end_column": 22,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          }
+        ]
       },
       "content_hash": "sha256:c8c1904b22bd5a3451103ed546527e6106b968e87743be6a90290ef0e13bd340",
       "file": "fallback.ts",

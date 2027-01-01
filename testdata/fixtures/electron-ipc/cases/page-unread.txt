@@ -1,0 +1,13 @@
+A page that takes the preload object in ways that are not read.
+-- main.js --
+const { ipcMain } = require("electron");
+ipcMain.handle("theme", () => 1);
+ipcMain.handle("zoom", () => 1);
+-- preload.js --
+const { contextBridge, ipcRenderer } = require("electron");
+contextBridge.exposeInMainWorld("host", { theme: () => ipcRenderer.invoke("theme") });
+contextBridge.exposeInMainWorld("api", { zoom: () => ipcRenderer.invoke("zoom") });
+-- page.js --
+const taken = (scope) => scope[["ho", "st"].join("")];
+function callTheme() { return taken(globalThis).theme(); }
+function callZoom() { return window.api.zoom(); }

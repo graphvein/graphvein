@@ -10,6 +10,7 @@
 import type { Claim, SchemaTable } from "@/api/schema";
 import { claimSources } from "@/sections/schema/RowChip";
 import { WhyButton, type Why } from "@/sections/schema/WhyPopover";
+import { formatCount } from "@/lib/count";
 
 /** ORACLE is the verification of a fact the ORM's oracle checked; the
  * only value that carries no mark. */
@@ -55,7 +56,7 @@ export function tableUnverified(t: SchemaTable): boolean {
 /** countLabel names the mapped column facts by count, for a view that has
  * the counts but not yet the claims. */
 export function countLabel(n: number): string {
-  return n === 1 ? "1 column fact" : `${String(n)} column facts`;
+  return n === 1 ? "1 column fact" : `${formatCount(n)} column facts`;
 }
 
 /** UnverifiedMark is the list row's "unverified" mark (T018g0 Revision 1):

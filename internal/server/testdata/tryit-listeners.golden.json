@@ -1,0 +1,50 @@
+[
+  {
+    "file": "web/server.js",
+    "line": 7,
+    "reason": "server.js listens on port 4100 unless PORT is set",
+    "row": "TI-62",
+    "source_kind": "service_listener",
+    "url": "http://127.0.0.1:4100"
+  },
+  {
+    "file": "api/main.py",
+    "line": 15,
+    "reason": "main.py listens on port 9000",
+    "row": "TI-62",
+    "source_kind": "service_listener",
+    "url": "http://127.0.0.1:9000"
+  },
+  {
+    "file": "pay/main.go",
+    "line": 10,
+    "reason": "main.go listens on port 8443",
+    "row": "TI-62",
+    "source_kind": "service_listener",
+    "url": "https://127.0.0.1:8443"
+  },
+  {
+    "file": "web/package.json",
+    "line": 4,
+    "reason": "package.json script \"dev\" passes port 5180",
+    "row": "TI-39",
+    "source_kind": "package_json_script",
+    "url": "http://127.0.0.1:5180"
+  },
+  {
+    "file": "shop/Dockerfile",
+    "line": 3,
+    "reason": "uvicorn in Dockerfile listens on container port 8088, reachable from this machine only when it is published",
+    "row": "TI-62",
+    "source_kind": "dockerfile_command",
+    "url": "http://127.0.0.1:8088"
+  },
+  {
+    "file": null,
+    "line": null,
+    "reason": "framework default, not read from your code: Express apps conventionally listen on 3000 (Express itself has no default)",
+    "row": "TI-41",
+    "source_kind": "framework_default",
+    "url": "http://127.0.0.1:3000"
+  }
+]

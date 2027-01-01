@@ -103,6 +103,7 @@ func TestWorkspaceBuildContract(t *testing.T) {
 	tags := map[string]bool{}
 	typescript.SetWorkspaceBuildTagHook(func(row string) { tags[row] = true })
 	snapshot := workspaceBuildSnapshot(t)
+	sourceEntriesSnapshot(t) // rows WS-5 and WS-6
 	typescript.SetWorkspaceBuildTagHook(nil)
 	for _, row := range rows {
 		if !tags[row] {

@@ -66,6 +66,52 @@ func sameSteps(a, b []logincheck.ProcedureStep) bool {
 	})
 }
 
+// maxWays bounds the ways in which one procedure's builder is made.
+const maxWays = 8
+
+// ways are the middleware of every way in which the code makes the builder.
+func (v value) ways() [][]logincheck.ProcedureStep {
+	return append([][]logincheck.ProcedureStep{v.steps}, v.others...)
+}
+
+// distinct gives each of the ways once, the first of them apart. more says
+// that there are more than are kept.
+func distinct(ways [][]logincheck.ProcedureStep) (first []logincheck.ProcedureStep, others [][]logincheck.ProcedureStep, more bool) {
+	first = ways[0]
+	for _, w := range ways[1:] {
+		if sameSteps(first, w) || slices.ContainsFunc(others, func(o []logincheck.ProcedureStep) bool { return sameSteps(o, w) }) {
+			continue
+		}
+		if len(others) == maxWays-1 {
+			return first, others, true
+		}
+		others = append(others, w)
+	}
+	return first, others, false
+}
+
+// also gives the builder v the ways of o beside its own.
+func (v value) also(o value) value {
+	more := false
+	v.steps, v.others, more = distinct(append(v.ways(), o.ways()...))
+	v.unsure = v.unsure || o.unsure || more
+	return v
+}
+
+// then adds what every way of o runs after what every way of v runs.
+func (v value) then(o value) value {
+	var ways [][]logincheck.ProcedureStep
+	for _, a := range v.ways() {
+		for _, b := range o.ways() {
+			ways = append(ways, append(slices.Clone(a), b...))
+		}
+	}
+	more := false
+	v.steps, v.others, more = distinct(ways)
+	v.unsure = v.unsure || o.unsure || more
+	return v
+}
+
 // serves records an adapter call that serves a router.
 func (l *linker) serves(file string, scope int, call facts.RouteExpr, callee value, options facts.RouteExpr, r *router) {
 	s := logincheck.Served{Module: callee.module, Adapter: callee.name, File: file, Line: l.spanAt(file, call.Offset, end(call)).StartLine, Scope: scope, Call: call, Options: map[string]facts.RouteExpr{}}
@@ -91,7 +137,10 @@ func (l *linker) serves(file string, scope int, call facts.RouteExpr, callee val
 func (l *linker) servedProcedures() []logincheck.Procedure {
 	var out []logincheck.Procedure
 	for _, p := range l.procedures {
-		q := logincheck.Procedure{Identity: p.identity, File: p.file, Line: p.at.StartLine, Steps: p.steps, Unsure: p.unsure, Resolver: p.resolver, Scope: p.scope}
+		q := logincheck.Procedure{Identity: p.identity, File: p.file, Line: p.at.StartLine, Steps: p.steps, Others: p.others, Unsure: p.unsure, Resolver: p.resolver, Scope: p.scope, Within: p.within}
+		if len(p.others) > 0 && len(p.builders) > 1 {
+			q.Paths = p.builders
+		}
 		for _, s := range l.adapterCalls {
 			for _, x := range l.flatten(s.router).procedures {
 				if x == p {

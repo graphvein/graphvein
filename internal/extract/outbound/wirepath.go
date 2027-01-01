@@ -21,7 +21,7 @@ const JoinText = ""
 // BaseJoins lists the base_join values, in row order. The first group
 // puts one slash between the two, whatever each brings; with
 // replacesPath, a path starting with `/` replaces the base's own path.
-var BaseJoins = []string{JoinGot, JoinKyPrefix, JoinRequest, JoinAxios, JoinHTTPX, JoinNetURL, JoinHTTPUtil, JoinKyBaseURL, JoinPyURL, JoinURL}
+var BaseJoins = []string{JoinGot, JoinKyPrefix, JoinRequest, JoinEffect, JoinAxios, JoinHTTPX, JoinNetURL, JoinHTTPUtil, JoinKyBaseURL, JoinPyURL, JoinURL}
 
 var replacesPath = map[string]bool{JoinKyBaseURL: true, JoinPyURL: true, JoinURL: true}
 
@@ -52,7 +52,7 @@ const (
 // TypeScript client pass's own names) that remove dot segments before
 // sending. A library not listed sends them as written.
 var ResolvesDots = map[string]bool{
-	"fetch": true, "native": true, "axios": true, LibraryGot: true, LibraryKy: true, LibraryUndici: true, LibraryNodeFetch: true,
+	"fetch": true, "native": true, "axios": true, LibraryGot: true, LibraryKy: true, LibraryUndici: true, LibraryNodeFetch: true, LibraryEffect: true,
 	LibraryRequests: true, LibraryHTTPX: true, LibraryAiohttp: true,
 	LibraryReqwest: true,
 }

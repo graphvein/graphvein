@@ -27,10 +27,10 @@ import (
 var assets embed.FS
 var checksums = map[string]string{
 	"angular":    "343253fe664ecd1c20d49ccfe19991fc5f75a6fbe2834d5642c90da20755d96a",
-	"typescript": "520278cf9f41dbb6d591e99889f25ea1faa80da4063050548eda5803d7b459e2",
-	"tsx":        "454fe6226f8c2c2a6ef0813d49e5c9471a6b419450ddb7f1d47e8f7dc79b01be",
-	"javascript": "3cdf36463561d9fc4d2719a9fd3a52b8b8a1ffd2fd61a1d23ec5acbbf97f3fc3",
-	"go":         "2812c281eeee4a59ab27ae71595a625c1e50619507431a8f85f03edd361ae508",
+	"typescript": "8921f5003f585206b1d967e205270b786edac6d15e312cb9de6c0a0f802d0cd5",
+	"tsx":        "172b6124c4490165dfb210025ea113224c675c46d870a8c32e08391a45f4cad9",
+	"javascript": "38f63ccc79cffc50e737b7eb8b36b63700e2a890a21e5e43cfd9059c22ac69a9",
+	"go":         "3eef299c8991a276d15b2fca2febe188a50ce74faa7c91a2f795042ae3bb78bf",
 	"python":     "0b4396e688a08f9d2c6a11de2b018bdda63eef7b59497ee1fd56481cc96f5423",
 	"rust":       "2cdd61ffe54efabf991b04f8ef9915e60822e8bd61e5f0fd677aa84061346ade",
 	"java":       "bdafeee7af6963461de9498f22f9e0a1893a2196bb410f20941a55fab0e24e88",
@@ -184,7 +184,7 @@ func getEngine(ctx context.Context, dir string) (*engine, error) {
 	// additional namespace pins our adapter/assets and allows safe future upgrades.
 	cacheDir := ""
 	if dir != "" {
-		cacheDir = filepath.Join(dir, "wasitter-0.1.0-assets-v5")
+		cacheDir = filepath.Join(dir, "wasitter-0.1.0-assets-v6")
 		if cache, err := wazero.NewCompilationCacheWithDir(cacheDir); err == nil {
 			config = config.WithCompilationCache(cache)
 		} else {

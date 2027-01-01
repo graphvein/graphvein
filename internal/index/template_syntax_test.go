@@ -47,7 +47,7 @@ func TestAngularTemplateSyntax(t *testing.T) {
 				out[f.Path] = v
 			} else {
 				var v typescript.CachedFacts
-				if err = json.Unmarshal(cached, &v); err != nil || !v.TemplateSyntax.Valid() {
+				if err = json.Unmarshal(unmarked(cached), &v); err != nil || !v.TemplateSyntax.Valid() {
 					t.Fatal(err, string(cached))
 				}
 				out[f.Path] = *v.TemplateSyntax

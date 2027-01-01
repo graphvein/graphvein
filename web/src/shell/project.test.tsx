@@ -75,8 +75,8 @@ describe("project mode in the shell (T022 B9)", () => {
   });
 
   it("the member list shows the project, members with freshness dots, the link status; the no-checkout note sits above the section", () => {
-    const p = project({ link_pass: { state: "stale", pass: 3, links: 27, stale_links: 27, outcomes: {}, stale_reasons: ["react was indexed again after the link pass"] } });
-    const state = { project: p, repository: "axum-ddd", explicit: true, select: () => undefined, refresh: () => undefined };
+    const p = project({ link_pass: { state: "stale", pass: 3, links: 27, stale_links: 27, outcomes: {}, stale_reasons: ["react was indexed again after the link pass"], unplaced_descriptions: [] } });
+    const state = { project: p, repository: "axum-ddd", explicit: true, select: () => undefined, refresh: () => undefined, whole: false, selectWhole: () => undefined, pointed: null, point: () => undefined };
     render(<MemberListView state={state} />);
     expect(screen.getByTestId("project-name").textContent).toBe("shop");
     expect(screen.getByTestId("project-name").getAttribute("href")).toBe("#/project");
@@ -93,8 +93,26 @@ describe("project mode in the shell (T022 B9)", () => {
     expect(screen.queryByTestId("default-member")).toBeNull();
   });
 
+  it("All is the first row; a click opens the map of the whole project, and pointing at a member names it", () => {
+    const calls: (string | null)[] = [];
+    const state = { project: project(), repository: "react", explicit: false, select: () => undefined, refresh: () => undefined, whole: true, selectWhole: () => calls.push("all"), pointed: null, point: (r: string | null) => calls.push(r) };
+    window.history.replaceState(null, "", "#/api");
+    render(<MemberListView state={state} />);
+    const all = screen.getByTestId("member-all");
+    // Another section answers for one repository.
+    expect(all.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(all);
+    expect(window.location.hash).toBe("#/architecture");
+    const [first] = screen.getAllByTestId("member-button");
+    if (first === undefined) throw new Error("no member");
+    fireEvent.mouseEnter(first);
+    fireEvent.mouseLeave(first);
+    expect(calls).toEqual(["all", project().members[0]?.repository, null]);
+    window.history.replaceState(null, "", "#/");
+  });
+
   it("the link status reads links fresh · pass N · M links", () => {
-    render(<MemberListView state={{ project: project(), repository: "react", explicit: true, select: () => undefined, refresh: () => undefined }} />);
+    render(<MemberListView state={{ project: project(), repository: "react", explicit: true, select: () => undefined, refresh: () => undefined, whole: false, selectWhole: () => undefined, pointed: null, point: () => undefined }} />);
     expect(screen.getByTestId("link-pass").textContent).toBe("links fresh · pass 2 · 27 links");
   });
 
@@ -106,7 +124,7 @@ describe("project mode in the shell (T022 B9)", () => {
 
   it("the rail opens a popover with the same member list, and a click switches", () => {
     const picked: string[] = [];
-    const state = { project: project(), repository: "react", explicit: false, select: (r: string) => picked.push(r), refresh: () => undefined };
+    const state = { project: project(), repository: "react", explicit: false, select: (r: string) => picked.push(r), refresh: () => undefined, whole: false, selectWhole: () => undefined, pointed: null, point: () => undefined };
     render(<MemberRailButton state={state} />);
     const trigger = screen.getByTestId("members-rail");
     expect(trigger.getAttribute("aria-label")).toBe("Repository react in project shop");
@@ -132,7 +150,7 @@ describe("project mode in the shell (T022 B9)", () => {
     members[0] = { ...members[0], freshness: fresh(changed) };
     members[1] = { ...members[1], freshness: fresh(unknown) };
     const p = parseProject(body);
-    render(<MemberListView state={{ project: p, repository: "react", explicit: true, select: () => undefined, refresh: () => undefined }} />);
+    render(<MemberListView state={{ project: p, repository: "react", explicit: true, select: () => undefined, refresh: () => undefined, whole: false, selectWhole: () => undefined, pointed: null, point: () => undefined }} />);
     expect(screen.getAllByTestId("member-dot").map((d) => d.getAttribute("data-state"))).toEqual(["settings", "fresh", "none"]);
     const buttons = screen.getAllByTestId("member-button");
     expect(buttons[0]?.getAttribute("title")).toContain("settings changed: index.shape_depth. Re-index to apply");

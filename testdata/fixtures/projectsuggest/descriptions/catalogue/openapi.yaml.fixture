@@ -1,0 +1,7 @@
+openapi: 3.0.3
+info: { title: t, version: "1" }
+paths:
+  /t212s/tags:
+    get: { responses: { "200": { description: ok } } }
+  /t212s/items:
+    get: { responses: { "200": { description: ok } } }

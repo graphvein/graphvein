@@ -155,7 +155,7 @@ func TestMarks(t *testing.T) {
 		{"compose.yml", "services:\n  a:\n    environment:\n      DB_URL: postgres://app:changeme@db/app\n", "SO-3 replace"},
 		{"compose.yml", "services:\n  a:\n    environment:\n      DB_PASSWORD: hunter22\n", "SO-6"},
 		{"compose.yml", "services:\n  a:\n    environment:\n      DB_PASSWORD: password\n", "SO-6"},
-		{"compose.yml", "services:\n  a:\n    environment:\n      SMTP_PASS: SMTP_PASS\n", "SO-6 replace"},
+		{"compose.yml", "services:\n  a:\n    environment:\n      SMTP_PASS: SMTP_PASS_HERE\n", "SO-6 replace"},
 		{".env.example", "DB_PASSWORD=changeme\n", ""},
 		{"a.ts", "const jwtSecret = 'changethis'", "SO-4 replace"},
 		{"a.ts", "const jwtSecret = 'your-secret-key'", ""},

@@ -118,18 +118,18 @@ func (l *shapeLinker) derefModules(file string, scope int, e facts.RouteExpr, de
 	switch {
 	case member == "" && module != nil && module.Kind != "object":
 		// The module value, also with members written onto it.
-		return l.derefAll(target, 0, *module, depth+1)
+		return l.derefAll(target, exports.data.Scope, *module, depth+1)
 	case member == "":
 	case module == nil || exports.data.Mixed:
 		if v, ok := exports.data.Members[member]; ok {
-			return l.derefAll(target, 0, v, depth+1)
+			return l.derefAll(target, exports.data.Scope, v, depth+1)
 		}
 	case module.Kind == "object":
 		if v, ok := module.Properties()[member]; ok && (!module.Spread() || exContains(exports.data.Settled, member)) {
-			return l.derefAll(target, 0, v, depth+1)
+			return l.derefAll(target, exports.data.Scope, v, depth+1)
 		}
 	case module.Kind == "identifier":
-		return l.derefAll(target, 0, facts.RouteExpr{Kind: "member_expression", Name: member, Text: module.Text + "." + member, Object: module}, depth+1)
+		return l.derefAll(target, exports.data.Scope, facts.RouteExpr{Kind: "member_expression", Name: member, Text: module.Text + "." + member, Object: module}, depth+1)
 	}
 	return l.r.deref(file, scope, e, 0)
 }

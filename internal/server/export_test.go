@@ -6,6 +6,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -648,5 +649,72 @@ func TestExportOutside(t *testing.T) {
 	chosen := exportedBook(t, opt, `{"workbook":"security","format":"json","rows":{"outside_systems":["SO-9:code:status.planted-page.com"]}}`)
 	if len(chosen) != 2 || len(chosen["outside_systems"]) != 2 {
 		t.Errorf("the chosen system: %v", chosen["outside_systems"])
+	}
+}
+
+// TestExportPaths: both sheets of login checks have one line per path of a
+// route, each with the check of its own path, and the calls stand once.
+func TestExportPaths(t *testing.T) {
+	read, write := sqliteStores(t)
+	root := fixtureCopy(t, "../../testdata/fixtures/login-check-programs/z1")
+	writeFiles(t, root, map[string]string{"call.js": "fetch(\"/shut/x\");\n", "lost.js": "const express = require(\"express\");\nconst r = express.Router();\nr.get(\"/lost\", (req, res) => res.json([]));\nmodule.exports = r;\n"})
+	indexRoot(t, root, write)
+	opt := testOptions(root, read)
+	want := map[string]string{"/loose/x": "none seen", "/open/x": "none seen", "/shut/x": "seen", "/deep2/y": "seen", "/loose/deep/y": "none seen", "/open/deep/y": "none seen", "/shut/deep/y": "seen", "…/lost": "not known"}
+	for sheet, book := range map[string]string{"login_checks": "security", "routes": "routes"} {
+		got := map[string]string{}
+		all := exportedBook(t, opt, `{"workbook":"`+book+`","format":"json"}`)
+		for _, r := range all[sheet] {
+			got[r["path"].(string)] = r["login_check"].(string)
+		}
+		if !maps.Equal(got, want) {
+			t.Errorf("%s: %v", sheet, got)
+		}
+		if calls := all["callers"]; sheet == "routes" && (len(calls) != 1 || calls[0]["path"] != "/loose/x; /open/x; /shut/x") {
+			t.Errorf("callers: %v", calls)
+		}
+	}
+}
+
+// TestExportPathAssumptions: a route behind an unknown prefix names in every
+// table what the known part of its path rests on; the login check of a route is
+// no part of it.
+func TestExportPathAssumptions(t *testing.T) {
+	read, write := sqliteStores(t)
+	root := t.TempDir()
+	writeFiles(t, root, map[string]string{
+		"package.json":    `{"name":"shop","dependencies":{"next":"15.0.0"}}`,
+		"next.config.mjs": "export default (phase) => ({ reactStrictMode: true });\n",
+		"pages/api/a.ts":  "export default function handler(req, res) { res.json(1); }\n",
+		"pages/api/b.ts":  "export default function handler(req, res) { res.json(1); }\n",
+	})
+	indexRoot(t, root, write)
+	opt := testOptions(root, read)
+	const text = "no unread Next.js setting changes pageExtensions"
+	for sheet, book := range map[string]string{"login_checks": "security", "routes": "routes"} {
+		all := exportedBook(t, opt, `{"workbook":"`+book+`","format":"json"}`)
+		if len(all[sheet]) != 2 {
+			t.Fatalf("%s: %v", sheet, all[sheet])
+		}
+		for _, r := range all[sheet] {
+			if id, _ := r["assumptions"].(string); id == "" || !strings.HasPrefix(r["path"].(string), "…/api/") {
+				t.Errorf("%s: %v rests on %q", sheet, r["path"], id)
+			}
+		}
+		about, _ := json.Marshal(all["about"])
+		if !strings.Contains(string(about), "The path rests on an assumption: "+text) {
+			t.Errorf("%s: %s", sheet, about)
+		}
+	}
+	rep, err := access.Read(t.Context(), read, opt.Repository, access.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var csv strings.Builder
+	if err := rep.WriteCSV(&csv); err != nil {
+		t.Fatal(err)
+	}
+	if got := csv.String(); strings.Count(got, "The paths of 2 routes rest on an assumption: "+text+".") != 1 || strings.Count(got, rep.PathAssumptions[0].ID) != 2 {
+		t.Errorf("csv: %s", got)
 	}
 }

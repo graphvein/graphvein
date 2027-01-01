@@ -525,17 +525,20 @@ function Palette({ onOpenChange, served, searchFetcher = fetchSearch, textFetche
   const at = onText ? lineSel : selected;
   // The side panel, with the file of the selected row.
   const [panel, setPanel] = useState(readPanel);
-  // The row the pointer selected: it is under the pointer, and scrolling it
-  // fully into view would move every row on hover.
-  const pointed = useRef(-1);
+  // The row the pointer selected is under the pointer, and scrolling it fully
+  // into view would move every row on hover. It is state, not a mark the next
+  // effect reads: the effect of the row before may still wait when the pointer
+  // moves.
+  const [pointed, setPointed] = useState<{ at: number } | null>(null);
+  const kept = useRef(pointed);
   useEffect(() => {
-    const byPointer = pointed.current === at;
-    pointed.current = -1;
+    const byPointer = pointed !== null && pointed !== kept.current && pointed.at === at;
+    kept.current = pointed;
     if (at < 0 || byPointer) return;
     const el = listRef.current?.querySelector(`[data-index="${String(at)}"]`);
     if (el instanceof HTMLElement && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "nearest" });
     // panel: opened below the list, it leaves the list less height.
-  }, [at, side, panel]);
+  }, [at, pointed, side, panel]);
 
   // Whether the note on what the search did not read is shown.
   const [reachOpen, setReachOpen] = useState(false);
@@ -935,7 +938,7 @@ function Palette({ onOpenChange, served, searchFetcher = fetchSearch, textFetche
                           onHover={(i) => {
                             // With the panel open the pointer crosses rows on its way to it.
                             if (panel || i === lineSel) return;
-                            pointed.current = i;
+                            setPointed({ at: i });
                             setLineSel(i);
                           }}
                           onPick={(i) => {
@@ -1017,7 +1020,7 @@ function Palette({ onOpenChange, served, searchFetcher = fetchSearch, textFetche
                               }
                               onHover={() => {
                                 if (panel || selected === i) return;
-                                pointed.current = i;
+                                setPointed({ at: i });
                                 setSelected(() => i);
                               }}
                             />
@@ -1040,7 +1043,7 @@ function Palette({ onOpenChange, served, searchFetcher = fetchSearch, textFetche
                       onPick={showText}
                       onHover={() => {
                         if (panel || selected === rows.length) return;
-                        pointed.current = rows.length;
+                        setPointed({ at: rows.length });
                         setSelected(() => rows.length);
                       }}
                     />

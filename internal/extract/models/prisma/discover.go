@@ -75,7 +75,8 @@ type manifest struct {
 // directory. A package whose schema is not proven has no Files and a
 // schema_model_not_proven diagnostic; .prisma files outside every
 // discovered schema and package.json "prisma" keys (not read by Prisma 7)
-// get schema_model_unread markers.
+// get schema_model_unread markers. Projects that depend on Prisma Client
+// Python follow (discoverPython).
 func Discover(sources map[string][]byte) ([]*Package, []contract.Diagnostic) {
 	var out []*Package
 	var diags []contract.Diagnostic
@@ -127,13 +128,14 @@ func Discover(sources map[string][]byte) ([]*Package, []contract.Diagnostic) {
 			diag(p.Config, codeMigrations, p.Config+": "+migrationsMarker+p.Migrations)
 		}
 	}
-	// .prisma files outside every discovered schema are never read.
 	read := map[string]bool{}
 	for _, p := range out {
 		for _, f := range p.Files {
 			read[f] = true
 		}
 	}
+	out = append(out, discoverPython(sources, read)...)
+	// .prisma files outside every discovered schema are never read.
 	var unread []string
 	for p := range sources {
 		if strings.HasSuffix(p, ".prisma") && !read[p] && !underNodeModules(p) {
@@ -146,7 +148,7 @@ func Discover(sources map[string][]byte) ([]*Package, []contract.Diagnostic) {
 		if len(list) > 5 {
 			list = list[:5]
 		}
-		diag(unread[0], codeUnread, fmt.Sprintf("%d .prisma file(s) are outside every discovered Prisma schema and not read: %s", len(unread), strings.Join(list, ", ")))
+		diag(unread[0], codeUnread, fmt.Sprintf("%d .prisma file(s) not read, because no package.json or pyproject.toml beside them shows a version of Prisma that Graphvein reads: %s", len(unread), strings.Join(list, ", ")))
 	}
 	return out, diags
 }

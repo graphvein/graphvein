@@ -3,9 +3,11 @@ package golang
 import (
 	"go/ast"
 	"go/token"
+	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 )
 
@@ -90,6 +92,14 @@ type callSyntax struct {
 	// for local ones.
 	outer  map[any]bool
 	params map[any]*ast.TypeSpec
+	// passed are the names handed over as a value, in the order of the text.
+	passed []passedName
+}
+
+// passedName is a name in the place of an argument, a field or an element.
+type passedName struct {
+	offset int
+	facts.GoPassed
 }
 
 // maxCallDepth bounds the recursions over a source's expressions and
@@ -108,7 +118,9 @@ type goCallee struct {
 
 // captureCalls returns the file's call payload and the callee node of every
 // call in a declared function.
-func captureCalls(f *ast.File, fset *token.FileSet) (*facts.GoCalls, map[calleeSpan]goCallee) {
+// Beside them it returns the names handed over as a value, without their
+// declarations.
+func captureCalls(f *ast.File, fset *token.FileSet) (*facts.GoCalls, map[calleeSpan]goCallee, []passedName) {
 	c := &callSyntax{fset: fset, file: f, number: map[string]int{}, locals: map[*ast.Object]int{}, clause: map[*ast.AssignStmt]*ast.CaseClause{}, repeated: map[*ast.ValueSpec]*ast.ValueSpec{}, lost: map[string]bool{}, unclear: map[*ast.Object]bool{}, open: map[*ast.Object]bool{}, results: map[*ast.CallExpr]int{}, outer: map[any]bool{}, params: map[any]*ast.TypeSpec{}}
 	ast.Inspect(f, func(n ast.Node) bool {
 		if g, ok := n.(*ast.GenDecl); ok && g.Tok == token.CONST {
@@ -158,6 +170,10 @@ func captureCalls(f *ast.File, fset *token.FileSet) (*facts.GoCalls, map[calleeS
 					for i, name := range s.Names {
 						declare(declValue, name.Name, c.valueOf(s, i))
 					}
+					for _, v := range s.Values {
+						c.calls(v, spans)
+					}
+					clear(c.lost)
 				}
 			}
 		case *ast.FuncDecl:
@@ -174,7 +190,7 @@ func captureCalls(f *ast.File, fset *token.FileSet) (*facts.GoCalls, map[calleeS
 			c.receiver = nil
 		}
 	}
-	return &facts.GoCalls{Nodes: strings.Join(c.lines, "\n"), Decls: strings.Join(decls, "\n")}, spans
+	return &facts.GoCalls{Nodes: strings.Join(c.lines, "\n"), Decls: strings.Join(decls, "\n")}, spans, c.passed
 }
 
 // receiverBase is the name a method's receiver type is written with, "?" for
@@ -252,7 +268,7 @@ func (c *callSyntax) part(kind byte, name string, x int, more ...int) int {
 
 // calls records the callee of every call below n, following the clauses of
 // type switches.
-func (c *callSyntax) calls(body *ast.BlockStmt, spans map[calleeSpan]goCallee) {
+func (c *callSyntax) calls(body ast.Node, spans map[calleeSpan]goCallee) {
 	ast.Inspect(body, func(n ast.Node) bool {
 		if g, ok := n.(*ast.GenDecl); ok && g.Tok == token.TYPE {
 			generic := false
@@ -273,6 +289,22 @@ func (c *callSyntax) calls(body *ast.BlockStmt, spans map[calleeSpan]goCallee) {
 			c.chain(n)
 			if node := c.expr(n.Fun); node != 0 {
 				spans[calleeSpan{c.fset.PositionFor(n.Fun.Pos(), false).Offset, c.fset.PositionFor(n.Fun.End(), false).Offset}] = goCallee{node, c.fset.PositionFor(n.End(), false)}
+			}
+			for _, a := range n.Args {
+				c.pass(a, func() string { return written(n.Fun) }, false)
+			}
+		case *ast.CompositeLit:
+			for _, e := range n.Elts {
+				if kv, ok := e.(*ast.KeyValueExpr); ok {
+					before := len(c.passed)
+					if c.pass(kv.Value, func() string { return c.fieldName(n.Type, kv.Key) }, true); len(c.passed) > before {
+						if id, ok := kv.Key.(*ast.Ident); ok {
+							c.passed[before].Key = id.Name
+						}
+					}
+				} else {
+					c.pass(e, func() string { return written(n.Type) }, true)
+				}
 			}
 		case *ast.TypeSwitchStmt:
 			symbol, ok := n.Assign.(*ast.AssignStmt)
@@ -297,6 +329,86 @@ func (c *callSyntax) calls(body *ast.BlockStmt, spans map[calleeSpan]goCallee) {
 		return true
 	}
 	ast.Inspect(body, visit)
+}
+
+// pass keeps a name, a member chain or an instantiation of one that is handed
+// over: only link time knows whether it names a function.
+func (c *callSyntax) pass(e ast.Expr, to func() string, field bool) {
+	x := ast.Unparen(e)
+	switch i := x.(type) {
+	case *ast.IndexExpr:
+		x = i.X
+	case *ast.IndexListExpr:
+		x = i.X
+	}
+	switch x := x.(type) {
+	case *ast.Ident:
+		if c.local(x) || goPredeclared[x.Name] {
+			return // a variable: what it holds may change
+		}
+	case *ast.SelectorExpr:
+	default:
+		return
+	}
+	node := c.expr(e)
+	if node == 0 {
+		return
+	}
+	from, end := c.fset.PositionFor(e.Pos(), false), c.fset.PositionFor(e.End(), false)
+	c.passed = append(c.passed, passedName{from.Offset, facts.GoPassed{To: to(), Node: node, Field: field,
+		Span: contract.Span{StartLine: from.Line, StartColumn: from.Column - 1, EndLine: end.Line, EndColumn: end.Column - 1}}})
+}
+
+// written is a name or member chain as the code has it, without type
+// arguments and pointers; "" for any other expression.
+func written(e ast.Expr) string {
+	switch e := e.(type) {
+	case *ast.Ident:
+		return e.Name
+	case *ast.SelectorExpr:
+		if x := written(e.X); x != "" {
+			return x + "." + e.Sel.Name
+		}
+		return e.Sel.Name
+	case *ast.ParenExpr:
+		return written(e.X)
+	case *ast.StarExpr:
+		return written(e.X)
+	case *ast.IndexExpr:
+		return written(e.X)
+	case *ast.IndexListExpr:
+		return written(e.X)
+	}
+	return ""
+}
+
+// fieldName names a field of a struct literal: Command.Action. A key that is
+// no name, or a name that a scope of the function or a dot import may declare,
+// is the key of a map or an index: "". Link time drops the name of a key that
+// the package declares.
+func (c *callSyntax) fieldName(typ, key ast.Expr) string {
+	id, ok := key.(*ast.Ident)
+	if !ok || c.local(id) || goPredeclared[id.Name] || slices.ContainsFunc(c.file.Imports, func(i *ast.ImportSpec) bool { return i.Name != nil && i.Name.Name == "." }) {
+		return ""
+	}
+	switch t := ast.Unparen(literalType(typ)).(type) {
+	case *ast.MapType, *ast.ArrayType:
+		return ""
+	default:
+		if name := written(t); name != "" {
+			return name + "." + id.Name
+		}
+	}
+	return id.Name
+}
+
+// literalType is typ, or an empty name for the literal of an element, whose type
+// the literal around it says.
+func literalType(typ ast.Expr) ast.Expr {
+	if typ == nil {
+		return &ast.Ident{}
+	}
+	return typ
 }
 
 // chain writes the calls that a call starts with, a.B() before a.B().C(), so
@@ -449,7 +561,39 @@ func (c *callSyntax) result(e *ast.CallExpr, i int) int {
 		}
 		return c.part(nodeMade, id.Name, c.expr(e.Args[0]))
 	}
+	if i == 0 && len(e.Args) == 1 && c.onceValue(e.Fun) {
+		// GS-T7: a function that returns what the argument returns.
+		if n := c.part(nodeHeld, "", c.expr(e.Args[0])); n != 0 {
+			structureTag("GS-T7")
+			return n
+		}
+	}
 	return c.part(nodeCall, "", c.expr(e.Fun), i)
+}
+
+// onceValue reports sync.OnceValue and sync.OnceValues of the standard
+// library.
+func (c *callSyntax) onceValue(fun ast.Expr) bool {
+	switch f := ast.Unparen(fun).(type) {
+	case *ast.IndexExpr:
+		fun = f.X
+	case *ast.IndexListExpr:
+		fun = f.X
+	}
+	s, ok := ast.Unparen(fun).(*ast.SelectorExpr)
+	if !ok || s.Sel.Name != "OnceValue" && s.Sel.Name != "OnceValues" {
+		return false
+	}
+	x, ok := s.X.(*ast.Ident)
+	if !ok || c.local(x) {
+		return false
+	}
+	for _, i := range c.file.Imports {
+		if i.Path.Value == `"sync"` && (i.Name == nil && x.Name == "sync" || i.Name != nil && i.Name.Name == x.Name) {
+			return true
+		}
+	}
+	return false
 }
 
 // signature writes the results of a function type, 0 when none is read.

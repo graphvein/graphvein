@@ -16,6 +16,8 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/logincheck"
+	"github.com/graphvein/graphvein/internal/extract/notread"
+	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/scan"
@@ -35,6 +37,9 @@ const unreadCausesPath = "/api/v0/unread/causes"
 // first, then what is incomplete, then what stays unanswered. Those that take
 // whole files off the map stand by the number of these files (row CR-53).
 const (
+	causeLibraries      = "libraries_not_read"
+	causeOwnRouters     = "routes_not_listed"
+	causeGenerated      = "generated_clients_missing"
 	causeRoutesMissing  = "routes_missing"
 	causeLeftOut        = "left_out_folders"
 	causeSourceNotRead  = "source_not_read"
@@ -45,6 +50,7 @@ const (
 	causePathAsSent     = "path_as_sent"
 	causeShapes         = "shapes"
 	causeSourceInPart   = "source_in_part"
+	causeSettings       = "settings_in_part"
 	causeNoCalls        = "function_calls" // one per language: function_calls:java
 	// Causes that hold questions only.
 	causeBuildFolders    = "build_folders"
@@ -154,14 +160,16 @@ type unreadAll struct {
 	mounts   []unreadMount
 	// hops are all missing parts of paths, those an answer fills included:
 	// their routes are known, so they add none that is not listed.
-	hops                                                       []unreadMount
-	dynamic, failed, mountsUnresolved, withheld, registrations []dynamicPattern
-	forms                                                      []routerFormsFile
-	dynamicCalls, wrapperCalls                                 []unreadCall
-	unplacedCalls                                              []unplacedCall
-	pathCalls                                                  []unreadPathCall
-	without, invalid, sections, capped                         []unreadRoute
-	notRead, syntax, dropped, structure, unreadRegistrations   []unreadFile
+	hops                                                                  []unreadMount
+	dynamic, failed, mountsUnresolved, withheld, registrations, fewRoutes []dynamicPattern
+	forms                                                                 []routerFormsFile
+	dynamicCalls, wrapperCalls                                            []unreadCall
+	unplacedCalls                                                         []unplacedCall
+	pathCalls                                                             []unreadPathCall
+	without, invalid, sections, capped                                    []unreadRoute
+	notRead, syntax, dropped, structure, unreadRegistrations              []unreadFile
+	// notes are the files with a note of storedCodes (row CR-64).
+	notes []unreadFile
 	// configs are the TypeScript configurations behind the imports that
 	// structure counts as config_unread.
 	configs      []unreadConfig
@@ -170,7 +178,9 @@ type unreadAll struct {
 	unresolved   []unresolvedFile
 	// noCalls are the files read without their function calls, by language.
 	noCalls map[string][]string
-	folders []leftOutFolder
+	// libraries are the frameworks found and not read (row CR-61).
+	libraries archNotRead
+	folders   []leftOutFolder
 	// reach counts, per call identity, the routes without a linked caller
 	// the call may reach.
 	reach map[string]int
@@ -371,7 +381,7 @@ func (h *apiHandler) callReach(rd *reader, runs []store.Run, calls, routes []con
 
 // distinctCounts count a route or file once however many of its parts are
 // not read; the page's other counts overlap (row CR-31).
-type distinctCounts struct{ unplacedCalls, routesInPart, routesWithGaps, sourceFiles, withoutCalls int }
+type distinctCounts struct{ unplacedCalls, routesInPart, routesWithGaps, sourceFiles, withoutCalls, notes int }
 
 func distinctOf(a *unreadAll) distinctCounts {
 	start, written, withheld := routesInPart(a)
@@ -389,6 +399,7 @@ func distinctOf(a *unreadAll) distinctCounts {
 		}
 	}
 	out := distinctCounts{unplacedCalls: len(a.unplacedCalls), routesInPart: len(start) + len(written) + len(withheld), routesWithGaps: len(routeGaps(a)), sourceFiles: len(files)}
+	out.notes = fileCount(a.notes, func(f unreadFile) string { return f.File })
 	for _, l := range a.noCalls {
 		out.withoutCalls += len(l)
 	}
@@ -436,6 +447,9 @@ func causesOf(page *unreadResponse, all *unreadAll, limit int) ([]pageCause, err
 		return b.out, nil
 	}
 	helpers := len(all.wrapperCalls) > 0 && len(all.dynamicCalls)+len(all.unplacedCalls) > 0
+	b.libraries()
+	b.ownRouters()
+	b.generatedClients()
 	b.routesMissing()
 	b.leftOut()
 	b.sourceNotRead()
@@ -447,6 +461,7 @@ func causesOf(page *unreadResponse, all *unreadAll, limit int) ([]pageCause, err
 	b.pathAsSent()
 	b.shapes()
 	b.sourceInPart()
+	b.settingsInPart()
 	b.noCalls()
 	b.formats()
 	b.unknownCalls()
@@ -510,7 +525,8 @@ func (b *causeBuilder) orderFiles() {
 func (b *causeBuilder) oneView() {
 	for i := range b.out {
 		c := &b.out[i]
-		if c.All == nil {
+		if c.All == nil || c.ID == causeLibraries || c.ID == causeOwnRouters {
+			// The first view has kinds or files, the second the places.
 			continue
 		}
 		n := 0
@@ -661,11 +677,19 @@ func formList(by map[string]int) string {
 func (b *causeBuilder) routesMissing() {
 	a := b.all
 	mounts, forms, formPlaces := mayAddRoutes(a)
-	n := len(mounts) + formPlaces + len(a.dynamic) + len(a.registrations) + len(a.failed)
+	var notes []fileNotes
+	inNotes := 0
+	for _, g := range groupNotes(a.notes) {
+		if g.kind == noteRoutes {
+			notes = append(notes, g)
+			inNotes += len(g.items)
+		}
+	}
+	n := inNotes + len(mounts) + formPlaces + len(a.dynamic) + len(a.registrations) + len(a.failed) + len(a.fewRoutes)
 	if n == 0 {
 		return
 	}
-	places := append(append(append(append([]dynamicPattern{}, a.registrations...), a.dynamic...), mounts...), a.failed...)
+	places := append(append(append(append(append([]dynamicPattern{}, a.registrations...), a.dynamic...), mounts...), a.failed...), a.fewRoutes...)
 	formItems := make([]causeItem, len(forms))
 	for i, f := range forms {
 		formItems[i] = causeItem{Text: "Go router code that Graphvein doesn't read", Full: f.Message, Detail: formList(f.ByForm), File: f.File, IDE: f.IDE}
@@ -693,6 +717,12 @@ func (b *causeBuilder) routesMissing() {
 		}
 		rows = append(rows, row{k, it})
 	}
+	for _, g := range notes {
+		for _, it := range g.causeItems() {
+			it.Right = "1 place"
+			rows = append(rows, row{1, it})
+		}
+	}
 	sort.SliceStable(rows, func(i, j int) bool { return rows[i].n > rows[j].n })
 	first := make([]causeItem, 0, causesFirst)
 	for _, r := range firstFew(rows) {
@@ -702,7 +732,13 @@ func (b *causeBuilder) routesMissing() {
 		}
 		first = append(first, r.it)
 	}
-	files := fileCount(append(append([]dynamicPattern{}, places...), formFiles(forms)...), func(d dynamicPattern) string { return d.File })
+	places = append(append([]dynamicPattern{}, places...), formFiles(forms)...)
+	for _, g := range notes {
+		for _, f := range g.items {
+			places = append(places, dynamicPattern{File: f.File})
+		}
+	}
+	files := fileCount(places, func(d dynamicPattern) string { return d.File })
 	about := fmt.Sprintf("At these places, in %s, the code may add routes that Graphvein can't read.", amount(files, "file", "files"))
 	if len(mounts) == n {
 		about = fmt.Sprintf("The code adds a function to the router at these places, in %s. If that function adds routes, they aren't listed.", amount(files, "file", "files"))
@@ -714,6 +750,10 @@ func (b *causeBuilder) routesMissing() {
 	for _, l := range ranked(mounts, func(d dynamicPattern) string { return d.File }) {
 		groups = append(groups, b.group(amount(len(l), "place", "places")+" in "+l[0].File, "", codeMountUnresolved, patternItems(l)))
 	}
+	for _, g := range notes {
+		groups = append(groups, b.group(g.title(), "", "", g.causeItems()))
+	}
+	groups = append(groups, b.group(amount(len(a.fewRoutes), "file creates a server", "files create a server")+" with at most one route found", "If the code adds more routes, they aren't listed.", routepaths.CodeFewRoutes, patternItems(a.fewRoutes)))
 	groups = append(groups,
 		b.group(amount(len(forms), "file", "files")+" with Go router code that Graphvein doesn't read", "", codeGoRoutesUnread, formItems),
 		b.group(amount(len(a.failed), "error", "errors")+" while reading Go routes", "", codeGoRoutesFailed, patternItems(a.failed)))
@@ -1173,6 +1213,9 @@ func (b *causeBuilder) clientCalls() {
 	items := callItems(top)
 	title := "The calls that may reach the most routes without a known caller"
 	switch {
+	case equal && a.routesMissing():
+		// The calls may just as well reach a route that isn't listed.
+		title = "The " + pluralWord(len(top), "address of this call isn't", fmt.Sprintf("addresses of these %d calls aren't", len(top))) + " known"
 	case equal && len(top) > 1:
 		title = fmt.Sprintf("Each of these %d calls may reach %s", len(top), routesReached(a.reach[top[0].ID], b.page.Shapes.Routes))
 	case equal:
@@ -1368,7 +1411,7 @@ var structureForms = regexp.MustCompile(`\(((?:[a-z_]+=\d+)(?:, [a-z_]+=\d+)*)\)
 
 var structureWords = map[string]string{
 	"dynamic_import": "imports made while the program runs", "namespace_member": "declarations inside a namespace", "require_call": "require calls",
-	"syntax_error": "code with syntax errors", "misparse": "code the parser misreads", "binding_pattern": "names taken apart in a declaration", "declaration_or_implementation": "functions declared more than once",
+	"syntax_error": "syntax that Graphvein can't read yet", "misparse": "code the parser misreads", "binding_pattern": "names taken apart in a declaration", "declaration_or_implementation": "functions declared more than once",
 	"workspace_entry_missing": "packages of this repository without a source file to start from", "not_a_package": "imports of a folder that is no package", "unlinked_package": "imports of a package that is not linked", "paths_target_missing": "import paths of tsconfig.json without a file",
 	"undeclared_package": "imports of a package that is not declared", "unsupported_package": "imports of a package with an entry Graphvein doesn't read", "import_attributes": "imports with attributes", "import_equals": "import assignments",
 }
@@ -1420,7 +1463,7 @@ func (b *causeBuilder) sourceInPart() {
 	}
 	message := func(f unreadFile) (string, int) { return f.Message, 0 }
 	syntax := add(a.syntax, func(unreadFile) (string, int) {
-		return "It has syntax errors; the code around them may be missing", 0
+		return "Graphvein can't read some of its syntax yet. Code from this file may be missing.", 0
 	})
 	dropped := add(a.dropped, message)
 	registrations := add(a.unreadRegistrations, message)
@@ -1429,6 +1472,12 @@ func (b *causeBuilder) sourceInPart() {
 		return rest == 0
 	})
 	structure := add(outside, func(f unreadFile) (string, int) { return structureText(f.Message) })
+	var noteGroups []causeGroup
+	for _, g := range groupNotes(a.notes) {
+		if g.kind == noteSource {
+			noteGroups = append(noteGroups, b.group(g.title(), "", "", add(g.items, func(f unreadFile) (string, int) { return structureText(f.Message) })))
+		}
+	}
 	if len(parts) == 0 {
 		return
 	}
@@ -1455,11 +1504,11 @@ func (b *causeBuilder) sourceInPart() {
 	}
 	b.out = append(b.out, pageCause{ID: causeSourceInPart, Count: max(n, 1), Title: title, Meaning: meaning, About: meaning,
 		First: causeView{firstLabel(max(n, 1), "file", "files"), []causeGroup{b.group("", "", "", first)}},
-		All: &causeView{"All " + amount(max(n, 1), "file", "files"), groupsOf(
-			b.group(amount(len(syntax), "file", "files")+" with syntax errors", "Some of their code may be missing from the map.", codeSyntaxError, syntax),
+		All: &causeView{"All " + amount(max(n, 1), "file", "files"), append(groupsOf(
+			b.group(amount(len(syntax), "file", "files")+" with syntax that isn't read yet", "Some of their code may be missing from the map.", codeSyntaxError, syntax),
 			b.group(amount(len(dropped), "record", "records")+" left out because "+pluralWord(len(dropped), "it was", "they were")+" not valid", "Facts from these files may be missing.", codeRecordDropped, dropped),
 			b.group(amount(len(registrations), "place", "places")+" with commands or MCP tools that aren't read", "", "", registrations),
-			b.group(amount(len(structure), "file", "files")+" with declarations or imports that aren't read", "", codeTSStructure, structure))}})
+			b.group(amount(len(structure), "file", "files")+" with declarations or imports that aren't read", "", codeTSStructure, structure)), noteGroups...)}})
 }
 
 // formatWords names why files of a format are not read, for files that are no
@@ -1545,35 +1594,60 @@ func (b *causeBuilder) formats() {
 
 func (b *causeBuilder) unknownCalls() {
 	calls := b.page.CodeCalls
-	if !calls.Available || valueOf(calls.Unknown)+valueOf(calls.External) == 0 {
+	notLinked, noName, external := valueOf(calls.NotLinked), valueOf(calls.NoName), valueOf(calls.External)
+	// listed are those of noName in the files that the scope holds.
+	listed := 0
+	for _, f := range b.all.unresolved {
+		listed += f.Unknown - f.NotLinked
+	}
+	if !calls.Available || notLinked+listed+external == 0 {
 		return
 	}
-	unknown, external := valueOf(calls.Unknown), valueOf(calls.External)
-	list := slices.Clone(b.all.unresolved)
-	sort.SliceStable(list, func(i, j int) bool { return list[i].Unknown > list[j].Unknown })
+	c := pageCause{ID: alsoUnknownCalls, Also: true}
+	tests := b.page.Scope == scopeTest
+	count, notes := func(f unresolvedFile) int { return f.NotLinked }, []string{}
+	outside := func() {
+		notes = append(notes, amount(external, "call goes", "calls go")+" to code outside the repository.")
+	}
+	switch {
+	case notLinked > 0:
+		c.Count, c.Title, c.About = notLinked, amount(notLinked, "call was", "calls were")+" not linked to a function of this repository", "Callers may be missing there."
+		if t := valueOf(calls.NotLinkedTests); t > 0 {
+			notes = append(notes, thousands(t)+" more "+pluralWord(t, "is", "are")+" in tests.")
+		}
+		if noName > 0 {
+			notes = append(notes, amount(noName, "call uses", "calls use")+" a name that no function here has"+pluralWord(noName, "", ", most of them from libraries")+".")
+		}
+		if external > 0 {
+			outside()
+		}
+	case listed > 0:
+		c.Count, c.Title, c.About = listed, amount(listed, "call uses", "calls use")+" a name that no function here has", "Call paths may stop there."
+		count, tests = func(f unresolvedFile) int { return f.Unknown - f.NotLinked }, true
+		if external > 0 {
+			outside()
+		}
+	default:
+		c.Count, c.Title, c.About = external, amount(external, "function call goes", "function calls go")+" to code outside the repository", "Call paths end there."
+		count, tests = func(f unresolvedFile) int { return f.External }, true
+	}
+	var list []unresolvedFile
+	for _, f := range b.all.unresolved {
+		if count(f) > 0 && (tests || !isTest(f.Test)) {
+			list = append(list, f)
+		}
+	}
+	sort.SliceStable(list, func(i, j int) bool { return count(list[i]) > count(list[j]) })
 	items := make([]causeItem, 0, len(list))
 	for _, f := range list {
-		it := causeItem{Code: f.File, File: f.File, Test: isTest(f.Test), IDE: f.IDE, Right: amount(f.Unknown, "call", "calls")}
-		if unknown == 0 {
-			it.Right = amount(f.External, "call", "calls")
-		} else if f.External > 0 {
-			it.Text = thousands(f.External) + " more " + pluralWord(f.External, "goes", "go") + " to code outside the repository"
-		}
-		items = append(items, it)
+		items = append(items, causeItem{Code: f.File, File: f.File, Test: isTest(f.Test), IDE: f.IDE, Right: amount(count(f), "call", "calls")})
 	}
-	c := pageCause{ID: alsoUnknownCalls, Count: unknown, Also: true, Title: amount(unknown, "function call leads", "function calls lead") + " to an unknown function", About: "Call paths may stop there."}
-	if external > 0 {
-		c.About += " " + amount(external, "more call goes", "more calls go") + " to code outside the repository."
-	}
-	if unknown == 0 {
-		c.Count, c.Title, c.About = external, amount(external, "function call goes", "function calls go")+" to code outside the repository", "Call paths end there."
-	}
-	note := "Counted in " + amount(valueOf(calls.FilesCounted), "file", "files")
+	counted := "Counted in " + amount(valueOf(calls.FilesCounted), "file", "files")
 	if k := valueOf(calls.FilesNotCounted); k > 0 {
-		note += "; " + amount(k, "file", "files") + " with reading errors " + pluralWord(k, "is", "are") + " not counted"
+		counted += "; " + amount(k, "file", "files") + " with reading errors " + pluralWord(k, "is", "are") + " not counted"
 	}
 	c.First = causeView{firstLabel(len(items), "file", "files"), []causeGroup{b.group("", "", "", firstFew(items))}}
-	c.All = &causeView{allLabel(len(items), "file", "files"), []causeGroup{b.group("", note+".", "", items)}}
+	c.All = &causeView{allLabel(len(items), "file", "files"), []causeGroup{b.group("", strings.Join(append(notes, counted+"."), " "), "", items)}}
 	b.out = append(b.out, c)
 }
 
@@ -1591,7 +1665,7 @@ func leadOf(page *unreadResponse, causes []pageCause) string {
 	}
 	switch {
 	case n > 0:
-		s := "Graphvein read this repository, except for " + amount(n, "thing", "things") + "."
+		s := amount(n, "gap", "gaps") + "."
 		if !only {
 			s += " Other views show what depends on " + pluralWord(n, "it", "them") + " as unknown."
 		}
@@ -1633,7 +1707,7 @@ func (h unreadCausesHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err == nil {
 		body, err = readCauses(r.Context(), h.opt, req)
 	}
-	answer(w, r, h.opt, body, err)
+	answer(w, r, h.opt, plainAnswer{body}, err)
 }
 
 // unreadCausesProjectHandler answers a member's causes with repository=, else
@@ -1650,7 +1724,7 @@ func (h unreadCausesProjectHandler) ServeHTTP(w http.ResponseWriter, r *http.Req
 		return
 	}
 	body, err := h.members(r.Context(), q)
-	answer(w, r, h.ps.opt, body, err)
+	answer(w, r, h.ps.opt, plainAnswer{body}, err)
 }
 
 func (h unreadCausesProjectHandler) members(ctx context.Context, q url.Values) (any, error) {
@@ -1670,6 +1744,12 @@ func (h unreadCausesProjectHandler) members(ctx context.Context, q url.Values) (
 		out.Members = append(out.Members, m)
 	}
 	return out, nil
+}
+
+// routesMissing reports that the project registers routes that are known not to
+// be listed: behind its own router, or with a framework that isn't read.
+func (a *unreadAll) routesMissing() bool {
+	return len(a.libraries.RoutesNotListed) > 0 || slices.ContainsFunc(a.libraries.Frameworks, func(f archNotReadFramework) bool { return f.Area == notread.AreaHTTPRoutes })
 }
 
 // routesReached is "171 of the 174 routes", or "any of the 174 routes".

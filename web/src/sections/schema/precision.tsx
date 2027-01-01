@@ -7,17 +7,18 @@ import type { SchemaGroup } from "@/api/schema";
 import { PrecisionChip } from "@/components/precision/PrecisionChip";
 import { scopeChip } from "@/components/precision/words";
 import { dialectsText } from "@/sections/schema/Dialects";
+import { toolLabel } from "@/sections/schema/tools";
 import { tableUnverified } from "@/sections/schema/Verification";
 
 /** groupScopeName names a group's scope on its chip ("prisma models",
  * "sqlx migrations"). */
 export function groupScopeName(g: Pick<SchemaGroup, "set" | "source" | "tool" | "conflicts">): string {
-  const tool = g.conflicts.includes("tool") ? "mixed tools" : (g.tool ?? "unknown tool");
+  const tool = g.conflicts.includes("tool") ? "mixed tools" : g.tool === null ? "unknown tool" : g.tool;
   // T024c3: Supabase's generated types are a schema source, not ORM models.
   if (g.source === "models" && tool === "supabase_types") return "Supabase generated types";
-  if (g.source === "models") return `${tool} models`;
+  if (g.source === "models") return `${toolLabel(tool)} models`;
   if (g.set === null) return "Other producer tables";
-  return `${tool} migrations`;
+  return `${toolLabel(tool)} migrations`;
 }
 
 /** GroupChip is a group's chip, or nothing when the server sent no label.

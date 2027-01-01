@@ -1,0 +1,10 @@
+{
+ "name": "r",
+ "private": true,
+ "workspaces": [
+  "apps/*"
+ ],
+ "dependencies": {
+  "next": "15.0.0"
+ }
+}

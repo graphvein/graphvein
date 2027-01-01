@@ -17,11 +17,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "state": "fresh"
         },
@@ -66,6 +66,10 @@
           "not_read": {
             "causes": [
               {
+                "cause": "routes_missing",
+                "text": "1 place may add routes that aren't listed. The API list may be incomplete."
+              },
+              {
                 "cause": "left_out_folders",
                 "text": "3 folders were left out because of their names. Calls and routes in them are not on the map."
               },
@@ -79,7 +83,7 @@
               },
               {
                 "cause": "unknown_calls",
-                "text": "1 function call goes to code outside the repository."
+                "text": "3 calls use a name that no function here has."
               },
               {
                 "cause": "copied_repositories:.repos",
@@ -91,7 +95,7 @@
               }
             ],
             "how": "call unresolved with cause for the whole list behind one",
-            "text": "Graphvein read this repository, except for 2 things. Other views show what depends on them as unknown."
+            "text": "3 gaps. Other views show what depends on them as unknown."
           },
           "precision": {
             "label": "best_effort",
@@ -179,11 +183,11 @@
           "index": {
             "commit": null,
             "contract_version": 1,
-            "extractor_current": "extractors-72",
+            "extractor_current": "extractors-73",
             "extractor_matches": true,
             "finished_at": "\u003cfinished_at\u003e",
             "indexer": "graphvein",
-            "indexer_version": "extractors-72"
+            "indexer_version": "extractors-73"
           },
           "reused": true,
           "state": "fresh",
@@ -742,7 +746,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
+            "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read",
             "type": "string"
           },
           "uncalled": {
@@ -1406,7 +1410,7 @@
             "type": "string"
           },
           "transport": {
-            "description": "http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
+            "description": "http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC), cli (CLI commands) or mcp (MCP tools)",
             "type": "string"
           }
         },

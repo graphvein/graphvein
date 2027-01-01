@@ -49,6 +49,7 @@ func TestStaticCallsGoldenAndReplay(t *testing.T) {
 		"method:service.ts#Service.asynchronous": 1,
 		"method:service.ts#Service.generator":    1,
 		"method:service.ts#Service.send":         1,
+		"class:service.ts#Service":               1, // new Service() (ADR 0148)
 		"method:rejections.ts#Own.direct":        1,
 		"method:rejections.ts#Replay.run":        1,
 		"method:rejections.ts#Assigned.safe":     1,

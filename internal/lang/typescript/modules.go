@@ -39,6 +39,10 @@ type ModuleResolution struct {
 	// only a Built resolver sets it, and the resolution holds under
 	// BuildAssumption.
 	Build *BuildUse
+	// Asset marks a file that the import takes as text, as an address or as
+	// a worker (row TS-I8): its exports are not what the import binds.
+	// Without File the asset is on disk and was not read.
+	Asset bool
 }
 
 // Package reports whether family consumers (models, table access,
@@ -92,6 +96,8 @@ func (b ExportBinding) throughBuild(use *BuildUse) ExportBinding {
 type ModuleResolver struct {
 	// Notes hold what one linker of a run leaves for a later one.
 	Notes map[string]any
+	// once is Once's.
+	once map[any]any
 
 	files           map[string]Facts
 	sources         map[string][]byte
@@ -142,6 +148,12 @@ type ModuleResolver struct {
 	buildFiles      map[string]map[string]bool
 	lookingUpBuilds bool
 	foundBuild      *BuildUse
+	// sourceEntries are the outputs of row WS-5; readsSources marks the
+	// resolver that answers through them and through row WS-6; inPlace
+	// remembers what row WS-6 decides for a configuration.
+	sourceEntries map[string]*BuildUse
+	readsSources  bool
+	mixedModules  *bool
 	// exportsWritten caches writtenExports.
 	exportsWritten map[string]map[string]bool
 }
@@ -364,6 +376,17 @@ func (r *ModuleResolver) resolveSite(file, module string) ModuleResolution {
 		return ModuleResolution{File: out.file, Row: row}
 	}
 	if relative {
+		// Row TS-I8: what a bundler query names, and an asset that is on
+		// disk and that the scan did not read.
+		if name, query, _ := strings.Cut(module, "?"); query != "" || assetExtension(module) {
+			p := path.Join(path.Dir(file), name)
+			if query != "" && r.isFile(p) {
+				return ModuleResolution{File: p, Row: "TS-I8", Asset: true}
+			}
+			if entry, unread := r.Unread(p); unread && entry == p {
+				return ModuleResolution{Row: "TS-I8", Asset: true}
+			}
+		}
 		// The joined path is kept for generated-client prediction (Orval),
 		// which matches an import of a file not yet generated.
 		return ModuleResolution{Row: "TS-I7", Candidates: []string{path.Clean(path.Join(path.Dir(file), module))}}
@@ -662,7 +685,7 @@ func (r *ModuleResolver) imported(file, module, name string, seen map[string]boo
 	if v.Package() {
 		return ExportBinding{File: module, Name: name, External: true, Namespace: name == "*"}
 	}
-	if v.File == "" {
+	if v.File == "" || v.Asset {
 		return ExportBinding{}
 	}
 	b := ExportBinding{File: v.File, Namespace: true}
@@ -793,13 +816,28 @@ func (r *ModuleResolver) member(b ExportBinding, name string, seen map[string]bo
 	return ExportBinding{}
 }
 
+// Once returns what do returned when it was first called for key, for what
+// several linkers of a run work out from the same files. key says whose it is, by
+// a type of its own, and what it depends on.
+func (r *ModuleResolver) Once(key any, do func() any) any {
+	v, ok := r.once[key]
+	if !ok {
+		v = do()
+		if r.once == nil {
+			r.once = map[any]any{}
+		}
+		r.once[key] = v
+	}
+	return v
+}
+
 // ImportBinding resolves an imported binding, including namespace member chains.
 func (r *ModuleResolver) ImportBinding(file, module, exported, member string) ExportBinding {
 	v := r.Resolve(file, module)
 	var b ExportBinding
 	if v.Package() {
 		b = ExportBinding{File: module, Name: exported, External: true, Namespace: exported == "*"}
-	} else if v.File != "" {
+	} else if v.File != "" && !v.Asset {
 		if exported == "*" {
 			b = ExportBinding{File: v.File, Namespace: true}
 		} else {

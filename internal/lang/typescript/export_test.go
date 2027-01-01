@@ -71,3 +71,6 @@ func PublishedConfigProblems() map[string][]string {
 	}
 	return out
 }
+
+// SetCallerTagHook lets tests observe the rows of docs/lang/callers.md.
+func SetCallerTagHook(hook func(string)) { callerTagHook = hook }

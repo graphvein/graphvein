@@ -82,7 +82,8 @@ func (s *Server) changeRefusal(ctx context.Context, err error, base string, q ur
 // previous run (when there is one), each journal run, pin and stored ref
 // snapshot, from /api/v0/changes/bases.
 func (s *Server) storedBases(ctx context.Context, q url.Values) []any {
-	bq := url.Values{}
+	// The answer has its own check of the files.
+	bq := url.Values{"wait": {"false"}}
 	if r := q.Get("repository"); r != "" {
 		bq.Set("repository", r)
 	}
@@ -141,7 +142,7 @@ func changesTool(ctx context.Context, s *Server, in changesArgs, e *Envelope) er
 	}
 	tagRow("MC-2")
 	e.Request["base"], e.Request["group"], e.Request["change"], e.Request["scope"], e.Request["detail"], e.Request["limit"], e.Request["cursor"] = base, in.Group, in.Change, scope, detail, n, in.Cursor
-	q := url.Values{"base": {base}}
+	q := url.Values{"wait": {"false"}, "base": {base}}
 	if err := s.memberParam(e, q, in.Repository); err != nil {
 		return err
 	}
@@ -155,7 +156,7 @@ func changesTool(ctx context.Context, s *Server, in changesArgs, e *Envelope) er
 	}
 	sum, _ := sv["summary"].(map[string]any)
 	e.Summary = changeSummary(e, sum)
-	iq := url.Values{"base": {base}, "limit": {strconv.Itoa(n)}}
+	iq := url.Values{"wait": {"false"}, "base": {base}, "limit": {strconv.Itoa(n)}}
 	for k, v := range map[string]string{"group": in.Group, "change": in.Change, "cursor": in.Cursor, "repository": q.Get("repository")} {
 		if v != "" {
 			iq.Set(k, v)
@@ -367,7 +368,7 @@ func changeImpactTool(ctx context.Context, s *Server, in changeImpactArgs, e *En
 	if err := e.unknownsPaging(in.unknownsArgs); err != nil {
 		return err
 	}
-	q := url.Values{"base": {base}, "depth": {strconv.Itoa(depth)}, "limit": {strconv.Itoa(n)}}
+	q := url.Values{"wait": {"false"}, "base": {base}, "depth": {strconv.Itoa(depth)}, "limit": {strconv.Itoa(n)}}
 	if in.ID != "" {
 		q.Set("id", in.ID)
 	} else {

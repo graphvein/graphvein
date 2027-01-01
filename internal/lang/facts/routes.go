@@ -338,6 +338,9 @@ type RouteScope struct {
 	Parent   int
 	Bindings map[string]RouteBinding
 	Function bool `json:",omitempty"`
+	// Module marks the scope of a function that runs at once as a statement of
+	// the module (row CJ-E7).
+	Module bool `json:",omitempty"`
 	// Async marks an async or generator function scope: its body may run
 	// after the call returns (T026 AG-F, Express row DA-E3).
 	Async bool `json:",omitempty"`
@@ -698,6 +701,14 @@ type RouteFacts struct {
 	// Effect is the Effect RPC payload (ADR 0137); nil when the file has
 	// nothing for it.
 	Effect *EffectSyntax `json:",omitempty"`
+	// Uses are the places where a file that imports an Effect package uses a
+	// name of its module as a value, in order (ADR 0153).
+	Uses []EffectUse `json:",omitempty"`
+	// KeyedObjects are the entries of the object literals that module
+	// constants hold, by the constant, where at least three keys are written
+	// as a text or computed: they may be a table of procedures or routes
+	// (ADR 0154).
+	KeyedObjects map[string][]EffectEntry `json:",omitempty"`
 
 	// source is the file's text from byte sourceAt on (SetSource): the
 	// fact cache stores an expression's Text as its length when it is
@@ -728,10 +739,26 @@ type CommonJSExports struct {
 	Members map[string]RouteExpr `json:",omitempty"`
 	Unread  bool                 `json:",omitempty"`
 	Mixed   bool                 `json:",omitempty"`
+	// Scope is the route scope that Module and Members are read in: 0 for the
+	// module, else that of the function that runs at once and writes them (row
+	// CJ-E7).
+	Scope int `json:",omitempty"`
 	// Settled are the members of an object literal module value with a
 	// spread that are written after its last spread: no spread replaces
 	// them.
 	Settled []string `json:",omitempty"`
+	// Functions are the functions written as the module value or as a member,
+	// by the offset they start at (row CJ-E6): `module.exports = function () {}`,
+	// `module.exports.make = () => {}`, `module.exports = { make: () => {} }`.
+	Functions map[int]ExportedFunction `json:",omitempty"`
+}
+
+// ExportedFunction is a function that has no binding of its own: its route
+// scope and what its body returns, as RouteBinding keeps them.
+type ExportedFunction struct {
+	Scope   int
+	Returns []RouteExpr `json:",omitempty"`
+	Async   bool        `json:",omitempty"`
 }
 
 // AutoImport is one global binding of a generated auto-import declaration

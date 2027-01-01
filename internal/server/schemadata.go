@@ -909,7 +909,7 @@ func scanGaps(diagnostics []contract.Diagnostic) []schemaScanGap {
 	out := []schemaScanGap{}
 	for _, d := range diagnostics {
 		scope, ok := scanNotRead[d.Code]
-		if !ok || scope == gapManifestFile && !isManifest(d.File) {
+		if !ok || scope == gapManifestFile && !isManifest(d.File) || linksToText(d) {
 			continue
 		}
 		out = append(out, schemaScanGap{File: d.File, Code: d.Code, Message: d.Message})

@@ -27,6 +27,7 @@ import { EnvironmentBar } from "@/sections/explorer/tryit/EnvironmentBar";
 import { DestinationNotice, TryItProvider, useTryIt } from "@/sections/explorer/tryit/TryIt";
 import { useProject } from "@/shell/project";
 import { ServiceGone, useServicesVersion, withServiceParam } from "@/shell/service";
+import { formatCount } from "@/lib/count";
 
 /** OPEN_BLOCKS_UP_TO: with more operations than this the blocks start
  * closed, so the services fit on screen. */
@@ -165,7 +166,7 @@ function Block({
         <ServiceNaming owner={owner} open={naming} onOpen={setNaming} />
         <PartAddress owner={owner} />
         <span className="w-[92px] flex-none text-right text-[12.5px] text-muted-foreground tabular-nums">
-          {ops.length} operation{ops.length === 1 ? "" : "s"}
+          {formatCount(ops.length)} operation{ops.length === 1 ? "" : "s"}
         </span>
       </div>
       {((owner.conflict ?? []).length > 0 || naming !== null || pending !== null) && (

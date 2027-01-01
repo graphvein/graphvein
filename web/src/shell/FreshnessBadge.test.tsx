@@ -49,6 +49,32 @@ describe("FreshnessBadge", () => {
     );
   });
 
+  it("tells the progress of a check, never Fresh, and what it has found", () => {
+    const s = goldenStatus("fresh");
+    s.freshness = { ...s.freshness, state: "checking", changed_count: 0, changed_files: [] };
+    const progress = { checked: 12_300, total: 41_836 };
+    const show = () => {
+      render(
+        <TooltipProvider>
+          <FreshnessBadge view={ok(s)} progress={progress} />
+        </TooltipProvider>,
+      );
+      return screen.getByTestId("freshness-badge");
+    };
+    const el = show();
+    expect(el.textContent).toBe("Checking files12,300 of 41,836Checking 12,300 of 41,836");
+    expect(el.dataset.stateKind).toBe("checking");
+    cleanup();
+    s.freshness.changed_count = 3;
+    s.freshness.changed_files = ["a.go", "b.go", "c.go"];
+    const found = show();
+    expect(found.textContent).toBe("3 files changed so far12,300 of 41,836");
+    expect(found.dataset.stateKind).toBe("warning");
+    cleanup();
+    expect(details(ok(s))).toContain("Changed since the last index:a.go");
+    expect(details(ok(s))).not.toContain("Checked ");
+  });
+
   it("shows one changed file in the singular", () => {
     const el = badge(ok(staleWith(["main.go"])));
     expect(el.textContent).toBe(`Stale: 1 file changedsince ${formatShortTime(finished)}`);

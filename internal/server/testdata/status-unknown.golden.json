@@ -1,8 +1,8 @@
 {
   "api_version": 0,
   "extractor": {
-    "current": "extractors-72",
-    "indexed": "extractors-72",
+    "current": "extractors-73",
+    "indexed": "extractors-73",
     "matches": true
   },
   "freshness": {
@@ -28,7 +28,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     }
   },

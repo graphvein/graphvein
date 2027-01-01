@@ -11,8 +11,10 @@
   ],
   "diagnostics": [
     "mysite/manage.py: python_structure_unread",
+    "mysite/manage.py: server_with_few_routes",
     "mysite/manage.py: unresolved_calls",
     "mysite/polls/api.py: python_structure_unread",
+    "mysite/polls/api.py: server_with_few_routes",
     "mysite/polls/api.py: unresolved_calls",
     "mysite/polls/views.py: python_structure_unread",
     "ns/pkg/use.py: python_structure_unread",

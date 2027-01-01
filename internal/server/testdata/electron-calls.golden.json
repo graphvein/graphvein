@@ -1,0 +1,464 @@
+{
+  "api_version": 0,
+  "calls": [
+    {
+      "node": {
+        "attributes": {
+          "command": "updates:nobody",
+          "conditional": false,
+          "direction": "to_window",
+          "form": "wrapper",
+          "framework": "electron",
+          "method": "send",
+          "status": "unmatched",
+          "transport": "electron_ipc",
+          "wrapper_identity": "function:src/main/updates.ts#broadcast"
+        },
+        "content_hash": "sha256:f5210c79c5f2966bd6463b810c51a38683809c048929bf0d8a747d88bd270eb1",
+        "file": "src/main/updates.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 5,
+          "exact": true,
+          "line": 12,
+          "link": "vscode://file/{ROOT}/src/main/updates.ts:12:5"
+        },
+        "identity": "ipc_call:src/main/updates.ts#pushUpdates.SEND%20updates%3Anobody",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND updates:nobody",
+        "qualified_name": "pushUpdates.SEND updates:nobody",
+        "source_root": ".",
+        "span": {
+          "end_column": 42,
+          "end_line": 12,
+          "start_column": 4,
+          "start_line": 12
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/main/updates.ts#pushUpdates",
+        "kind": "function",
+        "qualified_name": "pushUpdates"
+      },
+      "reasons": [
+        {
+          "code": "channel_unmatched",
+          "detail": "updates:nobody",
+          "text": "Graphvein found no listener for this channel"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "bridge": "window.desktop.both",
+          "channels": [
+            "clipboard:copy",
+            "clipboard:paste"
+          ],
+          "command": null,
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "send",
+          "preload": "src/preload/index.ts",
+          "status": "several_channels",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:5a47a05b70830a99bb7cb7d249b16839fd5ea2563a992e612aec289ef1369e5a",
+        "file": "src/page/app.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 31,
+          "exact": true,
+          "line": 17,
+          "link": "vscode://file/{ROOT}/src/page/app.ts:17:31"
+        },
+        "identity": "ipc_call:src/page/app.ts#callBoth.SEND%20window.desktop.both",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "SEND window.desktop.both",
+        "qualified_name": "callBoth.SEND window.desktop.both",
+        "source_root": ".",
+        "span": {
+          "end_column": 51,
+          "end_line": 17,
+          "start_column": 30,
+          "start_line": 17
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/page/app.ts#callBoth",
+        "kind": "function",
+        "qualified_name": "callBoth"
+      },
+      "reasons": [
+        {
+          "code": "channel_several_channels",
+          "detail": "clipboard:copy, clipboard:paste",
+          "text": "This function of the preload script sends to several channels"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "bridge": "window.desktop.later",
+          "command": null,
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "preload": "src/preload/index.ts",
+          "status": "bridge_unread",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:f8c1f5867a6c7aa79c160a3d38050621f9481c2e7ceb168113a86d9f8e3875b1",
+        "file": "src/page/app.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 32,
+          "exact": true,
+          "line": 18,
+          "link": "vscode://file/{ROOT}/src/page/app.ts:18:32"
+        },
+        "identity": "ipc_call:src/page/app.ts#callLater.CALL%20window.desktop.later",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "CALL window.desktop.later",
+        "qualified_name": "callLater.CALL window.desktop.later",
+        "source_root": ".",
+        "span": {
+          "end_column": 53,
+          "end_line": 18,
+          "start_column": 31,
+          "start_line": 18
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/page/app.ts#callLater",
+        "kind": "function",
+        "qualified_name": "callLater"
+      },
+      "reasons": [
+        {
+          "code": "channel_bridge_unread",
+          "detail": null,
+          "text": "Graphvein did not read which message this function of the preload script sends"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "candidates": [
+            "ipc_command:src/main/index.ts#HANDLE%20app%3Ashell",
+            "ipc_command:src/main/index.ts#HANDLE%20app%3Ashell%402"
+          ],
+          "command": "app:shell",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "ambiguous",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:14eccc72496f5c7e680bf7e079fe3c28324ab3aace39e19a78db23352909ad23",
+        "file": "src/preload/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 32,
+          "exact": true,
+          "line": 56,
+          "link": "vscode://file/{ROOT}/src/preload/index.ts:56:32"
+        },
+        "identity": "ipc_call:src/preload/index.ts#callShell.INVOKE%20app%3Ashell",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:shell",
+        "qualified_name": "callShell.INVOKE app:shell",
+        "source_root": ".",
+        "span": {
+          "end_column": 62,
+          "end_line": 56,
+          "start_column": 31,
+          "start_line": 56
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/preload/index.ts#callShell",
+        "kind": "function",
+        "qualified_name": "callShell"
+      },
+      "reasons": [
+        {
+          "code": "channel_ambiguous",
+          "detail": "app:shell",
+          "text": "Several handlers of this app have this channel"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "command": "app:one-way",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/main/window.ts:10"
+        },
+        "content_hash": "sha256:f26b1bb3acbc5bed016f6653fa942bccfe75efc5cf9e75096526d9c6ddee382c",
+        "file": "src/preload/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 35,
+          "exact": true,
+          "line": 58,
+          "link": "vscode://file/{ROOT}/src/preload/index.ts:58:35"
+        },
+        "identity": "ipc_call:src/preload/index.ts#callWrongWay.INVOKE%20app%3Aone-way",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:one-way",
+        "qualified_name": "callWrongWay.INVOKE app:one-way",
+        "source_root": ".",
+        "span": {
+          "end_column": 67,
+          "end_line": 58,
+          "start_column": 34,
+          "start_line": 58
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/preload/index.ts#callWrongWay",
+        "kind": "function",
+        "qualified_name": "callWrongWay"
+      },
+      "reasons": [
+        {
+          "code": "channel_handler_unread",
+          "detail": "app:one-way",
+          "text": "A handler may be registered at src/main/window.ts:10, which Graphvein can't follow"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "command": "app:missing",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/main/window.ts:10"
+        },
+        "content_hash": "sha256:1db572baf92f712538726d1362ab81b8d5aecb18b78034ab1e4f2613254ef6c7",
+        "file": "src/preload/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 34,
+          "exact": true,
+          "line": 59,
+          "link": "vscode://file/{ROOT}/src/preload/index.ts:59:34"
+        },
+        "identity": "ipc_call:src/preload/index.ts#callMissing.INVOKE%20app%3Amissing",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE app:missing",
+        "qualified_name": "callMissing.INVOKE app:missing",
+        "source_root": ".",
+        "span": {
+          "end_column": 66,
+          "end_line": 59,
+          "start_column": 33,
+          "start_line": 59
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/preload/index.ts#callMissing",
+        "kind": "function",
+        "qualified_name": "callMissing"
+      },
+      "reasons": [
+        {
+          "code": "channel_handler_unread",
+          "detail": "app:missing",
+          "text": "A handler may be registered at src/main/window.ts:10, which Graphvein can't follow"
+        }
+      ],
+      "targets": []
+    },
+    {
+      "node": {
+        "attributes": {
+          "alternatives": [
+            {
+              "command": "files:list",
+              "conditional": true,
+              "status": "linked",
+              "target": "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Alist"
+            },
+            {
+              "command": "files:nothing",
+              "conditional": true,
+              "status": "handler_unread"
+            }
+          ],
+          "command": null,
+          "conditional": true,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "handler_unread",
+          "transport": "electron_ipc",
+          "unread_at": "src/main/window.ts:10"
+        },
+        "content_hash": "sha256:71c22ee569d851a0dfab7e56f831e46eabc48fbe0b299ee52338b8ae7f3746de",
+        "file": "src/preload/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 46,
+          "exact": true,
+          "line": 69,
+          "link": "vscode://file/{ROOT}/src/preload/index.ts:69:46"
+        },
+        "identity": "ipc_call:src/preload/index.ts#callEither.INVOKE%20copy%3F%22files%3Alist%22%3A%22files%3Anothing%22",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE copy?\"files:list\":\"files:nothing\"",
+        "qualified_name": "callEither.INVOKE copy?\"files:list\":\"files:nothing\"",
+        "source_root": ".",
+        "span": {
+          "end_column": 102,
+          "end_line": 69,
+          "start_column": 45,
+          "start_line": 69
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/preload/index.ts#callEither",
+        "kind": "function",
+        "qualified_name": "callEither"
+      },
+      "reasons": [
+        {
+          "code": "channel_handler_unread",
+          "detail": "files:nothing",
+          "text": "A handler may be registered at src/main/window.ts:10, which Graphvein can't follow"
+        },
+        {
+          "code": "alternative_linked",
+          "detail": null,
+          "text": "A stored link exists although the status is \"handler_unread\""
+        }
+      ],
+      "targets": [
+        "ipc_command:src/main/files.ts#registerFiles.HANDLE%20files%3Alist"
+      ]
+    },
+    {
+      "node": {
+        "attributes": {
+          "candidates": [
+            "ipc_command:src/main/index.test.ts#HANDLE%20test%3Aonly"
+          ],
+          "command": "test:only",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "test_only",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:b9133b38ec4b4ac9dc8dcba5dbb281cc708cf953bd84355307524c0d7a0e67f4",
+        "file": "src/preload/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 35,
+          "exact": true,
+          "line": 70,
+          "link": "vscode://file/{ROOT}/src/preload/index.ts:70:35"
+        },
+        "identity": "ipc_call:src/preload/index.ts#callTestOnly.INVOKE%20test%3Aonly",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE test:only",
+        "qualified_name": "callTestOnly.INVOKE test:only",
+        "source_root": ".",
+        "span": {
+          "end_column": 65,
+          "end_line": 70,
+          "start_column": 34,
+          "start_line": 70
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/preload/index.ts#callTestOnly",
+        "kind": "function",
+        "qualified_name": "callTestOnly"
+      },
+      "reasons": [
+        {
+          "code": "channel_test_only",
+          "detail": "test:only",
+          "text": "Only test code handles this channel"
+        }
+      ],
+      "targets": []
+    }
+  ],
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-73"
+    }
+  },
+  "repository": "electron-app",
+  "root": null,
+  "scope": "production",
+  "statuses": [
+    "ambiguous",
+    "bridge_unread",
+    "handler_unread",
+    "other_method",
+    "several_channels",
+    "test_only",
+    "unmatched"
+  ],
+  "total": 8,
+  "transport": "tauri_ipc"
+}

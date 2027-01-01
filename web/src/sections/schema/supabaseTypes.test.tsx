@@ -10,8 +10,8 @@ import { declaredIn, definedBy, sourceChipText } from "@/sections/schema/TableDe
 
 describe("a table from Supabase's generated types", () => {
   it("is labelled generated types", () => {
-    expect(sourceChipText(true, "supabase_types")).toBe("generated types · supabase");
-    expect(sourceChipText(true, "prisma")).toBe("model · prisma");
+    expect(sourceChipText(true, "supabase_types")).toBe("generated types · Supabase");
+    expect(sourceChipText(true, "prisma")).toBe("model · Prisma");
     expect(sourceChipText(false, "supabase")).toBe("migration · supabase");
     expect(sourceChipText(false, null)).toBe("migration");
   });
@@ -24,6 +24,6 @@ describe("a table from Supabase's generated types", () => {
 
   it("names the group's scope", () => {
     expect(groupScopeName({ set: "models/supabase_types/lib/database.types.ts", source: "models", tool: "supabase_types", conflicts: [] })).toBe("Supabase generated types");
-    expect(groupScopeName({ set: "models/prisma/schema.prisma", source: "models", tool: "prisma", conflicts: [] })).toBe("prisma models");
+    expect(groupScopeName({ set: "models/prisma/schema.prisma", source: "models", tool: "prisma", conflicts: [] })).toBe("Prisma models");
   });
 });

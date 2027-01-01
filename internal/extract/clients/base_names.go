@@ -658,6 +658,9 @@ type settingFacts struct {
 	// forwarded says that a configuration sends requests on to the address
 	// the variable holds: it names another server.
 	forwarded bool
+	// written and writtenFile are the path without the lines that are commented
+	// out, which give the setting no value (row NX-L4).
+	written, writtenFile string
 }
 
 var bundlerFile = regexp.MustCompile(`^(?:vite|webpack|rspack|rollup|rolldown|vue|next|nuxt|craco|rsbuild|farm|setupProxy|proxy)\b[\w.-]*\.[cm]?[jt]s$`)
@@ -694,13 +697,16 @@ func (r *resolver) settingFactsOf(file, name string) settingFacts {
 	defined := regexp.MustCompile(`\benv\.` + quoted + `["']\s*:([^\n]*)`)
 	forwarded := regexp.MustCompile(`\b(?:destination|target)["']?\s*:[^\n]*\b` + quoted + `\b`)
 	out := settingFacts{}
-	take := func(f, v string) {
+	take := func(f, v string, commented bool) {
 		if shown, _, withheld := outbound.Redact(name, v); withheld || shown != v {
 			return
 		}
 		p, host := valueParts(v)
 		if p != "" && out.path == "" {
 			out.path, out.file = p, f
+		}
+		if p != "" && out.written == "" && !commented {
+			out.written, out.writtenFile = p, f
 		}
 		if host != "" {
 			out.hosts = addNew(out.hosts, host)
@@ -719,16 +725,16 @@ func (r *resolver) settingFactsOf(file, name string) settingFacts {
 			continue
 		}
 		if auditedJS(f) {
-			for _, m := range defined.FindAllStringSubmatch(src, -1) {
-				for _, v := range valueLiteral.FindAllStringSubmatch(m[1], -1) {
-					take(f, v[1])
+			for _, m := range defined.FindAllStringSubmatchIndex(src, -1) {
+				for _, v := range valueLiteral.FindAllStringSubmatch(src[m[2]:m[3]], -1) {
+					take(f, v[1], commentedLine(src, m[0]))
 				}
 			}
 			out.forwarded = out.forwarded || forwarded.MatchString(src)
 			continue
 		}
-		for _, m := range value.FindAllStringSubmatch(src, -1) {
-			take(f, m[1])
+		for _, m := range value.FindAllStringSubmatchIndex(src, -1) {
+			take(f, src[m[2]:m[3]], commentedLine(src, m[2]))
 		}
 	}
 	if r.settings == nil {
@@ -736,6 +742,12 @@ func (r *resolver) settingFactsOf(file, name string) settingFacts {
 	}
 	r.settings[key] = out
 	return out
+}
+
+// commentedLine reports a place of a line that starts with a comment mark.
+func commentedLine(src string, at int) bool {
+	line := strings.TrimLeft(src[strings.LastIndexByte(src[:at], '\n')+1:at], " \t")
+	return strings.HasPrefix(line, "#") || strings.HasPrefix(line, "//")
 }
 
 var valueLiteral = regexp.MustCompile(`["'\\` + "`" + `]((?:https?://|/)[^"'\\\s` + "`" + `]*)`)

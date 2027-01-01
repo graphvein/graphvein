@@ -20,6 +20,7 @@ import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { pageElk } from "@/sections/api/flow/elk";
 import { MapCard, type CardNode } from "@/sections/architecture/Cards";
+import { ElkTimeoutError } from "@/sections/api/flow/elk";
 import { chooseLayout, mapBounds, type LayoutRunner, type View } from "@/sections/architecture/chooseLayout";
 import { MIN_TEXT_PX } from "@/sections/architecture/large";
 import { MapContext, type MapActions } from "@/sections/architecture/context";
@@ -50,6 +51,13 @@ const edgeTypes = { line: MapLine };
 
 type LayoutState = { kind: "loading" } | { kind: "ok"; placed: Placed; key: string } | { kind: "failed"; error: string; key: string };
 
+/** failureText says in plain words why no map is drawn; the layout
+ * library's own message means nothing to a reader. */
+export function failureText(err: unknown): string {
+  if (err instanceof ElkTimeoutError) return "The layout stopped after 10 s. Reduce the components or links with the filters, or retry.";
+  return "The layout failed for these components and links. Reduce them with the filters, or retry.";
+}
+
 function useMapLayout(model: MapModel, expandedRows: number | null, runner: LayoutRunner, onLayout: ((ms: number) => void) | undefined, canvas: RefObject<HTMLDivElement | null>) {
   const style = useLabelStyle();
   const familyText = (f: string) => label(style, "linkFamily", { family: f, row: "" }).text;
@@ -74,7 +82,7 @@ function useMapLayout(model: MapModel, expandedRows: number | null, runner: Layo
         if (live) setState({ kind: "ok", placed, key });
       },
       (err: unknown) => {
-        if (live) setState({ kind: "failed", error: err instanceof Error ? err.message : String(err), key });
+        if (live) setState({ kind: "failed", error: failureText(err), key });
       },
     );
     return () => {

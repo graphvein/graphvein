@@ -26,6 +26,7 @@
       "binary",
       "cli"
     ],
+    "layer": "cli_infrastructure",
     "manifests": [
       {
         "ecosystem": "go",
@@ -38,6 +39,15 @@
     "markers": [],
     "name": "example.com/entrytool",
     "reason": null,
+    "role": {
+      "evidence": [
+        "Holds a program (go/main.go)",
+        "Defines commands of a command line"
+      ],
+      "id": "cli",
+      "label": "CLI",
+      "row": "CR-C1"
+    },
     "rows": [
       "CK5",
       "CK8"
@@ -61,7 +71,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "procedures": [],

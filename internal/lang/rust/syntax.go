@@ -260,7 +260,7 @@ func syntax(file string, source []byte, root *parse.Node, emitted facts.Facts) *
 				}
 				child := newScope(scope, module, item.Identity, body)
 				statements := walk(body, child, conditional)
-				out.Functions = append(out.Functions, facts.RustFunction{Identity: item.Identity, Scope: child, Body: statements, Conditional: conditional})
+				out.Functions = append(out.Functions, facts.RustFunction{Identity: item.Identity, Scope: child, Body: statements, Conditional: conditional, Params: routerParams(n)})
 				return nil
 			}
 			return nil
@@ -319,4 +319,24 @@ func syntax(file string, source []byte, root *parse.Node, emitted facts.Facts) *
 	out.NoStd = innerAttribute(root, "no_std")
 	out.NoPrelude = innerAttribute(root, "no_implicit_prelude")
 	return out
+}
+
+// routerParams are the parameter names of a function whose result is a Router.
+func routerParams(n *parse.Node) []string {
+	result := facts.Text(n.Fields["return_type"])
+	if ps := n.Fields["parameters"]; ps != nil && strings.Contains(result, "Router") && !strings.Contains(result, "MethodRouter") {
+		var out []string
+		for _, p := range ps.Children {
+			if p.Kind != "parameter" {
+				continue
+			}
+			name := ""
+			if v := p.Fields["pattern"]; v != nil {
+				name = strings.TrimSpace(strings.TrimPrefix(v.Text, "mut "))
+			}
+			out = append(out, name)
+		}
+		return out
+	}
+	return nil
 }

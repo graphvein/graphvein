@@ -13,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/traverse"
 )
 
 // This file says what stands in front of a route: the routes of other
@@ -364,12 +365,28 @@ func (t *settler) reach(repository string, calls []string) (map[string]*reached,
 		}
 	}
 	for depth := 0; depth < frontDepth && len(frontier) > 0; depth++ {
-		edges, err := t.s.Edges(t.ctx, repository, frontier, []string{"calls"}, store.Incoming)
+		// What creates a class calls its constructor, never the class that
+		// owns a call (row WK-1 of docs/lang/callers.md).
+		created := map[string]string{}
+		var called []string
+		for _, id := range frontier {
+			if class := traverse.ConstructedClass(id); class != "" {
+				created[class] = id
+				called = append(called, class)
+			}
+			if traverse.Kind(id) != "class" {
+				called = append(called, id)
+			}
+		}
+		edges, err := t.s.Edges(t.ctx, repository, called, []string{"calls"}, store.Incoming)
 		if err != nil {
 			return nil, fmt.Errorf("reading what calls the functions: %w", err)
 		}
 		frontier = nil
 		for _, e := range edges {
+			if own, ok := created[e.Target]; ok {
+				e.Target = own
+			}
 			callersOf[e.Target] = append(callersOf[e.Target], e.Source)
 			if !known[e.Source] {
 				known[e.Source] = true

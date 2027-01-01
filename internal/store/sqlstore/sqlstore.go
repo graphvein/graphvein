@@ -7,7 +7,9 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log/slog"
 	"runtime"
 	"sort"
 	"strings"
@@ -24,11 +26,75 @@ import (
 type DB struct {
 	db      *sql.DB
 	dialect string
+	// cache is where the parse cache (table fact_cache) is kept when it is
+	// not in db itself (WithCache).
+	cache Cache
+	// reads marks a store of OpenRead, which writes nothing.
+	reads bool
+	// tidy is what Tidy does (WithTidy); nil: nothing.
+	tidy func(context.Context) error
 }
+
+// Cache is a database of its own for the parse cache. It holds nothing that
+// can't be made again, so a store works with an empty or a deleted one.
+type Cache interface {
+	// Use calls fn with the open cache database. When there is none (a
+	// reader of a store without a cache file) fn isn't called.
+	Use(ctx context.Context, fn func(*sql.DB) error) error
+	Close() error
+}
+
+// WithCache makes s, a store Open or OpenRead returned, keep its parse cache
+// in cache, which s closes with itself.
+func WithCache(s store.Store, cache Cache) store.Store {
+	s.(*DB).cache = cache
+	return s
+}
+
+// WithTidy sets what s.Tidy does.
+func WithTidy(s store.Store, tidy func(context.Context) error) store.Store {
+	s.(*DB).tidy = tidy
+	return s
+}
+
+// Tidy implements store.Store.
+func (s *DB) Tidy(ctx context.Context) error {
+	if s.tidy == nil {
+		return nil
+	}
+	return s.tidy(ctx)
+}
+
+// LocalSize implements store.Store.
+func (s *DB) LocalSize(ctx context.Context) (int64, bool, error) {
+	if s.cache == nil {
+		return 0, false, nil
+	}
+	var pages, size int64
+	if err := s.db.QueryRowContext(ctx, "PRAGMA page_count").Scan(&pages); err != nil {
+		return 0, true, fmt.Errorf("reading the size of the index: %w", err)
+	}
+	if err := s.db.QueryRowContext(ctx, "PRAGMA page_size").Scan(&size); err != nil {
+		return 0, true, fmt.Errorf("reading the size of the index: %w", err)
+	}
+	return pages * size, true, nil
+}
+
+// useCache calls fn with the database that holds the parse cache.
+func (s *DB) useCache(ctx context.Context, fn func(*sql.DB) error) error {
+	if s.cache != nil {
+		return s.cache.Use(ctx, fn)
+	}
+	return fn(s.db)
+}
+
+// CacheSchema creates the parse cache's table in a database of its own, as
+// the migrations create it in the store's.
+const CacheSchema = "CREATE TABLE fact_cache (repository TEXT NOT NULL, path TEXT NOT NULL, content_hash TEXT NOT NULL, version TEXT NOT NULL, payload TEXT NOT NULL, credentials_masked INTEGER, PRIMARY KEY(repository,path))"
 
 // Open takes ownership of the connection pool, including on migration failure.
 func Open(ctx context.Context, db *sql.DB, dialect string) (store.Store, error) {
-	s := &DB{db, dialect}
+	s := &DB{db: db, dialect: dialect}
 	if err := s.migrate(ctx); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("opening %s store: %w", dialect, err)
@@ -100,7 +166,12 @@ func (s *DB) migrate(ctx context.Context) error {
 }
 
 // Close releases the backend resources owned by this store.
-func (s *DB) Close() error { return s.db.Close() }
+func (s *DB) Close() error {
+	if s.cache != nil {
+		return errors.Join(s.cache.Close(), s.db.Close())
+	}
+	return s.db.Close()
+}
 
 // OpenRead checks an existing schema without running migration writes.
 func OpenRead(ctx context.Context, db *sql.DB, dialect string) (store.Store, error) {
@@ -117,11 +188,24 @@ func OpenRead(ctx context.Context, db *sql.DB, dialect string) (store.Store, err
 		db.Close()
 		return nil, fmt.Errorf("store schema version %d requires indexing with schema %d", version, migrations.Version)
 	}
-	return &DB{db: db, dialect: dialect}, nil
+	return &DB{db: db, dialect: dialect, reads: true}, nil
+}
+
+// OlderRuns reads the runs of repo from a store an earlier version wrote,
+// which OpenRead refuses: the table has kept its shape since version 1. It
+// closes db.
+func OlderRuns(ctx context.Context, db *sql.DB, repo string) ([]store.Run, error) {
+	defer db.Close()
+	runs, err := read[store.Run](ctx, db, "SELECT payload FROM index_runs WHERE repository=$1", repo)
+	if err != nil {
+		return nil, fmt.Errorf("reading the runs of an earlier version's store: %w", err)
+	}
+	return runs, nil
 }
 
 type transaction struct {
 	tx                *sql.Tx
+	store             *DB
 	run               store.Run
 	ordinal           int
 	old               map[string]map[string]string
@@ -131,6 +215,8 @@ type transaction struct {
 	// options are the run's options; journal is false for ref runs.
 	options store.RunOptions
 	journal journalState
+	// dropped are the ref namespaces this run removed to make room.
+	dropped []string
 }
 
 // BeginRun serializes writes to one repository and stages a complete replacement.
@@ -148,7 +234,7 @@ func (s *DB) BeginRun(ctx context.Context, h contract.Header, options ...store.R
 	if err != nil {
 		return nil, fmt.Errorf("beginning run: %w", err)
 	}
-	t := &transaction{tx: tx, run: store.Run{ID: rand.Text(), Header: h, StartedAt: time.Now().UTC().Format(time.RFC3339Nano)}, old: map[string]map[string]string{}, seen: map[string]map[string]bool{}}
+	t := &transaction{tx: tx, store: s, run: store.Run{ID: rand.Text(), Header: h, StartedAt: time.Now().UTC().Format(time.RFC3339Nano)}, old: map[string]map[string]string{}, seen: map[string]map[string]bool{}}
 	if len(options) > 0 {
 		t.options = options[0]
 		t.preserveFactCache = options[0].PreserveFactCache
@@ -500,7 +586,7 @@ func (t *transaction) Commit(ctx context.Context) error {
 			t.writes.Deleted++
 		}
 	}
-	if !t.preserveFactCache {
+	if !t.preserveFactCache && t.store.cache == nil {
 		// Entries of link-time passes (store.LinkCachePath: a path that
 		// starts with "/", which no file has) have no file row and stay.
 		if err := t.exec(ctx, "DELETE FROM fact_cache WHERE repository=$1 AND path NOT LIKE '/%' AND path NOT IN (SELECT path FROM files WHERE repository=$1)", t.run.Header.Repository); err != nil {
@@ -509,7 +595,7 @@ func (t *transaction) Commit(ctx context.Context) error {
 		// An entry point payload row (store.EntryCachePath) goes with the
 		// row of its file: of a removed file, and of a file whose newer
 		// facts have no payload.
-		if err := t.exec(ctx, fmt.Sprintf("DELETE FROM fact_cache WHERE repository=$1 AND path LIKE '%s%%' AND NOT EXISTS (SELECT 1 FROM fact_cache f WHERE f.repository=$1 AND f.path=substr(fact_cache.path,%d) AND f.content_hash=fact_cache.content_hash AND f.version=fact_cache.version)", store.EntryCachePrefix, len(store.EntryCachePrefix)+1), t.run.Header.Repository); err != nil {
+		if err := t.exec(ctx, dropEntryRows, t.run.Header.Repository); err != nil {
 			return err
 		}
 	}
@@ -544,7 +630,65 @@ func (t *transaction) Commit(ctx context.Context) error {
 	if err := t.tx.Commit(); err != nil {
 		return fmt.Errorf("committing index run: %w", err)
 	}
+	if !t.preserveFactCache && t.store.cache != nil {
+		// The run is stored. Rows the cache keeps too long are never served,
+		// so a failure only leaves them until the next run.
+		if err := t.store.cache.Use(ctx, t.pruneCache); err != nil {
+			slog.Warn("removing old rows of the parse cache failed", "error", err)
+		}
+	}
+	t.store.forgetCache(ctx, t.dropped...)
 	return nil
+}
+
+// dropEntryRows removes the entry point payload rows whose file has no row of
+// the same hash and version.
+var dropEntryRows = fmt.Sprintf("DELETE FROM fact_cache WHERE repository=$1 AND path LIKE '%s%%' AND NOT EXISTS (SELECT 1 FROM fact_cache f WHERE f.repository=$1 AND f.path=substr(fact_cache.path,%d) AND f.content_hash=fact_cache.content_hash AND f.version=fact_cache.version)", store.EntryCachePrefix, len(store.EntryCachePrefix)+1)
+
+// pruneCache does in a cache of its own what Commit does in the run's
+// transaction otherwise: it removes the rows of files that are gone, and the
+// entry point payloads of files whose row changed.
+func (t *transaction) pruneCache(db *sql.DB) error {
+	ctx, repo := context.Background(), t.run.Header.Repository
+	paths, err := read[string](ctx, db, "SELECT json_quote(path) FROM fact_cache WHERE repository=$1 AND path NOT LIKE '/%'", repo)
+	if err != nil {
+		return err
+	}
+	tx, err := db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, p := range paths {
+		if t.seen["files"][p] {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx, "DELETE FROM fact_cache WHERE repository=$1 AND path=$2", repo, p); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.ExecContext(ctx, dropEntryRows, repo); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// forgetCache drops repository from a cache of its own, after the store's own
+// rows are gone.
+func (s *DB) forgetCache(ctx context.Context, repositories ...string) {
+	if s.cache == nil {
+		return
+	}
+	if err := s.cache.Use(ctx, func(db *sql.DB) error {
+		for _, repo := range repositories {
+			if _, err := db.ExecContext(ctx, "DELETE FROM fact_cache WHERE repository=$1", repo); err != nil {
+				return err
+			}
+		}
+		return nil
+	}); err != nil {
+		slog.Warn("removing the parse cache of a dropped index failed", "error", err)
+	}
 }
 func (t *transaction) Rollback() error { return t.tx.Rollback() }
 
@@ -1398,15 +1542,22 @@ var _ store.Store = (*DB)(nil)
 
 // FactCache returns extraction bytes only when both source and extractor match.
 func (s *DB) FactCache(ctx context.Context, repo, path, hash, version string) ([]byte, error) {
-	var data string
-	err := s.db.QueryRowContext(ctx, "SELECT payload FROM fact_cache WHERE repository=$1 AND path=$2 AND content_hash=$3 AND version=$4", repo, path, hash, version).Scan(&data)
-	if err == sql.ErrNoRows {
-		return nil, nil
-	}
+	var out []byte
+	err := s.useCache(ctx, func(db *sql.DB) error {
+		var data string
+		err := db.QueryRowContext(ctx, "SELECT payload FROM fact_cache WHERE repository=$1 AND path=$2 AND content_hash=$3 AND version=$4", repo, path, hash, version).Scan(&data)
+		if err == sql.ErrNoRows {
+			return nil
+		}
+		if err == nil {
+			out = []byte(data)
+		}
+		return err
+	})
 	if err != nil {
 		return nil, fmt.Errorf("reading fact cache: %w", err)
 	}
-	return []byte(data), nil
+	return out, nil
 }
 
 // PromoteFactCache changes the version of the listed entries in one
@@ -1415,56 +1566,69 @@ func (s *DB) PromoteFactCache(ctx context.Context, repo, from, to string, entrie
 	if len(entries) == 0 {
 		return nil
 	}
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("promoting fact cache: %w", err)
-	}
-	defer tx.Rollback()
-	stmt, err := tx.PrepareContext(ctx, "UPDATE fact_cache SET version=$1 WHERE repository=$2 AND path=$3 AND content_hash=$4 AND version=$5")
-	if err != nil {
-		return fmt.Errorf("promoting fact cache: %w", err)
-	}
-	defer stmt.Close()
-	for _, e := range entries {
-		if _, err := stmt.ExecContext(ctx, to, repo, e.Path, e.ContentHash, from); err != nil {
-			return fmt.Errorf("promoting fact cache for %s: %w", e.Path, err)
+	return s.inCache(ctx, "promoting", func(tx *sql.Tx) error {
+		stmt, err := tx.PrepareContext(ctx, "UPDATE fact_cache SET version=$1 WHERE repository=$2 AND path=$3 AND content_hash=$4 AND version=$5")
+		if err != nil {
+			return err
 		}
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("promoting fact cache: %w", err)
-	}
-	return nil
+		defer stmt.Close()
+		for _, e := range entries {
+			if _, err := stmt.ExecContext(ctx, to, repo, e.Path, e.ContentHash, from); err != nil {
+				return fmt.Errorf("%s: %w", e.Path, err)
+			}
+		}
+		return nil
+	})
 }
 
 // SaveFactCache bounds retained revisions to the most recent extraction per path.
 func (s *DB) SaveFactCache(ctx context.Context, repo, path, hash, version string, data []byte) error {
-	return saveFactCache(ctx, s.db, repo, path, hash, version, data)
+	return s.SaveFactCacheRows(ctx, repo, hash, version, []store.FactCacheRow{{Path: path, Payload: data}})
+}
+
+// DropFactCache removes the rows of paths.
+func (s *DB) DropFactCache(ctx context.Context, repo string, paths []string) error {
+	return s.inCache(ctx, "removing", func(tx *sql.Tx) error {
+		for _, p := range paths {
+			if _, err := tx.ExecContext(ctx, "DELETE FROM fact_cache WHERE repository=$1 AND path=$2", repo, p); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 // SaveFactCacheRows saves the rows of one file in one transaction.
 func (s *DB) SaveFactCacheRows(ctx context.Context, repo, hash, version string, rows []store.FactCacheRow) error {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return fmt.Errorf("saving fact cache: %w", err)
-	}
-	defer tx.Rollback()
-	for _, r := range rows {
-		if err := saveFactCache(ctx, tx, repo, r.Path, hash, version, r.Payload); err != nil {
-			return err
+	return s.inCache(ctx, "saving", func(tx *sql.Tx) error {
+		for _, r := range rows {
+			if _, err := tx.ExecContext(ctx, "INSERT INTO fact_cache(repository,path,content_hash,version,payload,credentials_masked) VALUES($1,$2,$3,$4,$5,1) ON CONFLICT(repository,path) DO UPDATE SET content_hash=excluded.content_hash,version=excluded.version,payload=excluded.payload", repo, r.Path, hash, version, string(r.Payload)); err != nil {
+				return err
+			}
 		}
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("saving fact cache: %w", err)
-	}
-	return nil
+		return nil
+	})
 }
 
-func saveFactCache(ctx context.Context, db interface {
-	ExecContext(context.Context, string, ...any) (sql.Result, error)
-}, repo, path, hash, version string, data []byte) error {
-	_, err := db.ExecContext(ctx, "INSERT INTO fact_cache(repository,path,content_hash,version,payload,credentials_masked) VALUES($1,$2,$3,$4,$5,1) ON CONFLICT(repository,path) DO UPDATE SET content_hash=excluded.content_hash,version=excluded.version,payload=excluded.payload", repo, path, hash, version, string(data))
+// inCache runs fn in one transaction of the database that holds the parse
+// cache.
+func (s *DB) inCache(ctx context.Context, doing string, fn func(*sql.Tx) error) error {
+	if s.reads {
+		return fmt.Errorf("%s fact cache: the store is open for reading only", doing)
+	}
+	err := s.useCache(ctx, func(db *sql.DB) error {
+		tx, err := db.BeginTx(ctx, nil)
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback()
+		if err := fn(tx); err != nil {
+			return err
+		}
+		return tx.Commit()
+	})
 	if err != nil {
-		return fmt.Errorf("saving fact cache: %w", err)
+		return fmt.Errorf("%s fact cache: %w", doing, err)
 	}
 	return nil
 }

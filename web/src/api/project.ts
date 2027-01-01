@@ -3,7 +3,7 @@
 // flow and calls answers. A single-repository server answers 404 on
 // /api/v0/project, which is how the UI tells the two apart.
 
-import { ApiError, fetchJSON } from "@/api/client";
+import { ApiError, atOnce, fetchJSON } from "@/api/client";
 import { ApiFormatError, array, bool, object, parseIdeStatus, parseNode, str, strOrNull, version, type IdeStatus, type JSONObject, type PresentedNode } from "@/api/endpoints";
 import { readIndexSettings, type IndexSettings } from "@/api/indexSettings";
 import { parseShapeDifferences, type ShapeDifferences } from "@/api/shapeDifferences";
@@ -56,6 +56,20 @@ export interface LinkPass {
   stale_links: number;
   outcomes: Record<string, number>;
   stale_reasons: string[];
+  /** The members' API descriptions whose server is not known. */
+  unplaced_descriptions: UnplacedDescription[];
+}
+
+export interface UnplacedDescription {
+  repository: string;
+  file: string;
+  /** Its operations without a link, and those of them whose method and path
+   * another member has a route for. */
+  operations: number;
+  matching: number;
+  reason: string;
+  /** The members with a route for all of them: no proof that one serves it. */
+  providers: string[];
 }
 
 export interface ProjectCheck {
@@ -207,6 +221,18 @@ export function parseProject(value: unknown): Project {
       stale_links: num(lp, "stale_links", `${p}.link_pass`),
       outcomes: counts(lp.outcomes, `${p}.link_pass.outcomes`),
       stale_reasons: strings(lp.stale_reasons, `${p}.link_pass.stale_reasons`),
+      unplaced_descriptions: array(lp.unplaced_descriptions ?? [], `${p}.link_pass.unplaced_descriptions`).map((d, i) => {
+        const q = `${p}.link_pass.unplaced_descriptions[${String(i)}]`;
+        const o = object(d, q);
+        return {
+          repository: str(o, "repository", q),
+          file: str(o, "file", q),
+          operations: num(o, "operations", q),
+          matching: num(o, "matching", q),
+          reason: str(o, "reason", q),
+          providers: strings(o.providers, `${q}.providers`),
+        };
+      }),
     },
     checks: array(o.checks, `${p}.checks`).map((c, i) => {
       const q = `${p}.checks[${String(i)}]`;
@@ -277,15 +303,16 @@ export function parseProject(value: unknown): Project {
  * single-repository server (404 on /api/v0/project). */
 export type ProjectProbe = { kind: "single" } | { kind: "project"; project: Project };
 
-/** ProjectFetcher requests /api/v0/project; tests pass their own. */
-export type ProjectFetcher = (options: { signal?: AbortSignal }) => Promise<ProjectProbe>;
+/** ProjectFetcher requests /api/v0/project; tests pass their own. Without wait
+ * the members' files are not compared yet (freshness "checking"). */
+export type ProjectFetcher = (options: { signal?: AbortSignal; wait?: boolean }) => Promise<ProjectProbe>;
 
 /** fetchProject asks the server whether it serves a project. 404 means a
  * single-repository server; any other failure is an error for the caller. */
-export const fetchProject: ProjectFetcher = async (options) => {
+export const fetchProject: ProjectFetcher = async ({ wait = true, ...options }) => {
   let body: unknown;
   try {
-    body = await fetchJSON(PROJECT_PATH, options);
+    body = await fetchJSON(wait ? PROJECT_PATH : atOnce(PROJECT_PATH), options);
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return { kind: "single" };
     throw err;
@@ -336,6 +363,9 @@ export interface ProjectEndpoint {
   link_pass: PassBrief;
   callers: ProjectLink[];
   operations: ProjectLink[];
+  /** Operations of other members' API descriptions with this route's method and
+   * path, not linked because the description's server is not known. */
+  unplaced_operations: UnplacedOperation[];
   /** T022 review: calls of other members the pass left ambiguous with
    * this route among the candidates, or incomplete with this repository
    * among the candidate providers. "May be called by", never callers. */
@@ -343,6 +373,14 @@ export interface ProjectEndpoint {
   /** T022 review: in-repository callers whose link a scope declaration
    * contradicts. */
   declaration_conflicts: CallConflict[];
+}
+
+export interface UnplacedOperation {
+  repository: string;
+  identity: string;
+  file: string;
+  name: string;
+  reason: string;
 }
 
 export interface PossibleCaller {
@@ -410,6 +448,11 @@ export function parseProjectEndpoint(value: unknown, path: string): ProjectEndpo
     link_pass: parsePass(o.link_pass, `${path}.link_pass`),
     callers: array(o.callers, `${path}.callers`).map((c, i) => parseLink(c, `${path}.callers[${String(i)}]`)),
     operations: array(o.operations, `${path}.operations`).map((c, i) => parseLink(c, `${path}.operations[${String(i)}]`)),
+    unplaced_operations: array(o.unplaced_operations ?? [], `${path}.unplaced_operations`).map((c, i) => {
+      const q = `${path}.unplaced_operations[${String(i)}]`;
+      const co = object(c, q);
+      return { repository: str(co, "repository", q), identity: str(co, "identity", q), file: str(co, "file", q), name: str(co, "name", q), reason: str(co, "reason", q) };
+    }),
     possible_callers: array(o.possible_callers, `${path}.possible_callers`).map((c, i) => {
       const q = `${path}.possible_callers[${String(i)}]`;
       const co = object(c, q);

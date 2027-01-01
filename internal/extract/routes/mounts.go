@@ -2,6 +2,7 @@ package routes
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -100,6 +101,21 @@ func (h *mountHop) registration() string {
 		text += "\x00above\x00" + h.chain
 	}
 	return contract.ContentHash([]byte(text))
+}
+
+// hopText finds the texts in a hop.
+var hopText = regexp.MustCompile("\"[^\"\\n]*\"|'[^'\\n]*'|`[^`]*`")
+
+// ShownRegistration is the hash graphvein.yaml keeps of a hop in a file with a
+// hidden part (row HM-7): that of the hop without its texts, so it tells nothing
+// about one. The chain above the hop is no part of it.
+func ShownRegistration(key, hop string) string {
+	return contract.ContentHash([]byte("shown\x00" + key + "\x00" + hopText.ReplaceAllString(hop, `""`)))
+}
+
+// FitsRegistration reports a kept hash that stands for a hop.
+func FitsRegistration(kept, registration, key, hop string) bool {
+	return kept == registration || kept == ShownRegistration(key, hop)
 }
 
 // assignMountKeys gives every hop its explorer.path_values key:

@@ -1,0 +1,7 @@
+services:
+  billing:
+    build: ./billing
+  shop:
+    build: ./shop
+  kiosk:
+    build: ./kiosk

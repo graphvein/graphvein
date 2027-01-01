@@ -33,7 +33,18 @@ type loginCapture struct {
 	only bool
 	// steps are the starts of the functions given to a call of loginSteps.
 	steps map[uint32]bool
+	// procedures: the file makes tRPC procedures, so any function given to a
+	// call may be one's own (audited(procedure, resolver)).
+	procedures bool
+	// promises are the calls of the outermost function that are not awaited.
+	promises map[*parse.Node]int
+	// quiet is the last function body, from and to, that loginRefuses does not
+	// match: no body inside it does.
+	quiet [2]int
 }
+
+// loginProcedure matches the code of a file that makes tRPC procedures.
+var loginProcedure = regexp.MustCompile(`[pP]rocedure\b`)
 
 // loginSteps are the methods of a tRPC builder that take a middleware or the
 // procedure's own function (row LC-13).
@@ -72,6 +83,7 @@ func extractLogin(file string, root *parse.Node, out *Facts) {
 	}
 	c := &loginCapture{out: &facts.LoginSyntax{Version: facts.LoginVersion}, route: loginRouteFile(file) || serverDirective(root), steps: map[uint32]bool{}}
 	c.only = !c.route && (path.Ext(file) == ".tsx" || path.Ext(file) == ".jsx")
+	c.procedures = loginProcedure.MatchString(root.Text)
 	c.scan(root, "", "")
 	c.config(root, file)
 	c.out.Axios = loginAxios.MatchString(root.Text)
@@ -110,6 +122,7 @@ func (c *loginCapture) scan(n *parse.Node, name, class string) {
 		return
 	}
 	if shapeFunctionKinds[n.Kind] {
+		refuses := false
 		if own := text(n.Fields["name"]); own != "" {
 			name = own
 		}
@@ -117,12 +130,27 @@ func (c *loginCapture) scan(n *parse.Node, name, class string) {
 			c.lower(n, name, class)
 			return
 		}
+		if b := n.Fields["body"]; !c.only && b != nil && !(c.quiet[0] <= int(b.Start) && int(b.End) <= c.quiet[1]) {
+			if !loginRefuses.MatchString(b.Text) {
+				c.quiet = [2]int{int(b.Start), int(b.End)}
+			} else {
+				refuses = true
+			}
+		}
+		if refuses {
+			at := c.lower(n, name, class)
+			if b := n.Fields["body"]; b != nil && b.Kind == "statement_block" && len(c.out.Functions[at-1].Body) > 1 {
+				c.out.Functions[at-1].Aside = true
+				c.outline(n)
+			}
+			return
+		}
 		if !c.only {
 			c.outline(n)
 		}
 	}
 	if n.Kind == "call_expression" {
-		if f, args := n.Fields["function"], n.Fields["arguments"]; f != nil && args != nil && f.Kind == "member_expression" && loginSteps[text(f.Fields["property"])] {
+		if f, args := n.Fields["function"], n.Fields["arguments"]; f != nil && args != nil && (c.procedures || f.Kind == "member_expression" && loginSteps[text(f.Fields["property"])]) {
 			for _, a := range args.Children {
 				c.steps[uint32(a.Start)] = true
 			}
@@ -158,7 +186,7 @@ func (c *loginCapture) keep(n *parse.Node, name string) bool {
 		return true
 	}
 	for _, p := range loginItems(n) {
-		if name, typ := loginParam(p); loginParams.MatchString(name) || loginTypes.MatchString(typ) || loginApp.MatchString(p.Text) {
+		if name, typ := loginParam(p); loginParams.MatchString(name) || loginTypes.MatchString(typ) || loginApp.MatchString(p.Text) || loginPick.MatchString(p.Text) {
 			return true
 		}
 	}
@@ -169,6 +197,14 @@ func (c *loginCapture) keep(n *parse.Node, name string) bool {
 // loginApp matches a parameter that is given an application or router: the
 // function may add middleware to it.
 var loginApp = regexp.MustCompile(`^\s*(\{[^{}]*\b(app|router|server)\b[^{}]*\}|(app|router|server|application)\b)`)
+
+// loginPick matches a parameter that takes the request, the context or a login
+// out of an object: ({ ctx, input }) => ...
+var loginPick = regexp.MustCompile(`^\s*\{[^{}]*\b(ctx|context|req|request|session|next)\b[^{}]*\}`)
+
+// loginRefuses matches the code of a function that may refuse a request or
+// make the answer or error that does: such a helper is kept whatever its name.
+var loginRefuses = regexp.MustCompile(`\bthrow\b|\bnew\s+[\w$.]*(Error|Exception|Response)\b|\bResponse\.(json|redirect|error)\(|\.(status|sendStatus|writeHead)\(|\b(redirect|unauthorized|forbidden|createError|createHttpError)\(`)
 
 // loginFactory matches the code of a function that makes a function of a
 // request: (options) => (req, res, next) => ..., (fn) => (...args) => ...
@@ -243,7 +279,11 @@ func loginParam(item *parse.Node) (name, typ string) {
 }
 
 func (c *loginCapture) lower(n *parse.Node, name, class string) int {
-	f := facts.LoginFunction{Name: name, Class: class, Recv: "this", Line: int(n.Row) + 1, Col: int(n.Column), Offset: int(n.Start)}
+	if c.promises == nil {
+		c.promises = readPromises(n)
+		defer func() { c.promises = nil }()
+	}
+	f := facts.LoginFunction{Async: loginAsync(n), Name: name, Class: class, Recv: "this", Line: int(n.Row) + 1, Col: int(n.Column), Offset: int(n.Start)}
 	if n.Kind == "arrow_function" {
 		// An arrow function sees the "this" around it.
 		f.Recv = ""
@@ -616,7 +656,7 @@ func (c *loginCapture) expr(n *parse.Node) facts.LoginExpr {
 		o := c.expr(n.Fields["object"])
 		return facts.LoginExpr{K: facts.LoginIndex, O: &o, A: []facts.LoginExpr{c.expr(n.Fields["index"])}, Q: loginOptional(n)}
 	case "call_expression", "new_expression":
-		x := facts.LoginExpr{K: facts.LoginCall, L: int(n.Row) + 1}
+		x := facts.LoginExpr{K: facts.LoginCall, L: int(n.Row) + 1, P: c.promises[n]}
 		fn := n.Fields["function"]
 		if n.Kind == "new_expression" {
 			x.K, fn = facts.LoginNew, n.Fields["constructor"]

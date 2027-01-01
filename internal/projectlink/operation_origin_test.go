@@ -35,7 +35,7 @@ func TestOperationOriginLiteralFreeRoute(t *testing.T) {
 		return ""
 	}
 
-	r := projectlink.Link(projectlink.Input{Project: "p", Members: []projectlink.Member{member("spec", user, zenOp, relative), member("back", catchAll, zen)}})
+	r := projectlink.Link(projectlink.Input{Project: "p", Members: []projectlink.Member{member("spec", user, zenOp, relative, generatedCall("c:zen", zenOp.Identity, "/zen")), member("back", catchAll, zen)}})
 	if got := linked(r, "o:user"); got != "" {
 		t.Errorf("an origin nothing proves links the catch-all %s", got)
 	}

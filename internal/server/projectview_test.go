@@ -100,7 +100,7 @@ func TestProjectMemberWithoutCheckout(t *testing.T) {
 		// stored nodes, without a file state.
 		var detail endpointResponse
 		decodeInto(t, get(t, opt, http.MethodGet, "/api/v0/api/endpoint?id="+url.QueryEscape(usersRoute)+"&repository=backend", nil), &detail)
-		if detail.Project == nil || len(detail.Project.Callers) != 1 || detail.Project.Callers[0].Node == nil || detail.Project.Callers[0].Node.FileState != nil {
+		if detail.Project == nil || len(detail.Project.Callers) != 2 || detail.Project.Callers[0].Node == nil || detail.Project.Callers[0].Node.FileState != nil {
 			t.Errorf("project callers from a member without a checkout: %+v", detail.Project)
 		}
 	})

@@ -4,7 +4,7 @@
     "generated_at": "2026-10-05T00:00:00Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     },
     "repository": "fixture",
     "type": "header"
@@ -51,6 +51,7 @@
     "attributes": {
       "precision": "precise",
       "unresolved_calls_external": 0,
+      "unresolved_calls_not_linked": 8,
       "unresolved_calls_unknown": 12,
       "unresolved_unknown_call_sites": [
         {
@@ -355,6 +356,7 @@
     "attributes": {
       "precision": "precise",
       "unresolved_calls_external": 0,
+      "unresolved_calls_not_linked": 2,
       "unresolved_calls_unknown": 4,
       "unresolved_unknown_call_sites": [
         {
@@ -496,8 +498,19 @@
     "attributes": {
       "precision": "precise",
       "unresolved_calls_external": 0,
-      "unresolved_calls_unknown": 0,
-      "unresolved_unknown_call_sites": []
+      "unresolved_calls_unknown": 1,
+      "unresolved_unknown_call_sites": [
+        {
+          "caller": null,
+          "name": "consume",
+          "span": {
+            "end_column": 33,
+            "end_line": 8,
+            "start_column": 0,
+            "start_line": 8
+          }
+        }
+      ]
     },
     "content_hash": "sha256:9bda4d8b1dbb03a6e84b7cfb20fd839ee2c222e96ef68f7737d6a12101ef7ced",
     "file": "owners.ts",
@@ -1284,12 +1297,19 @@
     "type": "diagnostic"
   },
   {
+    "code": "unresolved_calls",
+    "file": "owners.ts",
+    "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+    "severity": "info",
+    "type": "diagnostic"
+  },
+  {
     "counts": {
-      "diagnostic": 2,
+      "diagnostic": 3,
       "edge": 28,
       "file": 4,
       "node": 30,
-      "records": 64
+      "records": 65
     },
     "type": "footer"
   }

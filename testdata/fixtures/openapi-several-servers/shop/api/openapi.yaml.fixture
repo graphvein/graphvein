@@ -1,0 +1,7 @@
+openapi: 3.0.3
+info: {title: Shop, version: 1.0.0}
+paths:
+  /t212s/orders:
+    get: {responses: {'200': {description: ok}}}
+  /t212s/users:
+    get: {responses: {'200': {description: ok}}}

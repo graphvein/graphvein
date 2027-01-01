@@ -32,35 +32,36 @@ type cacheDecoded struct {
 	stack    string
 }
 
-// entryMark records whether a cached entry holds an entry point payload
-// (TypeScriptFacts.Entry, GoFacts.Entry, RustFacts.Entry) without decoding it: only the
-// entry point passes read the payload, and on a re-index whose passes are
-// replayed (entry.Cache) they do not run. entryCache.restore decodes it
-// from the same fact cache row when a pass runs; the TypeScript and Python
-// passes check it (EntryValid) as the cache phase did, and a file
-// whose payload the check refuses holds the same payload when parsed
-// again, so replaying it changes nothing.
-type entryMark bool
+// splitMark records whether a cached file has an entry point payload
+// (TypeScriptFacts.Entry, GoFacts.Entry, PythonFacts.Entry, RustFacts.Entry),
+// which is in a row of its own (store.EntryCachePath): only the entry point
+// passes read the payload, and on a re-index whose passes are replayed
+// (entry.Cache) they do not run. entryCache.restore and pyEntry read it when a
+// pass runs; the TypeScript and Python passes check it (EntryValid) as the cache
+// phase did, and a file whose payload the check refuses holds the same payload
+// when parsed again, so replaying it changes nothing.
+type splitMark struct{ elsewhere, inline bool }
 
-// UnmarshalJSON implements json.Unmarshaler: it notes a value other than
-// null and keeps none of it.
-func (m *entryMark) UnmarshalJSON(data []byte) error {
-	*m = entryMark(len(data) > 0 && string(data) != "null")
+// UnmarshalJSON implements json.Unmarshaler. A payload inside the file's row
+// is the layout before ADR 0006 Revisions 3 and 4: a cache miss.
+func (m *splitMark) UnmarshalJSON(data []byte) error {
+	m.elsewhere = string(data) == "true"
+	m.inline = !m.elsewhere && string(data) != "null"
 	return nil
 }
 
 // The lazy types decode a fact cache entry with the entry point payload
 // left out: their Entry field shadows the embedded one (encoding/json
 // prefers the shallower field), as their TypeScript and Go fields shadow
-// those of the embedded facts.
+// those of the embedded facts. Routes is shadowed for facts.CachedRoutes.
 type lazyTSFacts struct {
 	facts.TypeScriptFacts
-	Entry entryMark `json:",omitempty"`
+	Entry splitMark `json:",omitempty"`
 }
 
 type lazyGoFacts struct {
 	facts.GoFacts
-	Entry entryMark `json:",omitempty"`
+	Entry splitMark `json:",omitempty"`
 }
 
 type lazyPyFacts struct {
@@ -68,24 +69,31 @@ type lazyPyFacts struct {
 	Entry splitMark `json:",omitempty"`
 }
 
-// splitMark reads the Entry of a cached Python file, whose payload is in a
-// row of its own (store.EntryCachePath): true when there is one.
-type splitMark struct{ elsewhere, inline bool }
-
-// UnmarshalJSON implements json.Unmarshaler. A payload inside the file's row
-// is the layout before ADR 0006 Revision 3: a cache miss.
-func (m *splitMark) UnmarshalJSON(data []byte) error {
-	m.elsewhere = string(data) == "true"
-	m.inline = !m.elsewhere && string(data) != "null"
-	return nil
-}
-
-// splitFacts and splitPyFacts encode a Python file's facts without its
-// entry point payload; their fields shadow the embedded ones, as those of
-// the lazy types do.
+// The split types encode a file's facts without its entry point payload; their
+// fields shadow the embedded ones, as those of the lazy types do.
 type splitFacts struct {
 	facts.Facts
-	Python *splitPyFacts `json:",omitempty"`
+	TypeScript *splitTSFacts       `json:",omitempty"`
+	Go         *splitGoFacts       `json:",omitempty"`
+	Python     *splitPyFacts       `json:",omitempty"`
+	Rust       *splitRustFacts     `json:",omitempty"`
+	Routes     *facts.CachedRoutes `json:",omitempty"`
+}
+
+type splitCachedFacts struct {
+	typescript.CachedFacts
+	TypeScript *splitTSFacts       `json:",omitempty"`
+	Routes     *facts.CachedRoutes `json:",omitempty"`
+}
+
+type splitTSFacts struct {
+	facts.TypeScriptFacts
+	Entry bool `json:",omitempty"`
+}
+
+type splitGoFacts struct {
+	facts.GoFacts
+	Entry bool `json:",omitempty"`
 }
 
 type splitPyFacts struct {
@@ -93,23 +101,86 @@ type splitPyFacts struct {
 	Entry bool `json:",omitempty"`
 }
 
+type splitRustFacts struct {
+	facts.RustFacts
+	Entry bool `json:",omitempty"`
+}
+
+// split is a cache entry to encode without its entry point payload, and the
+// payload, nil when it has none.
+func split(value any) (without, payload any, err error) {
+	cached := func(r *facts.RouteFacts) (*facts.CachedRoutes, error) {
+		if r == nil {
+			return nil, nil
+		}
+		return r.Cached()
+	}
+	switch v := value.(type) {
+	case typescript.CachedFacts:
+		out := splitCachedFacts{CachedFacts: v}
+		if out.Routes, err = cached(v.Facts.Routes); err != nil {
+			return nil, nil, err
+		}
+		if t := v.Facts.TypeScript; t != nil {
+			out.TypeScript = &splitTSFacts{TypeScriptFacts: *t, Entry: t.Entry != nil}
+			if t.Entry != nil {
+				return out, t.Entry, nil
+			}
+		}
+		return out, nil, nil
+	case facts.Facts:
+		out := splitFacts{Facts: v}
+		if out.Routes, err = cached(v.Routes); err != nil {
+			return nil, nil, err
+		}
+		if v.TypeScript != nil {
+			out.TypeScript = &splitTSFacts{TypeScriptFacts: *v.TypeScript}
+		}
+		if v.Go != nil {
+			out.Go = &splitGoFacts{GoFacts: *v.Go}
+		}
+		if v.Python != nil {
+			out.Python = &splitPyFacts{PythonFacts: *v.Python}
+		}
+		if v.Rust != nil {
+			out.Rust = &splitRustFacts{RustFacts: *v.Rust}
+		}
+		// A file is of one language, so it has one payload.
+		switch {
+		case v.Go != nil && v.Go.Entry != nil:
+			out.Go.Entry = true
+			return out, v.Go.Entry, nil
+		case v.Python != nil && v.Python.Entry != nil:
+			out.Python.Entry = true
+			return out, v.Python.Entry, nil
+		case v.Rust != nil && v.Rust.Entry != nil:
+			out.Rust.Entry = true
+			return out, v.Rust.Entry, nil
+		}
+		return out, nil, nil
+	}
+	return value, nil, nil
+}
+
 type lazyRustFacts struct {
 	facts.RustFacts
-	Entry entryMark `json:",omitempty"`
+	Entry splitMark `json:",omitempty"`
 }
 
 type lazyCachedFacts struct {
 	typescript.CachedFacts
-	TypeScript *lazyTSFacts `json:",omitempty"`
-	Go         *lazyGoFacts `json:",omitempty"`
+	TypeScript *lazyTSFacts        `json:",omitempty"`
+	Go         *lazyGoFacts        `json:",omitempty"`
+	Routes     *facts.CachedRoutes `json:",omitempty"`
 }
 
 type lazyFacts struct {
 	facts.Facts
-	TypeScript *lazyTSFacts   `json:",omitempty"`
-	Go         *lazyGoFacts   `json:",omitempty"`
-	Python     *lazyPyFacts   `json:",omitempty"`
-	Rust       *lazyRustFacts `json:",omitempty"`
+	TypeScript *lazyTSFacts        `json:",omitempty"`
+	Go         *lazyGoFacts        `json:",omitempty"`
+	Python     *lazyPyFacts        `json:",omitempty"`
+	Rust       *lazyRustFacts      `json:",omitempty"`
+	Routes     *facts.CachedRoutes `json:",omitempty"`
 }
 
 // plain returns the decoded facts without the payload, and whether the
@@ -118,7 +189,7 @@ func (l *lazyTSFacts) plain() (*facts.TypeScriptFacts, bool) {
 	if l == nil {
 		return nil, false
 	}
-	return &l.TypeScriptFacts, bool(l.Entry)
+	return &l.TypeScriptFacts, l.Entry.elsewhere
 }
 
 func (l *lazyPyFacts) plain() (*facts.PythonFacts, bool) {
@@ -132,18 +203,18 @@ func (l *lazyGoFacts) plain() (*facts.GoFacts, bool) {
 	if l == nil {
 		return nil, false
 	}
-	return &l.GoFacts, bool(l.Entry)
+	return &l.GoFacts, l.Entry.elsewhere
 }
 
 func (l *lazyRustFacts) plain() (*facts.RustFacts, bool) {
 	if l == nil {
 		return nil, false
 	}
-	return &l.RustFacts, bool(l.Entry)
+	return &l.RustFacts, l.Entry.elsewhere
 }
 
 // decodeCached decodes and validates one cached entry for f, leaving its
-// entry point payload undecoded (entryMark). It reads nothing but its
+// entry point payload out (splitMark). It reads nothing but its
 // arguments, so entries decode in parallel.
 func decodeCached(f scan.File, data []byte) (out cacheDecoded) {
 	if len(data) == 0 {
@@ -163,10 +234,13 @@ func decodeCached(f scan.File, data []byte) (out cacheDecoded) {
 	}
 	if isTypeScript(f.Record.Language) {
 		var lazy lazyCachedFacts
-		if json.Unmarshal(data, &lazy) != nil {
+		if json.Unmarshal(data, &lazy) != nil || lazy.TypeScript != nil && lazy.TypeScript.Entry.inline || lazy.Go != nil && lazy.Go.Entry.inline {
 			return out
 		}
 		payload := lazy.CachedFacts
+		if payload.Facts.Routes, err = lazy.Routes.Read(); err != nil {
+			return out
+		}
 		var tsEntry, goEntry bool
 		payload.Facts.TypeScript, tsEntry = lazy.TypeScript.plain()
 		payload.Facts.Go, goEntry = lazy.Go.plain()
@@ -182,10 +256,14 @@ func decodeCached(f scan.File, data []byte) (out cacheDecoded) {
 		return out
 	}
 	var lazy lazyFacts
-	if json.Unmarshal(data, &lazy) != nil || lazy.Python != nil && lazy.Python.Entry.inline {
+	if json.Unmarshal(data, &lazy) != nil || lazy.TypeScript != nil && lazy.TypeScript.Entry.inline || lazy.Go != nil && lazy.Go.Entry.inline ||
+		lazy.Python != nil && lazy.Python.Entry.inline || lazy.Rust != nil && lazy.Rust.Entry.inline {
 		return out
 	}
 	cached := lazy.Facts
+	if cached.Routes, err = lazy.Routes.Read(); err != nil {
+		return out
+	}
 	var tsEntry, goEntry, pyEntry, rsEntry bool
 	cached.TypeScript, tsEntry = lazy.TypeScript.plain()
 	cached.Go, goEntry = lazy.Go.plain()

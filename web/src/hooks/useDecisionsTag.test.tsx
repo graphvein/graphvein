@@ -25,6 +25,11 @@ describe("useDecisionsTag", () => {
     await waitFor(() => {
       expect(before.result.current?.text).toBe("re-index");
     });
+    const unread = fakeDecisionsClient([], { list: { left_out_total: 2 } });
+    const left = renderHook(() => useDecisionsTag(unread, OK));
+    await waitFor(() => {
+      expect(left.result.current).toMatchObject({ text: "not read", title: "2 files in folders for decision records were not read" });
+    });
     const some = fakeDecisionsClient(SHOP);
     const filled = renderHook(() => useDecisionsTag(some, OK));
     await act(() => Promise.resolve());

@@ -1,0 +1,24 @@
+{
+ "served": {
+  "GET /api/notes": {
+   "status": 200,
+   "body": "\"all\""
+  },
+  "GET /api/notes/7": {
+   "status": 200,
+   "body": "\"one\""
+  },
+  "DELETE /api/notes/7/all": {
+   "status": 200,
+   "body": "\"drop\""
+  },
+  "GET /notes": {
+   "status": 404,
+   "body": ""
+  },
+  "DELETE /api/notes/7": {
+   "status": 404,
+   "body": ""
+  }
+ }
+}

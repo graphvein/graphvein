@@ -12,6 +12,7 @@ import (
 	"github.com/graphvein/graphvein/internal/export"
 	"github.com/graphvein/graphvein/internal/extract/logincheck"
 	"github.com/graphvein/graphvein/internal/extract/rpc"
+	"github.com/graphvein/graphvein/internal/frameworkname"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/uncalled"
 )
@@ -125,8 +126,9 @@ func nameAt(id string, nodes map[string]contract.Node) (string, string) {
 	return id, ""
 }
 
-// loginCells are the cells of loginColumns.
-func (b *bookBuilder) loginCells(rep *access.Report, r access.Row, state, service string, nodes map[string]contract.Node) []any {
+// loginCells are the cells of loginColumns. pathRests are the texts that the path
+// rests on for an entry that the login checks leave out.
+func (b *bookBuilder) loginCells(rep *access.Report, r access.Row, state, service string, nodes map[string]contract.Node, pathRests ...string) []any {
 	var names, at, runs, answers, open, why []string
 	for _, c := range r.Checks {
 		names, at = append(names, c.Name), append(at, logincheck.Where(c.File, c.Line))
@@ -176,6 +178,14 @@ func (b *bookBuilder) loginCells(rep *access.Report, r access.Row, state, servic
 			rests = append(rests, "The login check works only if "+rep.Assumptions[i].Text)
 		}
 	}
+	for _, id := range r.PathAssumptionIDs {
+		if i := slices.IndexFunc(rep.PathAssumptions, func(a access.Assumption) bool { return a.ID == id }); i >= 0 {
+			rests = append(rests, "The path rests on an assumption: "+rep.PathAssumptions[i].Text)
+		}
+	}
+	for _, text := range pathRests {
+		rests = append(rests, "The path rests on an assumption: "+text)
+	}
 	written := func(list []access.Table) string {
 		var out []string
 		for _, t := range list {
@@ -192,8 +202,8 @@ func (b *bookBuilder) loginCells(rep *access.Report, r access.Row, state, servic
 	if r.TablesUnread != "" {
 		writes = writesNotKnown
 	}
-	return []any{routeKinds[r.Kind], r.Method, r.Path, state, strings.Join(names, "; "), strings.Join(at, "; "), lines(runs), strings.Join(access.StandTexts(r.Checks), "; "), lines(answers), strings.Join(why, "\n"), lines(access.FurtherTexts(r.Checks)), lines(open), strings.Join(front, "\n"), strings.Join(asks, "\n"),
-		written(r.Tables), written(r.TablesByCheck), writes, handler, handlerAt, r.Framework, service, r.File, lineCell(r.Line), b.assumed.of(rests)}
+	return []any{routeKinds[r.Kind], r.Method, r.Listed(), state, strings.Join(names, "; "), strings.Join(at, "; "), lines(runs), strings.Join(access.StandTexts(r.Checks), "; "), lines(answers), strings.Join(why, "\n"), lines(access.FurtherTexts(r.Checks)), lines(open), strings.Join(front, "\n"), strings.Join(asks, "\n"),
+		written(r.Tables), written(r.TablesByCheck), writes, handler, handlerAt, frameworkname.Of(r.Framework), service, r.File, lineCell(r.Line), b.assumed.of(rests)}
 }
 
 func (b *bookBuilder) handlers(rep access.Report) (map[string]contract.Node, error) {
@@ -220,21 +230,10 @@ func (b *bookBuilder) loginSheet() error {
 	if err != nil {
 		return err
 	}
-	routes, err := b.rd.nodes("route")
-	if err != nil {
-		return err
-	}
-	paths := map[string]string{}
-	for _, n := range routes {
-		paths[n.Identity] = listedPath(routePath(n, scopeProduction), routePrefix(n, scopeProduction), stringAttr(n, "pattern"))
-	}
 	s := export.Sheet{Key: "login_checks", Title: "Login checks", Columns: loginColumns}
 	for _, r := range rep.Rows {
-		if !keep(r.ID) {
+		if !keep(r.Own()) && !keep(r.ID) {
 			continue
-		}
-		if p := paths[r.ID]; p != "" {
-			r.Path = p
 		}
 		s.Rows = append(s.Rows, b.loginCells(&rep, r, loginWords[r.State], "", nodes))
 	}
@@ -243,16 +242,17 @@ func (b *bookBuilder) loginSheet() error {
 	return nil
 }
 
-// listedPath is a route's path as the views show it: the path as served, the
-// known part after "…", or what the code writes.
-func listedPath(path *string, prefix *routePrefixView, pattern *string) string {
+// listedPath is a route's path as the views show it: the path as served, or the
+// known part of it after "…".
+func listedPath(path *string, prefix *routePrefixView, pattern *string, method string) string {
 	switch {
 	case path != nil && *path != "":
 		return *path
 	case prefix != nil:
 		return prefix.Path
 	case pattern != nil:
-		return *pattern
+		// net/http writes the method into the pattern.
+		return access.PartPath(strings.TrimPrefix(*pattern, method+" "))
 	}
 	return ""
 }
@@ -264,6 +264,10 @@ type callable struct {
 	callers        int
 	uncalled       *uncalled.Brief
 	transport      transport
+	// paths are all paths of the route, for the sheet of its callers.
+	paths string
+	// pathRests are what the path of a test's route rests on.
+	pathRests []string
 }
 
 // verdictWords say in a cell why no caller stands there; the texts of the
@@ -290,9 +294,11 @@ func (b *bookBuilder) routes() error {
 	if err != nil {
 		return err
 	}
-	read := map[string]access.Row{}
+	// A route with several paths has a row for each of them, which may differ in
+	// its login check.
+	read := map[string][]access.Row{}
 	for _, r := range rep.Rows {
-		read[r.ID] = r
+		read[r.ID] = append(read[r.ID], r)
 	}
 	services := map[string]string{}
 	for _, s := range list.Services {
@@ -309,8 +315,8 @@ func (b *bookBuilder) routes() error {
 			continue
 		}
 		kind := transports[slices.IndexFunc(transports, func(x transport) bool { return x.Name == t.Transport })]
-		put := func(id, method, path string, handler, framework *string, file string, line *int, callers int, service string, scope any) *callable {
-			c := callable{Row: access.Row{ID: id, Kind: kind.EndpointKind, Method: method, Path: path, File: file}, callers: callers, service: services[service], transport: kind}
+		put := func(id, method, path string, handler, framework *string, file string, line *int, callers int, service string, scope any, note *uncalled.Brief, pathRests ...string) {
+			c := callable{Row: access.Row{ID: id, Kind: kind.EndpointKind, Method: method, Path: path, File: file}, callers: callers, service: services[service], uncalled: note, transport: kind}
 			if handler != nil {
 				c.Handler = *handler
 			}
@@ -320,16 +326,21 @@ func (b *bookBuilder) routes() error {
 			if line != nil {
 				c.Line = *line
 			}
-			if r, ok := read[id]; ok {
+			for _, r := range read[id] {
 				c.Row, c.state = r, loginWords[r.State]
 				if r.Path == "" {
 					c.Path = path
 				}
-			} else if c.state = noLoginTests; kind.Name == tauriTransport.Name && scope != "test" {
+				all = append(all, c)
+			}
+			if len(read[id]) > 0 {
+				return
+			}
+			c.pathRests = pathRests
+			if c.state = noLoginTests; kind.Name == tauriTransport.Name && scope != "test" {
 				c.state = noLoginCommand
 			}
 			all = append(all, c)
-			return &all[len(all)-1]
 		}
 		text := func(p *string) string {
 			if p == nil {
@@ -340,17 +351,24 @@ func (b *bookBuilder) routes() error {
 		switch rows := t.Endpoints.(type) {
 		case []routeRow:
 			for _, r := range rows {
-				path := listedPath(r.Path, r.PrefixUnknown, r.Pattern)
+				path := listedPath(r.Path, r.PrefixUnknown, r.Pattern, text(r.Method))
+				var rests []string
+				if r.PrefixUnknown != nil {
+					for _, id := range r.PrefixUnknown.Assumptions {
+						if i := slices.IndexFunc(t.PathAssumptions, func(a assumptionDoc) bool { return a.ID == id }); i >= 0 {
+							rests = append(rests, t.PathAssumptions[i].Text)
+						}
+					}
+				}
 				n := r.CallerCount
 				if r.ProjectCallerCount != nil {
 					n += *r.ProjectCallerCount
 				}
-				c := put(r.ID, text(r.Method), path, nil, r.Framework, r.File, r.Line, n, r.Service, r.Scope)
-				c.Path, c.uncalled = path, r.Uncalled
+				put(r.ID, text(r.Method), path, nil, r.Framework, r.File, r.Line, n, r.Service, r.Scope, r.Uncalled, rests...)
 			}
 		case []actionRow:
 			for _, r := range rows {
-				put(r.ID, "", r.Name, r.Handler, r.Framework, r.File, r.Line, r.CallerCount, r.Service, r.Scope)
+				put(r.ID, "", r.Name, r.Handler, r.Framework, r.File, r.Line, r.CallerCount, r.Service, r.Scope, nil)
 			}
 		case []procedureRow:
 			for _, r := range rows {
@@ -358,7 +376,7 @@ func (b *bookBuilder) routes() error {
 				if r.Path != nil {
 					path = *r.Path
 				}
-				put(r.ID, text(r.ProcedureType), path, r.Handler, r.Framework, r.File, r.Line, r.CallerCount, r.Service, r.Scope)
+				put(r.ID, text(r.ProcedureType), path, r.Handler, r.Framework, r.File, r.Line, r.CallerCount, r.Service, r.Scope, nil)
 			}
 		case []commandRow:
 			for _, r := range rows {
@@ -366,13 +384,13 @@ func (b *bookBuilder) routes() error {
 				if r.Command != nil {
 					path = *r.Command
 				}
-				put(r.ID, "", path, r.Handler, r.Framework, r.File, r.Line, r.CallerCount, r.Service, r.Scope)
+				put(r.ID, "", path, r.Handler, r.Framework, r.File, r.Line, r.CallerCount, r.Service, r.Scope, nil)
 			}
 		}
 	}
 	shown := all[:0:0]
 	for _, c := range all {
-		if keep(c.ID) {
+		if keep(c.ID) || keep(c.Own()) {
 			shown = append(shown, c)
 		}
 	}
@@ -397,7 +415,7 @@ func (b *bookBuilder) routes() error {
 		} else if c.callers == 0 {
 			note = verdictWords[uncalled.NoCaller]
 		}
-		s.Rows = append(s.Rows, slices.Insert(b.loginCells(&rep, c.Row, c.state, c.service, nodes), at, any(c.callers), any(note)))
+		s.Rows = append(s.Rows, slices.Insert(b.loginCells(&rep, c.Row, c.state, c.service, nodes, c.pathRests...), at, any(c.callers), any(note)))
 	}
 	about := "The routes that the project's code registers, with their login check and the number of calls in the project that reach them."
 	if others > 0 {
@@ -460,7 +478,16 @@ func (b *bookBuilder) callers(shown []callable) error {
 		{Key: "library", Title: "Sent with", Optional: true},
 	}, foundColumns...)}
 	by := map[string][]*callable{}
+	first := map[string]*callable{}
+	shown = slices.Clone(shown)
 	for i := range shown {
+		// A call is linked to the route, whichever of its paths it names.
+		if c := first[shown[i].ID]; c != nil {
+			c.paths += "; " + shown[i].Listed()
+			continue
+		}
+		shown[i].paths = shown[i].Listed()
+		first[shown[i].ID] = &shown[i]
 		by[shown[i].transport.Name] = append(by[shown[i].transport.Name], &shown[i])
 	}
 	for _, t := range transports {
@@ -502,7 +529,7 @@ func (b *bookBuilder) callers(shown []callable) error {
 				switch t.Name {
 				case httpTransport.Name:
 					assumed.of(call, c.ID)
-				case rpcTransport.Name:
+				case rpcTransport.Name, tauriTransport.Name:
 					assumed.add(rpc.Assumptions(call.Attributes))
 				}
 				var rests []string
@@ -531,7 +558,7 @@ func (b *bookBuilder) callerCells(c *callable, project string, call contract.Nod
 	if l := stringAttr(call, "library"); l != nil {
 		library = *l
 	}
-	return append([]any{c.Method, c.Path, project, call.File, lineCell(line), function, call.Name, library}, foundCells(provenance, confidence, b.assumed.of(rests))...)
+	return append([]any{c.Method, c.paths, project, call.File, lineCell(line), function, call.Name, library}, foundCells(provenance, confidence, b.assumed.of(rests))...)
 }
 
 // projectCallers adds the calls of the project's other members.

@@ -114,6 +114,14 @@ func chainSynthStream(t *testing.T) (*streamWriter, int, chainSynth) {
 	edge("calls", s.handler, logFn, "fact", 1)
 	edge("calls", testFn, s.handler, "fact", 1)
 	edge("calls", s.handler, helper, "fact", 1)
+	// A class that the handler creates (CH1) runs its constructor (CH18);
+	// its method runs only when something calls it.
+	repo := w.node("class", "api/items.py", "ItemRepo", nil)
+	created := w.node("method", "api/items.py", "ItemRepo.__init__", nil)
+	saved := w.node("method", "api/items.py", "ItemRepo.save", nil)
+	edge("calls", s.handler, repo, "fact", 1)
+	edge("contains", repo, created, "fact", 1)
+	edge("contains", repo, saved, "fact", 1)
 	extHash, err := contract.SyntheticHash(map[string]any{})
 	if err != nil {
 		t.Fatal(err)
@@ -308,6 +316,9 @@ func TestChainContract(t *testing.T) {
 	chainBodies(t, tags, false)
 	// CH13 is reached in project mode only (architecture_project_test.go).
 	archProjectBodies(t, tags, false)
+	// The crafted snapshot holds no calls by function: TestChainMissingCalls
+	// indexes a project that does.
+	tags["CH17"] = true
 	checkReached(t, chainRows, tags)
 	for _, form := range []string{"CH7/has-caller", "CH9/file", "CH9/component", "CH11/injected", "CH11/declared", "CH11/unresolved", "CH13/component"} {
 		if !tags[form] {

@@ -8,6 +8,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "apps/documented/src/main.tsx",
+      "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "swr_call_unread",
       "file": "apps/early/src/items.tsx",
       "message": "useSWR at 3:27: key or fetcher not read (row NX-L2)",
@@ -18,6 +25,13 @@
       "code": "unresolved_calls",
       "file": "apps/early/src/items.tsx",
       "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "apps/early/src/main.tsx",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -45,7 +59,7 @@
     {
       "code": "unresolved_calls",
       "file": "apps/middleware/src/main.tsx",
-      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=1, unknown=4)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -60,6 +74,13 @@
       "code": "unresolved_calls",
       "file": "apps/renamed/src/items.tsx",
       "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "apps/renamed/src/main.tsx",
+      "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -100,6 +121,13 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "apps/sending/src/main.tsx",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "apps/sending/src/send.ts",
       "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
       "severity": "info",
@@ -122,7 +150,7 @@
     {
       "code": "unresolved_calls",
       "file": "apps/shadowed/src/main.tsx",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -142,8 +170,15 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "apps/side/src/main.tsx",
+      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "server.js",
-      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "message": "12 calls could not be resolved without a type checker (external=2, unknown=10)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -170,8 +205,15 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "web/src/calls.ts",
+      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "web/src/changed.ts",
-      "message": "4 calls could not be resolved without a type checker (external=1, unknown=3)",
+      "message": "5 calls could not be resolved without a type checker (external=2, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -227,47 +269,379 @@
     {
       "code": "unresolved_calls",
       "file": "web/src/loading.ts",
-      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "web/src/options.ts",
-      "message": "13 calls could not be resolved without a type checker (external=1, unknown=12)",
+      "message": "19 calls could not be resolved without a type checker (external=7, unknown=12)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "web/src/paths.ts",
-      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "web/src/replaced.ts",
-      "message": "10 calls could not be resolved without a type checker (external=5, unknown=5)",
+      "message": "11 calls could not be resolved without a type checker (external=5, unknown=6)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "web/src/requests.ts",
-      "message": "6 calls could not be resolved without a type checker (external=0, unknown=6)",
+      "message": "7 calls could not be resolved without a type checker (external=1, unknown=6)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "web/src/shadowed.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "message": "4 calls could not be resolved without a type checker (external=1, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/sending/src/main.tsx",
+          "span": {
+            "end_column": 57,
+            "end_line": 7,
+            "start_column": 48,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:apps/sending/src/main.tsx#apps%2Fsending%2Fsrc%2Fmain.tsx",
+      "target": "function:apps/sending/src/send.ts#send",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/bases.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 26,
+            "start_column": 16,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/bases.ts#web%2Fsrc%2Fbases.ts",
+      "target": "class:web/src/bases.ts#Checked",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/bases.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 51,
+            "start_column": 17,
+            "start_line": 51
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/bases.ts#web%2Fsrc%2Fbases.ts",
+      "target": "class:web/src/bases.ts#Optioned",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/bases.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 40,
+            "start_column": 14,
+            "start_line": 40
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/bases.ts#web%2Fsrc%2Fbases.ts",
+      "target": "class:web/src/bases.ts#Outer",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/bases.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 9,
+            "start_column": 12,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/bases.ts#web%2Fsrc%2Fbases.ts",
+      "target": "class:web/src/bases.ts#Several",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/bases.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 18,
+            "start_column": 15,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/bases.ts#web%2Fsrc%2Fbases.ts",
+      "target": "class:web/src/bases.ts#Single",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/changed.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 13,
+            "start_column": 17,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/changed.ts#web%2Fsrc%2Fchanged.ts",
+      "target": "class:web/src/changed.ts#Changing",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/changed.ts",
+          "span": {
+            "end_column": 14,
+            "end_line": 18,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/changed.ts#web%2Fsrc%2Fchanged.ts",
+      "target": "function:web/src/changed.ts#tweak",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/defaults.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 13,
+            "start_column": 16,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/defaults.ts#web%2Fsrc%2Fdefaults.ts",
+      "target": "class:web/src/defaults.ts#Nullish",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/defaults.ts",
+          "span": {
+            "end_column": 24,
+            "end_line": 12,
+            "start_column": 11,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/defaults.ts#web%2Fsrc%2Fdefaults.ts",
+      "target": "class:web/src/defaults.ts#Or",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/defaults.ts",
+          "span": {
+            "end_column": 37,
+            "end_line": 28,
+            "start_column": 17,
+            "start_line": 28
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/defaults.ts#web%2Fsrc%2Fdefaults.ts",
+      "target": "class:web/src/defaults.ts#Stripped",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/defaults.ts",
+          "span": {
+            "end_column": 28,
+            "end_line": 29,
+            "start_column": 14,
+            "start_line": 29
+          }
+        },
+        {
+          "file": "web/src/defaults.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 30,
+            "start_column": 15,
+            "start_line": 30
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/defaults.ts#web%2Fsrc%2Fdefaults.ts",
+      "target": "class:web/src/defaults.ts#Two",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/options.ts",
+          "span": {
+            "end_column": 27,
+            "end_line": 29,
+            "start_column": 15,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/options.ts#web%2Fsrc%2Foptions.ts",
+      "target": "class:web/src/options.ts#Handed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/replaced.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 33,
+            "start_column": 17,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/replaced.ts#web%2Fsrc%2Freplaced.ts",
+      "target": "function:web/src/replaced.ts#prefixed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/shadowed.ts",
+          "span": {
+            "end_column": 27,
+            "end_line": 9,
+            "start_column": 15,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:web/src/shadowed.ts#web%2Fsrc%2Fshadowed.ts",
+      "target": "class:web/src/shadowed.ts#Handed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/replaced.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 13,
+            "start_column": 31,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:web/src/replaced.ts#exactLoad",
+      "target": "class:web/src/replaced.ts#Items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/replaced.ts",
+          "span": {
+            "end_column": 57,
+            "end_line": 11,
+            "start_column": 43,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:web/src/replaced.ts#replacedGiven",
+      "target": "class:web/src/replaced.ts#ApiItems",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -285,6 +659,44 @@
       "provenance": "fact",
       "source": "function:web/src/replaced.ts#replacedGiven",
       "target": "function:web/src/replaced.ts#through",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/replaced.ts",
+          "span": {
+            "end_column": 48,
+            "end_line": 9,
+            "start_column": 34,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:web/src/replaced.ts#replacedLoad",
+      "target": "class:web/src/replaced.ts#ApiItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/replaced.ts",
+          "span": {
+            "end_column": 43,
+            "end_line": 23,
+            "start_column": 31,
+            "start_line": 23
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:web/src/replaced.ts#unrelated",
+      "target": "class:web/src/replaced.ts#Orders",
       "type": "edge"
     },
     {
@@ -323,6 +735,25 @@
       "provenance": "fact",
       "source": "function:web/src/requests.ts#redirected",
       "target": "function:web/src/requests.ts#redirect",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/bases.ts",
+          "span": {
+            "end_column": 92,
+            "end_line": 37,
+            "start_column": 43,
+            "start_line": 37
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:web/src/bases.ts#Outer.constructor",
+      "target": "class:web/src/bases.ts#Measured",
       "type": "edge"
     },
     {
@@ -399,6 +830,405 @@
       "provenance": "fact",
       "source": "method:web/src/replaced.ts#Orders.all",
       "target": "method:web/src/replaced.ts#Orders.fetchAll",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/bases.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 10,
+            "start_column": 23,
+            "start_line": 10
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/bases.ts#another",
+      "target": "class:web/src/bases.ts#Several",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/bases.ts",
+          "span": {
+            "end_column": 47,
+            "end_line": 52,
+            "start_column": 27,
+            "start_line": 52
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/bases.ts#optionedToo",
+      "target": "class:web/src/bases.ts#Optioned",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 62,
+            "end_line": 42,
+            "start_column": 17,
+            "start_line": 42
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#counted",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 40,
+            "start_column": 21,
+            "start_line": 40
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#handedItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 43,
+            "start_column": 16,
+            "start_line": 43
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#headed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 40,
+            "end_line": 37,
+            "start_column": 20,
+            "start_line": 37
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#laterItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 40,
+            "end_line": 33,
+            "start_column": 20,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#namedItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 38,
+            "start_column": 21,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#nestedItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 44,
+            "end_line": 39,
+            "start_column": 22,
+            "start_line": 39
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#perhapsItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 46,
+            "end_line": 34,
+            "start_column": 23,
+            "start_line": 34
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#replacedItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 66,
+            "end_line": 41,
+            "start_column": 19,
+            "start_line": 41
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#signalled",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 36,
+            "start_column": 21,
+            "start_line": 36
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#spreadItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 44,
+            "end_line": 35,
+            "start_column": 22,
+            "start_line": 35
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/options.ts#unknownItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 45,
+            "end_line": 28,
+            "start_column": 22,
+            "start_line": 28
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/requests.ts#countedItems",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 32,
+            "start_column": 14,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/requests.ts#kept",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 31,
+            "end_line": 30,
+            "start_column": 15,
+            "start_line": 30
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/requests.ts#moved",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 29,
+            "start_column": 16,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/requests.ts#posted",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 41,
+            "end_line": 27,
+            "start_column": 20,
+            "start_line": 27
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/requests.ts#redirected",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 35,
+            "end_line": 31,
+            "start_column": 17,
+            "start_line": 31
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/requests.ts#removed",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/loaded.ts",
+          "span": {
+            "end_column": 40,
+            "end_line": 5,
+            "start_column": 22,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/loaded.ts#direct",
+      "target": "class:web/src/loaded.ts#Loaded",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/paths.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 9,
+            "start_column": 21,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/paths.ts#pages",
+      "target": "class:web/src/paths.ts#Pages",
       "type": "edge"
     },
     {
@@ -1919,6 +2749,25 @@
       "provenance": "fact",
       "source": "file:apps/sending/src/items.tsx#apps%2Fsending%2Fsrc%2Fitems.tsx",
       "target": "function:apps/sending/src/items.tsx#Items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "apps/sending/src/main.tsx",
+          "span": {
+            "end_column": 57,
+            "end_line": 7,
+            "start_column": 48,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:apps/sending/src/main.tsx#apps%2Fsending%2Fsrc%2Fmain.tsx",
+      "target": "client_call:apps/sending/src/main.tsx#GET%20url",
       "type": "edge"
     },
     {
@@ -6769,7 +7618,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Items"
+      },
       "content_hash": "sha256:891efcf57e882a47c9b13ded712601895f1dcee7a0a8f5f809a7e796b973f0bc",
       "file": "web/src/replaced.ts",
       "identity": "class:web/src/replaced.ts#ApiItems",
@@ -7213,6 +8064,49 @@
         "end_line": 3,
         "start_column": 27,
         "start_line": 3
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {
+        "base": "none",
+        "helper_call_sites": "none_followed",
+        "library": "fetch",
+        "method": "GET",
+        "paths": [
+          {
+            "candidate_count": 0,
+            "candidates": [],
+            "conditional": false,
+            "match": null,
+            "origin": null,
+            "resolution": "evaluated",
+            "segment_starts": [
+              {
+                "from_end": 0,
+                "start": "v2"
+              }
+            ],
+            "status": "dynamic",
+            "template": "/{url}"
+          }
+        ],
+        "status": "wrapper",
+        "url_expression": "url",
+        "wrapper": "function:apps/sending/src/send.ts#send"
+      },
+      "content_hash": "sha256:c083720e5ccea5f6b4eaf770c77a02188e92dbbb91026827f9b436ab18531fb6",
+      "file": "apps/sending/src/main.tsx",
+      "identity": "client_call:apps/sending/src/main.tsx#GET%20url",
+      "kind": "client_call",
+      "level": 4,
+      "name": "GET url",
+      "qualified_name": "GET url",
+      "span": {
+        "end_column": 57,
+        "end_line": 7,
+        "start_column": 48,
+        "start_line": 7
       },
       "type": "node"
     },
@@ -9826,9 +10720,50 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 4,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "render",
+            "span": {
+              "end_column": 1,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "getElementById",
+            "span": {
+              "end_column": 42,
+              "end_line": 5,
+              "start_column": 11,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "then",
+            "span": {
+              "end_column": 121,
+              "end_line": 6,
+              "start_column": 74,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "json",
+            "span": {
+              "end_column": 120,
+              "end_line": 6,
+              "start_column": 110,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:9c5dff35cb0d94a3f4165a444380a91afe02acbbf604e2be9316ecc1da26aebf",
       "file": "apps/documented/src/main.tsx",
@@ -9892,9 +10827,30 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "render",
+            "span": {
+              "end_column": 1,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "getElementById",
+            "span": {
+              "end_column": 42,
+              "end_line": 5,
+              "start_column": 11,
+              "start_line": 5
+            }
+          }
+        ]
       },
       "content_hash": "sha256:7f82cd28f9d88c749d84c4bace839a5dd87610341594fe53b3ca25dac23e93b3",
       "file": "apps/early/src/main.tsx",
@@ -9957,6 +10913,13 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 48,
+            "line": 4,
+            "to": "useSWR"
+          }
+        ],
         "precision": "precise",
         "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 2,
@@ -10001,8 +10964,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 2,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:apps/middleware/src/main.tsx#v2",
@@ -10022,6 +10985,26 @@
               "end_line": 5,
               "start_column": 66,
               "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "render",
+            "span": {
+              "end_column": 1,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "getElementById",
+            "span": {
+              "end_column": 42,
+              "end_line": 6,
+              "start_column": 11,
+              "start_line": 6
             }
           }
         ]
@@ -10109,9 +11092,50 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 4,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "render",
+            "span": {
+              "end_column": 1,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "getElementById",
+            "span": {
+              "end_column": 42,
+              "end_line": 5,
+              "start_column": 11,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "then",
+            "span": {
+              "end_column": 80,
+              "end_line": 6,
+              "start_column": 48,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "json",
+            "span": {
+              "end_column": 79,
+              "end_line": 6,
+              "start_column": 71,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:ed7ab82ef2a03325fb36aa94ec4b3823a9ecc84e4d86a4176f1e62aab8839061",
       "file": "apps/renamed/src/main.tsx",
@@ -10328,9 +11352,30 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "render",
+            "span": {
+              "end_column": 1,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "getElementById",
+            "span": {
+              "end_column": 42,
+              "end_line": 6,
+              "start_column": 11,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:764b877cb59254d7ba48490b83cbfb7fe6d9d02e3e1373e9e0072966edabf807",
       "file": "apps/sending/src/main.tsx",
@@ -10480,8 +11525,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
-        "unresolved_calls_unknown": 2,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:apps/shadowed/src/main.tsx#App.fetcher",
@@ -10501,6 +11546,26 @@
               "end_line": 7,
               "start_column": 66,
               "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "render",
+            "span": {
+              "end_column": 60,
+              "end_line": 15,
+              "start_column": 0,
+              "start_line": 15
+            }
+          },
+          {
+            "caller": null,
+            "name": "getElementById",
+            "span": {
+              "end_column": 42,
+              "end_line": 15,
+              "start_column": 11,
+              "start_line": 15
             }
           }
         ]
@@ -10567,9 +11632,30 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "render",
+            "span": {
+              "end_column": 1,
+              "end_line": 12,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "getElementById",
+            "span": {
+              "end_column": 42,
+              "end_line": 6,
+              "start_column": 11,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:83d0ae4b0f657d4e829f69b9845807bf9e09ed8076e0f766eff9a2a9bc043c93",
       "file": "apps/side/src/main.tsx",
@@ -10610,9 +11696,52 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 22,
+            "line": 4,
+            "to": "app.get"
+          },
+          {
+            "column": 26,
+            "line": 5,
+            "to": "app.get"
+          },
+          {
+            "column": 23,
+            "line": 6,
+            "to": "app.post"
+          },
+          {
+            "column": 29,
+            "line": 7,
+            "to": "app.delete"
+          },
+          {
+            "column": 21,
+            "line": 8,
+            "to": "app.get"
+          },
+          {
+            "column": 18,
+            "line": 9,
+            "to": "app.get"
+          },
+          {
+            "column": 22,
+            "line": 10,
+            "to": "app.get"
+          },
+          {
+            "column": 27,
+            "line": 11,
+            "to": "app.get"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 1,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 6,
+        "unresolved_calls_unknown": 10,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:server.js#answer",
@@ -10622,6 +11751,96 @@
               "end_line": 3,
               "start_column": 29,
               "start_line": 3
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 29,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 33,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 30,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "delete",
+            "span": {
+              "end_column": 36,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 28,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 25,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 29,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": null,
+            "name": "listen",
+            "span": {
+              "end_column": 16,
+              "end_line": 12,
+              "start_column": 0,
+              "start_line": 12
             }
           }
         ]
@@ -10667,6 +11886,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 5,
+        "unresolved_calls_not_linked": 10,
         "unresolved_calls_unknown": 10,
         "unresolved_unknown_call_sites": [
           {
@@ -10789,9 +12009,21 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "orders",
+            "span": {
+              "end_column": 33,
+              "end_line": 13,
+              "start_column": 16,
+              "start_line": 13
+            }
+          }
+        ]
       },
       "content_hash": "sha256:d1a900a792c614a941dcd2714e5b8c1fc63c9447428b401c841b534ac378f858",
       "file": "web/src/calls.ts",
@@ -10811,7 +12043,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 3,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -10865,6 +12098,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 4,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 6,
         "unresolved_unknown_call_sites": [
           {
@@ -10946,6 +12180,38 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 57,
+            "line": 9,
+            "to": "useSWR"
+          },
+          {
+            "column": 58,
+            "line": 10,
+            "to": "useSWR"
+          },
+          {
+            "column": 54,
+            "line": 11,
+            "to": "useSWR"
+          },
+          {
+            "column": 94,
+            "line": 14,
+            "to": "useSWR"
+          },
+          {
+            "column": 109,
+            "line": 15,
+            "to": "useSWR"
+          },
+          {
+            "column": 108,
+            "line": 16,
+            "to": "useSWR"
+          }
+        ],
         "precision": "precise",
         "unresolved_calls_external": 7,
         "unresolved_calls_unknown": 4,
@@ -11033,7 +12299,8 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 2,
+        "unresolved_calls_not_linked": 3,
+        "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:web/src/loading.ts#loadedItems",
@@ -11050,6 +12317,16 @@
             "name": "list",
             "span": {
               "end_column": 33,
+              "end_line": 4,
+              "start_column": 9,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": "function:web/src/loading.ts#loadedItems",
+            "name": "Loaded",
+            "span": {
+              "end_column": 26,
               "end_line": 4,
               "start_column": 9,
               "start_line": 4
@@ -11075,7 +12352,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 7,
+        "unresolved_calls_not_linked": 12,
         "unresolved_calls_unknown": 12,
         "unresolved_unknown_call_sites": [
           {
@@ -11218,7 +12496,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -11260,9 +12539,11 @@
     },
     {
       "attributes": {
+        "calls_not_read": 1,
         "precision": "precise",
         "unresolved_calls_external": 5,
-        "unresolved_calls_unknown": 5,
+        "unresolved_calls_not_linked": 5,
+        "unresolved_calls_unknown": 6,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:web/src/replaced.ts#replacedLoad",
@@ -11313,6 +12594,16 @@
               "start_column": 29,
               "start_line": 34
             }
+          },
+          {
+            "caller": "function:web/src/replaced.ts#mixedIn",
+            "name": "ApiLists",
+            "span": {
+              "end_column": 43,
+              "end_line": 34,
+              "start_column": 29,
+              "start_line": 34
+            }
           }
         ]
       },
@@ -11334,7 +12625,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 6,
         "unresolved_unknown_call_sites": [
           {
@@ -11417,7 +12709,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -13394,7 +14687,8 @@
         ],
         "directory": "apps/documented",
         "ecosystem": "npm",
-        "name": "documented"
+        "name": "documented",
+        "private": true
       },
       "content_hash": "sha256:35bfaa7a4bd2a857374d8a6f70be64762e781298059b72144fbf75543e822a91",
       "file": "apps/documented/package.json",
@@ -13420,7 +14714,8 @@
         ],
         "directory": "apps/early",
         "ecosystem": "npm",
-        "name": "early"
+        "name": "early",
+        "private": true
       },
       "content_hash": "sha256:6a99d9505b010a665ffa74d11e9d4ff71211a52a053b145574b3112f6082bf80",
       "file": "apps/early/package.json",
@@ -13446,7 +14741,8 @@
         ],
         "directory": "apps/middleware",
         "ecosystem": "npm",
-        "name": "middleware"
+        "name": "middleware",
+        "private": true
       },
       "content_hash": "sha256:91b02273b577448bc4ac2fac9d9524edd7ee255b50d21cccade29a4b38bb2554",
       "file": "apps/middleware/package.json",
@@ -13472,7 +14768,8 @@
         ],
         "directory": "apps/renamed",
         "ecosystem": "npm",
-        "name": "renamed"
+        "name": "renamed",
+        "private": true
       },
       "content_hash": "sha256:eebad8efb2b7edcbaec6e146a8259da5673f322edb09145c9055b3b06575a7b3",
       "file": "apps/renamed/package.json",
@@ -13499,7 +14796,8 @@
         ],
         "directory": "apps/routers",
         "ecosystem": "npm",
-        "name": "routers"
+        "name": "routers",
+        "private": true
       },
       "content_hash": "sha256:f5da381b50a5456cd66c52a104d623a37e9153962823bfcab7976a7a9d7fb8a0",
       "file": "apps/routers/package.json",
@@ -13525,7 +14823,8 @@
         ],
         "directory": "apps/sending",
         "ecosystem": "npm",
-        "name": "sending"
+        "name": "sending",
+        "private": true
       },
       "content_hash": "sha256:24b593503e0535ab40d44cc908553bc1eddc55b0957992b38ab7994f38121447",
       "file": "apps/sending/package.json",
@@ -13551,7 +14850,8 @@
         ],
         "directory": "apps/shadowed",
         "ecosystem": "npm",
-        "name": "shadowed"
+        "name": "shadowed",
+        "private": true
       },
       "content_hash": "sha256:6db075d87227afd3dd4a116bb54445cb0013b062251469094c311ca2f5b9f5b2",
       "file": "apps/shadowed/package.json",
@@ -13577,7 +14877,8 @@
         ],
         "directory": "apps/side",
         "ecosystem": "npm",
-        "name": "side"
+        "name": "side",
+        "private": true
       },
       "content_hash": "sha256:ba39638924cb0dbaf90fbb85e3b7b6e64cc416b4f0684ad4970cacc922b901fb",
       "file": "apps/side/package.json",
@@ -13601,7 +14902,14 @@
         ],
         "directory": ".",
         "ecosystem": "npm",
-        "name": "client-class-cases"
+        "name": "client-class-cases",
+        "private": true,
+        "servers": [
+          {
+            "call": "listen",
+            "file": "server.js"
+          }
+        ]
       },
       "content_hash": "sha256:52f472a9a523a6e68f424b51f3e5e92783f15354176d6b6a5f5c9693781fcf82",
       "file": "package.json",
@@ -13627,7 +14935,8 @@
         ],
         "directory": "web",
         "ecosystem": "npm",
-        "name": "web"
+        "name": "web",
+        "private": true
       },
       "content_hash": "sha256:8daf742ba8485e75e1af0b0febd58e876c1d9986614521c5685436fb34461825",
       "file": "web/package.json",

@@ -217,7 +217,7 @@ func TestOracle(t *testing.T) {
 
 // unread are the fixture functions whose calls no row reads: the call stands
 // in another function (callThroughProperty), or a refusal covers it.
-var unread = []string{"client.ts#callUnread", "client.ts#callThroughProperty", "helpers.ts#callUnreadText", "lists.ts#callUnsure"}
+var unread = []string{"client.ts#callUnread", "client.ts#callThroughProperty", "helpers.ts#callSpreadUnread", "helpers.ts#callUnreadText", "lists.ts#callUnsure"}
 
 // TestEffectRPCContract keeps the code's rows, the claim table and the public
 // table 1:1, and checks that a fixture reaches every row.
@@ -570,7 +570,7 @@ export const g = (more) => family({ tag: TAGS.save, execute: () => 1, ...(more ?
 export const h = (more) => family({ ...(more ? { onAnswer: more } : {}), tag: TAGS.save });
 export const i = () => family({ tag: TAGS.save, execute(input) { return 1; } });
 export const j = (execute) => family({ tag: TAGS.save, execute });
-export const k = () => family({ tag: TAGS.save, "execute": () => 1 });`, []string{"Load linked A.PROCEDURE Load", "Save linked A.PROCEDURE Save ?"}},
+export const k = () => family({ tag: TAGS.save, "execute": () => 1 });`, []string{"Load linked A.PROCEDURE Load", "Save linked A.PROCEDURE Save"}},
 		{"four functions on the way", `const f0 = (tag) => Effect.gen(function* () { const c = yield* RpcClient.make(A); yield* c[tag](); });
 const f1 = (tag) => f0(tag); const f2 = (o) => f1(o.tag); const f3 = (o) => f2(o); const f4 = (t) => f3({ tag: t });
 export const f = () => f4(TAGS.save);`, []string{"Save linked A.PROCEDURE Save"}},

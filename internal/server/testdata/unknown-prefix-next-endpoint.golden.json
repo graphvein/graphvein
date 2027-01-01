@@ -10,6 +10,11 @@
       "id": "UP-V2",
       "rule": "UP-V2",
       "text": "The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration)."
+    },
+    {
+      "id": "NX-V5",
+      "rule": "NX-V5",
+      "text": "`BASE_PATH` is empty, so `/api/search` is the whole address"
     }
   ],
   "callers": [
@@ -102,6 +107,81 @@
           "text": "Assumption: The call's unknown base and the route's unknown prefix are the same value (for example both read from the same configuration)."
         }
       ]
+    },
+    {
+      "assumes": [
+        "NX-V5"
+      ],
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "calls_route",
+          "match": "exact",
+          "provenance": "inferred"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "assumes": [
+            "NX-V1",
+            "NX-V5"
+          ],
+          "base": "none",
+          "library": "fetch",
+          "method": "GET",
+          "paths": [
+            {
+              "assumes": [
+                "NX-V1",
+                "NX-V5"
+              ],
+              "candidate_count": 0,
+              "candidates": [
+                "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch"
+              ],
+              "conditional": false,
+              "match": "exact",
+              "origin": null,
+              "resolution": "literal",
+              "route_base_setting": "BASE_PATH",
+              "status": "linked",
+              "template": "/api/search"
+            }
+          ],
+          "scope": "documentation",
+          "status": "linked",
+          "url_expression": "'/api/search'",
+          "wrapper": null
+        },
+        "content_hash": "sha256:175c8c4910ea64e725e3e4101ecb218b892443e25ae5cd73a9df432bb5820444",
+        "file": "docs/app/search.js",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 9,
+          "exact": true,
+          "line": 3,
+          "link": "vscode://file/{ROOT}/docs/app/search.js:3:9"
+        },
+        "identity": "client_call:docs/app/search.js#search.GET%20%27%2Fapi%2Fsearch%27",
+        "kind": "client_call",
+        "level": 4,
+        "name": "GET '/api/search'",
+        "qualified_name": "search.GET '/api/search'",
+        "source_root": "docs",
+        "span": {
+          "end_column": 28,
+          "end_line": 3,
+          "start_column": 8,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:docs/app/search.js#search",
+        "kind": "function",
+        "qualified_name": "search"
+      },
+      "reasons": []
     }
   ],
   "callers_precision": {
@@ -360,7 +440,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "login_check": {
@@ -375,7 +455,7 @@
     "method": "GET",
     "off": [],
     "path": "/api/search",
-    "path_known": true,
+    "path_known": false,
     "reads": [],
     "reason_count": 0,
     "reason_ids": [],

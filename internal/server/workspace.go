@@ -9,12 +9,14 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/index"
+	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/storeloc"
 	"github.com/graphvein/graphvein/internal/workspace"
 )
@@ -26,13 +28,15 @@ import (
 // on first use and kept open (warm) up to maxOpenIndexes.
 
 // Paths of the workspace endpoints. GET /api/v0/workspace lists the
-// entries; the three POST paths are the typed-path flow (ADR 0041
-// revision) and remove.
+// entries; the POST paths are the typed-path flow (ADR 0041 revision),
+// remove and the re-index of every outdated entry.
 const (
 	workspacePath       = "/api/v0/workspace"
 	workspaceCheckPath  = "/api/v0/workspace/check"
 	workspaceAddPath    = "/api/v0/workspace/add"
 	workspaceRemovePath = "/api/v0/workspace/remove"
+	// workspaceReindexPath re-indexes every entry an earlier version made.
+	workspaceReindexPath = "/api/v0/workspace/reindex"
 	// wsParam names the registry entry a per-index request is for.
 	wsParam = "ws"
 )
@@ -166,6 +170,8 @@ type workspaceServer struct {
 	// direct counts opens of an entry's store outside the open indexes
 	// (background checks) in progress; a move waits for them.
 	direct map[string]int
+	// reindexing are the entries of a running "Re-index all", in order.
+	reindexing []string
 
 	bgCtx    context.Context
 	bgCancel context.CancelFunc
@@ -182,6 +188,7 @@ type workspaceServer struct {
 	// switching is set while portable mode is switched: every entry is
 	// refused as while its store moves.
 	switching atomic.Bool
+	files     *fileChecks
 }
 
 // registry is the workspace registry in use.
@@ -196,6 +203,7 @@ func newWorkspaceServer(opt Options, allowedHosts []string) *workspaceServer {
 		opt: opt, ws: opt.Workspace, token: rand.Text(), budget: &cacheBudget{limit: cacheTotalLimit},
 		open: map[string]*openIndex{}, checks: map[string]entryCheck{}, confirms: map[string]confirmRecord{},
 		moving: map[string]bool{}, direct: map[string]int{},
+		files: &fileChecks{},
 		bgCtx: ctx, bgCancel: cancel, wake: make(chan struct{}, 1),
 	}
 	if s.ws.Registry == nil {
@@ -229,10 +237,10 @@ func (s *workspaceServer) newHandler(wi *WorkspaceIndex) *indexHandler {
 	o := wi.Options
 	o.Version, o.Assets, o.Logger, o.Now = s.opt.Version, s.opt.Assets, s.opt.Logger, s.opt.Now
 	o.ReportURL = s.opt.ReportURL
-	o.Workspace = nil
+	o.Workspace, o.files = nil, s.files
 	id, project := wi.Entry.ID, wi.Options.Project
-	o.onStatus = func(repository, path string, f freshnessStatus) {
-		s.recordStatus(id, project, repository, path, f)
+	o.onStatus = func(repository, path string, f freshnessStatus, outdated bool) {
+		s.recordStatus(id, project, repository, path, f, outdated)
 	}
 	ih := newIndexHandler(o)
 	ih.cache = newAnswerCache(ih, s.budget)
@@ -254,7 +262,7 @@ func (s *workspaceServer) serveAPI(w http.ResponseWriter, r *http.Request) {
 	case workspacePath:
 		s.list(w, r)
 		return
-	case workspaceCheckPath, workspaceAddPath, workspaceRemovePath, storeCheckPath, storeMovePath, storeDefaultPath, storePortablePath:
+	case workspaceCheckPath, workspaceAddPath, workspaceRemovePath, workspaceReindexPath, storeCheckPath, storeMovePath, storeDefaultPath, storePortablePath:
 		s.post(w, r)
 		return
 	case storePath:
@@ -276,8 +284,13 @@ func (s *workspaceServer) serveAPI(w http.ResponseWriter, r *http.Request) {
 		var oi *openIndex
 		if oi, err = s.acquire(r.Context(), id, create, write); err == nil {
 			defer s.release(oi)
-			oi.handler.serve(w, r)
-			return
+			if r.URL.Path != indexRunPath {
+				err = oi.handler.opt.readable(r.Context())
+			}
+			if err == nil {
+				oi.handler.serve(w, r)
+				return
+			}
 		}
 	}
 	var ae *apiError
@@ -559,7 +572,10 @@ type workspaceResponse struct {
 	Current    *string              `json:"current"`
 	Suggestion *workspaceSuggestion `json:"suggestion"`
 	OpenLimit  int                  `json:"open_limit"`
-	Entries    []workspaceItem      `json:"entries"`
+	// Reindexing are the entries POST /api/v0/workspace/reindex still has to
+	// finish, the running one first.
+	Reindexing []string        `json:"reindexing"`
+	Entries    []workspaceItem `json:"entries"`
 }
 
 type registryDoc struct {
@@ -611,7 +627,15 @@ type checkDoc struct {
 	CheckedAt    string `json:"checked_at"`
 	ChangedCount *int   `json:"changed_count"`
 	Error        string `json:"error,omitempty"`
+	// Outdated: another version of Graphvein's extractors made the index
+	// (for a project, that of a member), so a re-index is recommended.
+	Outdated bool `json:"outdated,omitempty"`
 }
+
+// stateOlder is the check of an index an earlier version made that can't be
+// read before a re-index upgrades it. Only the workspace list says it: the
+// status endpoint answers older_store.
+const stateOlder = "older_index"
 
 func (s *workspaceServer) list(w http.ResponseWriter, r *http.Request) {
 	entries, regErr := s.entries()
@@ -638,6 +662,7 @@ func (s *workspaceServer) list(w http.ResponseWriter, r *http.Request) {
 	for id, c := range s.checks {
 		checks[id] = c
 	}
+	out.Reindexing = append([]string{}, s.reindexing...)
 	s.mu.Unlock()
 	// The list reads the registry, the open indexes' memory and each
 	// project's manifest; of an entry's folder it only stats the path. It
@@ -724,7 +749,7 @@ func foldListed(members []workspaceMember, checkedAt string) *checkDoc {
 	if len(members) == 0 {
 		return &checkDoc{State: stateUnknown, CheckedAt: checkedAt}
 	}
-	return &checkDoc{State: foldMemberStates(states), CheckedAt: oldest}
+	return &checkDoc{State: foldMemberStates(states), CheckedAt: oldest, Outdated: slices.ContainsFunc(members, func(m workspaceMember) bool { return m.Freshness.Outdated })}
 }
 
 // folderGone reports a folder that is proven missing; any other stat
@@ -868,7 +893,9 @@ func (s *workspaceServer) checkEntry(ctx context.Context, e workspace.Entry) {
 		case err != nil:
 			c.doc = checkDoc{State: stateUnknown, CheckedAt: checkedAt, Error: err.Error()}
 		default:
-			c = checkOptions(ctx, wi.Options, checkedAt)
+			o := wi.Options
+			o.files = s.files
+			c = checkOptions(ctx, o, checkedAt)
 			if wi.Close != nil {
 				wi.Close()
 			}
@@ -891,8 +918,8 @@ func (s *workspaceServer) checkEntry(ctx context.Context, e workspace.Entry) {
 // project, the member's state replaces its earlier one and the project is
 // folded again over the manifest's members; a member never checked counts
 // as unknown, and the project's checked_at is its oldest member's.
-func (s *workspaceServer) recordStatus(id string, project *ProjectOptions, repository, path string, f freshnessStatus) {
-	doc := checkDoc{State: f.State, CheckedAt: f.CheckedAt, ChangedCount: f.ChangedCount, Error: f.Error}
+func (s *workspaceServer) recordStatus(id string, project *ProjectOptions, repository, path string, f freshnessStatus, outdated bool) {
+	doc := checkDoc{State: f.State, CheckedAt: f.CheckedAt, ChangedCount: f.ChangedCount, Error: f.Error, Outdated: outdated}
 	var members []string
 	if project != nil {
 		for _, m := range project.current().Members {
@@ -934,7 +961,7 @@ func (s *workspaceServer) recordStatus(id string, project *ProjectOptions, repos
 	if oldest == "" {
 		oldest = doc.CheckedAt
 	}
-	c.doc = checkDoc{State: foldMemberStates(states), CheckedAt: oldest}
+	c.doc = checkDoc{State: foldMemberStates(states), CheckedAt: oldest, Outdated: outdatedIn(c.members)}
 	s.checks[id] = c
 }
 
@@ -952,8 +979,32 @@ func laterCheck(a, b string) bool {
 	return ta.After(tb)
 }
 
+func outdatedIn(members map[string]checkDoc) bool {
+	for _, m := range members {
+		if m.Outdated {
+			return true
+		}
+	}
+	return false
+}
+
 // checkOptions checks one repository, or every member of a project.
 func checkOptions(ctx context.Context, opt Options, checkedAt string) entryCheck {
+	if err := opt.readable(ctx); err != nil {
+		doc := checkDoc{State: stateUnknown, CheckedAt: checkedAt, Error: err.Error()}
+		var ae *apiError
+		if errors.As(err, &ae) {
+			doc = checkDoc{State: stateOlder, CheckedAt: checkedAt, Outdated: true}
+		}
+		c := entryCheck{doc: doc}
+		if opt.Project != nil {
+			c.members, c.paths = map[string]checkDoc{}, map[string]string{}
+			for _, m := range opt.Project.current().Members {
+				c.members[m.Repository], c.paths[m.Repository] = doc, m.Path
+			}
+		}
+		return c
+	}
 	if opt.Project == nil {
 		changed, err := opt.freshness(ctx)
 		return entryCheck{doc: checkFor(ctx, opt, opt.Repository, changed, err, checkedAt)}
@@ -966,14 +1017,14 @@ func checkOptions(ctx context.Context, opt Options, checkedAt string) entryCheck
 		if !m.Checkout {
 			doc = checkDoc{State: stateUnknown, CheckedAt: checkedAt, Error: errNoCheckout.Error()}
 		} else {
-			changed, err := index.Freshness(ctx, m.Path, m.Repository, opt.Store)
+			changed, err := opt.files.changed(ctx, m.Path, m.Repository, opt.Store)
 			doc = checkFor(ctx, opt, m.Repository, changed, err, checkedAt)
 		}
 		c.members[m.Repository] = doc
 		c.paths[m.Repository] = m.Path
 		states = append(states, doc.State)
 	}
-	c.doc = checkDoc{State: foldMemberStates(states), CheckedAt: checkedAt}
+	c.doc = checkDoc{State: foldMemberStates(states), CheckedAt: checkedAt, Outdated: outdatedIn(c.members)}
 	return c
 }
 
@@ -983,11 +1034,19 @@ func checkFor(ctx context.Context, opt Options, repository string, changed []str
 		return checkDoc{State: stateUnknown, CheckedAt: checkedAt, Error: rerr.Error()}
 	}
 	f := freshnessFor(changed, err, len(runs) > 0)
-	return checkDoc{State: f.State, CheckedAt: checkedAt, ChangedCount: f.ChangedCount, Error: f.Error}
+	return checkDoc{State: f.State, CheckedAt: checkedAt, ChangedCount: f.ChangedCount, Error: f.Error, Outdated: outdated(runs)}
+}
+
+// outdated reports runs whose latest was made by another version of the
+// extractors than this program's.
+func outdated(runs []store.Run) bool {
+	e := extractorFor(index.Version, latestRun(runs))
+	return e.Matches != nil && !*e.Matches
 }
 
 // foldMemberStates folds member states: fresh only when every member is
-// fresh; stale when any member is (that is proven); otherwise unknown,
+// fresh; an earlier version's index when any member's is (members share one
+// store); stale when any member is (that is proven); otherwise unknown,
 // or not indexed when every other member is not indexed. A project
 // without members is unknown.
 func foldMemberStates(states []string) string {
@@ -999,6 +1058,8 @@ func foldMemberStates(states []string) string {
 		count[st]++
 	}
 	switch {
+	case count[stateOlder] > 0:
+		return stateOlder
 	case count[stateFresh] == len(states):
 		return stateFresh
 	case count[stateStale] > 0:
@@ -1007,4 +1068,94 @@ func foldMemberStates(states []string) string {
 		return stateNotIndexed
 	}
 	return stateUnknown
+}
+
+// POST /api/v0/workspace/reindex
+
+// reindexPoll is how often a "Re-index all" looks whether an entry's job has
+// ended.
+const reindexPoll = 200 * time.Millisecond
+
+type reindexResponse struct {
+	APIVersion int      `json:"api_version"`
+	Reindexing []string `json:"reindexing"`
+}
+
+// reindexOutdated re-indexes every entry whose check says that another
+// version made its index, one after the other, the current entry first. It
+// goes on without the page that asked; each entry shows its own job.
+func (s *workspaceServer) reindexOutdated(w http.ResponseWriter, _ *http.Request, body []byte) error {
+	if err := decodeWorkspaceBody(body, &struct{}{}); err != nil {
+		return err
+	}
+	entries, err := s.entries()
+	if err != nil {
+		return &apiError{http.StatusInternalServerError, "registry_error", err.Error()}
+	}
+	conflicts := s.conflicts(entries)
+	current := s.current()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.stopped {
+		return &apiError{http.StatusServiceUnavailable, "unavailable", "the server is stopping"}
+	}
+	if len(s.reindexing) == 0 {
+		var ids []string
+		for _, e := range entries {
+			if !s.checks[e.ID].doc.Outdated || conflicts[e.ID] != nil || folderGone(e.Path) {
+				continue
+			}
+			if e.ID == current {
+				ids = append([]string{e.ID}, ids...)
+			} else {
+				ids = append(ids, e.ID)
+			}
+		}
+		if len(ids) > 0 {
+			s.reindexing = ids
+			s.bg.Add(1)
+			go s.reindexQueue(ids)
+		}
+	}
+	writeJSON(w, http.StatusAccepted, reindexResponse{Reindexing: append([]string{}, s.reindexing...)})
+	return nil
+}
+
+func (s *workspaceServer) reindexQueue(ids []string) {
+	defer s.bg.Done()
+	for i, id := range ids {
+		if err := s.reindexEntry(s.bgCtx, id); err != nil && s.bgCtx.Err() == nil {
+			s.opt.logger().Warn("re-indexing an entry did not start", "entry", id, "error", err)
+		}
+		s.mu.Lock()
+		s.reindexing = ids[i+1:]
+		s.mu.Unlock()
+	}
+}
+
+// reindexEntry runs one entry's re-index to its end and checks the entry
+// again, so that the list no longer calls it outdated.
+func (s *workspaceServer) reindexEntry(ctx context.Context, id string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	oi, err := s.acquire(ctx, id, true, true)
+	if err != nil {
+		return err
+	}
+	defer s.release(oi)
+	if err := oi.handler.runs.begin(ctx, RunRequest{}); err != nil {
+		return err
+	}
+	for oi.handler.runs.running() {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(reindexPoll):
+		}
+	}
+	if e, err := s.entry(id); err == nil {
+		s.checkEntry(ctx, e)
+	}
+	return nil
 }

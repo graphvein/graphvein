@@ -73,6 +73,11 @@ const (
 	// origin no stored call of the consumer records (or the consumer has
 	// no stored index); unmatched evidence, no proposal.
 	RowNoCalls = "SG-M5"
+	// RowMatchDescription: an API description of a member without routes,
+	// whose server the link pass could not tell, when exactly one other
+	// member has a route for every operation that matches any member; a
+	// proposal that asks, because equal methods and paths prove nothing.
+	RowMatchDescription = "SG-M6"
 )
 
 // RowUnread is the single default: every form no other row covers, and
@@ -98,5 +103,6 @@ var Rows = []Row{
 	{RowNoMatch, "address no other member, or several, declare"},
 	{RowMatchServiceName, "service name outside Compose, one other member builds the service"},
 	{RowNoCalls, "matched address no stored call of the consumer uses"},
+	{RowMatchDescription, "API description without a known server, one other member has its matching routes"},
 	{RowUnread, "everything else"},
 }

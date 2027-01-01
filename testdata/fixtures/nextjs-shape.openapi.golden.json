@@ -30,7 +30,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/admin/stats/route.ts#GET%20%2Fadmin%2Fstats",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -200,7 +200,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/deep/route.ts#GET%20%2Fapi%2Fdeep",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [
               {
@@ -622,7 +622,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/forms/route.ts#POST%20%2Fapi%2Fforms",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -817,7 +817,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/items/%5Bid%5D/route.ts#GET%20%2Fapi%2Fitems%2F%7Bid%7D",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1181,7 +1181,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/items/%5Bid%5D/route.ts#PUT%20%2Fapi%2Fitems%2F%7Bid%7D",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1395,7 +1395,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/loose/route.ts#POST%20%2Fapi%2Floose",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1624,7 +1624,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/orders/route.ts#DELETE%20%2Fapi%2Forders",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1738,7 +1738,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/orders/route.ts#PATCH%20%2Fapi%2Forders",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1935,7 +1935,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/orders/route.ts#POST%20%2Fapi%2Forders",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2215,7 +2215,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/orders/route.ts#PUT%20%2Fapi%2Forders",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2374,7 +2374,7 @@
           ],
           "resolution": "literal",
           "route": "route:edge/app/api/ping/route.ts#GET%20%2Fapi%2Fping",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2543,7 +2543,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/plain/route.ts#GET%20%2Fapi%2Fplain",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2667,7 +2667,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/plain/route.ts#HEAD%20%2Fapi%2Fplain",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2790,7 +2790,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/bf/route.ts#GET%20%2Fapi%2Freview%2Fbf",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2913,7 +2913,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/caught/route.ts#GET%20%2Fapi%2Freview%2Fcaught",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3063,7 +3063,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/caught/route.ts#PATCH%20%2Fapi%2Freview%2Fcaught",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3173,7 +3173,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/caught/route.ts#POST%20%2Fapi%2Freview%2Fcaught",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3305,7 +3305,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/caught/route.ts#PUT%20%2Fapi%2Freview%2Fcaught",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3528,7 +3528,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/cfcl/route.ts#GET%20%2Fapi%2Freview%2Fcfcl",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3656,7 +3656,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/cfct/route.ts#GET%20%2Fapi%2Freview%2Fcfct",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3770,7 +3770,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/cfct/route.ts#POST%20%2Fapi%2Freview%2Fcfct",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3923,7 +3923,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/cfg/route.ts#GET%20%2Fapi%2Freview%2Fcfg",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4069,7 +4069,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/cfgh/route.ts#GET%20%2Fapi%2Freview%2Fcfgh",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4216,7 +4216,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/cfgx/route.ts#GET%20%2Fapi%2Freview%2Fcfgx",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4364,7 +4364,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/cfk/route.ts#GET%20%2Fapi%2Freview%2Fcfk",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4492,7 +4492,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/dyerror/route.ts#POST%20%2Fapi%2Freview%2Fdyerror",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4632,7 +4632,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/dyn/%5Bid%5D/route.ts#GET%20%2Fapi%2Freview%2Fdyn%2F%7Bid%7D",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4756,7 +4756,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/empty/route.ts#GET%20%2Fapi%2Freview%2Fempty",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4866,7 +4866,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/empty/route.ts#POST%20%2Fapi%2Freview%2Fempty",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4996,7 +4996,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/gone/route.ts#GET%20%2Fapi%2Freview%2Fgone",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5119,7 +5119,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/nested/route.ts#GET%20%2Fapi%2Freview%2Fnested",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5297,7 +5297,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/redirects/route.ts#DELETE%20%2Fapi%2Freview%2Fredirects",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5433,7 +5433,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/redirects/route.ts#GET%20%2Fapi%2Freview%2Fredirects",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5542,7 +5542,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/redirects/route.ts#PATCH%20%2Fapi%2Freview%2Fredirects",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5666,7 +5666,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/redirects/route.ts#POST%20%2Fapi%2Freview%2Fredirects",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5776,7 +5776,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/redirects/route.ts#PUT%20%2Fapi%2Freview%2Fredirects",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5952,7 +5952,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/revalidate/route.ts#GET%20%2Fapi%2Freview%2Frevalidate",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6154,7 +6154,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/st/route.ts#GET%20%2Fapi%2Freview%2Fst",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6303,7 +6303,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/static/route.ts#GET%20%2Fapi%2Freview%2Fstatic",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6415,7 +6415,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/static/route.ts#POST%20%2Fapi%2Freview%2Fstatic",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6578,7 +6578,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/review/sync/route.ts#GET%20%2Fapi%2Freview%2Fsync",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6691,7 +6691,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/search/route.ts#GET%20%2Fapi%2Fsearch",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7029,7 +7029,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/webhook/route.ts#POST%20%2Fapi%2Fwebhook",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7240,7 +7240,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/webhook/route.ts#PUT%20%2Fapi%2Fwebhook",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7429,7 +7429,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/wrapped/route.ts#GET%20%2Fapi%2Fwrapped",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7582,12 +7582,12 @@
       "may_be_shadowed": 0,
       "operations": 45,
       "path_keys": 29,
-      "production_routes": 47,
-      "routes": 47,
+      "production_routes": 50,
+      "routes": 50,
       "set_by_you": 0,
       "settings_default": 0,
       "unrepresentable": 2,
-      "unresolved": 0,
+      "unresolved": 3,
       "with_shape": 45
     },
     "excluded_test": {
@@ -7619,7 +7619,89 @@
         "route": "route:web/app/api/files/%5B...path%5D/route.ts#GET%20%2Fapi%2Ffiles%2F%7B%2Apath%7D"
       }
     ],
-    "unresolved": [],
+    "unresolved": [
+      {
+        "assumptions": [
+          {
+            "from": "path_entry",
+            "id": "NX-V4",
+            "text": "no unread Next.js setting changes pageExtensions"
+          }
+        ],
+        "file": "cfg/app/api/dynamicref/route.ts",
+        "keys": [
+          "route:cfg/app/api/dynamicref/route.ts#GET%20%2Fapi%2Fdynamicref",
+          "nextjs_base_path:cfg"
+        ],
+        "line": 8,
+        "method": "GET",
+        "pattern": "/api/dynamicref",
+        "reason": "unresolved_base",
+        "route": "route:cfg/app/api/dynamicref/route.ts#GET%20%2Fapi%2Fdynamicref",
+        "templates_after_base": [
+          "/api/dynamicref"
+        ],
+        "unknown": {
+          "part": "base_path",
+          "project": "cfg",
+          "text": "Graphvein could not read the configuration in cfg/next.config.mjs, which can set a basePath"
+        }
+      },
+      {
+        "assumptions": [
+          {
+            "from": "path_entry",
+            "id": "NX-V4",
+            "text": "no unread Next.js setting changes pageExtensions"
+          }
+        ],
+        "file": "cfg/app/api/hello/route.ts",
+        "keys": [
+          "route:cfg/app/api/hello/route.ts#GET%20%2Fapi%2Fhello",
+          "nextjs_base_path:cfg"
+        ],
+        "line": 1,
+        "method": "GET",
+        "pattern": "/api/hello",
+        "reason": "unresolved_base",
+        "route": "route:cfg/app/api/hello/route.ts#GET%20%2Fapi%2Fhello",
+        "templates_after_base": [
+          "/api/hello"
+        ],
+        "unknown": {
+          "part": "base_path",
+          "project": "cfg",
+          "text": "Graphvein could not read the configuration in cfg/next.config.mjs, which can set a basePath"
+        }
+      },
+      {
+        "assumptions": [
+          {
+            "from": "path_entry",
+            "id": "NX-V4",
+            "text": "no unread Next.js setting changes pageExtensions"
+          }
+        ],
+        "file": "cfg/app/api/hello/route.ts",
+        "keys": [
+          "route:cfg/app/api/hello/route.ts#POST%20%2Fapi%2Fhello",
+          "nextjs_base_path:cfg"
+        ],
+        "line": 5,
+        "method": "POST",
+        "pattern": "/api/hello",
+        "reason": "unresolved_base",
+        "route": "route:cfg/app/api/hello/route.ts#POST%20%2Fapi%2Fhello",
+        "templates_after_base": [
+          "/api/hello"
+        ],
+        "unknown": {
+          "part": "base_path",
+          "project": "cfg",
+          "text": "Graphvein could not read the configuration in cfg/next.config.mjs, which can set a basePath"
+        }
+      }
+    ],
     "user_values": []
   }
 }

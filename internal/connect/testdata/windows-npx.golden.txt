@@ -43,3 +43,39 @@ Install Graphvein first:
   graphvein connect antigravity "D:\src\shop"
 
 On Windows, not every agent can start Graphvein through npx.
+=== npx -y graphvein connect vscode "D:\src\shop"
+Connect VS Code to D:\src\shop.
+
+Install Graphvein first:
+
+  npm install -g graphvein
+  graphvein connect vscode "D:\src\shop"
+
+On Windows, not every agent can start Graphvein through npx.
+=== npx -y graphvein connect vscode-insiders "D:\src\shop"
+Connect VS Code Insiders to D:\src\shop.
+
+Install Graphvein first:
+
+  npm install -g graphvein
+  graphvein connect vscode-insiders "D:\src\shop"
+
+On Windows, not every agent can start Graphvein through npx.
+=== npx -y graphvein connect cline "D:\src\shop"
+Connect Cline to D:\src\shop.
+
+Install Graphvein first:
+
+  npm install -g graphvein
+  graphvein connect cline "D:\src\shop"
+
+On Windows, not every agent can start Graphvein through npx.
+=== npx -y graphvein connect kilo-code "D:\src\shop"
+Connect Kilo Code to D:\src\shop.
+
+Install Graphvein first:
+
+  npm install -g graphvein
+  graphvein connect kilo-code "D:\src\shop"
+
+On Windows, not every agent can start Graphvein through npx.

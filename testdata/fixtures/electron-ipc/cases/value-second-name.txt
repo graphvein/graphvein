@@ -1,0 +1,28 @@
+Members written through a second name, a computed name and Object.assign.
+-- main.js --
+const { ipcMain } = require("electron");
+const config = { prefix: "none" };
+const same = config;
+same.prefix = "one";
+ipcMain.handle(`${config.prefix}:x`, () => 1);
+
+class Registry {
+  constructor(prefix) {
+    this.prefix = prefix;
+  }
+  add(name) {
+    ipcMain.handle(`${this.prefix}:${name}`, () => 1);
+  }
+}
+const second = new Registry("none");
+second["prefix"] = "two";
+second.add("x");
+const third = new Registry("none");
+Object.assign(third, { prefix: "three" });
+third.add("x");
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("one:x");
+exports.call2 = () => ipcRenderer.invoke("two:x");
+exports.call3 = () => ipcRenderer.invoke("three:x");
+exports.call4 = () => ipcRenderer.invoke("none:x");

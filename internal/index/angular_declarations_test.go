@@ -294,7 +294,7 @@ func TestAngularDeclarations(t *testing.T) {
 			t.Fatal(err)
 		}
 		var cached typescript.CachedFacts
-		if err := json.Unmarshal(payload, &cached); err != nil {
+		if err := json.Unmarshal(unmarked(payload), &cached); err != nil {
 			t.Fatal(err)
 		}
 		cached.Declarations.Mutations = nil

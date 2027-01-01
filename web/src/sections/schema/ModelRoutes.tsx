@@ -16,6 +16,7 @@ import { apiHash, DEFAULT_PARAMS } from "@/sections/api/params";
 import { ChipLinksProvider } from "@/sections/explorer/chipLinks";
 import { MethodBadge, PathKey, ProvenanceChip } from "@/sections/explorer/chips";
 import { explorerRouteHash } from "@/sections/explorer/params";
+import { formatCount } from "@/lib/count";
 
 /** routeApiHash opens the route's Overview (its request and response) in
  * the API section; a test route needs "Include tests". */
@@ -41,10 +42,10 @@ export function modelUseText(u: ModelUse): string {
  * repository whose routes were read (named in project mode). */
 export function absenceText(m: ModelRoutes, tool: string | null, repository: string | null = null): { text: string; proven: boolean } {
   const of = repository === null ? "this repository" : `the repository ${repository}`;
-  const unread = `${String(m.routes_not_fully_read)} of ${String(m.routes_total)} route${m.routes_total === 1 ? "" : "s"}`;
+  const unread = `${formatCount(m.routes_not_fully_read)} of ${formatCount(m.routes_total)} route${m.routes_total === 1 ? "" : "s"}`;
   switch (m.state) {
     case "none":
-      return { text: `No route of ${of} uses this model as a request or response (every request and response of the ${String(m.routes_total)} route${m.routes_total === 1 ? "" : "s"} was read).`, proven: true };
+      return { text: `No route of ${of} uses this model as a request or response (every request and response of the ${formatCount(m.routes_total)} route${m.routes_total === 1 ? "" : "s"} was read).`, proven: true };
     case "none_found":
       return { text: `No route whose request and response Graphvein read uses this model. ${unread} have a part that was not read, so a use there is not ruled out.`, proven: false };
     case "not_read":

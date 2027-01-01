@@ -34,7 +34,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/groups.go#GET%20%2Fboth",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -170,7 +170,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#GET%20%2Fadmin",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -295,7 +295,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#GET%20%2Fstats",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/admin/stats"
         }
       },
@@ -357,7 +357,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#DELETE%20%2Fadmin%2F%7Bid%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -492,7 +492,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#PUT%20%2Fadmin%2F%7Bid%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -676,7 +676,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/wrap.go#GET%20%2Fc",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/api/c"
         }
       },
@@ -713,7 +713,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/wrap.go#OPTIONS%20%2Fc",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/api/c"
         }
       },
@@ -780,7 +780,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/errpath.go#GET%20%2Fep1users",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/api/ep1users"
         }
       },
@@ -829,7 +829,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#PATCH%20%2Fhandled",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -964,7 +964,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/wrap.go#GET%20%2Fhealth7",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/api/health7"
         }
       },
@@ -1008,7 +1008,7 @@
           ],
           "resolution": "constant",
           "route": "route:chiapp/router.go#POST%20%2Fapi%2Fitems",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1132,7 +1132,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#GET%20%2Fmatch",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1243,7 +1243,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#POST%20%2Fmatch",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1385,7 +1385,7 @@
           ],
           "resolution": "literal",
           "route": "route:oapi/petchi/petchi.gen.go#GET%20%2Fpets",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1515,7 +1515,7 @@
           ],
           "resolution": "literal",
           "route": "route:oapi/petchi/petchi.gen.go#GET%20%2Fpets%2F%7BpetId%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1682,7 +1682,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#GET%20%2Fusers%2F%3Aid",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1804,7 +1804,7 @@
           ],
           "resolution": "constant",
           "route": "route:nethttp/compose.go#POST%20%2Fusers%2F%7Bid%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1945,7 +1945,7 @@
           ],
           "resolution": "literal",
           "route": "route:muxchi/muxchi.go#GET%20%2Fversion",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2086,7 +2086,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#GET%20%2Fapi%2F%7Bname%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/api/{name}"
         }
       },
@@ -2130,7 +2130,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/wrap.go#GET%20%2Fapp%2Fx",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2263,7 +2263,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/wrap.go#GET%20%2Fassumed",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "served_through": [
             "mw.Rewrite"
           ],
@@ -2399,7 +2399,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/groups.go#GET%20%2Fboth",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2528,7 +2528,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/compose.go#GET%20%2Fs",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2657,7 +2657,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/serve.go#GET%20%2Fboth",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2786,7 +2786,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#DELETE%20%2Fx",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2928,7 +2928,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/compose.go#GET%20%2Fchained",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3047,7 +3047,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/serve.go#POST%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3166,7 +3166,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/serve.go#POST%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3296,7 +3296,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/serve.go#GET%20%2Fitems%2F%7Bid%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3420,7 +3420,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/compose.go#GET%20%2Fc2",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3549,7 +3549,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/mux.go#PUT%20%2Fconditional",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3673,7 +3673,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/compose.go#GET%20%2Fc",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3797,7 +3797,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/serve.go#GET%20%2Fctx",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "served_through": [
             "mw.WithUser"
           ],
@@ -3937,7 +3937,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/ginhop.go#POST%20%2Fdebug%2Fvars",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4121,7 +4121,7 @@
           ],
           "resolution": "literal",
           "route": "route:muxchi/muxchi.go#POST%20%2Fdirect",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4250,7 +4250,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/compose.go#GET%20%2Fdirect%2Fx",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4387,7 +4387,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/errpath.go#GET%20%2Ferrpath%2Fchecked",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4551,7 +4551,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#GET%20%2Ffavicon.ico",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/favicon.ico"
         }
       },
@@ -4588,7 +4588,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#HEAD%20%2Ffavicon.ico",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/favicon.ico"
         }
       },
@@ -4655,7 +4655,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#GET%20%2Ffiles%2F%7Bid%3A%5B0-9%5D%2B%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4785,7 +4785,7 @@
           ],
           "resolution": "literal",
           "route": "route:oapi/petgin/petgin.gen.go#GET%20%2Fg%2Fpets",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4925,7 +4925,7 @@
           ],
           "resolution": "literal",
           "route": "route:oapi/petgin/petgin.gen.go#GET%20%2Fg%2Fpets%2F%3ApetId",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5060,7 +5060,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/ginhop.go#GET%20%2Fginhop",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5204,7 +5204,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/ginhop.go#HEAD%20%2Fginhop",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5390,7 +5390,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/ginhop.go#POST%20%2Fginhop%2Fapi%2Fchat",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5567,7 +5567,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/ginhop.go#GET%20%2Fginhop%2Fapi%2Fmodels%2F%3Aname%2Fshow",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5733,7 +5733,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/ginhop.go#GET%20%2Fginhop%2Fapi%2Fversion",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5892,7 +5892,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#GET%20%2Fh",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/h"
         }
       },
@@ -5942,7 +5942,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/gin.go#POST%20%2Fh15%2Fchat",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/h15/chat"
         }
       },
@@ -6023,7 +6023,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fget-only%402",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/h15/get-only"
         }
       },
@@ -6060,7 +6060,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/gin.go#POST%20%2Fh15%2Fget-only",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/h15/get-only"
         }
       },
@@ -6138,7 +6138,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/gin.go#GET%20%2Fh15%2Fusers%2F%3Aid",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/h15/users/{id}"
         }
       },
@@ -6182,7 +6182,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#PUT%20%2Fhandled",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6332,7 +6332,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/serve.go#GET%20%2Fh",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6465,7 +6465,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/mux.go#GET%20%2Finline",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6598,7 +6598,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/wrap.go#GET%20%2Finner-assumed",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "served_through": [
             "logging"
           ],
@@ -6734,7 +6734,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/mux.go#POST%20%2Fitems",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6858,7 +6858,7 @@
           ],
           "resolution": "constant",
           "route": "route:chiapp/router.go#PUT%20%2Flocal",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6982,7 +6982,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/serve.go#GET%20%2Fl",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7106,7 +7106,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#GET%20%2Flower",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7231,7 +7231,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#POST%20%2Fm",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/m"
         }
       },
@@ -7270,7 +7270,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#GET%20%2Fmux",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7389,7 +7389,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/compose.go#GET%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7519,7 +7519,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/compose.go#GET%20%2F%7Bid%3A%5B0-9%5D%2B%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7653,7 +7653,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/hop.go#GET%20%2Fok",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/ok"
         }
       },
@@ -7701,7 +7701,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/compose.go#GET%20%2Fx%403",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7829,7 +7829,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#OPTIONS%20%2Foptions",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7964,7 +7964,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/hop.go#GET%20%2Fother",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/other"
         }
       },
@@ -8024,7 +8024,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/serve.go#GET%20%2Fn%2F%7Bid%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8153,7 +8153,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/serve.go#GET%20%2Fp",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8270,7 +8270,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/mux.go#POST%20%2Fp",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/p"
         }
       },
@@ -8332,7 +8332,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/gin.go#GET%20%402",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/p22/articles"
         }
       },
@@ -8377,7 +8377,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/gin.go#GET%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/p22/articles"
         }
       },
@@ -8422,7 +8422,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/gin.go#POST%20",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/p22/only"
         }
       },
@@ -8467,7 +8467,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#GET%20%2F%403",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/p23/articles"
         }
       },
@@ -8512,7 +8512,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#GET%20%2F%403",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/p23/articles"
         }
       },
@@ -8568,7 +8568,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#GET%20%2F%7Bslug%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/p23/articles/{slug}"
         }
       },
@@ -8613,7 +8613,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#POST%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/p23/sub"
         }
       },
@@ -8658,7 +8658,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#POST%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/p23/sub"
         }
       },
@@ -8702,7 +8702,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/wrap.go#GET%20%2Fparam",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8826,7 +8826,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#PATCH%20%2Fpatch",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8962,7 +8962,7 @@
           ],
           "resolution": "literal",
           "route": "route:oapi/petchi/petchi.gen.go#GET%20%2Fpets%2F%7BpetId%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9080,7 +9080,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/mux.go#GET%20%2Fpets2",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9215,7 +9215,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/hop.go#GET%20%2Fplugins",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/plugins"
         }
       },
@@ -9268,7 +9268,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/review.go#GET%20%2Freview%2Fguarded",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9426,7 +9426,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/review.go#GET%20%2Freview%2Fmade",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9580,7 +9580,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/compose.go#GET%20%2Fread",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9715,7 +9715,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#GET%20%2Frobots.txt",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/robots.txt"
         }
       },
@@ -9752,7 +9752,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#HEAD%20%2Frobots.txt",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/robots.txt"
         }
       },
@@ -9814,7 +9814,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/slash.go#GET%20%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/s1/api"
         }
       },
@@ -9859,7 +9859,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/slash.go#GET%20%2Fs1%2Fplain",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/s1/plain"
         }
       },
@@ -9904,7 +9904,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/slash.go#GET%20%2Fy",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/s2/api/y"
         }
       },
@@ -9949,7 +9949,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/slash.go#GET%20%2Fs2%2Fkept%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/s2/kept"
         }
       },
@@ -9993,7 +9993,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/wrap.go#GET%20%2Fassigned",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10122,7 +10122,7 @@
           ],
           "resolution": "literal",
           "route": "route:muxchi/muxchi.go#GET%20%2Fstatus",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10257,7 +10257,7 @@
           ],
           "resolution": "constant",
           "route": "route:oapi/petstd/petstd.gen.go#GET%20%2Fstd%2Fpets",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10397,7 +10397,7 @@
           ],
           "resolution": "constant",
           "route": "route:oapi/petstd/petstd.gen.go#GET%20%2Fstd%2Fpets%2F%7BpetId%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10515,7 +10515,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/compose.go#GET%20%2F%402",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10634,7 +10634,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/compose.go#GET%20%2F%402",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10753,7 +10753,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/compose.go#POST%20%2Fitems",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10872,7 +10872,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/compose.go#GET%20%2Fx%404",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10996,7 +10996,7 @@
           ],
           "resolution": "literal",
           "route": "route:muxchi/muxchi.go#GET%20%2Ftaken%402",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11125,7 +11125,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#GET%20%2Ftyped",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11255,7 +11255,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/served.go#GET%20%2Fu2users",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/u2users"
         }
       },
@@ -11299,7 +11299,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#GET%20%2Funtyped",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11428,7 +11428,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/mux.go#GET%20%2Fusers%403",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11557,7 +11557,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/mux.go#GET%20%2Fusers%2Flist",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11697,7 +11697,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/mux.go#DELETE%20%2Fusers%2F%7Bid%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11859,7 +11859,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#GET%20%2Fb%2F%7Bid%3A%5B0-9%5D%2B%7D",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/v1/b/{id}"
         }
       },
@@ -11904,7 +11904,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/chi.go#GET%20%2F%402",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/v1/c"
         }
       },
@@ -11943,7 +11943,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#GET%20%2Fgrouped",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12073,7 +12073,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/wrap.go#GET%20%2Fitems",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/v1/items"
         }
       },
@@ -12117,7 +12117,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#GET%20%2Fping",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12241,7 +12241,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/groups.go#POST%20",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12381,7 +12381,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/groups.go#GET%20%2F%3Aid%2F",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12505,7 +12505,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#GET%20%2Ftwo",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12624,7 +12624,7 @@
           ],
           "resolution": "literal",
           "route": "route:chiapp/router.go#GET%20%2Freturned",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12748,7 +12748,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/mux.go#GET%20%2Fvalue",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12877,7 +12877,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/engine.go#GET%20version",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -13006,7 +13006,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/mux.go#GET%20%2Fvia-default",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -13125,7 +13125,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginhop/ginhop.go#POST%20%2Fvia-default",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -13299,7 +13299,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/serve.go#GET%20%2Fw",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "served_through": [
             "logging"
           ],
@@ -13441,7 +13441,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/mux.go#GET%20%2Fwrapped",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/wrapped"
         }
       },
@@ -13501,7 +13501,7 @@
           ],
           "resolution": "literal",
           "route": "route:ginapp/serve.go#GET%20%2Fwrapped%2F%3Aid",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -13636,7 +13636,7 @@
           ],
           "resolution": "literal",
           "route": "route:source/cases/hop.go#GET%20%2Fx",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "template": "/x"
         }
       },
@@ -13685,7 +13685,7 @@
           ],
           "resolution": "literal",
           "route": "route:nethttp/mux.go#GET%20%2Fzero",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -14349,6 +14349,13 @@
         }
       },
       {
+        "assumptions": [
+          {
+            "from": "path_entry",
+            "id": "GR-V9",
+            "text": "the router is read from a struct field: assumes no code outside the writes Graphvein reads (reflection, unsafe code, a decoder, or a write it cannot see) stores another router in that field"
+          }
+        ],
         "file": "chiapp/router.go",
         "keys": [
           "route:chiapp/router.go#GET%20%2Ffield",
@@ -14811,6 +14818,13 @@
         }
       },
       {
+        "assumptions": [
+          {
+            "from": "path_entry",
+            "id": "GR-V11",
+            "text": "the value in front of this path is only a path, without a method or a host"
+          }
+        ],
         "file": "nethttp/mux.go",
         "keys": [
           "route:nethttp/mux.go#ANY%20%E2%80%A6%2Fx",
@@ -14894,6 +14908,13 @@
         }
       },
       {
+        "assumptions": [
+          {
+            "from": "path_entry",
+            "id": "GR-V11",
+            "text": "the value in front of this path is only a path, without a method or a host"
+          }
+        ],
         "file": "nethttp/serve.go",
         "keys": [
           "route:nethttp/serve.go#GET%20%2Fdyn",

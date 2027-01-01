@@ -1,0 +1,108 @@
+{
+ "served": {
+  "GET /home": {
+   "status": 200,
+   "body": "\"home\""
+  },
+  "GET /lost": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /bulk": {
+   "status": 200,
+   "body": "\"all\""
+  },
+  "POST /bulk": {
+   "status": 200,
+   "body": "\"make\""
+  },
+  "GET /bulk/slow": {
+   "status": 200,
+   "body": "\"slow\""
+  },
+  "GET /deep": {
+   "status": 200,
+   "body": "\"deep\""
+  },
+  "GET /things": {
+   "status": 200,
+   "body": "\"list\""
+  },
+  "GET /users": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /api/users": {
+   "status": 200,
+   "body": "users"
+  },
+  "GET /debug": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /old": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /note": {
+   "status": 200,
+   "body": "not the debug route"
+  },
+  "GET /dev": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /mounted": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /m/mounted": {
+   "status": 200,
+   "body": "mounted"
+  },
+  "GET /second/chosen": {
+   "status": 200,
+   "body": "chosen"
+  },
+  "GET /only-tested": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /spread/first": {
+   "status": 200,
+   "body": "\"first\""
+  },
+  "GET /spread/rest": {
+   "status": 200,
+   "body": "\"rest\""
+  },
+  "GET /registry/explore": {
+   "status": 200,
+   "body": "explore"
+  },
+  "GET /registry/other": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /hooks/registry/x": {
+   "status": 200,
+   "body": "hook"
+  },
+  "GET /v2/a/b": {
+   "status": 200,
+   "body": "any"
+  },
+  "GET /slow": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /taken": {
+   "status": 200,
+   "body": "\"taken\""
+  },
+  "GET /archive/users": {
+   "status": 200,
+   "body": "archive"
+  }
+ }
+}

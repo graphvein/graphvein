@@ -351,7 +351,7 @@ func TestSecurityExport(t *testing.T) {
 	opt := testOptions(root, read)
 	book := exportedBook(t, opt, `{"workbook":"security","format":"json"}`)
 	want := map[string]any{"what": "fixed value", "name": "A_PASSWORD", "stands_in": "deployment file", "file": "compose.yml", "line": 5.0, "used_when_not_set": "A_PASSWORD",
-		"remarks": "The value is used when the variable is not set.", "confidence": 0.9, "assumptions": "A1"}
+		"remarks": "The value is used when the variable is not set.", "confidence": 0.6, "assumptions": "A1"}
 	if rows := book["passwords"]; len(rows) != 1 || !reflect.DeepEqual(rows[0], want) {
 		t.Errorf("passwords %v", rows)
 	}

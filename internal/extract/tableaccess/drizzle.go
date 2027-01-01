@@ -302,19 +302,6 @@ func (l *drizzleLinker) resolve(file string, scope int, e facts.RouteExpr, depth
 		return tableRef{detail: "a member " + e.Text + " that names no table const"}
 	case "call_expression":
 		return l.resolveCall(file, scope, e, depth)
-	case "binary_expression":
-		// sql<T>`...`: the TypeScript grammar reads a generic tagged
-		// template as (sql < T) > `...`; the template is not read (known
-		// gap), but it is SQL.
-		left := e
-		for left.Kind == "binary_expression" && len(left.Parts()) > 0 {
-			left = left.Parts()[0]
-		}
-		if left.Kind == "identifier" && left.Offset == e.Offset {
-			if b, _, ok := l.binding(file, scope, left.Name); ok && b.Module == "drizzle-orm" && b.Export == "sql" {
-				return tableRef{detail: "a generic sql<T> template", structural: true}
-			}
-		}
 	}
 	return tableRef{detail: "a " + strings.ReplaceAll(e.Kind, "_", " ")}
 }
@@ -1004,7 +991,7 @@ func (d drizzleFile) claimDrizzleSQL(c facts.ClientCall) (site, bool) {
 	if arg.Kind != "call_expression" || arg.Object == nil {
 		return site{}, false
 	}
-	tagged := d.sqlTag(c.Scope, *arg.Object) && strings.HasPrefix(strings.TrimSpace(strings.TrimPrefix(arg.Text, arg.Object.Text)), "`")
+	tagged := d.sqlTag(c.Scope, *arg.Object) && taggedTemplate(arg)
 	fragment := arg.Object.Kind == "member_expression" && arg.Object.Object != nil && d.sqlTag(c.Scope, *arg.Object.Object)
 	if !tagged && !fragment {
 		return site{}, false

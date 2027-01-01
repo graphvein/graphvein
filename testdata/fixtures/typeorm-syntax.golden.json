@@ -8,9 +8,30 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "src/app.module.ts",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/barrel/Tag.ts",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "ts_structure_unread",
       "file": "src/config/database.config.ts",
       "message": "2 TypeScript or JavaScript declarations or imports are not read (undeclared_package=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/config/database.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -22,6 +43,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "src/data-source.ts",
+      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "ts_structure_unread",
       "file": "src/entity/Author.ts",
       "message": "3 TypeScript or JavaScript declarations or imports are not read (undeclared_package=3)",
@@ -29,9 +57,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "src/entity/Author.ts",
+      "message": "8 calls could not be resolved without a type checker (external=0, unknown=8)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "ts_structure_unread",
       "file": "src/entity/Post.ts",
       "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/entity/Post.ts",
+      "message": "21 calls could not be resolved without a type checker (external=1, unknown=20)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -50,6 +92,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "src/feature.module.ts",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "ts_structure_unread",
       "file": "src/orm.ts",
       "message": "1 TypeScript or JavaScript declaration or import is not read (undeclared_package=1)",
@@ -58,6 +107,25 @@
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/data-source.ts",
+          "span": {
+            "end_column": 56,
+            "end_line": 42,
+            "start_column": 41,
+            "start_line": 42
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:src/data-source.ts#dataSource",
+      "target": "function:src/data-source.ts#getDataSource",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -680,7 +748,8 @@
         "decorators": [
           "@Entity({ name: \"authors\", schema: \"blog\", synchronize: false })"
         ],
-        "exported": true
+        "exported": true,
+        "parent_constructor": "Stamped"
       },
       "content_hash": "sha256:efcecdcab4f0ae7584b063cdb22e4155885981c3d12da16cfe50b43ba532f0f7",
       "file": "src/entity/Author.ts",
@@ -699,7 +768,8 @@
     },
     {
       "attributes": {
-        "exported": true
+        "exported": true,
+        "parent_constructor": "BaseEntity"
       },
       "content_hash": "sha256:735e7ec4218be472c4a3618070cf15254e34441b5fea6e3f0c01b3e9bf8ffb5e",
       "file": "src/entity/Author.ts",
@@ -872,10 +942,42 @@
     },
     {
       "attributes": {
+        "calls_not_read": 5,
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "class:src/app.module.ts#AppModule",
+            "name": "Module",
+            "span": {
+              "end_column": 2,
+              "end_line": 28,
+              "start_column": 1,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": "class:src/app.module.ts#AppModule",
+            "name": "forRootAsync",
+            "span": {
+              "end_column": 6,
+              "end_line": 25,
+              "start_column": 4,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": "class:src/app.module.ts#AppModule",
+            "name": "forFeature",
+            "span": {
+              "end_column": 55,
+              "end_line": 26,
+              "start_column": 4,
+              "start_line": 26
+            }
+          }
+        ]
       },
       "content_hash": "sha256:6deadc9b9a4b06018a66998000f2e2669916335ce32acd8d3c08b9954c855b4f",
       "file": "src/app.module.ts",
@@ -896,8 +998,39 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "class:src/barrel/Tag.ts#Tag",
+            "name": "Entity",
+            "span": {
+              "end_column": 9,
+              "end_line": 5,
+              "start_column": 1,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": "class:src/barrel/Tag.ts#Tag",
+            "name": "PrimaryGeneratedColumn",
+            "span": {
+              "end_column": 27,
+              "end_line": 7,
+              "start_column": 3,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "class:src/barrel/Tag.ts#Tag",
+            "name": "Column",
+            "span": {
+              "end_column": 25,
+              "end_line": 10,
+              "start_column": 3,
+              "start_line": 10
+            }
+          }
+        ]
       },
       "content_hash": "sha256:6b01d9354f193aff944c084062e722a2e95018652b9ae99715945aa8d93fb6e6",
       "file": "src/barrel/Tag.ts",
@@ -918,8 +1051,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:src/config/database.config.ts#DatabaseConfig",
+            "name": "registerAs",
+            "span": {
+              "end_column": 83,
+              "end_line": 8,
+              "start_column": 30,
+              "start_line": 8
+            }
+          }
+        ]
       },
       "content_hash": "sha256:22a783e25072eaaf7572e121d198e959a8bd203a0cbf2530ee4f487aa444449f",
       "file": "src/config/database.config.ts",
@@ -961,9 +1105,30 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "SnakeNamingStrategy",
+            "span": {
+              "end_column": 43,
+              "end_line": 31,
+              "start_column": 18,
+              "start_line": 31
+            }
+          },
+          {
+            "caller": "variable:src/data-source.ts#dataSource",
+            "name": "DataSource",
+            "span": {
+              "end_column": 57,
+              "end_line": 42,
+              "start_column": 26,
+              "start_line": 42
+            }
+          }
+        ]
       },
       "content_hash": "sha256:9c0c79cfd386bc7ea00ab5d384f3d1831c7b388132b997ea61f91254287c8069",
       "file": "src/data-source.ts",
@@ -984,8 +1149,89 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 8,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "class:src/entity/Author.ts#Stamped",
+            "name": "Column",
+            "span": {
+              "end_column": 33,
+              "end_line": 7,
+              "start_column": 3,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "class:src/entity/Author.ts#Author",
+            "name": "Entity",
+            "span": {
+              "end_column": 64,
+              "end_line": 11,
+              "start_column": 1,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": "class:src/entity/Author.ts#Author",
+            "name": "ApiProperty",
+            "span": {
+              "end_column": 42,
+              "end_line": 13,
+              "start_column": 3,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": "class:src/entity/Author.ts#Author",
+            "name": "PrimaryColumn",
+            "span": {
+              "end_column": 43,
+              "end_line": 14,
+              "start_column": 3,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": "class:src/entity/Author.ts#Author",
+            "name": "ApiHideProperty",
+            "span": {
+              "end_column": 20,
+              "end_line": 17,
+              "start_column": 3,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "class:src/entity/Author.ts#Author",
+            "name": "Exclude",
+            "span": {
+              "end_column": 12,
+              "end_line": 18,
+              "start_column": 3,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": "class:src/entity/Author.ts#Author",
+            "name": "Column",
+            "span": {
+              "end_column": 28,
+              "end_line": 19,
+              "start_column": 3,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "class:src/entity/Author.ts#Author",
+            "name": "OneToMany",
+            "span": {
+              "end_column": 49,
+              "end_line": 24,
+              "start_column": 3,
+              "start_line": 24
+            }
+          }
+        ]
       },
       "content_hash": "sha256:1e88dddb495a157e7e02797639edb7345883a457f1180de8781cd986e6789c1d",
       "file": "src/entity/Author.ts",
@@ -1005,9 +1251,210 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 20,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Entity",
+            "span": {
+              "end_column": 15,
+              "end_line": 19,
+              "start_column": 1,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Index",
+            "span": {
+              "end_column": 73,
+              "end_line": 20,
+              "start_column": 1,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Unique",
+            "span": {
+              "end_column": 33,
+              "end_line": 21,
+              "start_column": 1,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Check",
+            "span": {
+              "end_column": 23,
+              "end_line": 22,
+              "start_column": 1,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "PrimaryGeneratedColumn",
+            "span": {
+              "end_column": 33,
+              "end_line": 24,
+              "start_column": 3,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Column",
+            "span": {
+              "end_column": 59,
+              "end_line": 27,
+              "start_column": 3,
+              "start_line": 27
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Column",
+            "span": {
+              "end_column": 11,
+              "end_line": 30,
+              "start_column": 3,
+              "start_line": 30
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Column",
+            "span": {
+              "end_column": 53,
+              "end_line": 33,
+              "start_column": 3,
+              "start_line": 33
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Column",
+            "span": {
+              "end_column": 69,
+              "end_line": 36,
+              "start_column": 3,
+              "start_line": 36
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Column",
+            "span": {
+              "end_column": 63,
+              "end_line": 39,
+              "start_column": 3,
+              "start_line": 39
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Column",
+            "span": {
+              "end_column": 49,
+              "end_line": 42,
+              "start_column": 3,
+              "start_line": 42
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Column",
+            "span": {
+              "end_column": 25,
+              "end_line": 45,
+              "start_column": 3,
+              "start_line": 45
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Column",
+            "span": {
+              "end_column": 50,
+              "end_line": 48,
+              "start_column": 3,
+              "start_line": 48
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Column",
+            "span": {
+              "end_column": 11,
+              "end_line": 51,
+              "start_column": 3,
+              "start_line": 51
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "ManyToOne",
+            "span": {
+              "end_column": 90,
+              "end_line": 57,
+              "start_column": 3,
+              "start_line": 57
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "Index",
+            "span": {
+              "end_column": 10,
+              "end_line": 58,
+              "start_column": 3,
+              "start_line": 58
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "OneToOne",
+            "span": {
+              "end_column": 25,
+              "end_line": 61,
+              "start_column": 3,
+              "start_line": 61
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "JoinColumn",
+            "span": {
+              "end_column": 64,
+              "end_line": 62,
+              "start_column": 3,
+              "start_line": 62
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "CreateDateColumn",
+            "span": {
+              "end_column": 21,
+              "end_line": 65,
+              "start_column": 3,
+              "start_line": 65
+            }
+          },
+          {
+            "caller": "class:src/entity/Post.ts#Post",
+            "name": "AfterLoad",
+            "span": {
+              "end_column": 14,
+              "end_line": 82,
+              "start_column": 3,
+              "start_line": 82
+            }
+          }
+        ]
       },
       "content_hash": "sha256:6e8adee1fff3340f149250c1464b79c0843385fc23030b08f764106f2abd5ba0",
       "file": "src/entity/Post.ts",
@@ -1028,8 +1475,29 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "class:src/feature.module.ts#FeatureModule",
+            "name": "Module",
+            "span": {
+              "end_column": 58,
+              "end_line": 7,
+              "start_column": 1,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "class:src/feature.module.ts#FeatureModule",
+            "name": "forFeature",
+            "span": {
+              "end_column": 54,
+              "end_line": 7,
+              "start_column": 20,
+              "start_line": 7
+            }
+          }
+        ]
       },
       "content_hash": "sha256:cd93fb6c38ae43d73342a88b3c82b879ac52b2bc38f52c75814e2b1b1dcb531b",
       "file": "src/feature.module.ts",

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { noneTitle } from "@/sections/schema/EmptyStates";
 import { schemaEntryTag } from "@/sections/schema/entry";
 import { craftedSummary, summaryGolden } from "@/test/schemaFixtures";
 
@@ -13,6 +14,12 @@ describe("schemaEntryTag (round 3 Y, Revision 1)", () => {
     for (const found of ["None", "unknown", "sets", "", "none "]) {
       expect(schemaEntryTag(craftedSummary({ found, sets: 1 }))?.text).not.toBe("none found");
     }
+  });
+
+  it("a database library found and not read is never none found (FN-S13)", () => {
+    const not_read = { names: ["xorm"], text: "Found, not read: xorm (116 files). Its tables and queries are not shown.", cause: "libraries_not_read" };
+    expect(schemaEntryTag(craftedSummary({ found: "none", not_read }))).toEqual({ text: "not read", tone: "muted", title: not_read.text });
+    expect(noneTitle(craftedSummary({ found: "none", not_read }))).toBe("Tables not read");
   });
 
   it("a refused model source is never none found (T070)", () => {

@@ -35,7 +35,10 @@ import {
   type ScopeLabel,
   type Signal,
   type Span,
+  parseNotReadHere,
+  type NotReadHere,
 } from "@/api/endpoints";
+import { NOT_READ_PATH, parseNotReadAnswer, type FrameworksNotRead } from "@/api/architecture";
 import { parseModelRoutes, type ModelRoutes } from "@/api/modelTables";
 
 // Attribute readers ---------------------------------------------------------
@@ -127,6 +130,9 @@ export interface SchemaSummary {
    * stored message naming the reason; null when not known (not indexed,
    * an older server). [] never means every source was read. */
   refused_sources: RefusedSource[] | null;
+  /** The database libraries found and not read, when no source of tables was
+   * found (row FN-S13). Absent: none. */
+  not_read?: NotReadHere;
 }
 
 /** RefusedSource is one whole-source refusal of the summary (T070): the
@@ -739,6 +745,7 @@ function tablesByScope(v: unknown): { production: number; test: number } | null 
 export function parseSchemaSummary(value: unknown): SchemaSummary {
   const p = "summary";
   const obj = object(value, p);
+  const notRead = parseNotReadHere(obj.not_read, `${p}.not_read`);
   return {
     api_version: version(obj, p),
     repository: str(obj, "repository", p),
@@ -757,6 +764,7 @@ export function parseSchemaSummary(value: unknown): SchemaSummary {
     sources_read: stringsOrNull(obj.sources_read),
     unread_tools: readUnreadTools(obj.unread_tools),
     refused_sources: readRefusedSources(obj.refused_sources),
+    ...(notRead !== undefined ? { not_read: notRead } : {}),
   };
 }
 
@@ -1157,6 +1165,8 @@ export interface SchemaClient {
   assumptions(options: Signal): Promise<AssumptionCatalogue>;
   /** Left out by a client without them: the groups are then not shown. */
   objects?(params: { editor?: string }, options: Signal): Promise<SchemaObjects>;
+  /** What is found and not read; optional as objects. */
+  notRead?(options: Signal): Promise<FrameworksNotRead>;
 }
 
 /** httpSchemaClient requests the server that served the page; 503
@@ -1168,4 +1178,5 @@ export const httpSchemaClient: SchemaClient = {
   migration: (p, o) => getJSON(migrationPath(p), parseMigrationDetail, o),
   assumptions: (o) => getJSON(SCHEMA_ASSUMPTIONS_PATH, parseAssumptions, o),
   objects: (p, o) => getJSON(`${SCHEMA_OBJECTS_PATH}${p.editor !== undefined ? `?editor=${encodeURIComponent(p.editor)}` : ""}`, parseSchemaObjects, o),
+  notRead: (o) => getJSON(NOT_READ_PATH, parseNotReadAnswer, o),
 };

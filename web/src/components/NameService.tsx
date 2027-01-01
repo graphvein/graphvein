@@ -15,9 +15,10 @@ import { cn } from "@/lib/utils";
 import { DiffBlock } from "@/sections/explorer/tryit/Modal";
 import { parseHashQuery, replaceHash, useHash } from "@/router";
 import { announceServices } from "@/shell/service";
+import { formatCount } from "@/lib/count";
 
 const QUIET = "flex-none rounded text-[12.5px] whitespace-nowrap text-muted-foreground underline decoration-muted-foreground/40 underline-offset-[3px] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
-const routes = (n: number) => `${String(n)} route${n === 1 ? "" : "s"}`;
+const routes = (n: number) => `${formatCount(n)} route${n === 1 ? "" : "s"}`;
 const folderText = (dir: string) => (dir === "." ? "the repository root" : `${dir}/`);
 
 // The folder whose service was just named or removed: what shows it next
@@ -431,7 +432,7 @@ export function usePendingLinks(owner: ServiceOwner | null, client: ServiceNames
 
 /** PendingLinks says it, below the service. */
 export function PendingLinks({ links }: { links: LinkEffect }) {
-  const calls = (n: number, verb: string) => `${String(n)} call${n === 1 ? ` ${verb}s` : `s ${verb}`}`;
+  const calls = (n: number, verb: string) => `${formatCount(n)} call${n === 1 ? ` ${verb}s` : `s ${verb}`}`;
   return (
     <p className="px-0.5 text-[12.5px] text-muted-foreground" role="status" data-testid="links-pending">
       {links.added.length > 0 && `${calls(links.added.length, "link")} to ${links.service}`}

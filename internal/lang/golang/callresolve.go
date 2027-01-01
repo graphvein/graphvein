@@ -321,7 +321,7 @@ func (r *callResolver) open(name string) *callFile {
 		var to *callPackage
 		if CheckImportPath(imp.Module) == nil {
 			if dir, ok := r.importDir(name, base, module, imp.Module); ok {
-				if decided, targets, refusal := ImportPackage(name, dir, r.links.files); refusal == "" && len(targets) > 0 {
+				if decided, targets, refusal := r.packageOf(dir).ImportedBy(name, dir, r.links.files); refusal == "" && len(targets) > 0 {
 					in := r.packageOf(dir)
 					to = r.build(dir, dir, in.Files, in.Tests)
 					if !imp.ExplicitAlias {

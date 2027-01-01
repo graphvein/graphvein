@@ -1,0 +1,60 @@
+--- a/src/grammar.json
++++ b/src/grammar.json
+@@ -702,6 +702,22 @@
+           },
+           {
+             "type": "FIELD",
++            "name": "type_parameters",
++            "content": {
++              "type": "CHOICE",
++              "members": [
++                {
++                  "type": "SYMBOL",
++                  "name": "type_parameter_list"
++                },
++                {
++                  "type": "BLANK"
++                }
++              ]
++            }
++          },
++          {
++            "type": "FIELD",
+             "name": "parameters",
+             "content": {
+               "type": "SYMBOL",
+@@ -3583,8 +3599,21 @@
+               "type": "SEQ",
+               "members": [
+                 {
+-                  "type": "SYMBOL",
+-                  "name": "_type"
++                  "type": "CHOICE",
++                  "members": [
++                    {
++                      "type": "SYMBOL",
++                      "name": "_type"
++                    },
++                    {
++                      "type": "PREC_DYNAMIC",
++                      "value": -100,
++                      "content": {
++                        "type": "SYMBOL",
++                        "name": "_expression"
++                      }
++                    }
++                  ]
+                 },
+                 {
+                   "type": "REPEAT",
+@@ -7046,6 +7075,10 @@
+       "_simple_type",
+       "generic_type",
+       "_expression"
++    ],
++    [
++      "type_parameter_declaration",
++      "_simple_type"
+     ]
+   ],
+   "precedences": [],

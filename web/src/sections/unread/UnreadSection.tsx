@@ -116,12 +116,6 @@ function CauseList({ members, chosen, onChoose }: { members: readonly MemberRows
   );
 }
 
-/** Mark is the stored code of an item or a list. */
-function Mark({ code }: { code: string }) {
-  if (code === "") return null;
-  return <code className="flex-none rounded-[4px] border px-1.5 font-mono text-[11.5px] leading-4 text-muted-foreground">{code}</code>;
-}
-
 /** oneLine says whether one line is enough for a row: nothing but its place
  * stands beside its name. The rows of a list are all of one height. */
 function oneLine(i: CauseItem): boolean {
@@ -150,7 +144,7 @@ function ItemRow({ item: i, flat, ide, tests, marks, wrap, repository, peek, act
       </a>
     );
   return (
-    <li className={cn("border-t text-[13px] leading-[19px] [content-visibility:auto]", flat ? "[contain-intrinsic-size:auto_31px]" : "[contain-intrinsic-size:auto_49px]")} data-testid="unread-item">
+    <li className={cn("group/mrow border-t text-[13px] leading-[19px] [content-visibility:auto]", flat ? "[contain-intrinsic-size:auto_31px]" : "[contain-intrinsic-size:auto_49px]")} data-testid="unread-item">
       <div className={cn("flex min-w-0 items-center gap-2.5", flat ? "h-[30px]" : "min-h-12 py-[5px]")}>
         {i.method !== "" && <Method method={i.method} className="w-[50px] flex-none" />}
         <div className="min-w-0 flex-1">
@@ -186,8 +180,7 @@ function ItemRow({ item: i, flat, ide, tests, marks, wrap, repository, peek, act
             {under}
           </span>
         )}
-        {marks && <Mark code={i.mark} />}
-        {i.file !== "" && <PlacePair place={i} ide={ide} peek={peek} />}
+        {i.file !== "" && <PlacePair place={i} ide={ide} peek={peek} inRow />}
         {action}
       </div>
       {children}
@@ -195,15 +188,14 @@ function ItemRow({ item: i, flat, ide, tests, marks, wrap, repository, peek, act
   );
 }
 
-function GroupHead({ title, note, code = "", count, children }: { title: string; note: string; code?: string; count?: ReactNode; children?: ReactNode }) {
-  if (title === "" && note === "" && code === "" && children === undefined) return null;
+function GroupHead({ title, note, count, children }: { title: string; note: string; count?: ReactNode; children?: ReactNode }) {
+  if (title === "" && note === "" && children === undefined) return null;
   return (
     <div className="mb-1.5 flex items-start gap-2.5">
       <div className="min-w-0 flex-1">
         {title !== "" && <h3 className="m-0 text-[13.5px] leading-5 font-semibold">{title}{count}</h3>}
         {note !== "" && <p className="m-0 mt-px text-muted-foreground">{note}</p>}
       </div>
-      <Mark code={code} />
       {children}
     </div>
   );
@@ -294,7 +286,7 @@ function Detail({ source, row, ide, tests, questions, client, helpers, onWritten
     const flat = g.items.every((it) => oneLine(it) && (all || single || underText(it) === ""));
     return (
     <section key={`${g.title}${String(i)}`} data-testid="unread-group">
-      <GroupHead title={g.title} note={g.note} code={g.code} count={filter !== "" && all ? <span className="font-normal text-muted-foreground"> · {formatCount(g.items.length)} shown</span> : undefined}>
+      <GroupHead title={g.title} note={g.note} count={filter !== "" && all ? <span className="font-normal text-muted-foreground"> · {formatCount(g.items.length)} shown</span> : undefined}>
         {head}
       </GroupHead>
       <ul className={cn("m-0 list-none p-0", g.title === "" && g.note === "" && g.code === "" && "[&>li:first-child]:border-t-0")}>

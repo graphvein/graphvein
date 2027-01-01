@@ -17,7 +17,7 @@
 import { parseOwner, type ServiceOwner } from "@/api/services";
 import { parseLinkAssumptions, type LinkAssumption } from "@/api/architecture";
 import type { PrefixUnknownPath } from "@/lib/routePath";
-import { ApiError, fetchJSON, requestRepository } from "@/api/client";
+import { ApiError, atOnce, fetchJSON, requestRepository } from "@/api/client";
 import {
   ApiFormatError,
   array,
@@ -273,6 +273,9 @@ export interface SideInfo {
  * listed (moves, other changes, context, hidden tests). */
 export interface GroupCount {
   group: string;
+  /** "electron" when the IPC items are channels and messages of an Electron
+   * app, "mixed" beside Tauri's. */
+  framework?: string | null;
   items: number;
   changes: Record<string, number>;
   causes: Record<string, number>;
@@ -345,6 +348,7 @@ export function parseSummaryBody(value: unknown, path = "summary"): Summary {
       const g = object(v, p);
       return {
         group: str(g, "group", p),
+        framework: g.framework === undefined ? null : strOrNull(g, "framework", p),
         items: count(g, "items", p),
         changes: counts(g.changes, `${p}.changes`),
         causes: counts(g.causes, `${p}.causes`),
@@ -1041,14 +1045,15 @@ export interface ChangesClient {
   unpin(name: string, options: Signal): Promise<void>;
 }
 
-/** httpChangesClient requests the server that served the page. The
+/** httpChangesClient requests the server that served the page. No view shows
+ * the freshness of these answers, so they don't wait for a check of the files. The
  * change endpoints answer 409 index_changed after their own retry;
  * getJSON retries once more, like every view read. */
 export const httpChangesClient: ChangesClient = {
-  bases: (o) => getJSON("/api/v0/changes/bases", parseBases, o),
-  summary: (base, o, service) => getJSON(summaryPath(base, service ?? null), parseSummary, o),
-  items: (p, o) => getJSON(itemsPath(p), parseItems, o),
-  impact: (p, o) => getJSON(impactPath(p), parseImpact, o),
+  bases: (o) => getJSON(atOnce("/api/v0/changes/bases"), parseBases, o),
+  summary: (base, o, service) => getJSON(atOnce(summaryPath(base, service ?? null)), parseSummary, o),
+  items: (p, o) => getJSON(atOnce(itemsPath(p)), parseItems, o),
+  impact: (p, o) => getJSON(atOnce(impactPath(p)), parseImpact, o),
   refs: (o) => getJSON("/api/v0/changes/refs", parseRefs, o),
   startRefs: async (base, head, o) => {
     const body = await fetchJSON("/api/v0/changes/refs", { method: "POST", body: head === null ? { base } : { base, head }, ...o });

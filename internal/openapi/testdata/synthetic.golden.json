@@ -178,7 +178,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/a.js#GET%20%2FUsers",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/Users"
         }
       },
@@ -247,7 +247,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/a.js#GET%20%2Fa%2F",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/a"
         }
       },
@@ -468,7 +468,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/items.py#POST%20%2F",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 3,
@@ -916,7 +916,7 @@
           ],
           "resolution": "settings_default",
           "route": "route:app/items.py#GET%20%2F%7Bid%7D",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [
               {
@@ -1174,7 +1174,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/auth.py#GET%20%2Fbasic",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/basic"
         }
       },
@@ -1228,7 +1228,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/auth.py#GET%20%2Fbearer",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/bearer"
         }
       },
@@ -1273,7 +1273,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/keys.py#GET%20%2Fbroken",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape_error": "another Graphvein version stored it (format 3); index the repository again",
           "template": "/broken"
         }
@@ -1334,7 +1334,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/app.ts#POST%20%2Fcapped",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [
               {
@@ -1467,7 +1467,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/auth.py#GET%20%2Fdigest",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/digest"
         }
       },
@@ -1520,7 +1520,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:docs/app/api/x/route.ts#GET%20%2Fapi%2Fx",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "template": "/docs"
         }
       },
@@ -1581,7 +1581,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:docs/app/api/x/route.ts#GET%20%2Fapi%2Fx",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "template": "/docs/api/x"
         }
       },
@@ -1642,7 +1642,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/f.py#GET%20%2Ff%2F",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/f"
         }
       },
@@ -1699,7 +1699,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/f.py#GET%20%2Ff%2F%7Bp%3Apath%7D",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/f/{p}"
         }
       },
@@ -1752,7 +1752,7 @@
           ],
           "resolution": "constant",
           "route": "route:app/items.py#GET%20%2Ffiles%2Fme",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/files/me"
         }
       },
@@ -1809,7 +1809,7 @@
           ],
           "resolution": "constant",
           "route": "route:app/items.py#GET%20%2Ffiles%2F%7Bp%3Apath%7D",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/files/{p}"
         }
       },
@@ -1853,7 +1853,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/keys.py#GET%20%2Fflows",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1973,7 +1973,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/keys.py#GET%20%2Fkey",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2074,7 +2074,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/auth.py#GET%20%2Flax",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/lax"
         }
       },
@@ -2128,7 +2128,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/auth.py#GET%20%2Foauth",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/oauth"
         }
       },
@@ -2182,7 +2182,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/auth.py#GET%20%2Foptional",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/optional"
         }
       },
@@ -2251,7 +2251,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/orders.js#GET%20%2Fme",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/orders/me/"
         }
       },
@@ -2323,7 +2323,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/orders.js#GET%20%2F%3Aid",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/orders/{id}"
         }
       },
@@ -2384,7 +2384,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/auth.py#GET%20%2Fpartial",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/partial"
         }
       },
@@ -2428,7 +2428,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/keys.py#GET%20%2Fpublic",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2539,7 +2539,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/router.js#GET%20%2Fsame",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/same"
         }
       },
@@ -2604,7 +2604,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/auth.py#GET%20%2Fsame-scheme",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/same-scheme"
         }
       },
@@ -2670,7 +2670,7 @@
           ],
           "resolution": "literal",
           "route": "route:app/shops.py#GET%20%2F%7Bitem%7D",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "template": "/shops/{shop}/{item}"
         }
       },
@@ -2739,7 +2739,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/orders.js#GET%20%2Fstatic%2Fa%2Fb",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/static/a/b"
         }
       },
@@ -2808,7 +2808,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:src/orphan.js#GET%20%2Fu%402",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/u"
         }
       },
@@ -2885,7 +2885,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/a.js#GET%20%2Fusers",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/users"
         }
       },
@@ -2965,7 +2965,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:src/orphan.js#GET%20%2Fworkflows%2F%3Aid",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/v2/workflows/{id}"
         }
       },
@@ -3042,7 +3042,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:src/orphan.js#GET%20%2Fw%402",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "template": "/w"
         }
       },
@@ -3104,7 +3104,7 @@
           ],
           "resolution": "literal",
           "route": "route:cmd/web/main.go#GET%20%2Fwrapped",
-          "rule": "Go routes, GR rows (ADR 0076)",
+          "rule": "Go routes",
           "served_through": [
             "mw.Wrap"
           ],

@@ -241,7 +241,7 @@ func cacheKey(p pass, view Input, blank map[string]bool) (string, bool) {
 	if tagHook != nil || apiHook != nil || tsTrace != nil || pyTrace != nil || view.Digests == nil || view.Version == "" {
 		return "", false
 	}
-	build, ok := buildDigest()
+	build, ok := BuildDigest()
 	if !ok {
 		return "", false
 	}
@@ -351,11 +351,11 @@ var (
 	buildSum  string
 )
 
-// buildDigest identifies the running program by the digest of its
+// BuildDigest identifies the running program by the digest of its
 // executable, so a pass whose code changed never replays what an earlier
 // build stored, whether or not the extractor version was bumped. False
 // when the executable cannot be read.
-func buildDigest() (string, bool) {
+func BuildDigest() (string, bool) {
 	buildOnce.Do(func() {
 		exe, err := os.Executable()
 		if err != nil {

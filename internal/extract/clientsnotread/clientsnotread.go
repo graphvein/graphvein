@@ -17,6 +17,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/notread"
 	"github.com/graphvein/graphvein/internal/generated"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/testscope"
@@ -404,9 +405,10 @@ func (c *collector) script(f facts.Facts) {
 	}
 }
 
-// javascriptLibraries are the npm HTTP clients no client pass reads.
-var javascriptLibraries = []string{"superagent", "needle", "wretch", "redaxios", "ofetch", "cross-fetch", "isomorphic-fetch", "unfetch", "sse.js",
-	"@microsoft/fetch-event-source", "eventsource", "umi-request", "phin", "bent", "alova"}
+// javascriptLibraries are the npm HTTP clients no client pass reads: those of
+// the framework table, and libraries that stand in for fetch or EventSource,
+// whose use is read when the code calls these by their own names.
+var javascriptLibraries = append(notread.RequestLibraries(), "cross-fetch", "isomorphic-fetch", "unfetch", "sse.js", "eventsource")
 
 var (
 	eventSource = regexp.MustCompile(`\bnew\s+EventSource\s*\(\s*()`)

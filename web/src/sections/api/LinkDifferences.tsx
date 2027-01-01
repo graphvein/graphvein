@@ -12,7 +12,7 @@ import { hasShapeDifferences, type DifferenceSide, type ShapeDifference, type Sh
 import { FactChip, TierChip } from "@/components/precision/ProvChip";
 import { cn } from "@/lib/utils";
 import { ChipIdeButton, ChipLinksProvider } from "@/sections/explorer/chipLinks";
-import { shortFile } from "@/sections/explorer/chips";
+import { ChipPlace } from "@/sections/explorer/chips";
 
 /** hasDifferences says whether a comparison has anything to show. */
 export const hasDifferences = hasShapeDifferences;
@@ -41,9 +41,7 @@ function SideChip({ side, who }: { side: DifferenceSide; who: string }) {
     >
       <span className="font-medium">{who}</span>
       {side.kind === "fact" ? <FactChip size="sm" testId="difference-kind" /> : <TierChip tier="other" label={{ text: s.text, title: "" }} size="sm" testId="difference-kind" />}
-      <span className="min-w-0 truncate font-mono text-[11px] text-foreground/80">
-        {shortFile(side.file)}:{side.line}
-      </span>
+      <ChipPlace file={side.file} line={side.line} />
       <ChipIdeButton file={side.file} line={side.line} />
     </span>
   );

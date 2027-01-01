@@ -1,0 +1,44 @@
+Functions that register, called under a condition, by the start of the app, and by nothing.
+-- main.js --
+const { app, ipcMain } = require("electron");
+const mac = process.argv.length > 99;
+function registerMac() {
+  ipcMain.handle("mac", () => 1);
+}
+if (mac) registerMac();
+function registerAll() {
+  ipcMain.handle("all", () => 1);
+}
+app.whenReady().then(() => {
+  registerAll();
+});
+function registerOld() {
+  ipcMain.handle("old", () => 1);
+}
+const flags = { off: true };
+function registerFlag() {
+  if (flags.off) return;
+  flags.off = true;
+  ipcMain.handle("flag", () => 1);
+}
+registerFlag();
+app.on("activate", () => ipcMain.handle("activate", () => 1));
+require("./more.js");
+if (mac) require("./mac.js");
+for (const name of mac ? ["chosen"] : []) ipcMain.handle(name, () => 1);
+-- more.js --
+const { ipcMain } = require("electron");
+ipcMain.handle("more", () => 1);
+-- mac.js --
+const { ipcMain } = require("electron");
+ipcMain.handle("file", () => 1);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("mac");
+exports.call2 = () => ipcRenderer.invoke("all");
+exports.call3 = () => ipcRenderer.invoke("old");
+exports.call4 = () => ipcRenderer.invoke("flag");
+exports.call5 = () => ipcRenderer.invoke("activate");
+exports.call6 = () => ipcRenderer.invoke("more");
+exports.call7 = () => ipcRenderer.invoke("file");
+exports.call8 = () => ipcRenderer.invoke("chosen");

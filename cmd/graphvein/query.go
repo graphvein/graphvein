@@ -194,6 +194,7 @@ func queryCommand(command string, args []string, stdout, stderr io.Writer) int {
 		}
 		printWalkLimits(stdout, out.Bounds, out.Ends)
 		printUncalled(stdout, out.Uncalled)
+		printHandedOver(stdout, out.HandedOver)
 		if out.Error != "" {
 			fmt.Fprintln(stdout, out.Error)
 			if out.Error == "no matching target" && len(out.Candidates) > 0 {
@@ -216,12 +217,60 @@ func queryCommand(command string, args []string, stdout, stderr io.Writer) int {
 					fmt.Fprintf(stdout, "  %s:%d %s\n", site.File, site.Span.StartLine, *site.Name)
 				}
 			}
+		} else {
+			printMissingCallers(stdout, "", out.PossiblyMissingCallSites)
 		}
+		printCallsNotRead(stdout, out.CallsNotRead)
 	}
 	if out.Error != "" {
 		return 1
 	}
 	return 0
+}
+
+// printHandedOver prints where the target is handed over as a value: what
+// takes it may call it.
+func printHandedOver(w io.Writer, list []query.HandedOver) {
+	if len(list) == 0 {
+		return
+	}
+	fmt.Fprintln(w, "Passed as callback:")
+	for i, h := range list {
+		if i == 20 {
+			fmt.Fprintf(w, "  %d more places; use --json\n", len(list)-20)
+			break
+		}
+		fmt.Fprintf(w, "  %s\n", h.Text())
+	}
+}
+
+// printMissingCallers lists the unresolved calls that have the target's name.
+func printMissingCallers(w io.Writer, prefix string, sites []query.MissingSite) {
+	if len(sites) == 0 {
+		return
+	}
+	fmt.Fprintf(w, "Callers may be missing: %s of this name could not be resolved\n", countOf(len(sites), "call", "calls"))
+	for i, site := range sites {
+		if i == 20 {
+			fmt.Fprintf(w, "  %d more; use --json\n", len(sites)-20)
+			break
+		}
+		fmt.Fprintf(w, "  %s%s:%d %s\n", prefix, site.File, site.Span.StartLine, *site.Name)
+	}
+}
+
+// printCallsNotRead says how many calls stand in code that is not read.
+func printCallsNotRead(w io.Writer, n *query.CallsNotRead) {
+	if n != nil {
+		fmt.Fprintf(w, "Callers may be missing: %s\n", n.Text())
+	}
+}
+
+func countOf(n int, one, many string) string {
+	if n == 1 {
+		return "1 " + one
+	}
+	return fmt.Sprintf("%d %s", n, many)
 }
 
 // printWalkLimits prints the caps that bound a callers or impact walk and

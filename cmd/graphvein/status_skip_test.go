@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/graphvein/graphvein/internal/store/sqlite"
 )
 
 // TestStatusWithSkippedEntries is the regression test for graphvein
@@ -97,5 +99,57 @@ func TestStatusOfAnOlderStore(t *testing.T) {
 	out.Reset()
 	if code := run([]string{"status", root}, &out, &errs); code != 0 || !strings.Contains(out.String(), "0 files changed") {
 		t.Errorf("status after the run: %d %q", code, out.String())
+	}
+}
+
+// TestStatusLeavesTheStore: status holds no index lock, so it leaves the parse
+// cache that v0.4.4 kept in the index, and the cache file, to the next run.
+func TestStatusLeavesTheStore(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(t.TempDir(), "index.db")
+	t.Setenv("GRAPHVEIN_SQLITE_PATH", path)
+	t.Setenv("GRAPHVEIN_POSTGRES_URL", "")
+	if err := os.WriteFile(filepath.Join(root, "a.ts"), []byte("export const a = 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cli := func(args ...string) string {
+		t.Helper()
+		var out, errs bytes.Buffer
+		if code := run(args, &out, &errs); code != 0 {
+			t.Fatalf("%v: %d %s", args, code, errs.String())
+		}
+		return out.String()
+	}
+	cli("index", root)
+	query := func(q string) (n int) {
+		t.Helper()
+		db, err := sql.Open("sqlite", path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		if err := db.QueryRow(q).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	query(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<20)
+		INSERT INTO fact_cache(repository, path, content_hash, version, payload) SELECT 'r', 'f'||i, 'h', 'v', zeroblob(1<<20) FROM n RETURNING 1`)
+	if err := os.Remove(sqlite.CachePath(path)); err != nil {
+		t.Fatal(err)
+	}
+	pages := query("PRAGMA page_count")
+	if out := cli("status", root); !strings.Contains(out, "0 files changed") {
+		t.Errorf("status: %q", out)
+	}
+	if rows, now := query("SELECT count(*) FROM fact_cache"), query("PRAGMA page_count"); rows != 20 || now != pages {
+		t.Errorf("status left %d rows and %d pages, want 20 and %d", rows, now, pages)
+	}
+	if _, err := os.Stat(sqlite.CachePath(path)); !os.IsNotExist(err) {
+		t.Errorf("status made a parse cache (%v)", err)
+	}
+	cli("index", root)
+	if rows, now := query("SELECT count(*) FROM fact_cache"), query("PRAGMA page_count"); rows != 0 || now >= pages/2 {
+		t.Errorf("the run left %d rows and %d of %d pages", rows, now, pages)
 	}
 }

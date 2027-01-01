@@ -3,6 +3,8 @@ package typescript
 import (
 	"path"
 	"regexp"
+	"slices"
+	"strings"
 
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/parse"
@@ -97,9 +99,61 @@ func destructuredNames(n *parse.Node) []string {
 }
 
 // readNextConfig reads the default export of a next.config file: an object
-// literal, a top-level const bound to one, or one plugin call wrapping
-// either (assumption NX-V2). Anything else leaves every key unread.
+// literal, or top-level consts and plugin calls that lead to one, in any
+// order (assumption NX-V2). Anything else leaves every key unread.
 func readNextConfig(root *parse.Node) *facts.NextConfig {
+	config := readNextConfigValue(root)
+	if config.PageExtensionsState == "unread" && !names(root, "pageExtensions", nil) {
+		// Something the file does not show may set the key; the file itself
+		// never names it (assumption NX-V4).
+		config.PageExtensionsState = "assumed"
+	}
+	return config
+}
+
+// names reports code below n that writes key: as a property, a name, or a text in
+// the place of one (config["basePath"], const key = "basePath"). A text in a
+// list or as the value of another property says nothing, nor does what the
+// configuration object config holds under a key of Next.js.
+func names(n *parse.Node, key string, config *parse.Node) bool {
+	if n == config && config != nil {
+		for _, member := range n.Children {
+			if own, _ := memberKey(member); !nextConfigKeys[own] && names(member, key, nil) {
+				return true
+			}
+		}
+		return false
+	}
+	switch n.Kind {
+	case "property_identifier", "identifier", "shorthand_property_identifier", "shorthand_property_identifier_pattern", "string_fragment":
+		if n.Text == key {
+			return true
+		}
+	}
+	// { source: "/a", basePath: false } is a rule of redirects, rewrites or headers:
+	// its own keys are not the project's.
+	rule := n.Kind == "object" && slices.ContainsFunc(n.Children, func(m *parse.Node) bool {
+		own, _ := memberKey(m)
+		return own == "source"
+	})
+	for _, c := range n.Children {
+		if rule {
+			if own, _ := memberKey(c); own == key {
+				continue
+			}
+		}
+		text := c.Kind == "string" || c.Kind == "template_string"
+		if text && (n.Kind == "array" || n.Kind == "pair" && c == n.Fields["value"]) {
+			continue
+		}
+		if names(c, key, config) {
+			return true
+		}
+	}
+	return false
+}
+
+func readNextConfigValue(root *parse.Node) *facts.NextConfig {
 	unread := &facts.NextConfig{Shape: "unread", BasePathState: "unread", TrailingSlashState: "unread", PageExtensionsState: "unread", RewritesState: "unread"}
 	consts := map[string]*parse.Node{}
 	var exported []*parse.Node
@@ -130,24 +184,8 @@ func readNextConfig(root *parse.Node) *facts.NextConfig {
 	if len(exported) != 1 {
 		return unread
 	}
-	value := peelExpression(exported[0])
-	// Plugin calls, nested or not, each wrapping the one config argument
-	// (assumption NX-V2: a plugin keeps the keys Graphvein reads).
-	for depth := 0; value.Kind == "call_expression"; depth++ {
-		args := value.Fields["arguments"]
-		if args == nil || len(args.Children) != 1 || depth == 8 {
-			return unread
-		}
-		value = peelExpression(args.Children[0])
-	}
-	if value.Kind == "identifier" {
-		bound, ok := consts[value.Text]
-		if !ok || mutated(root, value.Text) {
-			return unread
-		}
-		value = peelExpression(bound)
-	}
-	if value.Kind != "object" {
+	value := followConfig(root, consts, exported[0])
+	if value == nil {
 		return unread
 	}
 	config := &facts.NextConfig{Shape: "object", BasePathState: "absent", TrailingSlashState: "absent", PageExtensionsState: "absent", RewritesState: "absent"}
@@ -156,6 +194,11 @@ func readNextConfig(root *parse.Node) *facts.NextConfig {
 	rules := &configRules{reader: ruleReader{root: root, consts: consts}, seen: map[string]bool{}, unread: map[string]bool{}, rules: map[string][]facts.NextConfigRule{}}
 	for _, member := range value.Children {
 		key, v := memberKey(member)
+		if key == "" && (member.Kind == "pair" || member.Kind == "method_definition") {
+			// { [key]: value } may be any key.
+			spread = true
+			continue
+		}
 		switch member.Kind {
 		case "spread_element":
 			// A spread of object literals (or a conditional choosing
@@ -171,6 +214,9 @@ func readNextConfig(root *parse.Node) *facts.NextConfig {
 			}
 			if ruleKeys[key] {
 				rules.add(key, member, nil)
+			} else {
+				// get basePath() { ... }
+				spreadKeys[key] = true
 			}
 			continue
 		}
@@ -180,6 +226,11 @@ func readNextConfig(root *parse.Node) *facts.NextConfig {
 				config.BasePath, config.BasePathState = s, "literal"
 			} else {
 				config.BasePath, config.BasePathState = "", "unread"
+				if e := URLExpression(v); v.Kind == "shorthand_property_identifier" {
+					config.BasePathExpression = &facts.RouteExpr{Kind: "identifier", Name: v.Text, Text: v.Text, Offset: int(v.Start)}
+				} else if e.Kind != "" {
+					config.BasePathExpression = &e
+				}
 			}
 		case "trailingSlash":
 			if v != nil && (v.Kind == "true" || v.Kind == "false") {
@@ -226,6 +277,18 @@ func readNextConfig(root *parse.Node) *facts.NextConfig {
 			}
 		}
 	}
+	config.BasePathValue = config.BasePathState == "unread" || spreadKeys["basePath"]
+	// So is a key that the file names outside the object: a plugin of its own, a
+	// write through another name or an object that is merged may set it. Rules
+	// that the object holds are often kept in a const of that name.
+	for _, key := range []string{"basePath", "trailingSlash", "pageExtensions", "redirects", "rewrites", "headers"} {
+		if !rules.seen[key] && names(root, key, value) {
+			spreadKeys[key] = true
+		}
+	}
+	if spreadKeys["basePath"] && !namedByItsConst(root, consts, value, config.BasePathExpression) {
+		config.BasePathExpression = nil
+	}
 	// A key a spread may set is unread, whatever the literal says.
 	for key, state := range map[string]*string{"basePath": &config.BasePathState, "trailingSlash": &config.TrailingSlashState, "pageExtensions": &config.PageExtensionsState, "rewrites": &config.RewritesState} {
 		if spreadKeys[key] && *state != "unread" {
@@ -264,6 +327,179 @@ func readNextConfig(root *parse.Node) *facts.NextConfig {
 		config.Rules = append(config.Rules, rules.rules[key]...)
 	}
 	return config
+}
+
+// namedByItsConst reports a basePath that is given a const of the same name
+// ({ basePath }), when nothing else of the file outside the object names it.
+func namedByItsConst(root *parse.Node, consts map[string]*parse.Node, object *parse.Node, e *facts.RouteExpr) bool {
+	if e == nil || e.Kind != "identifier" || e.Name != "basePath" || consts["basePath"] == nil || mutated(root, "basePath") || names(consts["basePath"], "basePath", object) {
+		return false
+	}
+	for _, statement := range root.Children {
+		declares := statement.Kind == "lexical_declaration" && slices.ContainsFunc(statement.Children, func(d *parse.Node) bool {
+			return d.Fields["value"] != nil && d.Fields["value"] == consts["basePath"]
+		})
+		if !declares && names(statement, "basePath", object) {
+			return false
+		}
+	}
+	return true
+}
+
+// configSteps bounds the names and plugin calls between the default export
+// and the configuration object.
+const configSteps = 8
+
+// followConfig returns the configuration object value leads to, through
+// top-level consts that nothing changes and plugin calls (assumption NX-V2:
+// a plugin keeps the keys Graphvein reads), or nil. A call with one argument
+// wraps that argument; one with more wraps the first only when the call shows
+// which of them is the configuration.
+func followConfig(root *parse.Node, consts map[string]*parse.Node, value *parse.Node) *parse.Node {
+	for step := 0; step <= configSteps; step++ {
+		value = peelExpression(value)
+		if value == nil {
+			return nil
+		}
+		switch value.Kind {
+		case "object":
+			return value
+		case "identifier":
+			bound, ok := consts[value.Text]
+			if !ok || mutated(root, value.Text) {
+				return nil
+			}
+			value = bound
+		case "call_expression":
+			args := arguments(value)
+			if len(args) == 0 || args[0].Kind == "spread_element" {
+				return nil
+			}
+			if len(args) > 1 && !sentryPlugin(root, value) && !optionsFollow(root, consts, args) {
+				return nil
+			}
+			value = args[0]
+		default:
+			return nil
+		}
+	}
+	return nil
+}
+
+// arguments lists a call's arguments without comments.
+func arguments(call *parse.Node) []*parse.Node {
+	list := call.Fields["arguments"]
+	if list == nil || list.Kind != "arguments" {
+		return nil
+	}
+	var out []*parse.Node
+	for _, c := range list.Children {
+		if c.Kind != "comment" {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// sentryPlugin reports a call of withSentryConfig as the Sentry package
+// exports it: its first argument is the configuration, the next ones are
+// options of the plugin.
+func sentryPlugin(root, call *parse.Node) bool {
+	f := peelExpression(call.Fields["function"])
+	if f == nil || f.Kind != "identifier" {
+		return false
+	}
+	for _, statement := range root.Children {
+		module, text := "", ""
+		switch statement.Kind {
+		case "import_statement":
+			module, _ = stringLiteral(statement.Fields["source"])
+			for _, c := range statement.Children {
+				if c.Kind == "import_clause" {
+					text = compact(c.Text)
+				}
+			}
+		case "lexical_declaration", "variable_declaration":
+			for _, d := range statement.Children {
+				name, v := d.Fields["name"], peelExpression(d.Fields["value"])
+				if name == nil || v == nil || name.Kind != "object_pattern" || v.Kind != "call_expression" || compact(v.Fields["function"].Text) != "require" {
+					continue
+				}
+				if args := arguments(v); len(args) == 1 {
+					if m, _ := stringLiteral(args[0]); sentryModule(m) {
+						module, text = m, compact(name.Text)
+					}
+				}
+			}
+		}
+		if !sentryModule(module) {
+			continue
+		}
+		inner := strings.NewReplacer("{", "", "}", "").Replace(text)
+		for _, part := range strings.Split(inner, ",") {
+			if part == f.Text && part == "withSentryConfig" || part == "withSentryConfigas"+f.Text || part == "withSentryConfig:"+f.Text {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func sentryModule(module string) bool {
+	return module == "@sentry/nextjs" || strings.HasPrefix(module, "@sentry/nextjs/")
+}
+
+// optionsFollow reports arguments of which only the first can be the
+// configuration: it is an object that names a key of Next.js, and every other
+// one is an object literal that names none.
+func optionsFollow(root *parse.Node, consts map[string]*parse.Node, args []*parse.Node) bool {
+	first := followConfig(root, consts, args[0])
+	if first == nil || !namesNextKey(first) {
+		return false
+	}
+	for _, a := range args[1:] {
+		a = peelExpression(a)
+		if a.Kind == "identifier" {
+			bound, ok := consts[a.Text]
+			if !ok {
+				return false
+			}
+			a = peelExpression(bound)
+		}
+		if a == nil || a.Kind != "object" || namesNextKey(a) {
+			return false
+		}
+		for _, member := range a.Children {
+			if member.Kind == "spread_element" {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func namesNextKey(object *parse.Node) bool {
+	for _, member := range object.Children {
+		if key, _ := memberKey(member); nextConfigKeys[key] {
+			return true
+		}
+	}
+	return false
+}
+
+// nextConfigKeys are the keys of a Next.js configuration (14 to 16).
+var nextConfigKeys = map[string]bool{
+	"allowedDevOrigins": true, "assetPrefix": true, "basePath": true, "cacheComponents": true, "cacheHandler": true, "cacheLife": true,
+	"cacheMaxMemorySize": true, "cleanDistDir": true, "compiler": true, "compress": true, "crossOrigin": true, "deploymentId": true,
+	"devIndicators": true, "distDir": true, "env": true, "eslint": true, "experimental": true, "expireTime": true, "exportPathMap": true,
+	"generateBuildId": true, "generateEtags": true, "headers": true, "htmlLimitedBots": true, "httpAgentOptions": true, "i18n": true,
+	"images": true, "logging": true, "modularizeImports": true, "onDemandEntries": true, "optimizeFonts": true, "output": true,
+	"outputFileTracingExcludes": true, "outputFileTracingIncludes": true, "outputFileTracingRoot": true, "pageExtensions": true,
+	"poweredByHeader": true, "productionBrowserSourceMaps": true, "reactCompiler": true, "reactMaxHeadersLength": true,
+	"reactStrictMode": true, "redirects": true, "rewrites": true, "sassOptions": true, "serverExternalPackages": true,
+	"serverRuntimeConfig": true, "publicRuntimeConfig": true, "skipMiddlewareUrlNormalize": true, "skipTrailingSlashRedirect": true,
+	"staticPageGenerationTimeout": true, "swcMinify": true, "trailingSlash": true, "transpilePackages": true, "turbopack": true,
+	"typedRoutes": true, "typescript": true, "useFileSystemPublicRoutes": true, "webpack": true,
 }
 
 // ruleKeys are the next.config keys whose rules the shape rows read.

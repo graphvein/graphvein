@@ -227,6 +227,13 @@
     },
     {
       "folded_into": null,
+      "id": "DR-V7",
+      "source": "models",
+      "text": "This preview of Drizzle creates the same tables and columns as the preview that Graphvein checked.",
+      "title": "Versions checked"
+    },
+    {
+      "folded_into": null,
       "id": "GO-V1",
       "source": "models",
       "text": "The program and its database tool have the versions that the project's files name.",
@@ -577,6 +584,13 @@
     },
     {
       "folded_into": null,
+      "id": "TA-V6",
+      "source": "table_access",
+      "text": "The object that the function calls is the Prisma client that other code of the same package imports from the package that makes it.",
+      "title": "Client handed on"
+    },
+    {
+      "folded_into": null,
       "id": "SB-V1",
       "source": "table_access",
       "text": "The Supabase project that the code talks to is the one that this project's migrations describe.",
@@ -611,13 +625,13 @@
       "title": "Same client from code outside the repository"
     }
   ],
-  "extractor": "extractors-72",
+  "extractor": "extractors-73",
   "index": {
     "contract_version": 1,
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "repository": "fixture",
@@ -2798,6 +2812,15 @@
         "branch": null,
         "source": "models",
         "summary": "explicit (literal) column names are never converted (oracle: explicitName kept); index and primary/foreign key generated names use the converted names, unique generated names the pre-casing names",
+        "tool": "drizzle"
+      },
+      "DR-K4": {
+        "assumptions": [
+          "DR-V7"
+        ],
+        "branch": null,
+        "source": "models",
+        "summary": "the tables, columns, types, keys and actions as for 0.x; the name of an index, a primary key, a unique constraint or a foreign key only when the code writes it",
         "tool": "drizzle"
       },
       "DR-P1": {

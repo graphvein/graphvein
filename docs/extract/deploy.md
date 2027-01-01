@@ -39,6 +39,9 @@ Attributes (values as written, `null` when absent):
 | `build_context` | the context resolved against the compose file's directory, repository-relative; absent when interpolated, absolute, remote (URL, `git@`) or outside the repository; `.` when `build` gives no context (the specification's default, per file) |
 | `build_dockerfile` | `dockerfile` resolved against `build_context`; absent when not written (the context's default `Dockerfile` is not assumed), interpolated, absolute or unresolvable. `dockerfile_inline` is not read |
 | `depends_on` | names, short (list) or long (mapping) form |
+| `expose` | the ports open to the other services only, as written; absent when none |
+| `own_command` | true when the service sets a `command` or an `entrypoint`; absent otherwise |
+| `names_files` | the Compose files this file includes or extends, as paths; absent when none |
 | `ports` | short entries `{as_written, interpolated, line}`, long entries `{target, published, protocol, host_ip, interpolated, line}`; a member of a long entry is absent when it is not written |
 | `network_mode` | as written; absent when not written |
 | `environment_urls` | DC-S2 entries `{name, scheme, host, interpolated}` |
@@ -55,7 +58,8 @@ Attributes (values as written, `null` when absent):
 `platform` (`--platform=`), `image` and its split as above, `from_stage`
 (the alias of an earlier stage the `FROM` names, case-insensitive; then the
 image is not split), `expose` (the `EXPOSE` words of the stage, as
-written) and `interpolated`.
+written), `own_start` (true with an `ENTRYPOINT` or `CMD` in the stage, absent
+otherwise) and `interpolated`.
 
 ## Rows
 

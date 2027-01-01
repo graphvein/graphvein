@@ -1,0 +1,400 @@
+{
+ "electron": "45.8.1",
+ "calls": {
+  "src/page/app.ts#callLoad": {
+   "hits": [
+    {
+     "channel": "notes:load",
+     "at": [
+      "src/main/index.ts:14"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callClose": {
+   "hits": [
+    {
+     "channel": "notes:closed",
+     "at": [
+      "src/main/index.ts:18"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callVersion": {
+   "hits": [
+    {
+     "channel": "app:version",
+     "at": [
+      "src/main/index.ts:26"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callTheme": {
+   "hits": [
+    {
+     "channel": "app:theme",
+     "at": [
+      "src/main/index.ts:30"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callOpen": {
+   "hits": [
+    {
+     "channel": "files:open",
+     "at": [
+      "src/main/index.ts:31"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callCloseFile": {
+   "hits": [
+    {
+     "channel": "files:close",
+     "at": [
+      "src/main/index.ts:32"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callAnyChannel": {
+   "hits": [
+    {
+     "channel": "window:maximize",
+     "at": [
+      "src/main/register.ts:16",
+      "src/main/index.ts:51"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callTable": {
+   "hits": [
+    {
+     "channel": "table:write",
+     "at": [
+      "src/main/register.ts:20",
+      "src/main/index.ts:51"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callToolkit": {
+   "hits": [
+    {
+     "channel": "table:read",
+     "at": [
+      "src/main/register.ts:20",
+      "src/main/index.ts:51"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callBoth": {
+   "hits": [
+    {
+     "channel": "clipboard:copy",
+     "at": [
+      "src/main/register.ts:24",
+      "src/main/register.ts:23",
+      "src/main/index.ts:51"
+     ]
+    },
+    {
+     "channel": "clipboard:paste",
+     "at": [
+      "src/main/register.ts:24",
+      "src/main/register.ts:23",
+      "src/main/index.ts:51"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callLater": {
+   "hits": [
+    {
+     "channel": "app:ready",
+     "at": [
+      "src/main/index.ts:22"
+     ]
+    },
+    {
+     "channel": "app:ready",
+     "at": [
+      "src/main/index.ts:23"
+     ]
+    },
+    {
+     "channel": "app:ready",
+     "at": [
+      "src/main/index.ts:23"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/page/app.ts#callListen": {
+   "hits": [],
+   "failure": ""
+  },
+  "src/page/app.ts#callPlatform": {
+   "hits": [],
+   "failure": ""
+  },
+  "src/page/app.ts#callUnknownMember": {
+   "hits": [],
+   "failure": ""
+  },
+  "src/page/app.ts#callSave": {
+   "hits": [
+    {
+     "channel": "notes:save",
+     "at": [
+      "src/main/index.ts:15"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callReady": {
+   "hits": [
+    {
+     "channel": "app:ready",
+     "at": [
+      "src/main/index.ts:22"
+     ]
+    },
+    {
+     "channel": "app:ready",
+     "at": [
+      "src/main/index.ts:23"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callFirstRun": {
+   "hits": [
+    {
+     "channel": "app:first-run",
+     "at": [
+      "src/main/index.ts:19"
+     ]
+    },
+    {
+     "channel": "app:first-run",
+     "at": [
+      "src/main/index.ts:19"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callShell": {
+   "hits": [
+    {
+     "channel": "app:shell",
+     "at": [
+      "src/main/index.ts:38"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callOneWay": {
+   "hits": [
+    {
+     "channel": "app:one-way",
+     "at": [
+      "src/main/index.ts:42"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callWrongWay": {
+   "hits": [],
+   "failure": "No handler registered for 'app:one-way'"
+  },
+  "src/preload/index.ts#callMissing": {
+   "hits": [],
+   "failure": "No handler registered for 'app:missing'"
+  },
+  "src/preload/index.ts#callFilesList": {
+   "hits": [
+    {
+     "channel": "files:list",
+     "at": [
+      "src/main/files.ts:5",
+      "src/main/index.ts:50"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callFilesStat": {
+   "hits": [
+    {
+     "channel": "files:stat",
+     "at": [
+      "src/main/files.ts:7",
+      "src/main/index.ts:50"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callTray": {
+   "hits": [
+    {
+     "channel": "tray:show",
+     "at": [
+      "src/main/tray.ts:7",
+      "src/main/index.ts:55"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callTitle": {
+   "hits": [
+    {
+     "channel": "window:title",
+     "at": [
+      "src/main/window.ts:5",
+      "src/main/index.ts:52"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callTrusted": {
+   "hits": [
+    {
+     "channel": "trusted:read",
+     "at": [
+      "src/main/trusted.ts:5",
+      "src/main/index.ts:53"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callPing": {
+   "hits": [
+    {
+     "channel": "trusted:ping",
+     "at": [
+      "src/main/trusted.ts:12",
+      "src/main/index.ts:54"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callAsk": {
+   "hits": [
+    {
+     "channel": "updates:ask",
+     "at": [
+      "src/main/updates.ts:16"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callCopy": {
+   "hits": [
+    {
+     "channel": "clipboard:copy",
+     "at": [
+      "src/main/register.ts:24",
+      "src/main/register.ts:23",
+      "src/main/index.ts:51"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callRestore": {
+   "hits": [
+    {
+     "channel": "window:restore",
+     "at": [
+      "src/main/register.ts:16",
+      "src/main/index.ts:51"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callEither": {
+   "hits": [
+    {
+     "channel": "files:list",
+     "at": [
+      "src/main/files.ts:5",
+      "src/main/index.ts:50"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "src/preload/index.ts#callTestOnly": {
+   "hits": [],
+   "failure": "No handler registered for 'test:only'"
+  },
+  "src/preload/index.ts#callHost": {
+   "hits": [],
+   "failure": ""
+  },
+  "src/main/index.ts#callReload": {
+   "hits": [
+    {
+     "channel": "app:reload",
+     "at": [
+      "src/main/index.ts:45"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "heard": [
+  {
+   "channel": "updates:progress",
+   "at": [
+    "src/preload/index.ts:41",
+    "src/preload/index.ts:71"
+   ]
+  },
+  {
+   "channel": "updates:answer",
+   "at": [
+    "src/preload/index.ts:42",
+    "src/preload/index.ts:71"
+   ]
+  },
+  {
+   "channel": "updates:answer",
+   "at": [
+    "src/preload/index.ts:42",
+    "src/preload/index.ts:71"
+   ]
+  }
+ ]
+}

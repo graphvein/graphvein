@@ -207,11 +207,12 @@ func argument(c *facts.ClientCall, param int, prop string) (e facts.RouteExpr, w
 		return a, true, true
 	}
 	if a.Spread() {
-		// The entries after the last spread are the ones that count.
+		// The entries after the last spread that may hold the property are
+		// the ones that count.
 		found := false
 		for _, k := range a.Keywords() {
 			if k.Name == "" {
-				found = false
+				found = found && !mayAdd(k.Value, prop)
 			} else if k.Name == prop {
 				e, found = k.Value, true
 			}
@@ -220,6 +221,32 @@ func argument(c *facts.ClientCall, param int, prop string) (e facts.RouteExpr, w
 	}
 	e, ok = a.Properties()[prop]
 	return e, false, ok
+}
+
+// mayAdd reports whether an entry of an object literal that is no pair may
+// give the object the property prop. A spread of an object literal, also behind a condition
+// (`...(x === undefined ? {} : { x })`, `...(x && { x })`), adds the keys that
+// are written in it and no others.
+func mayAdd(e facts.RouteExpr, prop string) bool {
+	if list, ok := spreadOf(e); ok {
+		return mayHold(list, prop)
+	}
+	return true
+}
+
+func mayHold(e facts.RouteExpr, prop string) bool {
+	switch parts := e.Parts(); {
+	case e.Kind == "ternary_expression" && len(parts) == 3:
+		return mayHold(parts[1], prop) || mayHold(parts[2], prop)
+	case e.Kind == "binary_expression" && e.Operator() == "&&" && len(parts) == 2:
+		return mayHold(parts[1], prop)
+	case e.Kind != "object":
+		return true
+	}
+	if _, ok := e.Properties()[prop]; ok {
+		return true
+	}
+	return slices.ContainsFunc(e.Keywords(), func(k facts.RouteKeyword) bool { return k.Name == "" && mayAdd(k.Value, prop) })
 }
 
 // forward records that the function around a call hands one of its own
@@ -291,7 +318,8 @@ func (l *linker) carried(file string, c *facts.ClientCall, g guard) (out guard, 
 		if given {
 			return guard{}, excluded
 		}
-		if !a.Spread() && !computed {
+		added := slices.ContainsFunc(a.Keywords(), func(k facts.RouteKeyword) bool { return k.Name == "" && mayAdd(k.Value, g.prop) })
+		if !computed && (!a.Spread() || !added) {
 			return guard{}, met
 		}
 	case a.Kind == "identifier":

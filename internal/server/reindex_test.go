@@ -24,9 +24,11 @@ import (
 	"github.com/graphvein/graphvein/internal/egress"
 	"github.com/graphvein/graphvein/internal/ingest"
 	"github.com/graphvein/graphvein/internal/parse/parsetest"
+	"github.com/graphvein/graphvein/internal/shownhash"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/store/postgres"
 	"github.com/graphvein/graphvein/internal/store/sqlite"
+	"github.com/graphvein/graphvein/internal/workspace"
 )
 
 // holderEnv makes the test binary hold an index lock, as a separate
@@ -48,6 +50,7 @@ func TestMain(m *testing.M) {
 		fmt.Println("held")
 		time.Sleep(time.Hour)
 	}
+	shownhash.Plain() // the goldens hold the stored hashes; TestShownHashes has the keyed ones
 	os.Exit(parsetest.Main(m))
 }
 
@@ -628,7 +631,7 @@ func TestIndexRunConflicts(t *testing.T) {
 		}
 
 		// This server's own job, stopped in the cache phase.
-		decodeRun(t, h.post(), http.StatusAccepted)
+		decodeRun(t, h.do(http.MethodPost, indexRunPath, `{"force": true}`, jsonHeader), http.StatusAccepted)
 		<-g.reached
 		rec = h.post()
 		if code := runErrorCode(t, rec, http.StatusConflict); code != "index_locked" || !strings.Contains(rec.Body.String(), "this server") {
@@ -915,4 +918,40 @@ func TestIndexRunShutdown(t *testing.T) {
 			t.Fatalf("code %q", code)
 		}
 	})
+}
+
+// TestRunFindsNothingChanged: a second run of an unchanged folder keeps the
+// stored run and says so, status says when that was, and force indexes again.
+func TestRunFindsNothingChanged(t *testing.T) {
+	root := indexedFolder(t, "alpha")
+	f := newWSFixture(t, sqliteOpen, nil)
+	a := f.register(workspace.KindRepository, "alpha", root)
+	ws := "?ws=" + url.QueryEscape(a.ID)
+	run := func(body string) *jobDoc {
+		t.Helper()
+		f.json(http.MethodPost, indexRunPath+ws, body, http.StatusAccepted, nil)
+		return waitJob(t, f, a.ID, jobCommitted).Job
+	}
+	var st statusResponse
+	first := run(`{"force": true}`)
+	f.json(http.MethodGet, "/api/v0/status"+ws, "", http.StatusOK, &st)
+	if first.Unchanged || st.Index.CheckedAt != "" {
+		t.Fatalf("the first run %+v, checked at %q", first, st.Index.CheckedAt)
+	}
+	second := run("{}")
+	if !second.Unchanged || second.Run.ID != first.Run.ID || second.Run.FinishedAt != first.Run.FinishedAt {
+		t.Fatalf("the second run %+v, want the run of %+v", second, first.Run)
+	}
+	f.json(http.MethodGet, "/api/v0/status"+ws, "", http.StatusOK, &st)
+	if st.Index.CheckedAt == "" || st.Index.LastRun.FinishedAt != first.Run.FinishedAt {
+		t.Fatalf("status after it: %+v", st.Index)
+	}
+	if third := run(`{"force": true}`); third.Unchanged || third.Run.ID == first.Run.ID {
+		t.Fatalf("a forced run %+v", third)
+	}
+	for _, body := range []string{"", "null", "[]", `{"force": 1}`, `{"other": true}`, `{"link_pass_only": true}`, "{} {}"} {
+		if rec := f.do(http.MethodPost, indexRunPath+ws, body, nil); rec.Code != http.StatusBadRequest {
+			t.Errorf("body %q: %d", body, rec.Code)
+		}
+	}
 }

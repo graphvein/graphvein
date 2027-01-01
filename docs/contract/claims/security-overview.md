@@ -20,14 +20,14 @@ part of an error text. Places are stored on the file's node in the attribute
 "provenance", "confidence", "assumes"}]}`
 with `service` (SO-2), `setting` (SO-7), `condition` (SO-5), `local` (SO-3,
 SO-7: an address on `localhost` or a loopback address), `to_replace` (SO-3 to
-SO-7: the text asks to be replaced, such as `replace-me` or `changeme`, or repeats the name it is given to) and
+SO-7: the text asks to be replaced, such as `replace-me` or `changeme`, or starts with the name it is given to) and
 `public` (SO-2) where they apply.
 
 ### How sure a place is
 
 | `assumes` | Rows | Confidence | From | Assumption |
 |---|---|---|---|---|
-| `by_name` | SO-3 to SO-7, SO-24, SO-25 | 0.9 | 57 of 60 places of the second judged sample held a password, token or key, private keys and tokens of known services left out: the lower bound of the 95% Wilson interval, rounded to one decimal | Graphvein recognises passwords by their name and form, so a place may hold something else. |
+| `by_name` | SO-3 to SO-7, SO-24, SO-25 | 0.6 | 46 of 60 places that the count shows (code, build and deployment; tests, examples and documentation left out) held a password, token or key, judged by somebody who did not build the rules; the others were stand-ins, examples that a script prints, names and references: the lower bound of the 95% Wilson interval, rounded to one decimal | Graphvein recognises passwords by their name and form, so a place may hold something else. |
 | `by_format` | SO-1, SO-2 | 0.6 | 10 of 10 places of both judged samples (8 private keys, 2 tokens): the band of 5 to 29 claims, at most 0.6 | Graphvein recognises private keys and tokens of known services by their format, so a place may hold a text that only looks like one. |
 
 ### Names and values
@@ -50,6 +50,21 @@ and an address whose user and password are words in capitals (`USER:PASSWORD`).
 In code, neither is a UUID under a name that ends in `Passwords` (the identifier of
 a product, `ApplePasswords`), nor the class a highlighter gives a piece of a
 program (`token: "delimiter.curly"`).
+Nor is a value whose own words say that it stands for one: written words only (a
+word has at most two digits), and one of them is `mock`, `fake`, `dummy` or `stub`,
+or, for a key or a token outside a deployment file, `test`, `example` or `sample`
+(`mock-api-key`, `load-test`). A password `test` stays: programs run with it. In
+code, a name built from an earlier word of the name it is given to is none either
+(`grant_expert_credential: "expert_admin"`), nor is a text that says there is none
+(`no-authentication`), nor a fallback that ends by saying that nothing is set (`no` or
+`not` with `set`, `defined`, `configured` or `provided`: `NO-DEFINED`, `token not
+configured`). A text in capitals that is or ends with the name it is given to only names
+the variable that replaces it; the prefix a bundler wants (`VITE_`, `NEXT_PUBLIC_`) does
+not count, and both have several words (`VITE_SENTRY_DSN=SHOP_SENTRY_DSN`). `env(NAME)` in
+Supabase's `config.toml` is a reference. What a script prints to the terminal with `echo`
+or `printf` gives nothing a value (`echo "Example: export DB_PASSWORD=text"`); it does
+where the output goes into a file, to another command or into a variable, and where the
+printed text is `NAME=value` and nothing else. A view hides all of these in the code all the same.
 `private`, `public`, `hashed` and the like count under a password's name only.
 
 | Row | Form | Claim | Nothing is stated for |
@@ -57,16 +72,57 @@ program (`token: "delimiter.curly"`).
 | SO-1 | a block `BEGIN ... PRIVATE KEY` with its end and a body of at least 60 characters | `private_key`, at its first line | a header alone; a body that is dots, one repeated sign or a sentence; public keys and certificates |
 | SO-2 | a text of a form that one service gives its tokens (closed list: AWS, GitHub, GitLab, Slack, Discord, Telegram, Stripe, Google, Anthropic, OpenAI, SendGrid, npm, PyPI, Hugging Face, DigitalOcean) or a signed token (JWT, three parts) | `service_token` with the service; `public` for a JWT whose own claims say `iss: supabase` and `role: anon`, and for a Google key that is the `apiKey` of a Firebase configuration or whose name says Firebase | the example of a service's documentation, repeated or counted signs; keys meant to be public (`pk_live_...`, a Sentry address); a JWT in a test; lock files |
 | SO-3 | an address with a password as a whole literal or value: a URL, Go's `user:password@tcp(host)`, a connection string with host and password | `address`, under the name it is given to | an address inside a sentence; a password that is a variable; an `@` behind the first `/`, `?` or `#`, as in `http://localhost:5173/@vite/client`; a host that only shows a form (`host`, `example.com`) |
-| SO-4 | code: a secret name is given one whole literal, PHP's `$name` and `define('NAME', ...)`, RSpec's `let(:name) { "text" }` and the `default` of a Terraform `variable` included, without spaces, also through `[]byte("...")`, `"...".to_string()`, `SecretStr("...")` and the like | `fixed_value` | any other call, a literal in pieces, a template, a type, a message key, a field name, a header, a selector, a stored hash, a text that masks (`__REDACTED__`), the name of a stored entry (`app_access_token_v2`), one lower-case word given to a member of an object whose name is no password's and not written like a setting (`secret: "renew"`; in tests it counts), a comment |
+| SO-4 | code: a secret name is given one whole literal, PHP's `$name` and `define('NAME', ...)`, RSpec's `let(:name) { "text" }` and the `default` of a Terraform `variable` included, without spaces, also through `[]byte("...")`, `"...".to_string()`, `SecretStr("...")` and the like | `fixed_value` | any other call, a literal in pieces, a template, a type, a message key, a field name, a header, a selector, a stored hash, a text that masks (`__REDACTED__`), the name of a stored entry (`app_access_token_v2`), one lower-case word given to a member of an object whose name is no password's and not written like a setting (`secret: "renew"`; in tests it counts), a comment; the password `android` in a Gradle file, which is that of every debug key; a media type (`relay-access+jwt`); a text in capitals with underscores that ends like the name of a secret (`SHOP_CLIENT_SECRET`; `ACME2024SECRET` counts); a text that says the name again with a word or an algorithm in it (`CLOUD_PRIVATE_KEY = "cloud-ed25519-private-key"`), for a key or token; one lower-case word under `authorization` |
 | SO-5 | code: as SO-4, and the literal is one branch of a condition | `fixed_value` with `condition` | - |
 | SO-6 | Compose, `.env`, Dockerfile, properties, ini, toml, YAML, a script's `NAME=value`: a secret name with a fixed value | `fixed_value` | `${NAME}`, `${NAME:?text}`, `${NAME:-}`; `true`, `read`, `write`, `none`, `inherit`; a number of at most 6 digits, unless the name is a password's and it has 3 or more; a path; a duration; a number under a name that ends in `TOKENS`; a reference (`arn:`, `op://`, `vault:`); YAML that shows or describes a value (`example`, `description`, `permissions`); `encryptedData` of a SealedSecret |
 | SO-7 | the text used when a variable is not set: `${NAME:-text}`, Spring's `${name:text}`, `process.env.NAME \|\| 'text'`, `getenv("NAME", "text")`, `getOrDefault`, `setdefault`, Rust's `env::var("NAME").unwrap_or("text")`, a schema's `.default('text')` | `fixed_value` or `address`, with `setting` | an empty default; the name of a further variable, given to a function of the program that reads one (`requireEnv("API_KEY", "ACCESS_KEY")`); `${NAME-text}` outside Compose, env files, Dockerfiles and scripts, where the dash belongs to the name |
-| SO-8 | the path, the content and the use of the file | the group its places are counted in: `test`, `example`, `documentation`, `ci`, `deployment`, `code`, the first that fits (table below); `tests.*` and `docs.*` of `graphvein.yaml` apply | - |
+| SO-8 | the path, the content and the use of the file | the group its places are counted in: `test`, `example`, `documentation`, `ci`, `deployment`, `code`, the first that fits (table below); `tests.*` and `docs.*` of `graphvein.yaml` and the files of [test-code.md](test-code.md) apply; a place in a Rust module or function under `#[cfg(test)]` has `in_test` and counts in `test` | - |
 | SO-20 | the name of a place | the name as written | no name: one over 80 characters or random-looking; a name in a map or section called tokens, users, keys, accounts, sessions or passwords, unless it is a usual field (`password`, `api_key`) or written like a setting (`DB_PASSWORD`); a key written as a literal in a program (JSON and PHP excepted) or a word of prose, unless it is a usual field or several words without a digit or dash; the text before the colon in `user:token` |
 | SO-21 | how much of a file is read | `part` with `long_lines` (a program's lines over 5,000 characters are left out) or `too_large` (over 2 MB); private keys and tokens of services are looked for in all of it | a file read in full: nothing |
 | SO-24 | a browser test types a literal into a password field: `locator("#password").fill("text")`, `page.fill("#password", "text")`, `type(getByLabel("Password"), "text")`, `fill_in "Password", with: "text"` | `fixed_value` without a name | a field found by a variable; a field whose selector or label does not say password; a key such as `{enter}` |
 | SO-25 | a command holds a user and a password in one argument: `curl -u user:text`, `printf "user:text" \| base64` | `fixed_value` without a name | a variable in the password; the option on another line than `curl`; any other command |
 | SO-D | everything else, a random-looking text without a secret name included | nothing | - |
+
+### What a view of the file hides
+
+A view of a file shows "*" for every character of a value, column for column
+(ADR 0157, `secretplaces.Ranges`). These rows only hide: none makes a place. They read
+the file as it is now, after what the source view hides line by line (ADR 0122).
+
+One rule stands over the rows. Where a secret name stands in the place of a name (an
+identifier, a key, a column, an option, a label, or a literal that is itself a secret
+name), every literal or word of the same statement, pair, row or line that could be its
+value is hidden. In doubt it is hidden. What can't be a value is a closed list:
+
+- a reference or a placeholder: `${X}`, `{{ token }}`, `$1`, `%s`, `@name`, `<your-token>`, `<< parameters.token >>`;
+- a type or a keyword, in a schema or a query of GraphQL also `String!` and `[Key!]!`, `true`, `false`, `null`, `inherit`, a duration, a date;
+- a path, a file name, an address without credentials, the version or place of another
+  part (`workspace:*`, `#/components/headers/X`);
+- under a name that is no password, a sentence; under any name, one with a break of lines
+  and four words in a line;
+- the name of another setting, in capitals with an underscore;
+- an identifier of the program outside a literal.
+
+| Row | Form | Hidden | Shown |
+|---|---|---|---|
+| HM-1 | a place of SO-1 to SO-7, SO-24, SO-25, whatever the group of the file, a signed token in a test included | its text; of an address the password; the rest of the line when the text is written in another way there | a text of an example file that only shows where a value goes |
+| HM-2 | env files, Dockerfiles, Makefiles, nginx, properties, ini, toml, YAML, scripts: the value of a secret name, also over several lines (a block, quotes, `"""`, a backslash at the end, `<<EOF`), in a list or a map of secrets, in `name: ...` with `value: ...`, behind an alias, below it as `key:` or `value:`, and every member of `data` and `stringData` of a Kubernetes `Secret`; a short token in the path of an address. A YAML file with templates (Helm) is read a second time with each `{{ ... }}` as a reference; a literal inside one is hidden on the line of a secret name, under any key of a `Secret`, behind a secret name in `dict` and as the password of a `printf` address. `<<EOF` opens a text only when a later line is its closing word alone | the value on all its lines | the closed list; the name of a secret |
+| HM-3 | programs and JSON: what a secret name is given, in pieces, over several lines, in a branch or a list; `"name": ..., "value": ...`; a secret name as a literal and the literal behind it (`put("password", "...")`, `ENV["X"] \|\|= "..."`); `#define NAME "..."`, `NAME{"..."}`; any sign that gives a value (`=`, `:=`, `\|\|=`, `??=`, `<-`, `=>`, `:`), also behind a type, brackets or accessors (`password[32] = "..."`, `Password { get; set; } = "..."`), and a block or call that only holds the literal (`by lazy { "..." }`, `SecretStr("...")`, `%q(...)`); an argument by position of a login (`new Sequelize`, `login`, `createConnection`); the first argument of a call that takes a token (`requireToken("...")`); the default of an option | the literals; a number under the name of a password | what another call is given, a message, a selector |
+| HM-4 | comments, prose, tables of Markdown and CSV, SQL, markup, and texts with a name and a value in them: `# DB_PASSWORD=...`, `**Password:** ...`, `the password is ...`, `--password ...`, `-p...` of MySQL's commands, `curl -u user:...`, `Authorization: Bearer ...`, `INSERT INTO t (password) VALUES (...)`, `<input type="password" value="...">`; a command that sets a variable (`set -x`, `setx`); the password of an address up to its last `@` | the value: one with a digit or a sign, a word at the end of its line, or any word behind `NAME=` | a word inside a sentence |
+| HM-5 | the text of HM-1 to HM-4 elsewhere in the file, as a whole word | the text | fewer than six characters, fewer than twelve without a digit or a sign, a word of ordinary letters, usual names (`postgres`), a text that also stands under a name that is no secret, and in a program a word outside literals and comments |
+| HM-6 | a file the reader fails on | every line | - |
+| HM-7 | what an answer says besides the text | the hash of a file or a node is keyed with a key the program makes at its start; the text search compares the hidden text only, so a right guess and a wrong one cost the same. `graphvein.yaml` and its previews keep the hash of a marked function or a route as its text is shown, and of a hop without its texts, when there is a hidden part | the plain hash of an older entry, until the next edit |
+
+Limits, each with a fixture that shows it: an argument by position of a call that is no
+login (`WiFi.begin("net", "...")`, `DBI->connect($dsn, "u", "...")`), what another call is
+given (`hash("...")`, `Some("...")`, `hmacShaKeyFor("...")`), a word inside a sentence (`the password is
+...` in the middle of prose, "Log in with `admin` / `...`"), three words or more under a name
+that is no password, a user and a password in a block or a line without a name (`bob ...` in a
+Caddyfile, `admin:...` in a block), a value under an ordinary name (`Cookie`, `GREETING`), and
+a password with white space in an address. Files over
+2 MB are read line by line only; of a line over 8 KB the part behind the first 8 KB is
+read by the rows alone, and over 64 KB that part is hidden whole. A portable index file holds the plain
+hashes, because the index compares files with them.
 
 Groups (SO-8) follow the folder and the use of a file, not its ending.
 `testscope.GroupOf` holds the one table. Test scope and documentation scope
@@ -176,6 +232,6 @@ counted.
 | SV-8 | a `graphvein.yaml` that does not load stops nothing: its folders of tests and documentation are not applied, and `config_error` gives the error without what it quotes of the file |
 | SV-9 | every row of `passwords` and every entry of `first` about one has `provenance: inferred`, its `confidence` and the id of its `assumption`. The kind's `assumptions` state each once with its text, the confidence, the judged claims it comes from (`right` of `judged`) and the number of listed rows it covers. An exported file states each once, with an id the rows name. Rows of `ports` are facts and have none of these |
 | SV-10 | the first kind is `login_checks`: `login` has the counts of `GET /api/v0/access` (rows LC-*), with the user's marks of `graphvein.yaml` applied. `writes`, `open_on_purpose` and `only_behind_checks` are parts of `none_seen`; `writes_complete` is false when the code of some route without a check was not read to its end, so that more may write. The kind has no `rows` and no `groups`: `GET /api/v0/access` lists the routes, and the keys of its entries in `first` are their identities. Without a route outside tests the text says so with the number of files read |
-| SV-11 | the kind `outside_systems`: `count` is the number of hosts called from code, deployment files and CI, `not_known` the number of calls of SO-11 there. A host has one row for them and one for each other group that calls it. `rows` are the hosts, those not encrypted first; `calls_not_known` the calls. The line says how many are not encrypted or "none seen unencrypted", and beside it what is not known and not read. `read.left_out` names the client code that is not read (`clients_not_read`: UC-C2 and UC-C6 to UC-C17 and requests of UC-C1 to UC-C5 without a host, but not a request to a path of its own server) and the addresses of SO-27 (`base_class`) |
-| SV-12 | a host's `routes` are the production routes whose handler, or a step before it, leads to one of its calls through stored `calls` edges. No route found says nothing: calls are not all followed. `routes_known` is false when the host is called by a class of SO-26 or a client that is not read, or when some route's handler is written in place (`inline_handlers` in `read.left_out`): its calls are not stored |
+| SV-11 | the kind `outside_systems`: `count` is the number of hosts called from code, deployment files and CI, `not_known` the number of calls of SO-11 there. A host has one row for them and one for each other group that calls it. `rows` are the hosts, those not encrypted first; `calls_not_known` the calls. The line says how many are not encrypted or "none seen unencrypted", and beside it what is not known and not read. `read.left_out` names the client code that is not read (`clients_not_read`: UC-C2 and UC-C6 to UC-C17 and requests of UC-C1 to UC-C5 without a host, but not a request to a path of its own server) and the addresses of SO-27 (`base_class`), and the SDKs of outside systems whose requests are not read (`sdks`, the line of row FN-S11 of frameworks-not-read.md: "Found, not read: Stripe (6 files). Its requests are not listed.") |
+| SV-12 | a host's `routes` are the production routes whose handler, or a step before it, leads to one of its calls through stored `calls` edges. No route found says nothing: calls are not all followed. `routes_known` is false when the host is called by a class of SO-26 or a client that is not read, or when some route's handler is written in place (`inline_handlers` in `read.left_out`) or is no function that was found in the repository, such as `pprof.Index` (`handlers_not_found`): its calls are not stored |
 | SV-13 | the kind `uncalled_routes`: `count` is the number of routes of SO-15, `not_known` that of every other verdict; `rows` hold both. The sentence of each verdict is a note |

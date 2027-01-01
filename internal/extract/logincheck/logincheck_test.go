@@ -181,6 +181,8 @@ func TestWhy(t *testing.T) {
 	cases := map[string]func(w *Way){
 		"Line 77 calls parseRequest with skipAuth: true, which turns its login check off.":                                                     func(w *Way) { w.AddOff(at("parseRequest", 77), "skipAuth: true"); w.ReadToEnd() },
 		"Graphvein read the handler and everything that runs before it and found no login check.":                                              func(w *Way) { w.ReadToEnd() },
+		"The handler belongs to the package net/http/pprof. Graphvein read everything that runs before it and found no login check.":           func(w *Way) { w.ReadToPackage("net/http/pprof") },
+		"This route serves files. Graphvein read everything that runs before it and found no login check.":                                     func(w *Way) { w.ReadToPackage(OutsideFiles) },
 		"Line 45 calls authenticateMcpRequest, which may refuse a request without a login. Its answer is only decided while the program runs.": func(w *Way) { w.AddReason(CauseStatus, at("authenticateMcpRequest", 45), "") },
 		"OpenApiValidator (server/index.ts:239) only looks whether the cookie connect.sid or the header X-Api-Key is there, not whether it is valid.": func(w *Way) {
 			w.AddReason(CausePresence, Step{Name: "OpenApiValidator", File: "server/index.ts", Line: 239, Place: PlaceApp}, "the cookie connect.sid or the header X-Api-Key")
@@ -224,5 +226,26 @@ func TestReasonTexts(t *testing.T) {
 			}
 			seen[text] = c
 		}
+	}
+}
+
+// TestFirstReason checks that a step whose name says that it does something
+// else than look for a login stands behind the others.
+func TestFirstReason(t *testing.T) {
+	for name, last := range map[string]bool{"RequestBodyLimitMiddleware": true, "bodyLimit": true, "compression": true, "GZipMiddleware": true, "cors": true, "CORSMiddleware": true, "requestLogger": true, "logRequests": true, "access_log": true,
+		"get_user_id": false, "login": false, "logout": false, "catalog": false, "corsair": false, "blogger_auth": false, "authLogger": false, "tokenLimit": false, "limiter": false, "": false} {
+		r := withTexts(Result{Reasons: []Reason{{Cause: CauseFunction, Name: name}, {Cause: CauseOverride, Name: "current"}}})
+		if got := r.Reasons[1].Name == name; got != last {
+			t.Errorf("%q stands last: %v, want %v", name, got, last)
+		}
+	}
+	for name, first := range map[string]bool{"requires_user": true, "auth.get_user_id": true, "requireLogin": true, "get_db_session": false, "rateLimiting.contentApiKey": false, "author_of": false, "parse": false} {
+		r := withTexts(Result{Reasons: []Reason{{Cause: CauseFunction, Name: "_session_id.set", Place: PlaceApp}, {Cause: CauseOverride, Name: name, Place: PlaceDependency}}})
+		if got := r.Reasons[0].Name == name; got != first {
+			t.Errorf("%q stands first: %v, want %v", name, got, first)
+		}
+	}
+	if got := ReasonText(Reason{Cause: CausePath, Name: "web/middleware.ts", File: "web/middleware.ts", Line: 11}); got != "web/middleware.ts:11 runs only for some paths. Graphvein couldn't read whether this route is one of them." {
+		t.Error(got)
 	}
 }

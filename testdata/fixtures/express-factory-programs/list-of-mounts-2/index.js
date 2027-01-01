@@ -1,0 +1,1 @@
+const express=require('express'); const a=express(); a.get('/x',(q,s)=>s.send('R1')); const b=express(); b.get('/y',(q,s)=>s.send('R2')); const root=express(); [['/a',a],['/b',b]].forEach(([p,x])=>root.use(p,x)); root.listen(0);

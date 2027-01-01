@@ -73,7 +73,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Faccepted",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -256,7 +256,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Farticles",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -595,7 +595,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Farticles",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -944,7 +944,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#PUT%20%2Farticles%2F%3Aslug",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1177,7 +1177,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Farticles%2F%3Aslug%2Fcomments",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1440,7 +1440,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Fcomputed",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1612,7 +1612,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Fcustom",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1775,7 +1775,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Fdeep",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [
               {
@@ -2086,7 +2086,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Ffail",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2234,7 +2234,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Ffile",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2402,7 +2402,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Fhealth",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2585,7 +2585,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Flate",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2732,7 +2732,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Fmerge",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2993,7 +2993,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Fmissing%2F%3Aname",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3172,7 +3172,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Fmoved",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3331,7 +3331,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Fold",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3490,7 +3490,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Forders",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3729,7 +3729,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Fprofiles",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -3946,7 +3946,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Freplaced",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4130,7 +4130,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Freviews",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4453,7 +4453,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Fsessions",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4702,7 +4702,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Fsessions%2Floose",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -4903,7 +4903,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Fsignup",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5111,7 +5111,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Ftries",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5346,7 +5346,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#POST%20%2Fusers",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5609,7 +5609,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Fusers%2F%3Aid",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -5990,7 +5990,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/routes.ts#GET%20%2Fwrapped",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6198,7 +6198,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/validated.ts#POST%20%2Fpets",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6407,7 +6407,7 @@
           ],
           "resolution": "literal",
           "route": "route:v5/src/server.ts#POST%20%2Fq1",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6643,7 +6643,7 @@
           ],
           "resolution": "literal",
           "route": "route:v5/src/server.ts#POST%20%2Fq2",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -6868,7 +6868,7 @@
           ],
           "resolution": "literal",
           "route": "route:v5/src/server.ts#POST%20%2Fq3",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7040,7 +7040,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/plain.ts#GET%20%2Fcookie",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7165,7 +7165,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/plain.ts#POST%20%2Fecho",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7341,7 +7341,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/plain.ts#POST%20%2Fjoi",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7629,7 +7629,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fa1",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -7940,7 +7940,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fb1",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8151,7 +8151,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fb2",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8348,7 +8348,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fb3",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8615,7 +8615,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fb4",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -8891,7 +8891,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fb5",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9104,7 +9104,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp1",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9377,7 +9377,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fp10",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9581,7 +9581,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fp11",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9763,7 +9763,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fp12",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -9967,7 +9967,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp13",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10259,7 +10259,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fp14",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10503,7 +10503,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#GET%20%2Fp16",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10675,7 +10675,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp17",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -10937,7 +10937,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp18",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11210,7 +11210,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp19",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11448,7 +11448,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp2",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11697,7 +11697,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp20",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -11990,7 +11990,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp2b",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12245,7 +12245,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp2c",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12494,7 +12494,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp2d",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12739,7 +12739,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp3",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -12980,7 +12980,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp3b",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -13190,7 +13190,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp3c",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -13406,7 +13406,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp3d",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -13675,7 +13675,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp3e",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -13948,7 +13948,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp4",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -14197,7 +14197,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp5",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -14475,7 +14475,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp5a",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -14744,7 +14744,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp5s",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -15014,7 +15014,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp6",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -15290,7 +15290,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp7",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -15560,7 +15560,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp8",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -15840,7 +15840,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fp9",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -16078,7 +16078,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/probes.ts#POST%20%2Fq1",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

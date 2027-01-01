@@ -22,7 +22,7 @@ import { Suspense, lazy, useLayoutEffect, useMemo, useRef, useState, type ReactN
 
 import { httpArchitectureClient, type ArchitectureClient } from "@/api/architecture";
 import { ApiError } from "@/api/client";
-import { TRANSPORT_LABEL, endpointNoun, gapStatuses } from "@/api/categories";
+import { endpointNoun, gapStatuses, transportLabel } from "@/api/categories";
 import {
   INDEX_CHANGED,
   httpClient,
@@ -40,7 +40,7 @@ import { httpFlowClient, type FlowClient } from "@/api/flow";
 import { httpSourceClient, type SourceClient } from "@/api/source";
 import { CodePeek } from "@/components/CodePeek";
 import { ExportButton } from "@/components/export/ExportButton";
-import { API_AREAS, NotReadLines, notReadFrameworks } from "@/components/NotReadLine";
+import { NotReadNote } from "@/components/NotReadLine";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MIN_TOP, VerticalSplit } from "@/components/VerticalSplit";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -54,7 +54,7 @@ import { EntryDetailPane, EntryView } from "@/sections/api/EntryView";
 import { SharesCodeSection } from "@/sections/api/SharesCode";
 import { useFlow } from "@/hooks/useFlow";
 import { useLabelStyle } from "@/hooks/useLabels";
-import type { StatusView } from "@/hooks/useStatus";
+import { useDrawnUnchecked, type StatusView } from "@/hooks/useStatus";
 import { cn } from "@/lib/utils";
 import { counted } from "@/lib/words";
 import { replaceHash, useHash } from "@/router";
@@ -80,6 +80,7 @@ import { runOf } from "@/hooks/useSchemaSummary";
 import { entriesOfService, listedRows, listedServices, transportOfService } from "@/sections/api/serviceFilter";
 import { Toolbar, rootOptions } from "@/sections/api/Toolbar";
 import { ServiceAbsent, ServiceSelect, useServiceChoice, useServicesVersion } from "@/shell/service";
+import { formatCount } from "@/lib/count";
 
 // The Flow tab's chunk: imported on first use only (D5 gate: the entry
 // chunk contains neither React Flow nor ELK).
@@ -164,7 +165,8 @@ function Failure({ message, onRetry }: { message: string; onRetry: () => void })
 }
 
 function FreshnessBanner({ status }: { status: StatusView }) {
-  if (status.kind === "loading") return null;
+  const quiet = useDrawnUnchecked(status);
+  if (status.kind === "loading" || quiet) return null;
   if (status.kind === "ok") {
     const f = status.status.freshness;
     if (f.state === "fresh" || f.state === "not_indexed") return null;
@@ -172,7 +174,7 @@ function FreshnessBanner({ status }: { status: StatusView }) {
       const n = f.changed_count ?? f.changed_files.length;
       return (
         <Banner tone="warn" testId="stale-banner">
-          <b className="font-semibold">The index is stale: {n === 1 ? "1 file changed" : `${String(n)} files changed`} since it was built.</b>{" "}
+          <b className="font-semibold">The index is stale: {n === 1 ? "1 file changed" : `${n.toLocaleString("en-US")} files changed`} since it was built.</b>{" "}
           Counts, callers and lines below describe the last index; files that changed are marked. Run graphvein index to update.
         </Banner>
       );
@@ -217,7 +219,7 @@ function ListRail({
       <div className="flex rotate-180 items-center gap-2 whitespace-nowrap [writing-mode:vertical-rl]">
         {t !== undefined && (
           <span>
-            {TRANSPORT_LABEL[t.transport]} · {t.endpoint_count} {endpointNoun(t.transport, t.endpoint_count)}
+            {transportLabel(t.transport, t.frameworks)} · {formatCount(t.endpoint_count)} {endpointNoun(t.transport, t.endpoint_count, t.frameworks)}
           </span>
         )}
         {sel !== null && <span className="font-mono text-foreground">{sel}</span>}
@@ -457,7 +459,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
   const indexed = data !== null && data.index !== null && shown.length > 0;
   const allNone = indexed && service === null && shown.every(noneFound);
   const notReadRequest = useApiRequest(indexed ? JSON.stringify(["api-not-read", data.index?.finished_at ?? ""]) : null, (signal) => architectureClient.overview("production", { signal }));
-  const notRead = notReadRequest.state.kind === "ok" ? notReadFrameworks(notReadRequest.state.data.frameworks_not_read, API_AREAS) : [];
+  const notRead = notReadRequest.state.kind === "ok" ? notReadRequest.state.data.frameworks_not_read : null;
   const actions: CoverageActions = {
     openGap: (transport: Transport, category: GapCategory, root?: string | null) => {
       update({ gap: { transport, category }, ...(root !== undefined ? { root } : {}) });
@@ -620,7 +622,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
   if (params.sel === null) {
     detailBody = (
       <div className="grid h-full place-items-center px-6 py-10 text-center text-[13px] text-muted-foreground">
-        Select a route or command to see its handler and callers.
+        Select a {data?.transports.some((t) => t.frameworks.includes("electron")) === true ? "route or channel" : "route or command"} to see its handler and callers.
       </div>
     );
   } else if (entrySelected) {
@@ -719,7 +721,7 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
         shares={
           <SharesCodeSection
             shares={d.shares_code}
-            self={d.transport === "http" ? "route" : d.transport === "server_action" ? "action" : d.transport === "rpc" ? "procedure" : "command"}
+            self={d.transport === "http" ? "route" : d.transport === "server_action" ? "action" : d.transport === "rpc" ? "procedure" : endpointNoun(d.transport, 1, [d.endpoint.attributes.framework === "electron" ? "electron" : null])}
             depth={chainDepth}
             raised={raisedFor === callSel}
             onMore={() => {
@@ -861,16 +863,15 @@ export function ApiSection({ status, client = httpClient, sourceClient = httpSou
             )}
             {service === null && shown.length > 0 && shown.every(noneFound) && (
               <div className="rounded-xl border border-dashed px-4 py-2.5 text-[13px] text-muted-foreground" data-testid="none-found">
-                {noneFoundSentence(
-                  shown.map((t) => t.transport),
-                  data.scope,
-                )}
-                <NotReadLines frameworks={notRead} className="mt-1" testId="api-not-read-frameworks" />
+                {shown.some((t) => t.not_read === undefined) &&
+                  noneFoundSentence(
+                    shown.filter((t) => t.not_read === undefined).map((t) => t.transport),
+                    data.scope,
+                  )}
+                <NotReadNote value={notRead} place="api" className="mt-1" />
               </div>
             )}
-            {!allNone && notRead.length > 0 && (
-              <NotReadLines frameworks={notRead} className="flex flex-none flex-wrap gap-x-5 gap-y-0.5 px-1 text-[12.5px]" testId="api-not-read-frameworks" />
-            )}
+            {!allNone && <NotReadNote value={notRead} place="api" className="flex-none px-1" />}
           </>
         )}
         {service !== null && noRoute && (

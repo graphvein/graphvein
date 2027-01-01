@@ -1,0 +1,14 @@
+A service object that a container gives.
+-- main.js --
+require("electron");
+exports.sendShown = (window) => window.webContents.send("shown");
+-- preload.js --
+class ElectronService {
+  constructor() {
+    this.ipcRenderer = require("electron").ipcRenderer;
+  }
+}
+const container = new Map([["electron", new ElectronService()]]);
+const electron = container.get("electron");
+electron.ipcRenderer.on("shown", () => {});
+exports.call1 = () => electron.ipcRenderer.invoke("none");

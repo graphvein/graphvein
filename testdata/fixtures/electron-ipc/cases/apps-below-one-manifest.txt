@@ -1,0 +1,25 @@
+Two apps, electron named only at the root.
+run: apps/one apps/two
+-- package.json --
+{ "name": "root", "private": true, "devDependencies": { "electron": "45.8.1" } }
+-- apps/one/package.json --
+{ "name": "one", "main": "main.js" }
+-- apps/two/package.json --
+{ "name": "two", "main": "main.js" }
+-- apps/one/main.js --
+const { app, ipcMain } = require("electron");
+app.on("window-all-closed", () => app.quit());
+ipcMain.handle("save", () => 1);
+ipcMain.handle("one", () => 1);
+-- apps/two/main.js --
+const { app, ipcMain } = require("electron");
+app.on("window-all-closed", () => app.quit());
+ipcMain.handle("two", () => 1);
+-- apps/one/preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("save");
+exports.call2 = () => ipcRenderer.invoke("two");
+-- apps/two/preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("save");
+exports.call2 = () => ipcRenderer.invoke("two");

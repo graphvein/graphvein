@@ -10,8 +10,16 @@ conftest.py; its Go basename is *_test.go; or its JS/TS basename matches
 ?(*.)+(spec|test).?([mc])[jt]s?(x) or *.cy.{js,jsx,ts,tsx}. Rust cfg(test) bodies
 inside src, Cargo examples/benches and documentation examples are not included.
 
-Optional tests.include adds patterns; tests.exclude wins over both includes and
-built-ins. See [configuration](../config.md) for syntax and strict validation.
+An index run adds the files that the repository itself shows to be test code: those
+that the lists of vitest, jest and Playwright name, folders of end-to-end tests,
+`*.testkit.*` and story files, helpers that only tests import, Rust modules under
+`#[cfg(test)]`, and Go packages that import `testing` and that only tests import. A
+file that code outside the tests imports never counts. The rows are in
+[the claim contract](../contract/claims/test-code.md),
+[ADR 0146](../adr/0146-test-code-the-repository-names.md).
+
+Optional tests.include adds patterns; tests.exclude wins over includes, built-ins
+and the files the repository shows. See [configuration](../config.md) for syntax and strict validation.
 Configuration is applied every link pass, without changing scanner visibility
 or reparsing unchanged source.
 

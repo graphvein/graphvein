@@ -9,6 +9,13 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "backend.ts",
+      "message": "6 calls could not be resolved without a type checker (external=1, unknown=5)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "refused.ts",
       "message": "11 calls could not be resolved without a type checker (external=11, unknown=0)",
       "severity": "info",
@@ -4225,10 +4232,88 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 26,
+            "line": 4,
+            "to": "app.get"
+          },
+          {
+            "column": 27,
+            "line": 5,
+            "to": "app.post"
+          },
+          {
+            "column": 26,
+            "line": 6,
+            "to": "app.put"
+          },
+          {
+            "column": 28,
+            "line": 7,
+            "to": "app.patch"
+          },
+          {
+            "column": 29,
+            "line": 8,
+            "to": "app.delete"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 5,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 35,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "put",
+            "span": {
+              "end_column": 34,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "patch",
+            "span": {
+              "end_column": 36,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "delete",
+            "span": {
+              "end_column": 37,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            }
+          }
+        ]
       },
       "content_hash": "sha256:1593e6458eaca847d598f2aa47744e0cfc68d3b9927faea5fe6b8d8082da943b",
       "file": "backend.ts",

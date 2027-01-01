@@ -24,6 +24,10 @@ type LinkOptions struct {
 	// Programs decides which program an open route belongs to (row LF-4 of
 	// docs/extract/clients.md); nil applies no such rule.
 	Programs *clients.OpenRoutes
+	// Files are the repository's files and Listeners those of the ports its
+	// programs listen on: they tell which folder is a server of its own (row
+	// OA-R2).
+	Files, Listeners []string
 }
 
 // openOperation is an operation an open route of another program takes or

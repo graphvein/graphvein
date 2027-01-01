@@ -107,7 +107,7 @@ import "github.com/graphvein/graphvein/internal/contract"
 // call's callee and of the declarations it may name (Calls); version 36 keeps
 // the value behind += and the fields of a url.URL literal (GoOutField, row
 // OB-GO4).
-const GoModelsVersion = 36
+const GoModelsVersion = 37
 
 // GoMaxDepth bounds a reduced Go expression tree, as the TypeScript model
 // payload bounds its trees: deeper nodes are kind unknown.
@@ -309,6 +309,24 @@ type GoCalls struct {
 	// Decls are the package-level declarations and methods, one per line:
 	// kind and name, and the number of the type, signature or value.
 	Decls string `json:",omitempty"`
+	// Passed are the names handed over as a value in a declaration's code
+	// or a package-level value; link time keeps those that name a function
+	// or method (rows HV-1 and HV-2 of docs/lang/callers.md).
+	Passed []GoPassed `json:",omitempty"`
+}
+
+// GoPassed is a name in the place of a call's argument (Field false) or of a
+// field or element of a composite literal: Source is the declaration it is
+// written in, Node its number in GoCalls.Nodes, To what it is handed to, as
+// written.
+type GoPassed struct {
+	Source, To string
+	Node       int
+	Field      bool `json:",omitempty"`
+	// Key is the name before the colon in a composite literal: a field's, or
+	// a declaration of the package that is the key of a map.
+	Key  string `json:",omitempty"`
+	Span contract.Span
 }
 
 // GoEntry is the entry point syntax of one captured file.

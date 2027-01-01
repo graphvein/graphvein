@@ -73,4 +73,6 @@ var workspaceRows = []workspaceRow{
 	{"WS-82", "data folder", "TestStorePortable"},
 	{"WS-83", "portable check", "TestStorePortable"},
 	{"WS-84", "portable switch", "TestStorePortable"},
+	{"WS-85", "index of an earlier version", "TestServeOlderIndex"},
+	{"WS-86", "re-index every outdated index", "TestReindexAll"},
 }

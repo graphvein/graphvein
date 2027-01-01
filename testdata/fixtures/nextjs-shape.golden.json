@@ -2,6 +2,465 @@
   "diagnostics": [],
   "routes": [
     {
+      "identity": "route:cfg/app/api/dynamicref/route.ts#GET%20%2Fapi%2Fdynamicref",
+      "shape": {
+        "body": {
+          "items": [],
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
+        },
+        "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "The route segment config dynamic of cfg/app/api/dynamicref/route.ts is not a string literal: it may be 'force-static', which empties the request's query, headers and cookies: names read are not parameters"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "follow": {
+          "chains": [
+            {
+              "at": null,
+              "depth": 0,
+              "section": "query",
+              "start": {
+                "file": "cfg/app/api/dynamicref/route.ts",
+                "function": "GET",
+                "line": 8
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "header",
+              "start": {
+                "file": "cfg/app/api/dynamicref/route.ts",
+                "function": "GET",
+                "line": 8
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "cookie",
+              "start": {
+                "file": "cfg/app/api/dynamicref/route.ts",
+                "function": "GET",
+                "line": 8
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "body",
+              "start": {
+                "file": "cfg/app/api/dynamicref/route.ts",
+                "function": "GET",
+                "line": 8
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "responses",
+              "start": {
+                "file": "cfg/app/api/dynamicref/route.ts",
+                "function": "GET",
+                "line": 8
+              },
+              "steps": [],
+              "stop": "ended"
+            }
+          ],
+          "depth_limit": 6
+        },
+        "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "The route segment config dynamic of cfg/app/api/dynamicref/route.ts is not a string literal: it may be 'force-static', which empties the request's query, headers and cookies: names read are not parameters"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "models": [],
+        "path": {
+          "evidence": {
+            "chain": [],
+            "confidence": 1,
+            "file": "cfg/app/api/dynamicref/route.ts",
+            "kind": "fact",
+            "line": 8,
+            "rule": "SH-N2"
+          },
+          "items": [],
+          "state": "provably_none"
+        },
+        "query": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "The route segment config dynamic of cfg/app/api/dynamicref/route.ts is not a string literal: it may be 'force-static', which empties the request's query, headers and cookies: names read are not parameters"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "places": [
+                {
+                  "file": "cfg/app/api/dynamicref/route.ts",
+                  "function": "GET",
+                  "line": 10
+                }
+              ],
+              "text": "The status of a JSON response is not read or not one a JSON response can have"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "security": {
+          "items": [],
+          "reason": "security is not read for Next.js route handlers and server actions",
+          "state": "not_read"
+        },
+        "security_schemes": [],
+        "version": 2
+      }
+    },
+    {
+      "identity": "route:cfg/app/api/hello/route.ts#GET%20%2Fapi%2Fhello",
+      "shape": {
+        "body": {
+          "items": [],
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
+        },
+        "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "follow": {
+          "chains": [
+            {
+              "at": null,
+              "depth": 0,
+              "section": "query",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "GET",
+                "line": 1
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "header",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "GET",
+                "line": 1
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "cookie",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "GET",
+                "line": 1
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "body",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "GET",
+                "line": 1
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "responses",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "GET",
+                "line": 1
+              },
+              "steps": [],
+              "stop": "ended"
+            }
+          ],
+          "depth_limit": 6
+        },
+        "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "models": [],
+        "path": {
+          "evidence": {
+            "chain": [],
+            "confidence": 1,
+            "file": "cfg/app/api/hello/route.ts",
+            "kind": "fact",
+            "line": 1,
+            "rule": "SH-N2"
+          },
+          "items": [],
+          "state": "provably_none"
+        },
+        "query": {
+          "items": [],
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
+        },
+        "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Status of the response at cfg/app/api/hello/route.ts:2 not claimed: cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route"
+            },
+            {
+              "cause": "other",
+              "text": "Content types and bodies not claimed: cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route and may set response headers"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "security": {
+          "items": [],
+          "reason": "security is not read for Next.js route handlers and server actions",
+          "state": "not_read"
+        },
+        "security_schemes": [],
+        "version": 2
+      }
+    },
+    {
+      "identity": "route:cfg/app/api/hello/route.ts#POST%20%2Fapi%2Fhello",
+      "shape": {
+        "body": {
+          "items": [],
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
+        },
+        "cookie": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "follow": {
+          "chains": [
+            {
+              "at": null,
+              "depth": 0,
+              "section": "query",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "POST",
+                "line": 5
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "header",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "POST",
+                "line": 5
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "cookie",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "POST",
+                "line": 5
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "body",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "POST",
+                "line": 5
+              },
+              "steps": [],
+              "stop": "ended"
+            },
+            {
+              "at": null,
+              "depth": 0,
+              "section": "responses",
+              "start": {
+                "file": "cfg/app/api/hello/route.ts",
+                "function": "POST",
+                "line": 5
+              },
+              "steps": [],
+              "stop": "ended"
+            }
+          ],
+          "depth_limit": 6
+        },
+        "header": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route: it may answer or rewrite the request before the handler"
+            },
+            {
+              "cause": "other",
+              "text": "None used in the handler; a function it calls may read them with next/headers"
+            }
+          ],
+          "items": [],
+          "state": "not_read"
+        },
+        "models": [],
+        "path": {
+          "evidence": {
+            "chain": [],
+            "confidence": 1,
+            "file": "cfg/app/api/hello/route.ts",
+            "kind": "fact",
+            "line": 5,
+            "rule": "SH-N2"
+          },
+          "items": [],
+          "state": "provably_none"
+        },
+        "query": {
+          "items": [],
+          "reason": "None used in the handler. Code that runs before it may still read some.",
+          "state": "none_found"
+        },
+        "responses": {
+          "gaps": [
+            {
+              "cause": "other",
+              "text": "Content types and bodies not claimed: cfg/next.config.mjs is not read: its redirects, rewrites or headers may apply to the route and may set response headers"
+            },
+            {
+              "cause": "error_handling"
+            }
+          ],
+          "items": [
+            {
+              "content_type": null,
+              "provenance": {
+                "chain": [],
+                "confidence": 1,
+                "file": "cfg/app/api/hello/route.ts",
+                "kind": "read_in_handler",
+                "line": 6,
+                "rule": "SH-N17"
+              },
+              "schema": null,
+              "status": "201"
+            }
+          ],
+          "state": "partial"
+        },
+        "security": {
+          "items": [],
+          "reason": "security is not read for Next.js route handlers and server actions",
+          "state": "not_read"
+        },
+        "security_schemes": [],
+        "version": 2
+      }
+    },
+    {
       "identity": "route:edge/app/api/ping/route.ts#GET%20%2Fapi%2Fping",
       "shape": {
         "body": {

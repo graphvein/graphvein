@@ -270,8 +270,17 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 	effect := effectScopedFor(m, source, out)
 	var walk func(*parse.Node, int, string, string, bool, bool)
 	listsUsed := map[*parse.Node]bool{}
+	// written are the functions without a declaration, by where they start.
+	written := map[int]facts.ExportedFunction{}
 	// returnedBy names the function that returns a function.
 	returnedBy := map[*parse.Node]string{}
+	// The functions that run at once (row CJ-E7): their scopes are the module's
+	// like scope 0.
+	bodies := map[uint32]*moduleBody{}
+	for _, b := range moduleBodies(root) {
+		bodies[b.function.Start] = &b
+	}
+	moduleScope := map[int]bool{0: true}
 	walk = func(n *parse.Node, scope int, owner, ownerName string, conditional, exported bool) {
 		if n == nil {
 			return
@@ -514,7 +523,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 						r.Scopes[at].Bindings[name.Text] = facts.RouteBinding{}
 					}
 				}
-				if c.Kind == "variable_declarator" && scope == 0 && isConst {
+				if c.Kind == "variable_declarator" && moduleScope[scope] && isConst {
 					name := text(c.Fields["name"])
 					b := r.Scopes[scope].Bindings[name]
 					b.Constant = b.Value.Kind == "literal"
@@ -548,6 +557,13 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 			}
 			params(n.Fields["parameters"])
 			params(n.Fields["parameter"])
+			if b := bodies[n.Start]; b != nil {
+				// Row CJ-E7: these parameters are the module's own objects.
+				moduleScope[child], r.Scopes[child].Module = true, true
+				for p := range b.own {
+					delete(r.Scopes[child].Bindings, p.Text)
+				}
+			}
 			trpc.parameters(n, child)
 			effect.parameters(n, child)
 			enclosing, enclosingName := owner, ownerName
@@ -620,6 +636,9 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 					returns = nil
 				}
 			}
+			if n.Kind == "arrow_function" || n.Kind == "function_expression" {
+				written[int(n.Start)] = facts.ExportedFunction{Scope: child, Returns: returns, Async: hasToken(n, "async")}
+			}
 			if bind {
 				b := r.Scopes[scope].Bindings[name]
 				b.Returns = returns
@@ -653,7 +672,7 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 			if left != nil && (n.Kind != "unary_expression" || strings.HasPrefix(n.Text, "delete")) && (left.Kind == "member_expression" || left.Kind == "subscript_expression") {
 				r.Clients = append(r.Clients, facts.ClientCall{Expression: facts.RouteExpr{Kind: "config_mutation"}.WithParts([]facts.RouteExpr{m.url(left)}), Scope: scope, Owner: owner, Span: span(n)})
 			}
-			if scope == 0 && !conditional && n.Kind == "assignment_expression" {
+			if moduleScope[scope] && !conditional && n.Kind == "assignment_expression" {
 				left := m.route(n.Fields["left"])
 				if left.Kind == "member_expression" && left.Name == "baseURL" && left.Object != nil && left.Object.Kind == "member_expression" && left.Object.Name == "defaults" && left.Object.Object != nil {
 					r.Defaults = append(r.Defaults, facts.ClientDefault{Receiver: *left.Object.Object, Value: m.route(n.Fields["right"]), Scope: scope})
@@ -751,12 +770,15 @@ func extractRoutesWith(m *exprMemo, file string, source []byte, root *parse.Node
 	}
 	extractTRPC(source, root, trpc, out)
 	r.Effect = effect.finish(root)
+	r.Uses = effectNames(effect, root, r, out)
+	r.KeyedObjects = keyedObjects(m, root)
 	markHeyConfigConditionals(root, r)
 	markGuardedCalls(root, r)
 	cacheURLSyntax(m, root, r, out, writes, sites)
 	cacheAngular(m, root, r, out)
 	cacheGlobalNames(file, root, r)
 	cacheCommonJS(root, r)
+	exportedFunctions(r.CommonJS, written)
 	cacheEmptyNames(root, r)
 	for _, l := range lazy {
 		r.LazyLets = append(r.LazyLets, *l)

@@ -217,6 +217,18 @@ if [ -n "$body" ]; then
   fi
   [ "$(wc -l < "$tmp/notes.md" | tr -d ' ')" -le 6 ] || die "the body has more than six bullets"
 fi
+# The text reads as if the maintainer wrote it: no third person, no names of
+# scripts, and each bullet says what the change does ("Fix", "Add").
+{ printf '%s\n' "$subject"; cat "$tmp/notes.md"; } > "$tmp/voice.txt"
+if grep -niE '(^|[^a-z])the (maintainer|developer|orchestrator)([^a-z]|$)|scripts/|[a-z0-9_-]+\.sh([^a-z]|$)' "$tmp/voice.txt" > "$tmp/voice-bad.txt"; then
+  sed 's/^/  /' "$tmp/voice-bad.txt" >&2
+  die "the text names the maintainer in the third person or a script"
+fi
+verbs='Add|Allow|Answer|Ask|Avoid|Bring|Build|Change|Check|Choose|Connect|Cover|Correct|Describe|Document|Drop|Explain|Export|Find|Fix|Follow|Give|Group|Handle|Hide|Improve|Index|Install|Keep|Label|Leave|Let|Link|List|Load|Make|Mark|Mask|Move|Name|Offer|Open|Prevent|Publish|Raise|Read|Record|Reduce|Refuse|Release|Remember|Remove|Rename|Repair|Replace|Report|Resolve|Run|Say|Show|Simplify|Skip|Sort|Speed|Split|Start|State|Stop|Store|Support|Take|Tell|Test|Turn|Update|Use|Warn|Write'
+if grep -nvE "^- ($verbs) " "$tmp/notes.md" > "$tmp/voice-bad.txt" && [ -s "$tmp/notes.md" ]; then
+  sed 's/^/  /' "$tmp/voice-bad.txt" >&2
+  die "a bullet does not start with a verb (the list is in scripts/export-public.sh)"
+fi
 {
   printf '%s\n' "$subject"
   if [ -s "$tmp/notes.md" ]; then

@@ -30,7 +30,7 @@ export function projectBody(over: Record<string, unknown> = {}): Record<string, 
     project: "shop",
     server_version: "test",
     members: [member("react"), member("express"), member("axum-ddd", { checkout: false, path: null, path_source: null, freshness: { state: "unknown", checked_at: "x", changed_count: null, changed_files: [], changed_files_truncated: false, error: "no checkout here: freshness needs the member's files" } })],
-    link_pass: { state: "fresh", pass: 2, links: 27, stale_links: 0, outcomes: { linked: 27, ambiguous: 2, dynamic: 4 }, stale_reasons: [] },
+    link_pass: { state: "fresh", pass: 2, links: 27, stale_links: 0, outcomes: { linked: 27, ambiguous: 2, dynamic: 4 }, stale_reasons: [], unplaced_descriptions: [] },
     checks: [],
     declarations: { consumes: [], scopes: [] },
     ambiguous: {
@@ -97,6 +97,7 @@ export function projectEndpoint(): ProjectEndpoint {
       { repository: "react", identity: "client_call:b", node: null, owner: null, kind: "calls_route", provenance: "inferred", confidence: 0.7, assumption: ASSUME, stale: true, stale_reasons: ["react was indexed again after the link pass"], shape_differences: null, ide_status: null },
     ],
     operations: [],
+    unplaced_operations: [],
     possible_callers: [
       { repository: "react", identity: "client_call:c", kind: "calls_route", row: "PL-R11", status: "ambiguous", wording: "ambiguous across repositories", reason: "", candidate_count: 3, candidate_repositories: ["axum", "express"] },
       { repository: "react", identity: "client_call:d", kind: "calls_route", row: "PL-R7", status: "incomplete", wording: "not linked: a candidate provider had no stored index", reason: "no stored index: ghost", candidate_count: 1, candidate_repositories: ["express"] },

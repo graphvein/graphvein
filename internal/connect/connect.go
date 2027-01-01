@@ -6,6 +6,7 @@
 package connect
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -36,7 +37,24 @@ type Agent struct {
 	Program string // its command, "" when it has none that lists servers
 	Check   string // how to see that it is connected
 	aliases []string
+	then    string             // what else to do for Check
+	restart string             // what makes it read its settings, "" for a restart
+	in      installedExtension // an extension: the one these settings belong to
 }
+
+// reload is what makes the agent read its settings again.
+func (a Agent) reload() string {
+	if a.restart != "" {
+		return a.restart
+	}
+	return "a restart of " + a.Name
+}
+
+// ownList leads from the servers of a Copilot chat, which starts them with the
+// first message, to those VS Code starts itself.
+const ownList = ". Choose Show locally configured servers... first, when the list has it."
+
+const reloadWindow = "Developer: Reload Window in the Command Palette"
 
 // Agents are the agents in the order graphvein connect lists them.
 var Agents = []Agent{
@@ -45,6 +63,10 @@ var Agents = []Agent{
 	{ID: "opencode", Name: "OpenCode", Program: "opencode", Check: "opencode mcp list"},
 	{ID: "t3-code", Name: "T3 Code", Check: "Settings, Tools in T3 Code", aliases: []string{"t3code", "t3"}},
 	{ID: "antigravity", Name: "Google Antigravity", Program: "agy", Check: "agy mcp list, or Plugins, Installed, MCP Servers in the app", aliases: []string{"agy"}},
+	{ID: "vscode", Name: "VS Code", Check: "MCP: List Servers in the Command Palette", then: ownList, aliases: []string{"vs-code"}},
+	{ID: "vscode-insiders", Name: "VS Code Insiders", Check: "MCP: List Servers in the Command Palette", then: ownList, aliases: []string{"vs-code-insiders"}},
+	{ID: "cline", Name: "Cline", Check: "Customize, MCP Servers in Cline", restart: reloadWindow},
+	{ID: "kilo-code", Name: "Kilo Code", Check: "Settings, Agent Behaviour, MCP Servers in Kilo Code", restart: reloadWindow, aliases: []string{"kilo", "kilocode"}},
 }
 
 // Find returns the agent with this ID or alias.
@@ -66,6 +88,7 @@ type System struct {
 	Getenv     func(string) string
 	ReadFile   func(string) ([]byte, error)
 	Exists     func(string) bool
+	List       func(folder string) []string // the names in a folder, none when it cannot be read
 	// Abs makes a relative path of the environment a full one.
 	Abs func(string) string
 	// SameFile reports whether two paths name one file or folder that exists.
@@ -127,6 +150,11 @@ type Plan struct {
 	again    string      // the command that adds a removed entry again
 	missing  string      // that the agent was not found
 	maybe    bool        // Manual is that an unclear entry may be the one
+	advice   string      // what to do instead of the change, when Manual stands
+	Open     string      // the entry is there, and this leaves open whether the agent uses it
+	Refused  string      // why no entry for this folder can work
+	offFile  string      // where the entry is switched off, "" for its own file
+	about    []string    // what holds for an entry that is there
 	everyDir bool
 }
 
@@ -229,9 +257,9 @@ func (s System) args(t Target) []string {
 
 // freeName is the name of a new entry: graphvein, or with the folder's name
 // when that is taken.
-func (s System) freeName(entries []entry, t Target) string {
+func (s System) freeName(entries []entry, t Target, not []string) string {
 	taken := func(name string) bool {
-		return slices.ContainsFunc(entries, func(e entry) bool { return e.name == name })
+		return slices.Contains(not, name) || slices.ContainsFunc(entries, func(e entry) bool { return e.name == name })
 	}
 	if !taken("graphvein") {
 		return "graphvein"
@@ -265,6 +293,12 @@ func slug(s string) string {
 // Installed reports whether the agent was found: its command, or the folder
 // it keeps its settings in.
 func (s System) Installed(a Agent) bool {
+	if e, ok := editorOf(a); ok {
+		return s.editorFound(e)
+	}
+	if x, ok := extensions[a.ID]; ok {
+		return slices.ContainsFunc(editors, func(e editor) bool { _, found := s.findExtension(x, e); return found })
+	}
 	if a.Program != "" {
 		if _, err := s.LookPath(a.Program); err == nil {
 			return true
@@ -284,7 +318,11 @@ func (s System) Installed(a Agent) bool {
 }
 
 func (s System) env(name, otherwise string) string {
-	if v := s.Getenv(name); v != "" {
+	v := s.Getenv(name)
+	if strings.HasPrefix(name, "CLINE_") {
+		v = strings.TrimSpace(v) // as Cline does
+	}
+	if v != "" {
 		if !s.absolute(v) {
 			v = s.Abs(v)
 		}
@@ -307,6 +345,12 @@ func (s System) folders(a Agent) []string {
 	case "antigravity":
 		// ~/.gemini alone may belong to Gemini CLI.
 		return []string{home + "/.gemini/config", home + "/.gemini/antigravity", home + "/.gemini/antigravity-cli"}
+	case "vscode", "vscode-insiders":
+		return []string{s.env("COPILOT_HOME", home+"/.copilot")}
+	case "cline":
+		return []string{s.env("CLINE_DATA_DIR", s.env("CLINE_DIR", home+"/.cline")+"/data") + "/settings"}
+	case "kilo-code":
+		return []string{s.env("XDG_CONFIG_HOME", home+"/.config") + "/kilo"}
 	}
 	return nil
 }
@@ -318,6 +362,10 @@ func (s System) Make(a Agent, t Target, remove bool) (Plan, error) {
 	p := Plan{Agent: a, Target: t, os: s.OS, everyDir: a.ID != "claude-code" || t.Project}
 	if remove {
 		p.State = Remove // also when the file then cannot be read
+	}
+	if mark, in := s.replaced(a, t); !remove && mark != "" {
+		p.Refused = fmt.Sprintf("%s would replace %s in the path %s, so it cannot start Graphvein for this folder. Rename the folder, then run this command again.", a.Name, mark, s.native(in))
+		return p, nil
 	}
 	var err error
 	switch a.ID {
@@ -336,7 +384,7 @@ func (s System) Make(a Agent, t Target, remove bool) (Plan, error) {
 	}
 	if !remove {
 		s.notes(&p)
-		if launch := s.Launch(); s.OS == "windows" && len(launch) > 1 {
+		if launch := s.Launch(); s.OS == "windows" && (len(launch) > 1 || s.batchFile(a, launch)) {
 			p.Install, p.Manual, p.Commands, p.After = true, "", nil, nil
 			return p, nil
 		}
@@ -354,13 +402,22 @@ func (s System) Make(a Agent, t Target, remove bool) (Plan, error) {
 	return p, nil
 }
 
+// batchFile reports whether launch is the graphvein of a global pnpm install,
+// on Windows a .cmd file. The five older agents have it in their settings
+// already, and whether each can start it was not tried.
+func (s System) batchFile(a Agent, launch []string) bool {
+	_, isEditor := editorOf(a)
+	_, isExtension := extensions[a.ID]
+	return (isEditor || isExtension) && !strings.Contains(launch[0], "/")
+}
+
 func (s System) notes(p *Plan) {
 	if !s.Installed(p.Agent) {
 		note := p.Agent.Name + " was not found on this computer."
 		if name := settingsVariable[p.Agent.ID]; name != "" {
 			note += fmt.Sprintf(" If it keeps its settings in another folder, set %s to that folder and run this command again.", name)
 		}
-		p.missing = note
+		p.missing = note + s.notFound(p.Agent)
 	}
 	if launch := s.Launch(); len(launch) > 1 {
 		p.Notes = append(p.Notes, fmt.Sprintf("%s starts Graphvein through %s, which takes longer. For a faster start, run npm install -g graphvein and then graphvein connect %s.", p.Agent.Name, launch[0], p.Agent.ID))
@@ -638,7 +695,7 @@ func (s System) claudeEntries(p *Plan, state string) ([]entry, error) {
 	var out []entry
 	add := func(more []entry, scope, file string) {
 		for _, e := range more {
-			e.scope, e.file = scope, file
+			e.scope, e.file, e.cwd = scope, file, ""
 			e.hidden = slices.ContainsFunc(out, func(x entry) bool {
 				return x.name == e.name && (x.scope != "project" || !x.pending && !x.off)
 			})
@@ -676,6 +733,15 @@ func (s System) claudeEntries(p *Plan, state string) ([]entry, error) {
 	return out, nil
 }
 
+// fieldsIn are the fields an update sets in an entry, in the form of the place
+// it stands in.
+func (l jsonLayout) fieldsIn(e entry, command []string) []field {
+	if e.parent[0] == "mcp" {
+		return l.fields(command)
+	}
+	return commandAndArgs(command)
+}
+
 // jsonEntries lists the servers of one object.
 func jsonEntries(servers *jsonValue) []entry {
 	var out []entry
@@ -683,7 +749,12 @@ func jsonEntries(servers *jsonValue) []entry {
 		e := entry{name: m.key}
 		if fields, ok := m.value.decoded.(map[string]any); ok {
 			e.text = fmt.Sprint(fields)
-			command, args := fields["command"], fields["args"]
+			start := fields // where the command stands
+			if inner, ok := fields["transport"].(map[string]any); ok && fields["command"] == nil {
+				start, e.inner = inner, []string{"transport"} // as the Cline CLI writes it
+			}
+			command, args := start["command"], start["args"]
+			e.cwd, _ = start["cwd"].(string)
 			program, one := command.(string)
 			if command != nil {
 				e.has = append(e.has, "command")
@@ -696,7 +767,7 @@ func jsonEntries(servers *jsonValue) []entry {
 			}
 			var read bool
 			if e.args, read = stringsOf(args); !read {
-				e.raw = fmt.Sprint(command, " ", fields["args"])
+				e.raw = fmt.Sprint(command, " ", start["args"])
 			}
 			switch {
 			case one:
@@ -918,62 +989,196 @@ func checkTOML(after []byte, parent, name string, want bool, before int) error {
 	return nil
 }
 
-// settingsFile is one JSON file of an agent.
-type settingsFile struct {
-	path    string
+// jsonSource is one JSON file an agent reads.
+type jsonSource struct {
+	path      string
+	places    [][]string // the names above its servers, the strongest place last
+	lenient   bool       // it can hold comments
+	project   bool       // it belongs to the repository
+	optional  bool       // when it cannot be read, a change elsewhere is still certain
+	hidden    bool       // the installed version does not read it
+	noMark    bool       // the agent cannot read it with a byte order mark
+	bare      bool       // without mcpServers, the servers stand at the top level
+	copilot   bool       // GitHub Copilot reads it, and switches servers off by name
+	cwd       bool       // an entry can name the folder it starts in
+	workspace string     // what ${workspaceFolder} means there, "" when not known
+
 	text    []byte
 	missing bool
 }
 
-// jsonFile plans the agents that keep servers in a JSON file.
-func (s System) jsonFile(p *Plan, remove bool) error {
-	dir := s.folders(p.Agent)[0]
-	parent, places, lenient := []string{"mcpServers"}, [][]string{{"mcpServers"}}, false
-	launch := s.Launch()
-	fields := func(args []string) []field {
-		return []field{{"command", launch[0]}, {"args", append(slices.Clone(launch[1:]), args...)}}
+// jsonLayout says how one agent keeps servers in JSON files.
+type jsonLayout struct {
+	sources  []jsonSource                   // the strongest first
+	into     int                            // the source that gets a new entry
+	parent   []string                       // the names above a new entry
+	fields   func(command []string) []field // what an update sets
+	entry    func(command []string) []field // a whole new entry
+	joined   bool                           // entries of one name are one server
+	doubt    doubt                          // why a new entry is only shown
+	strict   bool                           // the doubt holds for an entry that is there, too
+	disabled []string                       // the names GitHub Copilot does not start
+	offFile  string                         // the file with these names
+	about    []string                       // with every entry in the source of a new one
+	notes    []string                       // with every change
+	addNotes []string                       // with a new entry
+}
+
+// doubt is what leaves open whether an agent uses an entry.
+type doubt struct {
+	why, advice string
+	everywhere  bool // it holds for the files of the repository, too
+}
+
+// layout is where the agent keeps servers and how it writes one.
+func (s System) layout(p *Plan, remove bool) jsonLayout {
+	if e, ok := editorOf(p.Agent); ok {
+		return s.editorLayout(p, e)
 	}
-	files := []string{dir + "/settings.json"}
-	old, unknown := false, false
+	if _, ok := extensions[p.Agent.ID]; ok {
+		l := s.extensionLayout(p)
+		l.joined = true
+		return l
+	}
+	dir, places := s.folders(p.Agent)[0], [][]string{{"mcpServers"}}
+	l := jsonLayout{parent: places[0], fields: commandAndArgs, entry: commandAndArgs, joined: true}
 	switch p.Agent.ID {
 	case "antigravity":
-		files = []string{dir + "/mcp_config.json"}
+		l.sources = []jsonSource{{path: dir + "/mcp_config.json", places: places}}
 	case "opencode":
-		// OpenCode joins these files; the .jsonc file wins over the others.
-		files, lenient = []string{dir + "/opencode.json", dir + "/config.json"}, true
-		if s.Exists(dir + "/opencode.jsonc") {
-			files = slices.Insert(files, 0, dir+"/opencode.jsonc")
-		}
 		// "servers" is OpenCode 2's place, which 1.19.6 reads too. Older ones
 		// know only the place above it. An entry may stand in either.
 		places = [][]string{{"mcp", "servers"}, {"mcp"}}
-		parent = places[0]
+		l.parent = places[0]
 		if !remove {
-			var known bool
-			old, known = s.oldOpenCode()
-			if unknown = !known; old {
-				parent = places[1]
+			old, known := s.oldOpenCode()
+			if old {
+				l.parent = places[1]
+			}
+			if !known {
+				l.doubt.why = "Graphvein could not find out which version of OpenCode is installed"
+				l.addNotes = []string{`This form needs OpenCode 1.19.6 or newer. In an older one, the entry stands directly under "mcp", without "servers".`}
 			}
 		}
-		fields = func(args []string) []field {
-			return []field{{"type", "local"}, {"command", append(slices.Clone(launch), args...)}}
+		l.fields = func(command []string) []field {
+			return []field{{"type", "local"}, {"command", command}}
+		}
+		l.entry = l.fields
+		if d := s.relative(p.Agent, "XDG_CONFIG_HOME"); d.why != "" {
+			l.doubt, l.strict = d, true
+		}
+		for _, file := range s.openCodeProject(p.Target) {
+			l.sources = append(l.sources, jsonSource{path: file, places: places, lenient: true, project: true})
+		}
+		// OpenCode joins these files; the .jsonc file wins over the others.
+		l.into = len(l.sources)
+		if s.Exists(dir + "/opencode.jsonc") {
+			l.sources = append(l.sources, jsonSource{path: dir + "/opencode.jsonc", places: places, lenient: true})
+		}
+		for _, name := range []string{"/opencode.json", "/config.json"} {
+			l.sources = append(l.sources, jsonSource{path: dir + name, places: places, lenient: true})
+		}
+	default:
+		l.sources = []jsonSource{{path: dir + "/settings.json", places: places}}
+	}
+	return l
+}
+
+// readSources reads the files of a layout: the user's own, then those of the
+// repository. It leaves out the missing ones, but keeps the one for a new entry.
+func (s System) readSources(p *Plan, l *jsonLayout) error {
+	var own []string
+	for i := range l.sources {
+		f := &l.sources[i]
+		if f.project {
+			continue
+		}
+		own = append(own, f.path)
+		if err := s.read(p, f.path); err != nil {
+			if !f.optional {
+				return err
+			}
+			p.unread(f.path)
+			p.Before = nil
+		}
+		f.text, f.missing = p.Before, p.New
+	}
+	for i := range l.sources {
+		if f := &l.sources[i]; f.project {
+			f.text = s.projectFile(p, f.path, own)
 		}
 	}
-	var read []settingsFile
-	for i, file := range files {
-		if err := s.read(p, file); err != nil {
-			return err
-		}
-		if i == 0 || !p.New {
-			read = append(read, settingsFile{file, p.Before, p.New})
+	return nil
+}
+
+// entriesOf lists the servers of one file.
+func (f *jsonSource) entriesOf(root *jsonValue, old bool) (out []entry) {
+	// Of two places in a file, OpenCode 1.19.6 uses the upper one.
+	for _, place := range slices.Backward(f.places) {
+		for _, e := range jsonEntries(root.at(place)) {
+			if len(f.places) > 1 && len(place) == 1 && e.name == "servers" {
+				continue // OpenCode's other place, not a server
+			}
+			if !f.cwd {
+				e.cwd = ""
+			} else if e.cwd != "" {
+				e.has = append(e.has, "cwd")
+			}
+			if f.workspace != "" {
+				fill := func(text string) string { return strings.ReplaceAll(text, "${workspaceFolder}", f.workspace) }
+				if e.program, e.cwd = fill(e.program), fill(e.cwd); e.cwd == "" {
+					e.cwd = f.workspace
+				}
+				for i := range e.args {
+					e.args[i] = fill(e.args[i])
+				}
+				e.join()
+			}
+			e.file, e.parent = f.path, place
+			if f.project {
+				e.scope = "project"
+			}
+			e.hidden = f.hidden || old && len(place) == 2 // not read before 1.19.6
+			out = append(out, e)
 		}
 	}
-	use := func(f settingsFile) { p.File, p.Before, p.New = f.path, f.text, f.missing }
-	use(read[0])
-	snippet := func(name string, args []string) string {
-		value := any([]field{{name, fields(args)}})
-		for i := len(parent) - 1; i >= 0; i-- {
-			value = []field{{parent[i], value}}
+	return out
+}
+
+// hasMark reports whether a text begins with a byte order mark.
+func hasMark(text []byte) bool { return bytes.HasPrefix(text, []byte("\xef\xbb\xbf")) }
+
+// leaveHidden takes the entries in files the installed version does not read
+// out of a removal, and names them: other programs read them.
+func (s System) leaveHidden(p *Plan, l *jsonLayout, found []entry) []entry {
+	var read []entry
+	for _, e := range found {
+		if e.hidden {
+			p.Stays = append(p.Stays, fmt.Sprintf("The entry %q in %s is for this index too. It stays, because GitHub Copilot CLI and VS Code %s and newer read that file.", e.name, s.native(e.file), copilotHome))
+			continue
+		}
+		read = append(read, e)
+	}
+	p.Files = slices.DeleteFunc(p.Files, func(file string) bool {
+		return slices.ContainsFunc(l.sources, func(f jsonSource) bool { return f.hidden && f.path == file })
+	})
+	return read
+}
+
+// jsonFile plans the agents that keep servers in a JSON file.
+func (s System) jsonFile(p *Plan, remove bool) error {
+	l := s.layout(p, remove)
+	launch, parent := s.Launch(), l.parent
+	command := func(args []string) []string { return append(slices.Clone(launch), args...) }
+	if err := s.readSources(p, &l); err != nil {
+		return err
+	}
+	use := func(f jsonSource) { p.File, p.Before, p.New = f.path, f.text, f.missing }
+	use(l.sources[l.into])
+	snippet := func(path []string, fields []field) string {
+		value := any(fields)
+		for _, name := range slices.Backward(path) {
+			value = []field{{name, value}}
 		}
 		lines := strings.Split(renderJSON(value, "", "  ", "\n"), "\n")
 		for i := range lines {
@@ -981,67 +1186,113 @@ func (s System) jsonFile(p *Plan, remove bool) error {
 		}
 		return strings.Join(lines[1:len(lines)-1], "\n") + "\n"
 	}
-	p.Name, p.Snippet = "graphvein", snippet("graphvein", s.args(p.Target))
-	entriesOf := func(root *jsonValue, file, scope string) (out []entry) {
-		// Of two places in a file, OpenCode 1.19.6 uses the upper one.
-		for _, place := range slices.Backward(places) {
-			for _, e := range jsonEntries(root.at(place)) {
-				if len(place) == 1 && place[0] == "mcp" && e.name == "servers" {
-					continue // the other place, not a server
-				}
-				e.file, e.parent, e.scope = file, place, scope
-				e.hidden = old && len(place) == 2 // not read before 1.19.6
-				out = append(out, e)
-			}
-		}
-		return out
-	}
+	added := l.entry(command(s.args(p.Target)))
+	p.Name, p.Snippet = "graphvein", snippet(append(slices.Clone(parent), "graphvein"), added)
+	old := p.Agent.ID == "opencode" && !remove && len(parent) == 1
 	var entries []entry
-	if p.Agent.ID == "opencode" {
-		entries = s.openCodeProject(p, files, entriesOf)
-	}
-	for _, f := range read {
+	for i := range l.sources {
+		f := &l.sources[i]
 		if len(strings.TrimSpace(string(f.text))) == 0 {
 			continue
 		}
-		root, err := parseJSON(f.text, lenient)
-		if err != nil {
-			use(f)
+		root, err := parseJSON(f.text, f.lenient)
+		switch {
+		case err != nil && (f.project || f.optional):
+			p.unread(f.path)
+			continue
+		case err != nil && f.hidden:
+			continue
+		case err != nil:
+			use(*f)
 			return p.manual(err)
 		}
-		entries = append(entries, entriesOf(root, f.path, "")...)
+		if f.bare && root.member("mcpServers") == nil {
+			f.places = [][]string{{}}
+		}
+		more := f.entriesOf(root, old)
+		for j := range more {
+			if f.copilot && slices.Contains(l.disabled, more[j].name) {
+				more[j].off, more[j].offFile = true, l.offFile
+			}
+			if !remove && f.project && f.noMark && hasMark(f.text) {
+				more[j].hidden = true
+			}
+		}
+		entries = append(entries, more...)
 	}
-	if !remove {
+	switch {
+	case remove:
+	case l.joined:
 		// The upper place wins, in whichever file it stands.
 		slices.SortStableFunc(entries, func(a, b entry) int { return len(a.parent) - len(b.parent) })
 		entries = s.merge(entries)
+	default:
+		for i, e := range entries {
+			// Graphvein cannot update a file of the repository; an entry that
+			// does not start is no connection.
+			entries[i].hidden = e.hidden || e.scope == "project" && s.whose(e, p.Target) == ours && !s.starts(e)
+		}
 	}
-	found := s.settle(p, entries, remove)
+	found := s.settle(p, entries, remove, l.disabled...)
 	if p.State == Remove {
+		if found = s.leaveHidden(p, &l, found); len(found) == 0 {
+			p.State = Absent
+			return nil
+		}
 		if found = s.leaveProject(p, found); len(found) == 0 {
 			return nil
 		}
 	}
-	if len(found) > 0 && found[0].scope != "project" {
-		parent = found[0].parent
-		use(read[slices.IndexFunc(read, func(f settingsFile) bool { return f.path == found[0].file })])
+	from := l.into // the source of the entry
+	var inner []string
+	if len(found) > 0 {
+		from = slices.IndexFunc(l.sources, func(f jsonSource) bool { return f.path == found[0].file })
+		p.offFile = found[0].offFile
+	}
+	source := l.sources[from]
+	if len(found) > 0 && !source.project {
+		parent, inner = found[0].parent, found[0].inner
+		use(source)
+	}
+	lenient := source.lenient
+	if from == l.into {
+		p.Notes = append(p.Notes, l.notes...)
+		if p.State != Remove {
+			p.about = append(p.about, l.about...)
+			p.Notes = append(p.Notes, l.about...)
+		}
+	}
+	if l.strict && l.doubt.why == "" && source.noMark && hasMark(source.text) {
+		l.doubt = doubt{why: fmt.Sprintf("%s begins with a byte order mark, which %s cannot read", s.native(source.path), p.Agent.Name), advice: "Save it as UTF-8 without one, then run this command again."}
+	}
+	if _, ok := editorOf(p.Agent); ok && p.State == Connected && source.project {
+		p.about = append(p.about, fmt.Sprintf("The entry is in %s. %s uses it only when you trust the folder.", s.native(source.path), p.Agent.Name))
+	}
+	if l.strict && p.State != Remove {
+		switch p.State {
+		case Connected:
+			if !source.project || l.doubt.everywhere {
+				p.Open, p.advice = l.doubt.why, l.doubt.advice
+			}
+		case Change:
+			p.Manual, p.advice = l.doubt.why, l.doubt.advice
+		}
 	}
 	at := append(slices.Clone(parent), p.Name)
 	var err error
 	switch p.State {
 	case Add:
-		if unknown {
-			p.Manual = "Graphvein could not find out which version of OpenCode is installed"
-			p.Notes = append(p.Notes, `This form needs OpenCode 1.19.6 or newer. In an older one, the entry stands directly under "mcp", without "servers".`)
-		}
-		p.Snippet = snippet(p.Name, s.args(p.Target))
-		p.After, err = setJSON(p.Before, lenient, at, fields(s.args(p.Target)))
+		p.Manual, p.advice = l.doubt.why, l.doubt.advice
+		p.Notes = append(p.Notes, l.addNotes...)
+		p.Snippet = snippet(at, added)
+		p.After, err = setJSON(p.Before, lenient, at, added)
 	case Change:
 		_, args := s.launchOf(found[0].command)
-		p.Snippet, p.After = snippet(p.Name, args), p.Before
-		for _, f := range fields(args) {
+		fields, in := l.fieldsIn(found[0], command(args)), append(slices.Clone(at), inner...)
+		p.Snippet, p.After = snippet(in, fields), p.Before
+		for _, f := range fields {
 			if err == nil {
-				p.After, err = setJSON(p.After, lenient, append(slices.Clone(at), f.key), f.value)
+				p.After, err = setJSON(p.After, lenient, append(slices.Clone(in), f.key), f.value)
 			}
 		}
 	case Remove:
@@ -1070,32 +1321,19 @@ func (s System) jsonFile(p *Plan, remove bool) error {
 	return p.manualIf(err)
 }
 
-// openCodeProject are the entries in the OpenCode files of the repository, the
-// strongest first: the .opencode folders from the top down, then opencode.json
-// and opencode.jsonc from the target up, the .jsonc file first.
-func (s System) openCodeProject(p *Plan, own []string, entriesOf func(*jsonValue, string, string) []entry) []entry {
+// openCodeProject are the OpenCode files of the repository, the strongest
+// first: the .opencode folders from the top down, then opencode.json and
+// opencode.jsonc from the target up, the .jsonc file first.
+func (s System) openCodeProject(t Target) []string {
 	var files []string
-	dirs := s.upwards(p.Target)
+	dirs := s.upwards(t)
 	for _, dir := range slices.Backward(dirs) {
 		files = append(files, dir+"/.opencode/opencode.jsonc", dir+"/.opencode/opencode.json")
 	}
 	for _, dir := range dirs {
 		files = append(files, dir+"/opencode.jsonc", dir+"/opencode.json")
 	}
-	var out []entry
-	for _, file := range files {
-		text := s.projectFile(p, file, own)
-		if len(strings.TrimSpace(string(text))) == 0 {
-			continue
-		}
-		root, err := parseJSON(text, true)
-		if err != nil {
-			p.unread(file)
-			continue
-		}
-		out = append(out, entriesOf(root, file, "project")...)
-	}
-	return out
+	return files
 }
 
 // checkJSON reads the changed file again: apart from the entry at path, both

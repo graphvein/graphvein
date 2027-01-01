@@ -64,10 +64,17 @@
       "type": "diagnostic"
     },
     {
-      "code": "syntax_error",
+      "code": "unresolved_calls",
       "file": "method.go",
-      "message": "tree-sitter recovered from invalid syntax",
-      "severity": "warning",
+      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "local_dependency_not_followed",
+      "file": "outside.go",
+      "message": "outside.go imports example.test/other from a folder of this repository. Graphvein doesn't follow this import.",
+      "severity": "info",
       "type": "diagnostic"
     },
     {
@@ -75,13 +82,6 @@
       "file": "outside.go",
       "message": "7 calls could not be resolved without a type checker (external=3, unknown=4)",
       "severity": "info",
-      "type": "diagnostic"
-    },
-    {
-      "code": "syntax_error",
-      "file": "predeclared/p.go",
-      "message": "tree-sitter recovered from invalid syntax",
-      "severity": "warning",
       "type": "diagnostic"
     },
     {
@@ -120,21 +120,147 @@
       "type": "diagnostic"
     },
     {
-      "code": "syntax_error",
-      "file": "values.go",
-      "message": "tree-sitter recovered from invalid syntax",
-      "severity": "warning",
-      "type": "diagnostic"
-    },
-    {
       "code": "unresolved_calls",
       "file": "values.go",
-      "message": "25 calls could not be resolved without a type checker (external=9, unknown=16)",
+      "message": "32 calls could not be resolved without a type checker (external=15, unknown=17)",
       "severity": "info",
       "type": "diagnostic"
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "builds/b_linux.go",
+          "span": {
+            "end_column": 20,
+            "end_line": 13,
+            "start_column": 14,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:builds/b_linux.go#builds%2Fb_linux.go",
+      "target": "function:builds/b_linux.go#open",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "builds/b_other.go",
+          "span": {
+            "end_column": 20,
+            "end_line": 11,
+            "start_column": 14,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:builds/b_other.go#builds%2Fb_other.go",
+      "target": "function:builds/b_other.go#open",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls.go",
+          "span": {
+            "end_column": 9,
+            "end_line": 40,
+            "start_column": 1,
+            "start_line": 40
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:calls.go#calls.go",
+      "target": "function:scopes.go#helper",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "calls.go",
+          "span": {
+            "end_column": 8,
+            "end_line": 39,
+            "start_column": 1,
+            "start_line": 39
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:calls.go#calls.go",
+      "target": "method:types.go#A.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
+            "end_column": 31,
+            "end_line": 19,
+            "start_column": 25,
+            "start_line": 19
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:values.go#values.go",
+      "target": "function:scopes.go#pair",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
+            "end_column": 35,
+            "end_line": 21,
+            "start_column": 25,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:values.go#values.go",
+      "target": "function:sub/s.go#Open",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
+            "end_column": 73,
+            "end_line": 22,
+            "start_column": 61,
+            "start_line": 22
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:values.go#values.go",
+      "target": "method:types.go#B.Run",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -1533,6 +1659,128 @@
       "provenance": "fact",
       "source": "function:generic.go#Several",
       "target": "method:generic.go#Box.Get",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 26,
+            "end_line": 11,
+            "start_column": 19,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:method.go#Beyond",
+      "target": "method:types.go#A.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 41,
+            "end_line": 7,
+            "start_column": 1,
+            "start_line": 7
+          }
+        },
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 38,
+            "end_line": 8,
+            "start_column": 1,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:method.go#Mapped",
+      "target": "method:generic.go#Box.Get",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 35,
+            "end_line": 7,
+            "start_column": 1,
+            "start_line": 7
+          }
+        },
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 32,
+            "end_line": 8,
+            "start_column": 1,
+            "start_line": 8
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:method.go#Mapped",
+      "target": "method:method.go#Box.Map",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 21,
+            "end_line": 32,
+            "start_column": 1,
+            "start_line": 32
+          }
+        },
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 29,
+            "end_line": 33,
+            "start_column": 1,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:method.go#Save",
+      "target": "method:method.go#Flash.Error",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 34,
+            "start_column": 1,
+            "start_line": 34
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:method.go#Save",
+      "target": "method:method.go#Flash.Pair",
       "type": "edge"
     },
     {
@@ -3146,6 +3394,25 @@
         {
           "file": "values.go",
           "span": {
+            "end_column": 11,
+            "end_line": 58,
+            "start_column": 5,
+            "start_line": 58
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:values.go#Made",
+      "target": "function:scopes.go#newB",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
             "end_column": 10,
             "end_line": 54,
             "start_column": 1,
@@ -3274,6 +3541,25 @@
         {
           "file": "values.go",
           "span": {
+            "end_column": 16,
+            "end_line": 101,
+            "start_column": 10,
+            "start_line": 101
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:values.go#Newer",
+      "target": "function:scopes.go#newB",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
             "end_column": 18,
             "end_line": 101,
             "start_column": 1,
@@ -3313,6 +3599,72 @@
       "provenance": "fact",
       "source": "function:values.go#Newer",
       "target": "method:types.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
+            "end_column": 17,
+            "end_line": 102,
+            "start_column": 10,
+            "start_line": 102
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:values.go#Newer",
+      "target": "method:values.go#Maker.One",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
+            "end_column": 24,
+            "end_line": 166,
+            "start_column": 18,
+            "start_line": 166
+          }
+        },
+        {
+          "file": "values.go",
+          "span": {
+            "end_column": 19,
+            "end_line": 167,
+            "start_column": 13,
+            "start_line": 167
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:values.go#Newest",
+      "target": "function:scopes.go#newB",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
+            "end_column": 44,
+            "end_line": 168,
+            "start_column": 29,
+            "start_line": 168
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:values.go#Newest",
+      "target": "function:values.go#flag",
       "type": "edge"
     },
     {
@@ -3710,6 +4062,44 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "method.go",
+          "span": {
+            "end_column": 70,
+            "end_line": 18,
+            "start_column": 51,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:method.go#Flash.Error",
+      "target": "method:method.go#Flash.set",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 16,
+            "end_line": 25,
+            "start_column": 1,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "method:method.go#Flash.Pair",
+      "target": "method:method.go#Flash.Error",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "types.go",
           "span": {
             "end_column": 15,
@@ -3789,6 +4179,25 @@
       "provenance": "fact",
       "source": "method:types.go#Holder.Unnamed",
       "target": "method:types.go#B.Run",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "sub/s.go",
+          "span": {
+            "end_column": 20,
+            "end_line": 24,
+            "start_column": 14,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:sub/s.go#Default",
+      "target": "function:sub/s.go#Open",
       "type": "edge"
     },
     {
@@ -5841,6 +6250,177 @@
       "provenance": "fact",
       "source": "file:generic.go#generic.go",
       "target": "type_alias:generic.go#ListOf",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 28,
+            "end_line": 11,
+            "start_column": 0,
+            "start_line": 11
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:method.go#method.go",
+      "target": "function:method.go#Beyond",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 9,
+            "start_column": 0,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:method.go#method.go",
+      "target": "function:method.go#Mapped",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 35,
+            "start_column": 0,
+            "start_line": 31
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:method.go#method.go",
+      "target": "function:method.go#Save",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 78,
+            "end_line": 4,
+            "start_column": 0,
+            "start_line": 4
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:method.go#method.go",
+      "target": "method:method.go#Box.Map",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 72,
+            "end_line": 18,
+            "start_column": 0,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:method.go#method.go",
+      "target": "method:method.go#Flash.Error",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 59,
+            "end_line": 29,
+            "start_column": 0,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:method.go#method.go",
+      "target": "method:method.go#Flash.Hide",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 1,
+            "end_line": 26,
+            "start_column": 0,
+            "start_line": 21
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:method.go#method.go",
+      "target": "method:method.go#Flash.Pair",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 50,
+            "end_line": 15,
+            "start_column": 0,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:method.go#method.go",
+      "target": "method:method.go#Flash.set",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "method.go",
+          "span": {
+            "end_column": 32,
+            "end_line": 13,
+            "start_column": 5,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:method.go#method.go",
+      "target": "struct:method.go#Flash",
       "type": "edge"
     },
     {
@@ -7902,6 +8482,25 @@
           "file": "values.go",
           "span": {
             "end_column": 1,
+            "end_line": 169,
+            "start_column": 0,
+            "start_line": 163
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:values.go#values.go",
+      "target": "function:values.go#Newest",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
+            "end_column": 1,
             "end_line": 160,
             "start_column": 0,
             "start_line": 153
@@ -7969,6 +8568,25 @@
       "provenance": "fact",
       "source": "file:values.go#values.go",
       "target": "function:values.go#Results",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "values.go",
+          "span": {
+            "end_column": 35,
+            "end_line": 171,
+            "start_column": 0,
+            "start_line": 171
+          }
+        }
+      ],
+      "kind": "contains",
+      "provenance": "fact",
+      "source": "file:values.go#values.go",
+      "target": "function:values.go#flag",
       "type": "edge"
     },
     {
@@ -8281,25 +8899,6 @@
         {
           "file": "outside.go",
           "span": {
-            "end_column": 21,
-            "end_line": 9,
-            "start_column": 1,
-            "start_line": 9
-          }
-        }
-      ],
-      "kind": "imports",
-      "provenance": "fact",
-      "source": "file:outside.go#outside.go",
-      "target": "external:.#go%3Aexample.test%2Fother",
-      "type": "edge"
-    },
-    {
-      "confidence": 1,
-      "evidence": [
-        {
-          "file": "outside.go",
-          "span": {
             "end_column": 10,
             "end_line": 4,
             "start_column": 1,
@@ -8509,20 +9108,6 @@
     {
       "attributes": {
         "ecosystem": "go",
-        "name": "example.test/other"
-      },
-      "content_hash": "sha256:8e2b9303dc6774fcabcf18ca7527a14e4a235e66ad623db79667ed1bb4a08d06",
-      "file": ".",
-      "identity": "external:.#go%3Aexample.test%2Fother",
-      "kind": "external",
-      "level": 1,
-      "name": "example.test/other",
-      "qualified_name": "go:example.test/other",
-      "type": "node"
-    },
-    {
-      "attributes": {
-        "ecosystem": "go",
         "name": "net/http"
       },
       "content_hash": "sha256:6f244839c1da31e407507372769c52f47fed0ecf0690c4027e6a64e24a57795f",
@@ -8668,6 +9253,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -8711,6 +9297,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 6,
         "unresolved_calls_unknown": 6,
         "unresolved_unknown_call_sites": [
           {
@@ -8816,6 +9403,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -8937,6 +9525,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 7,
         "unresolved_calls_unknown": 17,
         "unresolved_unknown_call_sites": [
           {
@@ -9174,6 +9763,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -9217,6 +9807,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 5,
         "unresolved_unknown_call_sites": [
           {
@@ -9290,6 +9881,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 23,
         "unresolved_calls_unknown": 25,
         "unresolved_unknown_call_sites": [
           {
@@ -9585,10 +10177,42 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_not_linked": 1,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "method:method.go#Box.Map",
+            "name": "f",
+            "span": {
+              "end_column": 75,
+              "end_line": 4,
+              "start_column": 69,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": "method:method.go#Flash.Error",
+            "name": "string",
+            "span": {
+              "end_column": 69,
+              "end_line": 18,
+              "start_column": 57,
+              "start_line": 18
+            }
+          },
+          {
+            "caller": "method:method.go#Flash.Hide",
+            "name": "Run",
+            "span": {
+              "end_column": 57,
+              "end_line": 29,
+              "start_column": 50,
+              "start_line": 29
+            }
+          }
+        ]
       },
-      "content_hash": "sha256:e061f616d6aca8430ba0f33cd79347197b4437295c1c8dfc5386f43b470fe3d2",
+      "content_hash": "sha256:dc6f7f639f02abbe5a67a0691718aba8d5a8e344db13c2ea8a09064683fbc8ad",
       "file": "method.go",
       "identity": "file:method.go#method.go",
       "kind": "file",
@@ -9597,7 +10221,7 @@
       "qualified_name": "method.go",
       "span": {
         "end_column": 0,
-        "end_line": 12,
+        "end_line": 36,
         "start_column": 0,
         "start_line": 1
       },
@@ -9695,6 +10319,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 3,
+        "unresolved_calls_not_linked": 4,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -9758,6 +10383,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -9811,6 +10437,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 16,
         "unresolved_calls_unknown": 17,
         "unresolved_unknown_call_sites": [
           {
@@ -10004,6 +10631,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -10037,6 +10665,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -10092,6 +10721,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -10124,9 +10754,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 9,
-        "unresolved_calls_unknown": 16,
+        "unresolved_calls_external": 15,
+        "unresolved_calls_not_linked": 11,
+        "unresolved_calls_unknown": 17,
         "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "Level",
+            "span": {
+              "end_column": 16,
+              "end_line": 12,
+              "start_column": 8,
+              "start_line": 12
+            }
+          },
           {
             "caller": "function:values.go#Constants",
             "name": "Level",
@@ -10289,7 +10930,7 @@
           }
         ]
       },
-      "content_hash": "sha256:e8022eee34de777732d691f6c3014222b72e85feae314d8e5a1e84f796956a24",
+      "content_hash": "sha256:ff63b893521983020924c698547d2357d2a01ae0f630d4df5438cd6abd31f62e",
       "file": "values.go",
       "identity": "file:values.go#values.go",
       "kind": "file",
@@ -10298,7 +10939,7 @@
       "qualified_name": "values.go",
       "span": {
         "end_column": 0,
-        "end_line": 161,
+        "end_line": 172,
         "start_column": 0,
         "start_line": 1
       },
@@ -11049,6 +11690,57 @@
         "end_line": 79,
         "start_column": 0,
         "start_line": 79
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:63dc88739c2953cb6e7559808d8d7ce6b3a34ee63eb7837a3a1f75fc290d0eb0",
+      "file": "method.go",
+      "identity": "function:method.go#Beyond",
+      "kind": "function",
+      "level": 4,
+      "name": "Beyond",
+      "qualified_name": "Beyond",
+      "span": {
+        "end_column": 28,
+        "end_line": 11,
+        "start_column": 0,
+        "start_line": 11
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:d344ec6da1f04e38d25866e0a21d6f6e96de922652ae24e5ed22efe95b8e9863",
+      "file": "method.go",
+      "identity": "function:method.go#Mapped",
+      "kind": "function",
+      "level": 4,
+      "name": "Mapped",
+      "qualified_name": "Mapped",
+      "span": {
+        "end_column": 1,
+        "end_line": 9,
+        "start_column": 0,
+        "start_line": 6
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:f45e6a70a31d2d2f3f3e60ddbb32cdc0a89c7f9e8107e738cb92feac36c937a1",
+      "file": "method.go",
+      "identity": "function:method.go#Save",
+      "kind": "function",
+      "level": 4,
+      "name": "Save",
+      "qualified_name": "Save",
+      "span": {
+        "end_column": 1,
+        "end_line": 35,
+        "start_column": 0,
+        "start_line": 31
       },
       "type": "node"
     },
@@ -11836,6 +12528,23 @@
     },
     {
       "attributes": {},
+      "content_hash": "sha256:d0e6bb1303482c51304caecc216e1bc1273639164992bcfaa210cf7a78a05fa3",
+      "file": "values.go",
+      "identity": "function:values.go#Newest",
+      "kind": "function",
+      "level": 4,
+      "name": "Newest",
+      "qualified_name": "Newest",
+      "span": {
+        "end_column": 1,
+        "end_line": 169,
+        "start_column": 0,
+        "start_line": 163
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
       "content_hash": "sha256:4d2756d1710977da54b6bf3fcc85406ad012efe7b7cb4f1150030e32806807dc",
       "file": "values.go",
       "identity": "function:values.go#Others",
@@ -11899,6 +12608,23 @@
         "end_line": 95,
         "start_column": 0,
         "start_line": 80
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:d524217f5fcd656971e9640edb7d4a22e57fd9f659cf51d177636712265d9673",
+      "file": "values.go",
+      "identity": "function:values.go#flag",
+      "kind": "function",
+      "level": 4,
+      "name": "flag",
+      "qualified_name": "flag",
+      "span": {
+        "end_column": 35,
+        "end_line": 171,
+        "start_column": 0,
+        "start_line": 171
       },
       "type": "node"
     },
@@ -12392,6 +13118,91 @@
         "end_line": 41,
         "start_column": 0,
         "start_line": 41
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:89eb54385ad05645829de8049d52ddb6e45407f29e2346710b982e8205409bb7",
+      "file": "method.go",
+      "identity": "method:method.go#Box.Map",
+      "kind": "method",
+      "level": 4,
+      "name": "Map",
+      "qualified_name": "Box.Map",
+      "span": {
+        "end_column": 78,
+        "end_line": 4,
+        "start_column": 0,
+        "start_line": 4
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:c947ea41974dcdf1af14e847b503dcafc5c41b045ab6d5c3a9c80ca8e9fecdf1",
+      "file": "method.go",
+      "identity": "method:method.go#Flash.Error",
+      "kind": "method",
+      "level": 4,
+      "name": "Error",
+      "qualified_name": "Flash.Error",
+      "span": {
+        "end_column": 72,
+        "end_line": 18,
+        "start_column": 0,
+        "start_line": 18
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:6f2c92974944068c429975bfe0a286a314f2b83c862155033e6da6689382dba6",
+      "file": "method.go",
+      "identity": "method:method.go#Flash.Hide",
+      "kind": "method",
+      "level": 4,
+      "name": "Hide",
+      "qualified_name": "Flash.Hide",
+      "span": {
+        "end_column": 59,
+        "end_line": 29,
+        "start_column": 0,
+        "start_line": 29
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:15936c8ce25ca0c419bb457fa6ee14e248dc30a9b5b5467a7f81d8d0c02e7e41",
+      "file": "method.go",
+      "identity": "method:method.go#Flash.Pair",
+      "kind": "method",
+      "level": 4,
+      "name": "Pair",
+      "qualified_name": "Flash.Pair",
+      "span": {
+        "end_column": 1,
+        "end_line": 26,
+        "start_column": 0,
+        "start_line": 21
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:a5ecff9d3720e7ca908fd99fa78c1c48a9f49ab8b7bb2bad9bd43d8afaea9eeb",
+      "file": "method.go",
+      "identity": "method:method.go#Flash.set",
+      "kind": "method",
+      "level": 4,
+      "name": "set",
+      "qualified_name": "Flash.set",
+      "span": {
+        "end_column": 50,
+        "end_line": 15,
+        "start_column": 0,
+        "start_line": 15
       },
       "type": "node"
     },
@@ -12907,6 +13718,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": ".",
         "ecosystem": "go",
         "main_files": [
@@ -12931,6 +13743,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "other",
         "ecosystem": "go",
         "main_files": [],
@@ -13509,6 +14322,23 @@
         "end_line": 39,
         "start_column": 5,
         "start_line": 36
+      },
+      "type": "node"
+    },
+    {
+      "attributes": {},
+      "content_hash": "sha256:283e91c62084ab75dd3c8a2d31f0cc32d5710b0af3c2bc6766dd1b72dd7e2be4",
+      "file": "method.go",
+      "identity": "struct:method.go#Flash",
+      "kind": "struct",
+      "level": 4,
+      "name": "Flash",
+      "qualified_name": "Flash",
+      "span": {
+        "end_column": 32,
+        "end_line": 13,
+        "start_column": 5,
+        "start_line": 13
       },
       "type": "node"
     },

@@ -13,6 +13,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/testcode"
 	"github.com/graphvein/graphvein/internal/pages"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/store"
@@ -242,6 +243,9 @@ func (o *overviewPages) read(ctx context.Context, h *apiHandler, rd *reader, run
 	o.mu.Lock()
 	defer o.mu.Unlock()
 	if key := latest.ID + "\x00" + latest.FinishedAt; o.index == nil || o.run != key {
+		if cfg.Tests, err = rd.testRules(cfg.Tests); err != nil {
+			return nil, err
+		}
 		index, err := pages.ReadIndex(ctx, pageSourceOf(o.opt, cfg))
 		if err != nil {
 			return nil, err
@@ -395,6 +399,9 @@ func PageSource(opt Options, repository string) (pages.Source, error) {
 	}
 	cfg, err := opt.loadConfig()
 	if err != nil {
+		return pages.Source{}, err
+	}
+	if cfg.Tests, err = testcode.WithStored(context.Background(), opt.Store, opt.Repository, cfg.Tests); err != nil {
 		return pages.Source{}, err
 	}
 	return pageSourceOf(opt, cfg), nil

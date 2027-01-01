@@ -21,7 +21,8 @@ import { useLabel } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { formatShortTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
-import { useProject, type ProjectState } from "@/shell/project";
+import { useProject, useWholeShown, type ProjectState } from "@/shell/project";
+import { formatCount } from "@/lib/count";
 
 /** freshnessWord words a member's freshness in plain words (label table
  * row 29, plain); anything but "fresh" warns. The Project view's members
@@ -68,9 +69,47 @@ export function passWord(state: string, pass: number): string {
   return `links ${state} · pass ${String(pass)}`;
 }
 
-function MemberRow({ m, selected, explicit, onSelect }: { m: ProjectMember; selected: boolean; explicit: boolean; onSelect: () => void }) {
+/** AllRow is the whole project as the first row of a member list. It opens
+ * the map of every repository; the other sections answer for one. */
+export function AllRow({ state, selected }: { state: ProjectState; selected: boolean }) {
+  if (state.project.members.length < 2) return null;
+  return (
+    <li>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={selected}
+        title={`The map of all ${formatCount(state.project.members.length)} repositories`}
+        data-testid="member-all"
+        onClick={() => {
+          state.selectWhole();
+          if (!selected) window.location.hash = "#/architecture";
+        }}
+        className={cn("flex h-7 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-[13px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring", selected ? "bg-brand-soft font-medium text-brand-text" : "hover:bg-accent")}
+      >
+        <Boxes aria-hidden="true" className="size-4 flex-none text-muted-foreground" />
+        All
+      </button>
+    </li>
+  );
+}
+
+/** pointing lights the components of a member up on the project's map while
+ * the pointer or the focus rests on its row. */
+export function pointing(state: ProjectState, repository: string): { onMouseEnter: () => void; onMouseLeave: () => void; onFocus: () => void; onBlur: () => void } {
+  const on = () => {
+    state.point(repository);
+  };
+  const off = () => {
+    state.point(null);
+  };
+  return { onMouseEnter: on, onMouseLeave: off, onFocus: on, onBlur: off };
+}
+
+function MemberRow({ m, state, selected, explicit, onSelect }: { m: ProjectMember; state: ProjectState; selected: boolean; explicit: boolean; onSelect: () => void }) {
   const settingsChanged = m.freshness.settings?.state === "changed";
   const fresh = m.checkout && m.freshness.state === "fresh" && !settingsChanged;
+  const checking = m.checkout && m.freshness.state === "checking";
   const freshness = useLabel("memberFreshness", freshnessInput(m));
   const note = useLabel("defaultMember", m.repository);
   return (
@@ -81,6 +120,7 @@ function MemberRow({ m, selected, explicit, onSelect }: { m: ProjectMember; sele
         aria-checked={selected}
         title={memberTitle(m)}
         onClick={onSelect}
+        {...pointing(state, m.repository)}
         data-testid="member-button"
         data-repository={m.repository}
         className={cn("flex h-7 w-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-[13px] whitespace-nowrap", selected ? "bg-brand-soft font-medium text-brand-text" : "hover:bg-accent")}
@@ -90,8 +130,8 @@ function MemberRow({ m, selected, explicit, onSelect }: { m: ProjectMember; sele
         <span
           aria-hidden="true"
           data-testid="member-dot"
-          data-state={fresh ? "fresh" : settingsChanged && m.checkout && m.freshness.state === "fresh" ? "settings" : m.checkout ? "warn" : "none"}
-          className={cn("ml-auto size-2 flex-none rounded-full", fresh ? "bg-linked" : m.checkout ? "bg-dynamic-bar" : "border border-muted-foreground")}
+          data-state={fresh ? "fresh" : settingsChanged && m.checkout && m.freshness.state === "fresh" ? "settings" : m.checkout && !checking ? "warn" : "none"}
+          className={cn("ml-auto size-2 flex-none rounded-full", fresh ? "bg-linked" : m.checkout && !checking ? "bg-dynamic-bar" : "border border-muted-foreground")}
         />
         <span className="sr-only">
           , {freshness.text}
@@ -128,6 +168,7 @@ function LinkStatus({ pass }: { pass: LinkPass }) {
  * their own): the project name, one row per member, the link status. */
 export function MemberListView({ state }: { state: ProjectState }) {
   const { project, repository, explicit, select } = state;
+  const whole = useWholeShown(state);
   return (
     <div className="grid gap-px" data-testid="project-members">
       <a href="#/project" className="flex h-[30px] min-w-0 items-center gap-2 px-2 text-xs font-semibold hover:underline" title={`Project ${project.project}: members, links, declarations`} data-testid="project-name">
@@ -135,11 +176,13 @@ export function MemberListView({ state }: { state: ProjectState }) {
         <span className="min-w-0 truncate">{project.project}</span>
       </a>
       <ul role="radiogroup" aria-label="Repository" className="grid gap-px">
+        <AllRow state={state} selected={whole} />
         {project.members.map((m) => (
           <MemberRow
             key={m.repository}
             m={m}
-            selected={m.repository === repository}
+            state={state}
+            selected={!whole && m.repository === repository}
             explicit={explicit}
             onSelect={() => {
               select(m.repository);

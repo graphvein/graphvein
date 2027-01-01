@@ -1,0 +1,108 @@
+{
+ "served": {
+  "GET /queue/depth": {
+   "status": 200,
+   "body": "\"depth\""
+  },
+  "GET /queue/size": {
+   "status": 200,
+   "body": "\"size\""
+  },
+  "GET /v1/api/users": {
+   "status": 200,
+   "body": "\"list\""
+  },
+  "GET /v1/api/users/7": {
+   "status": 200,
+   "body": "\"one\""
+  },
+  "POST /v1/api/users/search": {
+   "status": 200,
+   "body": "\"search\""
+  },
+  "GET /v1/files": {
+   "status": 200,
+   "body": "\"root\""
+  },
+  "DELETE /v1/files/x": {
+   "status": 200,
+   "body": "\"drop\""
+  },
+  "GET /v1/late": {
+   "status": 200,
+   "body": "\"late\""
+  },
+  "GET /v1/files/late": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /api/users": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /v1/jobs": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /jobs": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /health": {
+   "status": 200,
+   "body": "ok"
+  },
+  "POST /hooks/git": {
+   "status": 200,
+   "body": "hook"
+  },
+  "GET /assets/a/b": {
+   "status": 200,
+   "body": "asset"
+  },
+  "PUT /assets/a": {
+   "status": 200,
+   "body": "asset"
+  },
+  "GET /admin": {
+   "status": 200,
+   "body": "admin"
+  },
+  "GET /admin/logs": {
+   "status": 200,
+   "body": "logs"
+  },
+  "GET /logs": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /listed/a": {
+   "status": 200,
+   "body": "a"
+  },
+  "GET /a": {
+   "status": 404,
+   "body": ""
+  },
+  "PUT /state": {
+   "status": 200,
+   "body": "state"
+  },
+  "GET /orders/7": {
+   "status": 200,
+   "body": "order"
+  },
+  "GET /orders/x": {
+   "status": 404,
+   "body": ""
+  },
+  "GET /unused": {
+   "status": 404,
+   "body": ""
+  },
+  "HEAD /health": {
+   "status": 200,
+   "body": ""
+  }
+ }
+}

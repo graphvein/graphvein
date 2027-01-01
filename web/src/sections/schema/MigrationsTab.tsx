@@ -20,6 +20,7 @@ import type { ObjectsState } from "@/sections/schema/state";
 import { IdeOpen } from "@/sections/schema/TableDetail";
 import { VIEW_GROUPS } from "@/sections/changes/markers";
 import { NodeMarker } from "@/shell/ChangeMarker";
+import { formatCount } from "@/lib/count";
 
 function Row({ m, i, selected, changed }: { m: SchemaMigration; i: number; selected: boolean; changed: boolean }) {
   const a = m.attributes;
@@ -53,7 +54,7 @@ function Row({ m, i, selected, changed }: { m: SchemaMigration; i: number; selec
       {unsupported !== null && unsupported > 0 && <span className="flex-none rounded-md border border-dynamic/50 bg-dynamic-soft px-1.5 text-xs text-dynamic">{unsupported} not supported</span>}
       {m.creates.length > 0 && (
         <span className="flex-none rounded-md bg-muted px-1.5 text-xs">
-          +{m.creates.length} {m.creates.length === 1 ? "table" : "tables"}
+          +{formatCount(m.creates.length)} {m.creates.length === 1 ? "table" : "tables"}
         </span>
       )}
     </span>
@@ -101,7 +102,7 @@ export function MigrationList({ groups, selected, selectedGroup, onSelect, onSel
                 {g.test_only === true && <span className="rounded-[3px] bg-dynamic-soft px-1 text-[11px] font-semibold text-dynamic">test</span>}
                 <span className="flex-1" />
                 <span className="text-muted-foreground tabular-nums">
-                  {g.migrations.length} {g.migrations.length === 1 ? "migration" : "migrations"}
+                  {formatCount(g.migrations.length)} {g.migrations.length === 1 ? "migration" : "migrations"}
                 </span>
               </button>
             )}
@@ -136,7 +137,7 @@ export function MigrationList({ groups, selected, selectedGroup, onSelect, onSel
  * whose tool is not known (the set: null group among them), never listing
  * "unknown" as if it were a tool (Review fixes R3). */
 export function footerText(known: readonly string[], unknownGroups: number): string {
-  const unknown = unknownGroups > 0 ? `The tool of ${String(unknownGroups)} ${unknownGroups === 1 ? "group" : "groups"} isn't known.` : "";
+  const unknown = unknownGroups > 0 ? `The tool of ${formatCount(unknownGroups)} ${unknownGroups === 1 ? "group" : "groups"} isn't known.` : "";
   if (known.length === 0) return unknown;
   const names = known.length === 1 ? (known[0] ?? "") : `${known.slice(0, -1).join(", ")} and ${known[known.length - 1] ?? ""}`;
   return `Migrations are in the order in which ${names} ${known.length === 1 ? "runs" : "run"} them.${unknown === "" ? "" : ` ${unknown}`}`;
@@ -311,7 +312,7 @@ export function MigrationDetailView({ migration, objects, detail, onMigration, o
       </Sub>
       <Sub
         title="Diagnostics"
-        aside={detail === null ? undefined : detail.diagnostics_total > detail.diagnostics.length ? `showing ${String(detail.diagnostics.length)} of ${String(detail.diagnostics_total)}` : String(detail.diagnostics_total)}
+        aside={detail === null ? undefined : detail.diagnostics_total > detail.diagnostics.length ? `showing ${formatCount(detail.diagnostics.length)} of ${formatCount(detail.diagnostics_total)}` : String(detail.diagnostics_total)}
       >
         {detail === null ? (
           <Skeleton className="h-16" />
@@ -328,7 +329,6 @@ export function MigrationDetailView({ migration, objects, detail, onMigration, o
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground">
                 <th className="px-2 py-1 font-medium">Severity</th>
-                <th className="px-2 py-1 font-medium">Code</th>
                 <th className="px-2 py-1 font-medium">Stored message</th>
               </tr>
             </thead>
@@ -338,7 +338,6 @@ export function MigrationDetailView({ migration, objects, detail, onMigration, o
                   <td className="px-2 py-1">
                     <span className="rounded-md bg-muted px-1.5 text-xs">{d.severity}</span>
                   </td>
-                  <td className="px-2 py-1 font-mono text-[12.5px]">{d.code}</td>
                   <td className="px-2 py-1 [overflow-wrap:anywhere]">{d.message}</td>
                 </tr>
               ))}

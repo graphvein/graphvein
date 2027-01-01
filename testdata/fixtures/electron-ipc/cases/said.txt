@@ -1,0 +1,221 @@
+allowed-list
+  page.js#callCheckedBad: not_let_through (preload.js:6)
+  page.js#callCheckedGood: linked main.js:4 electron_preload
+  page.js#callChoiceBad: not_let_through (preload.js:20)
+  page.js#callChoiceGood: linked main.js:4 electron_preload
+  page.js#callEarlyBad: not_let_through (preload.js:17)
+  page.js#callEarlyGood: linked main.js:4 electron_preload
+  page.js#callInvokeBad: not_let_through (preload.js:13)
+  page.js#callInvokeGood: linked main.js:4 electron_preload
+  page.js#callPatternBad: bridge_unread (preload.js:26)
+  page.js#callPatternGood: bridge_unread (preload.js:26)
+  page.js#callSendBad: not_let_through (preload.js:10)
+  page.js#callSendGood: linked main.js:2 electron_preload
+apps-below-one-manifest
+  apps/one/preload.js#call1: linked apps/one/main.js:3
+  apps/one/preload.js#call2: unmatched
+  apps/two/preload.js#call1: unmatched
+  apps/two/preload.js#call2: linked apps/two/main.js:3
+apps-library
+  apps/one/preload.js#call1: linked packages/ipc/index.js:2
+  apps/one/preload.js#call2: unmatched
+  apps/two/preload.js#call1: unmatched
+  apps/two/preload.js#call2: linked apps/two/main.js:3
+apps-one-handles
+  apps/one/preload.js#call1: linked apps/one/main.js:3
+  apps/two/preload.js#call1: unmatched
+apps-plugin
+  app/preload.js#call1: linked plugin/index.js:2 electron_registered electron_app
+  app/preload.js#call2: linked app/main.js:5
+apps-shared-open
+  apps/one/preload.js#call1: handler_unread (packages/ipc/index.js:2)
+  apps/one/preload.js#call2: linked apps/one/main.js:5
+  apps/two/preload.js#call1: unmatched
+  apps/two/preload.js#call2: linked apps/two/main.js:3
+apps-shared-preload
+  apps/one/page.js#callPage: app_unknown
+  apps/one/preload.js#call1: no record
+  apps/two/page.js#callPage: app_unknown
+  apps/two/preload.js#call1: no record
+chosen-by-argument
+  page.js#callAnyLocale: linked main.js:2 electron_preload
+  page.js#callAnyTheme: linked main.js:3 electron_preload
+  page.js#callEither: bridge_unread
+  page.js#callLocale: linked main.js:2 electron_preload
+  page.js#callName: no record
+compiled-call
+  preload.js#call1: linked main.js:2
+  preload.js#call2: unmatched
+electron-later
+  preload.js#call1: linked main.js:1 electron_registered
+  preload.js#call2: unmatched
+field-in-subclass
+  preload.js#call1: handler_unread (main.js:5)
+  preload.js#call2: handler_unread (main.js:5)
+  preload.js#call3: linked main.js:23
+field-replaced
+  preload.js#call1: linked main.js:9
+  preload.js#call2: unmatched
+field-set-later
+  preload.js#call1: handler_unread (main.js:8)
+  preload.js#call2: handler_unread (main.js:8)
+  preload.js#call3: handler_unread (main.js:8)
+  preload.js#call4: handler_unread (main.js:8)
+gone-assign
+  preload.js#call1: handler_unread (main.js:2)
+  preload.js#call2: handler_unread (main.js:2)
+gone-bind
+  preload.js#call1: handler_unread (main.js:3)
+  preload.js#call2: handler_unread (main.js:3)
+gone-call
+  preload.js#call1: handler_unread (main.js:2)
+  preload.js#call2: handler_unread (main.js:2)
+gone-class
+  preload.js#call1: handler_unread (main.js:13)
+  preload.js#call2: linked main.js:7
+gone-computed
+  preload.js#call1: handler_unread (main.js:3)
+  preload.js#call2: handler_unread (main.js:3)
+gone-field
+  preload.js#call1: handler_unread (main.js:4)
+  preload.js#call2: handler_unread (main.js:4)
+gone-file
+  preload.js#call1: handler_unread (main.js:2)
+  preload.js#call2: linked main.js:3
+gone-import
+  preload.js#call1: handler_unread (main.js:3)
+  preload.js#call2: handler_unread (main.js:3)
+gone-in-list
+  preload.js#call1: handler_unread (main.js:2)
+  preload.js#call2: handler_unread (main.js:2)
+gone-object
+  preload.js#call1: handler_unread (main.js:3)
+  preload.js#call2: handler_unread (main.js:3)
+gone-own-package
+  preload.js#call1: handler_unread (main.js:3)
+  preload.js#call2: unmatched
+gone-package
+  preload.js#call1: handler_unread (main.js:3)
+  preload.js#call2: handler_unread (main.js:3)
+gone-returned
+  preload.js#call1: linked main.js:4
+  preload.js#call2: unmatched
+gone-text
+  preload.js#call1: handler_unread (main.js:3)
+  preload.js#call2: linked main.js:4
+gone-wrapper
+  preload.js#call1: handler_unread (main.js:2)
+  preload.js#call2: handler_unread (main.js:2)
+handler-named
+  preload.js#call1: linked main.js:25
+  preload.js#call2: linked main.js:26
+  preload.js#call3: linked main.js:27
+  preload.js#call4: linked main.js:28
+  preload.js#call5: linked main.js:29
+list-chosen
+  preload.js#call1: linked main.js:6 electron_condition
+  preload.js#call2: linked main.js:6 electron_condition
+list-filled-elsewhere
+  preload.js#call1: handler_unread (main.js:4)
+  preload.js#call2: handler_unread (main.js:4)
+  preload.js#call3: handler_unread (main.js:4)
+  preload.js#call4: handler_unread (main.js:4)
+list-filled
+  preload.js#call1: handler_unread (main.js:4)
+  preload.js#call2: handler_unread (main.js:4)
+  preload.js#call3: handler_unread (main.js:4)
+  preload.js#call4: handler_unread (main.js:4)
+listeners-exclusive
+  main.js#sendBoth: linked preload.js:13 preload.js:14 electron_window
+  main.js#sendDown: ambiguous
+  main.js#sendSome: linked preload.js:15 electron_window electron_condition
+  main.js#sendUp: ambiguous
+made-by-itself
+  preload.js#call1: linked main.js:6
+  preload.js#call2: handler_unread (main.js:3)
+made-in-turn
+  preload.js#call1: linked main.js:8
+  preload.js#call2: linked main.js:10
+  preload.js#call3: handler_unread (main.js:11)
+  preload.js#call4: handler_unread (main.js:11)
+  preload.js#call5: linked main.js:4
+made-twice-class
+  preload.js#call1: linked main.js:12
+  preload.js#call2: linked main.js:13
+  preload.js#call3: linked main.js:14
+  preload.js#call4: unmatched
+made-twice
+  preload.js#call1: linked main.js:5
+  preload.js#call2: linked main.js:6
+  preload.js#call3: unmatched
+  preload.js#call4: unmatched
+member-names
+  page.js#callFind: linked main.js:3 electron_preload
+  page.js#callGet: linked main.js:2 electron_preload
+  page.js#callNames: no record
+  page.js#callThen: linked main.js:2 electron_preload
+never-called
+  preload.js#call1: linked main.js:5 electron_uncalled
+  preload.js#call2: linked main.js:11 electron_uncalled
+  preload.js#call3: linked late.js:4 electron_registered
+  preload.js#call4: linked late.js:6 electron_uncalled
+other-way
+  preload.js#call1: other_method
+  preload.js#call2: other_method
+  preload.js#call3: linked main.js:2
+page-unread
+  page.js#callTheme: no record
+  page.js#callZoom: linked main.js:3 electron_preload
+  preload.js:2: No page call of window.host was read.
+removed-handler
+  preload.js#call1: linked main.js:3 electron_removed
+  preload.js#call2: linked main.js:6
+  preload.js#call3: linked main.js:7
+  preload.js#call4: linked main.js:11 main.js:12 electron_removed
+  preload.js#call5: linked main.js:14 electron_removed
+  preload.js#call6: linked main.js:16 electron_removed
+  preload.js#call7: linked main.js:21
+script-beside
+  preload.js#call1: unmatched
+  preload.js#call2: linked main.js:3
+second-message
+  page.js#callChain: several_channels
+  page.js#callOnly: linked main.js:2 electron_preload
+service-container
+  main.js#sendShown: handler_unread (preload.js:6)
+  preload.js#call1: no record
+service-object
+  main.js#sendHidden: unmatched
+  main.js#sendShown: linked preload.js:9 electron_window
+  preload.js#call1: linked main.js:8
+switch-on-channel
+  page.js#callBad: not_let_through (preload.js:4)
+  page.js#callGood: linked main.js:2 electron_preload
+text-elsewhere
+  preload.js#call1: handler_unread (main.js:4)
+two-senders
+  preload.js#call1: linked main.js:2
+  preload.js#call2: linked main.js:3 electron_condition
+under-condition
+  preload.js#call1: linked main.js:4
+  preload.js#call2: handler_unread (main.js:9)
+  preload.js#call3: linked main.js:6 electron_condition
+  preload.js#call4: linked main.js:7 electron_condition
+  preload.js#call5: handler_unread (main.js:9)
+  preload.js#call6: linked main.js:15
+  preload.js#call7: linked main.js:21
+  preload.js#call8: linked main.js:23
+value-second-name
+  preload.js#call1: handler_unread (main.js:5)
+  preload.js#call2: handler_unread (main.js:5)
+  preload.js#call3: handler_unread (main.js:5)
+  preload.js#call4: handler_unread (main.js:5)
+way-to-the-top
+  preload.js#call1: linked main.js:4 electron_condition
+  preload.js#call2: linked main.js:8
+  preload.js#call3: linked main.js:14 electron_uncalled
+  preload.js#call4: linked main.js:20 electron_condition
+  preload.js#call5: linked main.js:23 electron_registered
+  preload.js#call6: linked more.js:2
+  preload.js#call7: linked mac.js:2 electron_registered
+  preload.js#call8: linked main.js:26 electron_condition

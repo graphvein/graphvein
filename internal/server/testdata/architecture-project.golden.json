@@ -14,14 +14,14 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "map": {
       "folded": 0,
       "open_in_flow": false,
       "per_step": 5,
-      "shown": 2,
+      "shown": 3,
       "steps": 3,
       "total": 40
     },
@@ -54,6 +54,26 @@
           "tier": "inferred 0.8",
           "to": "repository:frontend/client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
           "wording": "called by client call in frontend (project link)"
+        },
+        {
+          "dashed": false,
+          "evidence": [
+            {
+              "file": "src/generated.ts",
+              "span": {
+                "end_column": 20,
+                "end_line": 3,
+                "start_column": 9,
+                "start_line": 3
+              }
+            }
+          ],
+          "from": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+          "kind": "calls_route",
+          "row": "CH13",
+          "tier": "inferred 0.7",
+          "to": "repository:frontend/client_call:src/generated.ts#everyone.GET%20listUsers",
+          "wording": "called by client call in frontend (project link)"
         }
       ],
       "ends": [
@@ -61,10 +81,15 @@
           "member": "repository:frontend/client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
           "row": "CH13",
           "text": "continues in frontend: the chain stops at the stored project link; frontend is not walked from here (matched across project repositories; base URL not proven; VITE_API holds no path)"
+        },
+        {
+          "member": "repository:frontend/client_call:src/generated.ts#everyone.GET%20listUsers",
+          "row": "CH13",
+          "text": "continues in frontend: the chain stops at the stored project link; frontend is not walked from here (matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server)"
         }
       ],
       "hidden_test": 0,
-      "members": 1,
+      "members": 2,
       "not_followed": {
         "contains": 1
       },
@@ -104,7 +129,8 @@
           "map": {
             "folded": 0,
             "shown": [
-              "repository:frontend/client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60"
+              "repository:frontend/client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+              "repository:frontend/client_call:src/generated.ts#everyone.GET%20listUsers"
             ]
           },
           "members": [
@@ -124,6 +150,24 @@
               "row": "CH13",
               "status": "unmatched",
               "tier": "inferred 0.8",
+              "tier_step": 1
+            },
+            {
+              "component": null,
+              "file": "src/generated.ts",
+              "id": "repository:frontend/client_call:src/generated.ts#everyone.GET%20listUsers",
+              "kind": "client_call",
+              "line": 3,
+              "method": "GET",
+              "name": "GET listUsers",
+              "parents": [
+                "route:src/server.ts#GET%20%2Ft022b7%2Fusers"
+              ],
+              "qualified_name": "everyone.GET listUsers",
+              "repository": "frontend",
+              "row": "CH13",
+              "status": "unmatched",
+              "tier": "inferred 0.7",
               "tier_step": 1
             }
           ],
@@ -157,10 +201,25 @@
         ],
         "hidden_by": null,
         "id": ".",
+        "inside": {
+          "items": [
+            {
+              "count": 1,
+              "name": "GET /t022b7/users"
+            },
+            {
+              "count": 1,
+              "name": "POST /t022b7/users"
+            }
+          ],
+          "kind": "routes",
+          "total": 2
+        },
         "kinds": [
           "server",
           "schema_source"
         ],
+        "layer": "backend",
         "manifests": [
           {
             "ecosystem": "npm",
@@ -173,11 +232,28 @@
         "markers": [],
         "name": "projectimpact-backend",
         "reason": null,
+        "role": {
+          "assumptions": [
+            {
+              "id": "role_unstarted",
+              "text": "The role assumes that a program serves these routes, because the code only registers them."
+            }
+          ],
+          "evidence": [
+            "Serves 2 routes"
+          ],
+          "id": "server",
+          "label": "Server",
+          "row": "CR-S1"
+        },
         "rows": [
           "CK1",
           "CK4"
         ],
         "state": "read",
+        "technology": [
+          "Express"
+        ],
         "visibility": "shown"
       }
     ],
@@ -208,6 +284,7 @@
         "tool": "drizzle"
       }
     ],
+    "declared": [],
     "documents": [
       {
         "by_kind": {
@@ -218,10 +295,384 @@
         "target": "."
       }
     ],
+    "folders": {
+      "component": ".",
+      "components": [
+        {
+          "counts": {
+            "client_calls": 0,
+            "client_wrapper_calls": 0,
+            "files": 3,
+            "ipc_calls": 0,
+            "ipc_commands": 0,
+            "ipc_wrapper_calls": 0,
+            "manifests": 0,
+            "routes": 0,
+            "rpc_calls": 0,
+            "rpc_procedures": 0,
+            "tables": 0,
+            "test_files": 0,
+            "wrapper_calls": 0
+          },
+          "directory": ".",
+          "frameworks": [],
+          "hidden_by": null,
+          "id": ".",
+          "kinds": [
+            "folder"
+          ],
+          "layer": "other_folders",
+          "manifests": [],
+          "markers": [],
+          "name": "drizzle.config.ts",
+          "reason": null,
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          },
+          "rows": [
+            "CL-F"
+          ],
+          "state": "folder",
+          "subfolders": [
+            {
+              "calls_in": 0,
+              "calls_out": 0,
+              "files": 1,
+              "functions": 0,
+              "name": "."
+            }
+          ],
+          "visibility": "shown"
+        },
+        {
+          "counts": {
+            "client_calls": 0,
+            "client_wrapper_calls": 0,
+            "files": 1,
+            "ipc_calls": 0,
+            "ipc_commands": 0,
+            "ipc_wrapper_calls": 0,
+            "manifests": 0,
+            "routes": 2,
+            "rpc_calls": 0,
+            "rpc_procedures": 0,
+            "tables": 0,
+            "test_files": 0,
+            "wrapper_calls": 0
+          },
+          "directory": "src",
+          "frameworks": [
+            "express"
+          ],
+          "functions": 2,
+          "hidden_by": null,
+          "id": "src",
+          "kinds": [
+            "folder"
+          ],
+          "layer": "folders",
+          "manifests": [],
+          "markers": [],
+          "name": "src",
+          "reason": null,
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          },
+          "rows": [
+            "CL-F"
+          ],
+          "state": "folder",
+          "subfolders": [
+            {
+              "calls_in": 0,
+              "calls_out": 2,
+              "files": 1,
+              "functions": 2,
+              "name": "."
+            }
+          ],
+          "visibility": "shown"
+        },
+        {
+          "counts": {
+            "client_calls": 0,
+            "client_wrapper_calls": 0,
+            "files": 2,
+            "ipc_calls": 0,
+            "ipc_commands": 0,
+            "ipc_wrapper_calls": 0,
+            "manifests": 0,
+            "routes": 0,
+            "rpc_calls": 0,
+            "rpc_procedures": 0,
+            "tables": 1,
+            "test_files": 0,
+            "wrapper_calls": 0
+          },
+          "directory": "src/db",
+          "frameworks": [],
+          "hidden_by": null,
+          "id": "src/db",
+          "kinds": [
+            "folder"
+          ],
+          "layer": "folders",
+          "manifests": [],
+          "markers": [],
+          "name": "db",
+          "reason": null,
+          "role": {
+            "evidence": [],
+            "id": "folder",
+            "label": "Folder",
+            "row": "CL-F"
+          },
+          "rows": [
+            "CL-F"
+          ],
+          "state": "folder",
+          "subfolders": [
+            {
+              "calls_in": 2,
+              "calls_out": 0,
+              "files": 2,
+              "functions": 0,
+              "name": "."
+            }
+          ],
+          "visibility": "shown"
+        }
+      ],
+      "databases": [
+        {
+          "accessors": [
+            {
+              "builds": 0,
+              "component": "src",
+              "link": "sql:src-\u003edatabase:models/drizzle/drizzle.config.ts",
+              "may_also_use": 0,
+              "reads": 1,
+              "writes": 1
+            }
+          ],
+          "engine": {
+            "rows": [
+              "AED"
+            ],
+            "source": "unknown: no stored fact names the engine",
+            "state": "unknown",
+            "value": "engine ?"
+          },
+          "evidence": [],
+          "id": "database:models/drizzle/drizzle.config.ts",
+          "set": "models/drizzle/drizzle.config.ts",
+          "tables": 1,
+          "tool": "drizzle"
+        }
+      ],
+      "ghosts": [],
+      "links": [
+        {
+          "assumes": [
+            "AB-V1"
+          ],
+          "assumptions": [
+            "matched across project repositories; base URL not proven; VITE_API holds no path",
+            "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+          ],
+          "back_count": 0,
+          "by_kind": {
+            "calls_route": 3
+          },
+          "cells": {
+            "auth": {
+              "middleware": {
+                "calls": 3,
+                "documented": [],
+                "earlier": 0,
+                "items": [],
+                "none": 3,
+                "unknown": 0,
+                "unread": 0
+              },
+              "rows": [
+                "AA1"
+              ],
+              "source": "as written",
+              "state": "as_written",
+              "value": "no route middleware (as written)"
+            },
+            "protocol": {
+              "rows": [
+                "AP1"
+              ],
+              "source": "proven: route and client-call facts",
+              "state": "proven",
+              "value": "HTTP"
+            },
+            "tls": {
+              "rows": [
+                "ATD"
+              ],
+              "source": "unknown: transport security comes from deployment; no deploy config proves this hop",
+              "state": "unknown",
+              "value": "TLS ?"
+            }
+          },
+          "count": 3,
+          "family": "http",
+          "id": "http:repository:frontend-\u003esrc",
+          "members": [
+            {
+              "auth": "no route middleware (as written)",
+              "full_path": "/t022b7/users",
+              "method": "POST",
+              "path": "/t022b7/users",
+              "source": "client_call:src/api.ts#createUser.POST%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+              "source_repository": "frontend",
+              "target": "route:src/server.ts#POST%20%2Ft022b7%2Fusers",
+              "tier": "inferred 0.8"
+            },
+            {
+              "auth": "no route middleware (as written)",
+              "full_path": "/t022b7/users",
+              "method": "GET",
+              "path": "/t022b7/users",
+              "source": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+              "source_repository": "frontend",
+              "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+              "tier": "inferred 0.8"
+            },
+            {
+              "auth": "no route middleware (as written)",
+              "full_path": "/t022b7/users",
+              "method": "GET",
+              "path": "/t022b7/users",
+              "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+              "source_repository": "frontend",
+              "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+              "tier": "inferred 0.7"
+            }
+          ],
+          "methods": [
+            "GET",
+            "POST"
+          ],
+          "origins": [],
+          "repository": "frontend",
+          "row": "CE8",
+          "source": "repository:frontend",
+          "target": "src",
+          "tiers": {
+            "inferred 0.7": 1,
+            "inferred 0.8": 2
+          },
+          "weakest": "inferred 0.7"
+        },
+        {
+          "back_count": 0,
+          "by_kind": {
+            "imports": 2
+          },
+          "cells": {
+            "auth": {
+              "rows": [
+                "AAD"
+              ],
+              "source": "unknown: no auth model for in-process calls",
+              "state": "unknown",
+              "value": "auth ?"
+            },
+            "protocol": {
+              "rows": [
+                "AP4"
+              ],
+              "source": "proven: calls and imports",
+              "state": "proven",
+              "value": "in-process"
+            },
+            "tls": {
+              "rows": [
+                "AT1"
+              ],
+              "source": "in-process",
+              "state": "not_applicable",
+              "value": "n/a, in-app"
+            }
+          },
+          "count": 2,
+          "family": "in_process",
+          "id": "in_process:src-\u003esrc/db",
+          "members": [],
+          "methods": [],
+          "origins": [],
+          "row": "CE4",
+          "source": "src",
+          "target": "src/db",
+          "tiers": {
+            "fact": 2
+          },
+          "weakest": "fact"
+        },
+        {
+          "back_count": 0,
+          "by_kind": {
+            "reads_table": 1,
+            "writes_table": 1
+          },
+          "cells": {
+            "auth": {
+              "rows": [
+                "AAD"
+              ],
+              "source": "unknown: database credentials are not read",
+              "state": "unknown",
+              "value": "auth ?"
+            },
+            "protocol": {
+              "rows": [
+                "AP3"
+              ],
+              "source": "proven: schema set tool",
+              "state": "proven",
+              "value": "SQL via drizzle"
+            },
+            "tls": {
+              "rows": [
+                "ATD"
+              ],
+              "source": "unknown: transport security comes from deployment; no deploy config proves this hop",
+              "state": "unknown",
+              "value": "TLS ?"
+            }
+          },
+          "count": 2,
+          "family": "sql",
+          "id": "sql:src-\u003edatabase:models/drizzle/drizzle.config.ts",
+          "members": [],
+          "methods": [],
+          "origins": [],
+          "row": "CE3",
+          "source": "src",
+          "target": "database:models/drizzle/drizzle.config.ts",
+          "tiers": {
+            "inferred 0.9": 2
+          },
+          "weakest": "inferred 0.9"
+        }
+      ]
+    },
     "frameworks_not_read": {
       "complete": true,
       "frameworks": [],
       "known": true,
+      "lines": [],
       "read_in_part": [],
       "reason": null
     },
@@ -237,9 +688,51 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
+    "layers": [
+      {
+        "id": "apps",
+        "title": "Apps"
+      },
+      {
+        "id": "client_packages",
+        "title": "Client packages"
+      },
+      {
+        "id": "backend",
+        "title": "Backend"
+      },
+      {
+        "id": "packages",
+        "title": "Packages"
+      },
+      {
+        "id": "data",
+        "title": "Databases and queues"
+      },
+      {
+        "id": "external",
+        "title": "External systems"
+      },
+      {
+        "id": "cli_infrastructure",
+        "title": "CLI and infrastructure"
+      },
+      {
+        "id": "native_modules",
+        "title": "Native modules"
+      },
+      {
+        "id": "tooling",
+        "title": "Tooling and tests"
+      },
+      {
+        "id": "other",
+        "title": "Other components"
+      }
+    ],
     "libraries": {
       "components": [],
       "links_in": 0,
@@ -251,20 +744,21 @@
           "AB-V1"
         ],
         "assumptions": [
-          "matched across project repositories; base URL not proven; VITE_API holds no path"
+          "matched across project repositories; base URL not proven; VITE_API holds no path",
+          "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
         ],
         "back_count": 0,
         "by_kind": {
-          "calls_route": 2
+          "calls_route": 3
         },
         "cells": {
           "auth": {
             "middleware": {
-              "calls": 2,
+              "calls": 3,
               "documented": [],
               "earlier": 0,
               "items": [],
-              "none": 2,
+              "none": 3,
               "unknown": 0,
               "unread": 0
             },
@@ -292,7 +786,7 @@
             "value": "TLS ?"
           }
         },
-        "count": 2,
+        "count": 3,
         "family": "http",
         "id": "http:repository:frontend-\u003e.",
         "members": [
@@ -315,6 +809,16 @@
             "source_repository": "frontend",
             "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
             "tier": "inferred 0.8"
+          },
+          {
+            "auth": "no route middleware (as written)",
+            "full_path": "/t022b7/users",
+            "method": "GET",
+            "path": "/t022b7/users",
+            "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "source_repository": "frontend",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "tier": "inferred 0.7"
           }
         ],
         "methods": [
@@ -327,9 +831,10 @@
         "source": "repository:frontend",
         "target": ".",
         "tiers": {
+          "inferred 0.7": 1,
           "inferred 0.8": 2
         },
-        "weakest": "inferred 0.8"
+        "weakest": "inferred 0.7"
       },
       {
         "back_count": 0,
@@ -388,7 +893,8 @@
     "project": {
       "across": [],
       "assumptions": [
-        "matched across project repositories; base URL not proven; VITE_API holds no path"
+        "matched across project repositories; base URL not proven; VITE_API holds no path",
+        "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
       ],
       "link_pass": {
         "pass": 1,
@@ -402,7 +908,7 @@
       },
       "members": [
         {
-          "calls_in": 2,
+          "calls_in": 3,
           "calls_out": 0,
           "id": "repository:frontend",
           "name": "frontend (other repository)",
@@ -416,6 +922,7 @@
     },
     "repository": "backend",
     "scope": "production",
+    "services": [],
     "stubs": [
       {
         "component": ".",
@@ -544,7 +1051,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "map": {
@@ -577,13 +1084,13 @@
       "caps": [],
       "edges": [
         {
-          "count": 2,
+          "count": 3,
           "dashed": false,
           "evidence": [],
           "from": ".",
           "kind": "http",
           "row": "CH9",
-          "tier": "inferred 0.8",
+          "tier": "inferred 0.7",
           "to": "repository:backend",
           "wording": "http link across repositories (CE8, project link)"
         }
@@ -648,7 +1155,7 @@
               "qualified_name": "repository:backend",
               "repository": "backend",
               "row": "CH13",
-              "tier": "inferred 0.8",
+              "tier": "inferred 0.7",
               "tier_step": 1
             }
           ],
@@ -661,7 +1168,7 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
     "map": {
@@ -722,9 +1229,9 @@
     "components": [
       {
         "counts": {
-          "client_calls": 2,
-          "client_wrapper_calls": 0,
-          "files": 4,
+          "client_calls": 3,
+          "client_wrapper_calls": 1,
+          "files": 7,
           "ipc_calls": 0,
           "ipc_commands": 0,
           "ipc_wrapper_calls": 0,
@@ -734,15 +1241,26 @@
           "rpc_procedures": 0,
           "tables": 0,
           "test_files": 0,
-          "wrapper_calls": 0
+          "wrapper_calls": 1
         },
         "directory": ".",
         "frameworks": [],
         "hidden_by": null,
         "id": ".",
+        "inside": {
+          "items": [
+            {
+              "count": 3,
+              "name": "src"
+            }
+          ],
+          "kind": "folders",
+          "total": 1
+        },
         "kinds": [
           "unknown"
         ],
+        "layer": "other",
         "manifests": [
           {
             "ecosystem": null,
@@ -755,13 +1273,30 @@
         "markers": [],
         "name": ".",
         "reason": "manifest unread: kind unknown",
+        "role": {
+          "evidence": [
+            "Its manifest could not be read"
+          ],
+          "id": "unknown",
+          "label": "Role not known",
+          "row": "CR-U1"
+        },
         "rows": [],
         "state": "unread",
         "visibility": "shown"
       }
     ],
     "databases": [],
+    "declared": [],
     "documents": [
+      {
+        "by_kind": {
+          "calls_operation": 1
+        },
+        "row": "CE5",
+        "source": ".",
+        "target": "."
+      },
       {
         "by_kind": {
           "documents_route": 1
@@ -775,6 +1310,7 @@
       "complete": true,
       "frameworks": [],
       "known": true,
+      "lines": [],
       "read_in_part": [],
       "reason": null
     },
@@ -790,9 +1326,51 @@
       "finished_at": "2026-11-03T14:32:05.123Z",
       "indexer": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       }
     },
+    "layers": [
+      {
+        "id": "apps",
+        "title": "Apps"
+      },
+      {
+        "id": "client_packages",
+        "title": "Client packages"
+      },
+      {
+        "id": "backend",
+        "title": "Backend"
+      },
+      {
+        "id": "packages",
+        "title": "Packages"
+      },
+      {
+        "id": "data",
+        "title": "Databases and queues"
+      },
+      {
+        "id": "external",
+        "title": "External systems"
+      },
+      {
+        "id": "cli_infrastructure",
+        "title": "CLI and infrastructure"
+      },
+      {
+        "id": "native_modules",
+        "title": "Native modules"
+      },
+      {
+        "id": "tooling",
+        "title": "Tooling and tests"
+      },
+      {
+        "id": "other",
+        "title": "Other components"
+      }
+    ],
     "libraries": {
       "components": [],
       "links_in": 0,
@@ -804,20 +1382,21 @@
           "AB-V1"
         ],
         "assumptions": [
-          "matched across project repositories; base URL not proven; VITE_API holds no path"
+          "matched across project repositories; base URL not proven; VITE_API holds no path",
+          "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
         ],
         "back_count": 0,
         "by_kind": {
-          "calls_route": 2
+          "calls_route": 3
         },
         "cells": {
           "auth": {
             "middleware": {
-              "calls": 2,
+              "calls": 3,
               "documented": [],
               "earlier": 0,
               "items": [],
-              "none": 2,
+              "none": 3,
               "unknown": 0,
               "unread": 0
             },
@@ -845,7 +1424,7 @@
             "value": "TLS ?"
           }
         },
-        "count": 2,
+        "count": 3,
         "family": "http",
         "id": "http:.-\u003erepository:backend",
         "members": [
@@ -868,6 +1447,16 @@
             "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
             "target_repository": "backend",
             "tier": "inferred 0.8"
+          },
+          {
+            "auth": "no route middleware (as written)",
+            "full_path": "/t022b7/users",
+            "method": "GET",
+            "path": "/t022b7/users",
+            "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+            "target_repository": "backend",
+            "tier": "inferred 0.7"
           }
         ],
         "methods": [
@@ -880,9 +1469,10 @@
         "source": ".",
         "target": "repository:backend",
         "tiers": {
+          "inferred 0.7": 1,
           "inferred 0.8": 2
         },
-        "weakest": "inferred 0.8"
+        "weakest": "inferred 0.7"
       }
     ],
     "manifests": "not_read",
@@ -904,17 +1494,18 @@
       "across": [
         {
           "component": ".",
-          "linked_across": 2,
+          "linked_across": 3,
           "operations_across": 1,
           "repositories": [
             "backend"
           ],
           "repository_no_route": 1,
-          "repository_not_linked": 2
+          "repository_not_linked": 3
         }
       ],
       "assumptions": [
-        "matched across project repositories; base URL not proven; VITE_API holds no path"
+        "matched across project repositories; base URL not proven; VITE_API holds no path",
+        "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
       ],
       "link_pass": {
         "pass": 1,
@@ -929,7 +1520,7 @@
       "members": [
         {
           "calls_in": 0,
-          "calls_out": 2,
+          "calls_out": 3,
           "id": "repository:backend",
           "name": "backend (other repository)",
           "operations_in": 0,
@@ -942,6 +1533,22 @@
     },
     "repository": "frontend",
     "scope": "production",
-    "stubs": []
+    "services": [],
+    "stubs": [
+      {
+        "component": ".",
+        "packages": 1,
+        "protocol": {
+          "rows": [
+            "APD"
+          ],
+          "source": "unknown: not modelled",
+          "state": "unknown",
+          "value": "protocol ?"
+        },
+        "row": "CE6",
+        "text": "imports 1 external package"
+      }
+    ]
   }
 }

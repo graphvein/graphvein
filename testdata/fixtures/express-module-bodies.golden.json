@@ -1,0 +1,24 @@
+{
+  "after-return": [
+    "/a/y"
+  ],
+  "called-with-this": [
+    "/a/x"
+  ],
+  "handed-on": [
+    "/a/y"
+  ],
+  "other-exports": [
+    "/a/x"
+  ],
+  "other-module": [
+    "/a/y"
+  ],
+  "other-require": [
+    "/a/y"
+  ],
+  "two-functions": [
+    "/a/x",
+    "/b/y"
+  ]
+}

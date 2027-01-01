@@ -22,6 +22,10 @@ describe("Drizzle migrations as an unread tool (G2B5)", () => {
   });
 
   it("the source card shows the folder, its journal and its files", () => {
+    const view = render(<SourceCards cards={[{ kind: "empty", source: "migrations", reasons: [] }]} selected={null as never} onSelect={() => undefined} migrationsNotRead />);
+    // Beside migrations that were found and not read, "none found" would be wrong.
+    expect(screen.getByTestId("source-card").textContent).toBe("MigrationsMigrations found, not read.why");
+    view.unmount();
     render(<SourceCards cards={[{ kind: "unread", tool: drizzleKit }]} selected={null as never} onSelect={() => undefined} />);
     const card = screen.getByTestId("source-card");
     expect(card.getAttribute("data-tool")).toBe("drizzle-kit");

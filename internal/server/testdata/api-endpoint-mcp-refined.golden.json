@@ -73,7 +73,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "inferred_handler": {
@@ -147,6 +147,20 @@
   "repository": "entry",
   "root": null,
   "scope": "production",
+  "shape_links": {
+    "py/entry_py/server.py:1": {
+      "column": 1,
+      "exact": true,
+      "line": 1,
+      "link": "vscode://file/{ROOT}/py/entry_py/server.py:1:1"
+    },
+    "py/entry_py/server.py:9": {
+      "column": 1,
+      "exact": true,
+      "line": 9,
+      "link": "vscode://file/{ROOT}/py/entry_py/server.py:9:1"
+    }
+  },
   "shares_code": {
     "capped": false,
     "depth": 6,

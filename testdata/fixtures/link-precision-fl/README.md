@@ -1,6 +1,6 @@
 # Link precision fixture (T034)
 
-Rows LF-1 to LF-3 of the client matcher (`docs/extract/clients.md`, "Link
+Rows LF-1 to LF-3 and LF-5 of the client matcher (`docs/extract/clients.md`, "Link
 precision rules"). `TestLinkPrecisionRules` (`internal/index`) checks every
 client call of the fixture against its row, the golden of the client calls,
 `calls_route` edges and the `calls` edges of `shadow.tsx` and
@@ -20,6 +20,10 @@ in the document are the rows the fixture covers.
 | `calls.ts:16` | `'/t034-api/t034-genres/movie'` | LF-U | exact 0.9 to the literal route (unchanged) |
 | `calls.ts:17` | ``/t034-api/t034-items/${id}`` beside `/t034-items/featured` | LF-U | exact 0.9 to `/t034-items/:id` (unchanged: the winner is no catch-all) |
 | `calls.ts:18` | ``/t034-pages/${slug}``, no literal route overlaps | LF-U | exact 0.9 to `GET *path` (unchanged) |
+| `calls.ts:21` | `https://api.planetscale.com/v7/t034-orgs/main` | LF-5 | unmatched (exact 0.7 to `GET /v7/*rest`) |
+| `calls.ts:22` | `'/v7/t034-orgs'`, no origin | LF-U | exact 0.9 to `GET /v7/*rest` (unchanged) |
+| `calls.ts:25` | ``${VITE_T034}/${x}/t034-edit`` | LF-6 | unmatched (suffix 0.6 to `GET /t034-members/:id/t034-edit`) |
+| `calls.ts:26` | ``${VITE_T034}/t034-members/${x}/t034-edit`` | LF-U | suffix 0.6 to that route |
 | `shadow.tsx:4` | the DELETE wrapper `remove`, declared inside an anonymous function | LF-U | wrapper (unchanged) |
 | `shadow.tsx:6` | `remove('7')` where the wrapper's binding is visible | LF-U | exact 0.9 to `DELETE /t034-items/:id` (unchanged) |
 | `shadow.tsx:13` | `remove(...)` of `const [open, remove] = useState(false)` | LF-3 | no client call, no `calls` edge (DELETE link) |

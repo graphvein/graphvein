@@ -17,6 +17,7 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/indexrun"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/store/sqlite"
 	"github.com/graphvein/graphvein/internal/storeloc"
 	"github.com/graphvein/graphvein/internal/workspace"
 )
@@ -87,7 +88,7 @@ func storeWhere(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, "  size:     not created yet; graphvein index creates it")
 		return 0
 	}
-	size := fileSizeOf(loc.Path) + fileSizeOf(loc.Path+"-wal")
+	size := sqlite.Size(loc.Path)
 	fmt.Fprintf(stdout, "  size:     %s; %s\n", formatSize(size), lastRunText(loc.Folder, repositories))
 	return 0
 }
@@ -145,14 +146,6 @@ func lastRunText(folder string, repositories []string) string {
 		at = t.Local().Format("2006-01-02 15:04")
 	}
 	return fmt.Sprintf("last run %s (%d runs stored)", at, len(all))
-}
-
-func fileSizeOf(p string) int64 {
-	info, err := os.Stat(p)
-	if err != nil {
-		return 0
-	}
-	return info.Size()
 }
 
 // registeredFolders lists the workspace registry's folders; a registry

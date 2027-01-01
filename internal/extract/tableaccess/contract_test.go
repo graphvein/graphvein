@@ -46,9 +46,9 @@ var assumptionID = regexp.MustCompile(`TA-V[0-9]+[a-c]?`)
 
 // TestTableAccessContract is the table-equality half of the contract test
 // (T018 plan, shared piece 4): the docs table equals the task file's row
-// for row; the code table lists the same 20 rows in the same order with
+// for row; the code table lists the same 21 rows in the same order with
 // the same assumptions; every form a row lists is named in that row; the
-// sides are the task's (seventeen claim rows, Q1 and Q2 reached through the
+// sides are the task's (eighteen claim rows, Q1 and Q2 reached through the
 // carriers, D last); every branch the code table names is a function of
 // the package; and the reason vocabulary is the docs' list. The tag half
 // is TestTableAccessTags: every claim row reached, each listed form.
@@ -77,8 +77,8 @@ func TestTableAccessContract(t *testing.T) {
 	if order := tableOrder(t, taskPath); !reflect.DeepEqual(order, ids) {
 		t.Errorf("task rows %v, code rows %v", order, ids)
 	}
-	if len(Contract) != 20 || Contract[len(Contract)-1].ID != "D" {
-		t.Errorf("the contract has %d rows, want 19 plus D last", len(Contract))
+	if len(Contract) != 21 || Contract[len(Contract)-1].ID != "D" {
+		t.Errorf("the contract has %d rows, want 20 plus D last", len(Contract))
 	}
 	var source strings.Builder
 	files, _ := filepath.Glob("*.go")
@@ -118,7 +118,7 @@ func TestTableAccessContract(t *testing.T) {
 		}
 	}
 	want := map[string][]string{
-		SideClaim:   {"CT-P1", "CT-P2", "CT-P3", "CT-P4", "CT-P5", "CT-P6", "CT-P7", "CT-P8", "CT-R1", "CT-R2", "CT-R3", "CT-Z1", "CT-Z2", "CT-Z3", "CT-Z4", "CT-S1", "CT-S2"},
+		SideClaim:   {"CT-P1", "CT-P2", "CT-P3", "CT-P4", "CT-P5", "CT-P6", "CT-P7", "CT-P8", "CT-R1", "CT-R2", "CT-R3", "CT-R4", "CT-Z1", "CT-Z2", "CT-Z3", "CT-Z4", "CT-S1", "CT-S2"},
 		SideReader:  {"CT-Q1", "CT-Q2"},
 		SideDefault: {"D"},
 	}
@@ -155,7 +155,7 @@ func TestTableAccessContract(t *testing.T) {
 // landed, every claim row and D has a branch (checked below).
 func TestTableAccessTags(t *testing.T) {
 	tags := modeltest.NewTags()
-	for _, root := range oracleFixtures {
+	for _, root := range append(oracleFixtures[:len(oracleFixtures):len(oracleFixtures)], prismaPackagesRoot) {
 		in := loadRoot(t, root)
 		in.Tag = tags.Tag
 		Link(in)

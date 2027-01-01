@@ -29,6 +29,37 @@ middleware file in front of a page protects no action, because an action answers
 at the path of every page that uses it. The rows are in
 [the claim contract](../contract/claims/login-checks.md).
 
+## When a refusal can't be read
+
+Graphvein follows the way of a request without a login. When that way ends in an
+answer that the code doesn't show, such as `return problems.Unauthorized()` from a
+package or an error that writes its own response, the route is "not known" and the
+reason names the call. It is never "none seen". The same holds when code that isn't
+read gets the headers or cookies of the request.
+
+A function that several callers use is judged for each of them. A helper that gets
+the tRPC builder from its caller gives each procedure the login steps of its own
+builder, and a router that a function makes has only what its own caller added.
+
+An Express app that is mounted in a form Graphvein can't read
+(`app.use("/admin", vhost(host, admin()))`) has no known path, and its login check is
+not known: a check may stand in front of it.
+
+## A check that isn't awaited
+
+In TypeScript and Python a call of an async function that nothing waits for
+refuses no request: `check(req); next()` lets every request through, and so does
+`const user = loadUser(req); if (!user) ...`, because a promise is always there.
+Such a route has no check. `finally` with a `return` takes the error of a check in
+the same way. Rows LC-51 and LC-52.
+
+## A route with several paths
+
+A route that is mounted twice, or a procedure that two calls of a function make, is
+listed once for each path, with the check of that path. Row LC-53.
+The files of `graphvein access` and of the export do the same. They write "…" in front of
+a path whose first part the code doesn't show.
+
 ## A route with several checks
 
 A route can have more than one check, for example one for all routes under a path
@@ -80,12 +111,30 @@ access:
   open:
     - route: POST /api/send
       reason: tracker requests come from visitors
+  tables:
+    - table: REQUIRED_SCOPES
+      file: src/auth/scopes.ts
 ```
 
 `checks` counts for every route that calls the function. `open` keeps the route
-among those without a check and says that it is open on purpose. Both apply at
+among those without a check and says that it is open on purpose. `tables` counts for
+every procedure or route that the object has as a key. All apply at
 once, without a new index. A check in the code wins over a mark. An entry that
 matches nothing is listed as not used. See [configuration](../config.md#access).
+
+### A table of permissions
+
+Some servers look up in one object what each call needs
+([ADR 0154](../adr/0154-permission-table-declared.md)). Graphvein finds the
+objects, you say which one holds the permissions.
+
+| Row | Form | Result |
+|---|---|---|
+| PT-1 | a module constant of production code that holds an object with at least three entries whose key is a procedure or a route (`GET /api/users`); keys are texts, constants, or come from an object that is spread | stored with the file, no claim |
+| PT-2 | an entry of the table that `access.tables` names, whose value certainly names something: a text that is not empty, a constant or a member that isn't in `open` and holds no empty value, a list with such an element, a call; type annotations beside it don't count | declared by you, with the table and the line of the entry; the parameters of a route may be written `:id` or `{id}` |
+| PT-3 | an entry with any other value (`null`, `void 0`, `!1`, `[]`, a number, an object, a function), one whose value is listed in `open`, one before a part of the object that is not read; an entry point without an entry | unchanged; entries before an unread part are listed as not used |
+| PT-4 | a file or a table that is not in the index, a table that names no entry point, entries that name none that Graphvein lists | listed as not used, with the names |
+| PT-U | a `Map`, a `switch`, a function, a key that is not read, an object that code changes | not read |
 
 ## Export
 

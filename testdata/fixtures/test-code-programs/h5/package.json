@@ -1,0 +1,11 @@
+{
+ "name": "h",
+ "scripts": {
+  "start": "node src/index.js",
+  "lint": "eslint src/testing src/e2e",
+  "x": "true"
+ },
+ "dependencies": {
+  "express": "4.18.2"
+ }
+}

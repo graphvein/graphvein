@@ -184,7 +184,7 @@ export function CompareProvider({ status, client = httpChangesClient, onStale, c
   // and pinned again from the CLI changes no index run). The last answer
   // stays shown while the next one loads, so the menu does not flicker.
   const [poll, setPoll] = useState<{ seen: StatusView; n: number }>({ seen: status, n: 0 });
-  if (poll.seen !== status) setPoll({ seen: status, n: status.kind === "ok" ? poll.n + 1 : poll.n });
+  if (poll.seen !== status) setPoll({ seen: status, n: status.kind === "ok" && status.status.freshness.state !== "checking" ? poll.n + 1 : poll.n });
   const basesReq = useApiRequest(indexed ? `bases#${run}#${String(gen)}#${String(poll.n)}` : null, (signal) => client.bases({ signal }));
   const [lastBases, setLastBases] = useState<ChangesBases | null>(null);
   if (basesReq.state.kind === "ok" && basesReq.state.data !== lastBases) setLastBases(basesReq.state.data);

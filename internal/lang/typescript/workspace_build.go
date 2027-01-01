@@ -37,11 +37,23 @@ const (
 	buildConfidence  = 0.9
 	tsupAdjudicated  = 0
 	tsupConfidence   = 0.3
+	// The 50 judged claims of WS-5 rest on 6 packages, the 50 of WS-6 on 1
+	// configuration (docs/lang/callers.md, "Evidence").
+	sourceEntryAdjudicated = 6
+	sourceEntryConfidence  = 0.6
+	inPlaceAdjudicated     = 1
+	inPlaceConfidence      = 0.3
 )
 
 // confidence is the band of the bundler whose configuration names the
 // output.
 func (u BuildUse) confidence() float64 {
+	switch {
+	case u.InPlace:
+		return inPlaceConfidence
+	case strings.HasPrefix(path.Base(u.Config), "package.json:"):
+		return sourceEntryConfidence
+	}
 	if strings.HasPrefix(path.Base(u.Config), "tsdown.") {
 		return buildConfidence
 	}
@@ -60,7 +72,7 @@ type EdgeBand struct {
 // EdgeBands lists the families (row MA-3, and rows WS-3 with WS-4 per
 // bundler).
 func EdgeBands() []EdgeBand {
-	return []EdgeBand{{"MA-3", aliasAdjudicated, aliasConfidence}, {"WS-1", buildAdjudicated, buildConfidence}, {"WS-2", tsupAdjudicated, tsupConfidence}}
+	return []EdgeBand{{"MA-3", aliasAdjudicated, aliasConfidence}, {"WS-1", buildAdjudicated, buildConfidence}, {"WS-2", tsupAdjudicated, tsupConfidence}, {"WS-5", sourceEntryAdjudicated, sourceEntryConfidence}, {"WS-6", inPlaceAdjudicated, inPlaceConfidence}}
 }
 
 // workspaceBuildRow is one row of the table.
@@ -73,6 +85,8 @@ var workspaceBuildRows = []workspaceBuildRow{
 	{"WS-2", "the output names of a literal tsup configuration"},
 	{"WS-3", "inferred imports edge of an import whose workspace entry is such an output"},
 	{"WS-4", "inferred imports edge of a require whose workspace entry is such an output"},
+	{"WS-5", "the outputs a package.json names beside the condition or field source"},
+	{"WS-6", "the JavaScript file that TypeScript writes beside its source"},
 	{"WS-U", "nothing: workspace_entry_missing as before"},
 }
 
@@ -89,7 +103,13 @@ type BuildUse struct {
 	// Package is the npm name, Output and Source repository paths, Config
 	// the configuration's file:line naming the entry.
 	Package, Output, Source, Config string
+	// InPlace: TypeScript writes the output beside its source (row WS-6).
+	InPlace bool `json:",omitempty"`
 }
+
+// inPlaceAssumption is BuildAssumption for a file that TypeScript writes
+// beside its source.
+const inPlaceAssumption = "TypeScript compiles <source> to <output> beside it, as <file:line> sets"
 
 // buildAssumptionShort is BuildAssumption for a list. Approved 2026-12-23.
 const buildAssumptionShort = "<p>, as built, matches its source in <folder>"
@@ -102,7 +122,11 @@ func (u BuildUse) Short() string {
 
 // Text is the assumption's shown text for this output.
 func (u BuildUse) Text() string {
-	return strings.NewReplacer("<p>", u.Package, "<output>", u.Output, "<source>", u.Source, "<file:line>", u.Config).Replace(BuildAssumption)
+	text := BuildAssumption
+	if u.InPlace {
+		text = inPlaceAssumption
+	}
+	return strings.NewReplacer("<p>", u.Package, "<output>", u.Output, "<source>", u.Source, "<file:line>", u.Config).Replace(text)
 }
 
 // BuildConfigFile is the reading of one tsdown.config or tsup.config file.
@@ -1015,15 +1039,24 @@ func outputExtensions(tool string, c BuildConfigFile, module bool) []string {
 // build output, so a consumer opts in and marks what it claims as
 // inferred. Built shares one instance; NewBuilt gives a fresh one, whose
 // BuildUses are its caller's own.
+//
+// Built also reads the outputs of rows WS-5 and WS-6 (source_entries.go);
+// NewBuilt, whose callers give the links they make an evidence band of rows
+// WS-1 and WS-2, does not.
 func (r *ModuleResolver) Built() *ModuleResolver {
-	if !r.hasBuilds() {
+	if r == nil {
 		return nil
 	}
 	if r.usesBuilds {
 		return r
 	}
+	builds, sources := r.hasBuilds(), r.hasSourceEntries()
+	if !builds && !sources {
+		return nil
+	}
 	if r.built == nil {
-		r.built = r.NewBuilt()
+		r.built = r.withBuilds()
+		r.built.readsSources = true
 	}
 	return r.built
 }
@@ -1043,8 +1076,12 @@ func (r *ModuleResolver) NewBuilt() *ModuleResolver {
 	if !r.hasBuilds() {
 		return nil
 	}
+	return r.withBuilds()
+}
+
+func (r *ModuleResolver) withBuilds() *ModuleResolver {
 	b := *r
-	b.usesBuilds = true
+	b.usesBuilds, b.readsSources = true, false
 	b.modules = map[string]ModuleResolution{}
 	b.exports = map[string]ExportBinding{}
 	b.require, b.built, b.exportsWritten = nil, nil, nil
@@ -1095,7 +1132,13 @@ func (r *ModuleResolver) builtOutput(p string) *BuildUse {
 	if !r.lookingUpBuilds || r.isFile(p) {
 		return nil
 	}
-	return r.builds[p]
+	if use := r.builds[p]; use != nil || !r.readsSources {
+		return use
+	}
+	if use, ok := r.sourceEntries[p]; ok {
+		return use
+	}
+	return r.compiledInPlace(p)
 }
 
 // builtLookup runs one lookup with the build outputs in place and returns

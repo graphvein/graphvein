@@ -13,6 +13,7 @@ type literalCase struct {
 	name                   string
 	routes                 matcher
 	method, call, base     string
+	origin                 string
 	originUnresolved, test bool
 	status, match, target  string
 	confidence             float64
@@ -22,6 +23,9 @@ type literalCase struct {
 func runLiteralCase(t *testing.T, tc literalCase) {
 	t.Helper()
 	a := map[string]any{"method": tc.method, "path_template": tc.call, "base": tc.base, "origin": nil, "candidate_count": 0}
+	if tc.origin != "" {
+		a["origin"] = tc.origin
+	}
 	if tc.originUnresolved {
 		a["origin_resolution"] = "unresolved"
 	}
@@ -146,12 +150,46 @@ func TestExactAnchorWithUnresolvedBase(t *testing.T) {
 func TestUnresolvedBaseKnownGaps(t *testing.T) {
 	for _, tc := range []literalCase{
 		// G2: a dynamic first call segment is a call parameter, so it still
-		// anchors a parameter-first remainder.
+		// anchors a parameter-first remainder whose word one route alone has
+		// (row LF-6 covers the others).
 		{name: "dynamic first segment anchors parameter", routes: one("GET", "/users/{id}/edit", false), method: "GET", call: "/{x}/edit", base: "unresolved", status: "linked", match: "suffix", target: "route", confidence: 0.6},
 		// G3: a versioned route loses its link; clients.base_paths makes the
 		// base configured and restores it.
 		{name: "versioned route unmatched", routes: one("GET", "/api/{version}/users", false), method: "GET", call: "/v1/users", base: "unresolved", status: "unmatched"},
 		{name: "versioned route with configured base", routes: one("GET", "/api/{version}/users", false), method: "GET", call: "/api/v1/users", base: "configured", status: "linked", match: "exact", target: "route", confidence: 0.9},
+	} {
+		t.Run(tc.name, func(t *testing.T) { runLiteralCase(t, tc) })
+	}
+}
+
+// TestOpenResource covers row LF-6 (gap G2 of ADR 0018): an unknown first
+// segment says nothing about the resource that the route names before it, when
+// the words behind it stand in several routes.
+func TestOpenResource(t *testing.T) {
+	also := func(m matcher, template string) matcher {
+		return append(m, route{identity: "also", method: "POST", framework: "express", paths: []routePath{{Template: template}}})
+	}
+	for _, tc := range []literalCase{
+		{name: "any resource", routes: also(one("GET", "/users/{id}/edit", false), "/posts/{id}/edit"), method: "GET", call: "/{x}/edit", base: "unresolved", status: "unmatched"},
+		{name: "below a version", routes: also(one("GET", "/api/v1/users/{id}/edit", false), "/posts/{id}/edit/draft"), method: "GET", call: "/{x}/edit", base: "unresolved", status: "unmatched"},
+		{name: "beside another route", routes: append(one("GET", "/users/{id}/edit", false), route{identity: "other", method: "GET", framework: "express", paths: []routePath{{Template: "/api/{tenant}/edit"}}}), method: "GET", call: "/{x}/edit", base: "unresolved", status: "ambiguous", candidates: []string{"other", "route"}},
+		{name: "a word of one route", routes: also(one("GET", "/backend/{tenant}/reports", false), "/posts/{id}/edit"), method: "GET", call: "/{t}/reports", base: "unresolved", status: "linked", match: "suffix", target: "route", confidence: 0.6},
+		{name: "nothing is named", routes: also(one("GET", "/api/v1/{tenant}/reports", false), "/posts/reports"), method: "GET", call: "/{t}/reports", base: "unresolved", status: "linked", match: "suffix", target: "route", confidence: 0.6},
+		{name: "the call names it", routes: also(one("GET", "/api/users/{id}/edit", false), "/posts/{id}/edit"), method: "GET", call: "/users/{x}/edit", base: "unresolved", status: "linked", match: "suffix", target: "route", confidence: 0.6},
+		{name: "a known base", routes: one("GET", "/users/{id}/edit", false), method: "GET", call: "/users/{x}/edit", base: "none", status: "linked", match: "exact", target: "route", confidence: 0.9},
+	} {
+		t.Run(tc.name, func(t *testing.T) { runLiteralCase(t, tc) })
+	}
+}
+
+// TestSharesNoName covers row LF-5: `api` and versions name nothing.
+func TestSharesNoName(t *testing.T) {
+	for _, tc := range []literalCase{
+		{name: "only api at the end", routes: one("POST", "/webhook-setup/api/{app}/{subscription}", false), method: "POST", call: "/api/onboarding/create", base: "unresolved", status: "unmatched"},
+		{name: "a further word", routes: one("GET", "/app/api/items/{id}", false), method: "GET", call: "/api/items/latest", base: "unresolved", status: "linked", match: "suffix", target: "route", confidence: 0.6},
+		{name: "a parameter of the call", routes: one("GET", "/app/api/{id}", false), method: "GET", call: "/api/{id}", base: "unresolved", status: "linked", match: "suffix", target: "route", confidence: 0.6},
+		{name: "a version and a catch-all of another host", routes: one("GET", "/v1/{*}", false), method: "GET", call: "/v1/organizations/{org}", base: "none", origin: "https://api.planetscale.com", status: "unmatched"},
+		{name: "the same with a word", routes: one("GET", "/v1/organizations/{*}", false), method: "GET", call: "/v1/organizations/{org}", base: "none", origin: "https://db.example", status: "linked", match: "exact", target: "route", confidence: 0.7},
 	} {
 		t.Run(tc.name, func(t *testing.T) { runLiteralCase(t, tc) })
 	}

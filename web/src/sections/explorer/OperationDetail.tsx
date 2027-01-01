@@ -6,9 +6,13 @@
 import { ArrowUpRight, Play, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import type { IdeStatus } from "@/api/endpoints";
 import type { DocOperation, OpenApiDocument, OpenApiSchema } from "@/api/openapi";
 import { depthCapText } from "@/api/routeShape";
+import type { LinkedCallDifferences } from "@/api/shapeDifferences";
 import { AssumptionLine } from "@/components/Assumptions";
+import { PeekPopover } from "@/components/PeekPopover";
+import { RowActions } from "@/components/RowPair";
 import { MARKERS } from "@/lib/markers";
 import { pathAssumption } from "@/lib/routePath";
 import { EdgeChip } from "@/components/precision/ProvChip";
@@ -17,6 +21,7 @@ import { useLabelStyle } from "@/hooks/useLabels";
 import { confidenceNumber, label, RANK_NOTE } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { LinkDifferences } from "@/sections/api/LinkDifferences";
+import { IdeButton } from "@/sections/api/parts";
 import { ChipLinksProvider, useRouteChipLinks, type ChipLinks } from "@/sections/explorer/chipLinks";
 import { ProvenanceChip, shortFile } from "@/sections/explorer/chips";
 import { shapeFields, type FieldLine } from "@/sections/explorer/items";
@@ -25,6 +30,8 @@ import { ShapeSections } from "@/sections/explorer/ShapeSections";
 import { TryItPanel } from "@/sections/explorer/tryit/TryItPanel";
 import { useTryIt } from "@/sections/explorer/tryit/TryIt";
 import { handlerName, requestBodyPresence, sectionView, templateProvenance, type ItemView, type SectionKey, type SectionView } from "@/sections/explorer/model";
+import { frameworkName } from "@/lib/frameworks";
+import { formatCount } from "@/lib/count";
 
 /** apiHash is the API section link of a route: its callers and impact. */
 export function apiHash(route: string): string {
@@ -90,7 +97,7 @@ export function OperationDetail({ op, doc }: { op: DocOperation; doc: OpenApiDoc
           <Fact name="Handler">
             {handler !== null ? <span className="font-mono font-medium">{handler}</span> : op.handlerInline !== null ? <span className="font-medium">inline function</span> : <span className="text-muted-foreground italic">not stored</span>}
             <ProvenanceChip p={{ ...templateProvenance(op), ...(handler === null ? op.handlerInline : null) }} />
-            <span className="text-[11.5px] text-muted-foreground">{op.framework}</span>
+            <span className="text-[11.5px] text-muted-foreground">{frameworkName(op.framework)}</span>
           </Fact>
           {resolution !== null && (
             <Fact name="Path key">
@@ -160,6 +167,18 @@ export function OperationDetail({ op, doc }: { op: DocOperation; doc: OpenApiDoc
   );
 }
 
+/** CallActions is the code and the editor of a linked call, which may be one of
+ * another member. */
+function CallActions({ c, status }: { c: LinkedCallDifferences; status: IdeStatus }) {
+  if (c.node === undefined) return null;
+  return (
+    <RowActions className="w-14">
+      <PeekPopover id={c.node.identity} of={c.name} repository={c.repository} />
+      {c.node.ide !== null && <IdeButton ide={c.node.ide} status={c.status ?? status} place={c.node.identity} />}
+    </RowActions>
+  );
+}
+
 /** LinkedCalls is the operation's links area: the linked calls whose
  * request differs from what the route reads (T029 W4), each with its
  * differences; nothing when no linked call shows one. */
@@ -171,13 +190,14 @@ function LinkedCalls({ links }: { links: ChipLinks }) {
       <div className="text-[13px] font-semibold">Linked calls</div>
       <ul className="grid gap-3">
         {callers.map((c) => (
-          <li key={`${c.name}:${c.file}`} className="grid gap-1.5">
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-[12.5px]">
+          <li key={`${c.name}:${c.file}`} className="group/mrow grid gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-[12.5px]">
               <span className="font-mono font-medium [overflow-wrap:anywhere]">{c.name}</span>
               <span className="font-mono text-[11.5px] text-muted-foreground">
                 {c.file}
                 {c.line !== null ? `:${String(c.line)}` : ""}
               </span>
+              {c.line !== null && <CallActions c={c} status={links.status} />}
             </div>
             <LinkDifferences diffs={c.diffs} ide={links.status} />
           </li>
@@ -219,7 +239,7 @@ function Markers({ op, doc }: { op: DocOperation; doc: OpenApiDocument }) {
   if (op.equivalentRegistrations.length > 0) {
     items.push(
       <Marker key="eq" Icon={TriangleAlert} testId="marker-equivalent">
-        <b className="font-semibold">{op.equivalentRegistrations.length} equivalent registrations</b>, written as one operation (the first, as the matcher picks it): {op.equivalentRegistrations.join(", ")}
+        <b className="font-semibold">{formatCount(op.equivalentRegistrations.length)} equivalent registrations</b>, written as one operation (the first, as the matcher picks it): {op.equivalentRegistrations.join(", ")}
       </Marker>,
     );
   }
@@ -247,7 +267,7 @@ function Markers({ op, doc }: { op: DocOperation; doc: OpenApiDocument }) {
   if (op.shape !== null && op.shape.depthCap.length > 0) {
     items.push(
       <Marker key="dc" Icon={TriangleAlert} testId="marker-depth-cap">
-        <b className="font-semibold">{depthCapText(op.shape.depthLimit)}</b> ({op.shape.depthCap.length} chain{op.shape.depthCap.length === 1 ? "" : "s"}: {op.shape.depthCap.map((c) => (c.at !== null ? `${c.at.function} ${c.at.file}:${String(c.at.line)}` : c.section)).join(", ")})
+        <b className="font-semibold">{depthCapText(op.shape.depthLimit)}</b> ({formatCount(op.shape.depthCap.length)} chain{op.shape.depthCap.length === 1 ? "" : "s"}: {op.shape.depthCap.map((c) => (c.at !== null ? `${c.at.function} ${c.at.file}:${String(c.at.line)}` : c.section)).join(", ")})
       </Marker>,
     );
   }

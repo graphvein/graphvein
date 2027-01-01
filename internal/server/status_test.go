@@ -6,10 +6,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -318,6 +320,84 @@ func TestStatusSettings(t *testing.T) {
 		got = status()
 		if got.State != config.IndexSettingsUnknown || got.Reason == nil || !strings.Contains(*got.Reason, "did not record") || got.IndexHash != nil {
 			t.Fatalf("run without settings: %+v", got)
+		}
+	})
+}
+
+// midCheckStore stops a check of the files after they were read.
+type midCheckStore struct {
+	store.Store
+	reads   atomic.Int64
+	entered chan struct{}
+	goOn    chan struct{}
+}
+
+func (s *midCheckStore) FileHashes(ctx context.Context, repo string) (map[string]string, error) {
+	if s.reads.Add(1) == 2 {
+		close(s.entered)
+		<-s.goOn
+	}
+	return s.Store.FileHashes(ctx, repo)
+}
+
+// TestStatusAtOnce: with wait=false the status answers while the files are
+// compared, never as fresh, with the changed files found so far.
+func TestStatusAtOnce(t *testing.T) {
+	backends(t, func(t *testing.T, w, s store.Store) {
+		root := fixtureRoot(t)
+		mid := &midCheckStore{Store: s, entered: make(chan struct{}), goOn: make(chan struct{})}
+		opt := testOptions(root, mid)
+		opt.files = &fileChecks{}
+		recorded := 0
+		opt.onStatus = func(string, string, freshnessStatus, bool) { recorded++ }
+		h := newStatusHandler(opt)
+		ask := func(query string) statusResponse {
+			t.Helper()
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v0/status"+query, nil))
+			return decodeStatus(t, rec)
+		}
+		if got := ask("?wait=false"); got.Freshness.State != stateNotIndexed || got.Freshness.ChangedCount != nil || got.Index.Indexed {
+			t.Fatalf("no index: %+v", got)
+		}
+		indexRoot(t, root, w)
+		got := ask("?wait=false")
+		if got.Freshness.State != stateChecking || got.Freshness.ChangedCount != nil || got.Freshness.Progress != nil || got.Index.LastRun == nil || got.Extractor.Matches == nil || got.Freshness.Settings == nil {
+			t.Fatalf("before a check: %+v", got)
+		}
+		if err := os.Remove(filepath.Join(root, "extra.go")); err != nil {
+			t.Fatal(err)
+		}
+		full := make(chan statusResponse)
+		go func() { full <- ask("") }()
+		<-mid.entered
+		got = ask("?wait=false")
+		p := got.Freshness.Progress
+		if got.Freshness.State != stateChecking || p == nil || p.Checked != p.Total || p.Total == 0 || *got.Freshness.ChangedCount != 1 || !reflect.DeepEqual(got.Freshness.ChangedFiles, []string{"extra.go"}) {
+			t.Fatalf("during a check: %+v", got.Freshness)
+		}
+		if recorded != 0 {
+			t.Error("the workspace list got the state of a check that has not ended")
+		}
+		// What was found says nothing of a later run.
+		if err := os.WriteFile(filepath.Join(root, "later.go"), []byte("package main\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		indexRoot(t, root, w)
+		if got := ask("?wait=false"); got.Freshness.State != stateChecking || got.Freshness.ChangedCount != nil {
+			t.Fatalf("after another run: %+v", got.Freshness)
+		}
+		close(mid.goOn)
+		if got := <-full; got.Freshness.State != stateStale || got.Freshness.Progress != nil || !reflect.DeepEqual(got.Freshness.ChangedFiles, []string{"later.go"}) {
+			t.Fatalf("the check that began before the run: %+v", got.Freshness)
+		}
+		if got := ask(""); got.Freshness.State != stateFresh || recorded != 2 {
+			t.Fatalf("a new check: %+v, %d recorded", got.Freshness, recorded)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v0/status?wait=maybe", nil))
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("wait=maybe: %d", rec.Code)
 		}
 	})
 }

@@ -27,6 +27,13 @@ func storeEnv(t *testing.T) string {
 	t.Setenv(storeloc.EnvStoreDir, stores)
 	t.Setenv("GRAPHVEIN_POSTGRES_URL", "")
 	t.Setenv("GRAPHVEIN_SQLITE_PATH", "")
+	// The default folder is listed too: it must not be the one of this machine.
+	data := t.TempDir()
+	t.Setenv("XDG_DATA_HOME", data)
+	t.Setenv("LocalAppData", data)
+	if runtime.GOOS == "darwin" {
+		t.Setenv("HOME", data)
+	}
 	return stores
 }
 
@@ -81,7 +88,7 @@ func TestIndexLinePerUserStore(t *testing.T) {
 	if info, err := os.Stat(filepath.Dir(store)); err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o700) {
 		t.Fatalf("store folder: %v %v", info, err)
 	}
-	code, out, errOut = runCLI("index", root, "--repository", "fixture")
+	code, out, errOut = runCLI("index", root, "--repository", "fixture", "--force")
 	if code != 0 {
 		t.Fatalf("second index = %d\n%s", code, errOut)
 	}
@@ -140,7 +147,7 @@ func TestIndexLineInFolderAndEnv(t *testing.T) {
 	inFolder := filepath.Join(root, ".graphvein", "index.db")
 	t.Setenv("GRAPHVEIN_SQLITE_PATH", inFolder)
 	for i := 0; i < 2; i++ {
-		code, out, errOut := runCLI("index", root, "--repository", "fixture")
+		code, out, errOut := runCLI("index", root, "--repository", "fixture", "--force")
 		if code != 0 {
 			t.Fatalf("index = %d\n%s", code, errOut)
 		}
@@ -153,7 +160,7 @@ func TestIndexLineInFolderAndEnv(t *testing.T) {
 		}
 	}
 	t.Setenv("GRAPHVEIN_SQLITE_PATH", "")
-	code, out, errOut := runCLI("index", root, "--repository", "fixture")
+	code, out, errOut := runCLI("index", root, "--repository", "fixture", "--force")
 	if code != 0 {
 		t.Fatalf("index = %d\n%s", code, errOut)
 	}
@@ -261,7 +268,7 @@ func TestStoreWhereMoveList(t *testing.T) {
 	if code, out, _ := runCLI("status", root); code != 0 || strings.Contains(out, "Not indexed") {
 		t.Fatalf("status after the move = %d %q", code, out)
 	}
-	code, out, _ = runCLI("index", root)
+	code, out, _ = runCLI("index", root, "--force")
 	if code != 0 || lines(out)[0] != "Index: "+to+" (kept where stores.yaml says)" || len(lines(out)) != 4 {
 		t.Fatalf("index after the move = %d %q", code, out)
 	}

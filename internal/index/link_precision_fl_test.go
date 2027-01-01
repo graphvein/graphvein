@@ -118,6 +118,14 @@ func TestLinkPrecisionRules(t *testing.T) {
 		"calls.ts:16": {row: "LF-U", status: "linked", target: genre, confidence: 0.9},
 		"calls.ts:17": {row: "LF-U", status: "linked", target: items, confidence: 0.9},
 		"calls.ts:18": {row: "LF-U", status: "linked", target: catchAll, confidence: 0.9},
+		// LF-5: a version is no name: another host's /v7/... is not taken by a
+		// catch-all below /v7. Without a host the call stays linked.
+		"calls.ts:21": {row: "LF-5", status: "unmatched"},
+		"calls.ts:22": {row: "LF-U", status: "linked", target: "route:fallback.ts#GET%20%2Fv7%2F%2Arest", confidence: 0.9},
+		// LF-6: an unknown first segment names no resource; the same call with
+		// the resource written links.
+		"calls.ts:25": {row: "LF-6", status: "unmatched"},
+		"calls.ts:26": {row: "LF-U", status: "linked", target: "route:backend.ts#GET%20%2Ft034-members%2F%3Aid%2Ft034-edit", confidence: 0.6},
 		// Unchanged: the wrapper and its invocation where it is visible.
 		"shadow.tsx:4":   {row: "LF-U", status: "wrapper"},
 		"shadow.tsx:6":   {row: "LF-U", status: "linked", target: "route:backend.ts#DELETE%20%2Ft034-items%2F%3Aid", confidence: 0.9},

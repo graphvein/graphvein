@@ -181,9 +181,9 @@ func TestProjectIndexAndStatus(t *testing.T) {
 		checkAgainstPassGolden(t, set, "two")
 		runStatus("2-fresh")
 
-		// An unchanged re-index gives every member a new run but changes no
+		// A forced one gives every member a new run but changes no
 		// link: the journal counts them unchanged, the stored runs are new.
-		code, out, errOut = runIndex(t, nil, "index", "--project", root)
+		code, out, errOut = runIndex(t, nil, "index", "--project", root, "--force")
 		if code != 0 || !strings.Contains(out, "Link pass 2: ") || !strings.Contains(out, "(added 0, removed 0, changed 0, unchanged ") {
 			t.Fatalf("unchanged re-index = %d\n%s\n%s", code, out, errOut)
 		}
@@ -198,7 +198,7 @@ func TestProjectIndexAndStatus(t *testing.T) {
 
 		// Re-indexing one member alone (single-repository index into the
 		// same store) marks the links touching it stale.
-		if code, out, errOut := runIndex(t, nil, "index", filepath.Join(root, "backend"), "--repository", "backend"); code != 0 {
+		if code, out, errOut := runIndex(t, nil, "index", filepath.Join(root, "backend"), "--repository", "backend", "--force"); code != 0 {
 			t.Fatalf("index backend = %d %s %s", code, out, errOut)
 		}
 		runStatus("3-member-reindexed")
@@ -212,7 +212,7 @@ func TestProjectIndexAndStatus(t *testing.T) {
 		// the pass links the failed one from its previous index and stores
 		// the failure, so status shows its links stale.
 		code, out, errOut = runIndex(t, failingFor("backend"), "index", "--project", root)
-		if code != 1 || !strings.Contains(out, "backend   backend   index failed: injected failure; linked from its previous index, its links are stale") || !strings.Contains(out, "frontend  frontend  indexed: ") || !strings.Contains(out, "Link pass 3: ") || !strings.Contains(errOut, "some members failed") {
+		if code != 1 || !strings.Contains(out, "backend   backend   index failed: injected failure; linked from its previous index, its links are stale") || !strings.Contains(out, "frontend  frontend  no changes since the index of ") || !strings.Contains(out, "Link pass 3: ") || !strings.Contains(errOut, "some members failed") {
 			t.Fatalf("index with a failing member = %d\n%s\n%s", code, out, errOut)
 		}
 		runStatus("5-member-failed")
@@ -228,6 +228,15 @@ func TestProjectIndexAndStatus(t *testing.T) {
 		runStatus("6-no-checkouts")
 
 		golden.Check(t, filepath.Join(projectFixtureDir, "..", "projectlink.cli-status.golden.json"), status)
+
+		writeManifest(t, root, twoManifest)
+		// Nothing has changed since: both members keep their runs.
+		before, _ := s.ProjectLinkRuns(ctx, "shop-two")
+		code, out, errOut = runIndex(t, nil, "index", "--project", root)
+		after, err := s.ProjectLinkRuns(ctx, "shop-two")
+		if code != 0 || strings.Count(out, "no changes since the index of ") != 2 || err != nil || after[len(after)-1].Members[0].Run != before[len(before)-1].Members[0].Run {
+			t.Fatalf("re-index without a change = %d\n%s\n%s", code, out, errOut)
+		}
 	})
 }
 

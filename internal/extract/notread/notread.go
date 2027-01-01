@@ -40,10 +40,25 @@ const (
 	// frameworks and MCP server libraries that are not read.
 	AreaCLI = "cli"
 	AreaMCP = "mcp"
+	// Since extractors-73 (ADR 0147). AreaQueries are libraries that send
+	// queries: the tables come from elsewhere, which code uses them is missing.
+	AreaQueries = "queries"
+	// AreaMigrations are SQL files that create tables, and the tools that run
+	// them.
+	AreaMigrations = "migrations"
+	// AreaJobs are job queues, schedules and message brokers.
+	AreaJobs = "jobs"
+	// AreaMessages are messages between the processes of a desktop app.
+	AreaMessages = "messages"
+	// AreaRequests are HTTP clients, AreaOutside the SDKs of outside systems.
+	AreaRequests = "requests"
+	AreaOutside  = "outside"
+	// AreaDeploy is infrastructure written as code.
+	AreaDeploy = "deploy"
 )
 
 // Areas lists every area in display order.
-var Areas = []string{AreaHTTPRoutes, AreaRPC, AreaORM, AreaCLI, AreaMCP}
+var Areas = []string{AreaHTTPRoutes, AreaRPC, AreaORM, AreaMigrations, AreaQueries, AreaCLI, AreaMCP, AreaJobs, AreaMessages, AreaRequests, AreaOutside, AreaDeploy}
 
 // Ecosystems of the framework table.
 const (
@@ -77,140 +92,6 @@ var Forms = []Form{
 	{"FN-U", "(unknown, default)"},
 }
 
-// Framework is one row of the framework table: a package of one
-// ecosystem, the framework's display label and its area.
-type Framework struct {
-	ID        string
-	Ecosystem string
-	Package   string
-	Label     string
-	Area      string
-}
-
-// Frameworks is the closed framework table in table order. A package
-// Graphvein reads (Read) is never here; TestNotReadContract checks both.
-var Frameworks = []Framework{
-	{"FN-F1", ecosystemNPM, "hono", "Hono", AreaHTTPRoutes},
-	{"FN-F2", ecosystemNPM, "fastify", "Fastify", AreaHTTPRoutes},
-	{"FN-F3", ecosystemNPM, "@nestjs/core", "NestJS", AreaHTTPRoutes},
-	{"FN-F4", ecosystemNPM, "koa", "Koa", AreaHTTPRoutes},
-	{"FN-F5", ecosystemNPM, "@hapi/hapi", "hapi", AreaHTTPRoutes},
-	{"FN-F6", ecosystemNPM, "elysia", "Elysia", AreaHTTPRoutes},
-	{"FN-F8", ecosystemNPM, "@grpc/grpc-js", "gRPC", AreaRPC},
-	{"FN-F9", ecosystemNPM, "mongoose", "Mongoose", AreaORM},
-	{"FN-F10", ecosystemNPM, "kysely", "Kysely", AreaORM},
-	{"FN-F11", ecosystemNPM, "knex", "Knex", AreaORM},
-	{"FN-F12", ecosystemNPM, "@mikro-orm/core", "MikroORM", AreaORM},
-	{"FN-F13", ecosystemNPM, "objection", "Objection.js", AreaORM},
-	{"FN-F14", ecosystemPython, "flask", "Flask", AreaHTTPRoutes},
-	{"FN-F15", ecosystemPython, "django", "Django", AreaHTTPRoutes},
-	{"FN-F16", ecosystemPython, "djangorestframework", "Django REST framework", AreaHTTPRoutes},
-	{"FN-F17", ecosystemPython, "sanic", "Sanic", AreaHTTPRoutes},
-	{"FN-F18", ecosystemPython, "tornado", "Tornado", AreaHTTPRoutes},
-	{"FN-F19", ecosystemPython, "falcon", "Falcon", AreaHTTPRoutes},
-	{"FN-F20", ecosystemPython, "quart", "Quart", AreaHTTPRoutes},
-	{"FN-F21", ecosystemPython, "litestar", "Litestar", AreaHTTPRoutes},
-	{"FN-F22", ecosystemPython, "bottle", "Bottle", AreaHTTPRoutes},
-	{"FN-F23", ecosystemPython, "pyramid", "Pyramid", AreaHTTPRoutes},
-	{"FN-F24", ecosystemPython, "grpcio", "gRPC", AreaRPC},
-	{"FN-F25", ecosystemPython, "peewee", "Peewee", AreaORM},
-	{"FN-F26", ecosystemPython, "tortoise-orm", "Tortoise ORM", AreaORM},
-	{"FN-F27", ecosystemPython, "mongoengine", "MongoEngine", AreaORM},
-	{"FN-F28", ecosystemGo, "github.com/labstack/echo", "Echo", AreaHTTPRoutes},
-	{"FN-F30", ecosystemGo, "github.com/gofiber/fiber", "Fiber", AreaHTTPRoutes},
-	{"FN-F31", ecosystemGo, "github.com/julienschmidt/httprouter", "httprouter", AreaHTTPRoutes},
-	{"FN-F32", ecosystemGo, "github.com/beego/beego", "Beego", AreaHTTPRoutes},
-	{"FN-F33", ecosystemGo, "github.com/grpc-ecosystem/grpc-gateway", "gRPC-Gateway", AreaHTTPRoutes},
-	{"FN-F34", ecosystemGo, "google.golang.org/grpc", "gRPC", AreaRPC},
-	{"FN-F35", ecosystemGo, "connectrpc.com/connect", "Connect", AreaRPC},
-	{"FN-F36", ecosystemGo, "entgo.io/ent", "Ent", AreaORM},
-	{"FN-F37", ecosystemGo, "github.com/uptrace/bun", "Bun", AreaORM},
-	{"FN-F38", ecosystemGo, "xorm.io/xorm", "xorm", AreaORM},
-	{"FN-F39", ecosystemCargo, "actix-web", "Actix Web", AreaHTTPRoutes},
-	{"FN-F40", ecosystemCargo, "rocket", "Rocket", AreaHTTPRoutes},
-	{"FN-F41", ecosystemCargo, "warp", "warp", AreaHTTPRoutes},
-	{"FN-F42", ecosystemCargo, "poem", "Poem", AreaHTTPRoutes},
-	{"FN-F43", ecosystemCargo, "salvo", "Salvo", AreaHTTPRoutes},
-	{"FN-F44", ecosystemCargo, "tonic", "tonic", AreaRPC},
-	{"FN-F45", ecosystemCargo, "sea-orm", "SeaORM", AreaORM},
-	// T104 EF (ADR 0103 Revision 1, R1.4): CLI frameworks and MCP server
-	// libraries no unit reads.
-	{"FN-F46", ecosystemNPM, "@oclif/core", "oclif", AreaCLI},
-	{"FN-F47", ecosystemNPM, "cac", "cac", AreaCLI},
-	{"FN-F48", ecosystemNPM, "citty", "citty", AreaCLI},
-	{"FN-F49", ecosystemNPM, "meow", "meow", AreaCLI},
-	{"FN-F50", ecosystemNPM, "clipanion", "Clipanion", AreaCLI},
-	{"FN-F51", ecosystemPython, "fire", "Python Fire", AreaCLI},
-	{"FN-F52", ecosystemPython, "cyclopts", "Cyclopts", AreaCLI},
-	{"FN-F53", ecosystemPython, "docopt", "docopt", AreaCLI},
-	{"FN-F54", ecosystemPython, "cleo", "Cleo", AreaCLI},
-	{"FN-F55", ecosystemGo, "github.com/urfave/cli", "urfave/cli", AreaCLI},
-	{"FN-F56", ecosystemGo, "github.com/alecthomas/kong", "Kong", AreaCLI},
-	{"FN-F57", ecosystemCargo, "argh", "argh", AreaCLI},
-	{"FN-F58", ecosystemCargo, "structopt", "StructOpt", AreaCLI},
-	{"FN-F59", ecosystemCargo, "bpaf", "bpaf", AreaCLI},
-	{"FN-F60", ecosystemCargo, "pico-args", "pico-args", AreaCLI},
-	{"FN-F61", ecosystemCargo, "lexopt", "lexopt", AreaCLI},
-	{"FN-F62", ecosystemNPM, "fastmcp", "FastMCP (TypeScript)", AreaMCP},
-	{"FN-F63", ecosystemNPM, "mcp-framework", "mcp-framework", AreaMCP},
-	{"FN-F64", ecosystemNPM, "@mastra/mcp", "Mastra MCP", AreaMCP},
-	{"FN-F65", ecosystemNPM, "xmcp", "xmcp", AreaMCP},
-	{"FN-F66", ecosystemNPM, "mcp-use", "mcp-use", AreaMCP},
-	{"FN-F67", ecosystemGo, "github.com/metoro-io/mcp-golang", "mcp-golang", AreaMCP},
-	{"FN-F68", ecosystemGo, "github.com/ThinkInAIXYZ/go-mcp", "go-mcp", AreaMCP},
-	{"FN-F69", ecosystemCargo, "rust-mcp-sdk", "rust-mcp-sdk", AreaMCP},
-	// T124 (ADR 0095 revision): Java (Maven coordinates, read from
-	// pom.xml and Gradle builds) and PHP (Composer) frameworks; no reader
-	// reads Java or PHP frameworks.
-	{"FN-F90", ecosystemMaven, "org.springframework.boot:spring-boot-starter-webflux", "Spring WebFlux functional routes", AreaHTTPRoutes},
-	{"FN-F92", ecosystemMaven, "org.springframework:spring-webflux", "Spring WebFlux functional routes", AreaHTTPRoutes},
-	{"FN-F93", ecosystemMaven, "org.glassfish.jersey.core:jersey-server", "Jersey", AreaHTTPRoutes},
-	{"FN-F94", ecosystemMaven, "org.jboss.resteasy:resteasy-core", "RESTEasy", AreaHTTPRoutes},
-	{"FN-F95", ecosystemMaven, "io.micronaut:micronaut-http-server-netty", "Micronaut", AreaHTTPRoutes},
-	{"FN-F96", ecosystemMaven, "io.quarkus:quarkus-rest", "Quarkus REST", AreaHTTPRoutes},
-	{"FN-F97", ecosystemMaven, "io.javalin:javalin", "Javalin", AreaHTTPRoutes},
-	{"FN-F98", ecosystemMaven, "com.sparkjava:spark-core", "Spark Java", AreaHTTPRoutes},
-	{"FN-F99", ecosystemMaven, "io.grpc:grpc-stub", "gRPC", AreaRPC},
-	{"FN-F100", ecosystemMaven, "org.springframework.boot:spring-boot-starter-data-jpa", "Spring Data JPA", AreaORM},
-	{"FN-F101", ecosystemMaven, "org.hibernate.orm:hibernate-core", "Hibernate", AreaORM},
-	{"FN-F102", ecosystemMaven, "org.hibernate:hibernate-core", "Hibernate", AreaORM},
-	{"FN-F103", ecosystemMaven, "org.mybatis:mybatis", "MyBatis", AreaORM},
-	{"FN-F104", ecosystemComposer, "symfony/framework-bundle", "Symfony", AreaHTTPRoutes},
-	{"FN-F105", ecosystemComposer, "symfony/http-kernel", "Symfony", AreaHTTPRoutes},
-	{"FN-F106", ecosystemComposer, "symfony/routing", "Symfony", AreaHTTPRoutes},
-	{"FN-F107", ecosystemComposer, "laravel/framework", "Laravel", AreaHTTPRoutes},
-	{"FN-F108", ecosystemComposer, "slim/slim", "Slim", AreaHTTPRoutes},
-	{"FN-F109", ecosystemComposer, "laminas/laminas-mvc", "Laminas MVC", AreaHTTPRoutes},
-	{"FN-F110", ecosystemComposer, "doctrine/orm", "Doctrine ORM", AreaORM},
-	{"FN-F111", ecosystemComposer, "illuminate/database", "Eloquent", AreaORM},
-	{"FN-F112", ecosystemMaven, "jakarta.ws.rs:jakarta.ws.rs-api", "JAX-RS", AreaHTTPRoutes},
-	{"FN-F113", ecosystemMaven, "javax.ws.rs:javax.ws.rs-api", "JAX-RS", AreaHTTPRoutes},
-	{"FN-F114", ecosystemMaven, "org.springframework.cloud:spring-cloud-starter-gateway", "Spring Cloud Gateway", AreaHTTPRoutes},
-	{"FN-F115", ecosystemMaven, "org.springframework.data:spring-data-jpa", "Spring Data JPA", AreaORM},
-	{"FN-F116", ecosystemMaven, "org.mybatis.spring.boot:mybatis-spring-boot-starter", "MyBatis", AreaORM},
-	{"FN-F117", ecosystemMaven, "org.jooq:jooq", "jOOQ", AreaORM},
-	{"FN-F118", ecosystemMaven, "info.picocli:picocli", "picocli", AreaCLI},
-	// ADR 0103 Revision 3: the libraries the T104 language families were
-	// to read moved to Read as each family merged (Go retired
-	// FN-F80..FN-F82, TypeScript FN-F70..FN-F74, Python FN-F75..FN-F79
-	// and FN-F88, Rust FN-F83..FN-F87).
-}
-
-// Read lists, per ecosystem, the packages whose framework a Graphvein
-// reader reads in whole or in part (the table's "Read list"). The
-// framework table and this list are disjoint.
-var Read = map[string][]string{
-	ecosystemNPM: {"express", "express-promise-router", "next", "@angular/core", "@angular/router", "@angular/common", "@tauri-apps/api", "axios", "swr",
-		"@hey-api/client-fetch", "orval", "@supabase/supabase-js", "prisma", "@prisma/client", "drizzle-orm", "drizzle-kit", "sequelize", "typeorm", "@nestjs/typeorm",
-		"commander", "@commander-js/extra-typings", "yargs", "@modelcontextprotocol/sdk", "@modelcontextprotocol/server", "@trpc/server", "@effect/rpc"},
-	ecosystemPython: {"fastapi", "starlette", "sqlmodel", "sqlalchemy", "alembic", "pydantic", "click", "typer", "typer-slim", "mcp", "fastmcp",
-		"fastmcp-slim"},
-	ecosystemGo: {"github.com/go-chi/chi", "github.com/gin-gonic/gin", "github.com/labstack/echo/v4", "github.com/gorilla/mux", "gorm.io/gorm", "github.com/jinzhu/gorm",
-		"github.com/spf13/cobra", "github.com/modelcontextprotocol/go-sdk", "github.com/mark3labs/mcp-go"},
-	ecosystemCargo: {"axum", "tauri", "diesel", "sqlx", "clap", "clap_derive", "clap_builder", "rmcp", "rmcp-macros"},
-	ecosystemMaven: {"org.springframework.boot:spring-boot-starter-web", "org.springframework:spring-webmvc"},
-}
-
 // Entry is one declared package of the table in a manifest, as stored in
 // the file node attribute.
 type Entry struct {
@@ -218,8 +99,12 @@ type Entry struct {
 	Framework string `json:"framework"`
 	Area      string `json:"area"`
 	// Evidence is EvidenceCode for an entry found in code (Package is then
-	// what shows it), "" for a declared package.
+	// what shows it), EvidenceImport for a file that imports the package, ""
+	// for a declared package.
 	Evidence string `json:"evidence,omitempty"`
+	// Manifest declares the package a file imports; "" when no manifest above
+	// the file does.
+	Manifest string `json:"manifest,omitempty"`
 }
 
 // claimTag is a test-only hook: every branch reports its row.
@@ -247,6 +132,7 @@ func Link(sources map[string][]byte) ([]contract.Diagnostic, map[string][]Entry,
 	var diags []contract.Diagnostic
 	entries := map[string][]Entry{}
 	partials := map[string]*Partial{}
+	own := ownPackages(sources)
 	for _, file := range files {
 		ecosystem, names, partial, ok := declared(file, string(sources[file]), builds)
 		if !ok {
@@ -257,6 +143,9 @@ func Link(sources map[string][]byte) ([]contract.Diagnostic, map[string][]Entry,
 			partial.finish()
 			partials[file] = partial
 			diags = append(diags, contract.Diagnostic{Type: "diagnostic", File: file, Severity: "info", Code: PartialCode, Message: file + " was " + partial.Reason})
+		}
+		if ecosystem == ecosystemNPM {
+			names = slices.DeleteFunc(names, func(n string) bool { return own[n] })
 		}
 		found := match(ecosystem, names)
 		if ecosystem == ecosystemMaven {
@@ -763,6 +652,13 @@ var goMajor = regexp.MustCompile(`^/v([2-9]|[1-9][0-9]+)$`)
 // matches reports whether a declared name is the table's package under the
 // ecosystem's matching rule.
 func matches(ecosystem, table, name string) bool {
+	if start, ok := strings.CutSuffix(table, "*"); ok {
+		if ecosystem == ecosystemPython {
+			// The separator at the end of the start stays.
+			return strings.HasPrefix(normalizePython(name), start)
+		}
+		return strings.HasPrefix(name, start) && name != start
+	}
 	switch ecosystem {
 	case ecosystemPython:
 		return normalizePython(name) == normalizePython(table)
@@ -793,7 +689,7 @@ func match(ecosystem string, names []string) []Entry {
 	seen := map[string]bool{}
 	var out []Entry
 	for _, f := range Frameworks {
-		if f.Ecosystem != ecosystem || seen[f.Package] {
+		if f.Ecosystem != ecosystem || f.ImportOnly || seen[f.Package+" "+f.Area] {
 			continue
 		}
 		for _, n := range names {
@@ -804,14 +700,25 @@ func match(ecosystem string, names []string) []Entry {
 			}
 			if matches(ecosystem, f.Package, n) {
 				tag(f.ID)
-				seen[f.Package] = true
+				seen[f.Package+" "+f.Area] = true
 				out = append(out, Entry{Package: f.Package, Framework: f.Label, Area: f.Area})
 				break
 			}
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Package < out[j].Package })
+	sortEntries(out)
 	return out
+}
+
+// sortEntries puts entries in package order, those of one package in the
+// order of the areas.
+func sortEntries(list []Entry) {
+	sort.SliceStable(list, func(i, j int) bool {
+		if list[i].Package != list[j].Package {
+			return list[i].Package < list[j].Package
+		}
+		return slices.Index(Areas, list[i].Area) < slices.Index(Areas, list[j].Area)
+	})
 }
 
 // SpringKotlin is the label of row FN-K: Spring MVC declared by a module
@@ -840,7 +747,8 @@ func kotlinSpring(dir string, names, files []string) []Entry {
 }
 
 // areaWords are the areas in words for the diagnostic message.
-var areaWords = map[string]string{AreaHTTPRoutes: "HTTP routes", AreaRPC: "RPC", AreaORM: "ORM", AreaCLI: "command line", AreaMCP: "MCP server"}
+var areaWords = map[string]string{AreaHTTPRoutes: "HTTP routes", AreaRPC: "RPC", AreaORM: "ORM", AreaMigrations: "database migrations", AreaCLI: "command line", AreaMCP: "MCP server",
+	AreaQueries: "database queries", AreaJobs: "background jobs and queues", AreaMessages: "messages between processes", AreaRequests: "HTTP client", AreaOutside: "outside system", AreaDeploy: "infrastructure in code"}
 
 func message(file string, found []Entry) string {
 	parts := make([]string, len(found))
@@ -862,6 +770,9 @@ func Value(entries []Entry) []any {
 		m := map[string]any{"package": e.Package, "framework": e.Framework, "area": e.Area}
 		if e.Evidence != "" {
 			m["evidence"] = e.Evidence
+		}
+		if e.Manifest != "" {
+			m["manifest"] = e.Manifest
 		}
 		out[i] = m
 	}

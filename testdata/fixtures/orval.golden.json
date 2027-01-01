@@ -37,8 +37,15 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "alias/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "alias/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -74,6 +81,13 @@
       "code": "generated_client_operation_unmodeled",
       "file": "arrow/orval.config.ts",
       "message": "arrow/orval.config.ts: Orval project fetch: api_operation:openapi.yaml#GET%20%2Ft012e%2Fmissing: unsupported or absent operationId",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "arrow/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -121,6 +135,13 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "function-expression/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "function-expression/transport.ts",
       "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
@@ -141,6 +162,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "generated_client_missing",
+      "file": "hook-mutator/orval.config.ts",
+      "message": "hook-mutator/orval.config.ts: orval writes a client to hook-mutator/api/generated, which isn't in the repository. The calls of this client are missing.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "generated_client_model_unproven",
       "file": "hook-mutator/orval.config.ts",
       "message": "hook-mutator/orval.config.ts: Orval project fetch: hook mutator",
@@ -149,8 +177,15 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "hook-mutator/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "hook-mutator/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -191,8 +226,15 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "nomutator/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "nomutator/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -218,6 +260,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "generated_client_missing",
+      "file": "operation-name/orval.config.ts",
+      "message": "operation-name/orval.config.ts: orval writes a client to operation-name/api/generated, which isn't in the repository. The calls of this client are missing.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "generated_client_model_unproven",
       "file": "operation-name/orval.config.ts",
       "message": "operation-name/orval.config.ts: Orval project fetch: output.override.operationName",
@@ -226,8 +275,15 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "operation-name/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "operation-name/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -275,8 +331,15 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "path-write/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "path-write/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -387,8 +450,22 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "proven/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "proven/queryClient.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "proven/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -429,8 +506,22 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "scanned/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "scanned/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "server.ts",
+      "message": "11 calls could not be resolved without a type checker (external=1, unknown=10)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -471,6 +562,13 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "shadow-fetch/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "shadow-fetch/transport.ts",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
       "severity": "info",
@@ -491,6 +589,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "generated_client_missing",
+      "file": "single-mode/orval.config.ts",
+      "message": "single-mode/orval.config.ts: orval writes a client to single-mode/api/generated, which isn't in the repository. The calls of this client are missing.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "generated_client_model_unproven",
       "file": "single-mode/orval.config.ts",
       "message": "single-mode/orval.config.ts: Orval project fetch: output.mode",
@@ -499,8 +604,15 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "single-mode/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "single-mode/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -516,6 +628,13 @@
       "file": "unknown-key/app.ts",
       "message": "relative import ./api/generated/article-data/article-data is unavailable",
       "severity": "warning",
+      "type": "diagnostic"
+    },
+    {
+      "code": "generated_client_missing",
+      "file": "unknown-key/orval.config.ts",
+      "message": "unknown-key/orval.config.ts: orval writes a client to unknown-key/api/generated, which isn't in the repository. The calls of this client are missing.",
+      "severity": "info",
       "type": "diagnostic"
     },
     {
@@ -527,15 +646,22 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "unknown-key/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "unknown-key/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "url-objects.ts",
-      "message": "25 calls could not be resolved without a type checker (external=20, unknown=5)",
+      "message": "45 calls could not be resolved without a type checker (external=39, unknown=6)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -554,6 +680,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "generated_client_missing",
+      "file": "version7/orval.config.ts",
+      "message": "version7/orval.config.ts: orval writes a client to version7/api/generated, which isn't in the repository. The calls of this client are missing.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "generated_client_model_unproven",
       "file": "version7/orval.config.ts",
       "message": "version7/orval.config.ts: Orval project fetch: package.json orval range is not proven major 8",
@@ -562,13 +695,39 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "version7/orval.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "version7/transport.ts",
-      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "proven/app.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 34,
+            "start_column": 16,
+            "start_line": 34
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:proven/app.ts#shadowed",
+      "target": "class:proven/app.ts#QueryClient",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -7376,6 +7535,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -7408,7 +7568,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7452,7 +7612,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -7518,6 +7678,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -7550,7 +7711,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7617,6 +7778,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -7649,7 +7811,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7716,6 +7878,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -7748,7 +7911,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7792,7 +7955,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -7836,6 +7999,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -7868,7 +8032,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7912,7 +8076,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -7978,6 +8142,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -8010,7 +8175,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -8054,7 +8219,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -8120,6 +8285,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -8152,7 +8318,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -8196,7 +8362,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -8240,6 +8406,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -8273,6 +8440,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 8,
+        "unresolved_calls_not_linked": 5,
         "unresolved_calls_unknown": 28,
         "unresolved_unknown_call_sites": [
           {
@@ -8575,7 +8743,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -8619,7 +8787,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -8641,7 +8809,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -8685,6 +8853,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -8781,7 +8950,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -8825,7 +8994,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -8867,10 +9036,163 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 33,
+            "line": 4,
+            "to": "app.get"
+          },
+          {
+            "column": 27,
+            "line": 5,
+            "to": "app.get"
+          },
+          {
+            "column": 28,
+            "line": 6,
+            "to": "app.post"
+          },
+          {
+            "column": 26,
+            "line": 7,
+            "to": "app.get"
+          },
+          {
+            "column": 31,
+            "line": 8,
+            "to": "app.get"
+          },
+          {
+            "column": 30,
+            "line": 9,
+            "to": "app.get"
+          },
+          {
+            "column": 28,
+            "line": 10,
+            "to": "app.get"
+          },
+          {
+            "column": 27,
+            "line": 11,
+            "to": "app.get"
+          },
+          {
+            "column": 29,
+            "line": 12,
+            "to": "app.get"
+          },
+          {
+            "column": 39,
+            "line": 13,
+            "to": "app.get"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 10,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 41,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 35,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 36,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 39,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 38,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 36,
+              "end_line": 10,
+              "start_column": 0,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 35,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 37,
+              "end_line": 12,
+              "start_column": 0,
+              "start_line": 12
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 47,
+              "end_line": 13,
+              "start_column": 0,
+              "start_line": 13
+            }
+          }
+        ]
       },
       "content_hash": "sha256:75e8e1ac344f16751435b0064176c1d41357046eafe90283c7d7e27f526226b3",
       "file": "server.ts",
@@ -8891,6 +9213,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -8923,7 +9246,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -8968,6 +9291,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -9001,6 +9325,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -9033,7 +9358,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -9077,7 +9402,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -9121,6 +9446,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -9153,7 +9479,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -9197,7 +9523,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -9240,8 +9566,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 20,
-        "unresolved_calls_unknown": 5,
+        "unresolved_calls_external": 39,
+        "unresolved_calls_unknown": 6,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:url-objects.ts#assigned",
@@ -9292,6 +9618,16 @@
               "start_column": 2,
               "start_line": 66
             }
+          },
+          {
+            "caller": "function:url-objects.ts#shadow",
+            "name": "URL",
+            "span": {
+              "end_column": 57,
+              "end_line": 70,
+              "start_column": 14,
+              "start_line": 70
+            }
           }
         ]
       },
@@ -9314,6 +9650,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -9346,7 +9683,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -9390,7 +9727,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -10643,6 +10980,9 @@
         "dependencies": [
           "orval"
         ],
+        "dev_dependencies": [
+          "orval"
+        ],
         "directory": "alias",
         "ecosystem": "npm",
         "name": "t012e-alias"
@@ -10665,6 +11005,9 @@
     {
       "attributes": {
         "dependencies": [
+          "orval"
+        ],
+        "dev_dependencies": [
           "orval"
         ],
         "directory": "arrow",
@@ -10691,6 +11034,9 @@
         "dependencies": [
           "orval"
         ],
+        "dev_dependencies": [
+          "orval"
+        ],
         "directory": "function-expression",
         "ecosystem": "npm",
         "name": "t012e-function-expression"
@@ -10713,6 +11059,9 @@
     {
       "attributes": {
         "dependencies": [
+          "orval"
+        ],
+        "dev_dependencies": [
           "orval"
         ],
         "directory": "hook-mutator",
@@ -10739,6 +11088,9 @@
         "dependencies": [
           "orval"
         ],
+        "dev_dependencies": [
+          "orval"
+        ],
         "directory": "nomutator",
         "ecosystem": "npm",
         "name": "t012e-nomutator"
@@ -10763,6 +11115,9 @@
         "dependencies": [
           "orval"
         ],
+        "dev_dependencies": [
+          "orval"
+        ],
         "directory": "operation-name",
         "ecosystem": "npm",
         "name": "t012e-operation-name"
@@ -10785,6 +11140,9 @@
     {
       "attributes": {
         "dependencies": [
+          "orval"
+        ],
+        "dev_dependencies": [
           "orval"
         ],
         "directory": "path-write",
@@ -10812,6 +11170,9 @@
           "@tanstack/react-query",
           "orval"
         ],
+        "dev_dependencies": [
+          "orval"
+        ],
         "directory": "proven",
         "ecosystem": "npm",
         "name": "t012e-proven"
@@ -10834,6 +11195,9 @@
     {
       "attributes": {
         "dependencies": [
+          "orval"
+        ],
+        "dev_dependencies": [
           "orval"
         ],
         "directory": "scanned",
@@ -10860,6 +11224,9 @@
         "dependencies": [
           "orval"
         ],
+        "dev_dependencies": [
+          "orval"
+        ],
         "directory": "shadow-fetch",
         "ecosystem": "npm",
         "name": "t012e-shadow-fetch"
@@ -10882,6 +11249,9 @@
     {
       "attributes": {
         "dependencies": [
+          "orval"
+        ],
+        "dev_dependencies": [
           "orval"
         ],
         "directory": "single-mode",
@@ -10908,6 +11278,9 @@
         "dependencies": [
           "orval"
         ],
+        "dev_dependencies": [
+          "orval"
+        ],
         "directory": "unknown-key",
         "ecosystem": "npm",
         "name": "t012e-unknown-key"
@@ -10930,6 +11303,9 @@
     {
       "attributes": {
         "dependencies": [
+          "orval"
+        ],
+        "dev_dependencies": [
           "orval"
         ],
         "directory": "version7",

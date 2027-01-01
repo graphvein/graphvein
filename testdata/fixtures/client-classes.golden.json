@@ -3,7 +3,7 @@
     {
       "code": "unresolved_calls",
       "file": "server.js",
-      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "message": "9 calls could not be resolved without a type checker (external=2, unknown=7)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -23,6 +23,13 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "web/src/calls.ts",
+      "message": "17 calls could not be resolved without a type checker (external=0, unknown=17)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "web/src/fetcher.ts",
       "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
@@ -31,7 +38,7 @@
     {
       "code": "unresolved_calls",
       "file": "web/src/field.ts",
-      "message": "7 calls could not be resolved without a type checker (external=2, unknown=5)",
+      "message": "12 calls could not be resolved without a type checker (external=5, unknown=7)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -94,14 +101,21 @@
     {
       "code": "unresolved_calls",
       "file": "web/src/inherited.ts",
-      "message": "14 calls could not be resolved without a type checker (external=4, unknown=10)",
+      "message": "15 calls could not be resolved without a type checker (external=4, unknown=11)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "web/src/main.tsx",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "web/src/methods.ts",
-      "message": "13 calls could not be resolved without a type checker (external=1, unknown=12)",
+      "message": "16 calls could not be resolved without a type checker (external=4, unknown=12)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -238,6 +252,405 @@
       "provenance": "fact",
       "source": "method:web/src/inherited.ts#Service.save",
       "target": "method:web/src/inherited.ts#Service.send",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 26,
+            "end_line": 29,
+            "start_column": 17,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/inherited.ts#loosely",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 28,
+            "end_line": 28,
+            "start_column": 18,
+            "start_line": 28
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/inherited.ts#settings",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 18,
+            "end_line": 15,
+            "start_column": 13,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/methods.ts#add",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 26,
+            "end_line": 17,
+            "start_column": 17,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/methods.ts#counted",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 22,
+            "end_line": 14,
+            "start_column": 15,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/methods.ts#items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 22,
+            "end_line": 18,
+            "start_column": 15,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/methods.ts#patch",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/calls.ts",
+          "span": {
+            "end_column": 24,
+            "end_line": 16,
+            "start_column": 16,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/calls.ts#calls",
+      "target": "function:web/src/methods.ts#tagged",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/field.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 42,
+            "start_column": 22,
+            "start_line": 42
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/field.ts#direct",
+      "target": "class:web/src/field.ts#Direct",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/field.ts",
+          "span": {
+            "end_column": 63,
+            "end_line": 32,
+            "start_column": 21,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/field.ts#first",
+      "target": "class:web/src/field.ts#Two",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/field.ts",
+          "span": {
+            "end_column": 30,
+            "end_line": 25,
+            "start_column": 21,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/field.ts#given",
+      "target": "class:web/src/field.ts#Api",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/field.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 43,
+            "start_column": 24,
+            "start_line": 43
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/field.ts#replaced",
+      "target": "class:web/src/field.ts#Replaced",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/field.ts",
+          "span": {
+            "end_column": 63,
+            "end_line": 33,
+            "start_column": 22,
+            "start_line": 33
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/field.ts#second",
+      "target": "class:web/src/field.ts#Two",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/inherited.ts",
+          "span": {
+            "end_column": 47,
+            "end_line": 25,
+            "start_column": 22,
+            "start_line": 25
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/inherited.ts#logged",
+      "target": "class:web/src/inherited.ts#LoggedService",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/inherited.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 41,
+            "start_column": 21,
+            "start_line": 41
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/inherited.ts#loose",
+      "target": "class:web/src/inherited.ts#Loose",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/inherited.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 42,
+            "start_column": 21,
+            "start_line": 42
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/inherited.ts#other",
+      "target": "function:web/src/inherited.ts#make",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/inherited.ts",
+          "span": {
+            "end_column": 64,
+            "end_line": 32,
+            "start_column": 22,
+            "start_line": 32
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/inherited.ts#remote",
+      "target": "class:web/src/inherited.ts#Remote",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/inherited.ts",
+          "span": {
+            "end_column": 46,
+            "end_line": 24,
+            "start_column": 23,
+            "start_line": 24
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/inherited.ts#service",
+      "target": "class:web/src/inherited.ts#ItemService",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/methods.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 38,
+            "start_column": 22,
+            "start_line": 38
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/methods.ts#holder",
+      "target": "class:web/src/methods.ts#Items",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/methods.ts",
+          "span": {
+            "end_column": 37,
+            "end_line": 17,
+            "start_column": 20,
+            "start_line": 17
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/methods.ts#http",
+      "target": "class:web/src/methods.ts#Http",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/methods.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 29,
+            "start_column": 23,
+            "start_line": 29
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/methods.ts#patched",
+      "target": "class:web/src/methods.ts#Patched",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "web/src/methods.ts",
+          "span": {
+            "end_column": 34,
+            "end_line": 46,
+            "start_column": 22,
+            "start_line": 46
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:web/src/methods.ts#spread",
+      "target": "class:web/src/methods.ts#Spread",
       "type": "edge"
     },
     {
@@ -5151,7 +5564,9 @@
   "files": null,
   "nodes": [
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "Given"
+      },
       "content_hash": "sha256:a21d377fdd4c431ca94b179db53ed7393fa6a98d2fdd448dc333d1912d528bf6",
       "file": "web/src/field.ts",
       "identity": "class:web/src/field.ts#Api",
@@ -5245,7 +5660,8 @@
     },
     {
       "attributes": {
-        "exported": true
+        "exported": true,
+        "parent_constructor": "Service"
       },
       "content_hash": "sha256:f93b81d8459989b67bb0bc197d53e84ba34734a0cbcde74ae74c8e019e611df1",
       "file": "web/src/inherited.ts",
@@ -5264,7 +5680,8 @@
     },
     {
       "attributes": {
-        "exported": true
+        "exported": true,
+        "parent_constructor": "ItemService"
       },
       "content_hash": "sha256:4679ca5f91c7d727210cd703ac84a5d5380dbd3a6c64516c37bcb76784a7a06f",
       "file": "web/src/inherited.ts",
@@ -7814,9 +8231,37 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 22,
+            "line": 4,
+            "to": "app.get"
+          },
+          {
+            "column": 26,
+            "line": 5,
+            "to": "app.get"
+          },
+          {
+            "column": 23,
+            "line": 6,
+            "to": "app.post"
+          },
+          {
+            "column": 29,
+            "line": 7,
+            "to": "app.delete"
+          },
+          {
+            "column": 21,
+            "line": 8,
+            "to": "app.get"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 1,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 4,
+        "unresolved_calls_unknown": 7,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:server.js#answer",
@@ -7826,6 +8271,66 @@
               "end_line": 3,
               "start_column": 29,
               "start_line": 3
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 29,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 33,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 30,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "delete",
+            "span": {
+              "end_column": 36,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 28,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": null,
+            "name": "listen",
+            "span": {
+              "end_column": 16,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 9
             }
           }
         ]
@@ -7915,8 +8420,180 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_not_linked": 16,
+        "unresolved_calls_unknown": 17,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "list",
+            "span": {
+              "end_column": 27,
+              "end_line": 7,
+              "start_column": 14,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "one",
+            "span": {
+              "end_column": 28,
+              "end_line": 8,
+              "start_column": 13,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "all",
+            "span": {
+              "end_column": 29,
+              "end_line": 9,
+              "start_column": 18,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "remove",
+            "span": {
+              "end_column": 38,
+              "end_line": 10,
+              "start_column": 21,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "list",
+            "span": {
+              "end_column": 31,
+              "end_line": 11,
+              "start_column": 19,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "list",
+            "span": {
+              "end_column": 33,
+              "end_line": 12,
+              "start_column": 20,
+              "start_line": 12
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "list",
+            "span": {
+              "end_column": 37,
+              "end_line": 13,
+              "start_column": 22,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "one",
+            "span": {
+              "end_column": 29,
+              "end_line": 19,
+              "start_column": 14,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "list",
+            "span": {
+              "end_column": 29,
+              "end_line": 20,
+              "start_column": 16,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "list",
+            "span": {
+              "end_column": 37,
+              "end_line": 21,
+              "start_column": 23,
+              "start_line": 21
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "one",
+            "span": {
+              "end_column": 38,
+              "end_line": 22,
+              "start_column": 22,
+              "start_line": 22
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "remove",
+            "span": {
+              "end_column": 44,
+              "end_line": 23,
+              "start_column": 25,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "add",
+            "span": {
+              "end_column": 35,
+              "end_line": 24,
+              "start_column": 22,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "parent",
+            "span": {
+              "end_column": 32,
+              "end_line": 25,
+              "start_column": 16,
+              "start_line": 25
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "opened",
+            "span": {
+              "end_column": 32,
+              "end_line": 26,
+              "start_column": 16,
+              "start_line": 26
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "opened",
+            "span": {
+              "end_column": 35,
+              "end_line": 27,
+              "start_column": 20,
+              "start_line": 27
+            }
+          },
+          {
+            "caller": "variable:web/src/calls.ts#calls",
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 30,
+              "start_column": 15,
+              "start_line": 30
+            }
+          }
+        ]
       },
       "content_hash": "sha256:bb21858f0b3008da144cb191b1edbcc1a6cf47b7d441e435aba3b1b8767db58b",
       "file": "web/src/calls.ts",
@@ -7979,8 +8656,9 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 2,
-        "unresolved_calls_unknown": 5,
+        "unresolved_calls_external": 5,
+        "unresolved_calls_not_linked": 6,
+        "unresolved_calls_unknown": 7,
         "unresolved_unknown_call_sites": [
           {
             "caller": "method:web/src/field.ts#Direct.list",
@@ -8000,6 +8678,26 @@
               "end_line": 10,
               "start_column": 27,
               "start_line": 10
+            }
+          },
+          {
+            "caller": "class:web/src/field.ts#Given",
+            "name": "get",
+            "span": {
+              "end_column": 43,
+              "end_line": 16,
+              "start_column": 14,
+              "start_line": 16
+            }
+          },
+          {
+            "caller": "class:web/src/field.ts#Given",
+            "name": "delete",
+            "span": {
+              "end_column": 65,
+              "end_line": 17,
+              "start_column": 27,
+              "start_line": 17
             }
           },
           {
@@ -8051,8 +8749,66 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 55,
+            "line": 13,
+            "to": "useSWR"
+          },
+          {
+            "column": 77,
+            "line": 14,
+            "to": "useSWR"
+          },
+          {
+            "column": 21,
+            "line": 18,
+            "to": "useSWR"
+          },
+          {
+            "column": 55,
+            "line": 20,
+            "to": "useSWR"
+          },
+          {
+            "column": 30,
+            "line": 23,
+            "to": "useSWR"
+          },
+          {
+            "column": 55,
+            "line": 39,
+            "to": "useSWR"
+          },
+          {
+            "column": 71,
+            "line": 49,
+            "to": "useSWR"
+          },
+          {
+            "column": 30,
+            "line": 51,
+            "to": "useSWR"
+          },
+          {
+            "column": 70,
+            "line": 54,
+            "to": "useSWR"
+          },
+          {
+            "column": 73,
+            "line": 55,
+            "to": "useSWR"
+          },
+          {
+            "column": 29,
+            "line": 58,
+            "to": "useSWR"
+          }
+        ],
         "precision": "precise",
         "unresolved_calls_external": 31,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 6,
         "unresolved_unknown_call_sites": [
           {
@@ -8136,7 +8892,8 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 4,
-        "unresolved_calls_unknown": 10,
+        "unresolved_calls_not_linked": 9,
+        "unresolved_calls_unknown": 11,
         "unresolved_unknown_call_sites": [
           {
             "caller": "method:web/src/inherited.ts#ItemService.list",
@@ -8229,6 +8986,16 @@
             }
           },
           {
+            "caller": "function:web/src/inherited.ts#make",
+            "name": "K",
+            "span": {
+              "end_column": 46,
+              "end_line": 40,
+              "start_column": 34,
+              "start_line": 40
+            }
+          },
+          {
             "caller": "function:web/src/inherited.ts#loosely",
             "name": "get",
             "span": {
@@ -8258,9 +9025,30 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "render",
+            "span": {
+              "end_column": 60,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "getElementById",
+            "span": {
+              "end_column": 42,
+              "end_line": 4,
+              "start_column": 11,
+              "start_line": 4
+            }
+          }
+        ]
       },
       "content_hash": "sha256:21ccb927edd915b062545ef76e563a8627ce86c0c5693155bac7f46cf061614f",
       "file": "web/src/main.tsx",
@@ -8280,7 +9068,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 4,
+        "unresolved_calls_not_linked": 12,
         "unresolved_calls_unknown": 12,
         "unresolved_unknown_call_sites": [
           {
@@ -9753,7 +10542,14 @@
         ],
         "directory": ".",
         "ecosystem": "npm",
-        "name": "client-classes"
+        "name": "client-classes",
+        "private": true,
+        "servers": [
+          {
+            "call": "listen",
+            "file": "server.js"
+          }
+        ]
       },
       "content_hash": "sha256:6a254edbe9e891bd5d37e23497471465ad238431f02135a5fcdea92940e0c2e3",
       "file": "package.json",
@@ -9780,7 +10576,8 @@
         ],
         "directory": "web",
         "ecosystem": "npm",
-        "name": "web"
+        "name": "web",
+        "private": true
       },
       "content_hash": "sha256:95b24bf17b676c7cabff4e09ff6990f6f7411fce3b9cf2c32e5418cdcbe8c8c6",
       "file": "web/package.json",

@@ -200,24 +200,8 @@ func decorated(members []*parse.Node, i int) bool {
 
 // superclass is the expression after `extends`.
 func superclass(m *exprMemo, n *parse.Node) facts.RouteExpr {
-	for _, h := range n.Children {
-		if h.Kind != "class_heritage" {
-			continue
-		}
-		clause := h
-		for _, c := range h.Children {
-			if c.Kind == "extends_clause" {
-				clause = c
-			}
-		}
-		if v := clause.Fields["value"]; v != nil {
-			return m.url(v)
-		}
-		for _, c := range clause.Children {
-			if c.Kind != "comment" && c.Kind != "implements_clause" {
-				return m.url(c)
-			}
-		}
+	if parent := parentClass(n); parent != nil {
+		return m.url(parent)
 	}
 	return facts.RouteExpr{}
 }

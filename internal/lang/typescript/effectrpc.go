@@ -22,6 +22,10 @@ type effectScoped struct {
 	out  *facts.EffectSyntax
 	// outer are the offsets of the module's own type declarations.
 	outer map[uint32]bool
+	// arrays keeps the elements of every array literal.
+	arrays bool
+	// keep keeps every object, whatever its values are.
+	keep bool
 	// blocks are the scopes of the statement blocks by their offset.
 	blocks map[uint32]int
 }
@@ -31,9 +35,22 @@ var effectRelevant = regexp.MustCompile(`(?i)client|rpc|group`)
 
 // effectModules are the modules of the library that a file of an RPC group, its
 // handlers or its clients names.
-var effectModules = map[string]bool{"Effect": true, "Rpc": true, "RpcGroup": true, "RpcClient": true, "RpcServer": true, "RpcTest": true}
+var effectModules = map[string]bool{"Effect": true, "Rpc": true, "RpcGroup": true, "RpcClient": true, "RpcServer": true, "RpcTest": true,
+	"HttpClient": true, "HttpClientRequest": true, "HttpApi": true, "HttpApiGroup": true, "HttpApiEndpoint": true, "HttpApiBuilder": true, "HttpApiClient": true, "HttpRouter": true}
 
-// effectScopedFor returns the collector of a file that has the letters rpc in
+// effectListNames are the modules of commands and tools by a call of them, for a
+// file that takes them from a module of the repository.
+var effectListNames = map[string]string{"Command": "Command.make(", "Tool": "Tool.make(", "Toolkit": "Toolkit.make(", "McpServer": "McpServer."}
+
+// effectWords are the texts of a file that takes part: it names an RPC, the
+// HTTP client, an HTTP server, or a group of tools (ADR 0137, ADR 0153).
+var effectWords = regexp.MustCompile(`rpc|Rpc|RPC|HttpClient|HttpApi|HttpRouter|HttpLayerRouter`)
+
+// effectListModules are the modules of commands and tools (ADR 0153): a file
+// that imports one takes part, with its array literals.
+var effectListModules = []string{"effect/cli", "effect/unstable/cli", "@effect/cli", "effect/ai", "effect/unstable/ai", "@effect/ai"}
+
+// effectScopedFor returns the collector of a file that has one of effectWords in
 // its text and imports an Effect package or writes handlers.
 func effectScopedFor(m *exprMemo, source []byte, out *Facts) *effectScoped {
 	// A file that only holds handlers may import Effect for its types alone.
@@ -48,10 +65,23 @@ func effectScopedFor(m *exprMemo, source []byte, out *Facts) *effectScoped {
 			imported = imported || effectModules[name]
 		}
 	}
-	if !imported || !bytes.Contains(source, []byte("rpc")) && !bytes.Contains(source, []byte("Rpc")) && !bytes.Contains(source, []byte("RPC")) {
+	lists := false
+	for _, imp := range out.Imports {
+		for _, name := range imp.Bindings {
+			if call := effectListNames[name]; call != "" && bytes.Contains(source, []byte(call)) {
+				imported, lists = true, true
+			}
+		}
+		for _, module := range effectListModules {
+			lists = lists || imp.Module == module || strings.HasPrefix(imp.Module, module+"/")
+		}
+	}
+	if !imported || !lists && !effectWords.Match(source) {
 		return nil
 	}
-	return &effectScoped{memo: m, blocks: map[uint32]int{}, outer: map[uint32]bool{}, out: &facts.EffectSyntax{Supers: map[string]facts.RouteExpr{}, Shapes: map[string][]facts.EffectType{}, Returns: map[int][]facts.RouteExpr{}, Generators: map[int]facts.EffectGenerator{},
+	// The routes of HttpRouter.addAll([...]) are a list, too.
+	lists = lists || bytes.Contains(source, []byte("addAll("))
+	return &effectScoped{memo: m, arrays: lists, blocks: map[uint32]int{}, outer: map[uint32]bool{}, out: &facts.EffectSyntax{Supers: map[string]facts.RouteExpr{}, Shapes: map[string][]facts.EffectType{}, Returns: map[int][]facts.RouteExpr{}, Generators: map[int]facts.EffectGenerator{},
 		Objects: map[int][]facts.EffectEntry{}, Lists: map[int][]facts.RouteExpr{}, Types: map[string]facts.EffectType{}, Guards: map[int][]facts.EffectGuard{}}}
 }
 
@@ -75,12 +105,33 @@ func (e *effectScoped) typed(name string, annotation *parse.Node, scope int) {
 // member reads.
 func (e *effectScoped) declarator(n *parse.Node, scope int, constant bool) {
 	name := n.Fields["name"]
-	if e == nil || name == nil || name.Kind != "identifier" {
+	if e == nil || name == nil {
+		return
+	}
+	if name.Kind == "object_pattern" && constant && n.Fields["value"] != nil {
+		e.parts(name, n.Fields["value"], scope)
+	}
+	if name.Kind != "identifier" {
 		return
 	}
 	e.typed(name.Text, n.Fields["type"], scope)
 	if constant {
 		e.keyed(name.Text, n.Fields["value"], scope, false)
+	}
+}
+
+// parts reads the names an object pattern takes from a value; one with a
+// default may hold something else.
+func (e *effectScoped) parts(pattern, v *parse.Node, scope int) {
+	for _, c := range pattern.Children {
+		part := facts.EffectPart{Scope: scope, Name: c.Text, Key: c.Text}
+		if c.Kind == "pair_pattern" && c.Fields["value"] != nil && c.Fields["value"].Kind == "identifier" && c.Fields["key"] != nil && c.Fields["key"].Kind == "property_identifier" {
+			part.Name, part.Key = c.Fields["value"].Text, c.Fields["key"].Text
+		} else if c.Kind != "shorthand_property_identifier_pattern" {
+			continue
+		}
+		part.Source = e.memo.route(v)
+		e.out.Parts = append(e.out.Parts, part)
 	}
 }
 
@@ -203,6 +254,12 @@ func (e *effectScoped) walk(n *parse.Node, guards []facts.EffectGuard) {
 	guard := func(c *parse.Node, left *facts.RouteExpr) []facts.EffectGuard {
 		return append(guards[:len(guards):len(guards)], facts.EffectGuard{At: int(c.Start), Left: left})
 	}
+	if e.arrays && n.Kind == "ternary_expression" {
+		if e.out.Choices == nil {
+			e.out.Choices = map[int][]facts.RouteExpr{}
+		}
+		e.out.Choices[int(n.Start)] = []facts.RouteExpr{e.memo.route(n.Fields["consequence"]), e.memo.route(n.Fields["alternative"])}
+	}
 	switch n.Kind {
 	case "arrow_function", "function_expression", "generator_function":
 		if returns := effectReturns(n.Fields["body"]); len(returns) > 0 {
@@ -226,6 +283,19 @@ func (e *effectScoped) walk(n *parse.Node, guards []facts.EffectGuard) {
 		}
 	case "object":
 		e.object(n)
+	case "array":
+		if e.arrays {
+			elements := []facts.RouteExpr{}
+			for _, c := range n.Children {
+				if c.Kind != "comment" {
+					elements = append(elements, e.memo.route(c))
+				}
+			}
+			if e.out.Arrays == nil {
+				e.out.Arrays = map[int][]facts.RouteExpr{}
+			}
+			e.out.Arrays[int(n.Start)] = elements
+		}
 	case "type_parameter":
 		e.out.Inner = append(e.out.Inner, text(n.Fields["name"]))
 	case "type_alias_declaration", "interface_declaration":
@@ -357,10 +427,55 @@ func effectReturns(body *parse.Node) []*parse.Node {
 	return out
 }
 
+// leastKeys is how many keys of a constant object are a text or computed for
+// it to be kept as a possible table.
+const leastKeys = 3
+
+// keyedObjects reads the constant objects of a module that may be a table of
+// procedures or routes (ADR 0154).
+func keyedObjects(m *exprMemo, root *parse.Node) map[string][]facts.EffectEntry {
+	var out map[string][]facts.EffectEntry
+	for _, s := range root.Children {
+		if s.Kind == "export_statement" && s.Fields["declaration"] != nil {
+			s = s.Fields["declaration"]
+		}
+		if s.Kind != "lexical_declaration" || !hasToken(s, "const") {
+			continue
+		}
+		for _, d := range s.Children {
+			v := peelExpression(d.Fields["value"])
+			if d.Kind != "variable_declarator" || v == nil || v.Kind != "object" {
+				continue
+			}
+			keys, spreads := 0, 0
+			for _, c := range v.Children {
+				if k := c.Fields["key"]; c.Kind == "pair" && k != nil && (k.Kind == "string" || k.Kind == "computed_property_name") {
+					keys++
+				} else if c.Kind == "spread_element" {
+					spreads++
+				}
+			}
+			// A small part may be spread into the table.
+			if keys < leastKeys && !(keys > 0 && len(v.Children) == keys) && spreads == 0 {
+				continue
+			}
+			e := effectScoped{memo: m, out: &facts.EffectSyntax{Objects: map[int][]facts.EffectEntry{}}, keep: true}
+			e.object(v)
+			if entries := e.out.Objects[int(v.Start)]; len(entries) > 0 {
+				if out == nil {
+					out = map[string][]facts.EffectEntry{}
+				}
+				out[text(d.Fields["name"])] = entries
+			}
+		}
+	}
+	return out
+}
+
 // object records the entries of an object literal that may hold handlers.
 func (e *effectScoped) object(n *parse.Node) {
 	var entries []facts.EffectEntry
-	useful := false
+	useful := e.keep
 	for _, c := range n.Children {
 		entry := facts.EffectEntry{}
 		s := span(c)
@@ -384,6 +499,10 @@ func (e *effectScoped) object(n *parse.Node) {
 			v := c.Fields["value"]
 			e.key(&entry, c.Fields["key"])
 			entry.Value = e.memo.route(v)
+			if e.keep {
+				// A table: what the value is, without a type beside it.
+				entry.Value = e.memo.route(peelExpression(v))
+			}
 			switch peeled := peelExpression(v); {
 			case entry.Computed != nil:
 				useful = true

@@ -14,6 +14,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/clients"
 	"github.com/graphvein/graphvein/internal/helpkind"
 	"github.com/graphvein/graphvein/internal/index"
 	"github.com/graphvein/graphvein/internal/indexrun"
@@ -948,7 +949,7 @@ func (d *helpData) partialHelpers(rd *reader) ([]*helperView, error) {
 	var ids []string
 	for _, c := range d.calls {
 		own := statusOf(c) == "wrapper"
-		if w, _ := c.Attributes["wrapper"].(string); !production(c) || c.Attributes["declared_wrapper"] != nil || c.Attributes["language"] != nil || !own && (statusOf(c) != "dynamic" && statusOf(c) != "unmatched" || w != "") {
+		if w, _ := c.Attributes["wrapper"].(string); !production(c) || c.Attributes["declared_wrapper"] != nil || c.Attributes["language"] != nil || !own && (statusOf(c) != "dynamic" && statusOf(c) != "unmatched" && statusOf(c) != clients.StatusPossible || w != "") {
 			continue
 		}
 		candidates = append(candidates, c)

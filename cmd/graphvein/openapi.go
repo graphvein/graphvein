@@ -12,6 +12,7 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/openapi"
 	"github.com/graphvein/graphvein/internal/routeservice"
+	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/storeloc"
 )
@@ -60,12 +61,13 @@ func openapiCommand(args []string, stdout, stderr io.Writer) int {
 	var (
 		s           store.Store
 		repository  string
+		checkout    string
 		projectEnvs []config.ProjectEnvironment
 		cfg         config.Config
 		err         error
 	)
 	if *projectArg != "" {
-		s, repository, cfg, projectEnvs, err = openProjectMember(ctx, *projectArg, *repo, repoGiven)
+		s, repository, checkout, cfg, projectEnvs, err = openProjectMember(ctx, *projectArg, *repo, repoGiven)
 		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return 2
@@ -80,6 +82,7 @@ func openapiCommand(args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintln(stderr, err)
 			return 1
 		}
+		checkout = abs
 		var override *string
 		if repoGiven {
 			override = repo
@@ -106,6 +109,12 @@ func openapiCommand(args []string, stdout, stderr io.Writer) int {
 	}
 	defer s.Close()
 	in, err := openapi.Read(ctx, s, repository, cfg.Explorer.PathValues)
+	if err == nil && len(in.PathValues) > 0 {
+		var marks *server.TextMarks
+		if marks, err = server.NewTextMarks(ctx, s, repository, checkout); err == nil {
+			err = marks.Document(&in)
+		}
+	}
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -224,14 +233,14 @@ func writeServiceDocuments(in openapi.Input, dir, format string, servers func(ro
 
 // openProjectMember opens the project store and reads the named member's
 // graphvein.yaml (the defaults for a member without a checkout here).
-func openProjectMember(ctx context.Context, manifest, repository string, given bool) (store.Store, string, config.Config, []config.ProjectEnvironment, error) {
+func openProjectMember(ctx context.Context, manifest, repository string, given bool) (store.Store, string, string, config.Config, []config.ProjectEnvironment, error) {
 	dir, err := projectDir(manifest)
 	if err != nil {
-		return nil, "", config.Config{}, nil, err
+		return nil, "", "", config.Config{}, nil, err
 	}
 	project, err := config.LoadProject(dir)
 	if err != nil {
-		return nil, "", config.Config{}, nil, err
+		return nil, "", "", config.Config{}, nil, err
 	}
 	var names []string
 	var member *config.Member
@@ -243,19 +252,23 @@ func openProjectMember(ctx context.Context, manifest, repository string, given b
 	}
 	if member == nil {
 		if !given {
-			return nil, "", config.Config{}, nil, fmt.Errorf("project %s has members %s; name one with --repository (one document per member)", project.Name, strings.Join(names, ", "))
+			return nil, "", "", config.Config{}, nil, fmt.Errorf("project %s has members %s; name one with --repository (one document per member)", project.Name, strings.Join(names, ", "))
 		}
-		return nil, "", config.Config{}, nil, fmt.Errorf("%q is not a member of project %s (members: %s)", repository, project.Name, strings.Join(names, ", "))
+		return nil, "", "", config.Config{}, nil, fmt.Errorf("%q is not a member of project %s (members: %s)", repository, project.Name, strings.Join(names, ", "))
 	}
 	cfg := config.Defaults()
 	if member.Checkout {
 		if cfg, err = config.Load(member.Path); err != nil {
-			return nil, "", config.Config{}, nil, err
+			return nil, "", "", config.Config{}, nil, err
 		}
 	}
 	s, err := openReadStore(ctx, project.Dir)
 	if err != nil {
-		return nil, "", config.Config{}, nil, err
+		return nil, "", "", config.Config{}, nil, err
 	}
-	return s, member.Repository, cfg, project.TryIt, nil
+	checkout := ""
+	if member.Checkout {
+		checkout = member.Path
+	}
+	return s, member.Repository, checkout, cfg, project.TryIt, nil
 }

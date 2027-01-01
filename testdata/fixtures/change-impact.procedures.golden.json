@@ -88,116 +88,6 @@
           },
           {
             "claim": "may depend on",
-            "confidence": null,
-            "distance": 2,
-            "kind": "file",
-            "node": "file:src/server/root.ts#src%2Fserver%2Froot.ts",
-            "provenance": "inferred",
-            "relation": "I10",
-            "seed": "function:src/server/routers/post.ts#countPosts",
-            "steps": [
-              {
-                "confidence": 1,
-                "evidence": [
-                  {
-                    "file": "src/server/routers/post.ts",
-                    "span": {
-                      "end_column": 41,
-                      "end_line": 17,
-                      "start_column": 31,
-                      "start_line": 17
-                    }
-                  }
-                ],
-                "kind": "passes_function",
-                "provenance": "fact",
-                "relation": "I15",
-                "removed": false,
-                "source": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
-                "target": "function:src/server/routers/post.ts#countPosts",
-                "via": null
-              },
-              {
-                "confidence": 1,
-                "evidence": [
-                  {
-                    "file": "src/server/root.ts",
-                    "span": {
-                      "end_column": 44,
-                      "end_line": 4,
-                      "start_column": 0,
-                      "start_line": 4
-                    }
-                  }
-                ],
-                "kind": "imports",
-                "provenance": "fact",
-                "relation": "I10",
-                "removed": false,
-                "source": "file:src/server/root.ts#src%2Fserver%2Froot.ts",
-                "target": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
-                "via": null
-              }
-            ],
-            "wording": "imports the changed file"
-          },
-          {
-            "claim": "may depend on",
-            "confidence": null,
-            "distance": 2,
-            "kind": "file",
-            "node": "file:src/tests/post.test.ts#src%2Ftests%2Fpost.test.ts",
-            "provenance": "inferred",
-            "relation": "I10",
-            "seed": "function:src/server/routers/post.ts#countPosts",
-            "steps": [
-              {
-                "confidence": 1,
-                "evidence": [
-                  {
-                    "file": "src/server/routers/post.ts",
-                    "span": {
-                      "end_column": 41,
-                      "end_line": 17,
-                      "start_column": 31,
-                      "start_line": 17
-                    }
-                  }
-                ],
-                "kind": "passes_function",
-                "provenance": "fact",
-                "relation": "I15",
-                "removed": false,
-                "source": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
-                "target": "function:src/server/routers/post.ts#countPosts",
-                "via": null
-              },
-              {
-                "confidence": 1,
-                "evidence": [
-                  {
-                    "file": "src/tests/post.test.ts",
-                    "span": {
-                      "end_column": 52,
-                      "end_line": 1,
-                      "start_column": 0,
-                      "start_line": 1
-                    }
-                  }
-                ],
-                "kind": "imports",
-                "provenance": "fact",
-                "relation": "I10",
-                "removed": false,
-                "source": "file:src/tests/post.test.ts#src%2Ftests%2Fpost.test.ts",
-                "target": "file:src/server/routers/post.ts#src%2Fserver%2Frouters%2Fpost.ts",
-                "via": null
-              }
-            ],
-            "wording": "imports the changed file"
-          },
-          {
-            "claim": "may depend on",
             "confidence": 0.6,
             "distance": 2,
             "kind": "rpc_call",
@@ -619,7 +509,7 @@
           "untraversed": {
             "contains": 2,
             "exposes_procedure": 1,
-            "imports": 5
+            "imports": 2
           }
         }
       },
@@ -2002,7 +1892,7 @@
       "hints": [],
       "id": "function:src/server/routers/post.ts#countPosts",
       "identity": "function:src/server/routers/post.ts#countPosts",
-      "impact_count": 10,
+      "impact_count": 8,
       "kind": "function",
       "labels": [],
       "name": "countPosts",
@@ -2189,7 +2079,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -2457,7 +2347,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],

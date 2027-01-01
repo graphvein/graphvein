@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/secretclass"
+	"github.com/graphvein/graphvein/internal/testscope"
 )
 
 // reader reads one file. A value is only looked at here: a place never
@@ -29,6 +30,11 @@ type reader struct {
 	within string
 	// shell says that ${NAME-text} is a default here.
 	shell bool
+	// hides collects what a view must not show (HideLines); nil when places
+	// are read.
+	hides *hidden
+	// secret is the password of the address read last.
+	secret string
 }
 
 // add keeps a place under the name that is shown for it.
@@ -104,6 +110,9 @@ func (r *reader) privateKeys() {
 		body := rest[:end[0]]
 		first, last := r.line(m[0]), r.line(m[1]+end[1])
 		body = keyNoise.ReplaceAllString(keyHeader.ReplaceAllString(body, ""), "")
+		if keyText.MatchString(body) {
+			r.hides.add(m[1], m[1]+end[0])
+		}
 		if len(body) < minKey || !keyText.MatchString(body) || sameText(body) {
 			continue // a text that stands for a key
 		}
@@ -161,7 +170,7 @@ func (r *reader) serviceTokens() {
 	}
 	held := servicesIn(r.source)
 	for i, s := range services {
-		if held&(1<<i) == 0 || s.label == WebToken && r.group == GroupTest {
+		if held&(1<<i) == 0 || s.label == WebToken && r.group == GroupTest && r.hides == nil {
 			continue
 		}
 		for _, m := range s.form.FindAllStringIndex(r.source, -1) {
@@ -170,6 +179,7 @@ func (r *reader) serviceTokens() {
 				continue
 			}
 			line := r.line(m[0])
+			r.hides.add(m[0], m[1])
 			if r.tokenLines[line] {
 				continue // inside a key, or a token found by an earlier row
 			}
@@ -332,6 +342,7 @@ func (r *reader) address(value string) (local, replace, ok bool) {
 	if password == "" || isMarker(password) || shownHost.MatchString(host) || r.toFillIn(password) || standIn(user, password) {
 		return false, false, false
 	}
+	r.secret = password
 	return localHost(host), toBeReplaced.MatchString(password), true
 }
 
@@ -371,8 +382,9 @@ var (
 	reference = regexp.MustCompile(`(?i)^(?:arn:|op://|vault:|ref\+|ssm:|secretsmanager:|enc\[|enc\(|awskms|gcpkms|env[:.]|file:|\$)`)
 	// toReplace is a text written to be replaced.
 	toReplace = regexp.MustCompile(`(?i)your|change[-_ ]?(?:me|this|it|in)|replace|fix[-_ ]?me|placeholder|[-_ ]here$|insert|enter[-_ ]|example|sample|dummy|todo|^(?:foo|bar|baz|foobar|secret|password|passwd|token|key|api[-_]?key|xxx|tbd|none|n/?a|null|nil|undefined|optional|required)$`)
-	// noValue says itself that it is none: not-set, not-a-key, ---.
-	noValue = regexp.MustCompile(`(?i)^(?:not[-_ ]?(?:set|used|needed|required|configured|applicable|a[-_ ].*)|unset|[^a-z0-9]+)$`)
+	// noValue says itself that it is none: not-set, not-a-key,
+	// no-authentication, ---.
+	noValue = regexp.MustCompile(`(?i)^(?:not[-_ ]?(?:set|used|needed|required|configured|applicable|a[-_ ].*)|no[-_ ]?(?:auth|authentication|password|token|key)|unset|[^a-z0-9]+)$`)
 	// instead is a text that says to put another in its place, and is no
 	// value a program would accept as one.
 	instead = regexp.MustCompile(`(?i)your[-_ ]?|placeholder|[-_ ]here$|insert[-_ ]|enter[-_ ]|^todo|fix[-_ ]?me|^(?:example|sample|dummy|none|null|nil|undefined|optional|required)$`)
@@ -417,7 +429,7 @@ func (r *reader) setting(name, value string, spaces bool) bool {
 	if number.MatchString(value) && len(value) <= 6 && !(passwordEnd.MatchString(name) && len(value) >= 3) {
 		return false
 	}
-	if strings.ContainsAny(value, " \t\n") && (!spaces || r.group != GroupDeployment || strings.Count(value, " ") > 12) {
+	if strings.ContainsAny(value, " \t\n") && r.hides == nil && (!spaces || r.group != GroupDeployment || strings.Count(value, " ") > 12) {
 		return false
 	}
 	for i := 0; i < len(value); i++ {
@@ -432,7 +444,7 @@ func (r *reader) setting(name, value string, spaces bool) bool {
 		// The name of a secret, a property: secretKey: password.
 		return false
 	}
-	return !r.toFillIn(value)
+	return !r.toFillIn(value) && !r.pretendValue(name, value) && !r.named(name, value)
 }
 
 // toFillIn reports a word that shows where a value goes. A deployment file, a
@@ -440,11 +452,16 @@ func (r *reader) setting(name, value string, spaces bool) bool {
 // value; a file to copy only shows a form, and a program is not started with
 // "your-key-here".
 func (r *reader) toFillIn(value string) bool {
+	if r.hides != nil && r.group == "" && toReplace.MatchString(value) {
+		r.group = Group(r.file, testscope.Rules{}, testscope.Rules{}) // looked up for the few files that ask
+	}
 	switch r.group {
 	case GroupExample, GroupDocumentation:
 		return toReplace.MatchString(value)
 	case GroupCode:
-		return instead.MatchString(value)
+		// A folder the user calls a test makes it one: what a view shows does
+		// not rest on that.
+		return r.hides == nil && instead.MatchString(value)
 	}
 	return false
 }

@@ -1,0 +1,22 @@
+A class that is constructed twice.
+-- main.js --
+const { ipcMain } = require("electron");
+class Registry {
+  constructor(ns) {
+    this.ns = ns;
+  }
+  add(name, run) {
+    ipcMain.handle(`${this.ns}:${name}`, run);
+  }
+}
+const files = new Registry("files");
+const users = new Registry("users");
+files.add("get", () => 1);
+users.add("get", () => 2);
+users.add("list", () => 3);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("files:get");
+exports.call2 = () => ipcRenderer.invoke("users:get");
+exports.call3 = () => ipcRenderer.invoke("users:list");
+exports.call4 = () => ipcRenderer.invoke("files:list");

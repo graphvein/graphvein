@@ -10,6 +10,9 @@ import { notifyLocation } from "@/router";
 export const WS_PARAM = "ws";
 export const MEMBER_PARAM = "repository";
 
+/** WHOLE_MEMBER is the member of a link to the whole project ("All"). */
+export const WHOLE_MEMBER = "*";
+
 /** PageLocation is the part of the URL the workspace owns. */
 export interface PageLocation {
   ws: string | null;

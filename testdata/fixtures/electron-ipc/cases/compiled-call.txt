@@ -1,0 +1,11 @@
+An imported function as compilers write its call.
+-- bus.js --
+const { ipcMain } = require("electron");
+exports.register = (channel, run) => ipcMain.handle(channel, run);
+-- main.js --
+const bus_1 = require("./bus.js");
+(0, bus_1.register)("x", () => 1);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+exports.call2 = () => ipcRenderer.invoke("y");

@@ -500,19 +500,22 @@ func (c *shapeComparison) responses(key string, op map[string]any, sh *routeshap
 }
 
 func (c *shapeComparison) security(key string, op map[string]any, sh *routeshape.Shape) {
-	spec := map[string]bool{}
+	spec := map[string][]any{}
 	reqs, _ := op["security"].([]any)
 	for _, r := range reqs {
-		for name := range r.(map[string]any) {
-			spec[name] = true
+		for name, scopes := range r.(map[string]any) {
+			spec[name], _ = scopes.([]any)
 		}
 	}
 	stated := map[string]bool{}
 	for _, r := range sh.Security.Items {
 		for _, u := range r.Schemes {
 			stated[u.Name] = true
-			if !spec[u.Name] {
+			scopes, ok := spec[u.Name]
+			if !ok {
 				c.disagree(key, "states scheme %s, not in the operation's security", u.Name)
+			} else if fmt.Sprint(u.Scopes) != fmt.Sprint(scopes) {
+				c.disagree(key, "scheme %s has the scopes %v, spec %v", u.Name, u.Scopes, scopes)
 			}
 		}
 	}

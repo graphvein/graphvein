@@ -587,6 +587,11 @@ func (l *goLinker) graphEdges() []goEdge {
 			continue
 		}
 		e := goEdge{parent: o.parent, child: id, kind: "same", resolution: "literal", conditional: o.conditional, file: o.file}
+		if l.otherRun(o.parent, o.at.rec) {
+			e.blocked = goEscapedRouter
+			out = append(out, e)
+			continue
+		}
 		if o.prefix != nil {
 			site := id[:strings.Index(id, "<")]
 			span := l.callSpan(o.at, o.expr)
@@ -637,7 +642,11 @@ func (l *goLinker) graphEdges() []goEdge {
 		out = append(out, e)
 	}
 	for _, b := range l.bindings {
-		out = append(out, goEdge{parent: b.object, child: b.param, kind: "same", resolution: "literal", conditional: b.conditional, file: b.file})
+		e := goEdge{parent: b.object, child: b.param, kind: "same", resolution: "literal", conditional: b.conditional, file: b.file}
+		if l.otherRun(b.object, b.at.rec) {
+			e.blocked = goEscapedRouter
+		}
+		out = append(out, e)
 	}
 	for i, c := range l.compositions {
 		file := c.at.rec.file
@@ -732,6 +741,9 @@ func (l *goLinker) graphEdges() []goEdge {
 			for _, ch := range c.children {
 				x := e
 				x.parent, x.child = p, ch
+				if x.blocked == "" && l.otherRun(p, c.at.rec) {
+					x.blocked = goEscapedRouter
+				}
 				x.conditional = cond || c.alternative || l.reachCond(c.at, c.value, ch, map[string]bool{})
 				out = append(out, x)
 			}

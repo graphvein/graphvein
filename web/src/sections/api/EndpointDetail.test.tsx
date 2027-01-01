@@ -147,8 +147,14 @@ describe("EndpointDetailView", () => {
     expect(facts.textContent).not.toContain("from the route registration");
     expect(facts.textContent).not.toMatch(/fact/i);
     expect(screen.getByTestId("path-inferred").textContent).toBe("Inferred path");
-    expect(screen.getByTestId("path-inferred").getAttribute("title")).toBe("Graphvein read this route from the code. Its full path also depends on what is listed below.");
+    expect(screen.getByTestId("path-inferred").getAttribute("title")).toBe("Graphvein read this route from the code. Its path also depends on what is listed below.");
     expect(screen.getAllByTestId("assumption-line")[0]?.textContent).toBe("This path rests on 1 assumption · Show");
+    // So is one with an unknown prefix.
+    document.body.innerHTML = "";
+    d.endpoint.attributes = { ...d.endpoint.attributes, paths: [{ template: path, resolution: "unresolved", assumptions: ["NX-V4"] }] };
+    view(d, vi.fn(), "callers");
+    expect(screen.getByTestId("path-inferred").textContent).toBe("Inferred path");
+    expect(screen.getAllByTestId("assumption-line")[0]?.textContent).toBe("This path assumes that no unread Next.js setting changes pageExtensions.");
     // Two paths keep their list.
     document.body.innerHTML = "";
     d.endpoint.attributes = { ...d.endpoint.attributes, paths: [{ template: path, resolution: "literal", assumptions: ["GR-V5"] }, { template: `/v2${path}`, resolution: "literal" }] };
@@ -327,6 +333,25 @@ describe("EndpointDetailView", () => {
     expect(screen.queryByTestId("openapi-section")).toBeNull();
     // The wrapper footnote is on the Callers tab.
     expect(openGap).not.toHaveBeenCalled();
+  });
+
+  it("renders the handler of an Electron channel with its callers in the page (ADR 0155)", () => {
+    view(detailGolden("electron-endpoint"), vi.fn(), "overview");
+    const detail = screen.getByTestId("endpoint-detail");
+    expect(screen.getByRole("heading", { name: "notes:load" })).toBeTruthy();
+    expect(detail.textContent).toContain("Electron IPC");
+    expect(detail.textContent).toContain("from ipcMain.handle");
+    expect(detail.textContent).toContain("channel registration");
+    expect(detail.textContent).toContain("src/main/notes.ts:3");
+    expect(detail.textContent).not.toContain("Tauri");
+    expect(detail.textContent).not.toContain("generate_handler!");
+  });
+
+  it("marks a handler that an object describes as inferred (ADR 0155)", () => {
+    view(detailGolden("electron-endpoint-described"), vi.fn(), "overview");
+    const detail = screen.getByTestId("endpoint-detail");
+    expect(screen.getByTitle(/^The link assumes that the ipcMain call at src\/service\.ts:16 registers/).textContent).toBe("inferred");
+    expect(detail.textContent).toContain("Function written in the registration");
   });
 
   it("renders a server action with its directive, handler and action uses (T024b)", () => {

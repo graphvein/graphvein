@@ -31,7 +31,7 @@ var instanceMembers = map[string]bool{
 // object keeps only pairs and shorthands, and its keys are checked) none of
 // whose keys is an instance member; with no production interceptor or
 // defaults write that may rewrite URLs (rows WO-R3, WO-R4 read as AX-O-R2).
-func (r *resolver) assignedInstance(file string, scope int, e expr, depth int, seen map[string]bool) (object, bool) {
+func (r *resolver) assignedInstance(file string, scope int, e expr, depth int, seen resolving) (object, bool) {
 	callee := e.Object
 	if callee == nil || callee.Kind != "member_expression" || callee.Name != "assign" || callee.Object == nil || callee.Object.Kind != "identifier" || callee.Object.Name != "Object" {
 		return object{}, false

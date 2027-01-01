@@ -6,6 +6,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
+import { shownKind } from "@/api/categories";
 import type { ChangeItem, ChangesItems, GroupCount } from "@/api/changes";
 import { cn } from "@/lib/utils";
 import { useLabel, useLabelStyle } from "@/hooks/useLabels";
@@ -15,6 +16,7 @@ import { ChangesServiceSelect } from "@/sections/changes/view";
 import type { Paged } from "@/sections/changes/usePaged";
 import { changeLabel, fileLine, GROUP_ROWS, groupLabel, itemChangeLabel, itemRouteTitle, itemTitle, plural, type GroupEntry } from "@/sections/changes/words";
 import { OUTLINE_BUTTON } from "@/sections/schema/parts";
+import { formatCount } from "@/lib/count";
 
 function Row({ item, selected, onSelect, onKey, tabbable }: { item: ChangeItem; selected: boolean; onSelect: () => void; onKey: (e: ReactKeyboardEvent) => void; tabbable: boolean }) {
   const side = item.after ?? item.before;
@@ -46,7 +48,7 @@ function Row({ item, selected, onSelect, onKey, tabbable }: { item: ChangeItem; 
         </span>
         <span className="text-[11px] whitespace-nowrap text-muted-foreground tabular-nums">{item.impact_count !== null ? `→ ${String(item.impact_count)}` : ""}</span>
         <span className="col-span-2 col-start-2 truncate text-[11.5px] text-muted-foreground">
-          {kind.text}
+          {shownKind(kind.text, item.identity)}
           {where !== null ? ` · ${where}` : ""}
           {item.test ? " · test" : ""}
         </span>
@@ -111,7 +113,7 @@ export function ItemList(p: ItemListProps) {
     listRef.current?.querySelectorAll<HTMLButtonElement>("[data-testid=change-row]")[next]?.focus();
   };
 
-  const label = groupLabel(p.groupId);
+  const label = groupLabel(p.groupId, p.group?.framework ?? null);
   const groupRows = GROUP_ROWS[p.groupId];
   const style = useLabelStyle();
   const rows = groupRows !== undefined ? labelFor(style, "contractRows", groupRows) : undefined;
@@ -242,7 +244,7 @@ export function ItemList(p: ItemListProps) {
       </div>
       <div className="flex flex-none flex-wrap items-center gap-2 border-t px-3 py-1.5 text-[11.5px] text-muted-foreground" data-testid="list-footer">
         {total !== null && !p.notExtracted && (
-          <span className="tabular-nums">{items.length === 0 ? `0 of ${String(total)}` : `1–${String(items.length)} of ${String(total)}`}</span>
+          <span className="tabular-nums">{items.length === 0 ? `0 of ${String(total)}` : `1–${formatCount(items.length)} of ${formatCount(total)}`}</span>
         )}
         {cursor !== null && (
           <button type="button" className={cn(OUTLINE_BUTTON, "h-6")} disabled={paged.loadingMore} onClick={paged.loadMore}>

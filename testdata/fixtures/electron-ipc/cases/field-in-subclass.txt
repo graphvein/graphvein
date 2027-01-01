@@ -1,0 +1,33 @@
+A subclass with a field and a method of the same name, and a constructor that calls super.
+-- main.js --
+const { ipcMain } = require("electron");
+class Base {
+  prefix = "base";
+  start() {
+    ipcMain.handle(`${this.prefix}:get`, () => this.answer());
+  }
+  answer() {
+    return 1;
+  }
+}
+class Files extends Base {
+  prefix = "files";
+}
+new Files().start();
+class Named {
+  constructor(name) {
+    this.name = name;
+    ipcMain.handle(`${this.name}:named`, () => 1);
+  }
+}
+class Users extends Named {
+  constructor() {
+    super("users");
+  }
+}
+new Users();
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("files:get");
+exports.call2 = () => ipcRenderer.invoke("base:get");
+exports.call3 = () => ipcRenderer.invoke("users:named");

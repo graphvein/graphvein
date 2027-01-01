@@ -1,0 +1,49 @@
+A preload script that lets only some channels through.
+-- main.js --
+const { ipcMain } = require("electron");
+ipcMain.on("good", () => 1);
+ipcMain.on("bad", () => 1);
+ipcMain.handle("good", () => 1);
+ipcMain.handle("bad", () => 1);
+-- preload.js --
+const { contextBridge, ipcRenderer } = require("electron");
+const allowed = ["good"];
+const asked = new Set(["good"]);
+const isAllowed = (channel) => allowed.includes(channel);
+function check(channel) {
+  if (!asked.has(channel)) throw new Error("not allowed");
+}
+contextBridge.exposeInMainWorld("api", {
+  send: (channel) => {
+    if (allowed.includes(channel)) ipcRenderer.send(channel);
+  },
+  invoke: (channel) => {
+    if (!asked.has(channel)) throw new Error("not allowed");
+    return ipcRenderer.invoke(channel);
+  },
+  early: (channel) => {
+    if (!isAllowed(channel)) return;
+    return ipcRenderer.invoke(channel);
+  },
+  choice: (channel) => (allowed.includes(channel) ? ipcRenderer.invoke(channel) : null),
+  checked: (channel) => {
+    check(channel);
+    return ipcRenderer.invoke(channel);
+  },
+  pattern: (channel) => {
+    if (/^g/.test(channel)) return ipcRenderer.invoke(channel);
+  },
+});
+-- page.js --
+function callSendGood() { return window.api.send("good"); }
+function callSendBad() { return window.api.send("bad"); }
+function callInvokeGood() { return window.api.invoke("good"); }
+function callInvokeBad() { return window.api.invoke("bad"); }
+function callEarlyGood() { return window.api.early("good"); }
+function callEarlyBad() { return window.api.early("bad"); }
+function callChoiceGood() { return window.api.choice("good"); }
+function callChoiceBad() { return window.api.choice("bad"); }
+function callCheckedGood() { return window.api.checked("good"); }
+function callCheckedBad() { return window.api.checked("bad"); }
+function callPatternGood() { return window.api.pattern("good"); }
+function callPatternBad() { return window.api.pattern("bad"); }

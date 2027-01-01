@@ -14,12 +14,12 @@
 package schema
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
-	"os"
 	"path"
-	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -29,6 +29,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/python"
+	"github.com/graphvein/graphvein/internal/outside"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -201,7 +202,7 @@ func Link(in Input) ([]contract.Node, []contract.Edge, []contract.Diagnostic) {
 
 // readDir lists a set directory; tests replace it to inject a listing
 // failure, which a root user and every platform cannot produce alike.
-var readDir = os.ReadDir
+var readDir = outside.ReadDir
 
 // runSet orders, applies and emits one set; tests replace it to check the
 // recover guard in linkSet.
@@ -242,6 +243,9 @@ func discover(in Input, diagnostics *[]contract.Diagnostic) []*migrationSet {
 		}
 	}
 	sort.Strings(paths)
+	written := writtenDirs(in.Sources, manifests)
+	// Two packages may name one directory: it is one set, of the first.
+	taken := map[string]bool{}
 	var sets []*migrationSet
 	for _, p := range paths {
 		m := manifests[p]
@@ -260,91 +264,144 @@ func discover(in Input, diagnostics *[]contract.Diagnostic) []*migrationSet {
 			continue
 		}
 		dir := path.Dir(p)
-		migDir := path.Join(dir, "migrations")
-		set := &migrationSet{tool: toolSqlx, dir: migDir, cargo: p, dialect: dep.dialect, marker: dep.marker, opaque: map[string]int{}, diagnostics: diagnostics, tests: in.Tests, sourceLookup: in.Sources}
-		names := map[string]bool{}
-		for file := range in.Sources {
-			rest, ok := strings.CutPrefix(file, migDir+"/")
-			if ok && !strings.Contains(rest, "/") {
-				names[rest] = true
-			}
-		}
-		if in.Root != "" {
-			entries, err := readDir(filepath.Join(in.Root, filepath.FromSlash(migDir)))
-			if err != nil && !errors.Is(err, fs.ErrNotExist) {
-				// T018b1 review: a member the scanner skipped cannot be
-				// reported, so the set is reported instead of shortened.
-				set.unlisted = err.Error()
-			}
-			if err == nil {
-				for _, entry := range entries {
-					name := entry.Name()
-					if names[name] {
-						continue
-					}
-					if _, _, ok := sqlxName(name); !ok {
-						continue
-					}
-					full := filepath.Join(in.Root, filepath.FromSlash(migDir), name)
-					info, err := os.Stat(full)
-					if err == nil && !info.Mode().IsRegular() {
-						continue
-					}
-					// P10: sqlx reads every member with read_to_string
-					// (following symlinks) before it applies any migration,
-					// and refuses the whole set when one is not UTF-8
-					// (source.rs 76-87, 118-124 at 0.8.6).
-					if data, err := os.ReadFile(full); err == nil && !utf8.Valid(data) {
-						set.notUTF8 = append(set.notUTF8, name)
-					}
-					set.unreadable = append(set.unreadable, name)
-				}
-			}
-		}
-		var members []string
-		for name := range names {
-			if _, _, ok := sqlxName(name); ok {
-				members = append(members, name)
-			}
-		}
-		if len(members) == 0 && len(set.unreadable) == 0 && set.unlisted == "" {
-			continue
-		}
-		if dep.rootUnread != "" {
-			// P10: the dialect depends on a manifest the pass cannot read, so
-			// no record is emitted; the set is listed without records.
-			*diagnostics = append(*diagnostics, contract.Diagnostic{Type: "diagnostic", File: p, Severity: "info", Code: "schema_unsupported_dialect",
-				Message: fmt.Sprintf("%s: sqlx set %s: a dependency is inherited from the workspace (workspace = true) and %s, so whether it is sqlx and with which database feature is unknown; no records are emitted%s", p, migDir, dep.rootUnread, precondition("Q1.P10"))})
-			continue
-		}
-		sort.Strings(members)
-		sort.Strings(set.unreadable)
-		for _, name := range members {
-			file := migDir + "/" + name
-			set.migrations = append(set.migrations, newMigration(file, name, in.Sources[file]))
-		}
-		if dep.dialect == "unknown" {
-			set.diagnostic(nil, byteSpan{}, "info", "schema_unsupported_dialect", fmt.Sprintf("sqlx set %s: dialect unknown (%s); only migration records are emitted", migDir, dep.reason))
-		} else if dep.dialect != "postgres" {
-			set.diagnostic(nil, byteSpan{}, "info", "schema_unsupported_dialect", fmt.Sprintf("sqlx set %s: dialect %s is not modeled; only migration records are emitted", migDir, dep.dialect))
-		}
-		if _, ok := in.Sources[path.Join(dir, "sqlx.toml")]; ok {
-			set.config = true
-			*diagnostics = append(*diagnostics, contract.Diagnostic{Type: "diagnostic", File: path.Join(dir, "sqlx.toml"), Severity: "info", Code: "schema_unsupported_config", Message: fmt.Sprintf("%s: sqlx.toml is not read; it may change the migration settings of %s, whose tables are partial", path.Join(dir, "sqlx.toml"), migDir)})
-		}
-		if set.unlisted != "" {
-			set.diagnostic(nil, byteSpan{}, "info", "schema_member_unreadable", fmt.Sprintf("sqlx set %s: the directory could not be listed (%s), so a member the scanner skipped cannot be reported; every table of the set is partial", migDir, set.unlisted))
-		}
-		for _, name := range set.unreadable {
-			if slices.Contains(set.notUTF8, name) {
-				set.diagnostic(nil, byteSpan{}, "warning", "schema_member_unreadable", fmt.Sprintf("sqlx set %s: member %s is not UTF-8 text; sqlx reads every member before it applies any and refuses the whole set, so no migration is applied%s", migDir, name, precondition("Q1.P10")))
+		for _, migDir := range append([]string{path.Join(dir, "migrations")}, written[p]...) {
+			if taken[migDir] {
 				continue
 			}
-			set.diagnostic(nil, byteSpan{}, "info", "schema_member_unreadable", fmt.Sprintf("sqlx set %s: member %s is not readable as UTF-8 text by the scanner (symlink, binary, ignored or unreadable); sqlx may apply it or refuse the whole set, so whether any migration is applied is unknown, and every table of the set is partial%s", migDir, name, precondition("Q1.P10")))
+			if set := discoverSet(in, p, migDir, dep, diagnostics); set != nil {
+				taken[migDir] = true
+				sets = append(sets, set)
+			}
 		}
-		sets = append(sets, set)
 	}
 	return sets
+}
+
+// migrateMacro is a sqlx::migrate! call with a written path.
+var migrateMacro = regexp.MustCompile(`(?m)^(.*?)\b(sqlx\s*::\s*)?migrate!\s*\(\s*"([^"\\\n]+)"\s*,?\s*\)`)
+
+// importsMigrate is an import that makes migrate! the macro of sqlx.
+var importsMigrate = regexp.MustCompile(`\buse\s+sqlx\s*::\s*(?:migrate\b|\{[^}]*\bmigrate\b|\*)`)
+
+// writtenDirs are, per manifest, the directories other than the default one
+// that a `sqlx::migrate!("./db/changes")` of the package names. sqlx reads the
+// path from the package's directory and refuses an absolute one and one of a
+// single part (sqlx-macros-core 0.8.6, common.rs resolve_path).
+func writtenDirs(sources map[string][]byte, manifests map[string]manifest) map[string][]string {
+	out := map[string][]string{}
+	for file, source := range sources {
+		if !strings.HasSuffix(file, ".rs") || !bytes.Contains(source, []byte("migrate!")) {
+			continue
+		}
+		dir := path.Dir(file)
+		for dir != "." && manifests[path.Join(dir, "Cargo.toml")].path == "" {
+			dir = path.Dir(dir)
+		}
+		imported := importsMigrate.Match(source)
+		for _, m := range migrateMacro.FindAllSubmatch(source, -1) {
+			to := string(m[3])
+			if bytes.Contains(m[1], []byte("//")) || len(m[2]) == 0 && !imported || strings.HasPrefix(to, "/") || !strings.Contains(strings.Trim(to, "/"), "/") {
+				continue
+			}
+			at, cargo := path.Join(dir, to), path.Join(dir, "Cargo.toml")
+			if at == path.Join(dir, "migrations") || at == ".." || strings.HasPrefix(at, "../") || slices.Contains(out[cargo], at) {
+				continue
+			}
+			out[cargo] = append(out[cargo], at)
+		}
+	}
+	for _, dirs := range out {
+		sort.Strings(dirs)
+	}
+	return out
+}
+
+// discoverSet reads the directory migDir of the package at p as a sqlx set;
+// nil when it holds none.
+func discoverSet(in Input, p, migDir string, dep sqlxDependency, diagnostics *[]contract.Diagnostic) *migrationSet {
+	dir := path.Dir(p)
+	set := &migrationSet{tool: toolSqlx, dir: migDir, cargo: p, dialect: dep.dialect, marker: dep.marker, opaque: map[string]int{}, diagnostics: diagnostics, tests: in.Tests, sourceLookup: in.Sources}
+	names := map[string]bool{}
+	for file := range in.Sources {
+		rest, ok := strings.CutPrefix(file, migDir+"/")
+		if ok && !strings.Contains(rest, "/") {
+			names[rest] = true
+		}
+	}
+	if in.Root != "" {
+		entries, err := readDir(in.Root, migDir)
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			// T018b1 review: a member the scanner skipped cannot be
+			// reported, so the set is reported instead of shortened.
+			set.unlisted = err.Error()
+		}
+		if err == nil {
+			for _, entry := range entries {
+				name := entry.Name()
+				if names[name] {
+					continue
+				}
+				if _, _, ok := sqlxName(name); !ok {
+					continue
+				}
+				member := path.Join(migDir, name)
+				info, err := outside.Stat(in.Root, member)
+				if err == nil && !info.Mode().IsRegular() {
+					continue
+				}
+				// P10: sqlx reads every member with read_to_string
+				// (following symlinks) before it applies any migration,
+				// and refuses the whole set when one is not UTF-8
+				// (source.rs 76-87, 118-124 at 0.8.6).
+				if data, err := outside.ReadFile(in.Root, member); err == nil && !utf8.Valid(data) {
+					set.notUTF8 = append(set.notUTF8, name)
+				}
+				set.unreadable = append(set.unreadable, name)
+			}
+		}
+	}
+	var members []string
+	for name := range names {
+		if _, _, ok := sqlxName(name); ok {
+			members = append(members, name)
+		}
+	}
+	if len(members) == 0 && len(set.unreadable) == 0 && set.unlisted == "" {
+		return nil
+	}
+	if dep.rootUnread != "" {
+		// P10: the dialect depends on a manifest the pass cannot read, so
+		// no record is emitted; the set is listed without records.
+		*diagnostics = append(*diagnostics, contract.Diagnostic{Type: "diagnostic", File: p, Severity: "info", Code: "schema_unsupported_dialect",
+			Message: fmt.Sprintf("%s: sqlx set %s: a dependency is inherited from the workspace (workspace = true) and %s, so whether it is sqlx and with which database feature is unknown; no records are emitted%s", p, migDir, dep.rootUnread, precondition("Q1.P10"))})
+		return nil
+	}
+	sort.Strings(members)
+	sort.Strings(set.unreadable)
+	for _, name := range members {
+		file := migDir + "/" + name
+		set.migrations = append(set.migrations, newMigration(file, name, in.Sources[file]))
+	}
+	if dep.dialect == "unknown" {
+		set.diagnostic(nil, byteSpan{}, "info", "schema_unsupported_dialect", fmt.Sprintf("sqlx set %s: dialect unknown (%s); only migration records are emitted", migDir, dep.reason))
+	} else if dep.dialect != "postgres" {
+		set.diagnostic(nil, byteSpan{}, "info", "schema_unsupported_dialect", fmt.Sprintf("sqlx set %s: dialect %s is not modeled; only migration records are emitted", migDir, dep.dialect))
+	}
+	if _, ok := in.Sources[path.Join(dir, "sqlx.toml")]; ok {
+		set.config = true
+		*diagnostics = append(*diagnostics, contract.Diagnostic{Type: "diagnostic", File: path.Join(dir, "sqlx.toml"), Severity: "info", Code: "schema_unsupported_config", Message: fmt.Sprintf("%s: sqlx.toml is not read; it may change the migration settings of %s, whose tables are partial", path.Join(dir, "sqlx.toml"), migDir)})
+	}
+	if set.unlisted != "" {
+		set.diagnostic(nil, byteSpan{}, "info", "schema_member_unreadable", fmt.Sprintf("sqlx set %s: the directory could not be listed (%s), so a member the scanner skipped cannot be reported; every table of the set is partial", migDir, set.unlisted))
+	}
+	for _, name := range set.unreadable {
+		if slices.Contains(set.notUTF8, name) {
+			set.diagnostic(nil, byteSpan{}, "warning", "schema_member_unreadable", fmt.Sprintf("sqlx set %s: member %s is not UTF-8 text; sqlx reads every member before it applies any and refuses the whole set, so no migration is applied%s", migDir, name, precondition("Q1.P10")))
+			continue
+		}
+		set.diagnostic(nil, byteSpan{}, "info", "schema_member_unreadable", fmt.Sprintf("sqlx set %s: member %s is not readable as UTF-8 text by the scanner (symlink, binary, ignored or unreadable); sqlx may apply it or refuse the whole set, so whether any migration is applied is unknown, and every table of the set is partial%s", migDir, name, precondition("Q1.P10")))
+	}
+	return set
 }
 
 func newMigration(file, name string, source []byte) *migration {

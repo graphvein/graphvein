@@ -64,6 +64,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "hosts.ts",
+      "message": "18 calls could not be resolved without a type checker (external=18, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_duplicate_declaration",
       "file": "modules.ts",
       "message": "class:modules.ts#Duplicate metadata declarations: declared by class:modules.ts#DuplicateA, class:modules.ts#DuplicateB",
@@ -109,6 +116,13 @@
       "code": "angular_template_unmatched",
       "file": "modules.ts",
       "message": "class:modules.ts#StandaloneModuleHost template element app-private",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "modules.ts",
+      "message": "16 calls could not be resolved without a type checker (external=16, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -169,6 +183,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "recovery.ts",
+      "message": "7 calls could not be resolved without a type checker (external=7, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "angular_selector_unmodeled",
       "file": "targets.ts",
       "message": "class:targets.ts#ClassSelector metadata selector: selector is outside the modeled subset",
@@ -193,6 +214,13 @@
       "code": "angular_value_unevaluated",
       "file": "targets.ts",
       "message": "class:targets.ts#UnknownSelector metadata selector: value cannot be evaluated",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "targets.ts",
+      "message": "18 calls could not be resolved without a type checker (external=18, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -7515,7 +7543,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 18,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7537,7 +7565,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 16,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7603,7 +7631,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 7,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7647,7 +7675,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 18,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -7672,6 +7700,9 @@
           "@angular/common",
           "@angular/compiler-cli",
           "@angular/core"
+        ],
+        "dev_dependencies": [
+          "@angular/compiler-cli"
         ],
         "directory": ".",
         "ecosystem": "npm",

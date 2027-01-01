@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -75,7 +76,7 @@ func chainTool(ctx context.Context, s *Server, in chainArgs, e *Envelope) error 
 		// MC-48 (T124): a start in the folder of a framework Graphvein
 		// does not read.
 		if kind != "component" {
-			if err := s.notReadAt(ctx, e, r.repo, file); err != nil {
+			if err := s.notReadAt(ctx, e, r.repo, file, nil); err != nil {
 				return err
 			}
 		}
@@ -246,6 +247,21 @@ func chainSide(e *Envelope, dir string, side map[string]any, caps map[string]any
 				}
 				members[text] = append(members[text], end["member"])
 				rows[text] = str(end["row"])
+			}
+			// Row CH17: the calls each function makes that are not in the
+			// chain, one unknown for all functions.
+			var missing []any
+			texts = slices.DeleteFunc(texts, func(text string) bool {
+				if rows[text] != "CH17" {
+					return false
+				}
+				for _, m := range members[text] {
+					missing = append(missing, map[string]any{"member": m, "text": text})
+				}
+				return true
+			})
+			if len(missing) > 0 {
+				e.unknown("MC-21", "calls_not_followed", dir+": "+plural(len(missing), "function")+" with calls that could not be followed; the steps below are incomplete", e.listPage(missing))
 			}
 			for _, text := range texts {
 				data := map[string]any{"chain_row": rows[text], "members": members[text]}

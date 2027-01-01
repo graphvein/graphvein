@@ -37,6 +37,8 @@ export interface PrefixUnknownPath {
   /** The route's own words for the reason (Spring MVC), or the value in front
    * of the path (prefixSettingText), when it stores one. */
   text?: string;
+  /** What the part below the prefix rests on (NX-V4). */
+  assumptions?: Assumption[];
 }
 
 /** PREFIX_REASON_TEXT words each reason, as the server does. */
@@ -86,11 +88,15 @@ export function prefixUnknownPaths(attrs: Record<string, unknown>): PrefixUnknow
   const own = typeof attrs.prefix_unknown_reason === "string" ? attrs.prefix_unknown_reason : undefined;
   const add = (entry: PrefixUnknownPath) => {
     const p = own === undefined ? entry : { ...entry, text: own };
-    const key = `${p.path}\u0000${p.reason}\u0000${p.scope}`;
+    const key = `${p.path}\u0000${p.reason}\u0000${p.text ?? ""}\u0000${p.scope}`;
     if (!seen.has(key)) {
       seen.add(key);
       out.push(p);
     }
+  };
+  const restingOn = (e: Record<string, unknown>) => {
+    const assumptions = entryAssumptions(e);
+    return assumptions.length > 0 ? { assumptions } : {};
   };
   const entries = (v: unknown): Record<string, unknown>[] =>
     Array.isArray(v) ? v.filter((e): e is Record<string, unknown> => typeof e === "object" && e !== null) : [];
@@ -103,11 +109,12 @@ export function prefixUnknownPaths(attrs: Record<string, unknown>): PrefixUnknow
       hop: typeof e.hop === "string" ? e.hop : null,
       scope: e.scope === "test" ? "test" : "production",
       ...(typeof e.prefix_setting === "string" && e.prefix_setting !== "" ? { text: prefixSettingText(e.prefix_setting) } : {}),
+      ...restingOn(e),
     });
   }
   for (const e of entries(attrs.paths)) {
     if (typeof e.template !== "string" || isFullPathEntry(e)) continue;
-    add({ path: prefixDisplay("", e.template, e.trailing_slash === true), reason: "nextjs_base_path_unresolved", hop: null, scope: e.scope === "test" ? "test" : "production" });
+    add({ path: prefixDisplay("", e.template, e.trailing_slash === true), reason: "nextjs_base_path_unresolved", hop: null, scope: e.scope === "test" ? "test" : "production", ...restingOn(e) });
   }
   return out;
 }
@@ -153,6 +160,7 @@ export const PATH_ASSUMPTION_TEXT: Record<string, string> = {
   "GR-V5": "the wrapper function around this route passes requests on with their path unchanged",
   "GR-V11": "the value in front of this path is only a path, without a method or a host",
   "GR-V12": "another route of the same router, which Graphvein can't compare with this one, doesn't take this path",
+  "NX-V4": "no unread Next.js setting changes pageExtensions",
   "RO-V1": "a mount at an unknown prefix may answer first: assumes the mount added before the route, whose prefix the code does not read, does not take this path",
   "RO-V2": "a mounted app's catch-all may answer first: assumes the app or router mounted earlier below this path's prefix passes the request on",
   "RO-V3": "this route is added before the mount that would otherwise take its path",

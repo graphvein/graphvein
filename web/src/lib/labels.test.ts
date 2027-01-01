@@ -104,7 +104,7 @@ describe("label table (T025b)", () => {
       return [s?.plain.text, s?.technical.text];
     };
     expect(pair(31)).toEqual(["FastAPI server", "server · fastapi"]);
-    expect(pair(32)).toEqual(["In-process", "in_process CE4"]);
+    expect(pair(32)).toEqual(["Calls", "in_process CE4"]);
     expect(pair(33)).toEqual(["proven: route and client-call facts", "proven: route and client-call facts [AP1]"]);
     expect(pair(34)).toEqual(["As written", "as_written"]);
     expect(pair(35)).toEqual(["Inferred · 0.9", "inferred 0.9"]);

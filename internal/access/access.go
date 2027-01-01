@@ -6,12 +6,14 @@
 package access
 
 import (
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"sort"
 	"strconv"
@@ -21,7 +23,10 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/export"
 	"github.com/graphvein/graphvein/internal/extract/logincheck"
+	"github.com/graphvein/graphvein/internal/extract/routes"
+	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/traverse"
 )
 
 // Reader is what the package reads of a store.
@@ -45,6 +50,9 @@ type Declaration struct {
 	Line     int    `json:"line"`
 	// Changed: the function's code changed since it was marked.
 	Changed bool `json:"changed"`
+	// Needs is what the table named by Function says a caller needs (row
+	// PT-2); empty for a function.
+	Needs string `json:"needs,omitempty"`
 }
 
 // Places are the places of the repository that the row's evidence names, as
@@ -92,12 +100,17 @@ type Table struct {
 // Row is one route, server action or remote procedure.
 type Row struct {
 	ID string `json:"id"`
+	// Key tells the rows of one route apart that has several paths, "" for the
+	// only row of a route.
+	Key string `json:"key,omitempty"`
 	// Kind is the node's kind. A server action has its name as the path and no
 	// method, a procedure its type (query, mutation) as the method.
 	Kind      string `json:"kind"`
 	Method    string `json:"method"`
 	Path      string `json:"path"`
 	PathKnown bool   `json:"path_known"`
+	// listed is the path as a table shows it, when that is another text.
+	listed    string
 	Framework string `json:"framework"`
 	Handler   string `json:"handler"`
 	File      string `json:"file"`
@@ -120,11 +133,18 @@ type Row struct {
 	// state is not known by the ids of Report.Assumptions and
 	// Report.Causes, where each text stands once. ReasonIDs has the order
 	// of Reasons.
-	AssumptionIDs []string              `json:"assumption_ids"`
-	ReasonIDs     []string              `json:"reason_ids"`
-	Reads         []logincheck.Step     `json:"reads"`
-	Off           []logincheck.Switched `json:"off"`
-	Opened        *logincheck.Opening   `json:"opened,omitempty"`
+	AssumptionIDs []string `json:"assumption_ids"`
+	// PathAssumptionIDs name what the known part of a path that is not complete
+	// rests on, by the ids of Report.PathAssumptions.
+	PathAssumptionIDs []string `json:"path_assumption_ids,omitempty"`
+	pathRests         []logincheck.Assumption
+	// joined is the state of the route with all its paths, where it has
+	// several.
+	joined    logincheck.State
+	ReasonIDs []string              `json:"reason_ids"`
+	Reads     []logincheck.Step     `json:"reads"`
+	Off       []logincheck.Switched `json:"off"`
+	Opened    *logincheck.Opening   `json:"opened,omitempty"`
 	// OpenByYou is set when the user declared the route open on purpose.
 	OpenByYou *config.AccessOpen `json:"open_by_you,omitempty"`
 	// Front is what stands in front of the route: the routes of other services
@@ -162,6 +182,14 @@ type Assumption struct {
 	Row    string `json:"row"`
 	Text   string `json:"text"`
 	Routes int    `json:"routes"`
+}
+
+// PathSentence is the same for what the paths of routes rest on.
+func (a Assumption) PathSentence() string {
+	if a.Routes == 1 {
+		return fmt.Sprintf("The path of 1 route rests on an assumption: %s.", a.Text)
+	}
+	return fmt.Sprintf("The paths of %d routes rest on an assumption: %s.", a.Routes, a.Text)
 }
 
 // Stated holds each text that rows refer to by its id.
@@ -254,7 +282,8 @@ type Unused struct {
 // Report is the answer for a repository.
 type Report struct {
 	Rows []Row `json:"rows"`
-	// Counts are the routes per state; OpenOnPurpose those of none_seen
+	// Counts are the routes per state, one with several paths once;
+	// OpenOnPurpose those of none_seen
 	// that the code or the user opened.
 	Counts        map[logincheck.State]int `json:"counts"`
 	OpenOnPurpose int                      `json:"open_on_purpose"`
@@ -262,8 +291,10 @@ type Report struct {
 	Causes []Cause `json:"causes"`
 	// Assumptions are what checks rest on, by the routes they cover.
 	Assumptions []Assumption `json:"assumptions"`
-	Unused      []Unused     `json:"unused"`
-	Run         string       `json:"index_run"`
+	// PathAssumptions are what the paths that are not complete rest on (NX-V4).
+	PathAssumptions []Assumption `json:"path_assumptions,omitempty"`
+	Unused          []Unused     `json:"unused"`
+	Run             string       `json:"index_run"`
 	// Extractor is the version that read the routes.
 	Extractor string `json:"extractor"`
 }
@@ -304,11 +335,11 @@ func Read(ctx context.Context, s Reader, repository string, opt Options) (Report
 		if scope, _ := n.Attributes["scope"].(string); scope == "test" {
 			continue
 		}
-		row, err := settle.row(repository, n)
+		rows, err := settle.rows(repository, n)
 		if err != nil {
 			return out, err
 		}
-		out.Rows = append(out.Rows, row)
+		out.Rows = append(out.Rows, rows...)
 	}
 	if err := standFor(ctx, s, repository, out.Rows, routes); err != nil {
 		return out, err
@@ -348,7 +379,7 @@ func One(ctx context.Context, s Reader, repository string, n contract.Node, opt 
 	if err := standFor(ctx, s, repository, rep.Rows, nil); err != nil {
 		return row, err
 	}
-	if err := declare(ctx, s, repository, &rep, opt.Access); err != nil {
+	if err := settle.declareWhole(ctx, repository, &rep, []contract.Node{n}, opt.Access); err != nil {
 		return row, err
 	}
 	if opt.Tables {
@@ -376,12 +407,69 @@ var Kinds = []string{"route", "server_action", "rpc_procedure"}
 // nouns are what the sentences call an entry point that is no HTTP route.
 var nouns = map[string]string{"server_action": "action", "rpc_procedure": "procedure"}
 
+// rows are the rows of a route or procedure: one for each path that leads to it
+// outside tests, with the login check of that path (row LC-53).
+func (t *settler) rows(repository string, n *contract.Node) ([]Row, error) {
+	first, err := t.row(repository, n)
+	if err != nil {
+		return nil, err
+	}
+	var paths []string
+	switch n.Kind {
+	case "route":
+		paths = productionPaths(n)
+	case "rpc_procedure":
+		if first.PathKnown {
+			paths = texts(n.Attributes["paths"])
+		}
+	}
+	slices.Sort(paths)
+	if paths = slices.Compact(paths); len(paths) < 2 {
+		return []Row{first}, nil
+	}
+	own, err := logincheck.ByPath(n.Attributes)
+	if err != nil {
+		return nil, fmt.Errorf("route %s: %w", n.Identity, err)
+	}
+	var out []Row
+	for _, p := range paths {
+		row := first
+		row.joined = first.State
+		if attrs := own[p]; attrs != nil {
+			one := *n
+			one.Attributes = maps.Clone(n.Attributes)
+			one.Attributes[logincheck.AttributeKey] = attrs[logincheck.AttributeKey]
+			a := t.settleAs(routeKey{repository, n.Identity + "\x00" + p}, repository, &one)
+			if t.err != nil {
+				return nil, t.err
+			}
+			row = rowOf(a, n)
+			row.joined = first.State
+		}
+		row.Path, row.PathKnown, row.Key = p, true, n.Identity+" "+p
+		row.Checks = slices.Clone(row.Checks)
+		out = append(out, row)
+	}
+	return out, nil
+}
+
+func texts(v any) []string {
+	var out []string
+	data, _ := json.Marshal(v)
+	_ = json.Unmarshal(data, &out)
+	return out
+}
+
 // row is the row of a route with its settled login check.
 func (t *settler) row(repository string, n *contract.Node) (Row, error) {
 	a, err := t.route(repository, n)
 	if err != nil {
 		return Row{}, err
 	}
+	return rowOf(a, n), nil
+}
+
+func rowOf(a *answered, n *contract.Node) Row {
 	r, row := a.result, routeOf(n)
 	if noun := nouns[n.Kind]; noun != "" {
 		for i := range r.Reasons {
@@ -396,7 +484,7 @@ func (t *settler) row(repository string, n *contract.Node) (Row, error) {
 	for i := range row.Checks {
 		row.Checks[i].AlsoAsksFor = alsoAsksFor(row.Checks[i])
 	}
-	return row, nil
+	return row
 }
 
 // routeOf is what names a route.
@@ -422,21 +510,44 @@ func routeOf(n *contract.Node) Row {
 	// The first production path, as the API page shows it.
 	if paths := productionPaths(n); len(paths) > 0 {
 		row.Path, row.PathKnown = paths[0], true
+		return row
+	}
+	if shown := routes.ShownPrefixPath(routes.PrefixUnknownPaths(n.Attributes), "production"); shown != nil {
+		row.listed = shown.Path
+		for _, id := range shown.Assumptions {
+			row.pathRests = append(row.pathRests, logincheck.Assumption{ID: id, Text: shown.AssumptionText(id)})
+		}
+	} else {
+		row.listed = PartPath(row.Path)
 	}
 	return row
 }
 
-// productionPaths are the paths a route is served at outside tests.
+// Listed is the path as a table shows it: "…" stands for the part of it that the
+// code doesn't show.
+func (r Row) Listed() string { return cmp.Or(r.listed, r.Path) }
+
+// PartPath is what the code writes of a path that isn't complete.
+func PartPath(pattern string) string {
+	if strings.HasPrefix(pattern, "/") {
+		return "…" + pattern
+	}
+	return pattern
+}
+
+// productionPaths are the full paths a route is served at outside tests: one
+// whose Next.js basePath is not read is none (row NX-R4).
 func productionPaths(n *contract.Node) []string {
 	data, _ := json.Marshal(n.Attributes["paths"])
 	var paths []struct {
-		Template string `json:"template"`
-		Scope    string `json:"scope"`
+		Template   string `json:"template"`
+		Scope      string `json:"scope"`
+		Resolution string `json:"resolution"`
 	}
 	var out []string
 	if json.Unmarshal(data, &paths) == nil {
 		for _, p := range paths {
-			if p.Scope != "test" {
+			if p.Scope != "test" && p.Resolution != "unresolved" {
 				out = append(out, p.Template)
 			}
 		}
@@ -444,11 +555,17 @@ func productionPaths(n *contract.Node) []string {
 	return out
 }
 
+// Own is the row's key among all rows.
+func (r Row) Own() string { return cmp.Or(r.Key, r.ID) }
+
 // Name is the method and path a declaration names a route by.
 func (r Row) Name() string { return r.Method + " " + r.Path }
 
 // declare applies the user's declarations (LC-23, LC-24).
 func declare(ctx context.Context, s Reader, repository string, out *Report, a config.Access) error {
+	if err := declareTables(ctx, s, repository, out, a.Tables); err != nil {
+		return err
+	}
 	if len(a.Checks) == 0 && len(a.Open) == 0 {
 		return nil
 	}
@@ -518,15 +635,79 @@ func declare(ctx context.Context, s Reader, repository string, out *Report, a co
 	return nil
 }
 
+// declareWhole applies the declarations to rows that stand for a whole route, one
+// per node. A route with several paths gets one only when it holds for each of
+// them: a path that a person marked as open says nothing of the others.
+func (t *settler) declareWhole(ctx context.Context, repository string, out *Report, nodes []contract.Node, a config.Access) error {
+	if len(a.Checks) == 0 && len(a.Open) == 0 {
+		return nil
+	}
+	each := Report{}
+	from := make([]int, len(nodes))
+	for i := range nodes {
+		rows, err := t.rows(repository, &nodes[i])
+		if err != nil {
+			return err
+		}
+		from[i] = len(each.Rows)
+		each.Rows = append(each.Rows, rows...)
+	}
+	if err := declare(ctx, t.s, repository, &each, a); err != nil {
+		return err
+	}
+	for i := range nodes {
+		end := len(each.Rows)
+		if i+1 < len(nodes) {
+			end = from[i+1]
+		}
+		paths, r := each.Rows[from[i]:end], &out.Rows[i]
+		if !slices.ContainsFunc(paths, func(p Row) bool { return p.Declared == nil }) {
+			r.State, r.Why, r.Declared = logincheck.Declared, "", paths[0].Declared
+		}
+		if !slices.ContainsFunc(paths, func(p Row) bool { return p.OpenByYou == nil }) {
+			r.OpenByYou = paths[0].OpenByYou
+		}
+	}
+	return nil
+}
+
+// EntryPoints are the rows by route, action or procedure: one with several
+// paths has a row for each, and counts once.
+func (r *Report) EntryPoints() [][]Row {
+	at := map[string]int{}
+	var out [][]Row
+	for _, row := range r.Rows {
+		i, ok := at[row.ID]
+		if !ok {
+			i = len(out)
+			at[row.ID], out = i, append(out, nil)
+		}
+		out[i] = append(out[i], row)
+	}
+	return out
+}
+
+// StateOfAll is the state of a route with these rows, one for each path: that
+// of every row, or what is known of the paths together.
+func (r Row) StateOfAll(paths []Row) logincheck.State {
+	if r.joined != "" && slices.ContainsFunc(paths, func(p Row) bool { return p.State != r.State }) {
+		return r.joined
+	}
+	return r.State
+}
+
 func finish(out *Report) {
 	causes := map[logincheck.Reason]int{}
-	rests := map[logincheck.Assumption]int{}
-	for i := range out.Rows {
-		r := &out.Rows[i]
-		out.Counts[r.State]++
-		if r.State == logincheck.NoneSeen && (r.Opened != nil || r.OpenByYou != nil) {
+	rests, paths := map[logincheck.Assumption]int{}, map[logincheck.Assumption]int{}
+	for _, paths := range out.EntryPoints() {
+		state := paths[0].StateOfAll(paths)
+		out.Counts[state]++
+		if state == logincheck.NoneSeen && !slices.ContainsFunc(paths, func(r Row) bool { return r.Opened == nil && r.OpenByYou == nil }) {
 			out.OpenOnPurpose++
 		}
+	}
+	for i := range out.Rows {
+		r := &out.Rows[i]
 		r.ReasonCount = len(r.Reasons)
 		if r.State == logincheck.NotKnown {
 			seen := map[logincheck.Reason]bool{}
@@ -545,6 +726,11 @@ func finish(out *Report) {
 					rests[a]++
 				}
 			}
+		}
+		r.PathAssumptionIDs = nil
+		for _, a := range r.pathRests {
+			r.PathAssumptionIDs = append(r.PathAssumptionIDs, assumptionID(a))
+			paths[a]++
 		}
 		if r.Checks == nil {
 			r.Checks = []logincheck.Check{}
@@ -571,16 +757,20 @@ func finish(out *Report) {
 	for c, n := range causes {
 		out.Causes = append(out.Causes, Cause{ID: ReasonID(c), Reason: c, Routes: n})
 	}
-	for a, n := range rests {
-		out.Assumptions = append(out.Assumptions, Assumption{ID: assumptionID(a), Row: a.ID, Text: a.Text, Routes: n})
-	}
-	sort.Slice(out.Assumptions, func(i, j int) bool {
-		a, b := out.Assumptions[i], out.Assumptions[j]
-		if a.Routes != b.Routes {
-			return a.Routes > b.Routes
+	counted := func(rests map[logincheck.Assumption]int, list []Assumption) []Assumption {
+		for a, n := range rests {
+			list = append(list, Assumption{ID: assumptionID(a), Row: a.ID, Text: a.Text, Routes: n})
 		}
-		return a.Text+a.Row < b.Text+b.Row
-	})
+		sort.Slice(list, func(i, j int) bool {
+			a, b := list[i], list[j]
+			if a.Routes != b.Routes {
+				return a.Routes > b.Routes
+			}
+			return a.Text+a.Row < b.Text+b.Row
+		})
+		return list
+	}
+	out.Assumptions, out.PathAssumptions = counted(rests, out.Assumptions), counted(paths, nil)
 	sort.Slice(out.Causes, func(i, j int) bool {
 		a, b := out.Causes[i], out.Causes[j]
 		if a.Routes != b.Routes {
@@ -591,17 +781,30 @@ func finish(out *Report) {
 		}
 		return a.ID < b.ID
 	})
-	// A reason that names what may refuse the request comes first, then the
-	// one that keeps most routes from being known: one mark or one more thing
-	// read changes most.
+	// What says that it checks who asks comes first and what does other work
+	// last (Rank). Else a step that was seen to refuse comes first, then what may refuse the
+	// request. Of two such steps the later one stands closer to the route's
+	// work; of code that was not read, the one that keeps most routes from being
+	// known: one mark or one more thing read changes most.
 	for i := range out.Rows {
 		r := &out.Rows[i]
 		if r.State == logincheck.NotKnown {
+			at := map[logincheck.Reason]int{}
+			for j, c := range r.Reasons {
+				at[c] = j
+			}
 			r.Reasons = slices.Clone(r.Reasons)
 			sort.SliceStable(r.Reasons, func(a, b int) bool {
 				x, y := r.Reasons[a], r.Reasons[b]
-				if m, n := x.Cause.Open(), y.Cause.Open(); m != n {
+				if p, q := x.Rank(), y.Rank(); p != q {
+					return p < q
+				}
+				m, n := x.Cause.Open(), y.Cause.Open()
+				switch {
+				case m != n:
 					return m < n
+				case m <= 1:
+					return at[x] > at[y]
 				}
 				return causes[x] > causes[y]
 			})
@@ -620,12 +823,20 @@ func finish(out *Report) {
 	}
 }
 
+// scriptClass reports a class of a TypeScript or JavaScript file.
+func scriptClass(identity string) bool {
+	kind, file, _, err := contract.ParseIdentity(identity)
+	return err == nil && kind == "class" && !strings.HasSuffix(file, ".py")
+}
+
 // tables follows the stored calls from each handler to the tables it can
 // write (LC-25).
 func tables(ctx context.Context, s Reader, repository string, rows []Row) error {
 	calls := map[string][]string{}
 	writes := map[string][]contract.Edge{}
 	known := map[string]bool{}
+	// unread are the classes with calls of their own.
+	unread := map[string]bool{}
 	frontier := []string{}
 	add := func(id string) {
 		if id != "" && !known[id] {
@@ -653,6 +864,16 @@ func tables(ctx context.Context, s Reader, repository string, rows []Row) error 
 		for _, e := range edges {
 			if e.Kind == "writes_table" {
 				writes[e.Source] = append(writes[e.Source], e)
+				continue
+			}
+			if !traverse.FromCreated(e.Source, e) && (e.Kind == "calls" || scriptClass(e.Source)) {
+				// `new X()` runs the constructor; what other methods write
+				// is not what the route can write, and what the fields and
+				// static blocks call is not read (row WK-1 of
+				// docs/lang/callers.md).
+				if e.Kind == "calls" {
+					unread[e.Source] = true
+				}
 				continue
 			}
 			calls[e.Source] = append(calls[e.Source], e.Target)
@@ -700,7 +921,15 @@ func tables(ctx context.Context, s Reader, repository string, rows []Row) error 
 					continue
 				}
 				seen[id] = true
+				if unread[id] {
+					whole = false
+				}
 				if n := byID[id]; n != nil {
+					if n.Kind == "class" && n.Attributes[facts.ParentConstructor] != nil {
+						// The parent's constructor runs too, and no call
+						// of it is stored.
+						whole = false
+					}
 					if _, unknown := n.Attributes["table_access_unknown"]; unknown {
 						whole = false
 					}
@@ -879,6 +1108,14 @@ func (r Report) record(row Row, stated map[string]bool) []string {
 		}
 		rests = append(rests, id)
 	}
+	for _, id := range row.PathAssumptionIDs {
+		if i := slices.IndexFunc(r.PathAssumptions, func(a Assumption) bool { return a.ID == id }); i >= 0 && !stated[id] {
+			stated[id] = true
+			rests = append(rests, id+": "+r.PathAssumptions[i].PathSentence())
+			continue
+		}
+		rests = append(rests, id)
+	}
 	var names, at, lines, answers, opened, reasons []string
 	further, stands := FurtherTexts(row.Checks), StandTexts(row.Checks)
 	for _, c := range row.Checks {
@@ -926,7 +1163,7 @@ func (r Report) record(row Row, stated map[string]bool) []string {
 	join := func(list []string) string { return strings.Join(slices.Compact(list), "; ") }
 	// One value per check, in the order they run, so that the columns match.
 	each := func(list []string) string { return strings.Join(list, "; ") }
-	return []string{row.Method, row.Path, StateWords[row.State], each(names), each(at), each(lines), join(answers), join(further), join(opened), written(row.Tables), written(row.TablesByCheck),
+	return []string{row.Method, row.Listed(), StateWords[row.State], each(names), each(at), each(lines), join(answers), join(further), join(opened), written(row.Tables), written(row.TablesByCheck),
 		strconv.FormatBool(row.TablesComplete), join(reasons), row.Handler, row.File, strconv.Itoa(row.Line), r.Run, r.Extractor, join(rests), join(row.ReasonIDs), join(asks), join(front), port, row.Kind, row.TablesUnread, each(stands)}
 }
 
@@ -1069,7 +1306,7 @@ func Of(ctx context.Context, s Reader, repository string, nodes []contract.Node,
 		}
 		rep.Rows = append(rep.Rows, row)
 	}
-	if err := declare(ctx, s, repository, &rep, opt.Access); err != nil {
+	if err := settle.declareWhole(ctx, repository, &rep, nodes, opt.Access); err != nil {
 		return nil, Stated{}, err
 	}
 	if opt.Front {

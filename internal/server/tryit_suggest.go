@@ -12,17 +12,21 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/deploy"
+	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/projectsuggest"
+	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/routeservice"
 )
 
-// This file holds base URL suggestions (rows TI-31..TI-41): labelled
+// This file holds base URL suggestions (rows TI-31..TI-41 and TI-62): labelled
 // candidates for an environment's base_url, each with its source and the
 // reason. A suggestion is never dialable and never used: the UI shows it,
 // and only the user's pick, written through the guarded edit (TI-30),
@@ -43,6 +47,10 @@ type suggestionsDoc struct {
 	Service     string          `json:"service,omitempty"`
 	Notice      string          `json:"notice"`
 	Suggestions []suggestionDoc `json:"suggestions"`
+	// PlaceLinks are the editor links of the suggestions' places, by
+	// "file:line", and IDE is their state. Both are absent without a link.
+	IDE        *ideStatus                `json:"ide,omitempty"`
+	PlaceLinks map[string]*query.IDELink `json:"place_links,omitempty"`
 }
 
 // suggestionDoc is one candidate base URL.
@@ -57,10 +65,15 @@ type suggestionDoc struct {
 	Reason string  `json:"reason"`
 }
 
-// suggestionKinds orders the kinds: facts about this deployment first,
-// literals in code next, defaults last.
-var suggestionKinds = []string{"compose_published_port", "traefik_router", "openapi_server", "frontend_env",
-	"listen_call", "uvicorn_run", "go_listen", "package_json_script", "procfile", "dockerfile_expose", "framework_default"}
+// suggestionKinds orders the kinds: the ports the services listen on first,
+// as Compose publishes them on this machine or as their programs say (row
+// TI-62), then other facts about this deployment, literals in code, and
+// defaults last.
+var suggestionKinds = []string{"compose_published_port", kindListener, "traefik_router", "openapi_server", "frontend_env",
+	"listen_call", "uvicorn_run", "go_listen", "package_json_script", "procfile", "dockerfile_command", "dockerfile_expose", "framework_default"}
+
+// kindListener is a port a service of the repository listens on.
+const kindListener = "service_listener"
 
 func (t *tryItState) suggestionsEndpoint(w http.ResponseWriter, r *http.Request) error {
 	s, err := t.scope(r.Context(), r.URL.Query().Get("repository"))
@@ -87,7 +100,22 @@ func (t *tryItState) suggestionsEndpoint(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		return err
 	}
-	writeJSON(w, http.StatusOK, suggestionsDoc{Repository: s.opt.Repository, Service: service, Notice: suggestionNotice, Suggestions: list})
+	editor, err := editorParam(r.URL.Query())
+	if err != nil {
+		return err
+	}
+	var at []string
+	for _, d := range list {
+		if d.File != nil && d.Line != nil {
+			at = append(at, shapeLinkKey(*d.File, *d.Line))
+		}
+	}
+	rd := &reader{ctx: r.Context(), s: s.opt.Store, repo: s.opt.Repository}
+	status, links, err := (&apiHandler{opt: s.opt}).linksOf(rd, editor, at)
+	if err != nil {
+		return err
+	}
+	writeJSON(w, http.StatusOK, suggestionsDoc{Repository: s.opt.Repository, Service: service, Notice: suggestionNotice, Suggestions: list, IDE: status, PlaceLinks: links})
 	return nil
 }
 
@@ -196,9 +224,45 @@ func suggest(ctx context.Context, s tryScope, only *serviceFilter) ([]suggestion
 	if err != nil {
 		return nil, err
 	}
+	nodes, err := rd.nodes("service_listener")
+	if err != nil {
+		return nil, err
+	}
+	// serving are the services with production routes, listening those of them
+	// whose port is known.
+	serving, listening := map[string]bool{}, map[string]bool{}
+	for _, n := range routes {
+		if n.Attributes["scope"] != "test" && only.file(n.File) {
+			serving[s.services.m.Of(n.File).Key] = true
+		}
+	}
+	first := map[string]bool{}
+	for _, l := range listenersOf(nodes) {
+		service := s.services.m.Of(l.member()).Key
+		if !serving[service] {
+			continue
+		}
+		listening[service] = true
+		if l.source == identity.ListenExpose {
+			continue // row TI-34 has it
+		}
+		scheme := "http"
+		if strings.HasPrefix(l.detail, "http.ListenAndServeTLS ") {
+			scheme = "https"
+		}
+		url := loopbackURL(scheme, l.port)
+		if l.image {
+			add("dockerfile_command", rowSuggestListener, url, l.file, l.line, l.reason())
+			continue
+		}
+		first[portPlace(l.port, l.file, l.line)] = true
+		if !slices.ContainsFunc(out, func(d suggestionDoc) bool { return d.portPlace() == portPlace(l.port, l.file, l.line) }) {
+			add(kindListener, rowSuggestListener, url, l.file, l.line, l.reason())
+		}
+	}
 	frameworks := map[string]bool{}
 	for _, n := range routes {
-		if f, ok := n.Attributes["framework"].(string); ok && n.Attributes["scope"] != "test" && only.file(n.File) {
+		if f, ok := n.Attributes["framework"].(string); ok && n.Attributes["scope"] != "test" && only.file(n.File) && !listening[s.services.m.Of(n.File).Key] {
 			frameworks[f] = true
 		}
 	}
@@ -208,7 +272,80 @@ func suggest(ctx context.Context, s tryScope, only *serviceFilter) ([]suggestion
 				fmt.Sprintf("framework default, not read from your code: %s", d.why))
 		}
 	}
-	return orderSuggestions(out), nil
+	return orderSuggestions(out, first), nil
+}
+
+// suggestListener is one stored service_listener (row TI-62).
+type suggestListener struct {
+	file, folder, source, detail, env string
+	line, port                        int
+	// image marks a command of a Dockerfile: its port is the container's.
+	image bool
+}
+
+// member is a path in the folder of the program that listens, whose service
+// is the program's.
+func (l suggestListener) member() string {
+	if l.folder == "" {
+		return l.file
+	}
+	return path.Join(l.folder, path.Base(l.file))
+}
+
+func (l suggestListener) reason() string {
+	port := strconv.Itoa(l.port)
+	switch {
+	case l.image:
+		return l.detail + " listens on container port " + port + ", reachable from this machine only when it is published"
+	case l.source == identity.ListenDotenv:
+		return path.Base(l.file) + " sets PORT to " + port
+	case l.source == identity.ListenCommand:
+		return l.detail + " listens on port " + port
+	case l.env != "":
+		return path.Base(l.file) + " listens on port " + port + " unless " + l.env + " is set"
+	}
+	if call, _, ok := strings.Cut(l.detail, " default port in "); ok {
+		return path.Base(l.file) + " listens on port " + port + ", the default of " + call
+	}
+	return path.Base(l.file) + " listens on port " + port
+}
+
+// pageServers serve pages or files, never the routes of the repository.
+var pageServers = []string{"vite", "http-server", "serve"}
+
+// listenersOf reads the stored listeners that can serve routes: none of a
+// test, and no server of pages or files.
+func listenersOf(nodes []contract.Node) []suggestListener {
+	var out []suggestListener
+	for _, n := range nodes {
+		l := suggestListener{file: n.File, line: nodeLine(n), image: deploy.DockerfileName(n.File)}
+		l.folder, _ = n.Attributes["folder"].(string)
+		l.source, _ = n.Attributes["source"].(string)
+		l.detail, _ = n.Attributes["detail"].(string)
+		l.env, _ = n.Attributes["default_of"].(string)
+		text, _ := n.Attributes["port"].(string)
+		port, ok := portNumber(text)
+		program, _, _ := strings.Cut(l.detail, " in ")
+		if !ok || testPath(n.File) || l.source == identity.ListenCommand && slices.Contains(pageServers, program) {
+			continue
+		}
+		l.port = port
+		out = append(out, l)
+	}
+	return out
+}
+
+// portPlace names a port at a place, whatever says so.
+func portPlace(port int, file string, line int) string {
+	return fmt.Sprintf("%d %s:%d", port, file, line)
+}
+
+func (d suggestionDoc) portPlace() string {
+	if d.File == nil || d.Line == nil {
+		return ""
+	}
+	port, _ := strconv.Atoi(d.URL[strings.LastIndex(d.URL, ":")+1:])
+	return portPlace(port, *d.File, *d.Line)
 }
 
 // frameworkDefaults are the ports a framework's own tooling uses when the
@@ -225,7 +362,9 @@ var frameworkDefaults = []struct {
 	{"spring", 8080, "Spring Boot listens on 8080 unless server.port is set"},
 }
 
-func orderSuggestions(list []suggestionDoc) []suggestionDoc {
+// orderSuggestions sorts by kind. first are the places of the ports the
+// services listen on: a literal found there stands with them.
+func orderSuggestions(list []suggestionDoc, first map[string]bool) []suggestionDoc {
 	rank := map[string]int{}
 	for i, k := range suggestionKinds {
 		rank[k] = i
@@ -238,7 +377,11 @@ func orderSuggestions(list []suggestionDoc) []suggestionDoc {
 		if d.Line != nil {
 			l = *d.Line
 		}
-		return fmt.Sprintf("%03d\x00%s\x00%s\x00%09d\x00%s", rank[d.SourceKind], d.URL, f, l, d.Reason)
+		at := rank[d.SourceKind]
+		if first[d.portPlace()] {
+			at = rank[kindListener]
+		}
+		return fmt.Sprintf("%03d\x00%s\x00%s\x00%09d\x00%s", at, d.URL, f, l, d.Reason)
 	}
 	sort.Slice(list, func(i, j int) bool { return key(list[i]) < key(list[j]) })
 	out := list[:0]

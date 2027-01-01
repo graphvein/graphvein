@@ -321,6 +321,11 @@
         "Ping"
       ]
     },
+    "helpers.ts#callBesideSpread": {
+      "sent": [
+        "files.write"
+      ]
+    },
     "helpers.ts#callCondition": {
       "sent": [
         "Ping"
@@ -353,6 +358,16 @@
     "helpers.ts#callOptions": {
       "sent": [
         "files.write"
+      ]
+    },
+    "helpers.ts#callSpreadExecute": {
+      "sent": [
+        "Ping"
+      ]
+    },
+    "helpers.ts#callSpreadUnread": {
+      "sent": [
+        "Ping"
       ]
     },
     "helpers.ts#callUnreadClient": {

@@ -50,6 +50,22 @@
       }
     ],
     "known": true,
+    "lines": [
+      {
+        "files": 7,
+        "id": "http_routes",
+        "means": "Their routes are not listed.",
+        "names": [
+          "Servlets",
+          "JSP pages"
+        ],
+        "pages": [
+          "api"
+        ],
+        "text": "Found, not read: Servlets (5 files), JSP pages (2 files).",
+        "title": "HTTP routes"
+      }
+    ],
     "read_in_part": [],
     "reason": null
   },
@@ -102,6 +118,22 @@
       }
     ],
     "known": true,
+    "lines": [
+      {
+        "files": 6,
+        "id": "http_routes",
+        "means": "Their routes are not listed.",
+        "names": [
+          "Servlets",
+          "JSP pages"
+        ],
+        "pages": [
+          "api"
+        ],
+        "text": "Found, not read: Servlets (4 files), JSP pages (2 files).",
+        "title": "HTTP routes"
+      }
+    ],
     "read_in_part": [],
     "reason": null
   }

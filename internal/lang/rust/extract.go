@@ -288,6 +288,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 					visit(n.Fields["body"], inner)
 				case "const_item", "static_item":
 					countLocal(file, n.Fields["value"], unread)
+					out.CallsNotRead += countCalls(n.Fields["value"])
 				}
 				return
 			}
@@ -301,6 +302,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 				// (not Rust) and `const _` (rustc: "`const` items in this
 				// context need a name") claim nothing.
 				countLocal(file, n.Fields["value"], unread)
+				out.CallsNotRead += countCalls(n.Fields["value"])
 				if kind == "variable" || name == "_" {
 					structureSite("RS-D9", siteDeclaration, file, facts.Span(n))
 					unread[unreadImplAssoc]++
@@ -313,6 +315,7 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 					public = public || c.Kind == "visibility_modifier"
 				}
 				countLocal(file, n.Fields["value"], unread)
+				out.CallsNotRead += countCalls(n.Fields["value"])
 				if !public || name == "_" {
 					return
 				}
@@ -562,6 +565,22 @@ func Extract(file string, source []byte, root *parse.Node) facts.Facts {
 	return out
 }
 
+// countCalls counts the calls in a const or static initializer: they have no
+// record (row CW-U of docs/lang/callers.md).
+func countCalls(n *parse.Node) int {
+	if n == nil {
+		return 0
+	}
+	calls := 0
+	if n.Kind == "call_expression" {
+		calls++
+	}
+	for _, c := range n.Children {
+		calls += countCalls(c)
+	}
+	return calls
+}
+
 // countLocal counts the items a const or static initializer holds (row
 // RS-D12: items in blocks are no module items) without capturing anything.
 func countLocal(file string, n *parse.Node, unread map[string]int) {
@@ -618,6 +637,14 @@ func lexicalScope(caller, module string) string {
 type crate struct {
 	modules map[string]module
 	alts    map[string][]string
+	// named holds the names of modules by file and scope, sorted, made when
+	// moduleNames first asks; add clears it.
+	named map[[2]string][]string
+}
+
+func (c *crate) add(q string, m module) {
+	c.modules[q] = m
+	c.named = nil
 }
 
 // moduleNames returns, sorted, the qualified names under which a crate's
@@ -625,13 +652,22 @@ type crate struct {
 // as several modules). at selects the inline module instance holding a
 // position; the zero span accepts any.
 func moduleNames(c *crate, file, scope string, at contract.Span) []string {
+	if c.named == nil {
+		c.named = make(map[[2]string][]string, len(c.modules))
+		for q, m := range c.modules {
+			k := [2]string{m.file, m.scope}
+			c.named[k] = append(c.named[k], q)
+		}
+		for _, names := range c.named {
+			sort.Strings(names)
+		}
+	}
 	var out []string
-	for q, m := range c.modules {
-		if m.file == file && m.scope == scope && (!m.inline || at == (contract.Span{}) || within(at, m.span)) {
+	for _, q := range c.named[[2]string{file, scope}] {
+		if m := c.modules[q]; !m.inline || at == (contract.Span{}) || within(at, m.span) {
 			out = append(out, q)
 		}
 	}
-	sort.Strings(out)
 	return out
 }
 

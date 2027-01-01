@@ -16,6 +16,8 @@ import endpointsProduction from "../../../internal/server/testdata/api-endpoints
 import endpointsRoot from "../../../internal/server/testdata/api-endpoints-root.golden.json";
 import rpcCalls from "../../../internal/server/testdata/rpc-calls.golden.json";
 import effectInline from "../../../internal/server/testdata/effect-endpoint-inline.golden.json";
+import electronEndpoint from "../../../internal/server/testdata/electron-endpoint.golden.json";
+import electronDescribed from "../../../internal/server/testdata/electron-endpoint-described.golden.json";
 import rpcHandler from "../../../internal/server/testdata/rpc-endpoint-handler.golden.json";
 import rpcInline from "../../../internal/server/testdata/rpc-endpoint-inline.golden.json";
 import rpcEndpoints from "../../../internal/server/testdata/rpc-endpoints.golden.json";
@@ -60,6 +62,8 @@ export const DETAIL_GOLDENS = {
   "rpc-endpoint-handler": rpcHandler,
   "rpc-endpoint-inline": rpcInline,
   "effect-endpoint-inline": effectInline,
+  "electron-endpoint": electronEndpoint,
+  "electron-endpoint-described": electronDescribed,
   "api-statuses-endpoint-route": statusesRoute,
   "api-statuses-endpoint-command": statusesCommand,
   "unknown-prefix-endpoint": upEndpoint,

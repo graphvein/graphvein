@@ -2,6 +2,7 @@ package routes
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -928,6 +929,21 @@ func (l *goLinker) emit() ([]contract.Node, []contract.Edge) {
 		}
 		if reg.framework == goGin || reg.framework == goChi || reg.framework == goNetHTTP {
 			logincheck.Store(attrs, l.safeLoginWay(g, reg, len(paths), unmounted))
+			plain := make([]pathEntry, 0, len(paths))
+			for _, p := range paths {
+				plain = append(plain, p.pathEntry)
+			}
+			if each := severalPaths(plain); each != nil && slices.ContainsFunc(l.groupMW.byRoute[reg.identity].unknown, func(u goMWUnknown) bool { return u.reason == goSomeChains }) {
+				all := l.groupMW.byRoute[reg.identity]
+				var by []logincheck.PathResult
+				for _, p := range each {
+					l.groupMW.only = p
+					l.safeRouteMiddleware(g, reg)
+					by = append(by, logincheck.PathResult{Path: p, Check: l.safeLoginWay(g, reg, 1, unmounted)})
+				}
+				l.groupMW.only, l.groupMW.byRoute[reg.identity] = "", all
+				logincheck.StoreByPath(attrs, by)
+			}
 		} else if reg.framework == goEcho {
 			placed := len(paths)
 			if prefixUnread(mounts) {

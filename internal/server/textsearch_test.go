@@ -89,7 +89,7 @@ func TestSearchText(t *testing.T) {
 		expired, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Hour))
 		defer cancel()
 		files := []string{"package-lock.json", "services/orders/src/long.ts", "services/orders/src/wide.ts"}
-		if out, found, err := scanText(expired, root, files, pattern); err != nil || out.Searched != 0 || out.NotReached != len(files) || len(found) != 0 {
+		if out, found, err := scanText(expired, root, files, pattern, hiddenOf(s, "fixture")); err != nil || out.Searched != 0 || out.NotReached != len(files) || len(found) != 0 {
 			t.Errorf("without time %+v, found %v, error %v", out, found, err)
 		}
 		for _, q := range []TextQuery{{Pattern: " "}, {Pattern: "a\nb"}, {Pattern: "(?=x)", Regexp: true}, {Pattern: "x*", Regexp: true}, {Pattern: "a", Path: "/etc"}, {Pattern: "a", Path: `a\b`}, {Pattern: "a", Path: "[a"}, {Pattern: strings.Repeat("a", MaxTextPattern+1)}, {Pattern: "\xff"}} {
@@ -160,7 +160,7 @@ func TestTextPieces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if at, _ := p.find(context.Background(), "a.ts", []byte("x\nma\u017f\u212a\nMASK\n")); !reflect.DeepEqual(at, []int{2, 3}) {
+	if at, _ := p.find(context.Background(), "x\nma\u017f\u212a\nMASK\n", nil); !reflect.DeepEqual(at, []int{2, 3}) {
 		t.Errorf("folded letters: %v", at)
 	}
 }

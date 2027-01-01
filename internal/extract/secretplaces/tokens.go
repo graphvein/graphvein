@@ -144,6 +144,7 @@ func tokenize(source string, l language, out []token) []token {
 				}
 				add(literal, text, hole)
 			}
+			skip(i, end) // a backslash may stand before a line's end
 			i = end
 		case c == '/' && l.regex && regexBefore(out):
 			end := regexEnd(source, i)

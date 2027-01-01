@@ -1,0 +1,7 @@
+Electron loaded by import().
+-- main.js --
+import("electron").then(({ ipcMain: bus }) => bus.handle("x", () => 1));
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+exports.call2 = () => ipcRenderer.invoke("y");

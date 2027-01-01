@@ -519,6 +519,7 @@ func (s *DB) RetireProjectMember(ctx context.Context, project, repository string
 	if err := tx.Commit(); err != nil {
 		return fail(err)
 	}
+	s.forgetCache(ctx, append(refs, repository)...)
 	return nil
 }
 

@@ -16,8 +16,8 @@ import urllib.request
 ROOT = Path(__file__).resolve().parent.parent
 BUILD_ROOT = Path("/opt/graphvein-build/work")
 # The grammars this workflow compiles; ADR 0074 adds the three patched,
-# regenerated JavaScript/TypeScript/TSX rows to ADR 0007's four.
-CI_GRAMMARS = ("html", "angular", "c_sharp", "dart", "javascript", "typescript", "tsx")
+# regenerated JavaScript/TypeScript/TSX rows to ADR 0007's four, ADR 0152 Go.
+CI_GRAMMARS = ("html", "angular", "c_sharp", "dart", "javascript", "typescript", "tsx", "go")
 
 
 @contextmanager
@@ -49,7 +49,7 @@ def manifest():
         raise ValueError("missing reviewed SDK checksum")
     rows = [g for g in data["grammars"] if g["status"] == "built in CI"]
     if {g["name"] for g in rows} != set(CI_GRAMMARS):
-        raise ValueError("expected exactly the seven CI grammars")
+        raise ValueError("expected exactly the eight CI grammars")
     for row in rows:
         if not re.fullmatch(r"[0-9a-f]{64}", row["source_sha256"] or ""):
             raise ValueError(f"missing reviewed source checksum: {row['name']}")

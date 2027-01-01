@@ -39,6 +39,8 @@ const SUGGESTIONS: Suggestions = {
         { row: "SG-E1", member: "react", file: ".env.development", line: 1, key: "API_URL", value: "http://localhost:30400/api" },
         { row: "SG-C1", member: "", file: "compose.yaml", line: 6, key: "express ports", value: "30400" },
       ],
+      question: "Does express serve this API?",
+      caution: "Equal methods and paths prove nothing.",
       declared: false,
     },
   ],
@@ -99,6 +101,7 @@ describe("manifest editor (T022 B10)", () => {
     expect(proposal.textContent).toContain("1. react consumes express (select: bases __API_URL__)");
     expect(proposal.textContent).toContain("react: .env.development:1 API_URL=http://localhost:30400/api (SG-E1)");
     expect(proposal.textContent).toContain("(project folder): compose.yaml:6");
+    expect(within(proposal).getByTestId("proposal-question").textContent).toBe("Does express serve this API? Equal methods and paths prove nothing.");
     fireEvent.click(within(proposal).getByRole("button", { name: "Accept" }));
     const dialog = await screen.findByRole("dialog", { name: "Manifest diff preview" });
     expect(screen.getByTestId("manifest-diff").textContent).toContain("+      - repository: express");

@@ -1,0 +1,38 @@
+Handlers and listeners that the app removes again, and removals that change nothing.
+-- package.json --
+{ "name": "one", "main": "main.js", "devDependencies": { "electron": "45.8.1" } }
+-- main.js --
+const { app, ipcMain } = require("electron");
+app.on("window-all-closed", () => app.quit());
+ipcMain.handle("gone", () => 1);
+ipcMain.removeHandler("gone");
+ipcMain.removeHandler("again");
+ipcMain.handle("again", () => 2);
+ipcMain.handle("end", () => 3);
+app.on("will-quit", () => ipcMain.removeHandler("end"));
+const first = () => 4;
+const second = () => 5;
+ipcMain.on("one", first);
+ipcMain.on("one", second);
+ipcMain.off("one", second);
+ipcMain.on("all", () => 6);
+ipcMain.removeAllListeners("all");
+ipcMain.handle("loop", () => 7);
+function clear(channels) {
+  for (const channel of channels) ipcMain.removeHandler(channel);
+}
+clear(["loop", "other"]);
+ipcMain.handle("quit", () => 8);
+function atEnd() {
+  ipcMain.removeHandler("quit");
+}
+app.on("before-quit", atEnd);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("gone");
+exports.call2 = () => ipcRenderer.invoke("again");
+exports.call3 = () => ipcRenderer.invoke("end");
+exports.call4 = () => ipcRenderer.send("one");
+exports.call5 = () => ipcRenderer.send("all");
+exports.call6 = () => ipcRenderer.invoke("loop");
+exports.call7 = () => ipcRenderer.invoke("quit");

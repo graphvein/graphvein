@@ -1,6 +1,6 @@
 // The Security section: the dashboard keeps the server's order and leads to
-// just the rows it counts, the tables state a shared text once, a place of a
-// password opens the editor and never code, and no state says that all is well.
+// just the rows it counts, the tables state a shared text once, a row shows its
+// code only while the file is the indexed one, and no state says that all is well.
 
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,10 +10,11 @@ import type { ApiClient } from "@/api/endpoints";
 import type { SecurityClient } from "@/api/security";
 import type { StatusView } from "@/hooks/useStatus";
 import { SecuritySection } from "@/sections/security/SecuritySection";
-import { callText } from "@/sections/security/words";
+import { callText, nothingText, routesNotRead } from "@/sections/security/words";
 import { goldenStatus } from "@/test/fixtures";
 import { fakeExportClient } from "@/test/exportFixtures";
 import { fakeLoginClient } from "@/test/loginFixtures";
+import { sourceBody } from "@/test/sourceFixtures";
 import { fakeSecurityClient, RAW_ACCESS, securityFixture } from "@/test/securityFixtures";
 
 const status: StatusView = { kind: "ok", status: goldenStatus("fresh") };
@@ -56,6 +57,16 @@ describe("the dashboard", () => {
     expect(within(entries[1] as HTMLElement).getByRole("img").getAttribute("aria-label")).toContain("57 of 60");
     expect(screen.getByTestId("security-first-more").textContent).toBe("2 more in the tables");
     expect(container.textContent).not.toMatch(PRAISE);
+  });
+
+  it("never finds no route while routes were found and not read (FN-S13)", () => {
+    const text = "Found, not read: Koa (1 file). Its routes are not listed.";
+    const o = securityFixture((f) => {
+      const login = (f.kinds as Record<string, unknown>[]).find((k) => k.kind === "login_checks") ?? {};
+      Object.assign(login, { count: 0, text, read: { ...(login.read as object), left_out: [{ cause: "routes_not_read", count: 1, text, files: [] }] } });
+    });
+    expect(o.login === null ? null : routesNotRead(o.login)).toBe(text);
+    expect(nothingText(o)).not.toContain("no route");
   });
 
   it("leads from an entry and from each count to just those rows", async () => {
@@ -161,6 +172,17 @@ describe("the table of login checks", () => {
     expect(screen.getByText("isAdmin(user)")).toBeTruthy();
   });
 
+  it("shows each path of one route, and opens the one that was chosen", async () => {
+    const access = structuredClone(RAW_ACCESS) as { rows: Record<string, unknown>[] };
+    const [first] = access.rows.splice(0);
+    access.rows.push({ ...first, id: "route:x", key: "route:x /a", path: "/a" }, { ...first, id: "route:x", key: "route:x /b", path: "/b" });
+    await show("#/security?view=routes", fakeSecurityClient([], {}, access), "security-table");
+    const rows = screen.getAllByTestId("security-row");
+    expect(rows).toHaveLength(2);
+    fireEvent.click(rows[1] as HTMLElement);
+    expect((await screen.findByTestId("security-panel")).getAttribute("aria-label")).toContain("/b");
+  });
+
   it("states an assumption once above the rows, and says where writes were not read", async () => {
     await show("#/security?view=routes", undefined, "security-table");
     expect(screen.getByTestId("assumption-line").textContent).toContain("The login check of 1 route works only if settings.key is not empty.");
@@ -205,15 +227,54 @@ describe("the table of passwords and tokens", () => {
     expect(container.textContent).not.toMatch(PRAISE);
   });
 
-  it("opens the editor from a row and has no code view", async () => {
-    const { container } = await show("#/security?view=passwords", undefined, "security-table");
+  /** answer lets the source endpoint show lines, or none in a changed file. */
+  const answer = (state: string) => {
+    const lines = state === "exact" ? ["DATABASE_URL: postgres://app:******@db/shop"] : [];
+    const body = sourceBody({ state, path: "compose.yml", lines, first_line: lines.length > 0 ? 8 : null, highlight: null });
+    const fetched = vi.fn<(path: string) => Promise<Response>>(() => Promise.resolve(new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } })));
+    vi.stubGlobal("fetch", fetched);
+    return fetched;
+  };
+
+  it("shows the code of a row by a click and by Enter, and leaves the editor to its icon", async () => {
+    const fetched = answer("exact");
+    await show("#/security?view=passwords", undefined, "security-table");
     const row = screen.getAllByTestId("security-row")[0] as HTMLElement;
-    const link = row.querySelector("a") as HTMLElement;
-    const opened = vi.fn((e: Event) => { e.preventDefault(); });
-    link.addEventListener("click", opened);
+    const editor = vi.fn((e: Event) => { e.preventDefault(); });
+    row.querySelector("a")?.addEventListener("click", editor);
     fireEvent.click(within(row).getByText("DATABASE_URL"));
-    expect(opened).toHaveBeenCalledTimes(1);
-    expect(container.querySelector("[data-testid*=peek], pre")).toBeNull();
+    expect((await screen.findByTestId("peek-code")).textContent).toContain("postgres://app:******@db/shop");
+    expect(editor).not.toHaveBeenCalled();
+    const asked = String(fetched.mock.calls[0]?.[0]);
+    expect(asked).toContain("unchanged=1");
+    expect(asked).toContain("line=8");
+    fireEvent.keyDown(screen.getByTestId("code-peek"), { key: "Escape" });
+    await waitFor(() => { expect(screen.queryByTestId("peek-popover")).toBeNull(); });
+    const list = screen.getByRole("listbox");
+    expect(document.activeElement).toBe(list);
+    fireEvent.keyDown(list, { key: "Enter" });
+    expect(await screen.findByTestId("peek-popover")).toBeTruthy();
+    vi.unstubAllGlobals();
+  });
+
+  it("shows no line of a file that changed, and says so", async () => {
+    answer("changed");
+    await show("#/security?view=ports", undefined, "security-table");
+    fireEvent.click(within(screen.getAllByTestId("security-row")[0] as HTMLElement).getByTestId("peek-popover-button"));
+    expect((await screen.findByTestId("peek-empty")).textContent).toContain("compose.yml changed since the last index");
+    expect(screen.queryByTestId("peek-code")).toBeNull();
+    expect(screen.queryByTestId("peek-banner")).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the room of the two icons and shows them with the pointer, the focus or the choice", async () => {
+    await show("#/security?view=passwords", undefined, "security-table");
+    const actions = () => screen.getAllByTestId("row-actions").map((a) => a.className.split(" "));
+    expect(actions()[0]).toContain("opacity-0");
+    expect(actions()[0]).not.toContain("opacity-100");
+    expect(actions()[0]).toContain("group-hover/mrow:opacity-100");
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "ArrowDown" });
+    expect(actions()[0]).toContain("opacity-100");
   });
 
   it("keeps examples and tests closed and asks for the rows of tests only then", async () => {
@@ -356,7 +417,7 @@ describe("routes without a caller", () => {
 
 describe("the name of a call", () => {
   it("names a request of a class by its path, and the class only for all its requests", () => {
-    const call = { key: "k", group: "code", file: "src/library.ts", line: 10, client: null, method: "GET", path: "/library/all", helper: false, className: "LibraryAPI", node: null, ide: null };
+    const call = { key: "k", group: "code", file: "src/library.ts", line: 10, client: null, method: "GET", path: "/library/all", helper: false, className: "LibraryAPI", node: null, source: "", ide: null };
     expect(callText(call)).toBe("GET /library/all");
     expect(callText({ ...call, method: null, path: null })).toBe("class LibraryAPI");
   });

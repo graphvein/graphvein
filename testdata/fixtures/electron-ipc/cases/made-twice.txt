@@ -1,0 +1,17 @@
+An object that one function makes twice: each has its own channels.
+-- main.js --
+const { ipcMain } = require("electron");
+const make = (ns) => ({ on: (name, run) => ipcMain.handle(`${ns}:${name}`, run) });
+const files = make("files");
+const users = make("users");
+files.on("list", () => 1);
+users.on("get", () => 2);
+users.on("list-all", () => 3);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+const sender = (ns) => ({ call: (name) => ipcRenderer.invoke(`${ns}:${name}`) });
+const files = sender("files"), users = sender("users");
+exports.call1 = () => files.call("list");
+exports.call2 = () => users.call("get");
+exports.call3 = () => users.call("list");
+exports.call4 = () => ipcRenderer.invoke("files:get");

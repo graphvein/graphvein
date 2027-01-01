@@ -44,6 +44,29 @@ const (
 	typed
 	// fnMaker is what Effect.fn("name") returns.
 	fnMaker
+	// The values of the HTTP client (http_values.go), read only by a linker
+	// with http set: httpClient and httpRequest, passedIn a parameter that is
+	// not known otherwise, requestMaker what HttpClientRequest.make(method)
+	// returns, httpStep a step that waits for its client or request, flowed
+	// flow(...).
+	httpClient
+	httpRequest
+	passedIn
+	requestMaker
+	httpStep
+	flowed
+	// either is one of the values either, as a condition decides.
+	either
+	// commandValue is a command of a command line (commands.go).
+	commandValue
+	// serverPart is a part of an HTTP server (servers.go).
+	serverPart
+	// toolValue and toolkitValue are tools and sets of them (tools.go).
+	toolValue
+	toolkitValue
+	// apiClient is a client that HttpApiClient makes from an API
+	// (http_apiclient.go).
+	apiClient
 )
 
 // value is what an expression evaluates to.
@@ -75,6 +98,14 @@ type value struct {
 	// a client it gives is known by its type, too. The inner of a typed value
 	// is the object it was read as.
 	declared bool
+	http     *httpValue
+	step     *step
+	either   []value
+	command  *command
+	server   *serverValue
+	tool     *tool
+	toolkit  *toolkit
+	api      *apiClientValue
 }
 
 // byType marks a value as known by its declared type alone: a client then
@@ -139,6 +170,12 @@ func (v value) effect() value { return value{kind: effect, inner: &v} }
 
 // gives is the value an effect or a service gives when it runs.
 func (l *linker) gives(v value) value {
+	if l.http && v.kind == external && (v.name == "http.HttpRouter.HttpRouter" || v.name == "http.HttpLayerRouter.HttpRouter") {
+		return server(serverValue{router: true, layered: v.name == "http.HttpLayerRouter.HttpRouter"})
+	}
+	if l.http {
+		v = l.standing(v)
+	}
 	switch v.kind {
 	case effect:
 		return *v.inner
@@ -322,6 +359,9 @@ func libraryName(module, export string) (path string, nested, ok bool) {
 	}{
 		{"@effect/rpc", "rpc", true}, {"effect/unstable/rpc", "rpc", false}, {"effect/rpc", "rpc", false},
 		{"@effect/cluster", "cluster", true}, {"effect/unstable/cluster", "cluster", false}, {"effect/cluster", "cluster", false},
+		{"@effect/platform", "http", true}, {"effect/unstable/httpapi", "http", false}, {"effect/unstable/http", "http", false}, {"effect/http-api", "http", false}, {"effect/http", "http", false},
+		{"@effect/cli", "cli", true}, {"effect/unstable/cli", "cli", false}, {"effect/cli", "cli", false},
+		{"@effect/ai", "ai", true}, {"effect/unstable/ai", "ai", false}, {"effect/ai", "ai", false},
 		{"effect", "effect", false},
 	} {
 		rest, found := strings.CutPrefix(module, root.module)

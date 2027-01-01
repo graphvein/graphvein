@@ -22,15 +22,20 @@ for `crate::db::open`). A suffix that starts inside a name (`Items` for
 `listItems`) never resolves: with no other match the answer is "no
 matching target" and lists those nodes as candidates ("names that end
 with this term inside a name"); several matches are "ambiguous target"
-with every candidate. Callers walks incoming calls to positive
+with every candidate. A remote procedure (tRPC, Effect RPC) is also found by
+the path that clients call, such as `post.byId`, unless something has exactly
+that name. Callers walks incoming calls to positive
 `--depth` (default 1); impact walks incoming calls/imports/references to positive
 depth (default 3). Both run on the shared breadth-first walk of change
 impact and the architecture chain (`internal/traverse`): depth at most 10
 (6 before T042; a project allows 10 too; usage error above it), at most 2,000 reached nodes and at most 200 new
 nodes from one node per step; every cap that binds is reported (`caps`,
-`bounds`), so a cut never reads as "nothing beyond". Impact also follows outgoing exposes_route, incoming calls_route and incoming
-contains from a client_call to its owner. Route callers include their client
-calls and owners (two edge distances even at default depth one). File impact
+`bounds`), so a cut never reads as "nothing beyond". Both follow the calls of a route, a remote procedure, a Tauri command and a
+server action, and from such a call to the code that makes it. Their callers
+include these calls and that code (two edge distances even at default depth
+one). Impact also goes on from a handler to what it handles. The callers of a
+constructor are those of its class
+([callers](../lang/callers.md)). File impact
 seeds all recursively contained symbols. Traversal
 is cycle-safe and returns each reached node once at its shortest distance.
 Ties choose the first path in kind/source/target order; results sort by distance
@@ -82,19 +87,28 @@ fields are:
   confidence remain on each edge. Results reached through an inferred edge
   additionally carry provenance: inferred and confidence equal to the minimum
   along the selected shortest path; fact-only results retain their existing shape.
-- `possibly_missing_callers`: integer, zero outside impact. For impact, the
+- `possibly_missing_callers`: integer, zero for query. The
   number of unresolved unknown call sites across the entire repository whose
-  callee simple name matches the target or any reached node's simple name.
+  callee simple name matches the target's simple name or, for impact, that of
+  any reached node.
   Simple names discard any `@...` suffix, then take the final dot segment.
   This deliberately replaces the previous file-level sum; the JSON interface
   is not published before v1. These are possible callers, never proven edges.
 - `possibly_missing_call_sites`: sorted array of
-  `{"file", "span", "caller", "name", "matches": [<identity>...]}`, empty outside
-  impact. Sorting is by file then start/end span; matches sort by identity.
+  `{"file", "span", "caller", "name", "matches": [<identity>...]}`, empty for
+  query. Sorting is by file then start/end span; matches sort by identity.
   Caller is an enclosing symbol identity or null. External calls are excluded.
 - `unknown_calls_in_result_files`: previous file-level sum, retained as context
   for impact (target file plus distinct files represented by reached nodes).
-- `blind_spot_data`: true for impact when any indexed file node carries
+- `handed_over`: `{"to", "in", "file", "line"}` for each place that hands the
+  target over as a value: what takes it as written (`m.Post`), the record that
+  holds the place, and where it is. What takes a function may call it; that
+  call is not followed, so these are no callers. Absent when there is none.
+- `calls_not_read`: `{"calls", "files", "calls_in_tests"}`, the calls in code
+  that Graphvein does not read, in the files of the target's language over the
+  whole repository; those in tests are counted apart, and that count is absent
+  when there is none. The whole entry is absent when there is no such call.
+- `blind_spot_data`: true for callers and impact when any indexed file node carries
   `unresolved_unknown_call_sites`, even an empty array. False means unavailable,
   as for external indexers that omit this attribute; the matched count is zero.
 - `candidates`: sorted identity array, empty except ambiguous lookup.

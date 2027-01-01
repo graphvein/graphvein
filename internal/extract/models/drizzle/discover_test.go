@@ -402,8 +402,8 @@ func TestDiscoverScripts(t *testing.T) {
 	}
 }
 
-// TestDiscoverVersions: drizzle-orm 1.x and its release candidates are
-// refused (no configs read); a missing lockfile gives pins null with
+// TestDiscoverVersions: drizzle-orm 1.x is refused (no configs read), previews
+// of 1.0.0 in TestPreviewVersions; a missing lockfile gives pins null with
 // claims kept; a 0.x range without a lockfile is read.
 func TestDiscoverVersions(t *testing.T) {
 	config := `export default { schema: "./a.ts", dialect: "postgresql" };`
@@ -412,7 +412,7 @@ func TestDiscoverVersions(t *testing.T) {
 		sources map[string]string
 		refused bool
 	}{
-		{"rc locked", map[string]string{"pnpm-lock.yaml": lock(".", "1.0.0-rc.1", "1.0.0-rc.1")}, true},
+		{"rc with kit 0.x", map[string]string{"pnpm-lock.yaml": lock(".", "1.0.0-rc.1", "0.31.8")}, true},
 		{"1.x range", map[string]string{"package.json": manifestJSON("", `"drizzle-orm": "^1.0.0"`, kitDep)}, true},
 		{"0.x range", map[string]string{}, false},
 	} {
@@ -423,7 +423,7 @@ func TestDiscoverVersions(t *testing.T) {
 			}
 			pkgs, _, has, dump := discover(t, sources)
 			p := pkgs[0]
-			if tc.refused != (p.Refused != "") || tc.refused && (len(p.Configs) != 0 || !has(codeNotProven, "package.json", "0.x only")) {
+			if tc.refused != (p.Refused != "") || tc.refused && (len(p.Configs) != 0 || !has(codeNotProven, "package.json", "only drizzle-orm 0.x is read")) {
 				dump()
 				t.Errorf("package %+v", p)
 			}
@@ -462,6 +462,7 @@ func TestDiscoverScopeForms(t *testing.T) {
 		"app/db/a.ts":           tableSrc,
 		"app/db/extra/e.ts":     tableSrc,
 		"lib/t.ts":              tableSrc,
+		"app/infra.ts":          `import * as Drizzle from "@alchemy.run/drizzle"; export const s = Drizzle.Schema("Other", { schema: "./db/a.ts" });`,
 	})
 	var tags []string
 	seen := map[string]bool{}
@@ -472,7 +473,7 @@ func TestDiscoverScopeForms(t *testing.T) {
 		}
 	}
 	pkgs, diags := Discover(in)
-	if len(pkgs) != 1 || len(pkgs[0].Configs) != 2 {
+	if len(pkgs) != 1 || len(pkgs[0].Configs) != 3 {
 		t.Fatalf("packages %+v, diagnostics %v", pkgs, diagLines(diags))
 	}
 	for _, f := range ScopeForms {

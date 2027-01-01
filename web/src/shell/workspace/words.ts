@@ -7,6 +7,7 @@ import { ApiError } from "@/api/client";
 import type { Job } from "@/api/indexRun";
 import type { Freshness, WorkspaceEntry } from "@/api/workspace";
 import { formatShortTime } from "@/lib/time";
+import { formatCount } from "@/lib/count";
 
 /** DotState is how a freshness dot is drawn. */
 export type DotState = "fresh" | "warn" | "unchecked" | "gone" | "none";
@@ -45,9 +46,13 @@ export function freshnessText(f: Freshness | null, now: number = Date.now()): st
     case "fresh":
       return `fresh, ${at}`;
     case "stale":
-      return f.changed_count === null ? `stale: files changed since the index, ${at}` : `stale: ${String(f.changed_count)} ${f.changed_count === 1 ? "file" : "files"} changed since the index, ${at}`;
+      return f.changed_count === null ? `stale: files changed since the index, ${at}` : `stale: ${formatCount(f.changed_count)} ${f.changed_count === 1 ? "file" : "files"} changed since the index, ${at}`;
     case "not_indexed":
       return `not indexed yet, ${at}`;
+    case "older_index":
+      return `outdated: made by an earlier version of Graphvein, ${at}`;
+    case "checking":
+      return "checking files";
     case "unknown":
       return f.error === null ? `freshness unknown, ${at}` : `freshness unknown: ${f.error}, ${at}`;
     default:
@@ -125,10 +130,25 @@ export function errorWords(err: Error): { code: string; message: string } {
   return { code: "error", message: err.message };
 }
 
-/** needsIndex says whether an entry's row offers "Index it" (WS-55): its
- * recorded check found no index, its folder is there, and no run of this
- * server is running or has committed since. */
-export function needsIndex(e: WorkspaceEntry): boolean {
-  if (e.state === "folder_gone" || e.conflict !== null || e.freshness === null || e.freshness.state !== "not_indexed") return false;
-  return e.job === null || (!jobRunning(e.job) && e.job.state !== "committed");
+/** needsIndex says whether an entry's row offers a run and why (WS-55,
+ * WS-61): its recorded check found no index, or one of an earlier version
+ * that can't be read; its folder is there, and no run of this server is
+ * running or has committed since. */
+export function needsIndex(e: WorkspaceEntry): { why: string; action: string } | null {
+  if (e.state === "folder_gone" || e.conflict !== null || e.freshness === null) return null;
+  if (e.job !== null && (jobRunning(e.job) || e.job.state === "committed")) return null;
+  switch (e.freshness.state) {
+    case "not_indexed":
+      return { why: "not indexed yet", action: "Index it" };
+    case "older_index":
+      return { why: "outdated", action: "Re-index" };
+    default:
+      return null;
+  }
+}
+
+/** outdatedEntries are the entries whose index another version of Graphvein
+ * made (WS-61): "Re-index all" is about them. */
+export function outdatedEntries(entries: readonly WorkspaceEntry[]): WorkspaceEntry[] {
+  return entries.filter((e) => e.freshness?.outdated === true && e.state !== "folder_gone" && e.conflict === null);
 }

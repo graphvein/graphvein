@@ -1,0 +1,153 @@
+{
+  "api_version": 0,
+  "caller_assumptions": [
+    {
+      "id": "electron_descriptor",
+      "rule": "electron_descriptor",
+      "text": "The link assumes that the ipcMain call at src/service.ts:16 registers the handler written at src/methods.ts:3."
+    }
+  ],
+  "callers": [
+    {
+      "assumes": [
+        "electron_descriptor"
+      ],
+      "edges": [
+        {
+          "confidence": 0.3,
+          "kind": "invokes_command",
+          "provenance": "inferred"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "assumes": [
+            "electron_descriptor"
+          ],
+          "assumption_texts": [
+            "The link assumes that the ipcMain call at src/service.ts:16 registers the handler written at src/methods.ts:3."
+          ],
+          "command": "files:pick",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:1ee3410d4be30a9af321003d2567cfb7df019638713bdfecc38028ab7db84b86",
+        "file": "src/preload.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 15,
+          "exact": true,
+          "line": 4,
+          "link": "vscode://file/{ROOT}/src/preload.ts:4:15"
+        },
+        "identity": "ipc_call:src/preload.ts#INVOKE%20files%3Apick",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE files:pick",
+        "qualified_name": "INVOKE files:pick",
+        "source_root": ".",
+        "span": {
+          "end_column": 46,
+          "end_line": 4,
+          "start_column": 14,
+          "start_line": 4
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "file:src/preload.ts#src%2Fpreload.ts",
+        "kind": "file",
+        "qualified_name": "src/preload.ts"
+      },
+      "reasons": []
+    }
+  ],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": true,
+  "endpoint": {
+    "attributes": {
+      "assumes": [
+        "electron_descriptor"
+      ],
+      "assumption_texts": [
+        "The link assumes that the ipcMain call at src/service.ts:16 registers the handler written at src/methods.ts:3."
+      ],
+      "command": "files:pick",
+      "direction": "to_main",
+      "framework": "electron",
+      "handler": null,
+      "handler_inline": true,
+      "method": "handle",
+      "transport": "electron_ipc"
+    },
+    "content_hash": "sha256:84561cf4eace8321cd0b902b48719a9db429d58fe29b5a5101baf764bfef1cee",
+    "file": "src/methods.ts",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 29,
+      "exact": true,
+      "line": 3,
+      "link": "vscode://file/{ROOT}/src/methods.ts:3:29"
+    },
+    "identity": "ipc_command:src/methods.ts#pick.HANDLE%20files%3Apick",
+    "kind": "ipc_command",
+    "level": 4,
+    "name": "HANDLE files:pick",
+    "qualified_name": "pick.HANDLE files:pick",
+    "span": {
+      "end_column": 1,
+      "end_line": 6,
+      "start_column": 28,
+      "start_line": 3
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": null,
+    "expression": null,
+    "node": null,
+    "state": "inline"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-73"
+    }
+  },
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": null,
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "repository": "electron-unread",
+  "root": null,
+  "scope": "production",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "transport": "tauri_ipc"
+}

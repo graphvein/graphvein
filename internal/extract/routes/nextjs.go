@@ -22,8 +22,23 @@ import (
 // nextVerbs are the HTTP methods a route handler file may export (NX-R2).
 var nextVerbs = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"}
 
+// NextConfigFile is the configuration file of the Next.js project in dir, "" for
+// none.
+func NextConfigFile(sources map[string][]byte, dir string) string {
+	for _, name := range nextConfigNames {
+		if file := joinDir(dir, name); sources[file] != nil {
+			return file
+		}
+	}
+	return ""
+}
+
 // nextConfigNames is the order in which Next.js looks for its config file.
 var nextConfigNames = []string{"next.config.js", "next.config.mjs", "next.config.cjs", "next.config.ts", "next.config.mts"}
+
+// nextExtensionsAssumption is the path assumption of a project whose
+// configuration is not read and does not name pageExtensions.
+const nextExtensionsAssumption = "NX-V4"
 
 var defaultPageExtensions = []string{"tsx", "ts", "jsx", "js"}
 
@@ -231,7 +246,7 @@ func nextProjects(files map[string]facts.Facts, sources map[string][]byte, diagn
 			}
 			if len(unread) > 0 {
 				NextTag("D")
-				diagnose(p.configFile, "nextjs_config_unread", "not a literal value: "+strings.Join(unread, ", "))
+				diagnose(p.configFile, "nextjs_config_unread", "Graphvein could not read these settings: "+strings.Join(unread, ", "))
 			}
 			switch p.config.RewritesState {
 			case "literal":
@@ -590,6 +605,9 @@ func (l *nextLinker) routeNode(p *nextProject, file, framework, method, template
 	q := method + " " + template
 	identity := facts.ID("route", file, q)
 	entry := pathEntry{Template: template, Resolution: "literal", Optional: optional}
+	if p.config.PageExtensionsState == "assumed" {
+		entry.Assumptions = []string{nextExtensionsAssumption}
+	}
 	attrs := map[string]any{"framework": framework, "method": method, "pattern": template, "handler": nil, "handler_inline": false, "middleware": []string{}, "project": p.dir}
 	switch p.config.BasePathState {
 	case "literal":
@@ -598,6 +616,9 @@ func (l *nextLinker) routeNode(p *nextProject, file, framework, method, template
 	case "unread":
 		entry.Resolution = "unresolved"
 		attrs["base_path"] = nil
+		if !p.config.BasePathValue {
+			attrs[PrefixReasonAttribute] = "Graphvein could not read the configuration in " + p.configFile + ", which can set a basePath"
+		}
 	default:
 		attrs["base_path"] = ""
 	}

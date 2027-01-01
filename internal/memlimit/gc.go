@@ -18,9 +18,11 @@ import (
 // index at most 25% slower, a re-index at most 15% slower.
 const (
 	// IndexGCPercent applies to a re-index (a run that replays most files
-	// from the fact cache), whose peak is in the link passes. 25 would
-	// cost a langflow re-index about 20%; 50 costs it about 8%.
-	IndexGCPercent = 50
+	// from the fact cache), whose peak is in the link passes. After one
+	// changed file 35 takes 6 to 10% less memory than 50 on two projects of
+	// more than 10,000 files, for 8 to 16% more time; 25 would take 13 to 14%
+	// less for 16 to 25% more time (ADR 0094 revision 2).
+	IndexGCPercent = 35
 	// FirstIndexGCPercent applies from the moment a run starts parsing
 	// at least half of its scanned files (a first index, or nearly one)
 	// to its end: such a run holds every parsed file's facts through the

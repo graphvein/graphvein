@@ -154,7 +154,7 @@ func Refuse(f facts.Facts, loneCR bool) facts.Facts {
 			n += c
 		}
 	}
-	out := facts.Facts{Exports: map[string]string{}, Rust: &facts.RustFacts{LoneCR: loneCR, Rejected: !loneCR}}
+	out := facts.Facts{Exports: map[string]string{}, CallsNotRead: f.CallsNotRead + len(f.Calls), Rust: &facts.RustFacts{LoneCR: loneCR, Rejected: !loneCR}}
 	// The entry payload stays, marked rejected (grammar row RSG-215).
 	rejectEntry(f.Rust, out.Rust, form)
 	for _, d := range f.Diagnostics {

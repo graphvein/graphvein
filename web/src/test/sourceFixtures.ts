@@ -28,6 +28,7 @@ export interface SourceOver {
   lines?: string[];
   cut_lines?: number[];
   truncated?: boolean;
+  hidden?: boolean;
   highlight?: { start_line: number; start_column: number; end_line: number; end_column: number } | null;
   size?: number | null;
   line_count?: number | null;
@@ -58,6 +59,7 @@ export function sourceBody(o: SourceOver = {}): unknown {
       lines,
       cut_lines: o.cut_lines ?? [],
       truncated: o.truncated ?? false,
+      ...(o.hidden === true ? { hidden: true } : {}),
       highlight: o.highlight === undefined ? { start_line: 4, start_column: 9, end_line: 4, end_column: 30 } : o.highlight,
     },
   };

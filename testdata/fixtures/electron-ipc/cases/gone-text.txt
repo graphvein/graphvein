@@ -1,0 +1,12 @@
+A script that stands in a text registers a handler.
+-- package.json --
+{ "name": "one", "main": "main.js", "devDependencies": { "electron": "45.8.1" } }
+-- main.js --
+const { app, ipcMain } = require("electron");
+app.on("window-all-closed", () => app.quit());
+new Function("require", "require('electron').ipcMain.handle('x', () => 1);")(require);
+ipcMain.handle("a", () => 2);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+exports.call2 = () => ipcRenderer.invoke("a");

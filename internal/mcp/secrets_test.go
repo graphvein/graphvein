@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/secretmask/planted"
@@ -28,7 +29,7 @@ func TestNoCredentialInAnyTool(t *testing.T) {
 		}
 		s := startSession(t, Options{Store: ro, Repository: "fixture", Root: root, Version: "test"})
 		s.initialize()
-		answered := 0
+		answered, said := 0, 0
 		ask := func(tool string, args map[string]any) {
 			t.Helper()
 			res := s.call("tools/call", map[string]any{"name": tool, "arguments": args})
@@ -38,6 +39,9 @@ func TestNoCredentialInAnyTool(t *testing.T) {
 			data, err := json.Marshal(res)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if tool == "source" && strings.Count(string(data), "Graphvein hides passwords and tokens") > 0 {
+				said++
 			}
 			found := values.Find(data)
 			sort.Strings(found)
@@ -69,6 +73,9 @@ func TestNoCredentialInAnyTool(t *testing.T) {
 			if n.Kind == "client_call" {
 				ask("source", map[string]any{"target": n.Identity, "context": 0})
 			}
+		}
+		if said == 0 {
+			t.Error("no answer of the source tool says that Graphvein hides passwords")
 		}
 		// Every line of every file, page by page (row MC-53).
 		for cursor := ""; ; {

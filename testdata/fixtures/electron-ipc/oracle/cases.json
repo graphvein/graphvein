@@ -1,0 +1,1585 @@
+{
+ "allowed-list": {
+  "page.js#callSendGood": {
+   "hits": [
+    {
+     "channel": "good",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callSendBad": {
+   "hits": [],
+   "failure": ""
+  },
+  "page.js#callInvokeGood": {
+   "hits": [
+    {
+     "channel": "good",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callInvokeBad": {
+   "hits": [],
+   "failure": "Script failed to execute, this normally means an error was thrown. Check the renderer console for the error."
+  },
+  "page.js#callEarlyGood": {
+   "hits": [
+    {
+     "channel": "good",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callEarlyBad": {
+   "hits": [],
+   "failure": ""
+  },
+  "page.js#callChoiceGood": {
+   "hits": [
+    {
+     "channel": "good",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callChoiceBad": {
+   "hits": [],
+   "failure": ""
+  },
+  "page.js#callCheckedGood": {
+   "hits": [
+    {
+     "channel": "good",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callCheckedBad": {
+   "hits": [],
+   "failure": "Script failed to execute, this normally means an error was thrown. Check the renderer console for the error."
+  },
+  "page.js#callPatternGood": {
+   "hits": [
+    {
+     "channel": "good",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callPatternBad": {
+   "hits": [],
+   "failure": ""
+  }
+ },
+ "apps-below-one-manifest": {
+  "apps/one/preload.js#call1": {
+   "hits": [
+    {
+     "channel": "save",
+     "at": [
+      "apps/one/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "apps/one/preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'two'"
+  },
+  "apps/two/preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'save'"
+  },
+  "apps/two/preload.js#call2": {
+   "hits": [
+    {
+     "channel": "two",
+     "at": [
+      "apps/two/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "apps-library": {
+  "apps/one/preload.js#call1": {
+   "hits": [
+    {
+     "channel": "y",
+     "at": [
+      "packages/ipc/index.js:2",
+      "apps/one/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "apps/one/preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'z'"
+  },
+  "apps/two/preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  },
+  "apps/two/preload.js#call2": {
+   "hits": [
+    {
+     "channel": "z",
+     "at": [
+      "apps/two/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "apps-one-handles": {
+  "apps/one/preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "apps/one/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "apps/two/preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'x'"
+  }
+ },
+ "apps-plugin": {
+  "app/preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "plugin/index.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "app/preload.js#call2": {
+   "hits": [
+    {
+     "channel": "own",
+     "at": [
+      "app/main.js:5"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "apps-shared-open": {
+  "apps/one/preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "packages/ipc/index.js:2",
+      "apps/one/main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "apps/one/preload.js#call2": {
+   "hits": [
+    {
+     "channel": "own",
+     "at": [
+      "apps/one/main.js:5"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "apps/two/preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'x'"
+  },
+  "apps/two/preload.js#call2": {
+   "hits": [
+    {
+     "channel": "own",
+     "at": [
+      "apps/two/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "apps-shared-preload": {
+  "apps/one/preload.js#call1": {
+   "hits": [
+    {
+     "channel": "save",
+     "at": [
+      "apps/one/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "apps/one/page.js#callPage": {
+   "hits": [
+    {
+     "channel": "save",
+     "at": [
+      "apps/one/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "apps/two/preload.js#call1": {
+   "hits": [
+    {
+     "channel": "save",
+     "at": [
+      "apps/two/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "apps/two/page.js#callPage": {
+   "hits": [
+    {
+     "channel": "save",
+     "at": [
+      "apps/two/main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "chosen-by-argument": {
+  "page.js#callLocale": {
+   "hits": [
+    {
+     "channel": "locale",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callName": {
+   "hits": [],
+   "failure": ""
+  },
+  "page.js#callEither": {
+   "hits": [
+    {
+     "channel": "locale",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callAnyLocale": {
+   "hits": [
+    {
+     "channel": "locale",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callAnyTheme": {
+   "hits": [
+    {
+     "channel": "theme",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "compiled-call": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "bus.js:2",
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "electron-later": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:1"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "field-in-subclass": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "files:get",
+     "at": [
+      "main.js:5",
+      "main.js:14"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'base:get'"
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "users:named",
+     "at": [
+      "main.js:18",
+      "main.js:23",
+      "main.js:26"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "field-replaced": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "files:get",
+     "at": [
+      "main.js:6",
+      "main.js:9"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'none:get'"
+  }
+ },
+ "field-set-later": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "files:get",
+     "at": [
+      "main.js:8",
+      "main.js:13"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'none:get'"
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "users:users",
+     "at": [
+      "main.js:17",
+      "main.js:22"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call4": {
+   "hits": [],
+   "failure": "No handler registered for 'none:users'"
+  }
+ },
+ "gone-assign": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-bind": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-call": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-class": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:4",
+      "main.js:13"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "a",
+     "at": [
+      "main.js:4",
+      "main.js:7"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "gone-computed": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-field": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:7",
+      "main.js:12"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-file": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "gen/handlers.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "a",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "gone-import": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-in-list": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:2",
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-object": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:5",
+      "main.js:7"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-own-package": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-package": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-returned": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "gone-text": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:3",
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "a",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "gone-wrapper": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x",
+     "at": [
+      "main.js:2",
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'y'"
+  }
+ },
+ "handler-named": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "a",
+     "at": [
+      "main.js:8",
+      "main.js:25"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "b",
+     "at": [
+      "main.js:14",
+      "main.js:26"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "c",
+     "at": [
+      "main.js:27"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call4": {
+   "hits": [
+    {
+     "channel": "d",
+     "at": [
+      "main.js:8",
+      "main.js:28"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call5": {
+   "hits": [
+    {
+     "channel": "e",
+     "at": [
+      "main.js:14",
+      "main.js:29"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "list-chosen": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "a",
+     "at": [
+      "main.js:6"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'b'"
+  }
+ },
+ "list-filled-elsewhere": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "own",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "other",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "table:own",
+     "at": [
+      "main.js:5"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call4": {
+   "hits": [
+    {
+     "channel": "table:extra",
+     "at": [
+      "main.js:5"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "list-filled": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "pushed",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "first",
+     "at": [
+      "main.js:8"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "added",
+     "at": [
+      "main.js:8"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call4": {
+   "hits": [
+    {
+     "channel": "made",
+     "at": [
+      "main.js:15"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "listeners-exclusive": {
+  "main.js#sendUp": {
+   "hits": [
+    {
+     "channel": "up",
+     "at": [
+      "preload.js:4",
+      "preload.js:17"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "main.js#sendDown": {
+   "hits": [
+    {
+     "channel": "down",
+     "at": [
+      "preload.js:10",
+      "preload.js:12",
+      "preload.js:17"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "main.js#sendBoth": {
+   "hits": [
+    {
+     "channel": "both",
+     "at": [
+      "preload.js:13",
+      "preload.js:17"
+     ]
+    },
+    {
+     "channel": "both",
+     "at": [
+      "preload.js:14",
+      "preload.js:17"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "main.js#sendSome": {
+   "hits": [],
+   "failure": ""
+  }
+ },
+ "made-by-itself": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "a:x",
+     "at": [
+      "main.js:4",
+      "main.js:6"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "a:b:y",
+     "at": [
+      "main.js:4",
+      "main.js:7"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "made-in-turn": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "x-a:one",
+     "at": [
+      "main.js:3",
+      "main.js:8"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "x-b:two",
+     "at": [
+      "main.js:3",
+      "main.js:10"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [],
+   "failure": "No handler registered for 'x-a:two'"
+  },
+  "preload.js#call4": {
+   "hits": [
+    {
+     "channel": "x-c:three",
+     "at": [
+      "main.js:3",
+      "main.js:12"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call5": {
+   "hits": [
+    {
+     "channel": "x-b:ping",
+     "at": [
+      "main.js:3",
+      "main.js:4",
+      "main.js:7",
+      "main.js:9"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "made-twice-class": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "files:get",
+     "at": [
+      "main.js:7",
+      "main.js:12"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "users:get",
+     "at": [
+      "main.js:7",
+      "main.js:13"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "users:list",
+     "at": [
+      "main.js:7",
+      "main.js:14"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call4": {
+   "hits": [],
+   "failure": "No handler registered for 'files:list'"
+  }
+ },
+ "made-twice": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "files:list",
+     "at": [
+      "main.js:2",
+      "main.js:5"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "users:get",
+     "at": [
+      "main.js:2",
+      "main.js:6"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [],
+   "failure": "No handler registered for 'users:list'"
+  },
+  "preload.js#call4": {
+   "hits": [],
+   "failure": "No handler registered for 'files:get'"
+  }
+ },
+ "member-names": {
+  "page.js#callGet": {
+   "hits": [
+    {
+     "channel": "item:get",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callFind": {
+   "hits": [
+    {
+     "channel": "item:find",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callNames": {
+   "hits": [],
+   "failure": ""
+  },
+  "page.js#callThen": {
+   "hits": [
+    {
+     "channel": "item:get",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "never-called": {
+  "preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'never'"
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'through'"
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "late",
+     "at": [
+      "late.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call4": {
+   "hits": [],
+   "failure": "No handler registered for 'forgotten'"
+  }
+ },
+ "other-way": {
+  "preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'heard'"
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "heard",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "page-unread": {
+  "page.js#callTheme": {
+   "hits": [
+    {
+     "channel": "theme",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callZoom": {
+   "hits": [
+    {
+     "channel": "zoom",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "removed-handler": {
+  "preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'gone'"
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "again",
+     "at": [
+      "main.js:6"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "end",
+     "at": [
+      "main.js:7"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call4": {
+   "hits": [
+    {
+     "channel": "one",
+     "at": [
+      "main.js:11"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call5": {
+   "hits": [],
+   "failure": ""
+  },
+  "preload.js#call6": {
+   "hits": [],
+   "failure": "No handler registered for 'loop'"
+  },
+  "preload.js#call7": {
+   "hits": [
+    {
+     "channel": "quit",
+     "at": [
+      "main.js:21"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "script-beside": {
+  "preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'x'"
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "a",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "second-message": {
+  "page.js#callChain": {
+   "hits": [
+    {
+     "channel": "one",
+     "at": [
+      "main.js:2"
+     ]
+    },
+    {
+     "channel": "two",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callOnly": {
+   "hits": [
+    {
+     "channel": "one",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "service-container": {
+  "preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'none'"
+  },
+  "main.js#sendShown": {
+   "hits": [
+    {
+     "channel": "shown",
+     "at": [
+      "preload.js:8",
+      "preload.js:11"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "service-object": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "files:list",
+     "at": [
+      "main.js:8",
+      "main.js:11"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "main.js#sendShown": {
+   "hits": [
+    {
+     "channel": "shown",
+     "at": [
+      "preload.js:9",
+      "preload.js:15",
+      "preload.js:18"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "main.js#sendHidden": {
+   "hits": [],
+   "failure": ""
+  }
+ },
+ "switch-on-channel": {
+  "page.js#callGood": {
+   "hits": [
+    {
+     "channel": "good",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "page.js#callBad": {
+   "hits": [],
+   "failure": ""
+  }
+ },
+ "text-elsewhere": {
+  "preload.js#call1": {
+   "hits": [],
+   "failure": ""
+  }
+ },
+ "two-senders": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "good",
+     "at": [
+      "main.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "bad",
+     "at": [
+      "main.js:3"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "under-condition": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "a",
+     "at": [
+      "main.js:4"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [],
+   "failure": "No handler registered for 'b'"
+  },
+  "preload.js#call3": {
+   "hits": [],
+   "failure": "No handler registered for 'mac'"
+  },
+  "preload.js#call4": {
+   "hits": [
+    {
+     "channel": "rest",
+     "at": [
+      "main.js:7"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call5": {
+   "hits": [],
+   "failure": "No handler registered for 'c'"
+  },
+  "preload.js#call6": {
+   "hits": [
+    {
+     "channel": "once",
+     "at": [
+      "main.js:15",
+      "main.js:17"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call7": {
+   "hits": [
+    {
+     "channel": "e",
+     "at": [
+      "main.js:21"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call8": {
+   "hits": [
+    {
+     "channel": "f",
+     "at": [
+      "main.js:23"
+     ]
+    }
+   ],
+   "failure": ""
+  }
+ },
+ "value-second-name": {
+  "preload.js#call1": {
+   "hits": [
+    {
+     "channel": "one:x",
+     "at": [
+      "main.js:5"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "two:x",
+     "at": [
+      "main.js:12",
+      "main.js:17"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [
+    {
+     "channel": "three:x",
+     "at": [
+      "main.js:12",
+      "main.js:20"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call4": {
+   "hits": [],
+   "failure": "No handler registered for 'none:x'"
+  }
+ },
+ "way-to-the-top": {
+  "preload.js#call1": {
+   "hits": [],
+   "failure": "No handler registered for 'mac'"
+  },
+  "preload.js#call2": {
+   "hits": [
+    {
+     "channel": "all",
+     "at": [
+      "main.js:8",
+      "main.js:11"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call3": {
+   "hits": [],
+   "failure": "No handler registered for 'old'"
+  },
+  "preload.js#call4": {
+   "hits": [],
+   "failure": "No handler registered for 'flag'"
+  },
+  "preload.js#call5": {
+   "hits": [],
+   "failure": "No handler registered for 'activate'"
+  },
+  "preload.js#call6": {
+   "hits": [
+    {
+     "channel": "more",
+     "at": [
+      "more.js:2"
+     ]
+    }
+   ],
+   "failure": ""
+  },
+  "preload.js#call7": {
+   "hits": [],
+   "failure": "No handler registered for 'file'"
+  },
+  "preload.js#call8": {
+   "hits": [],
+   "failure": "No handler registered for 'chosen'"
+  }
+ }
+}

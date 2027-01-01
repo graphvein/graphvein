@@ -55,7 +55,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fcolor",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -186,7 +186,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#POST%20%2Fcolor",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -316,7 +316,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Femployee",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -465,7 +465,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Ffilter",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -609,7 +609,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Flater",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -726,7 +726,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fobject",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -865,7 +865,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#POST%20%2Fperson",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1013,7 +1013,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fpin",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1155,7 +1155,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fproduces",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1272,7 +1272,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fraw",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1413,7 +1413,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#POST%20%2Ftag",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1536,7 +1536,7 @@
           ],
           "resolution": "literal",
           "route": "route:src/main/java/com/example/values/ValuesController.java#GET%20%2Fwild",
-          "rule": "Spring MVC routes, SM rows (ADR 0118)",
+          "rule": "Spring MVC routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

@@ -227,3 +227,16 @@ func TestNameSigns(t *testing.T) {
 		}
 	}
 }
+
+func TestNamesSecret(t *testing.T) {
+	for value, want := range map[string]bool{
+		"password": true, "jwt-secret": true, "accessToken": true, "dbpassword": true, "userpasswords": true, "accesstoken": true, "DB_PASSWORD": true,
+		"api_key": true, "encryption_key": true, "my-app-secret": true, "jwtsecret": true, "secretkey": true,
+		"summertokenrain": false, "iloveapikeys": false, "gojwtcfjqfbvmo": false, "wdgetbbdmjwttd": false, "Gojwtcfjq": false, "xpwdq-rain": false,
+		"dbuser": false, "shop": false, "": false,
+	} {
+		if got := NamesSecret(value); got != want {
+			t.Errorf("%q: %v", value, got)
+		}
+	}
+}

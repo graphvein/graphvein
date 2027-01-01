@@ -1,0 +1,11 @@
+import { TRPCError } from "@trpc/server";
+import { open, user } from "./trpc";
+export const deflt = (resolve: any, proc: any = open) => proc.query(resolve);
+export const obj = ({ proc, resolve }: any) => proc.query(({ ctx }: any) => resolve({ ctx }));
+export const optional = (proc: any, resolve: any, opts: any) => proc.query(({ ctx }: any) => { if (opts.auth && !ctx.session) throw new TRPCError({ code: "UNAUTHORIZED" }); return resolve(); });
+export const flagged = (proc: any, auth: boolean) => proc.query(({ ctx }: any) => { if (auth) { if (!ctx.session) throw new TRPCError({ code: "UNAUTHORIZED" }); } return 1; });
+export const eats = (proc: any, resolve: any) => proc.query(async (o: any) => { try { return await resolve(o); } catch { return []; } });
+export const pick = (secure: boolean) => { if (secure) return user; return open; };
+export const pick2 = (secure: boolean) => (secure ? user : open);
+export const crud = (proc: any) => ({ list: proc.query(() => []), add: proc.mutation(() => 1) });
+export const never = (proc: any, resolve: any) => proc.query(async (o: any) => { if (process.env.X) return 1; return resolve(o); });

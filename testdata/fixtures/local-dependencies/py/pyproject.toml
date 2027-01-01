@@ -1,0 +1,8 @@
+[project]
+name = "py"
+version = "0.1.0"
+dependencies = ["dep", "near2", "requests"]
+
+[tool.uv.sources]
+dep = { path = "vendor/dep" }
+near2 = { path = "libs/near2" }

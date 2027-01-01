@@ -3,9 +3,7 @@ package angular
 
 import (
 	"fmt"
-	"os"
 	"path"
-	"path/filepath"
 	"sort"
 	"strings"
 
@@ -14,6 +12,7 @@ import (
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/template"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/outside"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -507,7 +506,7 @@ func (l *linker) componentTemplate(d *declaration) {
 			t["status"] = "missing"
 			message := "template file is absent: " + p
 			if l.root != "" {
-				if _, err := os.Stat(filepath.Join(l.root, filepath.FromSlash(p))); err == nil {
+				if _, err := outside.Stat(l.root, p); err == nil {
 					message = "template file exists but is not scanned: " + p
 					if source := clients.ExclusionSource(p, l.sources); source != "" {
 						message = "template file is excluded by " + source + ": " + p

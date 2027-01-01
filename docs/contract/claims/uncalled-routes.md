@@ -91,7 +91,7 @@ count.
 | UC-R1 | `ambiguous` | matches several routes, this one among them | the call has status `ambiguous` and names the route as a candidate |
 | UC-R2 | `same_path_not_linked` | has this route's path, but was not linked to it | the whole path is known and fits |
 | UC-R3 | `base_not_known` | ends in this route's path; what comes before it is not known | the address starts with an expression that is not known, and the known rest is the route's path or its end |
-| UC-R4 | `route_prefix_not_known` | ends in the known part of this route's path; the route's prefix is not known | the route has an `unresolved_prefix_paths` entry the call's path ends in |
+| UC-R4 | `route_prefix_not_known` | ends in the known part of this route's path; the route's prefix is not known | the call's path ends in an `unresolved_prefix_paths` entry of the route, or in the route's own pattern where nothing readable mounts it (row UP-27 of [unknown-prefix-paths](unknown-prefix-paths.md)) |
 | UC-R5 | `start_may_be_removed` | ends in this route's path; a gateway or proxy may remove the part before it | the route's path is the end of the call's; a proxy that rewrites need not be described in the repository |
 | UC-R6 | `client_not_read` | fits this route's path, but its client is not read | a site of the client table with a known path that fits by UC-R2 to UC-R5 or UC-R8 |
 | UC-R7 | `helper_call_sites` | is a request helper that gets its address as an argument, and not all its call sites are followed | rows UC-H1, UC-H2 and UC-H4, and the part of the address the helper itself writes fits the route by UC-R2 to UC-R5 or UC-R8 |

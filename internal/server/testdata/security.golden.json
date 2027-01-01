@@ -4,7 +4,7 @@
   "first": [
     {
       "assumption": "passwords.by_name",
-      "confidence": 0.9,
+      "confidence": 0.6,
       "detail": "`DB_PASSWORD` in app/deploy.sh:2, `password` in app/deploy.sh:4, `jwtSecret` in app/main.go:3, `dsn` in app/main.go:5 and 17 more",
       "id": "passwords.code",
       "keys": [
@@ -37,7 +37,7 @@
     },
     {
       "assumption": "passwords.by_name",
-      "confidence": 0.9,
+      "confidence": 0.6,
       "detail": "`POSTGRES_PASSWORD` line 6, `DATABASE_URL` line 13, `SESSION_SECRET` line 18, `CACHE_URL` line 19 and 1 more",
       "id": "passwords.file:compose.yml",
       "keys": [
@@ -54,7 +54,7 @@
     },
     {
       "assumption": "passwords.by_name",
-      "confidence": 0.9,
+      "confidence": 0.6,
       "detail": "`TEST_UTILS_TOKEN` line 2, `MAIL_PASSWORD` line 3, `ADMIN_PASSWORD` line 4, `API_KEY_ACME` line 11",
       "id": "passwords.file:.env",
       "keys": [
@@ -145,11 +145,11 @@
       "about": "Graphvein shows the name and the place of a value, never the value. It doesn't know whether a value is in use.",
       "assumptions": [
         {
-          "confidence": 0.9,
+          "confidence": 0.6,
           "count": 57,
           "id": "passwords.by_name",
           "judged": 60,
-          "right": 57,
+          "right": 46,
           "text": "Graphvein recognises passwords by their name and form, so a place may hold something else."
         }
       ],
@@ -206,7 +206,7 @@
       "rows": [
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": ".env",
           "form": "fixed_value",
           "group": "deployment",
@@ -214,11 +214,12 @@
           "line": 2,
           "name": "TEST_UTILS_TOKEN",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:.env#.env"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": ".env",
           "form": "fixed_value",
           "group": "deployment",
@@ -226,11 +227,12 @@
           "line": 3,
           "name": "MAIL_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:.env#.env"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": ".env",
           "form": "fixed_value",
           "group": "deployment",
@@ -238,11 +240,12 @@
           "line": 4,
           "name": "ADMIN_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:.env#.env"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": ".env",
           "form": "fixed_value",
           "group": "deployment",
@@ -250,11 +253,12 @@
           "line": 11,
           "name": "API_KEY_ACME",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:.env#.env"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": ".env.example",
           "form": "fixed_value",
           "group": "example",
@@ -262,11 +266,12 @@
           "line": 3,
           "name": "DB_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:.env.example#.env.example"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": ".github/workflows/ci.yml",
           "form": "fixed_value",
           "group": "ci",
@@ -274,11 +279,12 @@
           "line": 9,
           "name": "ADMIN_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:.github/workflows/ci.yml#.github%2Fworkflows%2Fci.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": ".github/workflows/ci.yml",
           "form": "fixed_value",
           "group": "ci",
@@ -286,11 +292,12 @@
           "line": 13,
           "name": "PGPASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:.github/workflows/ci.yml#.github%2Fworkflows%2Fci.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": ".github/workflows/ci.yml",
           "form": "fixed_value",
           "group": "ci",
@@ -298,11 +305,12 @@
           "line": 16,
           "name": "",
           "provenance": "inferred",
-          "row": "SO-25"
+          "row": "SO-25",
+          "source": "file:.github/workflows/ci.yml#.github%2Fworkflows%2Fci.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "Dockerfile",
           "form": "fixed_value",
           "group": "deployment",
@@ -310,11 +318,12 @@
           "line": 3,
           "name": "SESSION_SECRET",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:Dockerfile#Dockerfile"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "Dockerfile",
           "form": "fixed_value",
           "group": "deployment",
@@ -322,11 +331,12 @@
           "line": 4,
           "name": "DB_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:Dockerfile#Dockerfile"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "Dockerfile",
           "form": "address",
           "group": "deployment",
@@ -337,11 +347,12 @@
             "passwords.local"
           ],
           "provenance": "inferred",
-          "row": "SO-3"
+          "row": "SO-3",
+          "source": "file:Dockerfile#Dockerfile"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "app/deploy.sh",
           "form": "fixed_value",
           "group": "code",
@@ -349,11 +360,12 @@
           "line": 2,
           "name": "DB_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:app/deploy.sh#app%2Fdeploy.sh"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "app/deploy.sh",
           "form": "fixed_value",
           "group": "code",
@@ -361,11 +373,12 @@
           "line": 4,
           "name": "password",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:app/deploy.sh#app%2Fdeploy.sh"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "app/main.go",
           "form": "fixed_value",
           "group": "code",
@@ -373,11 +386,12 @@
           "line": 3,
           "name": "jwtSecret",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:app/main.go#app%2Fmain.go"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "app/main.go",
           "form": "address",
           "group": "code",
@@ -388,11 +402,12 @@
             "passwords.local"
           ],
           "provenance": "inferred",
-          "row": "SO-3"
+          "row": "SO-3",
+          "source": "file:app/main.go#app%2Fmain.go"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "app/main.go",
           "form": "address",
           "group": "code",
@@ -400,11 +415,12 @@
           "line": 7,
           "name": "",
           "provenance": "inferred",
-          "row": "SO-3"
+          "row": "SO-3",
+          "source": "file:app/main.go#app%2Fmain.go"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "app/security.py",
           "form": "fixed_value",
           "group": "code",
@@ -412,11 +428,12 @@
           "line": 7,
           "name": "SECRET_KEY",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:app/security.py#app%2Fsecurity.py"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "app/security.py",
           "form": "fixed_value",
           "group": "code",
@@ -428,11 +445,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "API_TOKEN"
+          "setting": "API_TOKEN",
+          "source": "file:app/security.py#app%2Fsecurity.py"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "compose.yml",
           "form": "fixed_value",
           "group": "deployment",
@@ -440,11 +458,12 @@
           "line": 6,
           "name": "POSTGRES_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:compose.yml#compose.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "compose.yml",
           "form": "address",
           "group": "deployment",
@@ -452,11 +471,12 @@
           "line": 13,
           "name": "DATABASE_URL",
           "provenance": "inferred",
-          "row": "SO-3"
+          "row": "SO-3",
+          "source": "file:compose.yml#compose.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "compose.yml",
           "form": "fixed_value",
           "group": "deployment",
@@ -468,11 +488,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "SESSION_SECRET"
+          "setting": "SESSION_SECRET",
+          "source": "file:compose.yml#compose.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "compose.yml",
           "form": "address",
           "group": "deployment",
@@ -485,11 +506,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "CACHE_URL"
+          "setting": "CACHE_URL",
+          "source": "file:compose.yml#compose.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "compose.yml",
           "form": "fixed_value",
           "group": "deployment",
@@ -497,11 +519,12 @@
           "line": 22,
           "name": "admin-password",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:compose.yml#compose.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "config/application.properties",
           "form": "fixed_value",
           "group": "deployment",
@@ -509,11 +532,12 @@
           "line": 1,
           "name": "spring.datasource.password",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:config/application.properties#config%2Fapplication.properties"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "config/application.properties",
           "form": "fixed_value",
           "group": "deployment",
@@ -525,11 +549,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "MAIL_PASSWORD"
+          "setting": "MAIL_PASSWORD",
+          "source": "file:config/application.properties#config%2Fapplication.properties"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "config/application.yml",
           "form": "fixed_value",
           "group": "deployment",
@@ -541,11 +566,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "my-app.api-secret"
+          "setting": "my-app.api-secret",
+          "source": "file:config/application.yml#config%2Fapplication.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "config/application.yml",
           "form": "fixed_value",
           "group": "deployment",
@@ -553,11 +579,12 @@
           "line": 6,
           "name": "",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:config/application.yml#config%2Fapplication.yml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "forms/Main.java",
           "form": "fixed_value",
           "group": "code",
@@ -569,11 +596,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "JAVA_SECRET"
+          "setting": "JAVA_SECRET",
+          "source": "file:forms/Main.java#forms%2FMain.java"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "forms/main.rs",
           "form": "fixed_value",
           "group": "code",
@@ -585,11 +613,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "RUST_SECRET"
+          "setting": "RUST_SECRET",
+          "source": "file:forms/main.rs#forms%2Fmain.rs"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "forms/main.tf",
           "form": "fixed_value",
           "group": "deployment",
@@ -597,11 +626,12 @@
           "line": 3,
           "name": "db_password",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:forms/main.tf#forms%2Fmain.tf"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "forms/settings.php",
           "form": "fixed_value",
           "group": "code",
@@ -609,11 +639,12 @@
           "line": 2,
           "name": "AUTH_SECRET",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:forms/settings.php#forms%2Fsettings.php"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "forms/settings.php",
           "form": "fixed_value",
           "group": "code",
@@ -621,11 +652,12 @@
           "line": 3,
           "name": "password",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:forms/settings.php#forms%2Fsettings.php"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "forms/users.py",
           "form": "fixed_value",
           "group": "code",
@@ -633,11 +665,12 @@
           "line": 5,
           "name": "",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:forms/users.py#forms%2Fusers.py"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "forms/users.py",
           "form": "fixed_value",
           "group": "code",
@@ -649,11 +682,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "QUEUE_PASSWORD"
+          "setting": "QUEUE_PASSWORD",
+          "source": "file:forms/users.py#forms%2Fusers.py"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/.env.docker",
           "form": "fixed_value",
           "group": "example",
@@ -661,11 +695,12 @@
           "line": 1,
           "name": "DB_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:judged/.env.docker#judged%2F.env.docker"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/Makefile",
           "form": "fixed_value",
           "group": "code",
@@ -673,11 +708,12 @@
           "line": 6,
           "name": "API_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:judged/Makefile#judged%2FMakefile"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/api/openapi.json",
           "form": "fixed_value",
           "group": "documentation",
@@ -685,11 +721,12 @@
           "line": 3,
           "name": "password",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:judged/api/openapi.json#judged%2Fapi%2Fopenapi.json"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/api/requests/users-update.json",
           "form": "fixed_value",
           "group": "documentation",
@@ -697,11 +734,12 @@
           "line": 1,
           "name": "password",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:judged/api/requests/users-update.json#judged%2Fapi%2Frequests%2Fusers-update.json"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/apidocs.go",
           "form": "fixed_value",
           "group": "documentation",
@@ -709,11 +747,12 @@
           "line": 9,
           "name": "token",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:judged/apidocs.go#judged%2Fapidocs.go"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/ci/custom-config.yaml",
           "form": "fixed_value",
           "group": "ci",
@@ -721,11 +760,12 @@
           "line": 1,
           "name": "password",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:judged/ci/custom-config.yaml#judged%2Fci%2Fcustom-config.yaml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/code_samples/post.js",
           "form": "fixed_value",
           "group": "documentation",
@@ -733,11 +773,12 @@
           "line": 1,
           "name": "password",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:judged/code_samples/post.js#judged%2Fcode_samples%2Fpost.js"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/lint.yaml",
           "form": "fixed_value",
           "group": "ci",
@@ -745,11 +786,12 @@
           "line": 1,
           "name": "password",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:judged/lint.yaml#judged%2Flint.yaml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/settings.properties",
           "form": "fixed_value",
           "group": "deployment",
@@ -757,11 +799,12 @@
           "line": 3,
           "name": "NEXT_PRIVATE_SMTP_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:judged/settings.properties#judged%2Fsettings.properties"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "judged/settings.properties",
           "form": "fixed_value",
           "group": "deployment",
@@ -769,11 +812,12 @@
           "line": 4,
           "name": "SECRET_KEY_BASE",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:judged/settings.properties#judged%2Fsettings.properties"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "k8s/app.yaml",
           "form": "fixed_value",
           "group": "deployment",
@@ -781,11 +825,12 @@
           "line": 6,
           "name": "dbPassword",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:k8s/app.yaml#k8s%2Fapp.yaml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "k8s/app.yaml",
           "form": "fixed_value",
           "group": "deployment",
@@ -793,11 +838,12 @@
           "line": 17,
           "name": "ADMIN_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:k8s/app.yaml#k8s%2Fapp.yaml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "k8s/chart.yaml",
           "form": "fixed_value",
           "group": "deployment",
@@ -805,11 +851,12 @@
           "line": 3,
           "name": "rootPassword",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:k8s/chart.yaml#k8s%2Fchart.yaml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "k8s/list.yaml",
           "form": "fixed_value",
           "group": "deployment",
@@ -817,11 +864,12 @@
           "line": 3,
           "name": "POSTGRES_PASSWORD",
           "provenance": "inferred",
-          "row": "SO-6"
+          "row": "SO-6",
+          "source": "file:k8s/list.yaml#k8s%2Flist.yaml"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "src/login.tsx",
           "form": "fixed_value",
           "group": "code",
@@ -832,11 +880,12 @@
             "passwords.condition"
           ],
           "provenance": "inferred",
-          "row": "SO-5"
+          "row": "SO-5",
+          "source": "file:src/login.tsx#src%2Flogin.tsx"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "src/settings.ts",
           "form": "fixed_value",
           "group": "code",
@@ -848,11 +897,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "APP_SECRET"
+          "setting": "APP_SECRET",
+          "source": "file:src/settings.ts#src%2Fsettings.ts"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "src/settings.ts",
           "form": "fixed_value",
           "group": "code",
@@ -864,11 +914,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "API_TOKEN"
+          "setting": "API_TOKEN",
+          "source": "file:src/settings.ts#src%2Fsettings.ts"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "src/settings.ts",
           "form": "fixed_value",
           "group": "code",
@@ -876,11 +927,12 @@
           "line": 6,
           "name": "api_key",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:src/settings.ts#src%2Fsettings.ts"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "src/settings.ts",
           "form": "address",
           "group": "code",
@@ -888,11 +940,12 @@
           "line": 7,
           "name": "",
           "provenance": "inferred",
-          "row": "SO-3"
+          "row": "SO-3",
+          "source": "file:src/settings.ts#src%2Fsettings.ts"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "src/settings.ts",
           "form": "fixed_value",
           "group": "code",
@@ -900,11 +953,12 @@
           "line": 8,
           "name": "password",
           "provenance": "inferred",
-          "row": "SO-4"
+          "row": "SO-4",
+          "source": "file:src/settings.ts#src%2Fsettings.ts"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "src/settings.ts",
           "form": "fixed_value",
           "group": "code",
@@ -916,11 +970,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-7",
-          "setting": "JWT_SECRET"
+          "setting": "JWT_SECRET",
+          "source": "file:src/settings.ts#src%2Fsettings.ts"
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "compose.yml",
           "form": "fixed_value",
           "group": "deployment",
@@ -932,11 +987,12 @@
           ],
           "provenance": "inferred",
           "row": "SO-6",
+          "source": "file:compose.yml#compose.yml",
           "to_replace": true
         },
         {
           "assumption": "passwords.by_name",
-          "confidence": 0.9,
+          "confidence": 0.6,
           "file": "forms/names.ts",
           "form": "fixed_value",
           "group": "code",
@@ -948,6 +1004,7 @@
           ],
           "provenance": "inferred",
           "row": "SO-4",
+          "source": "file:forms/names.ts#forms%2Fnames.ts",
           "to_replace": true
         }
       ],
@@ -1057,6 +1114,7 @@
           "published": "6379",
           "row": "SO-12",
           "service": "cache",
+          "source": "file:compose.override.yml#compose.override.yml",
           "target": "6379"
         },
         {
@@ -1074,6 +1132,7 @@
           "published": "5432",
           "row": "SO-12",
           "service": "db",
+          "source": "file:compose.yml#compose.yml",
           "target": "5432"
         },
         {
@@ -1089,6 +1148,7 @@
           "published": "8080",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80"
         },
         {
@@ -1104,6 +1164,7 @@
           "published": "8081",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80"
         },
         {
@@ -1125,6 +1186,7 @@
           "published": "8082",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80"
         },
         {
@@ -1142,6 +1204,7 @@
           "published": "8083",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80",
           "unset": [
             "BIND_ADDRESS"
@@ -1162,6 +1225,7 @@
           "published": "",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80",
           "unset": [
             "WEB_PORT"
@@ -1186,6 +1250,7 @@
           "published": "8084",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80"
         },
         {
@@ -1204,6 +1269,7 @@
           "published": "",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "",
           "unset": [
             "SAME_PORT"
@@ -1225,6 +1291,7 @@
           "published": "8085",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80"
         },
         {
@@ -1242,6 +1309,7 @@
           "published": "3000-3005",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "3000-3005"
         },
         {
@@ -1260,6 +1328,7 @@
           "published": "",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "9000"
         },
         {
@@ -1275,6 +1344,7 @@
           "published": "8086",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80"
         },
         {
@@ -1290,6 +1360,7 @@
           "published": "8087",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80"
         },
         {
@@ -1307,6 +1378,7 @@
           "published": "8088",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80"
         },
         {
@@ -1324,6 +1396,7 @@
           "published": "8089",
           "row": "SO-12",
           "service": "app",
+          "source": "file:compose.yml#compose.yml",
           "target": "80",
           "unset": [
             "HOST_IP"
@@ -1342,6 +1415,7 @@
           "published": "6379",
           "row": "SO-12",
           "service": "cache",
+          "source": "file:compose.yml#compose.yml",
           "target": "6379"
         },
         {
@@ -1358,6 +1432,7 @@
           "published": "",
           "row": "SO-19",
           "service": "agent",
+          "source": "file:compose.yml#compose.yml",
           "target": ""
         },
         {
@@ -1375,6 +1450,7 @@
           "published": "5434",
           "row": "SO-12",
           "service": "db",
+          "source": "file:stack/compose.bound.yml#stack%2Fcompose.bound.yml",
           "target": "5432"
         },
         {
@@ -1393,6 +1469,7 @@
           "published": "6379",
           "row": "SO-12",
           "service": "cache",
+          "source": "file:stack/compose.override.yml#stack%2Fcompose.override.yml",
           "target": "6379"
         },
         {
@@ -1413,6 +1490,7 @@
           "published": "",
           "row": "SO-19",
           "service": "open",
+          "source": "file:stack/compose.yml#stack%2Fcompose.yml",
           "target": ""
         },
         {
@@ -1429,6 +1507,7 @@
           "published": "9200",
           "row": "SO-12",
           "service": "unknown",
+          "source": "file:stack/compose.yml#stack%2Fcompose.yml",
           "target": "9200",
           "unset": [
             "NETWORK"
@@ -1449,6 +1528,7 @@
           "published": "5433",
           "row": "SO-12",
           "service": "db",
+          "source": "file:stack/db.yml#stack%2Fdb.yml",
           "target": "5432"
         }
       ],

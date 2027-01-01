@@ -10,7 +10,7 @@
     {
       "code": "unresolved_calls",
       "file": "supabase/functions/notify/index.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "message": "10 calls could not be resolved without a type checker (external=2, unknown=8)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -30,6 +30,25 @@
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/notify/index.ts",
+          "span": {
+            "end_column": 74,
+            "end_line": 12,
+            "start_column": 66,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:supabase/functions/notify/index.ts#supabase%2Ffunctions%2Fnotify%2Findex.ts",
+      "target": "function:supabase/functions/notify/index.ts#latest",
+      "type": "edge"
+    },
     {
       "confidence": 0.6,
       "evidence": [
@@ -489,6 +508,14 @@
     {
       "attributes": {
         "precision": "precise",
+        "role_signs": {
+          "servers": [
+            {
+              "call": "serve",
+              "file": "supabase/functions/notify/index.ts"
+            }
+          ]
+        },
         "supabase_access": [
           {
             "assumes": [
@@ -522,9 +549,39 @@
             "tool": "supabase"
           }
         ],
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 3,
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 8,
         "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "createClient",
+            "span": {
+              "end_column": 96,
+              "end_line": 3,
+              "start_column": 17,
+              "start_line": 3
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 58,
+              "end_line": 3,
+              "start_column": 30,
+              "start_line": 3
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 94,
+              "end_line": 3,
+              "start_column": 61,
+              "start_line": 3
+            }
+          },
           {
             "caller": "function:supabase/functions/notify/index.ts#latest",
             "name": "limit",
@@ -553,6 +610,26 @@
               "end_line": 6,
               "start_column": 25,
               "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 2,
+              "end_line": 13,
+              "start_column": 0,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": null,
+            "name": "rpc",
+            "span": {
+              "end_column": 52,
+              "end_line": 11,
+              "start_column": 25,
+              "start_line": 11
             }
           }
         ]

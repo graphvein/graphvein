@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "login_checks": {
@@ -37,7 +37,7 @@
           "cause": "handler",
           "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
         },
-        "routes": 5
+        "routes": 3
       },
       {
         "id": "r-3d52fa5e",
@@ -45,7 +45,7 @@
           "cause": "unread",
           "text": "Graphvein couldn't read all code that runs before this procedure."
         },
-        "routes": 3
+        "routes": 1
       }
     ]
   },
@@ -595,9 +595,9 @@
           "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20posts",
           "line": 30,
           "login_check": {
-            "reason_id": "r-58b6b52b",
+            "reason_id": "r-d415726d",
             "state": "not_known",
-            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
           },
           "name": "PROCEDURE posts",
           "path": "tag.posts",
@@ -619,9 +619,9 @@
           "id": "rpc_procedure:src/server/routers/tag.ts#tagRouter.PROCEDURE%20related",
           "line": 31,
           "login_check": {
-            "reason_id": "r-58b6b52b",
+            "reason_id": "r-d415726d",
             "state": "not_known",
-            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+            "why": "Graphvein found no place that serves this procedure's router. A login check there isn't listed."
           },
           "name": "PROCEDURE related",
           "path": "tag.related",

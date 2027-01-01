@@ -1,0 +1,23 @@
+{
+ "commands": {
+  "main.ts#cliForge": [
+   {
+    "path": [
+     "forge"
+    ]
+   },
+   {
+    "path": [
+     "forge",
+     "build"
+    ]
+   },
+   {
+    "path": [
+     "forge",
+     "watch"
+    ]
+   }
+  ]
+ }
+}

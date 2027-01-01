@@ -448,7 +448,7 @@ function AddFlow({ state, initialPath }: { state: WorkspaceState; initialPath: s
       } else if (c.outcome === "registered" && c.entry !== null) {
         const id = c.entry;
         const entry = findEntry(state, id);
-        const empty = entry !== undefined && needsIndex(entry);
+        const empty = entry !== undefined && needsIndex(entry)?.action === "Index it";
         title = "Already in the workspace";
         body = (
           <p className="m-0" data-testid="add-registered">

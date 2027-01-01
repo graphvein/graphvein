@@ -188,6 +188,9 @@ func computeLeftOutFolders(h *apiHandler, q url.Values) (readFunc, error) {
 		if err != nil {
 			return nil, badRequest("reading graphvein.yaml: %v", err)
 		}
+		if cfg.Tests, err = rd.testRules(cfg.Tests); err != nil {
+			return nil, err
+		}
 		test := func(folder string) *bool {
 			t := testscope.ClassifyFolder(folder, cfg.Tests) == testscope.Test
 			return &t

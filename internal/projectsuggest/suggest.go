@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -61,6 +62,10 @@ type Proposal struct {
 	Select Selector `json:"select"`
 	// Evidence: the consumer's addresses, then the provider's ports.
 	Evidence []Evidence `json:"evidence"`
+	// Question and Caution are set when the evidence does not show that the
+	// provider is the right one: what to answer before accepting, and why.
+	Question string `json:"question,omitempty"`
+	Caution  string `json:"caution,omitempty"`
 	// Declared is set when the consumer already has a consumes entry for
 	// this provider; accepting is refused (edit that entry instead), since
 	// the manifest allows one entry per provider.
@@ -157,6 +162,9 @@ type state struct {
 // the selector names what the calls record. The zero value holds no index.
 type Calls struct {
 	members map[string]*projectlink.Member
+	// descriptions are the API descriptions whose server the stored link pass
+	// could not tell.
+	descriptions []projectlink.UnplacedDescription
 }
 
 // ReadCalls reads every member's stored index of p from st (only reads).
@@ -172,6 +180,11 @@ func ReadCalls(ctx context.Context, st store.Store, p config.Project) (Calls, er
 			c.members[m.Repository] = m
 		}
 	}
+	view, err := projectlink.ReadView(ctx, st, p)
+	if err != nil {
+		return Calls{}, err
+	}
+	c.descriptions = projectlink.UnplacedDescriptions(view.Set)
 	return c, nil
 }
 
@@ -476,6 +489,13 @@ func (s *state) result() Result {
 		p.Declared = s.declared(*p)
 		out.Proposals = append(out.Proposals, *p)
 	}
+	for _, d := range s.calls.descriptions {
+		// An entry that an address proposes covers the description too.
+		if p, ok := s.description(d); ok && !slices.ContainsFunc(out.Proposals, func(o Proposal) bool { return o.Member == p.Member && o.Provider == p.Provider }) {
+			p.Number = len(out.Proposals) + 1
+			out.Proposals = append(out.Proposals, p)
+		}
+	}
 	if out.Unmatched == nil {
 		out.Unmatched = []Unmatched{}
 	}
@@ -493,6 +513,32 @@ func (s *state) result() Result {
 		out.Unread = []Unread{}
 	}
 	return out
+}
+
+// description applies row SG-M6: the proposal of an API description whose
+// matching operations all have a route in exactly one other member.
+func (s *state) description(d projectlink.UnplacedDescription) (Proposal, bool) {
+	if d.Matching == 0 || len(d.Providers) != 1 {
+		return Proposal{}, false
+	}
+	provider := d.Providers[0]
+	names := map[string]bool{}
+	for _, m := range s.project.Members {
+		names[m.Repository] = true
+	}
+	if !names[provider] || !names[d.Repository] {
+		// Named by a pass of an earlier manifest.
+		return Proposal{}, false
+	}
+	p := Proposal{Matches: []string{RowMatchDescription}, Member: d.Repository, Provider: provider,
+		Question: fmt.Sprintf("Does %s serve this API?", provider),
+		Caution:  "Equal methods and paths prove nothing: a gateway in front of the real server has them too.",
+		Evidence: []Evidence{{Row: RowMatchDescription, Member: d.Repository, File: d.File, Key: "operations with a route of the same method and path in " + provider, Value: fmt.Sprintf("%d of %d", d.Matching, d.Operations)}}}
+	if m := s.calls.members[d.Repository]; m != nil && projectlink.CoveredCalls(m, "", config.Consume{}) > 0 {
+		p.Caution += fmt.Sprintf(" The entry also decides where the calls of %s go.", d.Repository)
+	}
+	p.Declared = s.declared(p)
+	return p, true
 }
 
 // match applies rows SG-M1 to SG-M3 to one address: the listens of other

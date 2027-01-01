@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"path"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -83,7 +84,7 @@ type findArgs struct {
 }
 
 type endpointsArgs struct {
-	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc, server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read"`
+	Transport  string `json:"transport,omitempty" jsonschema:"http (default), tauri_ipc (Tauri commands and Electron messages; framework names which), server_action, rpc (remote procedures such as tRPC; framework names the kind), cli (CLI commands) or mcp (MCP tools); cli and mcp are read in Go code (cobra, go-sdk, mcp-go) and in TypeScript and JavaScript code (commander, yargs, the MCP TypeScript SDK): for a repository without code in those languages they answer not_extracted, and beside code in other languages the answer names the languages not read"`
 	Tier       string `json:"tier,omitempty" jsonschema:"cli and mcp only: fact (default: records that hold by the audited forms alone), inferred (records that hold only under the named assumptions, each with its assumption texts) or all (both, each row marked)"`
 	Method     string `json:"method,omitempty" jsonschema:"HTTP method filter, for example GET"`
 	PathPrefix string `json:"path_prefix,omitempty" jsonschema:"keep rows whose path (or pattern) starts with this"`
@@ -334,7 +335,7 @@ func findTool(ctx context.Context, s *Server, in findArgs, e *Envelope) error {
 		if s.opt.Project != nil {
 			q.Set("repository", repo)
 		}
-		if err := s.notReadNote(ctx, e, q, "production", path.Dir(in.File), nil, "their routes, procedures, tables, commands and tools"); err != nil {
+		if err := s.notReadNote(ctx, e, q, "production", path.Dir(in.File), nil); err != nil {
 			return err
 		}
 	}
@@ -476,8 +477,8 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 			// API row EF-129: commands or tools found in the code whose
 			// records are not read, so an empty list is not "none".
 			summary[k] = val
-			m, _ := val.(map[string]any)
-			e.unknown(entryRow(transport), "registrations_not_read", str(m["text"]), nil)
+		case "not_read":
+			// Row FN-S13: the unknown frameworks_not_read has its text (MC-48).
 		case "calls_modelled":
 			// True for the call transports (implied, left out); false for
 			// CLI commands and MCP tools (MC-34, MC-35).
@@ -579,6 +580,7 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 			// T033 row UP-36: path stays null; prefix_unknown is the
 			// known part with "…" for the prefix, never a full path.
 			e.label("path", "prefix_unknown")
+			prefixAssumptions(e, row["prefix_unknown"])
 		}
 		if cc, ok := row["caller_count"].(json.Number); ok && cc.String() == "0" {
 			e.label("claim", "no stored caller")
@@ -602,10 +604,11 @@ func endpointsTool(ctx context.Context, s *Server, in endpointsArgs, e *Envelope
 	// MC-48 (T124): the declared frameworks this transport's list does
 	// not cover.
 	if areas := notReadAreas(transport); areas != nil {
-		if err := s.notReadNote(ctx, e, q, scope, "", areas, "their endpoints"); err != nil {
+		if err := s.notReadNote(ctx, e, q, scope, "", areas); err != nil {
 			return err
 		}
 	}
+	registrationsUnknown(e, entryRow(transport), summary)
 	if tier == "fact" && (transport == "cli" || transport == "mcp") && in.Method == "" && in.PathPrefix == "" {
 		return omitInferred(ctx, s, e, q)
 	}
@@ -723,6 +726,18 @@ func sharesCodeOf(e *Envelope, val any) any {
 	return m
 }
 
+var lineCalls = regexp.MustCompile(`^Line ([0-9]+) calls `)
+
+// placedReason is a reason's sentence with the file of a line it names: a page
+// shows the handler beside it, an answer here does not.
+func placedReason(reason map[string]any) string {
+	text, file := str(reason["text"]), str(reason["file"])
+	if file == "" {
+		return text
+	}
+	return lineCalls.ReplaceAllString(text, strings.ReplaceAll(file, "$", "$$")+":$1 calls ")
+}
+
 // loginTexts states once what the login checks of the listed endpoints refer
 // to by id: the assumptions with those of the answer, the reasons in the
 // summary with the number of routes each one covers.
@@ -750,7 +765,7 @@ func loginTexts(e *Envelope, stated any) {
 		c, _ := c.(map[string]any)
 		reason, _ := c["reason"].(map[string]any)
 		if named[str(c["id"])] {
-			reasons = append(reasons, map[string]any{"id": c["id"], "text": reason["text"], "routes": c["routes"]})
+			reasons = append(reasons, map[string]any{"id": c["id"], "text": placedReason(reason), "routes": c["routes"]})
 		}
 	}
 	if summary, ok := e.Summary.(map[string]any); ok && len(reasons) > 0 {
@@ -859,7 +874,7 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 			// MC-48 (T124): an endpoint of a framework Graphvein does
 			// not read is never found; the refusal says which are
 			// declared.
-			if nerr := s.notReadNote(ctx, e, q, scope, "", []string{"http_routes", "rpc", "cli", "mcp"}, "their endpoints"); nerr != nil {
+			if nerr := s.notReadNote(ctx, e, q, scope, "", []string{"http_routes", "rpc", "cli", "mcp", "messages"}); nerr != nil {
 				return nerr
 			}
 		}
@@ -936,6 +951,11 @@ func endpointTool(ctx context.Context, s *Server, in endpointArgs, e *Envelope) 
 				if list := routes.PrefixUnknownPaths(attrs); len(list) > 0 {
 					// T033 row UP-36: the paths whose prefix the code does
 					// not fix, each with its reason; never served paths.
+					for _, p := range list {
+						for _, id := range p.Assumptions {
+							e.addAssumption(Assumption{ID: id, Text: p.AssumptionText(id), Row: "MC-12"})
+						}
+					}
 					out["prefix_unknown_paths"] = list
 					e.label("path", "prefix_unknown")
 				}
@@ -1220,6 +1240,9 @@ func sourceTool(ctx context.Context, s *Server, in sourceArgs, e *Envelope) erro
 				e.label("bound", "lines")
 				e.Bounds = append(e.Bounds, Bound{Cap: "lines", Limit: server.MaxSourceLines, Row: "MC-3", Text: fmt.Sprintf("line window cut at %d lines", server.MaxSourceLines)})
 			}
+			if hidden, _ := src["hidden"].(bool); hidden {
+				src["hidden"] = "Graphvein hides passwords and tokens: * stands for each of their characters."
+			}
 			out["source"] = src
 		case "code_calls_precision":
 			out[k] = val
@@ -1339,19 +1362,19 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 	specOperationNote(e, str(targetNode["kind"]))
 	// MC-48 (T124): a target in the folder of a framework Graphvein does
 	// not read.
-	if err := s.notReadAt(ctx, e, r.repo, str(targetNode["file"])); err != nil {
+	if err := s.notReadAt(ctx, e, r.repo, str(targetNode["file"]), entryAreas); err != nil {
 		return err
 	}
-	if command == "callers" && str(targetNode["kind"]) == "route" && depth < 2 {
+	if command == "callers" && query.CalledThroughCalls(str(targetNode["kind"])) && depth < 2 {
 		// A route's callers are the client calls and their owners.
 		e.Request["depth"] = 2
-		e.Request["depth_note"] = "a route's callers are its client calls (step 1) and the code that makes them (step 2): depth raised to 2"
+		e.Request["depth_note"] = calledThrough(str(targetNode["kind"]))
 	}
 	if s.opt.Project != nil {
 		e.Request["repository"] = str(target["repository"])
 	}
 	effective := depth
-	if command == "callers" && str(targetNode["kind"]) == "route" && depth < 2 {
+	if command == "callers" && query.CalledThroughCalls(str(targetNode["kind"])) && depth < 2 {
 		effective = 2
 	}
 	// The stored attributes of the target and every reached node, for the
@@ -1420,6 +1443,21 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 				}
 				ends = append(ends, end)
 			}
+		case k == "handed_over":
+			places := listOf(val)
+			for _, p := range places {
+				if m, ok := p.(map[string]any); ok {
+					var h query.HandedOver
+					if data, err := json.Marshal(m); err == nil && json.Unmarshal(data, &h) == nil {
+						m["text"] = h.Text()
+					}
+				}
+			}
+			text := "passed as a callback at " + countPhrase(len(places), "place", "places") + "; calls through it are not followed"
+			e.unknown(map[string]string{"callers": "MC-14", "impact": "MC-16"}[command], "handed_over", text, e.listPage(places))
+		case k == "calls_not_read":
+			m, _ := val.(map[string]any)
+			e.unknown(map[string]string{"callers": "MC-14", "impact": "MC-16"}[command], "calls_not_read", notReadCalls(m), val)
 		case k == "possibly_missing_callers", k == "unknown_calls_in_result_files", k == "possibly_missing_call_sites", k == "blind_spot_data":
 		case k == "uncalled_routes":
 			// MC-50: a route the walk stops at is not proof that
@@ -1459,6 +1497,13 @@ func walkTool(ctx context.Context, s *Server, command string, in walkArgs, e *En
 			return err
 		}
 		blindSpots(e, v)
+	} else if n := str(v["possibly_missing_callers"]); n != "" && n != "0" {
+		if err := ws.markSites(ctx, listOf(v["possibly_missing_call_sites"])); err != nil {
+			return err
+		}
+		sites := e.listPage(listOf(v["possibly_missing_call_sites"]))
+		labelTest(e, listOf(sites["items"]))
+		e.unknown("MC-14", "possibly_missing_callers", notResolved(n)+" this name: possibly missing callers, not results", map[string]any{"count": v["possibly_missing_callers"], "call_sites": sites})
 	}
 	if results == nil {
 		results = []any{}
@@ -1544,6 +1589,28 @@ func blindSpots(e *Envelope, v map[string]any) {
 	if c, ok := v["unknown_calls_in_result_files"].(json.Number); ok && c.String() != "0" {
 		e.unknown("MC-16", "unknown_calls_in_result_files", c.String()+" unresolved call sites in the files of these results; none names a reached function", nil)
 	}
+}
+
+// notResolved is "1 unresolved call has", "4 unresolved calls have".
+func notResolved(n string) string {
+	if n == "1" {
+		return "1 unresolved call has"
+	}
+	return n + " unresolved calls have"
+}
+
+// calledThrough says why the callers of an endpoint are read to step 2.
+func calledThrough(kind string) string {
+	name := map[string]string{"route": "a route", "ipc_command": "a command or channel", "server_action": "a server action", rpc.KindProcedure: "a procedure"}[kind]
+	return "Callers of " + name + " are its calls (step 1) and the code that makes them (step 2)"
+}
+
+// notReadCalls says how many calls stand in code that is not read.
+func notReadCalls(m map[string]any) string {
+	c, _ := asInt(m["calls"])
+	f, _ := asInt(m["files"])
+	t, _ := asInt(m["calls_in_tests"])
+	return "callers may be missing: " + query.CallsNotRead{Calls: c, Files: f, Tests: t}.Text()
 }
 
 // walkEnds maps the walk's "? not modelled" ends (MC-17) as the chain
@@ -1829,6 +1896,17 @@ func (e *Envelope) entryPremise() {
 
 // addAssumption adds a to the envelope's assumptions once (by id and
 // text).
+// prefixAssumptions names in the envelope what the known part of a path with an
+// unknown prefix rests on.
+func prefixAssumptions(e *Envelope, prefix any) {
+	p, _ := prefix.(map[string]any)
+	for _, id := range listOf(p["assumptions"]) {
+		if text := routes.PathAssumptionText[str(id)]; text != "" {
+			e.addAssumption(Assumption{ID: str(id), Text: text, Row: "MC-12"})
+		}
+	}
+}
+
 func (e *Envelope) addAssumption(a Assumption) {
 	tagRow(a.Row)
 	for _, b := range e.Assumptions {

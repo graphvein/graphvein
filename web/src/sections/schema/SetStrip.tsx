@@ -15,6 +15,7 @@ import { SourceCards } from "@/sections/schema/SourceCards";
 import type { SourceCard } from "@/sections/schema/state";
 import { WhyButton, type Why } from "@/sections/schema/WhyPopover";
 import { dialectsText } from "@/sections/schema/Dialects";
+import { formatCount } from "@/lib/count";
 
 /** setLabel is a group's heading ("No migration set" for set null); a
  * model group's set is a key, not a directory, so it has no slash. */
@@ -112,7 +113,7 @@ export function totalText(t: TablesTotal): { text: string; note: string | null }
 export function optionCount(g: SchemaGroup): string {
   const n = groupCounts(g).tables;
   if (n === null) return notCountedText(g) === "not extracted" ? "not extracted" : "tables unknown";
-  return `${String(n)} ${n === 1 ? "table" : "tables"}`;
+  return `${formatCount(n)} ${n === 1 ? "table" : "tables"}`;
 }
 
 /** StateLine is the common-state sentence plus the differing states. */
@@ -145,7 +146,7 @@ export function StateLine({ g }: { g: SchemaGroup }) {
         <span className="inline-flex items-center gap-1.5">
           {common === "complete" ? <Check aria-hidden="true" className="size-3.5 text-linked" /> : <HalfCircle className="text-muted-foreground" />}
           <span>
-            <b className="font-semibold">{all ? `All ${String(n)}` : `${String(k)} of ${String(n)}`}</b> {n === 1 && all ? "table" : "tables"}{" "}
+            <b className="font-semibold">{all ? `All ${String(n)}` : `${formatCount(k)} of ${formatCount(n)}`}</b> {n === 1 && all ? "table" : "tables"}{" "}
             {common === "complete" ? "complete" : "complete as far as the migrations show"}
           </span>
         </span>
@@ -161,8 +162,20 @@ export function StateLine({ g }: { g: SchemaGroup }) {
 }
 
 /** TableListLine is the table_list sentence with one line per reason. */
-export function TableListLine({ g, onShowStatements, why }: { g: SchemaGroup; onShowStatements: () => void; why?: ReactNode }) {
+export function TableListLine({ g, onShowStatements, why, notRead = [] }: { g: SchemaGroup; onShowStatements: () => void; why?: ReactNode; notRead?: readonly string[] | undefined }) {
   const rule = tableListRule(g.table_list);
+  if (rule === "table_list.complete" && notRead.length > 0)
+    // Complete for this source alone: other tables may stand in the others.
+    return (
+      <span className="inline-flex flex-wrap items-center gap-1.5 text-[13px]" data-testid="table-list" data-rule={rule}>
+        <span className="inline-flex w-fit items-center gap-1 rounded-md border px-1.5 text-xs font-semibold text-muted-foreground">
+          <Check aria-hidden="true" className="size-3" />
+          All tables of this source
+        </span>
+        <span className="text-muted-foreground">Not read: {notRead.join(", ")}</span>
+        {why}
+      </span>
+    );
   if (rule === "table_list.complete")
     return (
       <span className="inline-flex items-center gap-1.5">
@@ -293,6 +306,10 @@ export interface SetStripProps {
   /** Test-scope tables of this group Include tests hides (O3). */
   hiddenTests: number;
   onIncludeTests: () => void;
+  /** The other sources of tables that are found and not read. */
+  notRead?: readonly string[];
+  /** Migrations that no reader reads were found. */
+  migrationsNotRead?: boolean;
 }
 
 /** useOverflowCue reports whether a scroller has content below its visible
@@ -334,7 +351,7 @@ export function useOverflowCue(): { attach: (el: HTMLDivElement | null) => void;
  * below it never move between groups or states (T018f 2.5). When the lines
  * do not fit, a fade and a "more" button over the column's bottom edge say
  * so (C8); both are absolutely placed, so showing them moves no box. */
-export function SetStrip({ group: g, cards, onSelectGroup, onShowStatements, hiddenTests, onIncludeTests }: SetStripProps) {
+export function SetStrip({ group: g, cards, onSelectGroup, onShowStatements, hiddenTests, onIncludeTests, notRead, migrationsNotRead }: SetStripProps) {
   const c = groupCounts(g);
   const fields = (["tool", "dialect", "package"] as const).map((k) => ({ k, ...fieldText(g, k) }));
   const pins = g.source === "models" ? pinsText(g.pins) : null;
@@ -347,12 +364,13 @@ export function SetStrip({ group: g, cards, onSelectGroup, onShowStatements, hid
       data-set={g.set ?? ""}
       data-source={g.source ?? ""}
     >
-      <SourceCards cards={cards} selected={g} onSelect={onSelectGroup} />
+      <SourceCards cards={cards} selected={g} onSelect={onSelectGroup} migrationsNotRead={migrationsNotRead} />
       <div className="relative min-h-0 min-w-0 border-l max-[1000px]:border-t max-[1000px]:border-l-0">
         <div ref={attach} className="grid h-full min-h-0 content-start gap-1 overflow-y-auto px-4 py-2" data-testid="strip-info">
           <TableListLine
             g={g}
             onShowStatements={onShowStatements}
+            notRead={notRead}
             why={
               <WhyButton why={() => tableListWhy(g)} className="text-xs text-brand-text underline underline-offset-[3px]" testId="table-list-why" label="Why: the table list">
                 why

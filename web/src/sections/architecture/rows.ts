@@ -12,6 +12,7 @@
 import type { ComponentResponse, Link } from "@/api/architecture";
 import type { PresentedNode } from "@/api/endpoints";
 import { shownRoutePath } from "@/lib/routePath";
+import { formatCount } from "@/lib/count";
 
 /** The expanded card turns into a filterable list above this many rows
  * (AG14: "above about 12 rows"). */
@@ -81,7 +82,7 @@ export function buildRows(d: ComponentResponse, links: readonly Link[]): Row[] {
   for (const g of GROUPS) {
     const list = d[g.key];
     if (list.length === 0) continue;
-    rows.push({ type: "group", key: `g:${g.key}`, text: `${String(list.length)} ${list.length === 1 ? g.one : g.many}` });
+    rows.push({ type: "group", key: `g:${g.key}`, text: `${formatCount(list.length)} ${list.length === 1 ? g.one : g.many}` });
     const byFile = new Map<string, PresentedNode[]>();
     for (const n of list) {
       const f = byFile.get(n.file) ?? [];
@@ -89,7 +90,7 @@ export function buildRows(d: ComponentResponse, links: readonly Link[]): Row[] {
       byFile.set(n.file, f);
     }
     for (const [file, nodes] of byFile) {
-      rows.push({ type: "file", key: `f:${g.key}:${file}`, level: 3, file, display: relative(file, d.component.directory), text: `${String(nodes.length)} ${nodes.length === 1 ? g.one : g.many}` });
+      rows.push({ type: "file", key: `f:${g.key}:${file}`, level: 3, file, display: relative(file, d.component.directory), text: `${formatCount(nodes.length)} ${nodes.length === 1 ? g.one : g.many}` });
       for (const n of nodes) {
         const inbound = incoming.get(n.identity);
         let note: string | null = null;

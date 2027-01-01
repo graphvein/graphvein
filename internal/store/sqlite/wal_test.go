@@ -347,11 +347,11 @@ func TestCloseCheckpointWaitBounded(t *testing.T) {
 	}
 	// A commit after the reader's snapshot leaves WAL frames the reader may
 	// still need, so a TRUNCATE checkpoint cannot finish.
-	if err := w.SaveFactCache(ctx, "fixture", "a.go", "hash", "1", []byte("{}")); err != nil {
+	if _, err := ws.db.ExecContext(ctx, "UPDATE repositories SET generation=generation+1"); err != nil {
 		t.Fatal(err)
 	}
 	start := time.Now()
-	logged := captureLog(t, func() { ws.checkpoint(ctx) })
+	logged := captureLog(t, func() { checkpoint(ctx, ws.db, ws.path) })
 	elapsed := time.Since(start)
 	if elapsed < checkpointBusyTimeout/2 || elapsed > checkpointBusyTimeout+time.Second {
 		t.Fatalf("checkpoint with a reader in a read transaction took %v, want about %v", elapsed, checkpointBusyTimeout)
@@ -435,8 +435,8 @@ func TestReadOpenError(t *testing.T) {
 				}
 				return
 			}
-			if !strings.Contains(got.Error(), tt.explain) || !strings.Contains(got.Error(), dir) || !strings.Contains(got.Error(), "ADR 0049") {
-				t.Fatalf("readOpenError = %q, want %q, the directory and ADR 0049", got, tt.explain)
+			if !strings.Contains(got.Error(), tt.explain) || !strings.Contains(got.Error(), dir) {
+				t.Fatalf("readOpenError = %q, want %q and the directory", got, tt.explain)
 			}
 			if !errors.Is(got, tt.err) {
 				t.Fatalf("readOpenError lost the driver error: %v", got)

@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/graphvein/graphvein/internal/scan/scantest"
@@ -70,7 +71,7 @@ func TestUnresolvedCauses(t *testing.T) {
 			m, _ := x.(map[string]any)
 			texts = append(texts, m["cause"].(string)+": "+m["text"].(string))
 		}
-		if len(texts) == 0 || texts[0] != "left_out_folders: 3 folders were left out because of their names. Calls and routes in them are not on the map." {
+		if !slices.Contains(texts, "left_out_folders: 3 folders were left out because of their names. Calls and routes in them are not on the map.") {
 			t.Fatalf("causes %q", texts)
 		}
 		if summary, _ := callEnvelope(t, c, "unresolved", map[string]any{"file": "static/"})["summary"].(map[string]any); summary["not_read"] != nil {

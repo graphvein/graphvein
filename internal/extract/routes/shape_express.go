@@ -70,6 +70,7 @@ func LinkShapes(nodes []contract.Node, files map[string]facts.Facts, modules *ty
 				diagnostics = append(diagnostics, *problem)
 			}
 			logincheck.Store(n.Attributes, check)
+			l.loginByPath(n, framework)
 		}
 		shape, err := safeShape(read)
 		if err != nil {
@@ -175,6 +176,9 @@ type fnRef struct {
 	fn    *facts.ShapeFunction
 	scope int
 	step  routeshape.Step
+	// start is the function's first byte plus one where fn, which knows it,
+	// is nil.
+	start int
 	// wraps is the function a wrapper's inner function calls by the name
 	// param (row SH-E51). plain marks a function a wrapper calls with
 	// every argument it receives, through the call at via: its own length
@@ -2049,9 +2053,12 @@ func (b *shapeBuilder) identityTarget(identity string) (fnRef, routeshape.Stop, 
 func (b *shapeBuilder) offsetTarget(file string, offset int, name string) fnRef {
 	ref := b.l.byOffsetRef(file, offset, name, 1)
 	if ref.fn == nil {
-		// Find the line from the scope's function node is not cached: a
-		// function with no parameter use has no syntax; its line is 1.
-		ref.step.Line = 1
+		// A function with no parameter use has no syntax.
+		ref.start = offset + 1
+		if line := b.l.modules().LineAt(file, offset); line > 0 {
+			ref.step.Line = line
+		}
+		ref.scope = b.l.scopeOf(file, offset)
 	}
 	return b.register(ref)
 }

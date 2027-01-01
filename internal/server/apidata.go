@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/clients"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/extract/rpc"
@@ -48,13 +49,15 @@ var (
 	httpTransport = transport{
 		Name: "http", EndpointKind: "route", CallKind: "client_call", CallEdge: "calls_route", ExposeEdge: "exposes_route",
 		HandlerAttr: "handler", FrameworkAttr: "framework",
-		Known: setOf("linked", "ambiguous", "unmatched", "dynamic", "test_only", "wrapper", "generated", "external", "unplaced"),
+		Known: setOf("linked", "ambiguous", "unmatched", clients.StatusPossible, "dynamic", "test_only", "wrapper", "generated", "external", "unplaced"),
 	}
 	tauriTransport = transport{
 		Name: "tauri_ipc", EndpointKind: "ipc_command", CallKind: "ipc_call", CallEdge: "invokes_command", ExposeEdge: "exposes_command",
 		HandlerAttr: "handler", FrameworkAttr: "framework",
 		Known: setOf("dynamic", "registry_unproven", "acl_possible", "ambiguous", "shadow_possible", "unknown_command",
-			"test_only", "unmatched", "plugin", "global_unlinked", "linked", "wrapper"),
+			"test_only", "unmatched", "plugin", "global_unlinked", "linked", "wrapper",
+			// Electron messages (ADR 0155) are records of the same kinds.
+			"handler_unread", "other_method", "page_handler", "bridge_unread", "several_channels", "app_unknown", "not_let_through"),
 	}
 	// actionTransport is the React server action transport of Next.js
 	// (T024b, ADR 0077): only proven uses are stored, so every call is
@@ -583,8 +586,8 @@ func ServedPaths(n contract.Node) []ServedPath {
 // CR-44, ADR 0089 Revision 5), else "unmounted" (no composed path stored;
 // the views say "path not known": no stored fact proves the route is
 // unreachable).
-// "path_assumed" marks a route with a full path that rests on an
-// assumption (GR-V5, RO-V1, RO-V2).
+// "path_assumed" marks a route with a path that rests on an assumption (GR-V5,
+// RO-V1, RO-V2), also one whose prefix is not known (NX-V4).
 func routeFlags(n contract.Node, withheld map[routepaths.RouteSite]bool) []string {
 	paths := fullPaths(objects(n.Attributes["paths"]))
 	prefixed := routepaths.PrefixUnknownPaths(n.Attributes)
@@ -613,6 +616,9 @@ func routeFlags(n contract.Node, withheld map[routepaths.RouteSite]bool) []strin
 			flags = append(flags, "path_assumed")
 			break
 		}
+	}
+	if len(paths) == 0 && slices.ContainsFunc(prefixed, func(p routepaths.PrefixUnknownPath) bool { return len(p.Assumptions) > 0 }) {
+		flags = append(flags, "path_assumed")
 	}
 	conditional, testPaths := false, false
 	for _, p := range paths {
@@ -661,6 +667,9 @@ func commandFlags(n contract.Node) []string {
 	}
 	if stringAttr(n, "command") == nil {
 		flags = append(flags, "unresolved_entry")
+	}
+	if boolAttr(n.Attributes, "one_page") {
+		flags = append(flags, "one_page")
 	}
 	sort.Strings(flags)
 	return flags

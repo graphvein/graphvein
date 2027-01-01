@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -57,6 +58,8 @@ type request struct {
 	unread []unreadPlaces
 	// returned marks a call of the function that wrapper returns (row RF-2).
 	returned bool
+	// effect is a request of Effect's HTTP client.
+	effect *EffectRequest
 }
 
 func defaultMethod() expr { return expr{Kind: "literal", Name: "GET", Text: "GET"} }
@@ -84,6 +87,9 @@ func (r *resolver) recognize(file string, c facts.ClientCall) (request, bool) {
 		return q, true
 	}
 	if q, ok := r.angularRequest(file, c); ok {
+		return q, true
+	}
+	if q, ok := r.effectRequest(file, c); ok {
 		return q, true
 	}
 	e := c.Expression
@@ -492,6 +498,8 @@ type Options struct {
 	// an element shows, and the functions handed on as a value (rows HP-3
 	// and HP-U).
 	Bridges []contract.Edge
+	// Effect are the requests of Effect's HTTP client, by SiteKey.
+	Effect map[string]EffectRequest
 }
 
 // LinkWithRoot permits one output-directory stat when scanner visibility alone
@@ -503,7 +511,7 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 	if len(scopeRules) > 0 {
 		rules = scopeRules[0]
 	}
-	r := resolver{files: files, modules: modules, defaults: map[string][]baseAssignment{}, memo: map[string]memoValue{}, sources: sources, woRules: rules, texts: newSourceTexts(), unparsed: options.Unparsed}
+	r := resolver{files: files, modules: modules, defaults: map[string][]baseAssignment{}, memo: map[string]memoValue{}, sources: sources, woRules: rules, texts: newSourceTexts(), unparsed: options.Unparsed, effects: options.Effect}
 	parser := parse.NewSession(parse.Options{})
 	defer parser.Close()
 	r.syntax = newSyntaxCache(parser)
@@ -518,7 +526,8 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 	// the assumption; row CP-12, which only removes links, reads them.
 	allTargets := map[string]string{}
 	for _, e := range callEdges {
-		if e.Kind == "calls" {
+		// `new X()` sends nothing itself: only a function is a wrapper.
+		if e.Kind == "calls" && !strings.HasPrefix(e.Target, "class:") {
 			for _, v := range e.Evidence {
 				allTargets[siteKey(v.File, v.Span)] = e.Target
 				if e.Provenance != "inferred" {
@@ -715,7 +724,7 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 	var edges []contract.Edge
 	diagnostics = append(diagnostics, r.heyOverrides(requests)...)
 	duplicates := map[string]int{}
-	match := newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources))
+	match := r.withNextBases(newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources)))
 	// Row LF-4: the calls an open route of another program takes or ties
 	// are linked again once every other call has been.
 	program := newPrograms(routes, sources, options.GoPrograms)
@@ -998,6 +1007,12 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 				return attrs, evaluation
 			}
 			attrs, evaluation := read(basePaths)
+			if attrs[noRequest] != nil {
+				if duplicates[key]--; duplicates[key] == 0 {
+					delete(duplicates, key)
+				}
+				continue
+			}
 			// finish adds what reads the linked state.
 			finish := func(attrs map[string]any) {
 				if declaredFrom != nil {
@@ -1030,7 +1045,9 @@ func LinkWithRoot(files map[string]facts.Facts, modules *typescript.ModuleResolv
 			switch {
 			case isWrapper || returnedRead[siteKey(file, c.Span)] || shownInner[siteKey(file, c.Span)] || inlineFetches[siteKey(file, c.Span)] || handed.inner[siteKey(file, c.Span)]:
 				attrs["status"] = "wrapper"
+				dropCallSettings(attrs)
 			case bundle != nil:
+				dropCallSettings(attrs)
 				generatedCall(attrs, bundle)
 				bundleCalls++
 			default:
@@ -1189,7 +1206,12 @@ func routesProof(files map[string]facts.Facts, modules *typescript.ModuleResolve
 	return routes.ExpressEquivalence(files, modules, nodes)
 }
 func siteKey(file string, s contract.Span) string {
-	return fmt.Sprintf("%s:%d:%d:%d:%d", file, s.StartLine, s.StartColumn, s.EndLine, s.EndColumn)
+	b := make([]byte, 0, len(file)+24)
+	b = append(b, file...)
+	for _, n := range [...]int{s.StartLine, s.StartColumn, s.EndLine, s.EndColumn} {
+		b = strconv.AppendInt(append(b, ':'), int64(n), 10)
+	}
+	return string(b)
 }
 func references(e expr, name string) bool {
 	if e.Kind == "identifier" && e.Name == name {

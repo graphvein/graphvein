@@ -27,6 +27,7 @@ import (
 	"github.com/graphvein/graphvein/internal/parse"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/routeservice"
+	"github.com/graphvein/graphvein/internal/shownhash"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -53,7 +54,7 @@ var postPaths = map[string]bool{
 	tryItEnvironmentsPath: true, tryItSelectPath: true, tryItAuthPath: true, tryItPreparePath: true, tryItSendPath: true,
 	explorerValuesPath: true, configPath: true,
 	questionsPreviewPath: true, ignorePath: true, accessPreviewPath: true, exportPath: true, serviceNamePath: true, serviceAddressPath: true,
-	workspaceCheckPath: true, workspaceAddPath: true, workspaceRemovePath: true,
+	workspaceCheckPath: true, workspaceAddPath: true, workspaceRemovePath: true, workspaceReindexPath: true,
 	storeCheckPath: true, storeMovePath: true, storeDefaultPath: true, storePortablePath: true,
 }
 
@@ -190,8 +191,12 @@ type changesHeader struct {
 	Freshness  freshnessStatus `json:"freshness"`
 }
 
-func (a *changesAPI) header(ctx context.Context, runs []store.Run) changesHeader {
-	return changesHeader{APIVersion: 0, Repository: a.opt.Repository, Index: latestRun(runs), Freshness: a.state.freshness(ctx, a.opt, runs)}
+func (a *changesAPI) header(ctx context.Context, q url.Values, runs []store.Run) (changesHeader, error) {
+	wait, err := waitParam(q)
+	if err != nil {
+		return changesHeader{}, err
+	}
+	return changesHeader{APIVersion: 0, Repository: a.opt.Repository, Index: latestRun(runs), Freshness: a.state.freshness(ctx, a.opt, runs, wait)}, nil
 }
 
 // changesError maps the errors of internal/changes, the store and gitref to
@@ -275,6 +280,14 @@ func (a *changesAPI) serveRead(w http.ResponseWriter, r *http.Request, read func
 	if err != nil {
 		a.fail(w, r, err)
 		return
+	}
+	// The report compares stored records, whose hashes tell a guess of a hidden
+	// text (HM-6).
+	if data, err := json.Marshal(body); err != nil {
+		a.fail(w, r, fmt.Errorf("encoding the answer: %w", err))
+		return
+	} else {
+		body = json.RawMessage(shownhash.In(data))
 	}
 	writeJSON(w, http.StatusOK, body)
 	// Send the response before startPreparations runs.
@@ -390,7 +403,7 @@ type retentionDoc struct {
 }
 
 func (a *changesAPI) bases(w http.ResponseWriter, r *http.Request) {
-	a.serveRead(w, r, func(ctx context.Context, _ url.Values, runs []store.Run) (any, error) {
+	a.serveRead(w, r, func(ctx context.Context, q url.Values, runs []store.Run) (any, error) {
 		list, err := changes.ListBases(ctx, a.opt.Store, a.opt.Repository)
 		if err != nil {
 			return nil, err
@@ -400,7 +413,11 @@ func (a *changesAPI) bases(w http.ResponseWriter, r *http.Request) {
 			return nil, badRequest("reading graphvein.yaml: %v", err)
 		}
 		c := cfg.Changes
-		return basesResponse{changesHeader: a.header(ctx, runs), Bases: list, Retention: retentionDoc{c.JournalRuns, c.JournalBudget, c.MaxPins, c.MaxRefSnapshots}}, nil
+		head, err := a.header(ctx, q, runs)
+		if err != nil {
+			return nil, err
+		}
+		return basesResponse{changesHeader: head, Bases: list, Retention: retentionDoc{c.JournalRuns, c.JournalBudget, c.MaxPins, c.MaxRefSnapshots}}, nil
 	})
 }
 
@@ -461,7 +478,11 @@ func (a *changesAPI) summary(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, err
 		}
-		out := summaryResponse{changesHeader: a.header(ctx, runs), Base: cmp.Base.String(), Summary: cmp.Summary}
+		head, err := a.header(ctx, q, runs)
+		if err != nil {
+			return nil, err
+		}
+		out := summaryResponse{changesHeader: head, Base: cmp.Base.String(), Summary: cmp.Summary}
 		services, err := readServices(ctx, a.opt)
 		if err != nil {
 			return nil, err
@@ -565,7 +586,11 @@ func (a *changesAPI) items(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return nil, err
 		}
-		return itemsResponse{changesHeader: a.header(ctx, runs), Base: cmp.Base.String(), ItemPage: page, Items: labelled}, nil
+		head, err := a.header(ctx, q, runs)
+		if err != nil {
+			return nil, err
+		}
+		return itemsResponse{changesHeader: head, Base: cmp.Base.String(), ItemPage: page, Items: labelled}, nil
 	})
 }
 
@@ -696,7 +721,11 @@ func (a *changesAPI) impactAt(w http.ResponseWriter, r *http.Request, project bo
 		page := *result
 		end := min(offset+limit, len(page.Paths))
 		page.Paths = page.Paths[offset:end]
-		out := impactResponse{changesHeader: a.header(ctx, runs), Base: cmp.Base.String(), ImpactResult: &page, Total: len(result.Paths)}
+		head, err := a.header(ctx, q, runs)
+		if err != nil {
+			return nil, err
+		}
+		out := impactResponse{changesHeader: head, Base: cmp.Base.String(), ImpactResult: &page, Total: len(result.Paths)}
 		if end < len(result.Paths) {
 			next := base64.RawURLEncoding.EncodeToString([]byte(bound + strconv.Itoa(end)))
 			out.Next = &next

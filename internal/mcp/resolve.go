@@ -170,6 +170,11 @@ func (s *Server) resolveOnce(ctx context.Context, e *Envelope, repo, target stri
 		if err != nil {
 			return resolved{}, fmt.Errorf("looking up %q: %w", target, err)
 		}
+		if lk.kind == "" && !route {
+			if nodes, err = query.WithProcedures(ctx, s.opt.Store, r, target, nodes); err != nil {
+				return resolved{}, err
+			}
+		}
 		resolving, partial := query.Resolve(target, nodes)
 		for _, n := range resolving {
 			switch {
@@ -182,6 +187,22 @@ func (s *Server) resolveOnce(ctx context.Context, e *Envelope, repo, target stri
 		}
 		for _, n := range partial {
 			others = append(others, candidate{r, n.Identity})
+		}
+	}
+	if len(found) == 0 && lk.kind == "" && !route && !component {
+		// The endpoint tool: a name that only something else has may be a
+		// procedure's path.
+		for _, r := range repos {
+			nodes, err := query.ProceduresAt(ctx, s.opt.Store, s.storeRepo(r), target)
+			if err != nil {
+				return resolved{}, err
+			}
+			for _, n := range nodes {
+				if only == nil || only[r+"\x00"+n.Identity] {
+					found = append(found, candidate{r, n.Identity})
+					tiers = append(tiers, query.MatchPath)
+				}
+			}
 		}
 	}
 	switch {
@@ -366,9 +387,13 @@ func inScope(p server.ServedPath, scope string) bool {
 	return p.Scope != "test"
 }
 
+// anyMethod is the method of a route that answers every method.
+const anyMethod = "ANY"
+
 // routesServedAt is the HTTP routes of repo served at target ("METHOD
 // /path"): every row whose method matches and one of whose served paths
-// in scope is the path.
+// in scope is the path; without one, the routes there that answer every
+// method (ANY).
 func (s *Server) routesServedAt(ctx context.Context, repo, target, scope string) ([]string, error) {
 	method, path, _ := strings.Cut(target, " ")
 	rows, err := s.endpointRows(ctx, repo, "http", scope)
@@ -377,7 +402,7 @@ func (s *Server) routesServedAt(ctx context.Context, repo, target, scope string)
 	}
 	var kept []map[string]any
 	for _, row := range rows {
-		if str(row["method"]) == method {
+		if m := str(row["method"]); m == method || m == anyMethod {
 			kept = append(kept, row)
 		}
 	}
@@ -385,16 +410,23 @@ func (s *Server) routesServedAt(ctx context.Context, repo, target, scope string)
 	if err != nil {
 		return nil, err
 	}
-	var out []string
+	var own, every []string
 	for _, row := range kept {
 		for _, p := range paths[str(row["id"])].served {
 			if p.Path == path && inScope(p, scope) {
-				out = append(out, str(row["id"]))
+				if str(row["method"]) == method {
+					own = append(own, str(row["id"]))
+				} else {
+					every = append(every, str(row["id"]))
+				}
 				break
 			}
 		}
 	}
-	return out, nil
+	if len(own) == 0 {
+		return every, nil
+	}
+	return own, nil
 }
 
 // fileStater adds file_state to the nodes the query package serves (find,

@@ -57,6 +57,9 @@ import { cn } from "@/lib/utils";
 /** CONTEXT_STEP is how many lines each "Show more" adds on each side. */
 export const CONTEXT_STEP = 8;
 
+/** HIDDEN_NOTE says whose the stars in the code are. */
+export const HIDDEN_NOTE = "Graphvein hides passwords and tokens";
+
 /** Lines kept above the anchor line when the panel scrolls to it. */
 const ANCHOR_LINES = 3;
 
@@ -66,6 +69,9 @@ export interface CodePeekProps {
   /** A line of the node's file to show in place of its span; null shows the
    * file from its start. */
   line?: number | null | undefined;
+  /** Shows lines only while the file is the indexed one: in a changed file the
+   * line of the place may hold something else. */
+  unchanged?: boolean | undefined;
   /** The project member of the node; the selected one when absent. */
   repository?: string | undefined;
   /** Replaces the HTTP client in tests. */
@@ -109,6 +115,7 @@ function runKey(r: SourceResponse): string {
 /** kindLabel turns a node kind into words: client_call -> Client call. */
 export function kindLabel(kind: string): string {
   if (kind === "ipc_call") return "IPC call";
+  if (kind === "ipc_command") return "IPC command";
   if (kind === "action_call") return "Action use";
   if (kind === "rpc_procedure") return "Procedure";
   if (kind === "rpc_call") return "Procedure call";
@@ -117,6 +124,12 @@ export function kindLabel(kind: string): string {
   if (kind === "db_function") return "Database function";
   const words = kind.replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** electronWord is the word for a record of Electron, null for any other. */
+function electronWord(node: { kind: string; identity: string; attributes: Record<string, unknown> }): string | null {
+  if (node.attributes.framework !== "electron") return null;
+  return node.kind === "ipc_command" ? "IPC channel" : node.kind === "ipc_call" ? "IPC message" : null;
 }
 
 type Tone = "exact" | "warn" | "none";
@@ -178,6 +191,9 @@ interface Empty {
 
 function emptyState(s: SourceView): Empty {
   switch (s.state) {
+    case "changed":
+    case "text_match":
+      return { icon: FileWarning, title: "File changed", text: `${s.file.path} changed since the last index, so Graphvein can't tell whether this place still stands on this line. Index again to see the code.` };
     case "missing":
       return { icon: FileX, title: "File not found", text: `${s.file.path} was deleted or moved since the last index. Nothing to show.` };
     case "not_regular":
@@ -453,12 +469,12 @@ function failureText(err: Error): string {
 
 /** CodePeek shows the source of node id. It keeps its size in every state
  * (loading, failure, no source), so the layout around it does not jump. */
-export function CodePeek({ id, line, repository, client = httpSourceClient, expectedRun, stale, title, step, reload = 0, onClose, panelId, bare = false, startContext = DEFAULT_CONTEXT, className }: CodePeekProps) {
+export function CodePeek({ id, line, unchanged, repository, client = httpSourceClient, expectedRun, stale, title, step, reload = 0, onClose, panelId, bare = false, startContext = DEFAULT_CONTEXT, className }: CodePeekProps) {
   const [ctx, setCtx] = useState({ id, context: startContext, dir: null as "above" | "below" | null });
   // A new node starts at the default context (state derived from props).
   if (ctx.id !== id) setCtx({ id, context: startContext, dir: null });
   const context = ctx.id === id ? ctx.context : startContext;
-  const req = useSource(client, id, context, reload, { line, repository });
+  const req = useSource(client, id, context, reload, { line, repository, unchanged });
   // Keep the previous answer of the same node visible while "Show more"
   // loads, so the code does not blink; another node or reload drops it.
   const [held, setHeld] = useState<{ id: string; reload: number; data: SourceResponse } | null>(null);
@@ -502,6 +518,7 @@ export function CodePeek({ id, line, repository, client = httpSourceClient, expe
   // by its node's internal name ("TOOL search_docs").
   const name = title ?? (node !== null ? (entryDisplayName(node) ?? (node.qualified_name || node.name)) : null);
   const hasLines = s !== null && s.lines.length > 0;
+  const hides = s !== null && !mismatch && s.hidden && hasLines;
   const h = s !== null && HIGHLIGHT_STATES.includes(s.state) ? s.highlight : null;
   const loc = line !== undefined ? (line === null ? null : String(h?.start_line ?? line)) : h !== null ? `${String(h.start_line)}:${String(h.start_column + 1)}` : node?.span !== null && node?.span !== undefined ? String(node.span.start_line) : null;
   const ideWhy = s === null ? "Loading" : hasLines ? "" : `No source to open: ${emptyState(s).title.toLowerCase()}`;
@@ -580,7 +597,7 @@ export function CodePeek({ id, line, repository, client = httpSourceClient, expe
       {!bare && (
         <div className="grid flex-none gap-1 border-b px-4 py-2">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
-            {node !== null && <span className="rounded-md bg-muted px-[7px] text-[12px] leading-5 font-medium text-foreground">{kindLabel(node.kind)}</span>}
+            {node !== null && <span className="rounded-md bg-muted px-[7px] text-[12px] leading-5 font-medium text-foreground">{electronWord(node) ?? kindLabel(node.kind)}</span>}
             <h3 className="m-0 min-w-0 font-mono text-[14px] leading-[1.35] font-semibold text-foreground [overflow-wrap:anywhere]">
               {name ?? <span className="inline-block h-4 w-40 animate-pulse rounded-md bg-accent align-middle" />}
             </h3>
@@ -625,11 +642,16 @@ export function CodePeek({ id, line, repository, client = httpSourceClient, expe
           </div>
           <div className="flex min-w-0 items-center gap-2.5">
             <PathLine path={node?.file ?? s?.file.path ?? ""} loc={loc} />
+            {hides && (
+              <span className="flex-none text-[12px] text-muted-foreground" data-testid="peek-hidden">
+                {HIDDEN_NOTE}
+              </span>
+            )}
             <PeekIdeButton node={node} status={shown?.ide ?? null} enabled={s !== null && !mismatch && hasLines} why={ideWhy} />
           </div>
         </div>
       )}
-      {s !== null && !mismatch && <StateBanner s={s} storedLine={node?.span?.start_line ?? null} />}
+      {s !== null && !mismatch && hasLines && <StateBanner s={s} storedLine={node?.span?.start_line ?? null} />}
       <div
         ref={body}
         tabIndex={0}
@@ -643,6 +665,11 @@ export function CodePeek({ id, line, repository, client = httpSourceClient, expe
       >
         {content}
       </div>
+      {bare && hides && (
+        <p className="m-0 flex-none pt-0.5 text-[11.5px] leading-4 text-muted-foreground" data-testid="peek-hidden">
+          {HIDDEN_NOTE}
+        </p>
+      )}
     </section>
   );
 }

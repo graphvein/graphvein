@@ -384,7 +384,7 @@ func (w *lineMasker) value(i int, key, name string) int {
 				i++
 			}
 			outer, address := w.calls, w.address
-			w.calls = outer || strings.Contains(member, "middleware") || member == "login_check" || w.route && (member == "function" || member == "expression" || member == "reason" || member == "detail")
+			w.calls = outer || strings.Contains(member, "middleware") || member == "login_check" || member == "login_check_by_path" || w.route && (member == "function" || member == "expression" || member == "reason" || member == "detail")
 			if member == "value" {
 				w.address = urlValue.Match(w.in[w.space(i):])
 			}

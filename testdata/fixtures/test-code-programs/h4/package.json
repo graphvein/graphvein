@@ -1,0 +1,11 @@
+{
+ "name": "h",
+ "scripts": {
+  "start": "node src/index.js",
+  
+  "test": "jest src/testing"
+ },
+ "dependencies": {
+  "express": "4.18.2"
+ }
+}

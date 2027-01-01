@@ -131,12 +131,12 @@ func TestWalkScopeUnfiltered(t *testing.T) {
 		if _, ok := prod["test_scope_hidden"]; !ok {
 			t.Fatalf("production impact hides the test file's results: %+v", prod)
 		}
-		// Shown results' files hold 3 unresolved call sites; the hidden
+		// Shown results' files hold 13 unresolved call sites; the hidden
 		// test file holds the other 2 that scope all counts.
-		if got := prod["unknown_calls_in_result_files"].Text; !strings.HasPrefix(got, "3 ") {
+		if got := prod["unknown_calls_in_result_files"].Text; !strings.HasPrefix(got, "13 ") {
 			t.Errorf("production unknown_calls_in_result_files: %q", got)
 		}
-		if got := all["unknown_calls_in_result_files"].Text; !strings.HasPrefix(got, "5 ") {
+		if got := all["unknown_calls_in_result_files"].Text; !strings.HasPrefix(got, "15 ") {
 			t.Errorf("scope all unknown_calls_in_result_files: %q", got)
 		}
 		for i, u := range []map[string]Unknown{prod, callers} {

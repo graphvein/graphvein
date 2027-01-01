@@ -322,7 +322,7 @@ describe("ApiSection strips (T065)", () => {
     expect(screen.queryByTestId("coverage-cards")).toBeNull();
     const toggle = screen.getByRole("button", { name: "Coverage and roots" });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
-    expect(strip.textContent).toContain("express");
+    expect(strip.textContent).toContain("Express");
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     const cards = screen.getByTestId("coverage-cards");
@@ -356,11 +356,11 @@ describe("ApiSection strips (T065)", () => {
     expect(screen.queryByTestId("strip-tauri_ipc")).toBeNull();
     expect(screen.queryByTestId("strip-server_action")).toBeNull();
     const group = screen.getByRole("group", { name: "Transport" });
-    const ipc = within(group).getByRole("button", { name: /Tauri IPC/ });
+    const ipc = within(group).getByRole("button", { name: /IPC/ });
     expect(ipc.getAttribute("data-none-found")).toBe("true");
     expect(ipc.textContent).toBe("Tauri IPCnone found");
     expect(ipc.getAttribute("title")).toBe(
-      "Tauri IPC: none found in the indexed production files; Include tests also counts test files. Graphvein looks for #[tauri::command] functions and invoke calls.",
+      "IPC: none found in the indexed production files; Include tests also counts test files. Graphvein looks for Tauri commands, Electron channels and the calls that reach them.",
     );
     const actionsTab = within(group).getByRole("button", { name: /Server actions/ });
     expect(actionsTab.textContent).toBe("Server actionsnone found");
@@ -369,8 +369,8 @@ describe("ApiSection strips (T065)", () => {
     expect(document.body.textContent).not.toMatch(/actions actions|in this repository/);
     fireEvent.click(screen.getByRole("checkbox", { name: "Include tests" }));
     await waitFor(() => {
-      expect(within(screen.getByRole("group", { name: "Transport" })).getByRole("button", { name: /Tauri IPC/ }).getAttribute("title")).toMatch(
-        /^Tauri IPC: none found in the indexed files\. /,
+      expect(within(screen.getByRole("group", { name: "Transport" })).getByRole("button", { name: /IPC/ }).getAttribute("title")).toMatch(
+        /^IPC: none found in the indexed files\. /,
       );
     });
     // A link to an empty transport says so once, in place of the strips,
@@ -395,7 +395,7 @@ describe("ApiSection strips (T065)", () => {
     };
     render(<ApiSection status={ok()} client={client} />);
     await screen.findByTestId("strip-http");
-    expect(within(screen.getByRole("group", { name: "Transport" })).getByRole("button", { name: /Tauri IPC/ }).hasAttribute("data-none-found")).toBe(false);
+    expect(within(screen.getByRole("group", { name: "Transport" })).getByRole("button", { name: /IPC/ }).hasAttribute("data-none-found")).toBe(false);
   });
 
   it("every count on the page follows Include tests (label defect 11)", async () => {
@@ -482,7 +482,7 @@ describe("ApiSection strips (T065)", () => {
     };
     render(<ApiSection status={ok()} client={client} />);
     expect((await screen.findByTestId("none-found")).textContent).toBe(
-      "No HTTP routes or client calls, Tauri IPC commands or invoke sites or server actions or action uses found in the indexed production files; Include tests also counts test files.",
+      "No HTTP routes or client calls, Tauri commands or Electron channels or server actions or action uses found in the indexed production files; Include tests also counts test files.",
     );
     expect(screen.getByText("No routes or commands found in the indexed production files")).toBeTruthy();
     expect(screen.queryByTestId("summary-strip")).toBeNull();
@@ -509,10 +509,9 @@ describe("ApiSection strips (T065)", () => {
     const declared = { ...archGolden("components"), frameworks_not_read: parseNotRead(structuredClone(notReadGolden.production), "fnr") };
     const arch = { ...fakeArchClient("components"), overview: () => { asked.push("overview"); return Promise.resolve(declared); } };
     const { unmount } = render(<ApiSection status={ok()} client={empty} architectureClient={arch} />);
-    const lines = await screen.findByTestId("api-not-read-frameworks");
-    expect(within(screen.getByTestId("none-found")).getByTestId("api-not-read-frameworks")).toBe(lines);
-    expect(lines.textContent).toContain("Hono found in 2 manifests, not read");
-    expect(lines.textContent).toContain("gRPC found in 1 manifest, not read");
+    const lines = await screen.findByTestId("not-read-api");
+    expect(within(screen.getByTestId("none-found")).getByTestId("not-read-api")).toBe(lines);
+    expect(lines.textContent).toMatch(/^Found, not read: Hono, .+ and \d+ more$/);
     // ORM frameworks belong to the Data card, not the API page.
     expect(lines.textContent).not.toContain("Mongoose");
     unmount();
@@ -522,15 +521,15 @@ describe("ApiSection strips (T065)", () => {
     asked.length = 0;
     const withRoutes = render(<ApiSection status={ok()} client={fakeClient()} architectureClient={arch} />);
     await screen.findByTestId("strip-http");
-    const below = await screen.findByTestId("api-not-read-frameworks");
+    const below = await screen.findByTestId("not-read-api");
     expect(asked).toEqual(["overview"]);
-    expect(below.textContent).toContain("Hono found in 2 manifests, not read");
+    expect(below.textContent).toMatch(/^Found, not read: Hono, /);
     expect(below.textContent).not.toContain("Mongoose");
     expect(screen.queryByTestId("none-found")).toBeNull();
     withRoutes.unmount();
     // No framework declared: no line.
     render(<ApiSection status={ok()} client={fakeClient()} architectureClient={fakeArchClient("components")} />);
     await screen.findByTestId("strip-http");
-    expect(screen.queryByTestId("api-not-read-frameworks")).toBeNull();
+    expect(screen.queryByTestId("not-read-api")).toBeNull();
   });
 });

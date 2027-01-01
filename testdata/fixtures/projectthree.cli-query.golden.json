@@ -1,6 +1,6 @@
 {
   "1-callers-of-express-user": {
-    "blind_spot_data": false,
+    "blind_spot_data": true,
     "bounds": [],
     "candidates": [],
     "caps": [],
@@ -255,6 +255,15 @@
     "caps": [],
     "command": "impact",
     "ends": [],
+    "handed_over": [
+      {
+        "file": "src/server.ts",
+        "in": "file:src/server.ts#src%2Fserver.ts",
+        "line": 17,
+        "repository": "express",
+        "to": "app.get"
+      }
+    ],
     "link_pass": {
       "links": 1,
       "pass": 1,
@@ -546,10 +555,10 @@
       },
       "type": "node"
     },
-    "unknown_calls_in_result_files": 4
+    "unknown_calls_in_result_files": 8
   },
   "3-callers-of-axum-user": {
-    "blind_spot_data": false,
+    "blind_spot_data": true,
     "bounds": [],
     "candidates": [],
     "caps": [],
@@ -736,7 +745,7 @@
     "unknown_calls_in_result_files": 0
   },
   "4-callers-of-express-health": {
-    "blind_spot_data": false,
+    "blind_spot_data": true,
     "bounds": [],
     "candidates": [],
     "caps": [],
@@ -1116,7 +1125,7 @@
     }
   },
   "6-callers-incomplete": {
-    "blind_spot_data": false,
+    "blind_spot_data": true,
     "bounds": [],
     "candidates": [],
     "caps": [],

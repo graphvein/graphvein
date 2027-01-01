@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -18,6 +19,7 @@ import (
 	"github.com/graphvein/graphvein/internal/indexrun"
 	"github.com/graphvein/graphvein/internal/parse"
 	"github.com/graphvein/graphvein/internal/scan"
+	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/storeloc"
 )
@@ -30,20 +32,21 @@ func openStore(ctx context.Context, root string) (store.Store, error) {
 	return commandLine(root).openWriter(ctx)
 }
 
-// olderStore reports a store of an earlier version and says what to do.
-// Opening it for writing would upgrade it, which is an index run's work, under
-// the index lock.
-func olderStore(ctx context.Context, root string, stdout io.Writer) bool {
+// openStatus opens the store of root for a status command, which holds no
+// index lock: read-only, so it changes nothing that an index run uses. Only a
+// store that can't be read yet, as before the first run, opens as for a run. A
+// store of an earlier version gives nil, after saying what to do: opening it
+// for writing would upgrade it, which is an index run's work.
+func openStatus(ctx context.Context, root string, stdout io.Writer) (store.Store, error) {
 	s, err := commandLine(root).openRead(ctx)
 	if err == nil {
-		s.Close()
-		return false
+		return s, nil
 	}
-	if !errors.Is(err, store.ErrOlderStore) {
-		return false
+	if errors.Is(err, store.ErrOlderStore) {
+		fmt.Fprintln(stdout, store.OlderStoreText)
+		return nil, nil
 	}
-	fmt.Fprintln(stdout, store.OlderStoreText)
-	return true
+	return openStore(ctx, root)
 }
 
 // sqlitePath is the SQLite store the resolver chooses for root (ADR
@@ -93,13 +96,15 @@ func indexCommandWithEmitter(command string, args []string, stdout, stderr io.Wr
 	emit := flags.String("emit", "", "also write the complete NDJSON snapshot")
 	repository := flags.String("repository", "", "logical repository ID (defaults to directory name)")
 	workers := flags.Int("workers", 0, "parser workers (default min(4, CPUs))")
-	timeout := flags.Duration("timeout", indexrun.DefaultTimeout, "base per-file parsing timeout, scaled with file size up to 12 times (ADR 0090); a file that times out is parsed again alone with the 12 times cap (T074)")
+	timeout := flags.Duration("timeout", indexrun.DefaultTimeout, "base per-file parsing timeout, scaled with file size up to 12 times; a file that times out is parsed again alone with the 12 times cap")
 	maxSize := flags.Int64("max-file-size", indexrun.DefaultMaxFileSize, "maximum file size to parse")
 	indexer := ""
 	indexerTimeout := time.Duration(0)
 	shapeDepth := 0
+	force := false
 	if command == "index" {
 		flags.IntVar(&shapeDepth, "shape-depth", 0, fmt.Sprintf("route shape call-following depth, %d to %d (default: graphvein.yaml index.shape_depth, else %d)", routeshape.MinDepth, routeshape.MaxDepthLimit, routeshape.DefaultDepth))
+		flags.BoolVar(&force, "force", false, "re-index even without changes")
 		flags.StringVar(&indexer, "indexer", "", "external indexer executable path")
 		flags.DurationVar(&indexerTimeout, "indexer-timeout", 0, "external process timeout (0 disables)")
 	}
@@ -169,13 +174,13 @@ func indexCommandWithEmitter(command string, args []string, stdout, stderr io.Wr
 	}
 	ctx := context.Background()
 	if command == "status" {
-		if olderStore(ctx, absolute, stdout) {
-			return 0
-		}
-		s, err := openStore(ctx, absolute)
+		s, err := openStatus(ctx, absolute, stdout)
 		if err != nil {
 			fmt.Fprintln(stderr, err)
 			return 1
+		}
+		if s == nil {
+			return 0
 		}
 		defer s.Close()
 		changed, err := index.Freshness(ctx, absolute, *repository, s)
@@ -267,6 +272,7 @@ func indexCommandWithEmitter(command string, args []string, stdout, stderr io.Wr
 		printLines(stdout, trailer)
 		return 0
 	}
+	progress, end := newProgress(stderr)
 	result, err := indexrun.Run(ctx, indexrun.Options{
 		Root:        absolute,
 		Repository:  *repository,
@@ -275,22 +281,48 @@ func indexCommandWithEmitter(command string, args []string, stdout, stderr io.Wr
 		Parser:      parse.Options{Workers: *workers, Timeout: *timeout},
 		MaxFileSize: *maxSize,
 		ShapeDepth:  shapeDepth,
+		Force:       force,
+		Progress:    progress,
+		Finish: func(ctx context.Context, w store.Store) {
+			opt := repositoryOptions(commandLine(absolute), absolute, *repository, w, nil)
+			opt.Version = version
+			if err := server.SaveAnswers(ctx, opt, w); err != nil {
+				slog.Warn("saving the Overview answers failed; the first page after a restart loads slower", "error", err)
+			}
+		},
 		EmitPath:    *emit,
 		Emit:        emitSnapshot,
 		SnapshotDir: storeDir(absolute),
 		StoreName:   storeName(absolute),
 	})
+	end()
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
 	}
 	summary, writes := result.Summary, result.Writes
+	if result.Unchanged {
+		fmt.Fprintln(stdout, unchangedText(result))
+		fmt.Fprintf(stdout, "To re-index anyway: graphvein index --force %s\n", quoteArg(root))
+		printLines(stdout, trailer)
+		return 0
+	}
 	fmt.Fprintf(stdout, "Files: %d %v; nodes: %d; edges: %d; diagnostics: %d; dropped: %d\nParsed: %d; reused: %d; writes: files=%d nodes=%d edges=%d deleted=%d\nTimings: scan=%s parse/extract=%s index=%s ingest=%s\n", summary.Files, summary.Languages, summary.Nodes, summary.Edges, summary.Diagnostics, summary.Dropped, summary.Parsed, summary.Reused, writes.Files, writes.Nodes, writes.Edges, writes.Deleted, summary.Scan, summary.Parse, summary.Total, result.Ingest)
 	for _, line := range append(parseLines(summary), leftOutLines(summary)...) {
 		fmt.Fprintln(stdout, line)
 	}
 	printLines(stdout, trailer)
 	return 0
+}
+
+// unchangedText says that a run found nothing to do: which index stays, and
+// what was checked.
+func unchangedText(r indexrun.Result) string {
+	since := r.Run.FinishedAt
+	if at, err := time.Parse(time.RFC3339Nano, since); err == nil {
+		since = at.Local().Format("2006-01-02 15:04")
+	}
+	return fmt.Sprintf("No changes since the index of %s (%s checked in %.1fs)", since, fileCount(r.Summary.Files), r.Summary.Total.Seconds())
 }
 
 func printLines(w io.Writer, lines []string) {

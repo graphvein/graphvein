@@ -14,9 +14,16 @@ language file is reparsed when a migration changes.
   root (a `Cargo.toml` with a `[package]` table) whose package depends on
   sqlx, when the directory holds at least one sqlx-format file. This is what
   `migrate!()` and `migrate!("./migrations")` resolve to and the sqlx CLI
-  default. Other `migrate!` paths, `Migrator::new` and `sqlx.toml` settings
-  are not read (a `sqlx.toml` in the package gives
-  `schema_unsupported_config` and makes every table of the set partial).
+  default. A directory that `sqlx::migrate!("./db/changes")` in the package's
+  Rust files names (also `migrate!` with an import of it from sqlx) is a set as
+  well, by the same rules: sqlx reads the path from the package root and refuses
+  an absolute path and one without a `/`. Two packages that name one directory
+  give one set, of the first manifest by path. A call behind `//` names none.
+  `Migrator::new`, whose path starts where the program runs, and the settings of
+  `sqlx.toml` are not read (a `sqlx.toml` in the package gives
+  `schema_unsupported_config` and makes every table of the set partial); such a
+  folder is found, not read
+  ([frameworks-not-read.md](frameworks-not-read.md), row FN-Q2).
 - **sqlx dependency**: the key `sqlx` (without a `package` rename) or any key
   with `package = "sqlx"`, in `[dependencies]`, `[dev-dependencies]` and
   both under `[target.*]`; `workspace = true` inherits the entry of the

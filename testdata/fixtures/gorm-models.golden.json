@@ -67534,6 +67534,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -69295,6 +69296,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "buildsel",
         "ecosystem": "go",
         "main_files": [],
@@ -69317,6 +69319,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "ctlite",
         "ecosystem": "go",
         "main_files": [],
@@ -69339,6 +69342,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "dialvar",
         "ecosystem": "go",
         "main_files": [],
@@ -69361,6 +69365,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "dynamic",
         "ecosystem": "go",
         "main_files": [],
@@ -69383,6 +69388,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "lite",
         "ecosystem": "go",
         "main_files": [],
@@ -69405,6 +69411,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "named",
         "ecosystem": "go",
         "main_files": [],
@@ -69427,6 +69434,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "nocfg",
         "ecosystem": "go",
         "main_files": [],
@@ -69449,6 +69457,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "nolower",
         "ecosystem": "go",
         "main_files": [],
@@ -69471,6 +69480,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "pg",
         "ecosystem": "go",
         "main_files": [],
@@ -69493,6 +69503,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "rel",
         "ecosystem": "go",
         "main_files": [],
@@ -69515,6 +69526,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "relignore",
         "ecosystem": "go",
         "main_files": [],
@@ -69537,6 +69549,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "relorder",
         "ecosystem": "go",
         "main_files": [],
@@ -69559,6 +69572,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "relsplit",
         "ecosystem": "go",
         "main_files": [],
@@ -69581,6 +69595,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "rev2",
         "ecosystem": "go",
         "main_files": [],
@@ -69603,6 +69618,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "rev2alter",
         "ecosystem": "go",
         "main_files": [],
@@ -69625,6 +69641,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "rev2create",
         "ecosystem": "go",
         "main_files": [],
@@ -69647,6 +69664,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "rev2ddl",
         "ecosystem": "go",
         "main_files": [],
@@ -69669,6 +69687,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "rev2lite",
         "ecosystem": "go",
         "main_files": [],
@@ -69691,6 +69710,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "rev2old",
         "ecosystem": "go",
         "main_files": [],
@@ -69713,6 +69733,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "runtime",
         "ecosystem": "go",
         "main_files": [],
@@ -69735,6 +69756,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "directory": "v1",
         "ecosystem": "go",
         "main_files": [],

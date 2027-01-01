@@ -2,13 +2,15 @@
 // header row, a place that opens the editor, and what is said once above the
 // rows.
 
-import { useId, type KeyboardEvent, type ReactNode } from "react";
+import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 
 import type { FirstEntry, KindHead, SecurityAssumption, SharedNote } from "@/api/security";
 import type { IdeLink, IdeStatus } from "@/api/endpoints";
+import { CodeButton } from "@/components/CodeButton";
 import { useFold } from "@/components/fold";
 import { MarkerIcon } from "@/components/markers/Markers";
 import { PeekPopover } from "@/components/PeekPopover";
+import { NOT_INDEXED, ROW_ACTIONS } from "@/components/PlacePair";
 import { PathTail } from "@/components/PathTail";
 import { TEXT_BUTTON } from "@/components/Places";
 import { confidenceNumber } from "@/lib/labels";
@@ -17,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { counted, type Noun } from "@/lib/words";
 import { IdeButton } from "@/sections/api/parts";
 import { lowCount, PLACES } from "@/sections/security/words";
+import { formatCount } from "@/lib/count";
 
 export const ROW = 34;
 export const HEADING = 32;
@@ -55,27 +58,37 @@ export function Frame({ toolbar, said, columns, names, footer, children, onKeyDo
   );
 }
 
-/** FilePlace is file:line with the editor's button, and the code button for a
- * stored node. A place of a password has none: its line holds the value. */
-export function FilePlace({ file, line, ide, status, place, code }: { file: string; line: number; ide: IdeLink | null; status: IdeStatus; place: string; /** The stored node whose lines the code button shows, and what they are. */ code?: { node: string; of: string; line?: number | undefined } | undefined }) {
+/** FilePlace is file:line with the code button and the editor's logo, which
+ * appear with the pointer, the focus or the choice in room that is always
+ * kept. The server masks every value in the lines. */
+export function FilePlace({ file, line, ide, status, place, code, more = 0, active }: { file: string; line: number; ide: IdeLink | null; status: IdeStatus; place: string; /** What the code button shows: a stored node or a file, with the line of the place. */ code: { node: string; of: string; line?: number | undefined }; /** How many further places the row stands for. */ more?: number; active: boolean }) {
   return (
-    <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" title={`${file}:${String(line)}`}>
+    <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground" title={`${file}:${String(line)}`}>
       <PathTail file={file} line={line} />
-      {code !== undefined && <PeekPopover id={code.node} of={code.of} line={code.line} />}
-      <IdeButton ide={ide} status={status} place={place} />
+      {more > 0 && <span className="flex-none">+{more}</span>}
+      <span className={cn("ml-auto inline-flex flex-none items-center gap-0.5 text-foreground", ROW_ACTIONS, active && "opacity-100")} data-testid="row-actions">
+        {code.node === "" ? <CodeButton of={code.of} open={false} unavailable={NOT_INDEXED} /> : <PeekPopover id={code.node} of={code.of} line={code.line} unchanged />}
+        <IdeButton ide={ide} status={status} place={place} />
+      </span>
     </span>
   );
 }
 
-/** openEditor follows the editor link of the row element: a click on the row
- * and Enter do what its button does. */
-export function openEditor(row: Element | null): void {
-  row?.querySelector<HTMLElement>("a[href], a[aria-haspopup]")?.click();
+/** openCode shows the code of a row element: a click on the row and Enter do
+ * what its code button does, or the editor's where no code can be shown. */
+export function openCode(row: Element | null): void {
+  (row?.querySelector<HTMLElement>('[data-testid="peek-popover-button"]') ?? row?.querySelector<HTMLElement>("a[href], a[aria-haspopup]"))?.click();
+}
+
+/** onRow says that a click is on the row itself: not on a button or a link, nor
+ * in the code window, which stands elsewhere in the page. */
+export function onRow(e: MouseEvent<HTMLElement>): boolean {
+  return e.target instanceof Element && e.currentTarget.contains(e.target) && e.target.closest("a, button") === null;
 }
 
 function basis(a: SecurityAssumption): string {
   if (a.judged === 0) return `${a.text}\nConfidence ${confidenceNumber(a.confidence)}: not yet checked on public repositories.`;
-  return `${a.text}\n${String(a.right)} of ${String(a.judged)} such places checked in public repositories held one (confidence ${confidenceNumber(a.confidence)}).`;
+  return `${a.text}\n${formatCount(a.right)} of ${formatCount(a.judged)} such places checked in public repositories held one (confidence ${confidenceNumber(a.confidence)}).`;
 }
 
 /** InferredMark is the mark of a row or an entry that rests on an assumption,
@@ -160,7 +173,7 @@ export function WhatWasRead({ kind, says = "Some files were not searched in full
               {l.text}
               <span className="block font-mono text-xs empty:hidden [overflow-wrap:anywhere]">
                 {l.files.slice(0, FILES_SHOWN).join(", ")}
-                {l.files.length > FILES_SHOWN && ` and ${String(l.files.length - FILES_SHOWN)} more`}
+                {l.files.length > FILES_SHOWN && ` and ${formatCount(l.files.length - FILES_SHOWN)} more`}
               </span>
             </li>
           ))}

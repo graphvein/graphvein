@@ -19,12 +19,23 @@ import (
 
 // askJudged is the verdict of a step, with its question to another service.
 func askJudged(h logincheck.Host, fn *logincheck.Function, args []logincheck.Value, state map[string]logincheck.Value, ends []logincheck.End, ok bool, mode logincheck.Mode) logincheck.Judged {
+	read := func(ends []logincheck.End) []logincheck.End {
+		if a, ok := h.(answering); ok && mode == logincheck.Handler && a.returnsAnswer() {
+			return logincheck.AnswerRead(ends, false)
+		}
+		return ends
+	}
+	ends = read(ends)
 	j := logincheck.Judge(ends, ok, mode)
 	j.Ask(ends, mode, func(y logincheck.Reply) ([]logincheck.End, bool) {
-		return logincheck.FollowReply(h, fn, args, state, logincheck.Depth, y)
+		ends, ok := logincheck.FollowReply(h, fn, args, state, logincheck.Depth, y)
+		return read(ends), ok
 	})
 	return j
 }
+
+// answering is a host in which what a handler returns is the answer.
+type answering interface{ returnsAnswer() bool }
 
 // harmlessHeader matches the headers that carry no login, whatever their
 // value.

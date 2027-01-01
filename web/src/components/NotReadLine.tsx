@@ -1,60 +1,134 @@
-// The "framework found, not read" lines (T084, ADR 0095): one quiet line
-// per framework the manifests declare and Graphvein does not read, counts
-// only, from the architecture answer's frameworks_not_read. They render in
-// the Overview's Interfaces card (HTTP routes, RPC, CLI and MCP) and Data
-// card (ORM),
-// and on the API page (under its "none found" line, or below the strips
-// when routes were found, T096 B). Nothing says the framework is
-// used: a declared package may be unused.
+// What was found and not read, said where a page is incomplete because of it
+// (ADR 0095, ADR 0147). The server writes one line per kind (libraries for
+// HTTP routes, database tables, background jobs ...) and names the pages that
+// show it, so this file holds no wording of its own about a kind. One kind is
+// one sentence; several are one closed line that opens into theirs.
 
-import type { FrameworksNotRead, NotReadFramework } from "@/api/architecture";
+import { ChevronRight, CircleHelp } from "lucide-react";
+import { useId } from "react";
+
+import type { FrameworksNotRead, NotReadLine } from "@/api/architecture";
+import { useFold } from "@/components/fold";
 import { cn } from "@/lib/utils";
+import { formatCount } from "@/lib/count";
 
-/** What a framework of each area would give, in words. */
-const AREA_WORDS: Record<string, string> = { http_routes: "routes", rpc: "procedures", orm: "models and tables", cli: "commands", mcp: "tools" };
+/** The places that show lines. The Overview has two: a card for the
+ * interfaces and everything else, and one for the data. */
+export type NotReadPlace = "api" | "schema" | "architecture" | "overview" | "overview-data";
 
-/** API_AREAS are the areas the Interfaces card and the API page show
- * (T104: command-line frameworks and MCP libraries too). */
-export const API_AREAS: readonly string[] = ["http_routes", "rpc", "cli", "mcp"];
-/** DATA_AREAS are the areas the Data card shows. */
-export const DATA_AREAS: readonly string[] = ["orm"];
-
-/** notReadFrameworks are the known frameworks of the given areas, in the
- * server's order; an unknown list (known false) gives none. */
-export function notReadFrameworks(n: FrameworksNotRead | null | undefined, areas: readonly string[]): NotReadFramework[] {
+/** notReadLines are the lines a place shows; an unknown list gives none. */
+export function notReadLines(n: FrameworksNotRead | null | undefined, place: NotReadPlace): NotReadLine[] {
   if (n === null || n === undefined || !n.known) return [];
-  return n.frameworks.filter((f) => areas.includes(f.area));
-}
-
-/** notReadText is the line: "Hono found in 2 manifests, not read", or
- * "Servlets found in 3 files, not read" for what the code itself shows. */
-export function notReadText(f: NotReadFramework): string {
-  if (f.evidence === "code") return `${f.framework} found in ${String(f.file_count ?? 0)} ${f.file_count === 1 ? "file" : "files"}, not read`;
-  return `${f.framework} found in ${String(f.manifest_count)} ${f.manifest_count === 1 ? "manifest" : "manifests"}, not read`;
-}
-
-/** notReadTitle is the tooltip: the manifests by name, what is not shown,
- * and that a declaration is not use. */
-export function notReadTitle(f: NotReadFramework): string {
-  if (f.evidence === "code") {
-    const shown = (f.files ?? []).slice(0, 5);
-    const more = (f.file_count ?? 0) - shown.length;
-    return `Found in ${shown.join(", ")}${more > 0 ? ` and ${String(more)} more` : ""}. Graphvein doesn't read ${f.framework === "Servlets" ? "servlets, so their routes" : `${f.framework}, so their addresses`} aren't shown.`;
+  switch (place) {
+    case "architecture":
+      return n.lines;
+    case "overview":
+      return n.lines.filter((l) => !l.pages.includes("schema"));
+    case "overview-data":
+      return n.lines.filter((l) => l.pages.includes("schema"));
+    default:
+      return n.lines.filter((l) => l.pages.includes(place));
   }
-  const what = AREA_WORDS[f.area] ?? "facts";
-  return `Declared (${f.packages.join(", ")}) in ${f.manifests.join(", ")}. Graphvein does not read ${f.framework}, so its ${what} are not shown. A declared package may be unused.`;
 }
 
-/** NotReadLines renders one line per framework, or nothing. */
-export function NotReadLines({ frameworks, className, testId = "not-read-frameworks" }: { frameworks: NotReadFramework[]; className?: string; testId?: string }) {
-  if (frameworks.length === 0) return null;
+/** OWN_ROUTERS is the line of the routes that go through the project's own
+ * router. It names files, not libraries, and hides the most: where routes are
+ * listed it stands open, as a sentence of its own. */
+export const OWN_ROUTERS = "own_routers";
+
+/** GENERATED is the line of the generated clients that aren't in the
+ * repository: no library either, and a sentence of its own. */
+export const GENERATED = "generated_clients";
+
+/** PREFIX starts every line of libraries; the closed line says it for all. */
+const PREFIX = "Found, not read: ";
+
+/** SHOWN is the number of names on the closed line. */
+const SHOWN = 5;
+
+/** notReadSummary is the closed line: the first names and how many more. A
+ * library of which some was read stands with what wasn't: "Effect (6 commands,
+ * 4 tools)". */
+export function notReadSummary(lines: NotReadLine[]): string {
+  const shown = lines.filter((l) => l.id !== OWN_ROUTERS && l.id !== GENERATED);
+  const parts = new Map<string, string[]>();
+  for (const p of shown.flatMap((l) => l.parts ?? [])) {
+    const at = p.lastIndexOf(": ");
+    parts.set(p.slice(0, at), [...(parts.get(p.slice(0, at)) ?? []), p.slice(at + 2)]);
+  }
+  const names = [...new Set(shown.flatMap((l) => l.names))].map((n) => (parts.has(n) ? `${n} (${parts.get(n)?.join(", ") ?? ""})` : n));
+  const more = names.length - SHOWN;
+  return `${PREFIX}${names.slice(0, more > 1 ? SHOWN : names.length).join(", ")}${more > 1 ? ` and ${formatCount(more)} more` : ""}`;
+}
+
+/** madeBefore reports an index of an older extractor, which names no library
+ * that isn't read. */
+export function madeBefore(value: FrameworksNotRead | null | undefined): boolean {
+  return value?.known === false && value.reason === "before_pass";
+}
+
+/** NotReadNote is a place's lines, or nothing. */
+export function NotReadNote({ value, place, className }: { value: FrameworksNotRead | null | undefined; place: NotReadPlace; className?: string }) {
+  const all = notReadLines(value, place);
+  const sentences = all.filter((l) => l.id === GENERATED || (l.id === OWN_ROUTERS && place !== "architecture"));
+  const lines = all.filter((l) => !sentences.includes(l));
+  const [open, setOpen] = useFold(`not-read-${place}`);
+  const list = useId();
+  const icon = <CircleHelp aria-hidden="true" className="mt-[3px] size-3.5 flex-none" />;
+  if (madeBefore(value) && (place === "api" || place === "schema" || place === "overview-data")) {
+    return (
+      <p className={cn("m-0 flex gap-1.5 text-[12.5px] text-muted-foreground", className)} data-testid={`not-read-${place}`}>
+        {icon}
+        <span className="min-w-0">An older version of Graphvein made this index, so it doesn&apos;t say which libraries aren&apos;t read. Re-index to see them.</span>
+      </p>
+    );
+  }
+  if (all.length === 0) return null;
+  const sentence = (l: NotReadLine) => (
+    <p key={l.id} className="m-0 flex gap-1.5" data-line={l.id}>
+      {icon}
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        {l.text} {l.means}
+      </span>
+    </p>
+  );
+  if (lines.length <= 1) {
+    return (
+      <div className={cn("grid gap-0.5 text-[12.5px] text-muted-foreground", className)} data-testid={`not-read-${place}`}>
+        {[...sentences, ...lines].map(sentence)}
+      </div>
+    );
+  }
   return (
-    <ul className={cn("m-0 grid list-none gap-0.5 p-0 text-muted-foreground", className)} data-testid={testId}>
-      {frameworks.map((f) => (
-        <li key={`${f.area}:${f.framework}`} title={notReadTitle(f)} data-area={f.area} className="[overflow-wrap:anywhere]">
-          {notReadText(f)}
-        </li>
-      ))}
-    </ul>
+    <div className={cn("text-[12.5px] text-muted-foreground", className)} data-testid={`not-read-${place}`}>
+      {sentences.map(sentence)}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={list}
+        className="flex max-w-full gap-1.5 rounded-sm text-left hover:text-foreground"
+        onClick={() => {
+          setOpen(!open);
+        }}
+      >
+        {icon}
+        <span className="min-w-0 [overflow-wrap:anywhere]">{notReadSummary(lines)}</span>
+        <ChevronRight aria-hidden="true" className={cn("mt-[3px] size-3.5 flex-none transition-transform", open && "rotate-90")} />
+      </button>
+      {open && (
+        <ul id={list} className="m-0 mt-1 grid list-none gap-1 p-0 pl-5">
+          {lines.map((l) => (
+            <li key={l.id} data-line={l.id} className="[overflow-wrap:anywhere]">
+              <b className="font-medium text-foreground">{l.title}:</b> {l.text.replace(PREFIX, "")} {l.means}
+            </li>
+          ))}
+          <li>
+            <a href="#/unread" className="underline underline-offset-2 hover:text-foreground">
+              Couldn&apos;t read
+            </a>
+          </li>
+        </ul>
+      )}
+    </div>
   );
 }

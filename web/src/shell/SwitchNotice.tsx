@@ -44,6 +44,24 @@ function times(n: RunSwitch): { from: string; to: string } {
   return short.from === short.to ? { from: fmt(n.from, formatTime), to: fmt(n.to, formatTime) } : short;
 }
 
+/** UnchangedNotice answers a re-index that found nothing to do: which index
+ * stays, and the way to index again all the same. */
+export function UnchangedNotice({ since, onForce, onDismiss }: { since: string; onForce: () => void; onDismiss: () => void }) {
+  return (
+    <div role="status" data-testid="unchanged-notice" className="flex items-center gap-3 rounded-lg border bg-muted px-3 py-2 text-[13px]">
+      <Info aria-hidden="true" className="size-4 flex-none text-muted-foreground" />
+      <p className="min-w-0 flex-1">No changes since the index of {formatShortTime(since)}.</p>
+      <button type="button" onClick={onForce} className="inline-flex h-7 items-center rounded-md px-2 font-medium hover:bg-background/60">
+        Force re-index
+      </button>
+      <button type="button" onClick={onDismiss} className="inline-flex h-7 items-center gap-1 rounded-md px-2 font-medium hover:bg-background/60">
+        <X aria-hidden="true" className="size-3.5" />
+        Dismiss
+      </button>
+    </div>
+  );
+}
+
 /** SwitchNotice is the dismissible note above the content. */
 export function SwitchNotice({ notice, onDismiss }: { notice: RunSwitch; onDismiss: () => void }) {
   return (

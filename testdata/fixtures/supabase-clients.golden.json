@@ -38,14 +38,14 @@
     {
       "code": "unresolved_calls",
       "file": "src/fields.ts",
-      "message": "22 calls could not be resolved without a type checker (external=0, unknown=22)",
+      "message": "23 calls could not be resolved without a type checker (external=1, unknown=22)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "src/hooks.tsx",
-      "message": "26 calls could not be resolved without a type checker (external=6, unknown=20)",
+      "message": "29 calls could not be resolved without a type checker (external=9, unknown=20)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -73,14 +73,21 @@
     {
       "code": "unresolved_calls",
       "file": "src/objects.ts",
-      "message": "38 calls could not be resolved without a type checker (external=0, unknown=38)",
+      "message": "39 calls could not be resolved without a type checker (external=1, unknown=38)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/parameters.test.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "src/parameters.ts",
-      "message": "71 calls could not be resolved without a type checker (external=0, unknown=71)",
+      "message": "74 calls could not be resolved without a type checker (external=1, unknown=73)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -100,6 +107,196 @@
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/fields.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 90,
+            "start_column": 20,
+            "start_line": 90
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:src/fields.ts#Base",
+      "target": "function:src/clients.ts#userClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/fields.ts",
+          "span": {
+            "end_column": 27,
+            "end_line": 5,
+            "start_column": 15,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:src/fields.ts#Initialized",
+      "target": "function:src/clients.ts#userClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/fields.ts",
+          "span": {
+            "end_column": 24,
+            "end_line": 80,
+            "start_column": 12,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:src/fields.ts#Outside",
+      "target": "function:src/clients.ts#userClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/callers.ts",
+          "span": {
+            "end_column": 27,
+            "end_line": 6,
+            "start_column": 15,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:src/callers.ts#src%2Fcallers.ts",
+      "target": "function:src/clients.ts#userClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/fields.ts",
+          "span": {
+            "end_column": 29,
+            "end_line": 86,
+            "start_column": 16,
+            "start_line": 86
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:src/fields.ts#src%2Ffields.ts",
+      "target": "class:src/fields.ts#Outside",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/objects.ts",
+          "span": {
+            "end_column": 40,
+            "end_line": 133,
+            "start_column": 28,
+            "start_line": 133
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:src/objects.ts#src%2Fobjects.ts",
+      "target": "function:src/clients.ts#userClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/objects.ts",
+          "span": {
+            "end_column": 43,
+            "end_line": 133,
+            "start_column": 0,
+            "start_line": 133
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:src/objects.ts#src%2Fobjects.ts",
+      "target": "function:src/objects.ts#noPatternWritten",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/parameters.test.ts",
+          "span": {
+            "end_column": 32,
+            "end_line": 5,
+            "start_column": 20,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:src/parameters.test.ts#src%2Fparameters.test.ts",
+      "target": "function:src/clients.ts#userClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/parameters.test.ts",
+          "span": {
+            "end_column": 33,
+            "end_line": 5,
+            "start_column": 8,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:src/parameters.test.ts#src%2Fparameters.test.ts",
+      "target": "function:src/parameters.ts#noOnlyTests",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/parameters.test.ts",
+          "span": {
+            "end_column": 28,
+            "end_line": 6,
+            "start_column": 8,
+            "start_line": 6
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:src/parameters.test.ts#src%2Fparameters.test.ts",
+      "target": "function:src/parameters.ts#yesMockInTests",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -1001,6 +1198,25 @@
       "provenance": "fact",
       "source": "function:src/callers.ts#callAll",
       "target": "function:src/parameters.ts#yesTwoCreations",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/fields.ts",
+          "span": {
+            "end_column": 24,
+            "end_line": 51,
+            "start_column": 9,
+            "start_line": 51
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/fields.ts#createApi",
+      "target": "class:src/fields.ts#Api",
       "type": "edge"
     },
     {
@@ -1967,6 +2183,25 @@
         {
           "file": "src/parameters.ts",
           "span": {
+            "end_column": 56,
+            "end_line": 14,
+            "start_column": 44,
+            "start_line": 14
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:src/parameters.ts#yesDefault",
+      "target": "function:src/clients.ts#userClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/parameters.ts",
+          "span": {
             "end_column": 55,
             "end_line": 23,
             "start_column": 29,
@@ -2054,6 +2289,63 @@
       "provenance": "fact",
       "source": "method:src/fields.ts#Twice.constructor",
       "target": "function:src/clients.ts#userClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/fields.ts",
+          "span": {
+            "end_column": 41,
+            "end_line": 54,
+            "start_column": 29,
+            "start_line": 54
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:src/fields.ts#api",
+      "target": "function:src/clients.ts#userClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/fields.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 54,
+            "start_column": 19,
+            "start_line": 54
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:src/fields.ts#api",
+      "target": "function:src/fields.ts#createApi",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "src/fields.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 66,
+            "start_column": 22,
+            "start_line": 66
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:src/fields.ts#mocked",
+      "target": "class:src/fields.ts#Mocked",
       "type": "edge"
     },
     {
@@ -6059,7 +6351,8 @@
     },
     {
       "attributes": {
-        "exported": true
+        "exported": true,
+        "parent_constructor": "Base"
       },
       "content_hash": "sha256:9079fd31d534a3bff84bebfb716f58a1979b9509c25eef4a9daaea976e2e871a",
       "file": "src/fields.ts",
@@ -7094,6 +7387,13 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 21,
+            "line": 28,
+            "to": "map"
+          }
+        ],
         "precision": "precise",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 2,
@@ -7160,7 +7460,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 3,
         "unresolved_calls_unknown": 22,
         "unresolved_unknown_call_sites": [
           {
@@ -7403,7 +7704,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 6,
+        "unresolved_calls_external": 9,
         "unresolved_calls_unknown": 20,
         "unresolved_unknown_call_sites": [
           {
@@ -7670,6 +7971,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -7734,7 +8036,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 38,
         "unresolved_unknown_call_sites": [
           {
@@ -8138,8 +8440,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "test",
+            "span": {
+              "end_column": 2,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 4
+            }
+          }
+        ]
       },
       "content_hash": "sha256:c8999cbf9da14256706f614dc33f9ebc147988fb00dff76fa790b9d249bb4ae9",
       "file": "src/parameters.test.ts",
@@ -8159,8 +8472,9 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 71,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 1,
+        "unresolved_calls_unknown": 73,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:src/parameters.ts#yesTable",
@@ -8260,6 +8574,26 @@
               "end_line": 18,
               "start_column": 48,
               "start_line": 18
+            }
+          },
+          {
+            "caller": "variable:src/parameters.ts#yesCached",
+            "name": "select",
+            "span": {
+              "end_column": 86,
+              "end_line": 20,
+              "start_column": 61,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": "variable:src/parameters.ts#yesCached",
+            "name": "from",
+            "span": {
+              "end_column": 77,
+              "end_line": 20,
+              "start_column": 61,
+              "start_line": 20
             }
           },
           {
@@ -12771,7 +13105,8 @@
         ],
         "directory": "apps/other",
         "ecosystem": "npm",
-        "name": "other"
+        "name": "other",
+        "private": true
       },
       "content_hash": "sha256:a2c8abcacf78a8e70a17994d6c86b21f5ec08c0977c5bd945f01d90b63453f5f",
       "file": "apps/other/package.json",
@@ -12796,7 +13131,8 @@
         ],
         "directory": ".",
         "ecosystem": "npm",
-        "name": "clients-fixture"
+        "name": "clients-fixture",
+        "private": true
       },
       "content_hash": "sha256:ab3c56478df52792ce552cb3b4fea8312af8b54c6a94795b024c1b17e9fbc1d3",
       "file": "package.json",
@@ -12820,7 +13156,9 @@
         ],
         "directory": "packages/published",
         "ecosystem": "npm",
-        "name": "@fixture/published"
+        "main": "src/index.ts",
+        "name": "@fixture/published",
+        "version": "1.0.0"
       },
       "content_hash": "sha256:320861214c65da5e822046c2f8f64fe55ce4edbedb2b72b056338a106814c185",
       "file": "packages/published/package.json",

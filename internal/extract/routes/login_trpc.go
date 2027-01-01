@@ -2,6 +2,8 @@ package routes
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
@@ -94,6 +96,14 @@ func LinkProcedureLogins(nodes []contract.Node, procedures []logincheck.Procedur
 			out = append(out, *problem)
 		}
 		logincheck.Store(n.Attributes, check)
+		var each []logincheck.PathResult
+		for _, path := range slices.Sorted(maps.Keys(p.Paths)) {
+			one := p
+			one.Steps, one.Others, one.Unsure = p.Paths[path].Steps, p.Paths[path].Others, p.Paths[path].Unsure
+			result, _ := l.procedureLogin(n, one, served)
+			each = append(each, logincheck.PathResult{Path: path, Check: result})
+		}
+		logincheck.StoreByPath(n.Attributes, each)
 	}
 	return out
 }
@@ -105,19 +115,33 @@ func (l *shapeLinker) procedureLogin(n *contract.Node, p logincheck.Procedure, r
 			problem = &contract.Diagnostic{Type: "diagnostic", File: n.File, Severity: "warning", Code: "route_shape_failed", Message: fmt.Sprintf("%s: login check: %v", n.QualifiedName, v)}
 		}
 	}()
-	if len(p.Served) == 0 {
-		// No adapter that serves its router was found.
-		return l.procedureWay(p, nil, nil), nil
-	}
 	var ways []logincheck.Result
-	for i := range p.Served {
-		ways = append(ways, l.procedureWay(p, &p.Served[i], routes[p.Served[i].File]))
+	for _, steps := range append([][]logincheck.ProcedureStep{p.Steps}, p.Others...) {
+		if len(p.Served) == 0 {
+			// No adapter that serves its router was found.
+			ways = append(ways, l.procedureWay(p, steps, nil, nil))
+		}
+		for i := range p.Served {
+			ways = append(ways, l.procedureWay(p, steps, &p.Served[i], routes[p.Served[i].File]))
+		}
 	}
-	return logincheck.Join(ways...), nil
+	if p.Unsure {
+		ways = append(ways, (&logincheck.Way{}).Result())
+	}
+	out = logincheck.Join(ways...)
+	if len(p.Others) > 0 {
+		for i := range out.Reasons {
+			if r := &out.Reasons[i]; r.Cause == logincheck.CauseSomeWays {
+				r.Detail = logincheck.SomeBuilders
+			}
+		}
+	}
+	return out, nil
 }
 
-// procedureWay is the way of a request through one adapter.
-func (l *shapeLinker) procedureWay(p logincheck.Procedure, s *logincheck.Served, route *contract.Node) logincheck.Result {
+// procedureWay is the way of a request through one adapter and the middleware
+// steps.
+func (l *shapeLinker) procedureWay(p logincheck.Procedure, steps []logincheck.ProcedureStep, s *logincheck.Served, route *contract.Node) logincheck.Result {
 	info := routeInfo{node: &contract.Node{Kind: "route", File: p.File, Attributes: map[string]any{}}, framework: "nextjs", libs: map[string]middlewareUse{}}
 	if route != nil {
 		info.node = route
@@ -142,15 +166,11 @@ func (l *shapeLinker) procedureWay(p logincheck.Procedure, s *logincheck.Served,
 		}
 		unread = unread || context
 	}
-	if p.Unsure {
-		way.AddReason(logincheck.CauseUnread, logincheck.Step{}, "")
-		unread = true
-	}
 	options := func() logincheck.Value {
 		return logincheck.Value{K: logincheck.Fields, Open: true, P: map[string]logincheck.Value{"ctx": thing(logincheck.ThingStore), "next": {S: tsExternal + tsProcedureNext}, "input": {Shown: true}, "rawInput": {Shown: true},
 			"type": {Shown: true}, "path": {Shown: true}, "meta": {Shown: true}}}
 	}
-	for _, m := range p.Steps {
+	for _, m := range steps {
 		step := logincheck.Step{Name: m.Name, File: m.File, Line: m.Line, Place: logincheck.PlaceRouter}
 		if step.Name == "" {
 			step.Name = "<inline middleware>"
@@ -195,8 +215,8 @@ func (l *shapeLinker) procedureWay(p logincheck.Procedure, s *logincheck.Served,
 	if way.Checked() {
 		return ofProcedure(way.Result())
 	}
-	var fn *logincheck.Function
-	if p.Resolver != nil {
+	fn := h.helperFunction(p.Within)
+	if p.Within == nil && p.Resolver != nil {
 		if vs := h.value(p.File, p.Scope, *p.Resolver, 0); len(vs) == 1 && vs[0].K == logincheck.Func {
 			own := *vs[0].F
 			if p.Resolver.Kind != "identifier" && p.Resolver.Kind != "member_expression" {
@@ -211,6 +231,29 @@ func (l *shapeLinker) procedureWay(p logincheck.Procedure, s *logincheck.Served,
 	}
 	h.handler(way, fn, []logincheck.Value{options()}, state, unread)
 	return ofProcedure(way.Result())
+}
+
+// helperFunction is the function that a helper gives a procedure, with the
+// arguments of the helper's call under the names it reads.
+func (h *tsLogin) helperFunction(w *logincheck.Within) *logincheck.Function {
+	if w == nil {
+		return nil
+	}
+	vs := h.value(w.File, w.Scope, w.Expression, 0)
+	if len(vs) != 1 || vs[0].K != logincheck.Func {
+		return nil
+	}
+	fn := *vs[0].F
+	fn.Name, fn.Env = "", maps.Clone(fn.Env)
+	if fn.Env == nil {
+		fn.Env = map[string]logincheck.Value{}
+	}
+	for name, a := range w.Arguments {
+		if given := h.value(a.File, a.Scope, a.Expression, 0); a.File != "" && len(given) == 1 {
+			fn.Env[name] = given[0]
+		}
+	}
+	return &fn
 }
 
 // ofProcedure names the row that read the checks of a procedure.

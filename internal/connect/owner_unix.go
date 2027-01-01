@@ -20,3 +20,6 @@ func hardLinked(info fs.FileInfo) bool {
 	st, ok := info.Sys().(*syscall.Stat_t)
 	return ok && info.Mode().IsRegular() && st.Nlink > 1
 }
+
+// running reports whether a process exists, also one of another user.
+func running(pid int) bool { return syscall.Kill(pid, 0) != syscall.ESRCH }

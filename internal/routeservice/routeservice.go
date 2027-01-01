@@ -75,6 +75,7 @@ var Rows = []Row{
 	{"RS-18", "addresses of a service", "TestNamed"},
 	{"RS-19", "addresses offered", "server TestServiceLinks"},
 	{"RS-20", "what an address changes", "server TestServiceLinks"},
+	{"RS-21", "one route in two places", "server TestNameTwins"},
 	{"D", "everything else", "TestOwner"},
 }
 

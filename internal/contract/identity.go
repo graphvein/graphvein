@@ -5,12 +5,9 @@ import (
 	"fmt"
 	"net/url"
 	"path"
-	"regexp"
 	"strings"
 	"unicode/utf8"
 )
-
-var kindPattern = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
 // ValidPath rejects checkout-specific and ambiguous paths before they reach storage.
 func ValidPath(p string, root bool) bool {
@@ -28,21 +25,35 @@ func ValidPath(p string, root bool) bool {
 	return true
 }
 
+// plainByte reports a byte an identity holds as it is.
+func plainByte(c byte, slash bool) bool {
+	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '.' || c == '_' || c == '~' || slash && c == '/'
+}
+
 func escape(s string, slash bool) string {
-	var b strings.Builder
-	for _, c := range []byte(s) {
-		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.ContainsRune("-._~", rune(c)) || slash && c == '/' {
-			b.WriteByte(c)
+	plain := 0
+	for plain < len(s) && plainByte(s[plain], slash) {
+		plain++
+	}
+	if plain == len(s) {
+		return s
+	}
+	const hex = "0123456789ABCDEF"
+	b := make([]byte, plain, len(s)+16)
+	copy(b, s)
+	for i := plain; i < len(s); i++ {
+		if c := s[i]; plainByte(c, slash) {
+			b = append(b, c)
 		} else {
-			fmt.Fprintf(&b, "%%%02X", c)
+			b = append(b, '%', hex[c>>4], hex[c&15])
 		}
 	}
-	return b.String()
+	return string(b)
 }
 
 // Identity builds the canonical stable key without body hashes or commit metadata.
 func Identity(kind, file, qualified string) (string, error) {
-	if !kindPattern.MatchString(kind) || !ValidPath(file, true) || qualified == "" || !utf8.ValidString(qualified) || strings.ContainsRune(qualified, 0) {
+	if !wireKind(kind) || !ValidPath(file, true) || qualified == "" || !utf8.ValidString(qualified) || strings.ContainsRune(qualified, 0) {
 		return "", fmt.Errorf("invalid identity components")
 	}
 	return kind + ":" + escape(file, true) + "#" + escape(qualified, false), nil

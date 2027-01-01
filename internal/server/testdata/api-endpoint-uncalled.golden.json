@@ -216,7 +216,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "login_check": {
@@ -440,6 +440,12 @@
       "exact": true,
       "line": 7,
       "link": "vscode://file/{ROOT}/user/server.js:7:1"
+    },
+    "web/static/app.js:9": {
+      "column": 1,
+      "exact": true,
+      "line": 9,
+      "link": "vscode://file/{ROOT}/web/static/app.js:9:1"
     }
   },
   "shares_code": {

@@ -78,6 +78,13 @@ func readCompose(file string, source []byte) ([]contract.Node, error) {
 		bounds = append(bounds, p.key.Line)
 	}
 	sort.Ints(bounds)
+	// The Compose files this one names belong to the same project.
+	var named []string
+	for _, ref := range composeRefs(source) {
+		if target, local := resolvePath(path.Dir(file), ref.written); local {
+			named = append(named, target)
+		}
+	}
 	var nodes []contract.Node
 	for _, p := range list {
 		n, err := service(file, p, lines, bounds)
@@ -87,6 +94,9 @@ func readCompose(file string, source []byte) ([]contract.Node, error) {
 		if bound {
 			tag("DC-S1/network_address")
 			n.Attributes["network_address"] = true
+		}
+		if len(named) > 0 {
+			n.Attributes["names_files"] = anyList(named)
 		}
 		nodes = append(nodes, n)
 	}
@@ -176,6 +186,19 @@ func service(file string, p pair, lines []string, bounds []int) (contract.Node, 
 			}
 			tag("DC-S1/ports")
 			attrs["ports"] = ports
+		case "expose":
+			// Ports open to the other services of the project only.
+			if list := resolve(f.value); list != nil && list.Kind == yaml.SequenceNode {
+				var ports []string
+				for _, c := range list.Content {
+					if s, ok := scalar(c); ok {
+						ports = append(ports, s)
+					}
+				}
+				if len(ports) > 0 {
+					attrs["expose"] = anyList(ports)
+				}
+			}
 		case "network_mode":
 			if s, ok := scalar(f.value); ok {
 				tag("DC-S1/network_mode")
@@ -196,6 +219,13 @@ func service(file string, p pair, lines []string, bounds []int) (contract.Node, 
 			attrs["traefik_enable"], attrs["traefik_enabled"] = traefikEnable(labels)
 		case "command":
 			command = f.value
+			if !isNull(f.value) {
+				attrs["own_command"] = true
+			}
+		case "entrypoint":
+			if !isNull(f.value) {
+				attrs["own_command"] = true
+			}
 		}
 	}
 	if name, _ := attrs["image_name"].(string); traefikImage(name) {

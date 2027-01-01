@@ -156,6 +156,17 @@
         "kind": "calls",
         "row": "CH1",
         "tier": "fact",
+        "to": "class:api/items.py#ItemRepo",
+        "wording": "calls"
+      },
+      {
+        "count": 1,
+        "dashed": false,
+        "evidence": [],
+        "from": "function:api/items.py#read_items",
+        "kind": "calls",
+        "row": "CH1",
+        "tier": "fact",
         "to": "function:api/items.py#read_items._fmt",
         "wording": "calls"
       },
@@ -214,6 +225,17 @@
         "wording": "builds a query on"
       },
       {
+        "count": 1,
+        "dashed": false,
+        "evidence": [],
+        "from": "class:api/items.py#ItemRepo",
+        "kind": "contains",
+        "row": "CH18",
+        "tier": "fact",
+        "to": "method:api/items.py#ItemRepo.__init__",
+        "wording": "runs its constructor"
+      },
+      {
         "access": {
           "assumes": [],
           "column_use": null,
@@ -266,12 +288,18 @@
         "member": "function:api/items.py#read_items_log",
         "row": "CH11",
         "text": "? not modelled: no stored callee; api/items.py has 3 calls the indexer could not resolve, not followed (this function's calls may be among them)"
+      },
+      {
+        "member": "method:api/items.py#ItemRepo.__init__",
+        "row": "CH11",
+        "text": "? not modelled: no stored callee; api/items.py has 3 calls the indexer could not resolve, not followed (this function's calls may be among them)"
       }
     ],
     "hidden_test": 1,
-    "members": 8,
+    "members": 10,
     "not_followed": {
       "calls": 1,
+      "contains": 1,
       "uses_config": 1
     },
     "steps": [
@@ -527,6 +555,7 @@
         "map": {
           "folded": 0,
           "shown": [
+            "class:api/items.py#ItemRepo",
             "function:api/items.py#read_items._fmt",
             "function:api/items.py#read_items._inner",
             "function:api/items.py#read_items_log",
@@ -534,6 +563,21 @@
           ]
         },
         "members": [
+          {
+            "component": "api",
+            "file": "api/items.py",
+            "id": "class:api/items.py#ItemRepo",
+            "kind": "class",
+            "line": 26,
+            "name": "ItemRepo",
+            "parents": [
+              "function:api/items.py#read_items"
+            ],
+            "qualified_name": "ItemRepo",
+            "row": "CH1",
+            "tier": "inferred 0.9",
+            "tier_step": 1
+          },
           {
             "component": "api",
             "file": "api/items.py",
@@ -597,6 +641,34 @@
           }
         ],
         "step": 3
+      },
+      {
+        "bounds": [],
+        "hidden_test": 0,
+        "map": {
+          "folded": 0,
+          "shown": [
+            "method:api/items.py#ItemRepo.__init__"
+          ]
+        },
+        "members": [
+          {
+            "component": "api",
+            "file": "api/items.py",
+            "id": "method:api/items.py#ItemRepo.__init__",
+            "kind": "method",
+            "line": 27,
+            "name": "ItemRepo.__init__",
+            "parents": [
+              "class:api/items.py#ItemRepo"
+            ],
+            "qualified_name": "ItemRepo.__init__",
+            "row": "CH18",
+            "tier": "inferred 0.9",
+            "tier_step": 1
+          }
+        ],
+        "step": 4
       }
     ]
   },
@@ -612,7 +684,7 @@
     "folded": 5,
     "open_in_flow": true,
     "per_step": 5,
-    "shown": 13,
+    "shown": 15,
     "steps": 3,
     "total": 40
   },

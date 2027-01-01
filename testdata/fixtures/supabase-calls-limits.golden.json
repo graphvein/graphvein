@@ -3,7 +3,7 @@
     {
       "code": "unresolved_calls",
       "file": "apps/config/src/calls.ts",
-      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -16,8 +16,22 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "apps/config/supabase/edge/moved.ts",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "apps/config/supabase/functions/hello/index.ts",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "apps/dropped/src/calls.ts",
-      "message": "6 calls could not be resolved without a type checker (external=0, unknown=6)",
+      "message": "7 calls could not be resolved without a type checker (external=1, unknown=6)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -52,21 +66,35 @@
     {
       "code": "unresolved_calls",
       "file": "apps/elsewhere/src/calls.ts",
-      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "apps/names/src/calls.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "message": "4 calls could not be resolved without a type checker (external=1, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "apps/names/supabase/migrations/20240101000000_first.sql",
+      "message": "apps/names/supabase/migrations/20240101000000_first.sql is an SQL migration. Graphvein doesn't read it, so what it creates isn't shown.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "apps/names/supabase/migrations/draft.sql",
+      "message": "apps/names/supabase/migrations/draft.sql is an SQL migration. Graphvein doesn't read it, so what it creates isn't shown.",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "apps/policies/src/calls.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "message": "4 calls could not be resolved without a type checker (external=1, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -101,7 +129,7 @@
     {
       "code": "unresolved_calls",
       "file": "apps/rollback/src/calls.ts",
-      "message": "7 calls could not be resolved without a type checker (external=0, unknown=7)",
+      "message": "8 calls could not be resolved without a type checker (external=1, unknown=7)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -122,7 +150,14 @@
     {
       "code": "unresolved_calls",
       "file": "examples/todo/src/calls.ts",
-      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "message": "3 calls could not be resolved without a type checker (external=1, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "examples/todo/supabase/functions/hello/index.ts",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -1917,7 +1952,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -1982,9 +2018,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 39,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ]
       },
       "content_hash": "sha256:b26d61b6a4d4ae23e52bcdec427387af13cb3dec4d4af7a98ef15bfe10e6a7a5",
       "file": "apps/config/supabase/edge/moved.ts",
@@ -2004,9 +2051,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 39,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ]
       },
       "content_hash": "sha256:53302182e13ccc1d2c71aaf495e27cb6f4ec313745220f991b0a19e8471799af",
       "file": "apps/config/supabase/functions/hello/index.ts",
@@ -2048,7 +2106,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 6,
         "unresolved_unknown_call_sites": [
           {
@@ -2219,7 +2278,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -2284,7 +2344,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -2336,6 +2397,14 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "migrations",
+            "evidence": "code",
+            "framework": "SQL migrations",
+            "package": ".sql"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -2358,6 +2427,14 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "migrations",
+            "evidence": "code",
+            "framework": "SQL migrations",
+            "package": ".sql"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -2403,7 +2480,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 3,
         "unresolved_unknown_call_sites": [
           {
@@ -2522,7 +2600,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 3,
         "unresolved_calls_unknown": 7,
         "unresolved_unknown_call_sites": [
           {
@@ -2703,7 +2782,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 2,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {
@@ -2768,9 +2848,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 39,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ]
       },
       "content_hash": "sha256:53302182e13ccc1d2c71aaf495e27cb6f4ec313745220f991b0a19e8471799af",
       "file": "examples/todo/supabase/functions/hello/index.ts",
@@ -4131,7 +4222,18 @@
         ],
         "directory": "apps/config",
         "ecosystem": "npm",
-        "name": "config"
+        "name": "config",
+        "private": true,
+        "servers": [
+          {
+            "call": "serve",
+            "file": "apps/config/supabase/edge/moved.ts"
+          },
+          {
+            "call": "serve",
+            "file": "apps/config/supabase/functions/hello/index.ts"
+          }
+        ]
       },
       "content_hash": "sha256:045917cc8cc480fc287f7019f315e0980d8bcb6cb0d5291e6709afbf13b8c060",
       "file": "apps/config/package.json",
@@ -4155,7 +4257,8 @@
         ],
         "directory": "apps/dropped",
         "ecosystem": "npm",
-        "name": "dropped"
+        "name": "dropped",
+        "private": true
       },
       "content_hash": "sha256:efd86fe120b92b18bc5537e58dd164137cf5af2da86b23633c6a6d3baaf2b6a9",
       "file": "apps/dropped/package.json",
@@ -4179,7 +4282,8 @@
         ],
         "directory": "apps/elsewhere",
         "ecosystem": "npm",
-        "name": "elsewhere"
+        "name": "elsewhere",
+        "private": true
       },
       "content_hash": "sha256:0ebf32b09b309b27575b5fc3e060269294712ae98f033ae35cee20ff4dbbd53a",
       "file": "apps/elsewhere/package.json",
@@ -4203,7 +4307,8 @@
         ],
         "directory": "apps/names",
         "ecosystem": "npm",
-        "name": "names"
+        "name": "names",
+        "private": true
       },
       "content_hash": "sha256:a1bb80419f8eeab29a557c8650e460ac671e0da37dedc3c02730346184b25f6f",
       "file": "apps/names/package.json",
@@ -4227,7 +4332,8 @@
         ],
         "directory": "apps/policies",
         "ecosystem": "npm",
-        "name": "policies"
+        "name": "policies",
+        "private": true
       },
       "content_hash": "sha256:30667cced0d7a4700ee792d7042a8fac0d2b4d62ae8783523da2df5478528252",
       "file": "apps/policies/package.json",
@@ -4251,7 +4357,8 @@
         ],
         "directory": "apps/rollback",
         "ecosystem": "npm",
-        "name": "rollback"
+        "name": "rollback",
+        "private": true
       },
       "content_hash": "sha256:c88145f4797488a0779f093a5173cbe22943bd32888d8e7abd54033c17c00483",
       "file": "apps/rollback/package.json",
@@ -4275,7 +4382,14 @@
         ],
         "directory": "examples/todo",
         "ecosystem": "npm",
-        "name": "todo"
+        "name": "todo",
+        "private": true,
+        "servers": [
+          {
+            "call": "serve",
+            "file": "examples/todo/supabase/functions/hello/index.ts"
+          }
+        ]
       },
       "content_hash": "sha256:1fd7bbfbbf0d5083ead486b3ea907aaba16e4cac2039d06ceaede285b8b6025f",
       "file": "examples/todo/package.json",

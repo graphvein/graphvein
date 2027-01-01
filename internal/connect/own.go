@@ -22,8 +22,10 @@ type entry struct {
 	raw     string // the text of a command that could not be read
 	cwd     string // the folder the agent starts it in, "" when not known
 	off     bool
+	offFile string   // where it is switched off, "" for its own file
 	file    string   // where it stands
 	parent  []string // the names above it there
+	inner   []string // the names between it and its command
 	scope   string   // "project" in a file of the repository; for Claude Code also "local" and "user"
 	more    []string // its other settings, by name (Claude Code)
 	hidden  bool     // the agent does not use it, or it cannot be updated
@@ -316,9 +318,10 @@ func (e *entry) join() {
 }
 
 // settle fills in the plan's name and state from all entries the agent has.
+// A new entry gets none of the names in not.
 // It returns the entries the plan is about: with remove every one of this
 // target, otherwise the one that connects it.
-func (s System) settle(p *Plan, entries []entry, remove bool) []entry {
+func (s System) settle(p *Plan, entries []entry, remove bool, not ...string) []entry {
 	var found []entry
 	for _, e := range entries {
 		switch s.whose(e, p.Target) {
@@ -356,7 +359,7 @@ func (s System) settle(p *Plan, entries []entry, remove bool) []entry {
 	}
 	slices.SortStableFunc(found, func(a, b entry) int { return rank(a) - rank(b) })
 	if len(found) == 0 || rank(found[0]) == hidden {
-		p.State, p.Name = Add, s.freeName(entries, p.Target)
+		p.State, p.Name = Add, s.freeName(entries, p.Target, not)
 		return nil
 	}
 	e := found[0]

@@ -56,6 +56,7 @@ var structureRows = []structureRow{
 	{"GS-T4", "the type of a package variable or constant"},
 	{"GS-T5", "the declared type of a result"},
 	{"GS-T6", "the element or key type of a list, map or channel"},
+	{"GS-T7", "a function that returns what the function given to sync.OnceValue returns"},
 	{"GS-C1", "calls edge to the method declared on the value's type"},
 	{"GS-C2", "calls edge to the package's function"},
 	{"GS-C3", "calls edge to the imported package's function"},
@@ -416,9 +417,15 @@ type GoPackage struct {
 // dirGoFiles lists the scanned .go files directly in dir, sorted (the
 // order go/build reads a directory in).
 func dirGoFiles(dir string, files map[string]facts.Facts) []string {
+	// Every import of a repository asks, over all its files: only the last
+	// slash is looked for.
 	var out []string
 	for p := range files {
-		if path.Dir(p) == dir && strings.HasSuffix(p, ".go") {
+		if !strings.HasSuffix(p, ".go") {
+			continue
+		}
+		at := strings.LastIndexByte(p, '/')
+		if at < 0 && dir == "." || at > 0 && p[:at] == dir {
 			out = append(out, p)
 		}
 	}
@@ -518,7 +525,12 @@ func Package(dir string, files map[string]facts.Facts) GoPackage {
 // importer in the directory that is not an external test file
 // (self_import). No targets and no refusal is row GS-I2.
 func ImportPackage(file, dir string, files map[string]facts.Facts) (name string, targets []string, refusal string) {
-	pkg := Package(dir, files)
+	return Package(dir, files).ImportedBy(file, dir, files)
+}
+
+// ImportedBy is ImportPackage for a package that is read already. The files
+// may be the package's own list, so nobody may change them.
+func (pkg GoPackage) ImportedBy(file, dir string, files map[string]facts.Facts) (name string, targets []string, refusal string) {
 	if pkg.Refusal != "" {
 		return "", nil, pkg.Refusal
 	}

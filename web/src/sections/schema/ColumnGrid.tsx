@@ -27,6 +27,7 @@ import { WrongFactFlag } from "@/components/WrongFactFlag";
 import { useReport, type WrongFact } from "@/shell/report";
 import { VIEW_GROUPS } from "@/sections/changes/markers";
 import { NodeMarker } from "@/shell/ChangeMarker";
+import { formatCount } from "@/lib/count";
 
 export { referenceEntries, type RefEntry } from "@/sections/schema/cells";
 
@@ -280,7 +281,7 @@ export function ColumnGrid({ columns, completeness, names, changed, onTable, vis
   return (
     <section className="grid gap-2" data-testid="column-grid">
       <h3 className="m-0 flex items-baseline gap-2 text-[14px] font-semibold">
-        Columns <span className="font-normal text-muted-foreground tabular-nums" data-testid="grid-count">{columns.length}</span>
+        Columns <span className="font-normal text-muted-foreground tabular-nums" data-testid="grid-count">{formatCount(columns.length)}</span>
         {lastKnown && <span className="text-xs font-normal text-dynamic">last known from source</span>}
       </h3>
       {columns.length === 0 ? (

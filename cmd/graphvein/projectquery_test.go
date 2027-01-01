@@ -78,7 +78,7 @@ func TestProjectQueryGoldens(t *testing.T) {
 		jsonQuery("3-ambiguous-term", 1, "callers", "listUsers")
 
 		callers := outputs["1-callers-of-backend-route"]
-		if len(callers.Results) != 2 || callers.Results[0].Node.Repository != "frontend" || !callers.Results[0].Path[0].ProjectLink || callers.Results[0].Assumptions[0] != "matched across project repositories; base URL not proven; VITE_API holds no path" {
+		if len(callers.Results) != 4 || callers.Results[0].Node.Repository != "frontend" || !callers.Results[0].Path[0].ProjectLink || callers.Results[0].Assumptions[0] != "matched across project repositories; base URL not proven; VITE_API holds no path" {
 			t.Errorf("callers of the backend route = %+v", callers.Results)
 		}
 		reached := false
@@ -91,7 +91,7 @@ func TestProjectQueryGoldens(t *testing.T) {
 
 		// The text form shows the link, its assumption and repositories.
 		code, out, errOut := runCLI("callers", usersRoute, "--project", root, "--repository", "backend")
-		if code != 0 || !strings.Contains(out, "Link pass 1: fresh, 3 links") || !strings.Contains(out, "calls_route (project link) frontend client_call:src/api.ts#listUsers.") || !strings.Contains(out, "    assumption: matched across project repositories; base URL not proven") {
+		if code != 0 || !strings.Contains(out, "Link pass 1: fresh, 4 links") || !strings.Contains(out, "calls_route (project link) frontend client_call:src/api.ts#listUsers.") || !strings.Contains(out, "    assumption: matched across project repositories; base URL not proven") {
 			t.Errorf("callers text = %d\n%s\n%s", code, out, errOut)
 		}
 		// Single-repository callers in the backend's checkout are unchanged:
@@ -103,12 +103,12 @@ func TestProjectQueryGoldens(t *testing.T) {
 		}
 
 		// A frontend index without a link pass: links stale, still followed.
-		if code, out, errOut := runCLI("index", filepath.Join(root, "frontend"), "--repository", "frontend"); code != 0 {
+		if code, out, errOut := runCLI("index", filepath.Join(root, "frontend"), "--repository", "frontend", "--force"); code != 0 {
 			t.Fatalf("index frontend = %d %s %s", code, out, errOut)
 		}
 		jsonQuery("4-callers-stale-links", 0, "callers", usersRoute, "--repository", "backend")
 		stale := outputs["4-callers-stale-links"]
-		if len(stale.Results) != 2 || !stale.Results[0].Stale || stale.Results[0].Path[0].StaleReasons[0] != "frontend indexed again since the pass" {
+		if len(stale.Results) != 4 || !stale.Results[0].Stale || stale.Results[0].Path[0].StaleReasons[0] != "frontend indexed again since the pass" {
 			t.Errorf("stale links not marked: %+v", stale.Results)
 		}
 		code, out, _ = runCLI("callers", usersRoute, "--project", root, "--repository", "backend")

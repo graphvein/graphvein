@@ -3,6 +3,7 @@ package routes
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -132,6 +133,8 @@ type expressAuth struct {
 	// rules decide which files are tests, and tests remembers it.
 	rules testscope.Rules
 	tests map[string]bool
+	// only keeps the chains that make this path, "" keeps all.
+	only string
 	// served leaves out what a test file registers, mounts or receives
 	// while the chains of a route from other files are read (DA-E7).
 	served bool
@@ -252,7 +255,11 @@ func (x *expressAuth) paramCallbacks(file string, c facts.RouteCall, object, pat
 			if i > 0 {
 				own = strings.TrimSuffix(own, "/"+chain[i-1].path)
 			}
-			for _, p := range x.params[chain[i].object] {
+			var params []paramCallback
+			for _, object := range x.levelStack(chain, i) {
+				params = append(params, x.params[object]...)
+			}
+			for _, p := range params {
 				if x.leftOut(p.file) {
 					continue
 				}
@@ -490,11 +497,11 @@ func (x *expressAuth) arity(file string, scope int, e facts.RouteExpr, depth int
 }
 
 // functionScope is the nearest enclosing function scope of scope, or -1
-// at the top level of the file.
+// at the top level of the file, a function that runs at once included (row CJ-E7).
 func (x *expressAuth) functionScope(file string, scope int) int {
 	data := x.r.files[file].Routes
 	for scope > 0 && data != nil && scope < len(data.Scopes) {
-		if data.Scopes[scope].Function {
+		if s := data.Scopes[scope]; s.Function && !atOnce(s) {
 			return scope
 		}
 		scope = data.Scopes[scope].Parent
@@ -557,6 +564,34 @@ func (x *expressAuth) useEvent(file string, c facts.RouteCall, object string) *e
 // addSite records that ev's argument at index arg mounts to under from.
 func (x *expressAuth) addSite(from, to string, ev *expressEvent, arg int, prefix string) {
 	x.sites = append(x.sites, expressSite{from, to, ev, arg, prefix})
+}
+
+// addMade records that own, the object one call of a router factory returns,
+// holds what the factory's body registers on made (row EF-5): the body has run
+// where the call returns.
+func (x *expressAuth) addMade(own, made string) {
+	ev := &expressEvent{file: x.r.objectFiles[own], object: own, scope: x.r.objectScopes[own], span: x.r.madeAt[own], prefix: "/"}
+	x.addSite(own, made, ev, 0, "")
+}
+
+// stack are the objects whose layers one object holds, in the order they are
+// pushed: those the factories' bodies made it from, then itself.
+func (x *expressAuth) stack(object string) []string {
+	out := []string{object}
+	for made, ok := x.r.madeFrom[object]; ok; made, ok = x.r.madeFrom[made] {
+		out = append(out, made)
+	}
+	slices.Reverse(out)
+	return out
+}
+
+// levelStack is stack for level i of a chain. A chain that comes from the
+// factory's body passes the made object as a level of its own.
+func (x *expressAuth) levelStack(chain []level, i int) []string {
+	if object := chain[i].object; i == 0 || x.r.madeFrom[object] != chain[i-1].object {
+		return x.stack(object)
+	}
+	return []string{chain[i].object}
 }
 
 // addEscapes records every call that receives a proven object as an
@@ -773,7 +808,7 @@ func (x *expressAuth) chains(object string, at anchor, path string) ([][]level, 
 			return
 		}
 		top := chain[len(chain)-1]
-		if x.r.objects[top.object] == "app" && !x.leftOut(x.r.objectFiles[top.object]) {
+		if x.r.objects[top.object] == "app" && !x.r.unplaced[top.object] && !x.leftOut(x.r.objectFiles[top.object]) {
 			out = append(out, append([]level(nil), chain...))
 		}
 		for _, s := range x.sites {
@@ -869,12 +904,18 @@ func (x *expressAuth) chainMiddleware(chain []level, method, group string) (fact
 	}
 	for i := len(chain) - 1; i >= 0; i-- {
 		lv := chain[i]
+		var layers []*routeLayer
+		var events []*expressEvent
+		for _, object := range x.levelStack(chain, i) {
+			layers = append(layers, x.routes[object]...)
+			events = append(events, x.events[object]...)
+		}
 		objectFile := x.r.objectFiles[lv.object]
 		// DA-E1: an earlier route layer of this router whose method and
 		// path may match runs its handlers first (a handler that calls
 		// next() acts as middleware: `app.all('*', requireAuth)`).
 		seenGroup := map[string]bool{}
-		for _, rl := range x.routes[lv.object] {
+		for _, rl := range layers {
 			if x.leftOut(rl.file) || i == 0 && rl.group == group || seenGroup[rl.group] || !methodMayRun(rl.method, method) {
 				continue
 			}
@@ -887,7 +928,7 @@ func (x *expressAuth) chainMiddleware(chain []level, method, group string) (fact
 			seenGroup[rl.group] = true
 			addAt("earlier route handler "+rl.expression+" ("+rl.method+" "+rl.pattern+") may run first", rl.file, rl.span, rl.expression)
 		}
-		for _, ev := range x.events[lv.object] {
+		for _, ev := range events {
 			o := x.order(ev, lv.at, objectFile)
 			if x.leftOut(ev.site()) || o == "after" {
 				continue
@@ -1017,6 +1058,17 @@ func (x *expressAuth) routeMiddleware(file string, c facts.RouteCall, object, me
 	}
 	chains, ok := x.servedChains(object, anchor{file: file, scope: c.Scope, span: c.Span}, pattern)
 	defer func() { x.served = false }()
+	if x.only != "" {
+		var made [][]level
+		for _, chain := range chains {
+			if samePath(chain[len(chain)-1].path, x.only) {
+				made = append(made, chain)
+			}
+		}
+		if len(made) > 0 {
+			chains = made
+		}
+	}
 	var extra []mwEntry
 	if !ok {
 		reason := fmt.Sprintf("more than %d mount chains", maxExpressChains)

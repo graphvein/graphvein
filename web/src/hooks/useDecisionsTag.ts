@@ -14,5 +14,7 @@ export function useDecisionsTag(client: DecisionsClient, status: StatusView): En
   const { state } = useApiRequest(key, (signal) => client.list({ limit: 1 }, { signal }));
   if (state.kind !== "ok") return null;
   if (!state.data.known) return state.data.reason === "before_pass" ? { text: "re-index", tone: "muted", title: "This index was built before Graphvein read decision records; re-index" } : null;
+  const left = state.data.leftOutTotal;
+  if (state.data.total === 0 && left > 0) return { text: "not read", tone: "muted", title: `${String(left)} ${left === 1 ? "file" : "files"} in folders for decision records ${left === 1 ? "was" : "were"} not read` };
   return state.data.total === 0 ? { text: "none found", tone: "muted", title: "No decision record in folders such as docs/adr, docs/decisions and docs/rfcs" } : null;
 }

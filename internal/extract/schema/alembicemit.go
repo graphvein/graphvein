@@ -32,7 +32,7 @@ func alembicLink(in Input, e *emitter, diagnostics *[]contract.Diagnostic) {
 	var list func(string) ([]string, error)
 	if in.Root != "" {
 		list = func(dir string) ([]string, error) {
-			entries, err := readDir(path.Join(in.Root, dir))
+			entries, err := readDir(in.Root, dir)
 			if err != nil {
 				return nil, err
 			}

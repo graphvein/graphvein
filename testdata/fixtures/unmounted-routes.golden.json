@@ -1,0 +1,13 @@
+{
+  "calls": {
+    "web/calls.ts:2": "unmatched",
+    "web/calls.ts:3": "unmatched",
+    "web/calls.ts:5": "unmatched",
+    "web/calls.ts:6": "test_only"
+  },
+  "routes": {
+    "route:api/server.js#GET%20%2Fusers%2F%3Aid": "possible_callers; web/calls.ts:3 ends in the known part of this route's path; the route's prefix is not known",
+    "route:main.go#GET%20%2Forders": "possible_callers; web/calls.ts:2 ends in the known part of this route's path; the route's prefix is not known",
+    "route:main.go#GET%20%2Forders%2F%3Aid": "not_checked"
+  }
+}

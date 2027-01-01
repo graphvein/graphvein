@@ -5,6 +5,7 @@ import (
 	"github.com/graphvein/graphvein/internal/extract/outbound"
 	"maps"
 	"net/url"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -98,9 +99,15 @@ type route struct {
 	rewrites *routes.NextRewrites
 	basePath *string
 	project  string
+	// base is the setting that the application's basePath is, when it is one
+	// (row NX-L4).
+	base *nextBase
 	// prefixPaths are the route's unresolved_prefix_paths entries (T033):
 	// read only by the unknown-prefix tier (linkUnknownPrefix).
 	prefixPaths []prefixPath
+	// unmounted is the path of a production route that nothing readable
+	// mounts (routes.UnmountedPath), read only by row UP-27.
+	unmounted []string
 }
 
 // nextFramework reports the frameworks whose routes are served from the
@@ -175,6 +182,7 @@ func newMatcher(nodes []contract.Node, proofs ...map[string]string) matcher {
 				r.conditions = r.conditions || len(stringValues(n.Attributes[k])) > 0
 			}
 		}
+		r.unmounted = routes.UnmountedPath(n)
 		data, _ := json.Marshal(n.Attributes["paths"])
 		_ = json.Unmarshal(data, &r.paths)
 		if v, ok := n.Attributes[routes.UnknownPrefixAttribute]; ok {
@@ -201,9 +209,9 @@ func newMatcher(nodes []contract.Node, proofs ...map[string]string) matcher {
 
 // headServesGet are the route frameworks whose GET routes also answer
 // HEAD: Express, Axum, Go's net/http ServeMux (T023 decision 8; chi and
-// gin answer 405 and 404, FastAPI needs an explicit HEAD), Next.js App
+// gin answer 405 and 404, FastAPI needs an explicit HEAD), Effect (rows EH-S4 and EH-S5), Next.js App
 // Router route handlers (T024a, row NX-L1) and Spring MVC (row SM-L1).
-var headServesGet = map[string]bool{"express": true, "axum": true, "net/http": true, "nextjs": true, routes.SpringFramework: true}
+var headServesGet = map[string]bool{"express": true, "axum": true, "net/http": true, "nextjs": true, "effect": true, routes.SpringFramework: true}
 
 func segments(s string) []string { return strings.FieldsFunc(s, func(c rune) bool { return c == '/' }) }
 func param(s string) bool        { return strings.HasPrefix(s, "{") && strings.HasSuffix(s, "}") }
@@ -226,7 +234,111 @@ func pathScore(call, route []string) (int, bool) {
 	}
 	return count, len(call) == len(route)
 }
+
+// wholeBehindRouter reports an Effect route with a path that is not known in full
+// (row EH-S8) whose own part is the whole path of a call.
+func (m matcher) wholeBehindRouter(call []string, method string) bool {
+	for _, r := range m {
+		if r.framework != "effect" || r.method != method && r.method != "ANY" {
+			continue
+		}
+		for _, p := range r.prefixPaths {
+			if route := segments(p.Template); p.Scope != "test" && p.Above == "" {
+				if score, ok := pathScore(call, route); ok && score > 0 {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+var pathVersion = regexp.MustCompile(`^v\d+$`)
+
+// sharesNoName reports a match that says nothing (row LF-5): the only words the
+// call and the route have in common are `api` or a version (`v1`), and a word
+// the call writes stands where the route has a parameter or a catch-all.
+func sharesNoName(call, route []string) bool {
+	taken := false
+	for i, s := range call {
+		switch {
+		case param(s):
+		case i >= len(route) || param(route[i]):
+			taken = true
+		case s != "api" && !pathVersion.MatchString(s):
+			return false
+		}
+	}
+	return taken
+}
+
+// namesResource reports a part of a route with a word other than `api` and a
+// version (row LF-6): what the route is about.
+func namesResource(route []string) bool {
+	return slices.ContainsFunc(route, func(s string) bool { return !param(s) && s != "api" && !pathVersion.MatchString(s) })
+}
+
+// commonWords reports that every word of the part of a route stands in another
+// path of the repository's routes too (row LF-6): it does not tell the routes
+// apart.
+func (m matcher) commonWords(part []string) bool {
+	for _, word := range part {
+		if param(word) {
+			continue
+		}
+		seen := map[string]bool{}
+		for _, r := range m {
+			for _, p := range r.paths {
+				if p.Scope != "test" && slices.Contains(segments(p.Template), word) {
+					seen[p.Template] = true
+				}
+			}
+		}
+		if len(seen) < 2 {
+			return false
+		}
+	}
+	return true
+}
+
+// link matches one address: by the tiers (matched), then, when they leave it
+// without a route, by the basePath setting of the calling application (row
+// NX-L4). What still has none names the routes that fit the part of the address
+// that is read (possibleRoutes).
 func (m matcher) link(identity, file string, span contract.Span, attrs map[string]any) []contract.Edge {
+	edges := m.matched(identity, file, span, attrs)
+	method, ok := attrs["method"].(string)
+	path, valid := attrs["path_template"].(string)
+	if len(edges) > 0 || attrs["status"] != "unmatched" || !ok || !valid {
+		return edges
+	}
+	call := segments(path)
+	if target, base, assumes := m.linkNextBase(file, method, call, attrs); target != "" {
+		nextTag("NX-L4")
+		delete(attrs, "nextjs_rewrite")
+		if list, _ := attrs[callSettings].([]string); len(list) == 1 && list[0] == base.setting {
+			// The same setting stands in front of the address: nothing is
+			// assumed about its value, as in row NX-L1.
+			attrs["status"], attrs["match"], attrs["route_prefix"], attrs[sameSetting] = "linked", "suffix", "unresolved", base.setting
+			attrs["assumes"] = append([]string{"NX-V1", AssumeUnknownPrefix, AssumeSamePrefix}, assumes...)
+			return []contract.Edge{{Type: "edge", Kind: "calls_route", Source: identity, Target: target, Provenance: "inferred", Confidence: routes.CapPendingPathConfidence(sameBaseConfidence, assumes), Evidence: []contract.Evidence{{File: file, Span: span}}}}
+		}
+		attrs["status"], attrs["match"] = "linked", "exact"
+		attrs["assumes"] = append([]string{"NX-V1", AssumeNextBase}, assumes...)
+		attrs[routeBase] = base.setting
+		if base.path != "" {
+			attrs[routeBasePath] = base.path
+		}
+		if base.file != "" {
+			attrs[routeBaseFile] = base.file
+		}
+		return []contract.Edge{{Type: "edge", Kind: "calls_route", Source: identity, Target: target, Provenance: "inferred", Confidence: routes.CapPendingPathConfidence(nextBaseConfidence(), assumes), Evidence: []contract.Evidence{{File: file, Span: span}}}}
+	}
+	m.possibleRoutes(file, method, call, attrs)
+	return nil
+}
+
+func (m matcher) matched(identity, file string, span contract.Span, attrs map[string]any) []contract.Edge {
 	method, ok := attrs["method"].(string)
 	path, valid := attrs["path_template"].(string)
 	if !ok || !valid {
@@ -240,7 +352,7 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 		return nil
 	}
 	call := segments(path)
-	suffix := attrs["base"] == "unresolved" && attrs["origin_resolution"] != "unresolved"
+	suffix := attrs["base"] == "unresolved" && attrs["origin_resolution"] != "unresolved" && attrs[exactOnly] != true
 	// An assignment-derived origin is never proven. A literal origin is
 	// proven to be the target's only in the project link pass, where a
 	// consumes entry names it for the provider (rows PL-R5, PL-L4).
@@ -383,12 +495,17 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 					baseTag("AB-6")
 					continue
 				}
-				if match && attrs["base"] == "unresolved" && attrs[closedBase] == true {
+				if match && attrs["base"] == "unresolved" && attrs[closedBase] == true && !sameBase(r, attrs) {
 					// Row AB-3: the base has a path, or may have one.
 					if score > 0 && (attrs["scope"] == "test" || p.Scope != "test") {
 						withoutBase[r.identity] = true
 					}
 					score, match = 0, false
+				}
+				if attrs[exactOnly] == true && len(route) > 0 && strings.HasPrefix(route[len(route)-1], "{*") {
+					// Row EH-Q6: a catch-all takes any path, also one of another
+					// server.
+					continue
 				}
 				if attrs["base"] == "unresolved" && otherCatchAll(attrs, r.identity, route) {
 					// Row AB-4: another application's catch-all.
@@ -396,7 +513,7 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 					continue
 				}
 				tier := "exact"
-				openValue := false
+				openValue, openResource := false, false
 				if match && len(p.VariablePatterns) > 0 {
 					refused, open := springValues(p.VariablePatterns, route, call)
 					if refused {
@@ -429,12 +546,20 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 						if param(route[at]) && !param(call[0]) {
 							continue
 						}
-						if v, yes := pathScore(call, route[at:]); yes && v > 0 && (!match || v > score) {
-							refused, open := springValues(p.VariablePatterns, route[at:], call)
+						if v, yes := pathScore(call, route[at:]); yes && v > 0 && (!match || v > score || v == score && openResource) {
+							open := param(route[at]) && namesResource(route[:at]) && m.commonWords(route[at:])
+							if match && v == score && open {
+								continue
+							}
+							if sharesNoName(call, route[at:]) {
+								linkTag("LF-5")
+								continue
+							}
+							refused, openValues := springValues(p.VariablePatterns, route[at:], call)
 							if refused {
 								continue
 							}
-							openValue = open
+							openValue, openResource = openValues, open
 							score = v
 							match = true
 							tier = "suffix"
@@ -470,6 +595,11 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 					refused = true
 					continue
 				}
+				if tier == "exact" && unprovenOrigin && r.host == "" && attrs["origin_resolution"] != "unresolved" && sharesNoName(call, route) {
+					linkTag("LF-5")
+					refused = true
+					continue
+				}
 				// Row LF-4 in the project link pass: no declaration names
 				// this provider as a server of the call.
 				if score == 0 && attrs["undeclared_server"] == true {
@@ -488,7 +618,7 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 					if openValue {
 						assumes = append(append([]string(nil), assumes...), routes.AssumeSpringRegex)
 					}
-					tiedPaths = append(tiedPaths, tiedPath{r.identity, r.framework, p.Template, p.TrailingSlash, p.Scope, tier, assumes})
+					tiedPaths = append(tiedPaths, tiedPath{r.identity, r.framework, p.Template, p.TrailingSlash, p.Scope, tier, assumes, openResource})
 					if ties[r.identity] != "exact" {
 						ties[r.identity] = tier
 					}
@@ -535,6 +665,17 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 			testOnly = true
 		}
 	}
+	if len(ties) > 0 && !slices.ContainsFunc(slices.Collect(maps.Values(ties)), func(tier string) bool { return tier != "suffix" }) && m.wholeBehindRouter(original, method) {
+		// Row LF-5: a route whose router the code replaces has this whole path;
+		// the ones that only end in it are no better.
+		linkTag("LF-5")
+		attrs["status"] = "unmatched"
+		return nil
+	}
+	if len(ties) == 0 && attrs[exactOnly] == true {
+		attrs["status"] = "unmatched"
+		return nil
+	}
 	if len(ties) == 0 {
 		// No candidate in the existing tiers: the unknown-prefix tier
 		// (rows UP-13..UP-20) may still find one.
@@ -545,10 +686,17 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 		ids = append(ids, id)
 	}
 	sort.Strings(ids)
-	if testOnly && m.productionPrefixRival(attrs, original, method) {
+	if len(ids) == 1 && !slices.ContainsFunc(tiedPaths, func(p tiedPath) bool { return p.identity == ids[0] && !p.openResource }) {
+		// Row LF-6: the one route that matches is about a resource that
+		// nothing of the call names.
+		linkTag("LF-6")
+		attrs["status"] = "unmatched"
+		return nil
+	}
+	if testOnly && (m.productionPrefixRival(attrs, original, method) || m.unmountedRival(original, method)) {
 		// Precision correction (T057): only test-scope composed paths
-		// match, but a production route below an unknown prefix may serve
-		// the call, so "only test routes match" is not proven. The
+		// match, but a production route below an unknown prefix, or one that
+		// nothing readable mounts (row UP-27), may serve the call, so "only test routes match" is not proven. The
 		// alternative is unmatched, never linked to either.
 		attrs["status"] = "unmatched"
 		return nil
@@ -685,7 +833,9 @@ func (m matcher) link(identity, file string, span contract.Span, attrs map[strin
 			if plan := plans[r.project]; plan.mode == "reroute" && plan.phase != "beforeFiles" {
 				attrs["assumes"] = []string{"NX-V1", "NX-V3"}
 			}
-			nextBase = unresolvedBasePath(r)
+			if nextBase = unresolvedBasePath(r); nextBase && sameBase(r, attrs) {
+				attrs[sameSetting] = r.base.setting
+			}
 		}
 	}
 	if nextBase {
@@ -802,6 +952,9 @@ type tiedPath struct {
 	scope, tier                   string
 	// assumptions are the entry's path assumptions (routePath.Assumptions).
 	assumptions []string
+	// openResource: the call's unknown first segment stands on a parameter
+	// behind the name of a resource, before words of several routes (row LF-6).
+	openResource bool
 }
 
 // linkedPathAssumptions are the path assumptions a link to identity rests

@@ -348,13 +348,13 @@
     "reads": [],
     "reason_count": 1,
     "reason_ids": [
-      "r-53a62dd2"
+      "r-6a6e7ad0"
     ],
     "reasons": [
       {
         "cause": "framework",
-        "detail": "express",
-        "text": "Graphvein doesn't read the login checks of express routes yet."
+        "detail": "Express",
+        "text": "Graphvein doesn't read the login checks of Express routes yet."
       }
     ],
     "state": "not_known",
@@ -363,7 +363,7 @@
     "tables_unread": "Graphvein found no table access that it can read in this project's TypeScript code.",
     "tables_written": [],
     "tables_written_by_check": [],
-    "why": "Graphvein doesn't read the login checks of express routes yet."
+    "why": "Graphvein doesn't read the login checks of Express routes yet."
   },
   "near_misses": [
     {

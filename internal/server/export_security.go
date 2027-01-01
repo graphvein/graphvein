@@ -80,6 +80,10 @@ func noteTexts(k securityKind, ids []string) string {
 // leftOutOfKind says which files a kind did not read to the end.
 func (b *bookBuilder) leftOutOfKind(k securityKind, sheet string) {
 	for _, l := range k.Read.LeftOut {
+		if l.Cause == leftSDKs {
+			// notReadSheets names them for the whole workbook.
+			continue
+		}
 		b.notRead = append(b.notRead, aboutRow{"What was not read", sheet, l.Text, l.Count})
 	}
 }

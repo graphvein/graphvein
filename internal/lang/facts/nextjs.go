@@ -29,14 +29,21 @@ type NamedSpan struct {
 // NextConfig keeps the literal values of the keys Graphvein reads from a
 // next.config file. Each key has a state: "absent" (Next.js default),
 // "literal" (the value fields hold it) or "unread" (any other form, which
-// Graphvein never guesses).
+// Graphvein never guesses). PageExtensions may also be "assumed": the
+// configuration is not read, and its file never names the key (NX-V4).
 type NextConfig struct {
-	BasePath            string   `json:",omitempty"`
-	BasePathState       string   `json:",omitempty"`
-	TrailingSlash       bool     `json:",omitempty"`
-	TrailingSlashState  string   `json:",omitempty"`
-	PageExtensions      []string `json:",omitempty"`
-	PageExtensionsState string   `json:",omitempty"`
+	BasePath      string `json:",omitempty"`
+	BasePathState string `json:",omitempty"`
+	// BasePathValue marks an unread basePath that the configuration object
+	// itself sets, to something that is no text (process.env.BASE).
+	BasePathValue bool `json:",omitempty"`
+	// BasePathExpression is that value, when the object sets the key once and
+	// nothing else of the file names it.
+	BasePathExpression  *RouteExpr `json:",omitempty"`
+	TrailingSlash       bool       `json:",omitempty"`
+	TrailingSlashState  string     `json:",omitempty"`
+	PageExtensions      []string   `json:",omitempty"`
+	PageExtensionsState string     `json:",omitempty"`
 	// Rewrites holds the rules when RewritesState is "literal".
 	Rewrites      []NextRewrite `json:",omitempty"`
 	RewritesState string        `json:",omitempty"`

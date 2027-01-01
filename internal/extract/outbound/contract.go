@@ -288,10 +288,12 @@ const (
 	LibraryUndici    = "undici"
 	LibraryNodeFetch = "node-fetch"
 	LibraryRequest   = "request"
+	// LibraryEffect is Effect's HTTP client, which runs in browsers too.
+	LibraryEffect = "effect"
 )
 
 // TSLibraries lists the Node.js library values, in row order.
-var TSLibraries = []string{LibraryGot, LibraryKy, LibraryUndici, LibraryNodeFetch, LibraryRequest}
+var TSLibraries = []string{LibraryGot, LibraryKy, LibraryUndici, LibraryNodeFetch, LibraryRequest, LibraryEffect}
 
 // TypeScript call heads (rows OB-TS1 to OB-TS4 and OB-TS6). A verb head stands for
 // every verb of TSVerbs.
@@ -308,10 +310,12 @@ const (
 	CallRequest         = "request"
 	CallRequestVerb     = "request.<verb>"
 	CallRequestDefaults = "request.defaults"
+	CallEffectRequest   = "HttpClientRequest.<verb>"
+	CallEffectClient    = "HttpClient.<verb>"
 )
 
 // TSCalls lists every TypeScript call head, in row order.
-var TSCalls = []string{CallGot, CallGotVerb, CallGotExtend, CallKy, CallKyVerb, CallKyCreate, CallUndiciRequest, CallUndiciFetch, CallNodeFetch, CallRequest, CallRequestVerb, CallRequestDefaults}
+var TSCalls = []string{CallGot, CallGotVerb, CallGotExtend, CallKy, CallKyVerb, CallKyCreate, CallUndiciRequest, CallUndiciFetch, CallNodeFetch, CallRequest, CallRequestVerb, CallRequestDefaults, CallEffectRequest, CallEffectClient}
 
 // TSVerbs are the got and ky methods the verb heads stand for.
 var TSVerbs = []string{"get", "post", "put", "patch", "delete", "head"}
@@ -324,10 +328,11 @@ const (
 	JoinKyPrefix  = "ky.prefix"
 	JoinKyBaseURL = "ky.baseUrl"
 	JoinRequest   = "request.baseUrl"
+	JoinEffect    = "HttpClientRequest.prependUrl"
 )
 
 // TSJoins lists the Node.js joins, in row order.
-var TSJoins = []string{JoinGot, JoinKyPrefix, JoinKyBaseURL, JoinRequest}
+var TSJoins = []string{JoinGot, JoinKyPrefix, JoinKyBaseURL, JoinRequest, JoinEffect}
 
 // Server-side evidence of a TypeScript or JavaScript call (row OB-TS5,
 // the client_call attribute server_side): why the call runs in a Node.js
@@ -353,6 +358,7 @@ var TSRows = []Row{
 	{"OB-TS4", VersionFirst, []string{"library:" + LibraryNodeFetch, "call:" + CallNodeFetch}},
 	{"OB-TS5", VersionFirst, []string{"side:" + SideNodeLibrary, "side:" + SideRouteFile, "side:" + SideUseServer, "side:" + SideImportGraph}},
 	{"OB-TS6", VersionFirst, []string{"library:" + LibraryRequest, "call:" + CallRequest, "call:" + CallRequestVerb, "call:" + CallRequestDefaults, "join:" + JoinRequest}},
+	{"OB-TS7", VersionFirst, []string{"library:" + LibraryEffect, "call:" + CallEffectRequest, "call:" + CallEffectClient, "join:" + JoinEffect}},
 }
 
 // UnreadLibraries are the Python HTTP client modules whose calls row

@@ -755,7 +755,7 @@ func (r *routeBuild) security() {
 		reasons = append(reasons, "a security dependency is not read: "+u.Reason)
 	}
 	var uses []routeshape.SchemeUse
-	intended := false
+	intended, scopesRead := false, true
 	for _, s := range schemes {
 		scheme, why := r.l.scheme(s)
 		if scheme == nil {
@@ -765,6 +765,15 @@ func (r *routeBuild) security() {
 		if s.AutoError != true {
 			intended = true
 			reasons = append(reasons, fmt.Sprintf("%s: auto_error is not True, so requests without credentials can reach the handler", scheme.Name))
+		}
+		switch {
+		case s.scopes.unread:
+			scopesRead = false
+			reasons = append(reasons, scheme.Name+": Security() takes scopes from a variable or an expression, so they are not known")
+		case len(s.scopes.names) > 0 && !strings.HasPrefix(s.Class, "OAuth2") && s.Class != "OpenIdConnect":
+			// FastAPI's versions differ: some drop the scopes of these.
+			scopesRead = false
+			reasons = append(reasons, scheme.Name+": Security() lists scopes, but only OAuth2 and OpenID Connect schemes have scopes")
 		}
 		dup := false
 		for i, old := range sh.Schemes {
@@ -776,16 +785,18 @@ func (r *routeBuild) security() {
 					sh.Schemes = append(sh.Schemes[:i], sh.Schemes[i+1:]...)
 					reasons = append(reasons, "two security schemes share the name "+scheme.Name)
 				}
+				for j := range uses {
+					if uses[j].Name == scheme.Name {
+						uses[j].Scopes = scopeList{names: uses[j].Scopes}.with(s.scopes).names
+					}
+				}
 				break
 			}
 		}
 		if !dup {
 			sh.Schemes = append(sh.Schemes, *scheme)
-			uses = append(uses, routeshape.SchemeUse{Name: scheme.Name, Scopes: []string{}})
+			uses = append(uses, routeshape.SchemeUse{Name: scheme.Name, Scopes: append([]string{}, s.scopes.names...)})
 		}
-	}
-	if r.scopes {
-		reasons = append(reasons, "Security() scopes are not read")
 	}
 	// Drop uses of schemes removed for a name clash.
 	var kept []routeshape.SchemeUse
@@ -796,7 +807,7 @@ func (r *routeBuild) security() {
 			}
 		}
 	}
-	if len(kept) > 0 && !r.scopes {
+	if len(kept) > 0 && scopesRead {
 		kind := routeshape.Fact
 		if intended {
 			kind = routeshape.Intended

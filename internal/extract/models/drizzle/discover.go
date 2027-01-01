@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -60,6 +61,9 @@ type Package struct {
 	// Pins is {"drizzle-orm": v, "drizzle-kit": v} when both are proven,
 	// else nil (DR-V1 is still listed).
 	Pins map[string]any
+	// Preview marks a prerelease of drizzle-orm 1.0: tables and columns are
+	// read, the names drizzle-kit makes up are not known (row DR-K4).
+	Preview bool
 	// Refused says why no claim is made for the package (drizzle-orm 1.x);
 	// its configs are then not read.
 	Refused string
@@ -77,7 +81,8 @@ type Config struct {
 	// "<package.json>#<script>" for flags).
 	Path, Root string
 	Package    *Package
-	// Named is how the config is found: "default", "--config" or "flags";
+	// Named is how the config is found: "default", "--config", "flags" or
+	// "alchemy" (a Drizzle.Schema resource);
 	// Scripts are the scripts that run drizzle-kit with it.
 	Named   string
 	Scripts []string
@@ -115,8 +120,12 @@ type Config struct {
 	// file of the repository.
 	Modules    []Module
 	Unresolved []string
-	// flags are a flag configuration's literal options.
-	flags map[string]string
+	// flags are a flag configuration's literal options, object the options of
+	// an Alchemy resource.
+	flags  map[string]string
+	object *configObject
+	// ClientCasing is the file whose client converts names (previews of 1.0).
+	ClientCasing string
 }
 
 // SetKey is the config's model group key.
@@ -203,8 +212,15 @@ func Discover(in Input) ([]*Package, []contract.Diagnostic) {
 			continue
 		}
 		findConfigs(in, p, man.Scripts, diag)
+		p.Configs = append(p.Configs, alchemyConfigs(in, p, manifests)...)
+		if p.Preview {
+			casing := clientCasing(in, p, manifests)
+			for _, c := range p.Configs {
+				c.ClientCasing = casing
+			}
+		}
 		for _, c := range p.Configs {
-			if c.Named != "flags" {
+			if c.Named != "flags" && c.Named != "alchemy" {
 				used[c.Path] = true
 			}
 			readConfig(in, c, files)
@@ -263,8 +279,13 @@ func underNodeModules(p string) bool {
 	return strings.HasPrefix(p, "node_modules/") || strings.Contains(p, "/node_modules/")
 }
 
+// preview matches a prerelease of 1.0.0, previewRead is the one that was read.
+var preview = regexp.MustCompile(`^1\.0\.0-[0-9A-Za-z.-]+$`)
+
+const previewRead = "1.0.0-rc.5"
+
 // pins reads the locked versions (DR-V1) and refuses drizzle-orm 1.x and
-// its release candidates (developer decision 2026-11-09: 0.x is read).
+// later; a preview of 1.0.0 is read without the names drizzle-kit makes up.
 func pins(sources map[string][]byte, p *Package, spec map[string]string) {
 	var lockfiles []string
 	for _, name := range []string{pkgORM, pkgKit} {
@@ -287,8 +308,12 @@ func pins(sources map[string][]byte, p *Package, spec map[string]string) {
 		if v == "" {
 			v = s
 		}
+		if preview.MatchString(v) && (p.Versions[pkgKit] == "" || preview.MatchString(p.Versions[pkgKit])) {
+			p.Preview = true
+			return
+		}
 		if lockfile.Major(v) >= 1 {
-			p.Refused = "drizzle-orm " + v + ": the claim contract is verified for drizzle-orm 0.x only; no claim is made until a corpus pins 1.0"
+			p.Refused = "drizzle-orm " + v + ": only drizzle-orm 0.x is read, and a preview of 1.0.0 that the lockfile pins together with a preview of drizzle-kit; no claim is made"
 		}
 	}
 }
@@ -409,6 +434,8 @@ func placeable(value string) bool {
 func readConfig(in Input, c *Config, files []string) {
 	var obj configObject
 	switch {
+	case c.object != nil:
+		obj = *c.object
 	case c.Named == "flags":
 		obj = flagObject(c.flags)
 	case strings.HasSuffix(c.Path, ".json"):
@@ -418,6 +445,14 @@ func readConfig(in Input, c *Config, files []string) {
 	}
 	c.Out = outDir(obj, c.Package.Dir)
 	obj.apply(c, in.tag)
+	if c.Package.Preview && c.Reason == "" {
+		if c.Dialect == "mysql" {
+			c.Reason = "MySQL is not read for a preview of Drizzle 1.0"
+		}
+		if _, ok := obj.Keys["casing"]; ok || c.ClientCasing != "" {
+			c.Casing, c.CasingKnown = "", false
+		}
+	}
 	if c.Reason != "" {
 		return
 	}

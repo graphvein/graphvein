@@ -1,0 +1,10 @@
+A function that registers, kept in a Map.
+-- main.js --
+const { ipcMain } = require("electron");
+const register = (channel, run) => ipcMain.handle(channel, run);
+const tools = new Map([["register", register]]);
+tools.get("register")("x", () => 1);
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+exports.call2 = () => ipcRenderer.invoke("y");

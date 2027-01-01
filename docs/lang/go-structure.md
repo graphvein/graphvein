@@ -155,12 +155,13 @@ wrong fact; both are listed in ADR 0068 "Known gaps".
 | GS-I1 | a valid import path equal to or under the importer's module path (GS-M1), no go.mod between the module root and the directory, the package decided (see Packages) | `imports` edges file → file to each scanned file of the imported package (go/build's GoFiles and CgoFiles, joined over the configurations; union semantics above); when the importer is an external test file of the same directory (`package <name>_test` in a `_test.go` file), also the package's internal test files (TestGoFiles: never `<name>_test` files, never the importer) | GS-I2, GS-I3, GS-I5 | oracle |
 | GS-I2 | as GS-I1 but the package has no non-test file in any configuration (only test files, only `package documentation` files, only cgo files whose constraint excludes cgo, no Go file) | no edge; `unresolved_import` warning | - | oracle |
 | GS-I3 | path under the module path, but the directory lies inside a nested module (a scanned go.mod between the module root and the directory) | the GS-I4 edge to `external:.#go:<path>` only; the in-repo directory goes to D, counted (`nested_module_import`; open point O-S1-7 (a)) | - | oracle |
-| GS-I4 | any other path (standard library, third-party module, another in-repo module reached through `replace` or go.work, `C`) | `imports` edge to `external:.#go:<path>` (`ecosystem: go`, `name`: the import path): the file imports a package with this path; nothing about where it lives | - | oracle (a `replace`d in-repo module stays external: under-resolution, not a wrong fact) |
+| GS-I4 | any other path (standard library, third-party module, another in-repo module reached through `replace` or go.work, `C`) | `imports` edge to `external:.#go:<path>` (`ecosystem: go`, `name`: the import path): the file imports a package with this path; nothing about where it lives. The link pass removes the edge where `replace` or go.work leads to a folder of the repository (rows LD-4 and LD-5 of [local dependencies](../extract/local-dependencies.md)) | - | oracle (a `replace`d in-repo module stays external: under-resolution, not a wrong fact) |
 | GS-I5 | as GS-I1 but the package is refused (see Packages: a go/build error such as several packages, test files included, or cgo in a test file; a constraint that cannot be read; a matched file go/parser rejects or without a package clause; a lone-CR file), or the directory holds `package main` and the importer is in another directory (the go command: "is a program, not an importable package"), or the importer is in the directory and is not an external test file | none: the import goes to D, counted (`undecided_package_import`, or `self_import` for the importer in the directory); the import binds no package name for calls | - | oracle |
 
 ## Calls
 
-The calls of a function or method body. These rows state what a stored
+The calls of a function or method body, and those in the value of a
+package-level `var` or `const`. These rows state what a stored
 `calls` edge means and when a call gets none; the edges keep the label Best
 effort (`code_calls`, row D of `docs/extract/precision.md`). Each edge goes
 from the enclosing declaration to one declared function or method of the same
@@ -173,8 +174,10 @@ the same text can have, with a probe for each.
 
 **The caller** is the declared function or method the call is written in. A
 call in a function literal belongs to the declaration around it: the edge says
-where the call is written, not that it runs when the function runs. A literal
-outside every function (the value of a package variable) has no caller.
+where the call is written, not that it runs when the function runs. A call in
+the value of a package-level name belongs to that name, or to the file when the
+name has no record (rows CW-3 and CW-5 of [callers.md](callers.md)). A function
+handed over as a value is read by rows HV-1 and HV-2 there.
 
 **Scopes**: a name means the declaration that Go's lexical scopes give it
 where the call is written (Go specification, "Declarations and scope"), as
@@ -228,6 +231,7 @@ read as one named to the go command, without its constraint.
 | GS-T4 | a package variable or constant, of the package, an import (`p.V`) or the dot import | its written type, or the type of its value | GS-T2's | `TestGoCallsOracle` |
 | GS-T5 | `f()`, `p.F()`, `e.M()`, `f[T]()`, a call of a value of function type or of a function literal | the declared type of the result | a result whose type is a type parameter | `TestGoCallsOracle` |
 | GS-T6 | `e[i]`, `<-e`, and the variables of `for k, v := range e`, for lists, pointers to arrays, maps and channels | the element or key type | `range` over an integer, a string or a function | `TestGoCallsOracle` |
+| GS-T7 | `sync.OnceValue(f)`, `sync.OnceValues(f)` of the standard library, `f` a function literal or any value of function type these rows read | a function whose results are those of `f` | another package or variable named `sync`; `sync.OnceFunc`, which returns nothing | `TestGoCallsOracle` |
 
 A generic type is read without its type arguments: every instance has the same
 methods. A field or result whose type is a type parameter gives nothing, also

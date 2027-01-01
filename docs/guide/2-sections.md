@@ -6,8 +6,7 @@ to the exact line, which opens in your editor.
 ## Overview: the repository at a glance
 
 What is this repository? The [Overview](#/overview) opens first. It lists
-the parts on the map (and the workspace libraries in the band below them),
-the routes and client calls with how many are linked, the database tables
+the parts by the layers of the map, its main links, the routes and client calls with how many are linked, the database tables
 Graphvein reads, and what it could not read. A count it does not have is
 left out, never shown as zero. The label-style question is asked here once.
 
@@ -21,7 +20,7 @@ Graphvein itself calls no model ([graphvein task](../cli/task.md)).
 ## API: routes and their callers
 
 Which calls reach this route? [API](#/api) lists every route Graphvein found
-(HTTP routes, Tauri commands and Next.js server actions) and, for the one you
+(HTTP routes, Tauri commands, Electron channels and Next.js server actions) and, for the one you
 pick, the calls matched to it. The cards above the list count the calls that
 are linked, unmatched, dynamic or behind a wrapper; select a count to see the
 calls behind it. The Flow tab draws a route's callers, its handler and the
@@ -56,8 +55,10 @@ declare. "What to look at first" has one entry per cause, always in the same
 order; the counts beside it open the tables of login checks, of passwords and
 tokens, and of the ports that Compose files publish.
 
-A password is shown by its name and its place, never by its value, and a row
-opens that place in your editor. Graphvein recognises passwords by their name
+A password is shown by its name and its place, never by its value. A click on a
+row shows the lines around the place, with stars for every value Graphvein
+recognises; the logo in the row opens the file in your editor. After a change to the
+file, the lines are shown again once it is indexed. Graphvein recognises passwords by their name
 and form, so a place may hold something else. Passwords in examples,
 documentation and tests are counted apart, and so are texts that ask to be
 replaced and keys that are public by design. Each table can be saved as CSV or
@@ -100,12 +101,18 @@ so it cannot tell whether the behaviour changes.
 
 ## Architecture: the map and the chain
 
-How do the parts connect? [Architecture](#/architecture) draws the
-components (apps, services, databases, external systems) and the links
-between them. Select a card or a row to follow its chain step by step; the
-Depth control (1 to 10, 6 unless you choose another) sets how far. On a large
-repository each card shows its name, kind and one count; zoom in or select a
-card for the rest. "Show" beside the legend opens the libraries.
+How do the parts connect? [Architecture](#/architecture) draws the repository
+in layers: apps at the top, then the backend, the packages, the databases and
+queues, the external systems and the tooling. Point at an icon to read why
+Graphvein calls a component a server, a worker or a package.
+
+Select a card to follow its links step by step; Depth (1 to 10, 6 unless you
+choose another) sets how far. The arrows at a card's corner open it in place
+with its routes, calls and tables. Zoom in to see more on each card. The bar
+below the map counts the links by kind and says what is not linked or not read.
+A repository with one component is drawn by its folders. In a project, "All"
+shows every repository on one map; point at a repository in the sidebar to light
+up its components.
 
 ## Schema: tables and what they rest on
 
@@ -210,8 +217,9 @@ cause, those that matter most first: what is missing, what it means for the
 other views, and whether an answer of yours helps. Choose a row to see the few
 places that matter most and the questions about them; the switch above them
 shows the whole list, with the codes Graphvein stores. A short list has no
-switch: it is whole at once. Beside every file and line, the code icon shows the
-lines and the logo opens them in your editor.
+switch: it is whole at once. In every list with a file and line, the row shows two
+icons under the pointer: the code icon shows the lines, and the logo opens them in
+your editor.
 
 A question you open shows the lines it is about. An answer is previewed before it is written, stays in its cause marked
 "declared by you", and can be changed or removed there. An answer that fits
@@ -220,13 +228,18 @@ because of its name can be brought in with "Read it".
 
 ## Found, not read
 
-A line such as "Hono found in 2 manifests, not read" says that a manifest
-(`package.json`, `pyproject.toml`, `requirements.txt`, `go.mod`,
-`Cargo.toml`, `pom.xml`, `build.gradle` or `composer.json`) declares a framework Graphvein does not read. Its routes,
-procedures or models are not shown, so a route missing there is not proof
-that there is none. The line counts manifests only: a declared package may
-be unused. It appears on the [Overview](#/overview) and the [API](#/api)
-page for routes and procedures, and on the Overview's Data card for models.
+A line such as "Found, not read: Knex (58 files). Its tables and queries are not shown." names a library that your project uses and Graphvein
+does not read. The number counts the files that import it; "declared in 1
+manifest" means that no file was found that does. Something missing there is no
+proof that there is none. The line stands on every page whose list it makes
+incomplete: the [API](#/api) page, [Schema](#/schema),
+[Architecture](#/architecture) and the [Overview](#/overview). Several kinds of
+libraries share one line that opens. [Couldn't read](#/unread) lists every
+library with its files.
+
+A line such as "web/router.go registers routes for 120 calls in 14 files" says
+that the project registers routes through its own code. Graphvein counts them,
+but does not know their paths, so they are not in the list.
 
 ## Calls through wrappers
 

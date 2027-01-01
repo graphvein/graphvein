@@ -4,11 +4,11 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"runtime"
 	"sync"
 	"sync/atomic"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/scan"
 )
 
 // filesRead are the files of the checkout that one answer was made from, each
@@ -69,7 +69,7 @@ func (f *filesRead) unchanged() bool {
 	files := make(chan checkoutFile)
 	var changed atomic.Bool
 	var wg sync.WaitGroup
-	for range min(runtime.GOMAXPROCS(0), len(f.seen)) {
+	for range min(scan.Readers, len(f.seen)) {
 		wg.Go(func() {
 			for at := range files {
 				if at.sum() != f.seen[at] {

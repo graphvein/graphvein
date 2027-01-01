@@ -73,6 +73,9 @@ type jobDoc struct {
 	Replaces  *runRef      `json:"replaces"`
 	Run       *runRef      `json:"run"`
 	Error     *errorBody   `json:"error"`
+	// Unchanged: nothing had changed, so the job stored no run; Run is the
+	// one that was stored before.
+	Unchanged bool `json:"unchanged,omitempty"`
 	// Member (project mode) is the member being indexed while the job
 	// runs; absent during the link pass and after the job ended.
 	Member *string `json:"member,omitempty"`
@@ -104,6 +107,8 @@ type memberJobDoc struct {
 	State      string  `json:"state"`
 	Run        *runRef `json:"run"`
 	Error      *string `json:"error"`
+	// Unchanged: as the job's, for this member.
+	Unchanged bool `json:"unchanged,omitempty"`
 }
 
 // passJobDoc is the stored link pass of a project re-index.
@@ -125,6 +130,15 @@ type progressDoc struct {
 type runRef struct {
 	ID         string `json:"id,omitempty"`
 	FinishedAt string `json:"finished_at"`
+}
+
+// RunRequest is what a re-index is asked for: the body of POST
+// /api/v0/index/run.
+type RunRequest struct {
+	// LinkPassOnly (project mode) links the stored indexes without indexing.
+	LinkPassOnly bool
+	// Force indexes also when nothing has changed since the last run.
+	Force bool
 }
 
 // runner owns the server's index runs: at most one job at a time, started
@@ -274,15 +288,9 @@ func (rn *runner) post(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusUnsupportedMediaType, "unsupported_media_type", "POST /api/v0/index/run needs Content-Type: application/json")
 		return
 	}
-	linkPassOnly := false
-	if rn.opt.Project != nil {
-		var ok bool
-		if linkPassOnly, ok = projectRunBody(http.MaxBytesReader(w, r.Body, maxRunBody)); !ok {
-			writeError(w, http.StatusBadRequest, "bad_request", `the body must be {} or, under --project, {"link_pass_only": true}`)
-			return
-		}
-	} else if !emptyObject(http.MaxBytesReader(w, r.Body, maxRunBody)) {
-		writeError(w, http.StatusBadRequest, "bad_request", "the body must be exactly {}: this endpoint takes no options")
+	req, ok := runBody(http.MaxBytesReader(w, r.Body, maxRunBody), rn.opt.Project != nil)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "bad_request", `the body must be {}, {"force": true} or, under --project, {"link_pass_only": true}`)
 		return
 	}
 	if rn.opt.Project != nil {
@@ -292,7 +300,7 @@ func (rn *runner) post(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	ctx := r.Context()
-	if err := rn.begin(ctx, linkPassOnly); err != nil {
+	if err := rn.begin(ctx, req); err != nil {
 		var ae *apiError
 		if errors.As(err, &ae) {
 			writeError(w, ae.status, ae.code, ae.message)
@@ -309,7 +317,7 @@ func (rn *runner) post(w http.ResponseWriter, r *http.Request) {
 // begin starts a job (POST /api/v0/index/run, or adding a folder to the
 // workspace) and returns once it runs, or the refusal: an *apiError, or
 // a store read error.
-func (rn *runner) begin(ctx context.Context, linkPassOnly bool) error {
+func (rn *runner) begin(ctx context.Context, req RunRequest) error {
 	if !rn.available() {
 		return &apiError{http.StatusServiceUnavailable, "index_lock_unavailable", "re-index is not available: this server has no index lock or writer store"}
 	}
@@ -325,7 +333,7 @@ func (rn *runner) begin(ctx context.Context, linkPassOnly bool) error {
 		return &apiError{http.StatusConflict, "index_locked", "this server's re-index is still running"}
 	}
 	if rn.opt.Project != nil {
-		return rn.beginProject(ctx, linkPassOnly)
+		return rn.beginProject(ctx, req)
 	}
 	runs, err := rn.opt.Store.Runs(ctx, rn.opt.Repository)
 	if err != nil {
@@ -355,42 +363,36 @@ func (rn *runner) begin(ctx context.Context, linkPassOnly bool) error {
 	rn.job = job
 	rn.mu.Unlock()
 	rn.jobs.Add(1)
-	go rn.execute(job, lease)
+	go rn.execute(job, lease, req)
 	return nil
 }
 
-// emptyObject reports whether r holds exactly one JSON object with no
-// members, and nothing after it but white space.
-func emptyObject(r io.Reader) bool {
-	dec := json.NewDecoder(r)
-	var body map[string]json.RawMessage
-	if err := dec.Decode(&body); err != nil || body == nil || len(body) != 0 {
-		return false
-	}
-	return dec.Decode(&struct{}{}) == io.EOF
-}
-
-// projectRunBody reads a project re-index body: {} re-indexes every member
-// checkout and links; {"link_pass_only": true} only links the stored
-// indexes (offered after a manifest edit that changed no member, T022
-// B10). Anything else is refused.
-func projectRunBody(r io.Reader) (linkPassOnly bool, ok bool) {
+// runBody reads a re-index body, one JSON object and nothing after it: {}
+// re-indexes what has changed (a project: every member checkout, then the
+// link pass), {"force": true} everything, and in project mode
+// {"link_pass_only": true} only links the stored indexes (offered after a
+// manifest edit that changed no member, T022 B10). Anything else is refused.
+func runBody(r io.Reader, project bool) (RunRequest, bool) {
 	dec := json.NewDecoder(r)
 	dec.DisallowUnknownFields()
-	var body struct {
+	var body *struct {
 		LinkPassOnly *bool `json:"link_pass_only"`
+		Force        *bool `json:"force"`
 	}
-	if err := dec.Decode(&body); err != nil || dec.Decode(&struct{}{}) != io.EOF {
-		return false, false
+	if err := dec.Decode(&body); err != nil || body == nil || dec.Decode(&struct{}{}) != io.EOF {
+		return RunRequest{}, false
 	}
-	return body.LinkPassOnly != nil && *body.LinkPassOnly, true
+	if body.LinkPassOnly != nil && !project {
+		return RunRequest{}, false
+	}
+	return RunRequest{LinkPassOnly: body.LinkPassOnly != nil && *body.LinkPassOnly, Force: body.Force != nil && *body.Force}, true
 }
 
 // execute runs the job and records its outcome. It records the outcome
 // (state, error, ended_at) before it releases the lease, which is released
 // only after indexrun.Run closed the writer store, and recovers a panic as
 // the internal error, so a bug fails the job instead of the server.
-func (rn *runner) execute(job *jobDoc, lease store.IndexLease) {
+func (rn *runner) execute(job *jobDoc, lease store.IndexLease, req RunRequest) {
 	defer rn.jobs.Done()
 	var err error
 	func() {
@@ -399,7 +401,8 @@ func (rn *runner) execute(job *jobDoc, lease store.IndexLease) {
 				err = &panicError{value: v}
 			}
 		}()
-		_, err = indexrun.Run(rn.ctx, indexrun.Options{
+		var result indexrun.Result
+		result, err = indexrun.Run(rn.ctx, indexrun.Options{
 			Root:        rn.opt.Root,
 			Repository:  rn.opt.Repository,
 			Lease:       lease,
@@ -410,7 +413,12 @@ func (rn *runner) execute(job *jobDoc, lease store.IndexLease) {
 			OnCommit:    func(run store.Run) { rn.committed(job, run) },
 			SnapshotDir: rn.opt.StoreDir,
 			StoreName:   rn.opt.StoreName,
+			Force:       req.Force,
+			Finish:      rn.opt.saveAnswers,
 		})
+		if err == nil && result.Unchanged {
+			rn.unchanged(job, result.Run)
+		}
 	}()
 	rn.finish(job, err)
 	if rn.onEnd != nil {
@@ -453,6 +461,15 @@ func (rn *runner) committed(job *jobDoc, run store.Run) {
 	job.State = jobCommitted
 	job.Progress = nil
 	job.Run = &runRef{ID: run.ID, FinishedAt: canonicalTime(run.FinishedAt)}
+}
+
+// unchanged records that the run ended with nothing to do: the stored run
+// stays, and the job counts as committed.
+func (rn *runner) unchanged(job *jobDoc, run store.Run) {
+	rn.committed(job, run)
+	rn.mu.Lock()
+	defer rn.mu.Unlock()
+	job.Unchanged = true
 }
 
 // finish records the outcome; execute releases the lock right after.
@@ -526,10 +543,10 @@ func newPtr[T any](v T) *T { return &v }
 // repository. The project lock is probed, not taken: the job takes each
 // member's lock and then the project lock in turn, as graphvein index
 // --project does, and records a member it could not lock as failed.
-func (rn *runner) beginProject(ctx context.Context, linkPassOnly bool) error {
+func (rn *runner) beginProject(ctx context.Context, req RunRequest) error {
 	project := rn.opt.Project.current()
 	for _, m := range project.Members {
-		if !m.Checkout || linkPassOnly {
+		if !m.Checkout || req.LinkPassOnly {
 			continue
 		}
 		runs, err := rn.opt.Store.Runs(ctx, m.Repository)
@@ -558,7 +575,7 @@ func (rn *runner) beginProject(ctx context.Context, linkPassOnly bool) error {
 		switch {
 		case !m.Checkout:
 			st = memberNoCheckout
-		case linkPassOnly:
+		case req.LinkPassOnly:
 			st = memberLinkedOnly
 		}
 		doc.Members = append(doc.Members, memberJobDoc{Repository: m.Repository, State: st})
@@ -568,14 +585,14 @@ func (rn *runner) beginProject(ctx context.Context, linkPassOnly bool) error {
 	rn.job = job
 	rn.mu.Unlock()
 	rn.jobs.Add(1)
-	go rn.executeProject(job, project, linkPassOnly)
+	go rn.executeProject(job, project, req)
 	return nil
 }
 
 // executeProject runs a project re-index and records its outcome. The
 // locks are taken and released inside Reindex, so nothing is held once it
 // returns.
-func (rn *runner) executeProject(job *jobDoc, project config.Project, linkPassOnly bool) {
+func (rn *runner) executeProject(job *jobDoc, project config.Project, req RunRequest) {
 	defer rn.jobs.Done()
 	var result ProjectRun
 	var panicked error
@@ -585,7 +602,7 @@ func (rn *runner) executeProject(job *jobDoc, project config.Project, linkPassOn
 				panicked = &panicError{value: v}
 			}
 		}()
-		result = rn.opt.Project.Reindex(rn.ctx, project, linkPassOnly, func(repository string, p indexrun.Progress) { rn.projectProgress(job, repository, p) })
+		result = rn.opt.Project.Reindex(rn.ctx, project, req, func(repository string, p indexrun.Progress) { rn.projectProgress(job, repository, p) })
 	}()
 	rn.finishProject(job, result, panicked)
 	if rn.onEnd != nil {
@@ -646,7 +663,7 @@ func (rn *runner) finishProject(job *jobDoc, result ProjectRun, panicked error) 
 			doc.Members[i].State, doc.Members[i].Error = memberFailed, newPtr(m.Error.Error())
 			failed = append(failed, m.Repository+": "+m.Error.Error())
 		case m.Run != nil:
-			doc.Members[i].State = memberCommitted
+			doc.Members[i].State, doc.Members[i].Unchanged = memberCommitted, m.Unchanged
 			doc.Members[i].Run = &runRef{ID: m.Run.ID, FinishedAt: canonicalTime(m.Run.FinishedAt)}
 		default:
 			doc.Members[i].State = memberFailed

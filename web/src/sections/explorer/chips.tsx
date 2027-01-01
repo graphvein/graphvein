@@ -6,8 +6,10 @@
 
 import type { ShapeProvenance } from "@/api/routeShape";
 import { ShapeKindChip, useShapeKindTitle } from "@/components/precision/ProvChip";
+import { fileNode } from "@/api/loginCheck";
+import { PeekPopover } from "@/components/PeekPopover";
 import { PathTail } from "@/components/PathTail";
-import { ChipIdeButton } from "@/sections/explorer/chipLinks";
+import { ChipIdeButton, usePlaceIde } from "@/sections/explorer/chipLinks";
 import { cn } from "@/lib/utils";
 
 /** shortFile keeps the last two segments of a path for a chip; the
@@ -20,6 +22,13 @@ export function shortFile(file: string): string {
 /** chainText says the calls followed to reach a site, outermost first. */
 export function chainText(p: ShapeProvenance): string {
   return p.chain.map((s) => `${s.function} (${s.file}:${String(s.line)})`).join(" → ");
+}
+
+/** ChipPlace is the file and line of a chip. It opens the code itself: a chip
+ * stands beside every field, where a further icon would crowd the line. */
+export function ChipPlace({ file, line }: { file: string; line: number }) {
+  const text = <PathTail file={shortFile(file)} line={line} className="text-[11px] text-foreground/80" />;
+  return usePlaceIde(file, line) === null ? text : <PeekPopover id={fileNode(file)} line={line} of={`${file}:${String(line)}`} text={text} className="inline-flex min-w-0" />;
 }
 
 /** ProvenanceChip shows how Graphvein knows one item: its kind (Fact, Read
@@ -40,7 +49,7 @@ export function ProvenanceChip({ p, className }: { p: ShapeProvenance; className
       className={cn("inline-flex h-5 max-w-full min-w-0 items-center gap-1.5 rounded-[5px] border border-border bg-background pr-1.5 pl-0.5 align-middle text-[11.5px] leading-none whitespace-nowrap text-foreground", className)}
     >
       <ShapeKindChip p={p} size="sm" />
-      <PathTail file={shortFile(p.file)} line={p.line} className="text-[11px] text-foreground/80" />
+      <ChipPlace file={p.file} line={p.line} />
       {calls > 0 && <span className="flex-none font-mono text-[10.5px] text-foreground/70">+{calls} call{calls === 1 ? "" : "s"}</span>}
       <ChipIdeButton file={p.file} line={p.line} />
     </span>

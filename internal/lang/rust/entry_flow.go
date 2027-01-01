@@ -68,6 +68,22 @@ func (b *rsFlowBuilder) edge(from []int, to int) {
 	}
 }
 
+// joined is where control can come from when it can come from either: each node
+// once. Without that a chain of `a && b && c` doubles the list at every operand.
+func joined(a, b []int) []int {
+	out := make([]int, 0, len(a)+len(b))
+	seen := make(map[int]bool, len(a)+len(b))
+	for _, list := range [][]int{a, b} {
+		for _, n := range list {
+			if !seen[n] {
+				seen[n] = true
+				out = append(out, n)
+			}
+		}
+	}
+	return out
+}
+
 func (b *rsFlowBuilder) simple(s facts.RsSpan, preds []int) []int {
 	n := b.node(s)
 	b.edge(preds, n)
@@ -200,7 +216,7 @@ func (b *rsFlowBuilder) expr(n *parse.Node, preds []int) []int {
 				return preds
 			}
 			out := b.expr(right, preds)
-			return append(append([]int{}, preds...), out...)
+			return joined(preds, out)
 		}
 		return b.expr(right, preds)
 	case "let_chain":
@@ -212,7 +228,7 @@ func (b *rsFlowBuilder) expr(n *parse.Node, preds []int) []int {
 				continue
 			}
 			cur = b.expr(ch, cur)
-			out = append(out, cur...)
+			out = joined(out, cur)
 		}
 		return out
 	case "let_condition":

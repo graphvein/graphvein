@@ -5,10 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
+	"sort"
 	"time"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/index"
+	"github.com/graphvein/graphvein/internal/indexrun"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -24,6 +27,9 @@ const (
 	stateStale      = "stale"
 	stateNotIndexed = "not_indexed"
 	stateUnknown    = "unknown"
+	// stateChecking: the files are not compared yet. Only a request with
+	// wait=false gets it.
+	stateChecking = "checking"
 )
 
 // statusResponse is the body of GET /api/v0/status. Field order is the
@@ -50,6 +56,9 @@ type indexStatus struct {
 	// (parse_failed diagnostics, T074): every count of the index is
 	// incomplete while it is nonzero. Omitted when zero.
 	ParseFailed int `json:"parse_failed,omitempty"`
+	// CheckedAt is when a later re-index found that nothing had changed since
+	// the stored run, so it kept that run. Omitted when none did.
+	CheckedAt string `json:"checked_at,omitempty"`
 }
 
 // codeParseFailed is the diagnostic of a file whose parse failed, a timeout
@@ -83,37 +92,74 @@ type freshnessStatus struct {
 	ChangedCount          *int     `json:"changed_count"`
 	ChangedFiles          []string `json:"changed_files"`
 	ChangedFilesTruncated bool     `json:"changed_files_truncated"`
-	Error                 string   `json:"error,omitempty"`
+	// Progress counts the files of a running check, whose changed files so
+	// far are in ChangedFiles; only in the state checking.
+	Progress *checkProgress `json:"progress,omitempty"`
+	Error    string         `json:"error,omitempty"`
 	// Settings compares the settings the last run read with the current
 	// graphvein.yaml (rows ST-43..ST-46); set by /api/v0/status and the
 	// project members, omitted by the change endpoints.
 	Settings *settingsStatus `json:"settings,omitempty"`
 }
 
-// statusHandler answers GET /api/v0/status. Every request runs its own
-// freshness calculation; nothing is cached, so "fresh" always describes the
-// files as they were after the request arrived and its check started.
-type statusHandler struct {
-	opt Options
-	// slot serializes calculations: polls from several tabs queue instead
-	// of walking the repository in parallel.
-	slot chan struct{}
+type checkProgress struct {
+	Checked int `json:"checked"`
+	Total   int `json:"total"`
 }
 
-func newStatusHandler(opt Options) *statusHandler {
-	return &statusHandler{opt: opt, slot: make(chan struct{}, 1)}
+// statusHandler answers GET /api/v0/status with a freshness calculation;
+// no result is cached or shared, so "fresh" always describes the files as they
+// were after the request arrived and its check started. A check ends with its
+// request; what it read stays known (index.FileCheck). With wait=false the
+// answer comes at once, without a check.
+type statusHandler struct {
+	opt Options
+}
+
+func newStatusHandler(opt Options) *statusHandler { return &statusHandler{opt: opt} }
+
+// waitParam reads the parameter wait: false asks for an answer that doesn't
+// wait for the files to be compared.
+func waitParam(q url.Values) (bool, error) {
+	v, present, err := param(q, "wait")
+	if err != nil || !present || v == "true" {
+		return true, err
+	}
+	if v != "false" {
+		return true, badRequest("wait must be true or false, not %q", v)
+	}
+	return false, nil
+}
+
+// notCompared is the freshness before the files are compared: what a running
+// check has found so far, never that nothing changed. runs are the runs the
+// answer is about.
+func (o Options) notCompared(runs []store.Run) freshnessStatus {
+	out := freshnessStatus{State: stateChecking, ChangedFiles: []string{}}
+	at := o.now()
+	last := store.LatestRun(runs)
+	if o.noCheckout {
+		out = freshnessFor(nil, errNoCheckout, true)
+	} else if last == nil {
+		out.State = stateNotIndexed
+	} else if p, ok := o.files.of(o.Root).Progress(); ok && p.Total > 0 && p.Run == last.ID {
+		sort.Strings(p.Changed)
+		out = freshnessFor(p.Changed, nil, true)
+		out.State, out.Progress = stateChecking, &checkProgress{p.Checked, p.Total}
+		at = p.Started
+	}
+	out.CheckedAt = at.UTC().Format(time.RFC3339Nano)
+	return out
 }
 
 func (h *statusHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	select {
-	case h.slot <- struct{}{}:
-	case <-ctx.Done():
-		cancelled(w, ctx)
+	wait, err := waitParam(r.URL.Query())
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", err.Error())
 		return
 	}
-	body, err := h.compute(ctx)
-	<-h.slot
+	body, err := h.compute(ctx, wait)
 	if ctx.Err() != nil {
 		// The walk stopped early, so its result says nothing.
 		cancelled(w, ctx)
@@ -124,8 +170,8 @@ func (h *statusHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "store_error", err.Error())
 		return
 	}
-	if h.opt.onStatus != nil {
-		h.opt.onStatus(h.opt.Repository, h.opt.checkedPath(), body.Freshness)
+	if wait && h.opt.onStatus != nil {
+		h.opt.onStatus(h.opt.Repository, h.opt.checkedPath(), body.Freshness, body.Extractor.Matches != nil && !*body.Extractor.Matches)
 	}
 	writeJSON(w, http.StatusOK, body)
 }
@@ -145,10 +191,17 @@ func cancelled(w http.ResponseWriter, ctx context.Context) {
 // checked_at is the instant the check starts, taken before the walk: a file
 // edited while the walk runs may be missed, so "fresh as of checked_at" is
 // only true for an instant no later than the scan's start.
-func (h *statusHandler) compute(ctx context.Context) (statusResponse, error) {
+func (h *statusHandler) compute(ctx context.Context, wait bool) (statusResponse, error) {
 	opt := h.opt
-	checkedAt := opt.now()
-	changed, freshErr := opt.freshness(ctx)
+	var checkedAt time.Time
+	var changed []string
+	var freshErr error
+	if wait {
+		checkedAt = opt.now()
+		changed, freshErr = opt.freshness(ctx)
+	} else {
+		defer opt.files.urgent()()
+	}
 	runs, err := opt.Store.Runs(ctx, opt.Repository)
 	if err != nil {
 		return statusResponse{}, fmt.Errorf("reading runs: %w", err)
@@ -163,14 +216,23 @@ func (h *statusHandler) compute(ctx context.Context) (statusResponse, error) {
 		ServerVersion: opt.Version,
 		Extractor:     extractorFor(index.Version, last),
 		Index:         indexStatus{Indexed: len(runs) > 0, LastRun: last},
-		Freshness:     freshnessFor(changed, freshErr, len(runs) > 0),
+	}
+	if wait {
+		out.Freshness = freshnessFor(changed, freshErr, len(runs) > 0)
+		out.Freshness.CheckedAt = checkedAt.UTC().Format(time.RFC3339Nano)
+	} else {
+		out.Freshness = opt.notCompared(runs)
 	}
 	if len(runs) > 0 {
 		if out.Index.ParseFailed, err = parseFailedFiles(ctx, opt.Store, opt.Repository); err != nil {
 			return statusResponse{}, err
 		}
+		if latest := latestStoreRun(runs); latest != nil {
+			if out.Index.CheckedAt, err = indexrun.CheckedAt(ctx, opt.Store, opt.Repository, latest.ID); err != nil {
+				return statusResponse{}, err
+			}
+		}
 	}
-	out.Freshness.CheckedAt = checkedAt.UTC().Format(time.RFC3339Nano)
 	out.Freshness.Settings = opt.statusSettings(runs)
 	return out, nil
 }

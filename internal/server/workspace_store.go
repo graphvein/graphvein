@@ -5,12 +5,13 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/graphvein/graphvein/internal/indexrun"
+	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/store/sqlite"
 	"github.com/graphvein/graphvein/internal/storeloc"
 	"github.com/graphvein/graphvein/internal/workspace"
 )
@@ -64,7 +65,7 @@ type storeDoc struct {
 	Place *string `json:"place"`
 	// Exists is true when Path holds a file now (false for Postgres).
 	Exists bool `json:"exists"`
-	// Size is the bytes of index.db and its -wal file when it exists.
+	// Size is the bytes of the index and its parse cache when it exists.
 	Size *int64 `json:"size"`
 	// StoresDir is the folder new indexes go to and DirSource where it
 	// comes from (platform, env, stores_file); null for Postgres.
@@ -139,7 +140,7 @@ func docOf(loc storeloc.Location) *storeDoc {
 	}
 	d.Path = newPtr(loc.Path)
 	if loc.Exists {
-		d.Size = newPtr(fileSize(loc.Path) + fileSize(loc.Path+"-wal"))
+		d.Size = newPtr(sqlite.Size(loc.Path))
 	}
 	if loc.StoresDir != "" {
 		d.StoresDir, d.DirSource = newPtr(loc.StoresDir), newPtr(string(loc.DirSource))
@@ -161,14 +162,6 @@ func errorDoc(err error) *storeDoc {
 	// Postgres resolves without error (only a folder that cannot be
 	// resolved fails), so a failed store is a local one.
 	return &storeDoc{Kind: "sqlite", ErrorCode: &code, Error: newPtr(err.Error())}
-}
-
-func fileSize(p string) int64 {
-	info, err := os.Stat(p)
-	if err != nil {
-		return 0
-	}
-	return info.Size()
 }
 
 // commandLineEntry reports the entry named on serve's command line, the
@@ -208,6 +201,8 @@ func storeOpenError(err error) *apiError {
 		return &apiError{http.StatusConflict, "foreign_store", err.Error()}
 	case errors.Is(err, storeloc.ErrMoved):
 		return &apiError{http.StatusConflict, "store_moved", err.Error()}
+	case errors.Is(err, store.ErrOlderStore):
+		return &apiError{http.StatusConflict, "older_store", olderText}
 	}
 	return nil
 }

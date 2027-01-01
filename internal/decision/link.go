@@ -79,6 +79,14 @@ func Link(in LinkInput) ([]contract.Node, []contract.Edge, []contract.Diagnostic
 	return l.nodes, edges, diagnostics
 }
 
+// CutShort reports records that the time limit left out or not read to the
+// end: the next run may read more of them although nothing has changed.
+func CutShort(nodes []contract.Node) bool {
+	return slices.ContainsFunc(nodes, func(n contract.Node) bool {
+		return n.Attributes["reason"] == string(TimeLimit) || n.Attributes["names_reason"] == string(NamesTimeLimit)
+	})
+}
+
 type linker struct {
 	files map[string]*scan.File
 	// widths are the lengths of the lines of the files that state something.

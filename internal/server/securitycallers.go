@@ -93,6 +93,14 @@ func uncalledRoutes(rd *reader, in securityInput) (securityKind, error) {
 	switch {
 	case routes == 0:
 		out.Text = "no routes seen in " + countOf(len(in.files), "file", "files")
+		n, err := readNotRead(rd, indexOf(in.runs), in.tests, scopeProduction)
+		if err != nil {
+			return out, err
+		}
+		if left := n.of(notReadIn[httpTransport.Name]...); left != nil {
+			out.Text = "routes not read"
+			out.Read.LeftOut = append(out.Read.LeftOut, routesLeftOut(left))
+		}
 	case out.Count > 0:
 		out.Text = "of " + countOf(routes, "route", "routes")
 	default:
@@ -107,14 +115,13 @@ func uncalledRoutes(rd *reader, in securityInput) (securityKind, error) {
 // uncalledPath is the path of a route as the API page shows it. "…" stands for
 // the address its router is mounted below, when that is not known.
 func uncalledPath(r routeRow) string {
-	path := listedPath(r.Path, r.PrefixUnknown, r.Pattern)
+	path := listedPath(r.Path, r.PrefixUnknown, r.Pattern, textOf(r.Method))
 	if path == "" {
 		path = r.Name
 	}
-	// The method stands in its own column.
-	path = strings.TrimPrefix(path, textOf(r.Method)+" ")
-	if textOf(r.Path) == "" && r.PrefixUnknown == nil && strings.HasPrefix(path, "/") && !slices.ContainsFunc(r.Flags, func(f string) bool { return f == "path_withheld" || f == "shadowed" }) {
-		return "…" + path
+	if textOf(r.Path) == "" && r.PrefixUnknown == nil && slices.ContainsFunc(r.Flags, func(f string) bool { return f == "path_withheld" || f == "shadowed" }) {
+		// The path is whole, but another route may answer it.
+		return strings.TrimPrefix(path, "…")
 	}
 	return path
 }

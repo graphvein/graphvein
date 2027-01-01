@@ -650,50 +650,50 @@ describe("Try it out (T029 part B)", () => {
     window.localStorage.clear();
   });
 
-  it("asks again in project mode for a member the warning did not list, a changed base URL or a changed manifest", async () => {
-    const cases: { name: string; change: (s: FakeServer) => void; reason: string }[] = [
-      {
-        name: "member added after the warning",
-        change: (s) => {
-          s.memberUrls = { ...s.memberUrls, express: "http://127.0.0.2:9082" };
-        },
-        reason: "The warning you confirmed did not list express; demo sends its requests to http://127.0.0.2:9082.",
+  // One test each: together they mount six sections, more than one test's time
+  // allows on a busy computer.
+  const askedAgain: { name: string; change: (s: FakeServer) => void; reason: string }[] = [
+    {
+      name: "member added after the warning",
+      change: (s) => {
+        s.memberUrls = { ...s.memberUrls, express: "http://127.0.0.2:9082" };
       },
-      {
-        name: "base URL changed",
-        change: (s) => {
-          s.memberUrls = { ...s.memberUrls, "axum-ddd": "https://moved.example.com" };
-        },
-        reason: "demo's base URL for axum-ddd changed since you confirmed: it was https://axum.example.com, it is now https://moved.example.com.",
+      reason: "The warning you confirmed did not list express; demo sends its requests to http://127.0.0.2:9082.",
+    },
+    {
+      name: "base URL changed",
+      change: (s) => {
+        s.memberUrls = { ...s.memberUrls, "axum-ddd": "https://moved.example.com" };
       },
-      {
-        name: "manifest changed",
-        change: (s) => {
-          s.manifest = "sha256:m2";
-        },
-        reason: "The project manifest changed since you confirmed this environment.",
+      reason: "demo's base URL for axum-ddd changed since you confirmed: it was https://axum.example.com, it is now https://moved.example.com.",
+    },
+    {
+      name: "manifest changed",
+      change: (s) => {
+        s.manifest = "sha256:m2";
       },
-    ];
-    for (const c of cases) {
-      resetProjectChoice();
-      const server = new FakeServer([DEMO]);
-      server.memberUrls = { react: "https://react.example.com", "axum-ddd": "https://axum.example.com" };
-      server.manifest = "sha256:m1";
-      await acknowledgeOnReact(server, ["react https://react.example.com", "axum-ddd https://axum.example.com"]);
-      c.change(server);
-      const member = c.name === "member added after the warning" ? "express" : "axum-ddd";
-      const before = server.calls.length;
-      const { unmount } = renderProject(server, member);
-      const dialog = await screen.findByTestId("production-dialog");
-      expect(within(dialog).getByTestId("production-reason").textContent, c.name).toBe(c.reason);
-      // Nothing is selected until the user confirms again.
-      expect(server.calls.slice(before).filter((x) => x.name === "select"), c.name).toEqual([]);
-      fireEvent.click(within(dialog).getByTestId("production-confirm"));
-      await screen.findByTestId("production-marker");
-      expect(server.last("select"), c.name).toMatchObject({ environment: "project:demo", acknowledge_production: true });
-      unmount();
-      window.localStorage.clear();
-    }
+      reason: "The project manifest changed since you confirmed this environment.",
+    },
+  ];
+  it.each(askedAgain)("asks again in project mode for a member the warning did not list, a changed base URL or a changed manifest: $name", async (c) => {
+    resetProjectChoice();
+    const server = new FakeServer([DEMO]);
+    server.memberUrls = { react: "https://react.example.com", "axum-ddd": "https://axum.example.com" };
+    server.manifest = "sha256:m1";
+    await acknowledgeOnReact(server, ["react https://react.example.com", "axum-ddd https://axum.example.com"]);
+    c.change(server);
+    const member = c.name === "member added after the warning" ? "express" : "axum-ddd";
+    const before = server.calls.length;
+    const { unmount } = renderProject(server, member);
+    const dialog = await screen.findByTestId("production-dialog");
+    expect(within(dialog).getByTestId("production-reason").textContent, c.name).toBe(c.reason);
+    // Nothing is selected until the user confirms again.
+    expect(server.calls.slice(before).filter((x) => x.name === "select"), c.name).toEqual([]);
+    fireEvent.click(within(dialog).getByTestId("production-confirm"));
+    await screen.findByTestId("production-marker");
+    expect(server.last("select"), c.name).toMatchObject({ environment: "project:demo", acknowledge_production: true });
+    unmount();
+    window.localStorage.clear();
   });
 
   it("closes an open confirmation when the environment changes, and waits after a refused send", async () => {

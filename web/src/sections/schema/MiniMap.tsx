@@ -85,10 +85,10 @@ export default function MiniMap({ group, run, selected, onSelect, onOverview, el
         <b className="text-[13px] font-semibold">Map</b>
         <span className="text-muted-foreground" data-testid="map-header">
           {view.mode === "neighbourhood"
-            ? `Neighbourhood · 1 hop · ${String(view.tables.length)} of ${String(view.total)} ${counted ? "" : "stored "}tables`
+            ? `Neighbourhood · 1 hop · ${String(view.tables.length)} of ${view.total.toLocaleString("en-US")} ${counted ? "" : "stored "}tables`
             : counted
-              ? `${String(view.total)} ${tablesWord(view.total)} · ${String(pairs)} FK ${pairs === 1 ? "pair" : "pairs"}`
-              : `${String(view.total)} stored ${tablesWord(view.total)} · whether all were extracted is unknown`}
+              ? `${view.total.toLocaleString("en-US")} ${tablesWord(view.total)} · ${String(pairs)} FK ${pairs === 1 ? "pair" : "pairs"}`
+              : `${view.total.toLocaleString("en-US")} stored ${tablesWord(view.total)} · whether all were extracted is unknown`}
         </span>
         <span className="flex-1" />
         <button type="button" className={OUTLINE_BUTTON} onClick={onOverview} title="Open the Overview diagram">

@@ -122,6 +122,9 @@ export interface ComponentCounts {
    * component's client and IPC calls. 0 from a server without the split. */
   client_wrapper_calls: number;
   ipc_wrapper_calls: number;
+  /** "electron" when the ipc counts are channels and messages of an Electron
+   * app, "mixed" beside Tauri commands, null for Tauri's alone. */
+  ipc_framework?: string | null;
   tables: number;
 }
 
@@ -167,6 +170,91 @@ export interface Component {
    * from a server without them. */
   inferred_kinds: InferredKind[];
   counts: ComponentCounts;
+  /** The member it belongs to, in the answer for a whole project only. */
+  repository: string | null;
+  /** What the component is, and where it stands on the map (ADR 0156). */
+  role: Role;
+  layer: string;
+  start: { command: string; file: string } | null;
+  gateway: { program: string; files: string[] } | null;
+  technology: string[];
+  inside: Inside | null;
+  /** The inside of a folder (row CL-F); 0 and empty on a component. */
+  functions: number;
+  subfolders: Subfolder[];
+  between: { source: string; target: string; count: number }[];
+}
+
+/** Role is what a component is, with the facts it rests on. */
+export interface Role {
+  id: string;
+  label: string;
+  row: string;
+  evidence: string[];
+  /** What an inferred role rests on; empty for a fact. */
+  assumptions: LinkAssumption[];
+}
+
+/** Inside is the start of what a component holds: its procedures by group,
+ * its routes, or its folders, the largest first. */
+export interface Inside {
+  kind: string;
+  total: number;
+  items: { name: string; count: number }[];
+}
+
+export interface Subfolder {
+  name: string;
+  files: number;
+  functions: number;
+  calls_in: number;
+  calls_out: number;
+}
+
+/** ServiceCard is a database, queue or gateway that Compose files start from
+ * an image (row CR-D2). */
+export interface ServiceCard {
+  id: string;
+  name: string;
+  /** The name with the image or folder when another service has the same. */
+  label: string;
+  role: Role;
+  layer: string;
+  images: string[];
+  files: string[];
+  repository: string | null;
+  /** The schema card the stored facts tie it to, which stands for it. */
+  database: string | null;
+}
+
+/** Declared is a dependency a file declares without a stored link (CE12). */
+export interface Declared {
+  id: string;
+  row: string;
+  source: string;
+  target: string;
+  kinds: string[];
+  texts: string[];
+  imports: number;
+  assumptions: LinkAssumption[];
+}
+
+/** Folders is the inside of a repository's one component (row CL-F). */
+export interface Folders {
+  component: string;
+  components: Component[];
+  links: Link[];
+  databases: Database[];
+  external_systems: ExternalSystem[];
+  ghosts: Ghost[];
+}
+
+/** WholeProject is what the answer for a whole project adds (rows PW). */
+export interface WholeProject {
+  project: string;
+  prefix: string;
+  repositories: { repository: string; name: string; state: string; reason: string | null }[];
+  linkPass: { state: string; staleReasons: string[] };
 }
 
 /** LinkAssumption is one assumption a stored calls_route link rests on
@@ -297,6 +385,7 @@ export interface Database {
   engine: Cell;
   evidence: string[];
   accessors: Accessor[];
+  repository: string | null;
 }
 
 export interface Stub {
@@ -398,11 +487,26 @@ export interface NotReadFramework {
   packages: string[];
   manifests: string[];
   manifest_count: number;
-  /** "code" for what the files themselves show (servlets, JSP pages): files
-   * are the first of them, file_count their number. */
+  /** "code" for what the files themselves show (servlets, JSP pages). files
+   * are the first files that show or import it, file_count their number. */
   evidence?: string;
   files?: string[];
   file_count?: number;
+}
+
+/** NotReadLine says in one line what was found of one kind and not read, and
+ * which pages show it besides "Couldn't read", the Overview and Architecture. */
+export interface NotReadLine {
+  id: string;
+  title: string;
+  text: string;
+  means: string;
+  names: string[];
+  /** What is missing of a library whose other commands or tools are read:
+   * "Effect: 6 commands". */
+  parts?: string[];
+  files: number;
+  pages: string[];
 }
 
 /** FrameworksNotRead is frameworks_not_read: known is false (with a reason)
@@ -412,6 +516,7 @@ export interface FrameworksNotRead {
   known: boolean;
   reason: string | null;
   frameworks: NotReadFramework[];
+  lines: NotReadLine[];
 }
 
 /** ArchitectureResponse is GET /api/v0/architecture. */
@@ -441,6 +546,13 @@ export interface ArchitectureResponse {
   /** Absent from an older server: not known. */
   frameworks_not_read: FrameworksNotRead;
   project: ArchProject | null;
+  /** The layers of the map from top to bottom (rows CL). */
+  layers: { id: string; title: string }[];
+  services: ServiceCard[];
+  declared: Declared[];
+  folders: Folders | null;
+  /** Set on the answer for a whole project only. */
+  whole: WholeProject | null;
 }
 
 export interface ExternalPackage {
@@ -459,6 +571,7 @@ export interface ComponentResponse {
   routes: PresentedNode[];
   calls: PresentedNode[];
   commands: PresentedNode[];
+  procedures: PresentedNode[];
   tables: PresentedNode[];
   unlinked: Record<string, number>;
   external_packages: ExternalPackage[];
@@ -604,7 +717,142 @@ function parseComponent(value: unknown, path: string): Component {
       wrapper_calls: numAt(c, "wrapper_calls", cp, 0),
       client_wrapper_calls: numAt(c, "client_wrapper_calls", cp, 0),
       ipc_wrapper_calls: numAt(c, "ipc_wrapper_calls", cp, 0),
+      ipc_framework: optStr(c, "ipc_framework", cp),
       tables: numAt(c, "tables", cp, 0),
+    },
+    repository: optStr(obj, "repository", path),
+    role: parseRole(obj.role, `${path}.role`),
+    layer: optStr(obj, "layer", path) ?? "other",
+    start: obj.start === undefined || obj.start === null ? null : { command: str(object(obj.start, `${path}.start`), "command", `${path}.start`), file: str(object(obj.start, `${path}.start`), "file", `${path}.start`) },
+    gateway: obj.gateway === undefined || obj.gateway === null ? null : { program: str(object(obj.gateway, `${path}.gateway`), "program", `${path}.gateway`), files: strList(object(obj.gateway, `${path}.gateway`).files, `${path}.gateway.files`) },
+    technology: strList(obj.technology, `${path}.technology`),
+    inside: parseInside(obj.inside, `${path}.inside`),
+    functions: numAt(obj, "functions", path, 0),
+    subfolders: optList(obj.subfolders, `${path}.subfolders`).map((v, i) => {
+      const sp = `${path}.subfolders[${String(i)}]`;
+      const o = object(v, sp);
+      return { name: str(o, "name", sp), files: numAt(o, "files", sp, 0), functions: numAt(o, "functions", sp, 0), calls_in: numAt(o, "calls_in", sp, 0), calls_out: numAt(o, "calls_out", sp, 0) };
+    }),
+    between: optList(obj.between, `${path}.between`).map((v, i) => {
+      const bp = `${path}.between[${String(i)}]`;
+      const o = object(v, bp);
+      return { source: str(o, "source", bp), target: str(o, "target", bp), count: numAt(o, "count", bp, 0) };
+    }),
+  };
+}
+
+function optList(value: unknown, path: string): unknown[] {
+  return value === undefined || value === null ? [] : array(value, path);
+}
+
+/** parseRole reads a role; a server without roles leaves it not known. */
+function parseRole(value: unknown, path: string): Role {
+  if (value === undefined || value === null) return { id: "unknown", label: "Role not known", row: "", evidence: [], assumptions: [] };
+  const o = object(value, path);
+  return { id: str(o, "id", path), label: str(o, "label", path), row: optStr(o, "row", path) ?? "", evidence: strList(o.evidence, `${path}.evidence`), assumptions: parseLinkAssumptions(o.assumptions, `${path}.assumptions`) };
+}
+
+function parseInside(value: unknown, path: string): Inside | null {
+  if (value === undefined || value === null) return null;
+  const o = object(value, path);
+  return {
+    kind: str(o, "kind", path),
+    total: numAt(o, "total", path, 0),
+    items: optList(o.items, `${path}.items`).map((v, i) => {
+      const ip = `${path}.items[${String(i)}]`;
+      const io = object(v, ip);
+      return { name: str(io, "name", ip), count: numAt(io, "count", ip, 0) };
+    }),
+  };
+}
+
+function parseDatabase(value: unknown, path: string): Database {
+  const o = object(value, path);
+  return {
+    id: str(o, "id", path),
+    set: str(o, "set", path),
+    tool: optStr(o, "tool", path) ?? "",
+    tables: numAt(o, "tables", path, 0),
+    functions: numAt(o, "functions", path, 0),
+    buckets: numAt(o, "buckets", path, 0),
+    engine: parseCell(o.engine, `${path}.engine`, "engine"),
+    evidence: strList(o.evidence, `${path}.evidence`),
+    repository: optStr(o, "repository", path),
+    accessors: optList(o.accessors, `${path}.accessors`).map((a, j) => {
+      const ap = `${path}.accessors[${String(j)}]`;
+      const ao = object(a, ap);
+      return {
+        component: str(ao, "component", ap),
+        link: optStr(ao, "link", ap),
+        reads: numAt(ao, "reads", ap, 0),
+        writes: numAt(ao, "writes", ap, 0),
+        builds: numAt(ao, "builds", ap, 0),
+        may_also_use: numAt(ao, "may_also_use", ap, 0),
+        calls: numAt(ao, "calls", ap, 0),
+        bucket_uses: numAt(ao, "bucket_uses", ap, 0),
+      };
+    }),
+  };
+}
+
+function parseExternal(value: unknown, path: string): ExternalSystem {
+  const o = object(value, path);
+  return {
+    id: str(o, "id", path),
+    host: str(o, "host", path),
+    row: optStr(o, "row", path) ?? "CE9",
+    calls: numAt(o, "calls", path, 0),
+    facts: numAt(o, "facts", path, 0),
+    inferred: numAt(o, "inferred", path, 0),
+    declared: numAt(o, "declared", path, 0),
+    callers: optList(o.callers, `${path}.callers`).map((c, j) => {
+      const cp = `${path}.callers[${String(j)}]`;
+      const co = object(c, cp);
+      return { component: str(co, "component", cp), calls: numAt(co, "calls", cp, 0), facts: numAt(co, "facts", cp, 0), inferred: numAt(co, "inferred", cp, 0), weakest: numAt(co, "weakest", cp, 0) };
+    }),
+  };
+}
+
+function parseGhost(value: unknown, path: string): Ghost {
+  const o = object(value, path);
+  return { component: str(o, "component", path), family: str(o, "family", path), row: optStr(o, "row", path) ?? "", total: numAt(o, "total", path), by_status: countMap(o.by_status, `${path}.by_status`) };
+}
+
+function parseService(value: unknown, path: string): ServiceCard {
+  const o = object(value, path);
+  return { id: str(o, "id", path), name: str(o, "name", path), label: optStr(o, "label", path) ?? str(o, "name", path), role: parseRole(o.role, `${path}.role`), layer: optStr(o, "layer", path) ?? "data", images: strList(o.images, `${path}.images`), files: strList(o.files, `${path}.files`), repository: optStr(o, "repository", path), database: optStr(o, "database", path) };
+}
+
+function parseDeclared(value: unknown, path: string): Declared {
+  const o = object(value, path);
+  return { id: str(o, "id", path), row: optStr(o, "row", path) ?? "CE12", source: str(o, "source", path), target: str(o, "target", path), kinds: strList(o.kinds, `${path}.kinds`), texts: strList(o.texts, `${path}.texts`), imports: numAt(o, "imports", path, 0), assumptions: parseLinkAssumptions(o.assumptions, `${path}.assumptions`) };
+}
+
+function parseFolders(value: unknown, path: string): Folders | null {
+  if (value === undefined || value === null) return null;
+  const o = object(value, path);
+  const list = <T>(key: string, read: (v: unknown, p: string) => T): T[] => optList(o[key], `${path}.${key}`).map((v, i) => read(v, `${path}.${key}[${String(i)}]`));
+  return { component: str(o, "component", path), components: list("components", parseComponent), links: list("links", parseLink), databases: list("databases", parseDatabase), external_systems: list("external_systems", parseExternal), ghosts: list("ghosts", parseGhost) };
+}
+
+/** parseWholeArchitecture validates GET /api/v0/project/architecture: a
+ * repository's answer over every member, with the repository in front of each
+ * identity. */
+export function parseWholeArchitecture(value: unknown): ArchitectureResponse {
+  const p = "architecture";
+  const o = object(value, p);
+  const pass = o.link_pass === undefined || o.link_pass === null ? {} : object(o.link_pass, `${p}.link_pass`);
+  return {
+    ...parseArchitecture(value),
+    whole: {
+      project: str(o, "project_name", p),
+      prefix: optStr(o, "prefix", p) ?? "",
+      repositories: optList(o.repositories, `${p}.repositories`).map((r, i) => {
+        const rp = `${p}.repositories[${String(i)}]`;
+        const ro = object(r, rp);
+        return { repository: str(ro, "repository", rp), name: str(ro, "name", rp), state: str(ro, "state", rp), reason: optStr(ro, "reason", rp) };
+      }),
+      linkPass: { state: optStr(pass, "state", `${p}.link_pass`) ?? "none", staleReasons: strList(pass.stale_reasons, `${p}.link_pass.stale_reasons`) },
     },
   };
 }
@@ -723,58 +971,8 @@ export function parseArchitecture(value: unknown): ArchitectureResponse {
     parse_failed: numAt(obj, "parse_failed", p, 0),
     components: list("components").map((c, i) => parseComponent(c, `${p}.components[${String(i)}]`)),
     links: list("links").map((l, i) => parseLink(l, `${p}.links[${String(i)}]`)),
-    databases: list("databases").map((d, i) => {
-      const dp = `${p}.databases[${String(i)}]`;
-      const o = object(d, dp);
-      return {
-        id: str(o, "id", dp),
-        set: str(o, "set", dp),
-        tool: str(o, "tool", dp),
-        tables: numAt(o, "tables", dp, 0),
-        functions: numAt(o, "functions", dp, 0),
-        buckets: numAt(o, "buckets", dp, 0),
-        engine: parseCell(o.engine, `${dp}.engine`, "engine"),
-        evidence: strList(o.evidence, `${dp}.evidence`),
-        accessors: (o.accessors === undefined || o.accessors === null ? [] : array(o.accessors, `${dp}.accessors`)).map((a, j) => {
-          const ap = `${dp}.accessors[${String(j)}]`;
-          const ao = object(a, ap);
-          return {
-            component: str(ao, "component", ap),
-            link: optStr(ao, "link", ap),
-            reads: numAt(ao, "reads", ap, 0),
-            writes: numAt(ao, "writes", ap, 0),
-            builds: numAt(ao, "builds", ap, 0),
-            may_also_use: numAt(ao, "may_also_use", ap, 0),
-            calls: numAt(ao, "calls", ap, 0),
-            bucket_uses: numAt(ao, "bucket_uses", ap, 0),
-          };
-        }),
-      };
-    }),
-    external_systems: list("external_systems").map((x, i) => {
-      const xp = `${p}.external_systems[${String(i)}]`;
-      const o = object(x, xp);
-      return {
-        id: str(o, "id", xp),
-        host: str(o, "host", xp),
-        row: optStr(o, "row", xp) ?? "CE9",
-        calls: numAt(o, "calls", xp, 0),
-        facts: numAt(o, "facts", xp, 0),
-        inferred: numAt(o, "inferred", xp, 0),
-        declared: numAt(o, "declared", xp, 0),
-        callers: (o.callers === undefined || o.callers === null ? [] : array(o.callers, `${xp}.callers`)).map((c, j) => {
-          const cp = `${xp}.callers[${String(j)}]`;
-          const co = object(c, cp);
-          return {
-            component: str(co, "component", cp),
-            calls: numAt(co, "calls", cp, 0),
-            facts: numAt(co, "facts", cp, 0),
-            inferred: numAt(co, "inferred", cp, 0),
-            weakest: numAt(co, "weakest", cp, 0),
-          };
-        }),
-      };
-    }),
+    databases: list("databases").map((d, i) => parseDatabase(d, `${p}.databases[${String(i)}]`)),
+    external_systems: list("external_systems").map((x, i) => parseExternal(x, `${p}.external_systems[${String(i)}]`)),
     stubs: list("stubs").map((s, i) => {
       const sp = `${p}.stubs[${String(i)}]`;
       const o = object(s, sp);
@@ -786,17 +984,7 @@ export function parseArchitecture(value: unknown): ArchitectureResponse {
         protocol: parseCell(o.protocol, `${sp}.protocol`, "protocol"),
       };
     }),
-    ghosts: list("ghosts").map((g, i) => {
-      const gp = `${p}.ghosts[${String(i)}]`;
-      const o = object(g, gp);
-      return {
-        component: str(o, "component", gp),
-        family: str(o, "family", gp),
-        row: optStr(o, "row", gp) ?? "",
-        total: numAt(o, "total", gp),
-        by_status: countMap(o.by_status, `${gp}.by_status`),
-      };
-    }),
+    ghosts: list("ghosts").map((g, i) => parseGhost(g, `${p}.ghosts[${String(i)}]`)),
     documents: list("documents").map((d, i) => {
       const dp = `${p}.documents[${String(i)}]`;
       const o = object(d, dp);
@@ -831,13 +1019,30 @@ export function parseArchitecture(value: unknown): ArchitectureResponse {
     },
     frameworks_not_read: parseNotRead(obj.frameworks_not_read, `${p}.frameworks_not_read`),
     project: parseProject(obj.project, `${p}.project`),
+    layers: list("layers").map((l, i) => {
+      const lp = `${p}.layers[${String(i)}]`;
+      const o = object(l, lp);
+      return { id: str(o, "id", lp), title: str(o, "title", lp) };
+    }),
+    services: list("services").map((v, i) => parseService(v, `${p}.services[${String(i)}]`)),
+    declared: list("declared").map((v, i) => parseDeclared(v, `${p}.declared[${String(i)}]`)),
+    folders: parseFolders(obj.folders, `${p}.folders`),
+    whole: null,
   };
+}
+
+/** NOT_READ_PATH answers frameworks_not_read without the architecture. */
+export const NOT_READ_PATH = "/api/v0/frameworks-not-read";
+
+/** parseNotReadAnswer validates its answer. */
+export function parseNotReadAnswer(value: unknown): FrameworksNotRead {
+  return parseNotRead(object(value, "not_read").frameworks_not_read, "not_read.frameworks_not_read");
 }
 
 /** parseNotRead validates frameworks_not_read; an absent value (an older
  * server) is not known, never "none declared". */
 export function parseNotRead(value: unknown, path: string): FrameworksNotRead {
-  if (value === undefined || value === null) return { known: false, reason: "not_served", frameworks: [] };
+  if (value === undefined || value === null) return { known: false, reason: "not_served", frameworks: [], lines: [] };
   const o = object(value, path);
   if (typeof o.known !== "boolean") throw new ApiFormatError(`${path}.known must be a boolean`);
   const frameworks = (o.frameworks === undefined || o.frameworks === null ? [] : array(o.frameworks, `${path}.frameworks`)).map((f, i) => {
@@ -849,10 +1054,16 @@ export function parseNotRead(value: unknown, path: string): FrameworksNotRead {
       packages: strList(fo.packages, `${fp}.packages`),
       manifests: strList(fo.manifests, `${fp}.manifests`),
       manifest_count: numAt(fo, "manifest_count", fp),
-      ...(fo.evidence === "code" ? { evidence: "code", files: strList(fo.files, `${fp}.files`), file_count: numAt(fo, "file_count", fp) } : {}),
+      ...(fo.evidence === "code" ? { evidence: "code" } : {}),
+      ...(fo.file_count === undefined ? {} : { files: strList(fo.files, `${fp}.files`), file_count: numAt(fo, "file_count", fp) }),
     };
   });
-  return { known: o.known, reason: optStr(o, "reason", path), frameworks: o.known ? frameworks : [] };
+  const lines = (o.lines === undefined || o.lines === null ? [] : array(o.lines, `${path}.lines`)).map((l, i) => {
+    const lp = `${path}.lines[${String(i)}]`;
+    const lo = object(l, lp);
+    return { id: str(lo, "id", lp), title: str(lo, "title", lp), text: str(lo, "text", lp), means: str(lo, "means", lp), names: strList(lo.names, `${lp}.names`), ...(lo.parts === undefined ? {} : { parts: strList(lo.parts, `${lp}.parts`) }), files: numAt(lo, "files", lp), pages: strList(lo.pages, `${lp}.pages`) };
+  });
+  return { known: o.known, reason: optStr(o, "reason", path), frameworks: o.known ? frameworks : [], lines: o.known ? lines : [] };
 }
 
 /** parseComponentDetail validates GET /api/v0/architecture/component. */
@@ -873,6 +1084,7 @@ export function parseComponentDetail(value: unknown): ComponentResponse {
     routes: nodes("routes"),
     calls: nodes("calls"),
     commands: nodes("commands"),
+    procedures: nodes("procedures"),
     tables: nodes("tables"),
     unlinked: countMap(obj.unlinked, `${p}.unlinked`),
     external_packages: (obj.external_packages === undefined || obj.external_packages === null ? [] : array(obj.external_packages, `${p}.external_packages`)).map((e, i) => {
@@ -1131,12 +1343,15 @@ export function componentPath(id: string, editor?: string): string {
 /** ArchitectureClient is the section's requests; tests pass their own. */
 export interface ArchitectureClient {
   overview(scope: ArchScope, options: Signal & { editor?: string }): Promise<ArchitectureResponse>;
-  component(p: { id: string; editor?: string }, options: Signal): Promise<ComponentResponse>;
-  chain(p: { id: string; direction: ChainDirection; scope: ArchScope; depth: number; editor?: string }, options: Signal): Promise<ChainResponse>;
+  /** whole is the overview of every member of the project. */
+  whole?(scope: ArchScope, options: Signal & { editor?: string }): Promise<ArchitectureResponse>;
+  component(p: { id: string; repository?: string; editor?: string }, options: Signal): Promise<ComponentResponse>;
+  chain(p: { id: string; direction: ChainDirection; scope: ArchScope; depth: number; repository?: string; editor?: string }, options: Signal): Promise<ChainResponse>;
 }
 
 export const httpArchitectureClient: ArchitectureClient = {
   overview: (scope, { editor, ...options }) => getJSON(architecturePath(scope, editor), parseArchitecture, options),
-  component: (p, options) => getJSON(componentPath(p.id, p.editor), parseComponentDetail, options),
-  chain: (p, options) => getJSON(chainPath(p.id, p.direction, p.scope, p.depth, p.editor), parseChain, options),
+  whole: (scope, { editor, ...options }) => getJSON(architecturePath(scope, editor).replace("/api/v0/architecture", "/api/v0/project/architecture"), parseWholeArchitecture, options),
+  component: (p, options) => getJSON(`${componentPath(p.id, p.editor)}${p.repository === undefined ? "" : `&repository=${encodeURIComponent(p.repository)}`}`, parseComponentDetail, options),
+  chain: (p, options) => getJSON(`${chainPath(p.id, p.direction, p.scope, p.depth, p.editor)}${p.repository === undefined ? "" : `&repository=${encodeURIComponent(p.repository)}`}`, parseChain, options),
 };

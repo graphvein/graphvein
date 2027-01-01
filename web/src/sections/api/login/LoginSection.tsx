@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { fileNode, httpLoginClient, type LoginCaller, type LoginCheck, type LoginCheckStep, type LoginClient, type LoginFront, type LoginStep } from "@/api/loginCheck";
 import { PeekPopover } from "@/components/PeekPopover";
 import { PlacePair } from "@/components/PlacePair";
+import { RowActions } from "@/components/RowPair";
 import { SideSection } from "@/components/SideSection";
 import { CodeText } from "@/components/CodeText";
 import { MarkerIcon } from "@/components/markers/Markers";
@@ -18,6 +19,7 @@ import { MarkPanel, type MarkTask } from "@/sections/api/login/MarkPanel";
 import { answersText, apartText, declaredStep, FRONT_ASSUMES, furtherOf, nameOf, OPEN_BY_YOU, placeOf, restText, runsInHandler, runsText, sharedBy, STATE_TITLE, tablesText, worksOnlyIf } from "@/sections/api/login/loginText";
 import { IdeButton, WrappedPath } from "@/sections/api/parts";
 import { chipLinkKey, usePlaceIde } from "@/sections/explorer/chipLinks";
+import { formatCount } from "@/lib/count";
 
 /** LOGIN_FOLD is the section's id among the remembered folds. */
 export const LOGIN_FOLD = "api:login-check";
@@ -213,7 +215,7 @@ const CALLERS_SHOWN = 5;
 function CallerLine({ c, service }: { c: LoginCaller; /** The callers are of several services. */ service: boolean }) {
   const place = usePlaceIde(c.file, c.line);
   return (
-    <li className="flex min-w-0 items-center gap-1.5" data-testid="login-caller">
+    <li className="group/mrow flex min-w-0 items-center gap-1.5" data-testid="login-caller">
       <span title={STATE_TITLE[c.state]} className="flex-none">
         <StateIcon state={c.state} className="size-3.5" />
         <span className="sr-only">{STATE_TITLE[c.state]}: </span>
@@ -225,8 +227,10 @@ function CallerLine({ c, service }: { c: LoginCaller; /** The callers are of sev
         {service && c.service !== null ? `${c.service} · ` : ""}
         {c.file}:{c.line}
       </span>
-      {c.repository === null && <PeekPopover id={c.id} of={`${c.method} ${c.path}`} />}
-      {place !== null && c.repository === null && <IdeButton ide={place.ide} status={place.status} place={chipLinkKey(c.file, c.line)} />}
+      <RowActions>
+        <PeekPopover id={c.id} of={`${c.method} ${c.path}`} repository={c.repository ?? undefined} />
+        {place !== null && c.repository === null && <IdeButton ide={place.ide} status={place.status} place={chipLinkKey(c.file, c.line)} />}
+      </RowActions>
     </li>
   );
 }
@@ -262,7 +266,7 @@ function FrontRows({ f }: { f: LoginFront }) {
         )}
         {rest.length > 0 && (
           <details className="mt-0.5" data-testid="login-callers-more">
-            <summary className="cursor-pointer text-muted-foreground">Show {rest.length} more</summary>
+            <summary className="cursor-pointer text-muted-foreground">Show {formatCount(rest.length)} more</summary>
             <ul className="m-0 mt-0.5 grid list-none gap-0.5 p-0">
               {rest.map((c) => (
                 <CallerLine key={`${c.repository ?? ""}${c.id}`} c={c} service={several} />

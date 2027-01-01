@@ -3,7 +3,7 @@
 
 import { parseDecision, parseDecisions, parseLeftOut, parseNamed, type DecisionsClient, type ListParams } from "@/api/decisions";
 
-const index = { finished_at: "2026-12-27T08:00:00Z", contract_version: 1, indexer: { name: "graphvein", version: "extractors-72" } };
+const index = { finished_at: "2026-12-27T08:00:00Z", contract_version: 1, indexer: { name: "graphvein", version: "extractors-73" } };
 const ide = { available: true, error: null, label: "Open in VS Code", editor: "vscode", source: "repository" };
 
 export interface Made {

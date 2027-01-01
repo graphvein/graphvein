@@ -195,13 +195,91 @@ func TestSecondSample(t *testing.T) {
 // TestConfidence checks the numbers of inferred places against the counts they
 // come from.
 func TestConfidence(t *testing.T) {
-	if secretplaces.ByName.Right != 57 || secretplaces.ByName.Judged != 60 {
-		t.Errorf("by name: %d of %d, want 57 of 60", secretplaces.ByName.Right, secretplaces.ByName.Judged)
+	if secretplaces.ByName.Right != 46 || secretplaces.ByName.Judged != 60 {
+		t.Errorf("by name: %d of %d, want 46 of 60", secretplaces.ByName.Right, secretplaces.ByName.Judged)
 	}
-	if want := contract.RoundConfidence(entry.WilsonLower(57, 60)); secretplaces.ByName.Confidence != want {
+	if want := contract.RoundConfidence(entry.WilsonLower(46, 60)); secretplaces.ByName.Confidence != want {
 		t.Errorf("by name: %v, want %v", secretplaces.ByName.Confidence, want)
 	}
 	if want, ok := (entry.InferredFamily{Adjudicated: secretplaces.ByFormat.Judged}).Confidence(); !ok || secretplaces.ByFormat.Confidence != want || secretplaces.ByFormat.Judged != secretplaces.ByFormat.Right {
 		t.Errorf("by format: %v, want %v", secretplaces.ByFormat.Confidence, want)
+	}
+}
+
+// TestStandIns checks values whose own words say that they stand for one, and
+// names given to a secret name. Passwords people really set stay.
+func TestStandIns(t *testing.T) {
+	checkForms(t, []formCase{
+		{"a.py", "x = SecretStr(1)\napi_key = SecretStr('mock-e2b-api-key')\n", ""},
+		{"a.py", "api_key = 'mock-slant3d-api-key'\ntoken = 'load-test'\nother_token = 'sk-or-test-key'\n", ""},
+		{"compose.yml", "services:\n  a:\n    environment:\n      API_TOKEN: fake-mail-accepts-any-token\n", ""},
+		{"a.py", "x = {'grant_expert_credential': 'expert_admin'}", ""},
+		{"a.yml", "github-token: no-authentication\n", ""},
+		// A password may be such a word where a program runs with it.
+		{"compose.yml", "services:\n  a:\n    environment:\n      DB_PASSWORD: test\n      API_KEY: local-test-key\n", "SO-6 DB_PASSWORD, SO-6 API_KEY"},
+		{"a.py", "password = 'test-1234'\n", "SO-4 password"},
+		// A generated part.
+		{"a.py", "api_key = 'sk-test-9f8a7b6c5d4e3f2a'\napi_token = 'mock-9f8a7b6c5d4e3f2a'\n", "SO-4 api_key, SO-4 api_token"},
+	})
+}
+
+// TestNotAPassword checks the rules that followed from the places a judge
+// called wrong, each with the form beside it that stays a place.
+func TestNotAPassword(t *testing.T) {
+	checkForms(t, []formCase{
+		// A fallback that says that nothing is set.
+		{"a.ts", "x = { key: process.env.API_KEY || 'NO-DEFINED' }", ""},
+		{"a.ts", "x = process.env.API_TOKEN ?? 'token not configured yet'", ""},
+		{"a.py", "k = os.getenv('DB_PASSWORD', 'not provided')\n", ""},
+		{"a.ts", "x = process.env.API_KEY || 'not-set-in-stone-42'", "SO-7 API_KEY API_KEY"},
+		{"a.ts", "x = process.env.DB_PASSWORD || 'undefined-behaviour'", "SO-7 DB_PASSWORD DB_PASSWORD"},
+		// A text in capitals that names the variable which replaces it.
+		{".env.production", "VITE_SENTRY_DSN=\"SHOP_SENTRY_DSN\"\nVITE_API_KEY=VITE_API_KEY\nAPI_TOKEN=SHOP_API_TOKEN\n", ""},
+		{".env.production", "VITE_SENTRY_DSN=\"SHOP_SENTRY_DSN9\"\nDB_PASSWORD=HUNTER_TWO\nPASSWORD=MY_PASSWORD\n", "SO-6 VITE_SENTRY_DSN, SO-6 DB_PASSWORD, SO-6 PASSWORD"},
+		// env(NAME) is a reference in Supabase's file alone.
+		{"supabase/config.toml", "[auth.sms]\nauth_token = \"env(SMS_AUTH_TOKEN)\"\n", ""},
+		{"supabase/config.toml", "[auth.sms]\nauth_token = \"env-hunter22\"\n", "SO-6 auth_token"},
+		{"app/config.toml", "[sms]\nauth_token = \"env(SMS_AUTH_TOKEN)\"\n", "SO-6 auth_token"},
+	})
+}
+
+// TestPrinted checks what a script prints in its help against what it writes,
+// hands on or runs.
+func TestPrinted(t *testing.T) {
+	const help = "echo \"Example: export DB_PASSWORD=hunter22\""
+	at := "SO-6 DB_PASSWORD"
+	checkForms(t, []formCase{
+		{"run.sh", help + "\n", ""},
+		{"run.sh", "if [ -z \"$X\" ]; then\n  printf 'usage: DB_PASSWORD=hunter22 run\\n' >&2; exit 1\nfi\n", ""},
+		{"run.sh", "usage() {\n  " + help + "\n}\n[ -n \"$1\" ] || usage\n", ""},
+		{"run.sh", "for f in *; do\n  cat \"$f\"\ndone > all.txt\n" + help + "\n", ""},
+		{"run.sh", help + " > .env\n", at},
+		{"run.sh", help + " >> \"$GITHUB_ENV\"\n", at},
+		{"run.sh", help + " | tee .env\n", at},
+		{"run.sh", help + " |\n  tee .env\n", at},
+		{"run.sh", "{\n  " + help + "\n} > .env\n", at},
+		{"run.sh", "if true; then\n  " + help + "\nfi | tee .env\n", at},
+		{"run.sh", "settings() {\n  " + help + "\n}\nsettings > .env\n", at},
+		{"run.sh", "settings() {\n  " + help + "\n}\nX=$(settings)\n", at},
+		{"run.sh", "exec > .env\n" + help + "\n", at},
+		{"run.sh", "echo start && DB_PASSWORD=hunter22 ./run\n", at},
+		{"run.sh", "X=$(" + help + ")\n", at},
+		// A line of a settings file and nothing else may be taken from there.
+		{"run.sh", "echo \"DB_PASSWORD=hunter22\"\n", at},
+		{"run.sh", "DB_PASSWORD=hunter22 ./run\n", at},
+	})
+}
+
+// TestHiddenAllTheSame checks that a view hides what is no place.
+func TestHiddenAllTheSame(t *testing.T) {
+	for _, c := range []formCase{
+		{"a.ts", "x = { key: process.env.API_KEY || 'NO-DEFINED' }", "NO-DEFINED"},
+		{".env.production", "VITE_SENTRY_DSN=\"SHOP_SENTRY_DSN\"\n", "SHOP_SENTRY_DSN"},
+		{"supabase/config.toml", "[auth.sms]\nauth_token = \"env(SMS_AUTH_TOKEN)\"\n", "SMS_AUTH_TOKEN"},
+		{"run.sh", "echo \"Example: export DB_PASSWORD=hunter22\"\n", "hunter22"},
+	} {
+		if got := strings.Join(secretplaces.HideLines(c.file, strings.Split(c.source, "\n"), 1, strings.Count(c.source, "\n")+1), "\n"); strings.Contains(got, c.want) {
+			t.Errorf("%s shows %q: %q", c.file, c.want, got)
+		}
 	}
 }

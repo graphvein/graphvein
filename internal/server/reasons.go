@@ -8,7 +8,9 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/angularjs"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/extract/electron"
 	"github.com/graphvein/graphvein/internal/extract/rpc"
+	"github.com/graphvein/graphvein/internal/frameworkname"
 )
 
 // reason explains why a call is not (fully) linked. Reasons are derived
@@ -173,6 +175,9 @@ func prefixAssumed(n contract.Node) []reason {
 	var out []reason
 	for _, id := range ids {
 		if text, ok := clients.UnknownPrefixAssumptions[id]; ok {
+			if own := clients.SamePrefixText(n.Attributes); id == clients.AssumeSamePrefix && own != "" {
+				text = own
+			}
 			out = append(out, newReason("prefix_assumed", "Assumption: "+text, strPtr(id)))
 		} else if clients.PathAssumption(id) {
 			out = append(out, newReason("path_assumed", "Assumption: "+clients.AssumptionText(id), strPtr(id)))
@@ -212,7 +217,14 @@ func clientReasons(n contract.Node, status string) []reason {
 			out = append(out, newReason("service_not_known", text+": "+notPlaced(why), &why))
 		}
 	}
-	if p := firstPathWithStatus(paths, "unmatched"); p != nil {
+	possible := false
+	for _, p := range paths {
+		if text := clients.PossibleOf(p).Text(); text != "" && p["status"] == "unmatched" && !possible {
+			possible = true
+			out = append(out, newReason("possible_route_"+clients.PossibleOf(p).Unread, text, templateOf(p)))
+		}
+	}
+	if p := firstPathWithStatus(paths, "unmatched"); p != nil && !possible {
 		var detail *string
 		if tmpl, ok := p["template"].(string); ok {
 			d := tmpl
@@ -221,7 +233,7 @@ func clientReasons(n contract.Node, status string) []reason {
 			}
 			detail = &d
 		}
-		out = append(out, newReason("no_matching_route", "No route with a known full path matches this method and path", detail))
+		out = append(out, newReason("no_matching_route", "No route matches this method and path", detail))
 	}
 	if p := firstPathWithStatus(paths, "ambiguous"); p != nil {
 		count, exact := candidateTie(p)
@@ -249,7 +261,7 @@ func clientReasons(n contract.Node, status string) []reason {
 	if method == nil {
 		out = append(out, newReason("method_unknown", "Graphvein can't read the HTTP method from the code", stringAttr(n, "method_expression")))
 	}
-	if attrs["base"] == "unresolved" && status != "external" {
+	if attrs["base"] == "unresolved" && status != "external" && !possible {
 		if expr := stringAttr(n, "base_expression"); expr != nil && *expr != "" {
 			out = append(out, newReason("base_unresolved", "Graphvein can't read the start of this URL", expr))
 		}
@@ -263,6 +275,20 @@ func clientReasons(n contract.Node, status string) []reason {
 		}
 	}
 	return out
+}
+
+// possibleRoutesOf are the routes that the first reason of a call with the
+// status possible_route counts, with their names; nil for any other call.
+func possibleRoutesOf(n contract.Node) []clients.PossibleRoute {
+	if statusOf(n) != clients.StatusPossible {
+		return nil
+	}
+	for _, p := range objects(n.Attributes["paths"]) {
+		if list := clients.PossibleOf(p).Routes; p["status"] == "unmatched" && len(list) > 0 {
+			return list
+		}
+	}
+	return nil
 }
 
 // procedureTexts are one sentence per rpc_call status (ADR 0104); %s is
@@ -283,7 +309,7 @@ func procedureReasons(n contract.Node, status string) []reason {
 		return []reason{}
 	}
 	framework, _ := n.Attributes["framework"].(string)
-	text = strings.ReplaceAll(text, "%s", rpc.Label(framework))
+	text = strings.ReplaceAll(text, "%s", frameworkname.Of(framework))
 	detail := stringAttr(n, "path")
 	if status == rpc.StatusTypeMismatch {
 		wants, has := stringAttr(n, "procedure_type"), stringAttr(n, "declared_type")
@@ -308,8 +334,87 @@ var invokeTexts = map[string]string{
 	"global_unlinked":   "Calls through the window.__TAURI__ globals are not linked",
 }
 
+// channelTexts are one sentence per status of an Electron message, from
+// docs/extract/electron-ipc.md "Records".
+var channelTexts = map[string]string{
+	"wrapper":          "This function takes the channel as a parameter; the calls that give it are listed as calls",
+	"dynamic":          "The channel is built when the code runs",
+	"ambiguous":        "Several handlers of this app have this channel",
+	"unmatched":        "Graphvein found no handler for this channel",
+	"test_only":        "Only test code handles this channel",
+	"handler_unread":   "A handler may be registered in code that Graphvein can't follow",
+	"other_method":     "The channel is handled for the other way to send: ipcMain.handle answers invoke, ipcMain.on answers send",
+	"page_handler":     "The handler of this channel answers one page only, and Graphvein did not read which page sends this message",
+	"bridge_unread":    "Graphvein did not read which message this function of the preload script sends",
+	"several_channels": "This function of the preload script sends to several channels",
+	"not_let_through":  "The preload script doesn't let this channel through",
+	"app_unknown":      "Graphvein can't tell which Electron app runs this file",
+}
+
+// channelReasons applies the statuses of an Electron message; the detail is
+// the channel, or the channels a function sends to.
+func channelReasons(n contract.Node, status string) []reason {
+	text, ok := channelTexts[status]
+	if !ok {
+		return []reason{}
+	}
+	if status == "ambiguous" && n.Attributes["method"] != "invoke" && oneFile(stringList(n.Attributes["candidates"])) {
+		text = "This app has several listeners for this channel in one file, and only one of them is added"
+	} else if status == "ambiguous" && n.Attributes["direction"] == "to_window" {
+		text = "Several files of this app listen to this channel"
+	} else if (status == "unmatched" || status == "handler_unread") && n.Attributes["direction"] == "to_window" {
+		text = strings.NewReplacer("no handler", "no listener", "A handler may be registered", "A listener may be added").Replace(text)
+	}
+	at, preload := stringAttr(n, "condition_at"), stringAttr(n, "preload")
+	inPreload := at != nil && preload != nil && strings.HasPrefix(*at, *preload+":")
+	switch {
+	case status == "not_let_through" && !inPreload:
+		text = "A condition on the way doesn't let this channel through"
+	case status == "bridge_unread" && inPreload:
+		text = "The preload script has a condition for this channel that Graphvein did not read"
+	case status == "bridge_unread" && at != nil:
+		text = "A condition on the way may not let this channel through"
+	}
+	if status == "handler_unread" {
+		at = stringAttr(n, "unread_at")
+	}
+	if at != nil && status == "handler_unread" {
+		// "A handler may be registered at src/bus.ts:12, which ..."
+		text = strings.Replace(text, "in code that", "at "+*at+", which", 1)
+	} else if at != nil && (status == "not_let_through" || status == "bridge_unread") {
+		text += " (" + *at + ")"
+	}
+	detail := stringAttr(n, "command")
+	if list := stringList(n.Attributes["channels"]); len(list) > 0 {
+		detail = strPtr(strings.Join(list, ", "))
+	}
+	for _, alt := range objects(n.Attributes["alternatives"]) {
+		if s, ok := alt["command"].(string); ok && detail == nil && alt["status"] == status {
+			detail = &s
+		}
+	}
+	return []reason{newReason("channel_"+status, text, detail)}
+}
+
+// oneFile reports records of one file, by their identities.
+func oneFile(identities []string) bool {
+	first := ""
+	for _, id := range identities {
+		file, _, _ := strings.Cut(id, "#")
+		if first == "" {
+			first = file
+		} else if file != first {
+			return false
+		}
+	}
+	return len(identities) > 1
+}
+
 // invokeReasons applies the ipc_call list of docs/cli/serve.md.
 func invokeReasons(n contract.Node, status string) []reason {
+	if n.Attributes["framework"] == electron.Framework {
+		return channelReasons(n, status)
+	}
 	out := []reason{}
 	attrs := n.Attributes
 	if status == "wrapper" {

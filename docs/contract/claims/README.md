@@ -22,7 +22,10 @@ only edited to replace references to internal planning records.
 | [decision-records.md](decision-records.md) | decision records: which files are records, their title, status, date and replacements, the files, routes and services they name | 0138 | `internal/decision`, `internal/server` |
 | [diesel-models.md](diesel-models.md) | Diesel models | 0062 | `internal/extract/models/diesel` |
 | [drizzle-models.md](drizzle-models.md) | Drizzle models | 0059 | `internal/extract/models/drizzle` |
+| [effect-http.md](effect-http.md) | requests of Effect's HTTP client, routes of its servers | 0153 | `internal/extract/effectrpc`, `internal/extract/clients` |
 | [effect-rpc.md](effect-rpc.md) | Effect RPC procedures, handlers and calls | 0137 | `internal/extract/effectrpc` |
+| [electron-ipc.md](electron-ipc.md) | messages between the windows and the main process of Electron apps | 0155 | `internal/extract/electron` |
+| [entry-effect.md](entry-effect.md) | commands of programs written with Effect | 0153 | `internal/extract/entry`, `internal/extract/effectrpc` |
 | [entry-points.md](entry-points.md) | CLI commands and MCP tools: shared record rows, manifest targets, API transports `cli` and `mcp`, Overview lines | 0103 | `internal/extract/entry`, `internal/extract/packages`, `internal/server`, `web/src` |
 | [express5-paths.md](express5-paths.md) | Express route paths under Express 4 and 5 | - | `internal/extract/routes` |
 | [go-http-routers.md](go-http-routers.md) | Go HTTP routers | 0076 | `internal/extract/routes` |

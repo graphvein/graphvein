@@ -11,6 +11,7 @@ import { httpSourceClient, type SourceClient } from "@/api/source";
 import { PeekPopover } from "@/components/PeekPopover";
 import { CodePeek } from "@/components/CodePeek";
 import { DeclaredMark } from "@/components/DeclaredLink";
+import { RowActions } from "@/components/RowPair";
 import { useFold } from "@/components/fold";
 import { MarkerIcon } from "@/components/markers/Markers";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,6 +23,7 @@ import { apiHash, parseApiParams } from "@/sections/api/params";
 import { IdeButton } from "@/sections/api/parts";
 import { RecordText, type Opener } from "@/sections/decisions/RecordText";
 import { dateOf, dateTitle, declaredTitle, GROUP_DOT, groupOf, refTitle, shownText, statusTitle, statusWords, titleOf } from "@/sections/decisions/model";
+import { formatCount } from "@/lib/count";
 
 const KIND: Record<string, { Icon: LucideIcon; word: string }> = { file: { Icon: FileText, word: "File" }, route: { Icon: RouteIcon, word: "Route" }, service: { Icon: Box, word: "Service" } };
 
@@ -75,7 +77,7 @@ function byReason(missing: readonly Mention[]): [string, Mention[]][] {
 function namesWords(code: readonly Named[]): string {
   const parts = Object.entries(KIND).flatMap(([kind, k]) => {
     const n = code.filter((c) => c.kind === kind).length;
-    return n === 0 ? [] : [`${String(n)} ${k.word.toLowerCase()}${n === 1 ? "" : "s"}`];
+    return n === 0 ? [] : [`${formatCount(n)} ${k.word.toLowerCase()}${n === 1 ? "" : "s"}`];
   });
   return `Names ${parts.join(", ")}`;
 }
@@ -100,8 +102,10 @@ function NamedRow({ n, status, assumptions, onPeek }: { n: Named; status: IdeSta
       )}
       <span className="flex-1" />
       {why !== undefined && <MarkerIcon hit={{ kind: "assumption", text: `Inferred. ${why}` }} focusable />}
-      <PeekPopover id={t.id} of={t.label} />
-      <IdeButton ide={t.ide} status={status} place={`${t.file}:${String(t.line ?? "")}`} />
+      <RowActions>
+        <PeekPopover id={t.id} of={t.label} />
+        <IdeButton ide={t.ide} status={status} place={`${t.file}:${String(t.line ?? "")}`} />
+      </RowActions>
     </li>
   );
 }
@@ -116,7 +120,7 @@ function CodeNamed({ d, onPeek }: { d: DecisionDetail; onPeek: (id: string) => v
   const cut = d.names_reason === null ? undefined : d.reasons[d.names_reason];
   if (code.length === 0 && missing.length === 0 && cut === undefined) return null;
   const first = code[0]?.target.label;
-  const lost = `${String(missing.length)} ${missing.length === 1 ? "name" : "names"} not found in this repository`;
+  const lost = `${formatCount(missing.length)} ${missing.length === 1 ? "name" : "names"} not found in this repository`;
   const assumptions = assumed(code);
   return (
     <section aria-label="Code this record names" className="grid max-w-[720px] grid-cols-[minmax(0,1fr)]" data-testid="code-named">
@@ -129,7 +133,7 @@ function CodeNamed({ d, onPeek }: { d: DecisionDetail; onPeek: (id: string) => v
             <span className="flex-none">{namesWords(code)} ·</span>
             <span className="min-w-0 truncate font-mono text-[12.5px]">{first}</span>
             {code.length > 1 && <span className="flex-none">and {code.length - 1} more</span>}
-            {missing.length > 0 && <span className="flex-none">· {missing.length} not found</span>}
+            {missing.length > 0 && <span className="flex-none">· {formatCount(missing.length)} not found</span>}
           </>
         )}
       </button>
@@ -139,7 +143,7 @@ function CodeNamed({ d, onPeek }: { d: DecisionDetail; onPeek: (id: string) => v
             <p key={id} className="m-0 flex min-w-0 items-start gap-1.5 px-2 text-[12px] leading-[18px] text-muted-foreground" data-testid="shared-assumption">
               <Assumption aria-hidden="true" className="mt-0.5 size-3.5 flex-none text-dynamic" />
               <span>
-                {n} of {code.length} {n === 1 ? "is" : "are"} inferred: {d.assumptions[id] ?? id}
+                {n} of {formatCount(code.length)} {n === 1 ? "is" : "are"} inferred: {d.assumptions[id] ?? id}
               </span>
             </p>
           ))}
@@ -157,7 +161,7 @@ function CodeNamed({ d, onPeek }: { d: DecisionDetail; onPeek: (id: string) => v
               {byReason(missing).map(([reason, list]) => (
                 <div key={reason} className="grid gap-0.5">
                   <p className="m-0 text-xs text-muted-foreground">
-                    {list.length === missing.length ? "" : `${String(list.length)} of ${String(missing.length)}: `}
+                    {list.length === missing.length ? "" : `${formatCount(list.length)} of ${formatCount(missing.length)}: `}
                     {d.reasons[reason] ?? reason}
                   </p>
                   <ul className="m-0 grid list-none gap-px p-0">

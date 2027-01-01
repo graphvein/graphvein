@@ -4,6 +4,9 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"sort"
+	"strconv"
+	"strings"
 )
 
 // overviewArgs are the overview tool's arguments.
@@ -101,24 +104,42 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 			m, _ := val.(map[string]any)
 			if known, _ := m["known"].(bool); !known {
 				e.unknown("MC-28", "frameworks_not_read_unknown", "frameworks declared and not read: not known ("+orDefault(str(m["reason"]), "no reason given")+")", nil)
-			} else if list := listOf(m["frameworks"]); len(list) > 0 {
-				var declared, found []any
-				var words []string
-				for _, f := range list {
-					if fm, _ := f.(map[string]any); str(fm["evidence"]) == "code" {
-						found, words = append(found, f), append(words, codeWords(fm))
-					} else {
-						declared = append(declared, f)
-					}
-				}
-				if len(found) > 0 {
-					e.unknown("MC-28", "frameworks_not_read", foundNotRead(words, "Their routes and addresses"), found)
-				}
-				if list = declared; len(list) == 0 {
-					continue
-				}
-				e.unknown("MC-28", "frameworks_not_read", fmt.Sprintf("%d frameworks declared in manifests are not read: their routes, procedures, tables, CLI commands or MCP tools are not in this answer (declared only; this does not say they are used)", len(list)), list)
+			} else {
+				notReadUnknown(e, "MC-28", m)
 			}
+		case "layers":
+			// The titles of the layers: each component names its own.
+		case "services":
+			// Row CR-D2 of the architecture claims: databases, queues and
+			// gateways that Compose files start from an image.
+			if list := listOf(val); len(list) > 0 {
+				var out []any
+				for _, x := range list {
+					m, _ := x.(map[string]any)
+					out = append(out, map[string]any{"id": m["id"], "name": m["name"], "role": roleLabel(m["role"]), "images": m["images"], "files": m["files"], "database": m["database"]})
+				}
+				summary[k] = out
+			}
+		case "declared":
+			// Row CE12: declared in a file, no stored link; never a call.
+			if list := listOf(val); len(list) > 0 {
+				var out []any
+				for _, x := range list {
+					m, _ := x.(map[string]any)
+					d := map[string]any{"source": m["source"], "target": m["target"], "declared_in": m["texts"]}
+					if a := assumptionTexts(m["assumptions"]); len(a) > 0 {
+						d["assumption_texts"] = a
+						for _, t := range a {
+							e.Assumptions = appendAssumption(e.Assumptions, str(t))
+						}
+					}
+					out = append(out, d)
+				}
+				summary["declared_dependencies"] = out
+			}
+		case "folders":
+			// Row CL-F: a repository of one component, by its folders.
+			summary[k] = foldersSummary(val)
 		case "components":
 			for _, c := range listOf(val) {
 				components = append(components, componentOf(e, c))
@@ -145,7 +166,7 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 			// One unknown for all stubs: each names a component and the
 			// external packages it imports, whose protocol is not modelled.
 			if stubs := listOf(val); len(stubs) > 0 {
-				e.unknown("MC-28", "external_stubs", fmt.Sprintf("%d components import external packages whose protocol is not modelled (listed in data)", len(stubs)), e.listPage(stubs))
+				e.unknown("MC-28", "external_stubs", map[bool]string{true: "1 component imports", false: strconv.Itoa(len(stubs)) + " components import"}[len(stubs) == 1]+" packages of services whose requests Graphvein doesn't read (listed in data)", e.listPage(stubs))
 			}
 		case "ghosts":
 			for _, g := range listOf(val) {
@@ -190,7 +211,14 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 			schemaOut[k] = schema[k]
 		}
 	}
-	if str(schema["found"]) != "sets" {
+	if m, ok := schema["not_read"].(map[string]any); ok {
+		// Row FN-S13: the unknown frameworks_not_read has the sentence.
+		names := []string{}
+		for _, n := range listOf(m["names"]) {
+			names = append(names, str(n))
+		}
+		e.unknown("MC-28", "schema_not_read", "schema: not read ("+strings.Join(names, ", ")+")", nil)
+	} else if str(schema["found"]) != "sets" {
 		e.unknown("MC-28", "schema_"+str(schema["found"]), "schema: "+str(schema["found"])+" ("+orDefault(str(schema["unknown_reason"]), "no reason given")+")", nil)
 	}
 	for _, k := range []string{"failed_sets", "unreadable_manifests", "scan_gaps"} {
@@ -222,12 +250,75 @@ func overviewTool(ctx context.Context, s *Server, in overviewArgs, e *Envelope) 
 	return nil
 }
 
+// roleLabel is a role's word, the same as in the app.
+func roleLabel(v any) string {
+	m, _ := v.(map[string]any)
+	return str(m["label"])
+}
+
+func assumptionTexts(v any) []any {
+	var out []any
+	for _, a := range listOf(v) {
+		m, _ := a.(map[string]any)
+		out = append(out, m["text"])
+	}
+	return out
+}
+
+// foldersLinks bounds the links between folders an answer lists.
+const foldersLinks = 40
+
+// foldersSummary lists the folders of a repository of one component, and the
+// links between them, the most calls first.
+func foldersSummary(val any) map[string]any {
+	m, _ := val.(map[string]any)
+	var folders []any
+	for _, x := range listOf(m["components"]) {
+		c, _ := x.(map[string]any)
+		if str(c["layer"]) != "folders" {
+			continue
+		}
+		counts, _ := c["counts"].(map[string]any)
+		folders = append(folders, map[string]any{"id": c["id"], "files": counts["files"], "functions": c["functions"]})
+	}
+	links := listOf(m["links"])
+	sort.SliceStable(links, func(i, j int) bool { return linkWeight(links[i]) > linkWeight(links[j]) })
+	out := map[string]any{"component": m["component"], "folders": folders, "links": len(links)}
+	var top []any
+	for i, x := range links {
+		if i == foldersLinks {
+			break
+		}
+		l, _ := x.(map[string]any)
+		top = append(top, map[string]any{"source": l["source"], "target": l["target"], "family": l["family"], "count": l["count"], "back_count": l["back_count"]})
+	}
+	out["top_links"] = top
+	return out
+}
+
+func linkWeight(v any) int {
+	m, _ := v.(map[string]any)
+	a, _ := asInt(m["count"])
+	b, _ := asInt(m["back_count"])
+	return a + b
+}
+
 // componentOf is one component: identity, state and reason, kinds,
 // frameworks, counts and manifests by file. An unread or unassigned
 // component is an unknown.
 func componentOf(e *Envelope, c any) map[string]any {
 	m, _ := c.(map[string]any)
-	out := e.mapKeys("components", m, componentKeys, nil)
+	out := e.mapKeys("components", m, componentKeys, map[string]string{"role": "", "inside": "the largest groups a component holds: call endpoints or files, or GET /api/v0/architecture/component (graphvein serve)"})
+	if role, ok := m["role"].(map[string]any); ok {
+		out["role"] = roleLabel(role)
+		out["role_evidence"] = role["evidence"]
+		if a := assumptionTexts(role["assumptions"]); len(a) > 0 {
+			out["role_assumption_texts"] = a
+			for _, t := range a {
+				e.Assumptions = appendAssumption(e.Assumptions, str(t))
+			}
+		}
+	}
 	var manifests []any
 	for _, mf := range listOf(m["manifests"]) {
 		mm, _ := mf.(map[string]any)
@@ -388,7 +479,7 @@ func factCounts(e *Envelope, what string, v any) any {
 // The overview's known view keys (R7): kept, or left out with how; any
 // other key is MC-D.
 var (
-	componentKeys = keySet("id", "directory", "name", "state", "reason", "kinds", "frameworks", "visibility", "hidden_by", "rows", "markers", "ingress", "counts", "manifests", "inferred_kinds")
+	componentKeys = keySet("id", "directory", "name", "state", "reason", "kinds", "frameworks", "visibility", "hidden_by", "rows", "markers", "ingress", "counts", "manifests", "inferred_kinds", "layer", "start", "gateway", "technology")
 	// inferredKindKeys are an inferred kind's keys (MC-42); its
 	// assumptions become assumption_texts.
 	inferredKindKeys = keySet("kind", "row", "tier", "records", "programs", "commands", "text", "assumes", "evidence", "adjudicated", "evidence_label")

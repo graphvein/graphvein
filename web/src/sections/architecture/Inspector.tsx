@@ -17,6 +17,7 @@ import { ArrowLeftRight, ArrowRight, ChevronDown, ChevronRight, Maximize2, Minim
 import { useState, type ReactNode } from "react";
 
 import type { Accessor, ArchProject, ArchitectureResponse, Component, Link, LinkMember, NotProven } from "@/api/architecture";
+import { endpointNoun, shownKind } from "@/api/categories";
 import type { IdeLink, PresentedNode } from "@/api/endpoints";
 import { CodePeek } from "@/components/CodePeek";
 import { EditorLink } from "@/components/EditorLink";
@@ -30,7 +31,7 @@ import { shownRoutePath } from "@/lib/routePath";
 import { confidenceNumber, label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { counted } from "@/lib/words";
-import { wrapperTitle } from "@/sections/architecture/countWords";
+import { ipcCallWords, wrapperTitle } from "@/sections/architecture/countWords";
 import { KindTextPlain, inferredOnly, mainKind } from "@/sections/architecture/kindText";
 import { CellLine, FAMILY_TEXT, Glyph, Strip } from "@/sections/architecture/Glyph";
 import { databaseTitle, endpointName, type MapEdge, type MapModel, type MapNode, type ShowOptions } from "@/sections/architecture/model";
@@ -92,9 +93,16 @@ function Header({ kicker, title, extra, onClose }: { kicker: string; title: Reac
  * their family (CE1 when none is listed). */
 const HTTP_UNLINKED = { call: { one: "HTTP call", many: "HTTP calls" }, target: "route" };
 const UNLINKED: Record<string, typeof HTTP_UNLINKED> = {
-  CE2: { call: { one: "Tauri call", many: "Tauri calls" }, target: "command" },
+  CE2: { call: { one: "IPC call", many: "IPC calls" }, target: "command" },
   CE10: { call: { one: "procedure call", many: "procedure calls" }, target: "procedure" },
 };
+
+/** unlinkedText is "Desktop: 3 messages not linked to a channel". */
+function unlinkedText(data: ArchitectureResponse, component: string, row: string, count: number): string {
+  const counts = data.components.find((c) => c.id === component)?.counts;
+  const words = row === "CE2" && counts?.ipc_framework != null ? { call: { one: ipcCallWords(counts)[0], many: ipcCallWords(counts)[1] }, target: endpointNoun("tauri_ipc", 1, counts.ipc_framework === "mixed" ? ["electron", "tauri"] : ["electron"]) } : (UNLINKED[row] ?? HTTP_UNLINKED);
+  return `${uniqueName(data, component)}: ${counted(count, words.call)} not linked to a ${words.target}`;
+}
 
 /** IdeLinkButton opens a stored location through the server-built link. */
 export function IdeLinkButton({ ide, place, compact = false }: { ide: IdeLink | null; place: string; compact?: boolean }) {
@@ -134,7 +142,7 @@ function identityFile(identity: string): string {
   return identity.slice(colon + 1, hash === -1 ? undefined : hash);
 }
 
-function Kv({ k, children }: { k: string; children: ReactNode }) {
+export function Kv({ k, children }: { k: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[96px_1fr] gap-x-3 text-[13px]">
       <span className="text-muted-foreground">{k}</span>
@@ -152,7 +160,7 @@ function FamilyTag({ family, row }: { family: string; row: string }) {
   );
 }
 
-function Rows({ rows }: { rows: readonly string[] }) {
+export function Rows({ rows }: { rows: readonly string[] }) {
   const l = label(useLabelStyle(), "contractRows", rows.join(" "));
   if (l.text === "") return null;
   return (
@@ -166,7 +174,7 @@ function Rows({ rows }: { rows: readonly string[] }) {
 function lookup(details: DetailState[], identity: string): PresentedNode | null {
   for (const d of details) {
     if (d.kind !== "ok") continue;
-    for (const list of [d.data.calls, d.data.routes, d.data.commands, d.data.tables]) {
+    for (const list of [d.data.calls, d.data.routes, d.data.commands, d.data.procedures, d.data.tables]) {
       const n = list.find((x) => x.identity === identity);
       if (n !== undefined) return n;
     }
@@ -211,7 +219,7 @@ function Evidence({ link, details }: { link: Link; details: DetailState[] }) {
   );
 }
 
-function MemberRow({ m, source, target, loading }: { m: LinkMember; source: PresentedNode | null; target: PresentedNode | null; loading: boolean }) {
+export function MemberRow({ m, source, target, loading }: { m: LinkMember; source: PresentedNode | null; target: PresentedNode | null; loading: boolean }) {
   const where = source !== null ? `${source.file.split("/").pop() ?? source.file}${source.span !== null ? `:${String(source.span.start_line)}` : ""}` : identityFile(m.source).split("/").pop();
   return (
     <li className="group/mrow grid grid-cols-[1fr_auto] items-start gap-x-2 rounded-md bg-muted/50 px-2 py-1 text-[12.5px]">
@@ -407,8 +415,8 @@ function ComponentView({ data, c, model, detail, expanded, onSelectEdge, onExpan
         </Kv>
         {k.routes > 0 && <Kv k="Routes">{formatCount(k.routes)}</Kv>}
         {k.client_calls > 0 && <Kv k="Client calls">{formatCount(k.client_calls)}</Kv>}
-        {k.ipc_commands > 0 && <Kv k="IPC commands">{formatCount(k.ipc_commands)}</Kv>}
-        {k.ipc_calls > 0 && <Kv k="IPC calls">{formatCount(k.ipc_calls)}</Kv>}
+        {k.ipc_commands > 0 && <Kv k={k.ipc_framework === "electron" ? "Channels" : k.ipc_framework === "mixed" ? "Commands and channels" : "IPC commands"}>{formatCount(k.ipc_commands)}</Kv>}
+        {k.ipc_calls > 0 && <Kv k={k.ipc_framework === "electron" ? "Messages" : "IPC calls"}>{formatCount(k.ipc_calls)}</Kv>}
         {k.rpc_procedures > 0 && <Kv k="Procedures">{formatCount(k.rpc_procedures)}</Kv>}
         {k.rpc_calls > 0 && <Kv k="Procedure calls">{formatCount(k.rpc_calls)}</Kv>}
         {k.client_wrapper_calls > 0 && (
@@ -417,8 +425,8 @@ function ComponentView({ data, c, model, detail, expanded, onSelectEdge, onExpan
           </Kv>
         )}
         {k.ipc_wrapper_calls > 0 && (
-          <Kv k="IPC calls through wrappers">
-            <span title={wrapperTitle(k.ipc_wrapper_calls, k.ipc_calls, "IPC call", "IPC calls", "invoke site", "invoke sites")}>{formatCount(k.ipc_wrapper_calls)}</span>
+          <Kv k={k.ipc_framework === "electron" ? "Messages through wrappers" : "IPC calls through wrappers"}>
+            <span title={wrapperTitle(k.ipc_wrapper_calls, k.ipc_calls, ...ipcCallWords(k))}>{formatCount(k.ipc_wrapper_calls)}</span>
           </Kv>
         )}
         {k.tables > 0 && <Kv k="Tables">{formatCount(k.tables)}</Kv>}
@@ -481,7 +489,7 @@ function ComponentView({ data, c, model, detail, expanded, onSelectEdge, onExpan
   );
 }
 
-function StubPackages({ text, detail }: { text: { text: string; title: string }; detail: DetailState }) {
+export function StubPackages({ text, detail }: { text: { text: string; title: string }; detail: DetailState }) {
   return (
     <>
       <p className="text-[13px]" title={text.title}>
@@ -524,7 +532,7 @@ export function NotProvenList({ data, items, show }: { data: ArchitectureRespons
         const n = it.entry;
         const l = n.kind === "may_also_use" && it.card !== null && n.database !== null ? label(style, "mayAlsoUse", { database: n.database, card: it.card, component: n.component !== null ? (data.components.find((c) => c.id === n.component)?.name ?? n.component) : null, count: n.count ?? 0, row: n.row }) : label(style, "notProven", { text: n.text, row: n.row });
         // Whose calls they are: without the name two entries read the same.
-        const unlinked = n.kind === "calls_not_linked" && n.component !== null && n.count !== null ? `${uniqueName(data, n.component)}: ${counted(n.count, (UNLINKED[n.row] ?? HTTP_UNLINKED).call)} not linked to a ${(UNLINKED[n.row] ?? HTTP_UNLINKED).target}` : null;
+        const unlinked = n.kind === "calls_not_linked" && n.component !== null && n.count !== null ? unlinkedText(data, n.component, n.row, n.count) : null;
         const src = it.hidden !== null ? label(style, "hiddenSource", it.hidden) : null;
         return (
           <li key={`${n.kind}:${n.component ?? ""}:${String(i)}`} className="rounded-md border border-dashed px-2.5 py-1.5 text-[12.5px]" title={l.title} data-kind={n.kind}>
@@ -543,7 +551,7 @@ export function NotProvenList({ data, items, show }: { data: ArchitectureRespons
 
 /** DbAccess is a database accessor's counts in the applied label style
  * (row 56). */
-function DbAccess({ a }: { a: Accessor }) {
+export function DbAccess({ a }: { a: Accessor }) {
   const l = label(useLabelStyle(), "dbAccess", { reads: a.reads, builds: a.builds, writes: a.writes, mayAlsoUse: a.may_also_use, calls: a.calls, bucketUses: a.bucket_uses });
   return (
     <span className="ml-auto text-xs whitespace-nowrap text-muted-foreground" title={l.title}>
@@ -631,7 +639,7 @@ function nodeTitle(data: ArchitectureResponse, n: MapNode): string {
     case "band":
       return "Libraries";
     case "more":
-      return `${String(n.count)} more libraries`;
+      return `${formatCount(n.count)} more libraries`;
     case "database":
       return databaseTitle(n.database);
     case "external":
@@ -661,7 +669,7 @@ function ItemView({ node, links }: { node: PresentedNode; links: readonly Link[]
     <>
       <Section title="Location">
         <Kv k="Kind">
-          <span title={kind.title}>{kind.text}</span>{" "}
+          <span title={kind.title}>{shownKind(kind.text, node.identity, node.attributes.framework === "electron")}</span>{" "}
           <span className="rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground" title={level.title}>
             {level.text}
           </span>
@@ -727,7 +735,7 @@ export function Inspector(p: InspectorProps) {
     const node = d.kind === "ok" ? lookup([d], p.item) : null;
     return (
       <div data-testid="inspector" data-kind="item">
-        <Header kicker={node !== null ? `${label("plain", "nodeKind", node.kind).text} · selected` : "Selected"} title={<span className="font-mono text-[14px] break-all">{node !== null ? itemTitle(node) : shortName(p.item)}</span>} onClose={p.onClose} />
+        <Header kicker={node !== null ? `${shownKind(label("plain", "nodeKind", node.kind).text, node.identity, node.attributes.framework === "electron")} · selected` : "Selected"} title={<span className="font-mono text-[14px] break-all">{node !== null ? itemTitle(node) : shortName(p.item)}</span>} onClose={p.onClose} />
         {p.chain}
         {node !== null ? <ItemView node={node} links={data.links} /> : d.kind === "loading" ? <Skeleton className="m-4 h-20" /> : <p className="px-4 text-sm text-muted-foreground">This row is not in the component's answer.</p>}
       </div>
@@ -973,7 +981,7 @@ function LibraryView({ p, n }: { p: InspectorProps; n: Extract<MapNode, { type: 
           <p className="text-xs text-muted-foreground">{rowTitle(bandRow)}. The numbers are the stored links' counts, as the band's chips show them while this library is selected (↑ uses it, ↓ it uses); otherwise a chip's number is the components using it.</p>
         </Section>
       )}
-      <Section title="In-process">
+      <Section title="Calls">
         <p className="text-xs text-muted-foreground">Calls and imports between components; protocol, auth and TLS do not apply. Each line's cells and evidence: select the line.</p>
       </Section>
     </div>

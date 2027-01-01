@@ -9,8 +9,10 @@
 package secretplaces
 
 import (
+	"regexp"
 	"runtime"
 	"sort"
+	"strings"
 	"sync"
 	"sync/atomic"
 
@@ -47,7 +49,7 @@ var (
 	// ByName are the places a name or a form gives (SO-3 to SO-7, SO-24,
 	// SO-25), without the private keys and tokens of the same sample: the
 	// lower bound of the 95% Wilson interval, rounded to one decimal.
-	ByName = Family{Assumes: "by_name", Confidence: 0.9, Right: 57, Judged: 60}
+	ByName = Family{Assumes: "by_name", Confidence: 0.6, Right: 46, Judged: 60}
 	// ByFormat are private keys and tokens in the format of one service (SO-1,
 	// SO-2), judged in both samples: the band of 5 to 29 claims, at most 0.6.
 	ByFormat = Family{Assumes: "by_format", Confidence: 0.6, Right: 10, Judged: 10}
@@ -108,6 +110,9 @@ type Place struct {
 	ToReplace bool
 	// Public says that the service means the key to be public (SO-2).
 	Public bool
+	// InTest says that the place stands in a Rust module that is built for
+	// tests only (SO-8): it counts in the group test, whatever the file's is.
+	InTest bool
 }
 
 // File is what one file holds.
@@ -259,6 +264,12 @@ func read(file, source, group string, w *worker) (places []Place, part string, o
 	case r.kind == kindCode:
 		r.code()
 	}
+	if strings.HasSuffix(file, ".rs") && group != GroupTest && len(r.places) > 0 {
+		inside := testModules(source)
+		for i := range r.places {
+			r.places[i].InTest = inside(r.places[i].Line)
+		}
+	}
 	if r.part != "" {
 		tag("SO-21")
 	}
@@ -307,6 +318,9 @@ func Value(f File) map[string]any {
 		if p.Public {
 			m["public"] = true
 		}
+		if p.InTest {
+			m["in_test"] = true
+		}
 		places = append(places, m)
 	}
 	out := map[string]any{"group": f.Group, "places": places}
@@ -314,4 +328,40 @@ func Value(f File) map[string]any {
 		out["part"] = f.Part
 	}
 	return out
+}
+
+// rustTests matches the start of a module or function that Rust builds for
+// tests only.
+var rustTests = regexp.MustCompile(`(?m)^([ \t]*)#\[cfg\(\s*(?:test|all\(\s*test\s*,[^()]*\))\s*\)\]`)
+
+// testModules reports the lines of a Rust file that stand in an item under
+// #[cfg(test)]. An item ends at the first line that closes a bracket as far
+// left as its attribute stands, which is how rustfmt writes it; one that never
+// does so ends nowhere and holds nothing.
+func testModules(source string) func(line int) bool {
+	type span struct{ from, to int }
+	var spans []span
+	for _, m := range rustTests.FindAllStringSubmatchIndex(source, -1) {
+		indent := source[m[2]:m[3]]
+		first := 1 + strings.Count(source[:m[0]], "\n")
+		opened := false
+		for i, text := range strings.Split(source[m[1]:], "\n") {
+			if i > 0 && !opened && strings.HasSuffix(strings.TrimRight(text, " \t\r"), ";") {
+				break // mod tests;
+			}
+			opened = opened || strings.Contains(text, "{")
+			if i > 0 && opened && strings.HasPrefix(text, indent+"}") {
+				spans = append(spans, span{first, first + i})
+				break
+			}
+		}
+	}
+	return func(line int) bool {
+		for _, s := range spans {
+			if s.from <= line && line <= s.to {
+				return true
+			}
+		}
+		return false
+	}
 }

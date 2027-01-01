@@ -65,12 +65,12 @@ type ProjectOptions struct {
 	OpenMemberLocker func(repository string) store.IndexLocker
 	// Reindex re-indexes project as graphvein index --project does: each
 	// member checkout under its own index lock, then the link pass under
-	// the project lock, never two locks at once; with linkPassOnly it runs
+	// the project lock, never two locks at once; with run.LinkPassOnly it runs
 	// only the link pass over the members' stored indexes (after a
 	// manifest edit that changed no member). It reports the member being
 	// indexed and its phases through progress (repository empty for the
 	// link pass). Nil disables re-index from the UI.
-	Reindex func(ctx context.Context, project config.Project, linkPassOnly bool, progress func(repository string, p indexrun.Progress)) ProjectRun
+	Reindex func(ctx context.Context, project config.Project, run RunRequest, progress func(repository string, p indexrun.Progress)) ProjectRun
 
 	// mu guards reloaded and opened.
 	mu       sync.Mutex
@@ -146,6 +146,8 @@ type ProjectMemberRun struct {
 	// indexed.
 	Run   *store.Run
 	Error error
+	// Unchanged: nothing had changed, so Run is the run stored before.
+	Unchanged bool
 }
 
 // phaseLinking is the re-index phase of the link pass in project mode.
@@ -260,6 +262,7 @@ func newProjectRoutes(opt Options, runs *runner) (map[string]http.Handler, chang
 	out[unreadCausesPath] = unreadCausesProjectHandler{ps: ps, dispatch: out[unreadCausesPath]}
 	out[indexRunPath] = runs
 	out[projectPath] = projectHandler{ps: ps}
+	out[projectArchitecturePath] = projectArchitectureHandler{ps: ps}
 	out[projectCallersPath] = projectQueryHandler{ps: ps, command: "callers"}
 	out[projectImpactPath] = projectQueryHandler{ps: ps, command: "impact"}
 	out[projectLinkChangesPath] = projectLinkChangesHandler{ps: ps}
@@ -354,6 +357,9 @@ type projectPassDoc struct {
 	Outcomes   map[string]int `json:"outcomes"`
 	// StaleReasons say why the pass would link differently if run now.
 	StaleReasons []string `json:"stale_reasons"`
+	// Descriptions are the members' API descriptions whose server is not
+	// known (row PL-R17), each with the reason.
+	Descriptions []projectlink.UnplacedDescription `json:"unplaced_descriptions"`
 }
 
 // projectCheck is a finding about the project's members that is not an
@@ -372,7 +378,12 @@ type projectHandler struct{ ps *projectState }
 
 func (h projectHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	body, err := h.compute(ctx)
+	wait, err := waitParam(r.URL.Query())
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request", err.Error())
+		return
+	}
+	body, err := h.compute(ctx, wait)
 	if ctx.Err() != nil {
 		cancelled(w, ctx)
 		return
@@ -385,14 +396,14 @@ func (h projectHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, body)
 }
 
-func (h projectHandler) compute(ctx context.Context) (projectResponse, error) {
+func (h projectHandler) compute(ctx context.Context, wait bool) (projectResponse, error) {
 	ps := h.ps
 	out := projectResponse{Project: ps.project.Name, ServerVersion: ps.opt.Version, Members: []projectMemberDoc{}, Checks: []projectCheck{}}
 	view, err := ps.view(ctx)
 	if err != nil {
 		return out, err
 	}
-	out.LinkPass = projectPassDoc{State: "none", Outcomes: map[string]int{}, StaleReasons: []string{}}
+	out.LinkPass = projectPassDoc{State: "none", Outcomes: map[string]int{}, StaleReasons: []string{}, Descriptions: projectlink.UnplacedDescriptions(view.Set)}
 	type memberCount struct {
 		links, stale int
 		reasons      []string
@@ -442,7 +453,7 @@ func (h projectHandler) compute(ctx context.Context) (projectResponse, error) {
 	}
 	remotes := map[string]gitref.Remote{}
 	for _, m := range ps.project.Members {
-		doc, remote, err := h.member(ctx, m)
+		doc, remote, err := h.member(ctx, m, wait)
 		if err != nil {
 			return out, err
 		}
@@ -470,8 +481,8 @@ func (h projectHandler) compute(ctx context.Context) (projectResponse, error) {
 }
 
 // member describes one member: identity source, checkout, remote, index
-// and freshness of its checkout.
-func (h projectHandler) member(ctx context.Context, m config.Member) (projectMemberDoc, *gitref.Remote, error) {
+// and freshness of its checkout, which without wait is not checked.
+func (h projectHandler) member(ctx context.Context, m config.Member, wait bool) (projectMemberDoc, *gitref.Remote, error) {
 	ps := h.ps
 	doc := projectMemberDoc{Repository: m.Repository, RepositorySource: m.RepositorySource, Checkout: m.Checkout}
 	if m.Path != "" {
@@ -489,7 +500,9 @@ func (h projectHandler) member(ctx context.Context, m config.Member) (projectMem
 	freshErr := errors.New("no checkout here: freshness needs the member's files")
 	var remote *gitref.Remote
 	if m.Checkout {
-		changed, freshErr = index.Freshness(ctx, m.Path, m.Repository, ps.opt.Store)
+		if wait {
+			changed, freshErr = ps.opt.files.changed(ctx, m.Path, m.Repository, ps.opt.Store)
+		}
 		if r, err := gitref.RemoteOf(ctx, m.Path); err == nil {
 			remote = &r
 			doc.Remote = &remoteDoc{RepositoryRoot: samePath(r.TopLevel, m.Path)}
@@ -512,8 +525,12 @@ func (h projectHandler) member(ctx context.Context, m config.Member) (projectMem
 			return doc, nil, fmt.Errorf("member %s: %w", m.Repository, err)
 		}
 	}
-	doc.Freshness = freshnessFor(changed, freshErr, len(runs) > 0)
-	doc.Freshness.CheckedAt = checkedAt.UTC().Format(time.RFC3339Nano)
+	if wait {
+		doc.Freshness = freshnessFor(changed, freshErr, len(runs) > 0)
+		doc.Freshness.CheckedAt = checkedAt.UTC().Format(time.RFC3339Nano)
+	} else {
+		doc.Freshness = ps.members[m.Repository].notCompared(runs)
+	}
 	if m.Checkout {
 		doc.Freshness.Settings = settingsStatusFor(runs, settingsAt(m.Path))
 	} else {
@@ -767,6 +784,10 @@ type projectEndpointDoc struct {
 	LinksPrecision scopeLabel       `json:"links_precision"`
 	Callers        []projectLinkDoc `json:"callers"`
 	Operations     []projectLinkDoc `json:"operations"`
+	// Descriptions are operations of other members' API descriptions with
+	// this route's method and path that are not linked to it, because the
+	// server of the description is not known (row PL-R17).
+	Descriptions []unplacedOperationDoc `json:"unplaced_operations"`
 	// PossibleCallers are the sources of other members the pass left
 	// ambiguous with this route among the candidates, or incomplete with
 	// this repository among the candidate providers (T022 review):
@@ -775,6 +796,15 @@ type projectEndpointDoc struct {
 	// DeclarationConflicts are in-repository callers whose link a scope
 	// declaration contradicts (T022 review).
 	DeclarationConflicts []callConflictDoc `json:"declaration_conflicts"`
+}
+
+// unplacedOperationDoc is one such operation, with the reason in words.
+type unplacedOperationDoc struct {
+	Repository string `json:"repository"`
+	Identity   string `json:"identity"`
+	File       string `json:"file"`
+	Name       string `json:"name"`
+	Reason     string `json:"reason"`
 }
 
 type projectPassBrief struct {
@@ -849,7 +879,7 @@ func (ps *projectState) projectEndpoint(ctx context.Context, repository string, 
 	if err != nil {
 		return nil, err
 	}
-	out := &projectEndpointDoc{Project: ps.project.Name, Callers: []projectLinkDoc{}, Operations: []projectLinkDoc{}, PossibleCallers: []possibleSource{}, DeclarationConflicts: []callConflictDoc{},
+	out := &projectEndpointDoc{Project: ps.project.Name, Callers: []projectLinkDoc{}, Operations: []projectLinkDoc{}, Descriptions: []unplacedOperationDoc{}, PossibleCallers: []possibleSource{}, DeclarationConflicts: []callConflictDoc{},
 		LinkPass: projectPassBrief{State: "none", StaleReasons: []string{}}, LinksPrecision: label}
 	conflicts, err := ps.conflictsOf(ctx)
 	if err != nil {
@@ -913,7 +943,7 @@ func (ps *projectState) projectEndpoint(ctx context.Context, repository string, 
 				status := src.p.ide
 				doc.IDEStatus = &status
 			} else {
-				pn = presentedNode{Node: query.Node{Node: n}}
+				pn = presentedNode{Node: query.Node{Node: shownNode(n)}}
 			}
 			doc.Node = &pn
 			if l.Kind == "calls_route" {
@@ -928,6 +958,16 @@ func (ps *projectState) projectEndpoint(ctx context.Context, repository string, 
 		case "documents_route":
 			out.Operations = append(out.Operations, doc)
 		}
+	}
+	for _, o := range view.Descriptions(repository, id) {
+		if _, ok := ps.members[o.Source.Repository]; !ok {
+			continue
+		}
+		_, file, name, err := contract.ParseIdentity(o.Source.Identity)
+		if err != nil {
+			return nil, err
+		}
+		out.Descriptions = append(out.Descriptions, unplacedOperationDoc{Repository: o.Source.Repository, Identity: o.Source.Identity, File: file, Name: name, Reason: o.Reason})
 	}
 	for _, pc := range view.PossibleCallers(repository, id) {
 		if _, ok := ps.members[pc.Source.Repository]; !ok {

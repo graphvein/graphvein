@@ -43,8 +43,8 @@ export function rawJob(patch: Raw = {}): Raw {
 }
 
 /** workspaceDoc builds a parsed workspace from raw entries. */
-export function workspaceDoc(entries: Raw[], current: string | null = null): Workspace {
-  return parseWorkspace({ api_version: 0, registry: { path: "/cfg/workspace.yaml", error: null }, token: "TOKEN", current, suggestion: null, open_limit: 8, entries });
+export function workspaceDoc(entries: Raw[], current: string | null = null, reindexing: string[] = []): Workspace {
+  return parseWorkspace({ api_version: 0, registry: { path: "/cfg/workspace.yaml", error: null }, token: "TOKEN", current, suggestion: null, open_limit: 8, reindexing, entries });
 }
 
 export function entry(raw: Raw): WorkspaceEntry {
@@ -118,6 +118,10 @@ export function fakeWorkspaceClient(initial: Workspace, opts: { check?: (path: s
     run: (id: string) => {
       client.calls.push(`run ${id}`);
       return opts.run ? opts.run(id) : Promise.resolve();
+    },
+    reindexAll: (token: string) => {
+      client.calls.push(`reindexAll ${token}`);
+      return Promise.resolve();
     },
   };
   return client;

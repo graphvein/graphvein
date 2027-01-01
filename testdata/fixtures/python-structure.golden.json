@@ -73,7 +73,7 @@
     {
       "code": "unresolved_calls",
       "file": "decls.py",
-      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -479,7 +479,7 @@
     {
       "code": "syntax_error",
       "file": "syntax_bad.py",
-      "message": "tree-sitter recovered from invalid syntax",
+      "message": "Graphvein can't read some of this file's syntax yet",
       "severity": "warning",
       "type": "diagnostic"
     },
@@ -527,6 +527,53 @@
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 40,
+            "end_line": 59,
+            "start_column": 35,
+            "start_line": 59
+          }
+        },
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 38,
+            "end_line": 62,
+            "start_column": 33,
+            "start_line": 62
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:callscope.py#A",
+      "target": "class:callscope.py#Two",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "callscope.py",
+          "span": {
+            "end_column": 31,
+            "end_line": 80,
+            "start_column": 26,
+            "start_line": 80
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:callscope.py#callscope.py",
+      "target": "class:callscope.py#Two",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -5439,6 +5486,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 16,
         "unresolved_calls_unknown": 16,
         "unresolved_unknown_call_sites": [
           {
@@ -5710,8 +5758,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 1,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "route",
+            "span": {
+              "end_column": 22,
+              "end_line": 15,
+              "start_column": 2,
+              "start_line": 15
+            }
+          }
+        ]
       },
       "content_hash": "sha256:8c204dbc19be0f16acd31402c9d08f61d2ef10781bb1efdcad4aeaa354b38d5f",
       "file": "decls.py",
@@ -6585,6 +6644,7 @@
     },
     {
       "attributes": {
+        "calls_not_read": 1,
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -6761,6 +6821,7 @@
     },
     {
       "attributes": {
+        "calls_not_read": 1,
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -6849,6 +6910,7 @@
     },
     {
       "attributes": {
+        "calls_not_read": 3,
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -7466,6 +7528,9 @@
     {
       "attributes": {
         "precision": "best_effort",
+        "role_signs": {
+          "lists_packages": true
+        },
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
@@ -9309,6 +9374,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "dependencies": [],
         "directory": "meta",
         "ecosystem": "python",
@@ -9332,6 +9398,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "dependencies": [],
         "directory": ".",
         "ecosystem": "python",
@@ -9355,6 +9422,7 @@
     },
     {
       "attributes": {
+        "code": true,
         "dependencies": [],
         "directory": "svc",
         "ecosystem": "python",
@@ -9378,6 +9446,8 @@
     },
     {
       "attributes": {
+        "build": true,
+        "code": true,
         "dependencies": [],
         "directory": "ws/libs/wsglob",
         "ecosystem": "python",
@@ -9401,6 +9471,8 @@
     },
     {
       "attributes": {
+        "build": true,
+        "code": true,
         "dependencies": [],
         "directory": "ws/src/dupa",
         "ecosystem": "python",
@@ -9424,6 +9496,8 @@
     },
     {
       "attributes": {
+        "build": true,
+        "code": true,
         "dependencies": [],
         "directory": "ws/src/dupb",
         "ecosystem": "python",
@@ -9447,6 +9521,8 @@
     },
     {
       "attributes": {
+        "build": true,
+        "code": true,
         "dependencies": [],
         "directory": "ws/src/odd",
         "ecosystem": "python",
@@ -9470,6 +9546,8 @@
     },
     {
       "attributes": {
+        "build": true,
+        "code": true,
         "dependencies": [
           "WSExt"
         ],
@@ -9495,6 +9573,8 @@
     },
     {
       "attributes": {
+        "build": true,
+        "code": true,
         "dependencies": [],
         "directory": "wsext",
         "ecosystem": "python",
@@ -9518,6 +9598,8 @@
     },
     {
       "attributes": {
+        "build": true,
+        "code": true,
         "dependencies": [],
         "directory": "wsundeclared",
         "ecosystem": "python",

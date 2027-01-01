@@ -13,7 +13,7 @@
 
 import { fetchServices, parseOwner, parseServices, withService, type ServiceOwner, type ServicesFetcher } from "@/api/services";
 import { fetchDocument, fetchJSON, fetchText } from "@/api/client";
-import { ApiFormatError, array, getJSON, httpClient, object, str, strOrNull, type IdeLink, type IdeStatus, type JSONObject } from "@/api/endpoints";
+import { ApiFormatError, array, getJSON, httpClient, object, parsePlaceLinks, str, strOrNull, type IdeLink, type IdeStatus, type JSONObject, type PlaceLinks } from "@/api/endpoints";
 import {
   int,
   oneOf,
@@ -635,6 +635,8 @@ export interface PathValues {
   /** The unresolved mount hops (rows OG-94, OG-95): one value for a hop's
    * key places every route below it. */
   mounts: MountHop[];
+  /** The editor links of the places the page lists. */
+  places?: PlaceLinks;
 }
 
 /** MountHop is one hop where composition stopped, with the routes below. */
@@ -715,6 +717,7 @@ export function parsePathValues(value: unknown): PathValues {
       return { route: str(u, "route", p), method: str(u, "method", p), pattern: str(u, "pattern", p), file: str(u, "file", p), line: int(u, "line", p), reason: str(u, "reason", p), keys: strings(u.keys, `${p}.keys`) };
     }),
     mounts: (o.mounts === undefined ? [] : array(o.mounts, "path-values.mounts")).map((v, i) => parseMount(v, `path-values.mounts[${String(i)}]`)),
+    places: parsePlaceLinks(o, "path-values"),
   };
 }
 
@@ -757,7 +760,7 @@ export interface ExplorerClient {
   memberDocument: (repository: string, options: Signal) => Promise<OpenApiDocument>;
   /** The document as text, for the Spec tab and the download. */
   text: (format: "json" | "yaml", options: Signal) => Promise<string>;
-  pathValues: (options: Signal) => Promise<PathValues>;
+  pathValues: (options: Signal, editor?: string) => Promise<PathValues>;
   editPathValues: (body: { base_hash: string; operations: PathValueOp[]; apply?: boolean; result_hash?: string }, token: string) => Promise<PathValueEdit>;
   /** The services the repository's routes belong to (ADR 0116). Absent:
    * the routes are not split. */
@@ -814,7 +817,7 @@ const explorerClient = (service: string | null): ExplorerClient => ({
   document: (options) => getJSON(withService(OPENAPI_PATH, service), parseOpenApiAnswer, options),
   memberDocument: (repository, options) => getJSON(`${OPENAPI_PATH}?repository=${encodeURIComponent(repository)}`, parseOpenApi, options),
   text: (format, options) => fetchText(withService(`${OPENAPI_PATH}?format=${format}`, service), options),
-  pathValues: (options) => getJSON(PATH_VALUES_PATH, parsePathValues, options),
+  pathValues: (options, editor) => getJSON(editor === undefined ? PATH_VALUES_PATH : `${PATH_VALUES_PATH}?editor=${encodeURIComponent(editor)}`, parsePathValues, options),
   editPathValues: async (body, token) => parsePathValueEdit(await fetchJSON(PATH_VALUES_PATH, { method: "POST", body, headers: { "X-Graphvein-Token": token } })),
   operationTags: readOperationTags,
   routeLinks: async (route, editor, options) => {
@@ -823,10 +826,10 @@ const explorerClient = (service: string | null): ExplorerClient => ({
     // this repository, then cross-repository callers in project mode.
     const callers: LinkedCallDifferences[] = [];
     for (const c of d.callers) {
-      if (hasShapeDifferences(c.shape_differences)) callers.push({ name: c.node.qualified_name, file: c.node.file, line: c.node.span?.start_line ?? null, diffs: c.shape_differences });
+      if (hasShapeDifferences(c.shape_differences)) callers.push({ name: c.node.qualified_name, file: c.node.file, line: c.node.span?.start_line ?? null, node: c.node, diffs: c.shape_differences });
     }
     for (const c of d.project?.callers ?? []) {
-      if (c.node !== null && hasShapeDifferences(c.shape_differences)) callers.push({ name: `${c.repository}: ${c.node.qualified_name}`, file: c.node.file, line: c.node.span?.start_line ?? null, diffs: c.shape_differences });
+      if (c.node !== null && hasShapeDifferences(c.shape_differences)) callers.push({ name: `${c.repository}: ${c.node.qualified_name}`, file: c.node.file, line: c.node.span?.start_line ?? null, node: c.node, repository: c.repository, status: c.ide_status ?? undefined, diffs: c.shape_differences });
     }
     return { status: d.ide, links: d.shape_links, callers };
   },

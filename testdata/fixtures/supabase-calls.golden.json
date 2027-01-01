@@ -3,7 +3,7 @@
     {
       "code": "unresolved_calls",
       "file": "apps/gaps/src/calls.ts",
-      "message": "4 calls could not be resolved without a type checker (external=0, unknown=4)",
+      "message": "5 calls could not be resolved without a type checker (external=1, unknown=4)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -38,14 +38,35 @@
     {
       "code": "unresolved_calls",
       "file": "apps/web/lib/load.ts",
-      "message": "5 calls could not be resolved without a type checker (external=1, unknown=4)",
+      "message": "6 calls could not be resolved without a type checker (external=2, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "several/a/supabase/functions/one/index.ts",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "several/b/supabase/functions/one/index.ts",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
     {
       "code": "unresolved_calls",
       "file": "several/src/calls.ts",
-      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "src/client.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -87,7 +108,7 @@
     {
       "code": "unresolved_calls",
       "file": "supabase/functions/_shared/client.ts",
-      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "message": "5 calls could not be resolved without a type checker (external=2, unknown=3)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -101,7 +122,7 @@
     {
       "code": "unresolved_calls",
       "file": "supabase/functions/hello/index.ts",
-      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "message": "5 calls could not be resolved without a type checker (external=0, unknown=5)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -113,6 +134,20 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "supabase/functions/mapped/index.ts",
+      "message": "6 calls could not be resolved without a type checker (external=1, unknown=5)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "supabase/functions/off/index.ts",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "ts_structure_unread",
       "file": "supabase/functions/report/main.ts",
       "message": "1 TypeScript or JavaScript declaration or import is not read (not_a_package=1)",
@@ -122,7 +157,7 @@
     {
       "code": "unresolved_calls",
       "file": "supabase/functions/report/main.ts",
-      "message": "3 calls could not be resolved without a type checker (external=0, unknown=3)",
+      "message": "4 calls could not be resolved without a type checker (external=0, unknown=4)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -136,7 +171,7 @@
     {
       "code": "unresolved_calls",
       "file": "supabase/functions/stats/index.ts",
-      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "message": "7 calls could not be resolved without a type checker (external=0, unknown=7)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -297,6 +332,101 @@
       "confidence": 1,
       "evidence": [
         {
+          "file": "supabase/functions/report/main.ts",
+          "span": {
+            "end_column": 38,
+            "end_line": 9,
+            "start_column": 18,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:supabase/functions/report/main.ts#supabase%2Ffunctions%2Freport%2Fmain.ts",
+      "target": "function:supabase/functions/_shared/client.ts#reply",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/report/main.ts",
+          "span": {
+            "end_column": 37,
+            "end_line": 9,
+            "start_column": 30,
+            "start_line": 9
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:supabase/functions/report/main.ts#supabase%2Ffunctions%2Freport%2Fmain.ts",
+      "target": "function:supabase/functions/report/main.ts#build",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/stats/index.ts",
+          "span": {
+            "end_column": 22,
+            "end_line": 22,
+            "start_column": 11,
+            "start_line": 22
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:supabase/functions/stats/index.ts#supabase%2Ffunctions%2Fstats%2Findex.ts",
+      "target": "function:supabase/functions/_shared/client.ts#reply",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/stats/index.ts",
+          "span": {
+            "end_column": 4,
+            "end_line": 23,
+            "start_column": 9,
+            "start_line": 20
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:supabase/functions/stats/index.ts#supabase%2Ffunctions%2Fstats%2Findex.ts",
+      "target": "function:supabase/functions/stats/index.ts#audit",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/stats/index.ts",
+          "span": {
+            "end_column": 10,
+            "end_line": 16,
+            "start_column": 2,
+            "start_line": 16
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "file:supabase/functions/stats/index.ts#supabase%2Ffunctions%2Fstats%2Findex.ts",
+      "target": "function:supabase/functions/stats/index.ts#warmUp",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
           "file": "apps/web/app/api/total/route.ts",
           "span": {
             "end_column": 31,
@@ -367,6 +497,25 @@
       "provenance": "fact",
       "source": "function:supabase/functions/hello/index.ts#handler",
       "target": "function:supabase/functions/_shared/client.ts#reply",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "supabase/functions/stats/index.ts",
+          "span": {
+            "end_column": 48,
+            "end_line": 13,
+            "start_column": 38,
+            "start_line": 13
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:supabase/functions/stats/index.ts#routes",
+      "target": "function:supabase/functions/stats/index.ts#neverRun",
       "type": "edge"
     },
     {
@@ -5374,7 +5523,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -5514,7 +5663,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
@@ -5621,9 +5770,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 35,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ]
       },
       "content_hash": "sha256:674fce1ca2c6fa92f60d2151315954040bfa31a01d4de775ea77d251a90335ae",
       "file": "several/a/supabase/functions/one/index.ts",
@@ -5643,9 +5803,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 35,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ]
       },
       "content_hash": "sha256:6f6fbb0a55ac3d2e441376f2b8b98402327956f59feacae99234ccf1d08551e3",
       "file": "several/b/supabase/functions/one/index.ts",
@@ -5687,7 +5858,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 1,
         "unresolved_unknown_call_sites": [
           {
@@ -5720,7 +5891,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -6292,6 +6463,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
+        "unresolved_calls_not_linked": 3,
         "unresolved_calls_unknown": 32,
         "unresolved_unknown_call_sites": [
           {
@@ -6656,9 +6828,41 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 1,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_not_linked": 2,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:supabase/functions/_shared/client.ts#admin",
+            "name": "createClient",
+            "span": {
+              "end_column": 108,
+              "end_line": 3,
+              "start_column": 21,
+              "start_line": 3
+            }
+          },
+          {
+            "caller": "variable:supabase/functions/_shared/client.ts#admin",
+            "name": "get",
+            "span": {
+              "end_column": 62,
+              "end_line": 3,
+              "start_column": 34,
+              "start_line": 3
+            }
+          },
+          {
+            "caller": "variable:supabase/functions/_shared/client.ts#admin",
+            "name": "get",
+            "span": {
+              "end_column": 106,
+              "end_line": 3,
+              "start_column": 65,
+              "start_line": 3
+            }
+          }
+        ]
       },
       "content_hash": "sha256:3d06922e258be011956aa679668c78ea7c1048afa4a8fdfdd6405d86a9cb282a",
       "file": "supabase/functions/_shared/client.ts",
@@ -6677,10 +6881,48 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 11,
+            "line": 11,
+            "to": "Deno.serve"
+          }
+        ],
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 1,
+        "unresolved_calls_not_linked": 2,
+        "unresolved_calls_unknown": 5,
         "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "createClient",
+            "span": {
+              "end_column": 96,
+              "end_line": 4,
+              "start_column": 17,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 58,
+              "end_line": 4,
+              "start_column": 30,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 94,
+              "end_line": 4,
+              "start_column": 61,
+              "start_line": 4
+            }
+          },
           {
             "caller": "function:supabase/functions/hello/index.ts#handler",
             "name": "rpc",
@@ -6689,6 +6931,16 @@
               "end_line": 7,
               "start_column": 25,
               "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 19,
+              "end_line": 11,
+              "start_column": 0,
+              "start_line": 11
             }
           }
         ]
@@ -6749,9 +7001,61 @@
             "verification": "oracle"
           }
         ],
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 2,
+        "unresolved_calls_unknown": 5,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "createClient",
+            "span": {
+              "end_column": 96,
+              "end_line": 3,
+              "start_column": 17,
+              "start_line": 3
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 58,
+              "end_line": 3,
+              "start_column": 30,
+              "start_line": 3
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 94,
+              "end_line": 3,
+              "start_column": 61,
+              "start_line": 3
+            }
+          },
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 2,
+              "end_line": 8,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "invoke",
+            "span": {
+              "end_column": 42,
+              "end_line": 6,
+              "start_column": 8,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:aeb4940f3232e810cc7cbef298fac56939dfee26054e053895352ffde86a1ff3",
       "file": "supabase/functions/mapped/index.ts",
@@ -6793,9 +7097,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 37,
+              "end_line": 1,
+              "start_column": 0,
+              "start_line": 1
+            }
+          }
+        ]
       },
       "content_hash": "sha256:ed3515023ff0da55cd7703ffdb0ca4a026a3d8f3c3710eb9abc0e423b614e475",
       "file": "supabase/functions/off/index.ts",
@@ -6816,7 +7131,7 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 3,
+        "unresolved_calls_unknown": 4,
         "unresolved_unknown_call_sites": [
           {
             "caller": "function:supabase/functions/report/main.ts#build",
@@ -6846,6 +7161,16 @@
               "end_line": 6,
               "start_column": 22,
               "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 39,
+              "end_line": 9,
+              "start_column": 0,
+              "start_line": 9
             }
           }
         ]
@@ -6902,8 +7227,39 @@
           }
         ],
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 1,
+        "unresolved_calls_not_linked": 3,
+        "unresolved_calls_unknown": 7,
         "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "createClient",
+            "span": {
+              "end_column": 96,
+              "end_line": 4,
+              "start_column": 17,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 58,
+              "end_line": 4,
+              "start_column": 30,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 94,
+              "end_line": 4,
+              "start_column": 61,
+              "start_line": 4
+            }
+          },
           {
             "caller": "function:supabase/functions/stats/index.ts#audit",
             "name": "next",
@@ -6912,6 +7268,36 @@
               "end_line": 8,
               "start_column": 9,
               "start_line": 8
+            }
+          },
+          {
+            "caller": null,
+            "name": null,
+            "span": {
+              "end_column": 4,
+              "end_line": 17,
+              "start_column": 0,
+              "start_line": 15
+            }
+          },
+          {
+            "caller": null,
+            "name": "serve",
+            "span": {
+              "end_column": 2,
+              "end_line": 24,
+              "start_column": 0,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": null,
+            "name": "rpc",
+            "span": {
+              "end_column": 104,
+              "end_line": 21,
+              "start_column": 27,
+              "start_line": 21
             }
           }
         ]
@@ -10512,7 +10898,8 @@
         ],
         "directory": "apps/gaps",
         "ecosystem": "npm",
-        "name": "gaps"
+        "name": "gaps",
+        "private": true
       },
       "content_hash": "sha256:84f4667be183e4a0e314297a14fa0602d564467c4a3003f453023a5d9d3172fb",
       "file": "apps/gaps/package.json",
@@ -10537,7 +10924,8 @@
         ],
         "directory": "apps/web",
         "ecosystem": "npm",
-        "name": "web"
+        "name": "web",
+        "private": true
       },
       "content_hash": "sha256:cf3745b431f9de7609e06c9b2a048b996767713ab27aebd2cb5b8ae7e1982523",
       "file": "apps/web/package.json",
@@ -10562,7 +10950,26 @@
         ],
         "directory": ".",
         "ecosystem": "npm",
-        "name": "supabase-calls"
+        "name": "supabase-calls",
+        "private": true,
+        "servers": [
+          {
+            "call": "serve",
+            "file": "supabase/functions/hello/index.ts"
+          },
+          {
+            "call": "serve",
+            "file": "supabase/functions/mapped/index.ts"
+          },
+          {
+            "call": "serve",
+            "file": "supabase/functions/off/index.ts"
+          },
+          {
+            "call": "serve",
+            "file": "supabase/functions/stats/index.ts"
+          }
+        ]
       },
       "content_hash": "sha256:fb15e1ed0ceff147287603b9e64d7c5a03e5dff149360545bd6bde89a5cbc7d3",
       "file": "package.json",
@@ -10587,7 +10994,18 @@
         ],
         "directory": "several",
         "ecosystem": "npm",
-        "name": "several"
+        "name": "several",
+        "private": true,
+        "servers": [
+          {
+            "call": "serve",
+            "file": "several/a/supabase/functions/one/index.ts"
+          },
+          {
+            "call": "serve",
+            "file": "several/b/supabase/functions/one/index.ts"
+          }
+        ]
       },
       "content_hash": "sha256:6e67c81bdb1b8e3d94e9d2aa95d13d62ced497f5082712e6f6b7647d9a6256bf",
       "file": "several/package.json",

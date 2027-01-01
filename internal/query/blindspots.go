@@ -9,6 +9,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/store"
+	"github.com/graphvein/graphvein/internal/traverse"
 )
 
 // MissingSite reports name-based uncertainty without claiming a graph edge.
@@ -26,6 +27,9 @@ func simpleName(q string) string {
 	return parts[len(parts)-1]
 }
 
+// callable are the records that a call by name may mean.
+var callable = map[string]bool{"function": true, "method": true, "class": true}
+
 func blindSpots(ctx context.Context, s store.Store, repository string, files []contract.Node, out *Response) error {
 	names := map[string][]string{}
 	nodes := []Node{*out.Target}
@@ -33,7 +37,15 @@ func blindSpots(ctx context.Context, s store.Store, repository string, files []c
 		nodes = append(nodes, r.Node)
 	}
 	for _, n := range nodes {
+		if !callable[traverse.Kind(n.Identity)] {
+			continue
+		}
 		name := simpleName(n.QualifiedName)
+		if class := traverse.ConstructedClass(n.Identity); class != "" {
+			// `new Db()` and Python's `Db()` name the class.
+			_, _, q, _ := contract.ParseIdentity(class)
+			name = simpleName(q)
+		}
 		names[name] = append(names[name], n.Identity)
 	}
 	for name := range names {

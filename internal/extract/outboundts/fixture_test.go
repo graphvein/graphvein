@@ -300,3 +300,47 @@ func TestTypeScriptDeclaredService(t *testing.T) {
 		t.Errorf("%d calls found", found)
 	}
 }
+
+// TestRequiredDefault checks that the default export of got and ky is the
+// library in every form a CommonJS file writes it (rows OB-TS1 and OB-TS2).
+func TestRequiredDefault(t *testing.T) {
+	root := t.TempDir()
+	for name, text := range map[string]string{
+		"package.json": `{"name":"geo","dependencies":{"got":"11.8.6","ky":"2.2.0","axios":"1.7.2"}}`,
+		"member.js": `const got = require('got').default;
+exports.a = () => got('https://a.geojs.io/x');
+exports.b = () => got.post('https://b.geojs.io/x');
+exports.c = () => require('got').default('https://c.geojs.io/x');
+exports.d = () => require('ky').default.get('https://d.geojs.io/x');
+`,
+		"typed.ts": `const { default: got } = require('got');
+export const e = () => got('https://e.geojs.io/x');
+`,
+		"instances.js": `const axios = require('axios').default;
+const { default: named } = require('axios');
+const api = axios.create({ baseURL: 'https://h.geojs.io' });
+exports.f = () => axios.get('https://f.geojs.io/x');
+exports.g = () => require('axios').default.post('https://g.geojs.io/x');
+exports.h = () => api.get('/x');
+exports.i = () => named('https://i.geojs.io/x');
+`,
+	} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	nodes, _, _ := indexed(t, root)
+	var hosts []string
+	for _, n := range nodes {
+		if n.Kind == "client_call" {
+			paths, _ := n.Attributes["paths"].([]any)
+			first, _ := paths[0].(map[string]any)
+			origin, _ := first["origin"].(string)
+			hosts = append(hosts, strings.TrimSuffix(strings.TrimPrefix(origin, "https://"), ".geojs.io"))
+		}
+	}
+	sort.Strings(hosts)
+	if got := strings.Join(hosts, " "); got != "a b c d e f g h i" {
+		t.Errorf("hosts %q", got)
+	}
+}

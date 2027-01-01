@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/config"
@@ -325,4 +326,18 @@ func (v View) mayProvide(consumer, provider string) bool {
 	// A consumer the manifest no longer names: its outcome is from an older
 	// manifest, so nothing narrows it.
 	return true
+}
+
+// Descriptions are the operations of other members' API descriptions with the
+// method and path of a route, whose server is not known (row PL-R17): the
+// route may be the one they describe.
+func (v View) Descriptions(repository, identity string) []store.ProjectOutcome {
+	out := []store.ProjectOutcome{}
+	route := store.ProjectNodeRef{Repository: repository, Identity: identity}
+	for _, o := range v.Set.Outcomes {
+		if o.Row == RowSpecUnplaced && o.Source.Repository != repository && slices.Contains(o.Candidates, route) {
+			out = append(out, o)
+		}
+	}
+	return out
 }

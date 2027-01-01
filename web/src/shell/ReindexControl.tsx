@@ -132,7 +132,8 @@ export function shownIndex(status: StatusView, job: Job | null): string {
   return "the last committed index";
 }
 
-function PhaseList({ job }: { job: Job }) {
+/** PhaseList is a job's stages, the current one with its counts. */
+export function PhaseList({ job }: { job: Job }) {
   const listed = PHASES.filter((p) => p !== "starting" && p !== "finishing");
   const phase = job.phase;
   const known = phase !== null && (PHASES as readonly string[]).includes(phase);

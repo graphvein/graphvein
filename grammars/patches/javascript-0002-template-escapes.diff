@@ -1,0 +1,36 @@
+--- a/src/grammar.json
++++ b/src/grammar.json
+@@ -5461,6 +5461,15 @@
+                 "name": "escape_sequence"
+               },
+               {
++                "type": "ALIAS",
++                "content": {
++                  "type": "SYMBOL",
++                  "name": "_template_other_escape"
++                },
++                "named": true,
++                "value": "escape_sequence"
++              },
++              {
+                 "type": "SYMBOL",
+                 "name": "template_substitution"
+               }
+@@ -5473,6 +5482,17 @@
+         }
+       ]
+     },
++    "_template_other_escape": {
++      "type": "IMMEDIATE_TOKEN",
++      "content": {
++        "type": "PREC",
++        "value": -1,
++        "content": {
++          "type": "PATTERN",
++          "value": "\\\\[xu]"
++        }
++      }
++    },
+     "template_substitution": {
+       "type": "SEQ",
+       "members": [

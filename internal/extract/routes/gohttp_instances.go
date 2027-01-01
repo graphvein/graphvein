@@ -192,6 +192,16 @@ func (l *goLinker) sharedInstances() {
 		if out == nil {
 			continue
 		}
+		if l.shared == nil {
+			l.shared = map[string]*goRecord{}
+		}
+		l.shared[id] = rec
+		for i := range l.registrations {
+			// Its path hangs on where that one router is mounted.
+			if r := &l.registrations[i]; r.noPath == "" && goHas(r.objects, id) && l.otherRun(id, r.record) {
+				r.noPath = goEscapedRouter
+			}
+		}
 		site := "shared:" + id
 		o.escapes = append(o.escapes, site)
 		l.tag("GR-O5/one router per run")
@@ -200,4 +210,12 @@ func (l *goLinker) sharedInstances() {
 		}
 		l.count(out.rec.file, site, goEscapedRouter)
 	}
+}
+
+// otherRun reports a use in rec of a router that sharedInstances found to
+// stand for several: what the use adds belongs to one of them only, and which
+// one is not read.
+func (l *goLinker) otherRun(id string, rec *goRecord) bool {
+	made := l.shared[id]
+	return made != nil && rec != nil && !within(rec, made) && !l.sameRun(made, rec)
 }

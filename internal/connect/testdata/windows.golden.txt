@@ -75,3 +75,85 @@ Google Antigravity was not found on this computer.
 Google Antigravity then offers this index in every folder you work in.
 Check:  agy mcp list, or Plugins, Installed, MCP Servers in the app, after a restart of Google Antigravity
 Undo:   graphvein connect antigravity "D:\src\my shop" --remove
+=== graphvein connect vscode "D:\src\my shop"
+Connect VS Code to D:\src\my shop.
+
+Create C:\Users\Ada B\.copilot\mcp-config.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "type": "stdio",
+        "command": "C:/Tools/Graphvein 1/graphvein.exe",
+        "args": ["mcp", "D:/src/my shop"],
+        "tools": ["*"]
+      }
+    }
+  }
+
+VS Code was not found on this computer. VS Code Insiders was found: for it, run graphvein connect vscode-insiders.
+VS Code then offers this index in every folder you work in.
+VS Code, VS Code Insiders and GitHub Copilot CLI read this file, so the change applies to each of them.
+VS Code can ask whether you trust this server when it first starts it.
+This file needs VS Code 1.142 or newer. In an older one, run MCP: Open User Configuration and add the server there.
+Check:  MCP: List Servers in the Command Palette, after a restart of VS Code. Choose Show locally configured servers... first, when the list has it.
+Undo:   graphvein connect vscode "D:\src\my shop" --remove
+
+Graphvein could not find out which version of VS Code is installed. Please make this change yourself.
+=== graphvein connect vscode-insiders "D:\src\my shop"
+Connect VS Code Insiders to D:\src\my shop.
+
+Create C:\Users\Ada B\.copilot\mcp-config.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "type": "stdio",
+        "command": "C:/Tools/Graphvein 1/graphvein.exe",
+        "args": ["mcp", "D:/src/my shop"],
+        "tools": ["*"]
+      }
+    }
+  }
+
+VS Code Insiders then offers this index in every folder you work in.
+VS Code Insiders and GitHub Copilot CLI read this file, so the change applies to each of them.
+VS Code Insiders can ask whether you trust this server when it first starts it.
+Check:  MCP: List Servers in the Command Palette, after a restart of VS Code Insiders. Choose Show locally configured servers... first, when the list has it.
+Undo:   graphvein connect vscode-insiders "D:\src\my shop" --remove
+=== graphvein connect cline "D:\src\my shop"
+Connect Cline to D:\src\my shop.
+
+Create C:\Users\Ada B\.cline\data\settings\cline_mcp_settings.json:
+
+  {
+    "mcpServers": {
+      "graphvein": {
+        "command": "C:/Tools/Graphvein 1/graphvein.exe",
+        "args": ["mcp", "D:/src/my shop"]
+      }
+    }
+  }
+
+Cline then offers this index in every folder you work in.
+From version 4.1.21, Cline reads this file in every editor and in its command line program, so the change applies to all of them.
+Check:  Customize, MCP Servers in Cline, after Developer: Reload Window in the Command Palette
+Undo:   graphvein connect cline "D:\src\my shop" --remove
+=== graphvein connect kilo-code "D:\src\my shop"
+Connect Kilo Code to D:\src\my shop.
+
+Create C:\Users\Ada B\.config\kilo\kilo.jsonc:
+
+  {
+    "mcp": {
+      "graphvein": {
+        "type": "local",
+        "command": ["C:/Tools/Graphvein 1/graphvein.exe", "mcp", "D:/src/my shop"]
+      }
+    }
+  }
+
+Kilo Code then offers this index in every folder you work in.
+From version 7.0.28, Kilo Code reads this file in every editor and in its command line program, so the change applies to all of them.
+Check:  Settings, Agent Behaviour, MCP Servers in Kilo Code, after Developer: Reload Window in the Command Palette
+Undo:   graphvein connect kilo-code "D:\src\my shop" --remove

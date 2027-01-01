@@ -10,14 +10,18 @@ import { ChevronDown, KeyRound, Plus, Settings2, ShieldAlert, X } from "lucide-r
 import { useState } from "react";
 
 import type { Environment, Suggestion } from "@/api/tryit";
+import { RowPair } from "@/components/RowPair";
 import { Button } from "@/components/ui/button";
 import { useApiRequest } from "@/hooks/useApiRequest";
+import { useEditor } from "@/hooks/useEditor";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { ChipLinksProvider } from "@/sections/explorer/chipLinks";
 import { LabelChip } from "@/sections/explorer/tryit/dialogs";
 import { rovingKey } from "@/sections/explorer/tryit/roving";
 import { useTryIt, type TryItScope } from "@/sections/explorer/tryit/TryIt";
+import { formatCount } from "@/lib/count";
 
 /** AuthLine says where the selected environment's auth comes from, never
  * a value: the variable (set or not), or a value typed for the session. */
@@ -65,7 +69,7 @@ function SuggestionRow({ s, onUse }: { s: Suggestion; onUse: () => void }) {
   const style = useLabelStyle();
   const l = label(style, "suggestionSource", { kind: s.sourceKind, row: s.row });
   return (
-    <li className={cn("grid gap-1 rounded-md border px-2.5 py-2", s.file === null && "border-dashed")} data-testid="suggestion" data-kind={s.sourceKind}>
+    <li className={cn("group/mrow grid gap-1 rounded-md border px-2.5 py-2", s.file === null && "border-dashed")} data-testid="suggestion" data-kind={s.sourceKind}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-[12.5px] font-semibold">{s.url}</span>
         <Button size="xs" variant="outline" onClick={onUse} data-testid="suggestion-use">
@@ -84,6 +88,7 @@ function SuggestionRow({ s, onUse }: { s: Suggestion; onUse: () => void }) {
         ) : (
           <span className="text-[11.5px] text-muted-foreground italic">no file</span>
         )}
+        {s.file !== null && s.line !== null && <RowPair file={s.file} line={s.line} />}
       </div>
       <p className="text-[11.5px] text-muted-foreground">{s.reason}</p>
     </li>
@@ -110,7 +115,7 @@ export function addressText(env: Environment, scope: TryItScope | null): { text:
   if (scope.service !== null) return env.baseUrl !== "" ? { text: env.baseUrl, mono: true } : { text: `no address for ${scope.service.label}`, mono: false };
   const of = scope.parts.filter((p) => addresses.some((a) => a.service === p.key)).length;
   const what = scope.parts.every((p) => p.known) ? "services" : "services and folders";
-  return { text: `an address for ${String(of)} of ${String(scope.parts.length)} ${what}`, mono: false };
+  return { text: `an address for ${formatCount(of)} of ${formatCount(scope.parts.length)} ${what}`, mono: false };
 }
 
 /** Picker is the popover with the environments, Add a URL and the
@@ -119,7 +124,8 @@ function Picker({ onClose }: { onClose: () => void }) {
   const t = useTryIt();
   const [url, setUrl] = useState("");
   const all = t !== null && t.scope !== null && t.scope.service === null;
-  const suggestions = useApiRequest(t === null || all ? null : `suggestions ${t.scope?.service?.key ?? ""}`, (signal) => t?.client.suggestions({ signal }) ?? Promise.reject(new Error("no try-it")));
+  const { requestEditor } = useEditor();
+  const suggestions = useApiRequest(t === null || all ? null : `suggestions ${t.scope?.service?.key ?? ""} ${requestEditor ?? ""}`, (signal) => t?.client.suggestions({ signal }, requestEditor ?? undefined) ?? Promise.reject(new Error("no try-it")), requestEditor === undefined);
   if (t === null || t.envs === null) return null;
   const envs = t.envs;
   return (
@@ -235,6 +241,7 @@ function Picker({ onClose }: { onClose: () => void }) {
           suggestions.state.data.suggestions.length === 0 ? (
             <p className="text-[12.5px] text-muted-foreground">No base URL is suggested: no published port, router, spec server or listen call was read.</p>
           ) : (
+            <ChipLinksProvider value={suggestions.state.data.places ?? null}>
             <ul className="grid max-h-[420px] gap-1.5 overflow-auto" data-testid="suggestions">
               {suggestions.state.data.suggestions.map((s, i) => (
                 <SuggestionRow
@@ -247,6 +254,7 @@ function Picker({ onClose }: { onClose: () => void }) {
                 />
               ))}
             </ul>
+            </ChipLinksProvider>
           )
         ) : suggestions.state.kind === "failed" ? (
           <p className="text-[12.5px] text-unmatched">The suggestions could not be read: {suggestions.state.error.message}</p>

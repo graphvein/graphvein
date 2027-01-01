@@ -3,7 +3,7 @@
     {
       "code": "unresolved_calls",
       "file": "src/rpc.ts",
-      "message": "58 calls could not be resolved without a type checker (external=0, unknown=58)",
+      "message": "60 calls could not be resolved without a type checker (external=2, unknown=58)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -3135,7 +3135,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 58,
         "unresolved_unknown_call_sites": [
           {
@@ -6889,7 +6889,8 @@
         ],
         "directory": ".",
         "ecosystem": "npm",
-        "name": "supabase-calls-none"
+        "name": "supabase-calls-none",
+        "private": true
       },
       "content_hash": "sha256:939e2481c9480bf0614d5625633e50b74014fb7d3c9b8a789ebebc6f9a1cbf4e",
       "file": "package.json",

@@ -6,6 +6,9 @@
 package rpc
 
 import (
+	"slices"
+
+	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
 )
 
@@ -55,15 +58,14 @@ const (
 	Unrooted = "unrooted"
 )
 
-// labels are the names of the frameworks as users write them.
-var labels = map[string]string{"trpc": "tRPC", "effect-rpc": "Effect RPC"}
-
-// Label is the name of a framework attribute's value.
-func Label(framework string) string {
-	if l := labels[framework]; l != "" {
-		return l
+// PathsOf are the paths a procedure is called under, and the one it is
+// defined at.
+func PathsOf(n contract.Node) []string {
+	out := stringValues(n.Attributes["paths"])
+	if path, _ := n.Attributes["path"].(string); path != "" && !slices.Contains(out, path) {
+		out = append(slices.Clone(out), path)
 	}
-	return framework
+	return out
 }
 
 // Assumptions are what a record rests on: its attributes assumes (ids) and

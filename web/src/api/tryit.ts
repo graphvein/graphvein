@@ -9,7 +9,7 @@
 
 import { withService } from "@/api/services";
 import { ApiError, fetchJSON, requestRepository } from "@/api/client";
-import { ApiFormatError, array, getJSON, object, str, strOrNull, type JSONObject } from "@/api/endpoints";
+import { ApiFormatError, array, getJSON, object, parsePlaceLinks, str, strOrNull, type JSONObject, type PlaceLinks } from "@/api/endpoints";
 
 export interface EnvAuth {
   header: string | null;
@@ -137,6 +137,8 @@ export interface Suggestions {
   repository: string;
   notice: string;
   suggestions: Suggestion[];
+  /** The editor links of the suggestions' places. */
+  places?: PlaceLinks;
 }
 
 export interface EditAnswer {
@@ -444,6 +446,7 @@ export function parseSuggestions(value: unknown): Suggestions {
       const s = object(v, p);
       return { url: str(s, "url", p), sourceKind: str(s, "source_kind", p), row: str(s, "row", p), file: optStr(s, "file", p), line: numOrNull(s, "line", p), reason: str(s, "reason", p) };
     }),
+    places: parsePlaceLinks(o, "suggestions"),
   };
 }
 
@@ -642,7 +645,7 @@ export interface TryItClient {
   /** One named member's environments (project mode: the production
    * dialog lists every member a project environment covers). */
   memberEnvironments: (repository: string, options: Signal) => Promise<Environments>;
-  suggestions: (options: Signal) => Promise<Suggestions>;
+  suggestions: (options: Signal, editor?: string) => Promise<Suggestions>;
   edit: (body: AddEnvironment | EditOptions, token: string) => Promise<EditAnswer>;
   select: (body: { environment: string; acknowledge_production: boolean; listed?: { id: string; base_url: string }[] }, token: string) => Promise<SelectAnswer>;
   auth: (body: { environment: string; value?: string; header?: string; clear?: boolean }, token: string) => Promise<AuthAnswer>;
@@ -672,7 +675,7 @@ export const SEND_TIMEOUT_MS = 615_000;
 const tryItClient = (service: string | null): TryItClient => ({
   environments: (options) => getJSON(withService(TRYIT_ENVIRONMENTS_PATH, service), parseEnvironments, options),
   memberEnvironments: (repository, options) => getJSON(`${TRYIT_ENVIRONMENTS_PATH}?repository=${encodeURIComponent(repository)}`, parseEnvironments, options),
-  suggestions: (options) => getJSON(withService(TRYIT_SUGGESTIONS_PATH, service), parseSuggestions, options),
+  suggestions: (options, editor) => getJSON(withService(editor === undefined ? TRYIT_SUGGESTIONS_PATH : `${TRYIT_SUGGESTIONS_PATH}?editor=${encodeURIComponent(editor)}`, service), parseSuggestions, options),
   edit: (body, token) => post(TRYIT_ENVIRONMENTS_PATH, service !== null && "environment" in body ? { ...body, environment: { ...body.environment, service } } : body, token, parseEdit),
   select: (body, token) => post(`${TRYIT}/select`, body, token, parseSelect),
   auth: (body, token) => post(`${TRYIT}/auth`, service !== null ? { ...body, service } : body, token, parseAuth),

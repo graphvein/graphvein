@@ -721,6 +721,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "route",
+          "possible_routes": [
+            {
+              "id": "route:server/api.go#GET%20%2Fupc%2Fapi%2Fversion",
+              "name": "GET …/upc/api/version"
+            }
+          ],
           "resolution": "evaluated",
           "segment_starts": [
             {
@@ -948,6 +956,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "both",
+          "possible_routes": [
+            {
+              "id": "route:server/api.go#GET%20%2Fupc%2Finner%2F%7Bname%7D",
+              "name": "GET …/upc/inner/{name}"
+            }
+          ],
           "resolution": "evaluated",
           "status": "unmatched",
           "template": "/upc/inner/x"
@@ -1075,6 +1091,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "both",
+          "possible_routes": [
+            {
+              "id": "route:server/api.go#GET%20%2Fupchealth",
+              "name": "GET …/upchealth"
+            }
+          ],
           "resolution": "evaluated",
           "status": "unmatched",
           "template": "/upchealth"

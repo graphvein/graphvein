@@ -168,7 +168,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "login_check": {
@@ -332,6 +332,24 @@
       "exact": true,
       "line": 12,
       "link": "vscode://file/{ROOT}/main.go:12:1"
+    },
+    "main.go:16": {
+      "column": 1,
+      "exact": true,
+      "line": 16,
+      "link": "vscode://file/{ROOT}/main.go:16:1"
+    },
+    "main.go:21": {
+      "column": 1,
+      "exact": true,
+      "line": 21,
+      "link": "vscode://file/{ROOT}/main.go:21:1"
+    },
+    "main.go:26": {
+      "column": 1,
+      "exact": true,
+      "line": 26,
+      "link": "vscode://file/{ROOT}/main.go:26:1"
     },
     "main.go:6": {
       "column": 1,

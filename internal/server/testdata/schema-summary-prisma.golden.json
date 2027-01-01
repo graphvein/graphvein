@@ -7,10 +7,10 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
-  "model_groups": 11,
+  "model_groups": 12,
   "refused_sources": [
     {
       "code": "schema_model_unread",
@@ -21,7 +21,7 @@
     {
       "code": "schema_model_unread",
       "file": "nodep/schema.prisma",
-      "message": "2 .prisma file(s) are outside every discovered Prisma schema and not read: nodep/schema.prisma, nonliteral/prisma/schema.prisma",
+      "message": "2 .prisma file(s) not read, because no package.json or pyproject.toml beside them shows a version of Prisma that Graphvein reads: nodep/schema.prisma, nonliteral/prisma/schema.prisma",
       "tool": "prisma"
     },
     {

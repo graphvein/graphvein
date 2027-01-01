@@ -42,7 +42,7 @@ export const CALLER_LEGEND: Partial<Record<MarkerKind, string>> = {
 /** reasonText words a reason for a call with several addresses: the
  * reasons are those of the address that leads nowhere. */
 function reasonText(node: PresentedNode, r: Reason): string {
-  return partlyLinked(node) !== null && r.text.startsWith("No route with a known full path") ? "The other address leads to no route Graphvein knows:" : r.text;
+  return partlyLinked(node) !== null && r.code === "no_matching_route" ? "The other address leads to no route Graphvein knows:" : r.text;
 }
 
 /** CallerRow is the row's content; status and confidence are the chips of

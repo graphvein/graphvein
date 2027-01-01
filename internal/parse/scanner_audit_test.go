@@ -54,7 +54,7 @@ var scannerAudits = map[string]scannerAudit{
 		loops: "every branch advances or returns, character 0 returns; reads to the next quote, `$`, backslash or line end and may then fail",
 	},
 	"go": {
-		module:  "2812c281eeee4a59ab27ae71595a625c1e50619507431a8f85f03edd361ae508",
+		module:  "3eef299c8991a276d15b2fca2febe188a50ce74faa7c91a2f795042ae3bb78bf",
 		archive: "2dc241b97872c53195e01b86542b411a3c1a6201d9c946c78d5c60c063bba1ef",
 		source:  "tree-sitter-go",
 		scanner: nil,
@@ -68,7 +68,7 @@ var scannerAudits = map[string]scannerAudit{
 		loops:   "no external scanner",
 	},
 	"javascript": {
-		module:  "3cdf36463561d9fc4d2719a9fd3a52b8b8a1ffd2fd61a1d23ec5acbbf97f3fc3",
+		module:  "38f63ccc79cffc50e737b7eb8b36b63700e2a890a21e5e43cfd9059c22ac69a9",
 		archive: "9712fc283d3dc01d996d20b6392143445d05867a7aad76fdd723824468428b86",
 		source:  "tree-sitter-javascript",
 		scanner: map[string]string{
@@ -95,24 +95,24 @@ var scannerAudits = map[string]scannerAudit{
 		loops: "string, raw string and comment loops test the end of input; the others need a digit, `#` or white space",
 	},
 	"tsx": {
-		module:  "454fe6226f8c2c2a6ef0813d49e5c9471a6b419450ddb7f1d47e8f7dc79b01be",
+		module:  "172b6124c4490165dfb210025ea113224c675c46d870a8c32e08391a45f4cad9",
 		archive: "2c4ce711ae8d1218a3b2f899189298159d672870b5b34dff5d937bed2f3e8983",
 		source:  "tree-sitter-typescript",
 		scanner: map[string]string{
 			"common/scanner.h":  "da66ef2bd14a3f7ea743e25ba068c6c9aae2c3509db200ff80c4a0e6116e564c",
 			"tsx/src/scanner.c": "d563cd30b2f39718c9ae4292795c5ce03a2ad01954ba3a86ef84c2781a736673",
 		},
-		loops: "as javascript",
+		loops: "as javascript; the patch of ADR 0152 moves a case and adds a test, no loop",
 	},
 	"typescript": {
-		module:  "520278cf9f41dbb6d591e99889f25ea1faa80da4063050548eda5803d7b459e2",
+		module:  "8921f5003f585206b1d967e205270b786edac6d15e312cb9de6c0a0f802d0cd5",
 		archive: "2c4ce711ae8d1218a3b2f899189298159d672870b5b34dff5d937bed2f3e8983",
 		source:  "tree-sitter-typescript",
 		scanner: map[string]string{
 			"common/scanner.h":         "da66ef2bd14a3f7ea743e25ba068c6c9aae2c3509db200ff80c4a0e6116e564c",
 			"typescript/src/scanner.c": "9125013b42cb888379d9be909f1d73dfb75a37626c2cdbf4122718a2b431a6d3",
 		},
-		loops: "as javascript",
+		loops: "as javascript; the patch of ADR 0152 moves a case and adds a test, no loop",
 	},
 }
 

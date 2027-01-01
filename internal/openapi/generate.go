@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -406,7 +407,7 @@ func (g *generator) candidates(r *routeInfo) []candidate {
 	// Next.js basePath, else the route is unresolved.
 	if v := g.values[r.id]; v != nil && r.hash != "" && g.twins[r.file+"\x00"+r.hash] > 1 {
 		v.Why = WhyRegistrationTwin
-	} else if v != nil && v.Registration != "" && v.Registration != r.hash {
+	} else if v != nil && v.Registration != "" && v.Registration != r.hash && v.Registration != g.in.Shown[r.id] {
 		v.Why = WhyRegistrationChanged
 	} else if v != nil {
 		v.Status, v.Why = UserValueUsed, ""
@@ -447,18 +448,29 @@ func (g *generator) candidates(r *routeInfo) []candidate {
 		}
 	}
 	u := Unresolved{Route: r.id, Method: r.method, Pattern: r.pattern, File: r.file, Line: r.line, Keys: keys}
+	prefixed := routes.PrefixUnknownPaths(r.attrs)
+	for _, p := range prefixed {
+		for _, id := range p.Assumptions {
+			if !slices.ContainsFunc(u.Assumptions, func(a Assumption) bool { return a.ID == id }) {
+				u.Assumptions = append(u.Assumptions, Assumption{ID: id, From: "path_entry", Text: p.AssumptionText(id)})
+			}
+		}
+	}
 	if len(afterBase) > 0 {
 		project := strings.TrimPrefix(r.baseKey(), config.PathValueNextBasePrefix)
 		u.Reason, u.TemplatesAfterBase = UnresolvedBase, afterBase
 		u.Unknown = Unknown{Part: PartBasePath, Project: project,
 			Text: "the basePath of the Next.js project in " + project + " is not a literal (read from the environment or a condition)"}
+		if reason, ok := r.attrs[routes.PrefixReasonAttribute].(string); ok && reason != "" {
+			u.Unknown.Text = reason
+		}
 	} else {
 		u.Reason = UnresolvedNoPath
 		u.Unknown = Unknown{Part: PartMount, Text: "Graphvein can't follow every step from the app to this route, so its full path is not known"}
 		if d, ok := g.unknown[r.file+"\x00"+r.spanText]; ok {
 			u.Unknown.Diagnostic, u.Unknown.Expression, u.Unknown.Text = d.Diagnostic, d.Expression, d.Text
 		}
-		if shown := routes.PrefixUnknownPaths(r.attrs); len(shown) > 0 && shown[0].Text != "" {
+		if shown := prefixed; len(shown) > 0 && shown[0].Text != "" {
 			// The value in front of the path (T150).
 			u.Unknown.Text = shown[0].Text
 		}
@@ -775,17 +787,19 @@ func pick(cs []candidate) (candidate, []string, bool) {
 func ruleOf(framework string) string {
 	switch framework {
 	case "express":
-		return "Express routes (ADR 0013, docs/extract/routes.md)"
+		return "Express routes"
 	case "fastapi":
-		return "FastAPI routes (ADR 0015, ADR 0019)"
+		return "FastAPI routes"
 	case "axum":
-		return "Axum routes (ADR 0016)"
+		return "Axum routes"
 	case "net/http", "chi", "gin":
-		return "Go routes, GR rows (ADR 0076)"
+		return "Go routes"
 	case "nextjs", "nextjs_pages":
-		return "Next.js routes, NX rows (ADR 0077)"
+		return "Next.js routes"
+	case "effect":
+		return "Effect routes"
 	case "spring":
-		return "Spring MVC routes, SM rows (ADR 0118)"
+		return "Spring MVC routes"
 	}
 	return framework + " routes (no Graphvein rule: external indexer)"
 }

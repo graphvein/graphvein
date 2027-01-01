@@ -1,0 +1,1287 @@
+[
+ {
+  "name": "server-with-exports",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"orders-api\", \"version\": \"1.0.0\", \"type\": \"module\", \"exports\": \"./dist/index.js\", \"scripts\": {\"start\": \"node dist/index.js\", \"build\": \"tsc\"}, \"dependencies\": {\"express\": \"5\"}}",
+   "src/index.ts": "import express from 'express';\nconst app = express();\napp.get('/orders', (req, res) => res.send('ok'));\napp.listen(3000);\n"
+  }
+ },
+ {
+  "name": "server-with-types",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"orders-api\", \"version\": \"1.0.0\", \"main\": \"dist/index.js\", \"types\": \"dist/index.d.ts\", \"scripts\": {\"start\": \"node dist/index.js\"}, \"dependencies\": {\"express\": \"5\"}}",
+   "src/index.ts": "import express from 'express';\nconst app = express();\napp.get('/orders', (req, res) => res.send('ok'));\napp.listen(3000);\n"
+  }
+ },
+ {
+  "name": "lib-dockerfile-for-tests",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "Dockerfile": "FROM node:26\nWORKDIR /app\nCOPY . .\nRUN npm ci\nCMD [\"npm\",\"test\"]\n",
+   "package.json": "{\"name\": \"kit\", \"version\": \"2.0.0\", \"main\": \"dist/i.js\", \"module\": \"dist/i.mjs\", \"types\": \"dist/i.d.ts\", \"scripts\": {\"build\": \"tsup\", \"test\": \"vitest\"}}",
+   "src/i.ts": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "lib-compose-test",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "Dockerfile": "FROM node:26\nCMD [\"npm\",\"test\"]\n",
+   "docker-compose.yml": "services:\n  test: {build: ., command: npm test, depends_on: [redis]}\n  redis: {image: \"redis:8\"}\n",
+   "package.json": "{\"name\": \"kit\", \"version\": \"2.0.0\", \"module\": \"dist/i.mjs\", \"types\": \"dist/i.d.ts\", \"scripts\": {\"build\": \"tsup\"}}",
+   "src/i.ts": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "go-lib-build-image",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "Dockerfile": "FROM golang:1.27\nWORKDIR /src\nRUN go install golang.org/x/tools/cmd/stringer@latest\n",
+   "go.mod": "module example.org/lib\n",
+   "lib.go": "package lib\n\nfunc A() {}\n"
+  }
+ },
+ {
+  "name": "go-lib-routes-generator",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "cmd/gen/main.go": "package main\n\nimport \"os\"\n\nfunc main() { os.WriteFile(\"zz_generated.go\", nil, 0o644) }\n",
+   "go.mod": "module example.org/web\n\ngo 1.27\n",
+   "web.go": "package web\n\nimport \"net/http\"\n\nfunc Mux() http.Handler {\n\tm := http.NewServeMux()\n\tm.HandleFunc(\"GET /orders\", list)\n\treturn m\n}\n\nfunc list(w http.ResponseWriter, r *http.Request) {}\n"
+  }
+ },
+ {
+  "name": "go-cli-login-callback",
+  "id": ".",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "go.mod": "module example.org/ctl\n\ngo 1.27\n",
+   "main.go": "package main\n\nimport \"net/http\"\n\nfunc main() { login() }\n\nfunc login() {\n\thttp.HandleFunc(\"/callback\", done)\n\tgo http.ListenAndServe(\"127.0.0.1:0\", nil)\n}\n\nfunc done(w http.ResponseWriter, r *http.Request) {}\n"
+  }
+ },
+ {
+  "name": "node-cli-login-callback",
+  "id": ".",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "cli.js": "#!/usr/bin/env node\nconst { program } = require('commander');\nconst express = require('express');\nprogram.command('login').action(() => {\n  const app = express();\n  app.get('/callback', (req, res) => res.send('ok'));\n  app.listen(8976);\n});\nprogram.command('deploy').action(() => {});\nprogram.parse();\n",
+   "package.json": "{\"name\": \"ctl\", \"version\": \"1.0.0\", \"bin\": {\"ctl\": \"cli.js\"}, \"dependencies\": {\"commander\": \"14\", \"express\": \"5\"}}"
+  }
+ },
+ {
+  "name": "cdk-app",
+  "id": "infra",
+  "roles": [
+   "infrastructure"
+  ],
+  "files": {
+   "infra/bin/infra.ts": "import * as cdk from 'aws-cdk-lib';\nconst app = new cdk.App();\n",
+   "infra/cdk.json": "{\"app\":\"npx ts-node bin/infra.ts\"}",
+   "infra/package.json": "{\"name\": \"infra\", \"version\": \"0.1.0\", \"bin\": {\"infra\": \"bin/infra.js\"}, \"scripts\": {\"build\": \"tsc\", \"watch\": \"tsc -w\", \"cdk\": \"cdk\"}, \"devDependencies\": {\"aws-cdk\": \"2\"}, \"dependencies\": {\"aws-cdk-lib\": \"2\"}}",
+   "web/index.html": "<div id=a></div>",
+   "web/package.json": "{\"name\": \"web\", \"scripts\": {\"dev\": \"vite\"}, \"dependencies\": {\"react-dom\": \"19\"}}",
+   "web/src/a.tsx": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "top-lib-pnpm-settings",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "examples/a/a.js": "import \"kit\";\n",
+   "examples/a/package.json": "{\"name\": \"ex\", \"dependencies\": {\"kit\": \"^1.0.0\"}}",
+   "package.json": "{\"name\": \"kit\", \"version\": \"1.0.0\", \"private\": true, \"module\": \"i.mjs\", \"types\": \"i.d.ts\", \"scripts\": {\"build\": \"rollup -c\"}}",
+   "pnpm-workspace.yaml": "allowBuilds:\n  esbuild: true\n",
+   "src/i.ts": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "top-python-app-loose",
+  "id": ".",
+  "roles": [
+   "server",
+   "service",
+   "unknown"
+  ],
+  "files": {
+   "server.py": "import http.server\n\nhttp.server.HTTPServer((\"\", 8000), http.server.SimpleHTTPRequestHandler).serve_forever()\n",
+   "web/a.ts": "export const a = 1;\n",
+   "web/index.html": "<div></div>",
+   "web/package.json": "{\"name\": \"web\", \"scripts\": {\"dev\": \"vite\"}, \"dependencies\": {\"vue\": \"3\"}}"
+  }
+ },
+ {
+  "name": "top-solidity",
+  "id": ".",
+  "roles": [
+   "package",
+   "unknown"
+  ],
+  "files": {
+   "contracts/Sale.sol": "contract Sale {}\n",
+   "contracts/Token.sol": "contract Token {}\n",
+   "web/a.ts": "export const a = 1;\n",
+   "web/index.html": "<div></div>",
+   "web/package.json": "{\"name\": \"web\", \"scripts\": {\"dev\": \"vite\"}, \"dependencies\": {\"vue\": \"3\"}}"
+  }
+ },
+ {
+  "name": "top-cc",
+  "id": ".",
+  "roles": [
+   "cli",
+   "unknown"
+  ],
+  "files": {
+   "src/main.cc": "int main() { return 0; }\n",
+   "src/net.cc": "int a;\n",
+   "web/a.ts": "export const a = 1;\n",
+   "web/index.html": "<div></div>",
+   "web/package.json": "{\"name\": \"web\", \"scripts\": {\"dev\": \"vite\"}, \"dependencies\": {\"vue\": \"3\"}}"
+  }
+ },
+ {
+  "name": "war-servlet",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>shop</groupId><artifactId>shop</artifactId><version>1</version><packaging>war</packaging><dependencies><dependency><groupId>jakarta.servlet</groupId><artifactId>jakarta.servlet-api</artifactId></dependency></dependencies></project>",
+   "src/main/java/shop/Orders.java": "package shop;\n\nimport jakarta.servlet.annotation.WebServlet;\nimport jakarta.servlet.http.*;\n\n@WebServlet(\"/orders\")\npublic class Orders extends HttpServlet {\n  protected void doGet(HttpServletRequest q, HttpServletResponse r) {}\n}\n",
+   "src/main/webapp/WEB-INF/web.xml": "<web-app/>\n"
+  }
+ },
+ {
+  "name": "quarkus",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>shop</groupId><artifactId>orders</artifactId><version>1</version><build><plugins><plugin><groupId>io.quarkus</groupId><artifactId>quarkus-maven-plugin</artifactId></plugin></plugins></build><dependencies><dependency><groupId>io.quarkus</groupId><artifactId>quarkus-rest</artifactId></dependency></dependencies></project>",
+   "src/main/java/shop/Orders.java": "package shop;\n\nimport jakarta.ws.rs.GET;\nimport jakarta.ws.rs.Path;\n\n@Path(\"/orders\")\npublic class Orders {\n  @GET\n  public String list() { return \"\"; }\n}\n",
+   "src/main/resources/application.properties": "quarkus.http.port=8081\n"
+  }
+ },
+ {
+  "name": "ktor-enginemain",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "build.gradle.kts": "plugins {\n  kotlin(\"jvm\")\n  id(\"io.ktor.plugin\") version \"3.4.0\"\n}\napplication { mainClass.set(\"io.ktor.server.netty.EngineMain\") }\ndependencies { implementation(\"io.ktor:ktor-server-netty:3.4.0\")\n implementation(\"io.ktor:ktor-server-core:3.4.0\") }\n",
+   "settings.gradle.kts": "rootProject.name = \"orders\"\n",
+   "src/main/kotlin/App.kt": "package shop\n\nimport io.ktor.server.application.*\nimport io.ktor.server.routing.*\nimport io.ktor.server.response.*\n\nfun Application.module() {\n  routing { get(\"/orders\") { call.respondText(\"a\") } }\n}\n"
+  }
+ },
+ {
+  "name": "lambda-java",
+  "id": ".",
+  "roles": [
+   "service",
+   "server"
+  ],
+  "files": {
+   "pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>shop</groupId><artifactId>resize</artifactId><version>1</version><dependencies><dependency><groupId>com.amazonaws</groupId><artifactId>aws-lambda-java-core</artifactId></dependency></dependencies></project>",
+   "src/main/java/shop/Resize.java": "package shop;\n\nimport com.amazonaws.services.lambda.runtime.*;\n\npublic class Resize implements RequestHandler<String, String> {\n  public String handleRequest(String s, Context c) { return s; }\n}\n",
+   "template.yaml": "Resources:\n  F: {Type: AWS::Serverless::Function, Properties: {Handler: shop.Resize}}\n"
+  }
+ },
+ {
+  "name": "django-with-build",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "manage.py": "import sys\nfrom django.core.management import execute_from_command_line\n\nif __name__ == \"__main__\":\n    execute_from_command_line(sys.argv)\n",
+   "pyproject.toml": "[project]\nname = \"shop\"\nversion = \"1\"\ndependencies = [\"django\", \"gunicorn\"]\n\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n",
+   "shop/__init__.py": "",
+   "shop/settings.py": "ROOT_URLCONF = \"shop.urls\"\n",
+   "shop/urls.py": "from django.urls import path\nfrom . import views\n\nurlpatterns = [path(\"orders\", views.orders)]\n",
+   "shop/views.py": "def orders(request):\n    return None\n",
+   "shop/wsgi.py": "from django.core.wsgi import get_wsgi_application\n\napplication = get_wsgi_application()\n"
+  }
+ },
+ {
+  "name": "python-bot-build",
+  "id": ".",
+  "roles": [
+   "worker",
+   "service",
+   "cli",
+   "unknown"
+  ],
+  "files": {
+   "bot/__init__.py": "",
+   "bot/main.py": "import discord\n\nclient = discord.Client()\n\nif __name__ == \"__main__\":\n    client.run(\"x\")\n",
+   "pyproject.toml": "[project]\nname = \"bot\"\nversion = \"1\"\ndependencies = [\"discord.py\"]\n\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n"
+  }
+ },
+ {
+  "name": "fastapi-factory-build",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "api/__init__.py": "",
+   "api/main.py": "from fastapi import FastAPI\nfrom .r import router\n\n\ndef create_app():\n    return build(FastAPI())\n\n\ndef build(a):\n    a.include_router(router)\n    return a\n",
+   "api/r.py": "from fastapi import APIRouter\n\nrouter = APIRouter()\n\n\n@router.get(\"/orders\")\ndef orders():\n    return []\n",
+   "pyproject.toml": "[project]\nname = \"api\"\nversion = \"1\"\ndependencies = [\"fastapi\", \"uvicorn\"]\n\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n"
+  }
+ },
+ {
+  "name": "rust-bins-in-src-bin",
+  "id": ".",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "Cargo.toml": "[package]\nname = \"tool\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\nclap = \"4\"\n",
+   "src/bin/tool.rs": "fn main() { tool::a(); }\n",
+   "src/bin/toold.rs": "fn main() { tool::a(); }\n",
+   "src/lib.rs": "pub fn a() {}\n"
+  }
+ },
+ {
+  "name": "rust-server-bin-poem",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "Cargo.toml": "[package]\nname = \"orders\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[[bin]]\nname = \"orders\"\npath = \"src/main.rs\"\n\n[dependencies]\npoem = \"3\"\n",
+   "src/main.rs": "use poem::{get, handler, listener::TcpListener, Route, Server};\n\n#[handler]\nfn orders() -> String { String::new() }\n\n#[tokio::main]\nasync fn main() {\n    let app = Route::new().at(\"/orders\", get(orders));\n    Server::new(TcpListener::bind(\"0.0.0.0:3000\")).run(app).await;\n}\n"
+  }
+ },
+ {
+  "name": "rust-worker-bin",
+  "id": ".",
+  "roles": [
+   "worker",
+   "service",
+   "cli"
+  ],
+  "files": {
+   "Cargo.toml": "[package]\nname = \"mailer\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[[bin]]\nname = \"mailer\"\npath = \"src/main.rs\"\n\n[dependencies]\nlapin = \"3\"\n",
+   "src/main.rs": "#[tokio::main]\nasync fn main() {\n    let c = lapin::Connection::connect(\"amqp://q\", Default::default()).await;\n}\n"
+  }
+ },
+ {
+  "name": "backup-from-postgres",
+  "id": "backup",
+  "roles": [
+   "service",
+   "tooling"
+  ],
+  "files": {
+   "backup/Dockerfile": "FROM postgres:18-alpine\nCOPY backup.sh /backup.sh\nENTRYPOINT [\"/backup.sh\"]\n",
+   "backup/backup.sh": "#!/bin/sh\nwhile true; do pg_dump -h db shop > /b/shop.sql; sleep 86400; done\n",
+   "compose.yaml": "services:\n  backup: {build: ./backup, depends_on: [db]}\n  db: {image: \"postgres:18\"}\n"
+  }
+ },
+ {
+  "name": "worker-with-health",
+  "id": ".",
+  "roles": [
+   "worker",
+   "service"
+  ],
+  "files": {
+   "index.js": "const { Worker } = require('bullmq');\nconst express = require('express');\nnew Worker('mail', async (job) => send(job));\nconst app = express();\napp.get('/healthz', (req, res) => res.send('ok'));\napp.listen(9000);\n",
+   "package.json": "{\"name\": \"mailer\", \"private\": true, \"scripts\": {\"start\": \"node index.js\"}, \"dependencies\": {\"bullmq\": \"5\", \"express\": \"5\"}}"
+  }
+ },
+ {
+  "name": "next-docs-only",
+  "id": ".",
+  "roles": [
+   "website",
+   "web_app"
+  ],
+  "files": {
+   "next.config.mjs": "export default {};\n",
+   "package.json": "{\"name\": \"docs\", \"private\": true, \"scripts\": {\"dev\": \"next dev\", \"start\": \"next start\"}, \"dependencies\": {\"next\": \"16\", \"nextra\": \"4\"}}",
+   "pages/index.mdx": "# A\n"
+  }
+ },
+ {
+  "name": "vite-in-flask",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "app.py": "from flask import Flask\n\napp = Flask(__name__)\n\n\n@app.route(\"/orders\")\ndef orders():\n    return \"\"\n",
+   "index.html": "<div id=app></div>",
+   "package.json": "{\"name\": \"assets\", \"private\": true, \"scripts\": {\"dev\": \"vite\"}, \"devDependencies\": {\"vite\": \"8\"}, \"dependencies\": {\"vue\": \"3\"}}",
+   "requirements.txt": "flask\n",
+   "src/main.js": "export const a = 1;\n",
+   "vite.config.js": "export default {};\n"
+  }
+ },
+ {
+  "name": "laravel-vite",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "app/Http/Controllers/OrderController.php": "<?php\nclass OrderController {}\n",
+   "artisan": "#!/usr/bin/env php\n",
+   "composer.json": "{\"name\": \"shop/app\", \"type\": \"project\", \"require\": {\"laravel/framework\": \"^13\"}}",
+   "package.json": "{\"private\": true, \"type\": \"module\", \"scripts\": {\"build\": \"vite build\", \"dev\": \"vite\"}, \"devDependencies\": {\"laravel-vite-plugin\": \"2\", \"vite\": \"8\"}}",
+   "resources/js/app.js": "export const a = 1;\n",
+   "routes/web.php": "<?php\nRoute::get('/orders', [OrderController::class, 'index']);\n"
+  }
+ },
+ {
+  "name": "spring-starter",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>shop</groupId><artifactId>shop-starter</artifactId><version>1</version><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-autoconfigure</artifactId></dependency></dependencies></project>",
+   "src/main/java/shop/ShopAutoConfiguration.java": "package shop;\n\nimport org.springframework.web.bind.annotation.*;\n\n@RestController\npublic class ShopAutoConfiguration {\n  @GetMapping(\"/internal/info\")\n  public String info() { return \"\"; }\n}\n",
+   "src/test/java/shop/TestApp.java": "package shop;\n\nimport org.springframework.boot.SpringApplication;\n\n@SpringBootApplication\npublic class App {\n  public static void main(String[] args) { SpringApplication.run(App.class, args); }\n}\n"
+  }
+ },
+ {
+  "name": "parent-pom",
+  "id": "parent",
+  "roles": [
+   "tooling"
+  ],
+  "files": {
+   "api/pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>shop</groupId><artifactId>api</artifactId><version>1</version><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>",
+   "api/src/main/java/shop/App.java": "package shop;\n\nimport org.springframework.boot.SpringApplication;\n\n@SpringBootApplication\npublic class App {\n  public static void main(String[] args) { SpringApplication.run(App.class, args); }\n}\n",
+   "parent/pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>shop</groupId><artifactId>parent</artifactId><version>1</version><packaging>pom</packaging><dependencies></dependencies></project>"
+  }
+ },
+ {
+  "name": "go-tools-module",
+  "id": "internal/tools",
+  "roles": [
+   "tooling"
+  ],
+  "files": {
+   "go.mod": "module example.org/a\n\ngo 1.27\n",
+   "internal/tools/go.mod": "module example.org/a/internal/tools\n\ngo 1.27\n\ntool github.com/bufbuild/buf/cmd/buf\n",
+   "main.go": "package main\n\nfunc main() {}\n"
+  }
+ },
+ {
+  "name": "go-flag-cli-dockerfile",
+  "id": ".",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "Dockerfile": "FROM scratch\nCOPY lintx /\nENTRYPOINT [\"/lintx\"]\n",
+   "go.mod": "module example.org/lintx\n\ngo 1.27\n",
+   "main.go": "package main\n\nimport (\n\t\"flag\"\n\t\"os\"\n)\n\nfunc main() {\n\tflag.Parse()\n\tos.Exit(len(flag.Args()))\n}\n"
+  },
+  "open": true
+ },
+ {
+  "name": "discord-commands",
+  "id": ".",
+  "roles": [
+   "service",
+   "worker",
+   "server",
+   "unknown"
+  ],
+  "files": {
+   "bot.py": "from discord.ext import commands\n\nbot = commands.Bot(\"!\")\n\n\n@bot.command()\nasync def ping(ctx):\n    await ctx.send(\"pong\")\n\n\nbot.run(\"x\")\n",
+   "requirements.txt": "discord.py\n"
+  }
+ },
+ {
+  "name": "test-server-in-src",
+  "id": "packages/http",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"root\", \"private\": true, \"workspaces\": [\"packages/*\"]}",
+   "packages/http/package.json": "{\"name\": \"@a/http\", \"private\": true, \"exports\": \"./src/index.ts\", \"dependencies\": {\"express\": \"5\"}}",
+   "packages/http/src/index.ts": "export const a = 1;\n",
+   "packages/http/src/testServer.ts": "import express from 'express';\nconst app = express();\napp.get('/orders', (q, r) => r.send('a'));\napp.listen(3000);\n"
+  }
+ },
+ {
+  "name": "wrangler-pages-mkdocs",
+  "id": ".",
+  "roles": [
+   "website"
+  ],
+  "files": {
+   "docs/index.md": "# A\n",
+   "mkdocs.yml": "site_name: a\n",
+   "pyproject.toml": "[project]\nname = \"docs\"\nversion = \"1\"\ndependencies = [\"mkdocs-material\"]\n",
+   "wrangler.toml": "name = \"docs\"\npages_build_output_dir = \"site\"\n"
+  }
+ },
+ {
+  "name": "mock-server-cli",
+  "id": ".",
+  "roles": [
+   "cli",
+   "server"
+  ],
+  "files": {
+   "bin.js": "#!/usr/bin/env node\nrequire('./src/index').run();\n",
+   "package.json": "{\"name\": \"mocker\", \"version\": \"3.0.0\", \"main\": \"lib/index.js\", \"types\": \"lib/index.d.ts\", \"bin\": {\"mocker\": \"bin.js\"}, \"dependencies\": {\"express\": \"5\"}}",
+   "src/index.js": "const express = require('express');\nconst app = express();\napp.get('/orders', (req, res) => res.send('ok'));\napp.listen(process.env.PORT);\n"
+  }
+ },
+ {
+  "name": "electron-lib",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "demo/main.js": "require('electron');\n",
+   "i.js": "module.exports = 1;\n",
+   "package.json": "{\"name\": \"electron-kit\", \"private\": true, \"main\": \"i.js\", \"scripts\": {\"start\": \"electron demo/main.js\"}, \"devDependencies\": {\"electron\": \"40\"}}"
+  }
+ },
+ {
+  "name": "next-lib-with-dev",
+  "id": ".",
+  "roles": [
+   "web_app"
+  ],
+  "files": {
+   "app/page.tsx": "export default function P() { return null; }\n",
+   "index.js": "module.exports = {};\n",
+   "package.json": "{\"name\": \"site\", \"version\": \"0.1.0\", \"main\": \"index.js\", \"scripts\": {\"dev\": \"next dev\", \"start\": \"next start\"}, \"dependencies\": {\"next\": \"16\"}}"
+  }
+ },
+ {
+  "name": "python-client-lib-req",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "kit/__init__.py": "",
+   "kit/demo.py": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/orders\")\ndef orders():\n    return []\n",
+   "setup.py": "from setuptools import setup\n\nsetup(name=\"kit\", version=\"1\", install_requires=[\"fastapi\"])\n"
+  }
+ },
+ {
+  "name": "android-alias",
+  "id": "app",
+  "roles": [
+   "mobile_app"
+  ],
+  "files": {
+   "app/build.gradle.kts": "plugins { alias(libs.plugins.android.application) }\nandroid { namespace = \"a.b\" }\n",
+   "app/src/main/java/a/b/MainActivity.kt": "package a.b\n\nclass MainActivity : ComponentActivity() {}\n",
+   "gradle/libs.versions.toml": "[versions]\nagp = \"9.0.0\"\n\n[plugins]\nandroid-application = { id = \"com.android.application\", version.ref = \"agp\" }\n",
+   "settings.gradle.kts": "include(\":app\")\n"
+  }
+ },
+ {
+  "name": "container-named-db-kafka-connect",
+  "id": "connect",
+  "roles": [
+   "service",
+   "unknown"
+  ],
+  "files": {
+   "compose.yaml": "services:\n  connect: {build: ./connect}\n",
+   "connect/Dockerfile": "FROM apache/kafka:4.1.0\nCOPY run.sh /run.sh\nCMD [\"/run.sh\"]\n",
+   "connect/run.sh": "/opt/kafka/bin/connect-distributed.sh c.properties\n"
+  }
+ },
+ {
+  "name": "serve-coverage",
+  "id": ".",
+  "roles": [
+   "package",
+   "unknown"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"kit\", \"private\": true, \"scripts\": {\"serve\": \"http-server coverage\"}}",
+   "public/index.html": "<p></p>",
+   "src/i.js": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "go-lib-grpc-testserver",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "cmd/protoc-gen-x/main.go": "package main\n\nfunc main() {}\n",
+   "go.mod": "module example.org/lib\n\nrequire google.golang.org/grpc v1.80.0\n",
+   "interop/server.go": "package interop\n\nimport \"google.golang.org/grpc\"\n\nfunc Start() {\n\ts := grpc.NewServer()\n\tpb.RegisterEchoServer(s, nil)\n}\n",
+   "lib.go": "package lib\n"
+  }
+ },
+ {
+  "name": "php-lib-start",
+  "id": ".",
+  "roles": [
+   "package",
+   "unknown"
+  ],
+  "files": {
+   "composer.json": "{\"name\": \"a/kit\", \"type\": \"library\"}",
+   "package.json": "{\"private\": true, \"scripts\": {\"dev\": \"vite\"}}",
+   "src/A.php": "<?php class A {}\n"
+  }
+ },
+ {
+  "name": "devserver-only-vite-lib",
+  "id": "packages/ui",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "apps/web/index.html": "<div></div>",
+   "apps/web/package.json": "{\"name\": \"web\", \"private\": true, \"scripts\": {\"dev\": \"vite\"}, \"dependencies\": {\"@a/ui\": \"workspace:*\", \"vue\": \"3\"}}",
+   "apps/web/src/a.ts": "import '@a/ui/src/i';\n",
+   "package.json": "{\"private\": true, \"workspaces\": [\"apps/*\", \"packages/*\"]}",
+   "packages/ui/index.html": "<div id=a></div>",
+   "packages/ui/package.json": "{\"name\": \"@a/ui\", \"private\": true, \"scripts\": {\"dev\": \"vite\"}, \"dependencies\": {\"vue\": \"3\"}}",
+   "packages/ui/src/i.ts": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "server-with-wrangler-assets",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"api\", \"private\": true, \"scripts\": {\"start\": \"node server.js\"}, \"dependencies\": {\"express\": \"5\"}}",
+   "server.js": "const express = require('express');\nconst app = express();\napp.get('/orders', (req, res) => res.send('ok'));\napp.listen(process.env.PORT);\n",
+   "wrangler.toml": "name = \"assets\"\n[assets]\ndirectory = \"public\"\n"
+  }
+ },
+ {
+  "name": "cargo-workspace-root",
+  "id": ".",
+  "roles": [
+   "tooling"
+  ],
+  "files": {
+   "Cargo.toml": "[workspace]\nmembers = [\"a\"]\n",
+   "a/Cargo.toml": "[package]\nname = \"a\"\nversion = \"0.1.0\"\n",
+   "a/src/lib.rs": "pub fn a() {}\n"
+  }
+ },
+ {
+  "name": "service-declared-at-top",
+  "id": "apps/job",
+  "roles": [
+   "service"
+  ],
+  "files": {
+   "apps/job/job.js": "setInterval(() => {}, 1000);\n",
+   "apps/job/package.json": "{\"name\": \"job\", \"private\": true, \"scripts\": {\"start\": \"node job.js\"}}",
+   "package.json": "{\"name\": \"root\", \"private\": true, \"workspaces\": [\"apps/*\"], \"devDependencies\": {\"job\": \"workspace:*\"}}"
+  }
+ },
+ {
+  "name": "private-service-with-types",
+  "id": ".",
+  "roles": [
+   "service",
+   "worker"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"mailer\", \"private\": true, \"main\": \"dist/index.js\", \"types\": \"dist/index.d.ts\", \"scripts\": {\"start\": \"node dist/index.js\", \"build\": \"tsc\"}, \"dependencies\": {\"kafkajs\": \"2\"}}",
+   "src/index.ts": "import { Kafka } from 'kafkajs';\nnew Kafka({ brokers: [] }).consumer({ groupId: 'a' }).run({});\n"
+  }
+ },
+ {
+  "name": "hono-api-exports-client",
+  "id": "apps/api",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "apps/api/package.json": "{\"name\": \"api\", \"private\": true, \"exports\": {\"./client\": \"./src/client.ts\"}, \"scripts\": {\"dev\": \"tsx watch src/index.ts\", \"start\": \"node dist/index.js\"}, \"dependencies\": {\"elysia\": \"1\"}}",
+   "apps/api/src/client.ts": "export type App = 1;\n",
+   "apps/api/src/index.ts": "import { Elysia } from 'elysia';\nimport { mount } from './routes';\nconst app = new Elysia();\nmount(app);\napp.listen(3000);\n",
+   "apps/api/src/routes.ts": "export const mount = (a: any) => a;\n",
+   "package.json": "{\"private\": true, \"workspaces\": [\"apps/*\"]}"
+  }
+ },
+ {
+  "name": "cra-with-main",
+  "id": ".",
+  "roles": [
+   "web_app"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"shop\", \"version\": \"0.1.0\", \"private\": true, \"main\": \"src/index.js\", \"scripts\": {\"start\": \"react-scripts start\"}, \"dependencies\": {\"react-dom\": \"19\", \"react-scripts\": \"5\"}}",
+   "public/index.html": "<div id=root></div>",
+   "src/index.js": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "vite-with-main",
+  "id": ".",
+  "roles": [
+   "web_app"
+  ],
+  "files": {
+   "index.html": "<div id=app></div>",
+   "package.json": "{\"name\": \"shop\", \"private\": true, \"main\": \"src/main.js\", \"scripts\": {\"dev\": \"vite\"}, \"dependencies\": {\"vue\": \"3\"}}",
+   "src/main.js": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "go-main-below-internal",
+  "id": ".",
+  "roles": [
+   "service",
+   "cli"
+  ],
+  "files": {
+   "go.mod": "module example.org/app\n\ngo 1.27\n",
+   "internal/app/main.go": "package main\n\nfunc main() {}\n"
+  }
+ },
+ {
+  "name": "java25-main",
+  "id": ".",
+  "roles": [
+   "cli",
+   "unknown"
+  ],
+  "files": {
+   "pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>shop</groupId><artifactId>job</artifactId><version>1</version><dependencies></dependencies></project>",
+   "src/main/java/Job.java": "void main() {\n  IO.println(\"a\");\n}\n"
+  }
+ },
+ {
+  "name": "kotlin-suspend-main",
+  "id": ".",
+  "roles": [
+   "cli",
+   "unknown"
+  ],
+  "files": {
+   "build.gradle.kts": "plugins {\n  kotlin(\"jvm\")\n  application\n}\napplication { mainClass.set(\"shop.JobKt\") }\n",
+   "settings.gradle.kts": "rootProject.name = \"job\"\n",
+   "src/main/kotlin/Job.kt": "package shop\n\nsuspend fun main() {\n  println(\"a\")\n}\n"
+  }
+ },
+ {
+  "name": "msw-handlers",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"mocks\", \"private\": true, \"exports\": \"./src/i.ts\", \"dependencies\": {\"msw\": \"2\"}}",
+   "src/i.ts": "import { http, HttpResponse } from 'msw';\nexport const handlers = [http.get('/orders', () => HttpResponse.json([]))];\n"
+  }
+ },
+ {
+  "name": "go-cli-pprof",
+  "id": ".",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "go.mod": "module example.org/ctl\n\ngo 1.27\n\nrequire github.com/spf13/cobra v1.10.0\n",
+   "main.go": "package main\n\nimport (\n\t\"net/http\"\n\t_ \"net/http/pprof\"\n\n\t\"github.com/spf13/cobra\"\n)\n\nvar root = &cobra.Command{Use: \"ctl\"}\nvar deploy = &cobra.Command{Use: \"deploy\", Run: func(c *cobra.Command, a []string) {}}\n\nfunc main() {\n\troot.AddCommand(deploy)\n\tif debug {\n\t\tgo http.ListenAndServe(\"localhost:6060\", nil)\n\t}\n\troot.Execute()\n}\n"
+  }
+ },
+ {
+  "name": "rust-gui-bin",
+  "id": ".",
+  "roles": [
+   "desktop_app"
+  ],
+  "files": {
+   "Cargo.toml": "[package]\nname = \"paint\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[[bin]]\nname = \"paint\"\npath = \"src/main.rs\"\n\n[dependencies]\neframe = \"0.33\"\n",
+   "src/main.rs": "fn main() { eframe::run_native(\"a\", Default::default(), Box::new(|_| todo!())); }\n"
+  }
+ },
+ {
+  "name": "python-worker-script",
+  "id": ".",
+  "roles": [
+   "worker"
+  ],
+  "files": {
+   "mailer/__init__.py": "",
+   "mailer/main.py": "import pika\n\n\ndef run():\n    pika.BlockingConnection().channel().start_consuming()\n",
+   "pyproject.toml": "[project]\nname = \"mailer\"\nversion = \"1\"\ndependencies = [\"pika\"]\n\n[project.scripts]\nmailer = \"mailer.main:run\"\n\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n"
+  }
+ },
+ {
+  "name": "dockerfile-dev-only",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "Cargo.toml": "[package]\nname = \"kit\"\nversion = \"0.1.0\"\n",
+   "Dockerfile": "FROM rust:1.93\nRUN cargo test\n",
+   "src/lib.rs": "pub fn a() {}\n"
+  }
+ },
+ {
+  "name": "python-lib-dockerfile",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "Dockerfile": "FROM python:3.14\nRUN pip install -e .\nCMD [\"pytest\"]\n",
+   "kit/__init__.py": "a = 1\n",
+   "pyproject.toml": "[project]\nname = \"kit\"\nversion = \"1\"\ndependencies = [\"requests\"]\n\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n"
+  }
+ },
+ {
+  "name": "server-page-health",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "index.html": "<div id=root></div>",
+   "package.json": "{\"name\": \"a\", \"private\": true, \"scripts\": {\"dev\": \"vite\", \"start\": \"node server.js\"}, \"dependencies\": {\"@feathersjs/koa\": \"5\", \"react-dom\": \"19\"}, \"devDependencies\": {\"vite\": \"8\"}}",
+   "server.js": "const { koa } = require('@feathersjs/koa');\nkoa().listen(3000);\n",
+   "src/a.jsx": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "micronaut-gradle",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "build.gradle": "plugins {\n  id 'io.micronaut.application' version '4.5.0'\n}\ndependencies { implementation 'io.micronaut:micronaut-http-server-netty' }\napplication { mainClass = 'shop.Application' }\n",
+   "settings.gradle": "rootProject.name = 'orders'\n",
+   "src/main/java/shop/Application.java": "package shop;\n\nimport io.micronaut.runtime.Micronaut;\n\npublic class Application {\n  public static void main(String[] args) { Micronaut.run(Application.class, args); }\n}\n",
+   "src/main/java/shop/Orders.java": "package shop;\n\nimport io.micronaut.http.annotation.*;\n\n@Controller(\"/orders\")\npublic class Orders {\n  @Get\n  public String list() { return \"\"; }\n}\n"
+  }
+ },
+ {
+  "name": "library-with-a-helper-below-internal",
+  "id": ".",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "go.mod": "module example.org/log\n",
+   "log.go": "package log\n\nfunc A() {}\n",
+   "internal/readme/main.go": "package main\n\nfunc main() {}\n"
+  }
+ },
+ {
+  "name": "module-of-a-framework-shown-in-a-playground",
+  "id": ".",
+  "roles": [
+   "package",
+   "unknown"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"kit\", \"version\": \"1.0.0\", \"exports\": \"./dist/module.mjs\", \"scripts\": {\"dev\": \"nuxi dev playground\"}, \"devDependencies\": {\"nuxt\": \"4\"}}",
+   "src/module.ts": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "numbered-playground",
+  "id": "playground-v6",
+  "roles": [
+   "example"
+  ],
+  "files": {
+   "playground-v6/package.json": "{\"name\": \"p\", \"scripts\": {\"dev\": \"next dev\"}, \"dependencies\": {\"next\": \"16\"}}",
+   "playground-v6/a.js": "export default 1;\n",
+   "package.json": "{\"name\":\"kit\"}"
+  }
+ },
+ {
+  "name": "contract-module-with-the-plugin-of-its-service",
+  "id": "orders-api",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "orders-api/pom.xml": "<project><groupId>s</groupId><artifactId>orders-api</artifactId><version>1</version><build><plugins><plugin><artifactId>micronaut-maven-plugin</artifactId></plugin></plugins></build></project>",
+   "orders-api/src/main/java/s/Order.java": "package s;\n\npublic class Order {}\n",
+   "orders/pom.xml": "<project><groupId>s</groupId><artifactId>orders</artifactId><version>1</version><dependencies><dependency><groupId>s</groupId><artifactId>orders-api</artifactId></dependency></dependencies></project>",
+   "orders/src/main/java/s/A.java": "package s;\n\npublic class A {}\n"
+  }
+ },
+ {
+  "name": "electron-started-by-its-bundler",
+  "id": ".",
+  "roles": [
+   "desktop_app"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"app\", \"main\": \"./src/main.ts\", \"scripts\": {\"start\": \"webpack serve\", \"start:main\": \"electronmon ./src/main.ts\"}, \"devDependencies\": {\"electron\": \"40\", \"express\": \"5\"}}",
+   "src/main.ts": "import express from 'express';\nconst app = express();\napp.listen(3000);\n"
+  }
+ },
+ {
+  "name": "pages-beside-the-code-of-another-program",
+  "id": "admin",
+  "roles": [
+   "web_app",
+   "unknown",
+   "package"
+  ],
+  "files": {
+   "go.mod": "module example.org/q\n",
+   "main.go": "package main\n\nimport \"example.org/q/admin\"\n\nfunc main() { admin.Run() }\n",
+   "admin/admin.go": "package admin\n\nfunc Run() {}\n",
+   "admin/package.json": "{\"name\":\"admin\",\"dependencies\":{\"jquery\":\"3\"}}",
+   "admin/static/a.js": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "server-made-in-a-shared-module",
+  "id": "orders",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "common/go.mod": "module example.org/common\n",
+   "common/server/http.go": "package server\n\nimport \"net/http\"\n\nfunc Run() { http.ListenAndServe(\":80\", nil) }\n",
+   "orders/go.mod": "module example.org/orders\n\nrequire example.org/common v0.0.0\n\nreplace example.org/common => ../common\n",
+   "orders/main.go": "package main\n\nimport \"example.org/common/server\"\n\nfunc main() { server.Run() }\n"
+  }
+ },
+ {
+  "name": "the-shared-module-itself",
+  "id": "common",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "common/go.mod": "module example.org/common\n",
+   "common/server/http.go": "package server\n\nimport \"net/http\"\n\nfunc Run() { http.ListenAndServe(\":80\", nil) }\n",
+   "orders/go.mod": "module example.org/orders\n\nrequire example.org/common v0.0.0\n\nreplace example.org/common => ../common\n",
+   "orders/main.go": "package main\n\nimport \"example.org/common/server\"\n\nfunc main() { server.Run() }\n"
+  }
+ },
+ {
+  "name": "login-server-of-spring",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "pom.xml": "<project><groupId>s</groupId><artifactId>auth</artifactId><version>1</version><dependencies><dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency></dependencies></project>",
+   "src/main/java/s/App.java": "package s;\n\nimport org.springframework.boot.SpringApplication;\n\n@SpringBootApplication\npublic class App {\n  public static void main(String[] args) { SpringApplication.run(App.class, args); }\n}\n",
+   "src/main/java/s/Login.java": "package s;\n\nimport org.springframework.web.bind.annotation.*;\n\n@RestController\npublic class Login {\n  @PostMapping(\"/login\")\n  public String login() { return \"\"; }\n}\n"
+  }
+ },
+ {
+  "name": "command-that-waits-for-its-login",
+  "id": ".",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"ctl\", \"version\": \"1.0.0\", \"bin\": \"dist/index.js\", \"scripts\": {\"start\": \"node dist/index.js\", \"build\": \"tsup\"}}",
+   "src/index.ts": "import { login } from './callback';\nlogin();\n",
+   "src/callback.ts": "import http from 'node:http';\nexport function login() {\n  http.createServer((req, res) => res.end()).listen(4587);\n}\n"
+  }
+ },
+ {
+  "name": "versions-of-a-gradle-build",
+  "id": "bom",
+  "roles": [
+   "tooling"
+  ],
+  "files": {
+   "bom/build.gradle": "plugins {\n  id 'java-platform'\n}\n",
+   "api/build.gradle": "plugins { id \"java\" }\n",
+   "api/src/main/java/A.java": "class A {}\n"
+  }
+ },
+ {
+  "name": "electron-that-also-runs-tests",
+  "id": ".",
+  "roles": [
+   "desktop_app"
+  ],
+  "files": {
+   "package.json": "{\"name\": \"studio\", \"main\": \"dist/main.js\", \"scripts\": {\"aaa:test\": \"electron node_modules/vitest/vitest.mjs run\", \"electron:build\": \"pnpm build && pnpm electron-builder --config ./b.js\"}, \"devDependencies\": {\"electron\": \"40\"}}",
+   "src/main.ts": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "web-app-that-its-server-declares",
+  "id": "apps/web",
+  "roles": [
+   "web_app"
+  ],
+  "files": {
+   "apps/web/package.json": "{\"name\": \"@a/web\", \"private\": true, \"scripts\": {\"dev\": \"vite\"}, \"dependencies\": {\"react-dom\": \"19\"}}",
+   "apps/web/index.html": "<div id=root></div>",
+   "apps/web/src/a.tsx": "export const a = 1;\n",
+   "apps/server/package.json": "{\"name\": \"@a/server\", \"private\": true, \"scripts\": {\"start\": \"node s.js\"}, \"dependencies\": {\"express\": \"5\", \"@a/web\": \"workspace:*\"}}",
+   "apps/server/s.js": "const app = require('express')();\napp.get('/orders', (req, res) => res.send('ok'));\napp.listen(3000);\n"
+  }
+ },
+ {
+  "name": "command-line-program-with-a-daemon-library",
+  "id": "tool",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "daemon/Cargo.toml": "[package]\nname = \"daemon\"\nversion = \"1.0.0\"\n\n[dependencies]\ntonic = \"0.14\"\n",
+   "daemon/src/lib.rs": "use tonic::transport::Server;\n\npub fn run() {\n    Server::builder()\n        .add_service(a())\n        .serve(addr);\n}\n",
+   "tool/Cargo.toml": "[package]\nname = \"tool\"\nversion = \"1.0.0\"\n\n[dependencies]\nclap = \"4\"\ndaemon = { path = \"../daemon\" }\n",
+   "tool/src/main.rs": "fn main() {\n    daemon::run();\n}\n"
+  }
+ },
+ {
+  "name": "services-without-a-manifest",
+  "id": ".",
+  "roles": [
+   "unknown"
+  ],
+  "files": {
+   "src/agent/Dockerfile": "FROM python:3.14\n",
+   "src/agent/a.py": "from fastapi import FastAPI\n\napp = FastAPI()\n",
+   "src/web/package.json": "{\"name\":\"web\"}",
+   "src/web/a.js": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "plugin-built-as-a-program",
+  "id": "default-plugins/bar",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "Cargo.toml": "[workspace]\nmembers = [\"default-plugins/bar\"]\n",
+   "default-plugins/bar/Cargo.toml": "[package]\nname = \"bar\"\nversion = \"1.0.0\"\n",
+   "default-plugins/bar/src/main.rs": "fn main() {}\n"
+  }
+ },
+ {
+  "name": "loose-django",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "manage.py": "import sys\n\nif __name__ == \"__main__\":\n    run(sys.argv)\n",
+   "requirements.txt": "Django==6.0\n",
+   "hc/urls.py": "from django.urls import path\nfrom hc import views\n\nurlpatterns = [path(\"orders/\", views.orders)]\n",
+   "hc/views.py": "def orders(request):\n    return None\n",
+   "docker/compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n",
+   "hc/wsgi.py": "application = get()\n"
+  }
+ },
+ {
+  "name": "loose-flask",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "app.py": "from flask import Flask\n\napp = Flask(__name__)\n",
+   "requirements.txt": "flask\n",
+   "compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n"
+  }
+ },
+ {
+  "name": "loose-fastapi",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "api/main.py": "from fastapi import FastAPI\n\napp = FastAPI()\n\n\n@app.get(\"/orders\")\ndef orders():\n    return []\n",
+   "requirements.txt": "fastapi\n"
+  }
+ },
+ {
+  "name": "loose-php",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "public/index.php": "<?php echo 1;\n",
+   "src/A.php": "<?php class A {}\n",
+   "compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n"
+  }
+ },
+ {
+  "name": "loose-ruby",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "config.ru": "require_relative \"app\"\nrun App\n",
+   "app.rb": "class App\nend\n",
+   "compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n"
+  }
+ },
+ {
+  "name": "loose-sinatra",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "app.rb": "require 'sinatra'\n\nget('/orders') { '[]' }\n"
+  }
+ },
+ {
+  "name": "loose-node",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "server.js": "const http = require('http');\nhttp.createServer((q, r) => r.end()).listen(3000);\n",
+   "compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n"
+  }
+ },
+ {
+  "name": "loose-go-server",
+  "id": ".",
+  "roles": [
+   "server"
+  ],
+  "files": {
+   "main.go": "package main\n\nimport \"net/http\"\n\nfunc main() { http.ListenAndServe(\":80\", nil) }\n"
+  }
+ },
+ {
+  "name": "loose-go-program",
+  "id": ".",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "main.go": "package main\n\nfunc main() {}\n",
+   "compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n"
+  }
+ },
+ {
+  "name": "loose-python-program",
+  "id": ".",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "convert.py": "import sys\n\nif __name__ == \"__main__\":\n    print(sys.argv)\n",
+   "compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n"
+  }
+ },
+ {
+  "name": "loose-ruby-program",
+  "id": ".",
+  "roles": [
+   "cli"
+  ],
+  "files": {
+   "convert.rb": "#!/usr/bin/env ruby\nputs 1\n",
+   "compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n"
+  }
+ },
+ {
+  "name": "loose-code-that-starts-nowhere",
+  "id": ".",
+  "roles": [
+   "unknown"
+  ],
+  "files": {
+   "lib/a.py": "a = 1\n",
+   "compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n"
+  }
+ },
+ {
+  "name": "images-with-scripts",
+  "id": ".",
+  "roles": [
+   "infrastructure"
+  ],
+  "files": {
+   "compose.yaml": "services:\n  db: {image: \"postgres:18\"}\n",
+   "scripts/seed.py": "if __name__ == \"__main__\":\n    print(1)\n",
+   "start.sh": "docker compose up\n"
+  }
+ },
+ {
+  "name": "helper-beside-components",
+  "id": ".",
+  "roles": [
+   "tooling",
+   "unknown"
+  ],
+  "files": {
+   "convert.py": "if __name__ == \"__main__\":\n    print(1)\n",
+   "web/package.json": "{\"name\":\"web\"}",
+   "web/a.js": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "template-for-others",
+  "id": "templates/next-app",
+  "roles": [
+   "example"
+  ],
+  "files": {
+   "templates/next-app/package.json": "{\"name\": \"next-app\", \"scripts\": {\"dev\": \"next dev\"}, \"dependencies\": {\"next\": \"16\"}}",
+   "templates/next-app/a.js": "export default 1;\n",
+   "package.json": "{\"name\":\"kit\",\"main\":\"i.js\"}",
+   "i.js": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "package-inside-a-template",
+  "id": "templates/mono/packages/ui",
+  "roles": [
+   "example"
+  ],
+  "files": {
+   "templates/mono/package.json": "{\"name\":\"mono\",\"private\":true,\"workspaces\":[\"apps/*\",\"packages/*\"]}",
+   "templates/mono/apps/web/package.json": "{\"name\":\"web\",\"scripts\":{\"dev\":\"next dev\"},\"dependencies\":{\"next\":\"16\",\"@workspace/ui\":\"*\"}}",
+   "templates/mono/apps/web/a.js": "import { b } from '../../packages/ui/b';\nb();\n",
+   "templates/mono/packages/ui/package.json": "{\"name\":\"@workspace/ui\",\"exports\":\"./b.js\"}",
+   "templates/mono/packages/ui/b.js": "export const b = () => 1;\n",
+   "package.json": "{\"name\":\"kit\",\"main\":\"i.js\"}",
+   "i.js": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "app-inside-a-template",
+  "id": "templates/mono/apps/web",
+  "roles": [
+   "example"
+  ],
+  "files": {
+   "templates/mono/package.json": "{\"name\":\"mono\",\"private\":true,\"workspaces\":[\"apps/*\",\"packages/*\"]}",
+   "templates/mono/apps/web/package.json": "{\"name\":\"web\",\"scripts\":{\"dev\":\"next dev\"},\"dependencies\":{\"next\":\"16\",\"@workspace/ui\":\"*\"}}",
+   "templates/mono/apps/web/a.js": "import { b } from '../../packages/ui/b';\nb();\n",
+   "templates/mono/packages/ui/package.json": "{\"name\":\"@workspace/ui\",\"exports\":\"./b.js\"}",
+   "templates/mono/packages/ui/b.js": "export const b = () => 1;\n",
+   "package.json": "{\"name\":\"kit\",\"main\":\"i.js\"}",
+   "i.js": "export const a = 1;\n"
+  }
+ },
+ {
+  "name": "template-of-a-create-package",
+  "id": "packages/create-kit/template-react",
+  "roles": [
+   "example"
+  ],
+  "files": {
+   "packages/create-kit/package.json": "{\"name\":\"create-kit\",\"bin\":\"i.js\"}",
+   "packages/create-kit/i.js": "#!/usr/bin/env node\n",
+   "packages/create-kit/template-react/package.json": "{\"name\":\"app\",\"scripts\":{\"dev\":\"vite\"},\"dependencies\":{\"react-dom\":\"19\"}}",
+   "packages/create-kit/template-react/index.html": "<div id=root></div>"
+  }
+ },
+ {
+  "name": "mails-in-templates-that-a-server-declares",
+  "id": "templates/mails",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "templates/mails/package.json": "{\"name\":\"@a/mails\",\"main\":\"i.js\"}",
+   "templates/mails/i.js": "export const mail = () => 1;\n",
+   "api/package.json": "{\"name\":\"api\",\"scripts\":{\"start\":\"node s.js\"},\"dependencies\":{\"@a/mails\":\"workspace:*\",\"express\":\"5\"}}",
+   "api/s.js": "const app = require('express')();\napp.get('/orders', (req, res) => res.send('ok'));\napp.listen(3000);\n"
+  }
+ },
+ {
+  "name": "mails-in-templates-that-a-server-imports",
+  "id": "templates/mails",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "templates/mails/package.json": "{\"name\":\"mails\",\"main\":\"i.js\"}",
+   "templates/mails/i.js": "export const mail = () => 1;\n",
+   "api/package.json": "{\"name\":\"api\",\"scripts\":{\"start\":\"node s.js\"}}",
+   "api/s.js": "import { mail } from '../templates/mails/i';\nmail();\n"
+  }
+ },
+ {
+  "name": "app-in-templates-that-compose-deploys",
+  "id": "templates/shop",
+  "roles": [
+   "web_app"
+  ],
+  "files": {
+   "templates/shop/package.json": "{\"name\": \"shop\", \"scripts\": {\"dev\": \"next dev\"}, \"dependencies\": {\"next\": \"16\"}}",
+   "templates/shop/a.js": "export default 1;\n",
+   "templates/shop/Dockerfile": "FROM node:26\n",
+   "compose.yaml": "services:\n  shop: {build: ./templates/shop}\n"
+  }
+ },
+ {
+  "name": "app-in-templates-that-the-top-starts",
+  "id": "templates/shop",
+  "roles": [
+   "web_app"
+  ],
+  "files": {
+   "templates/shop/package.json": "{\"name\": \"shop\", \"scripts\": {\"dev\": \"next dev\"}, \"dependencies\": {\"next\": \"16\"}}",
+   "templates/shop/a.js": "export default 1;\n",
+   "package.json": "{\"name\":\"root\",\"private\":true,\"workspaces\":[\"templates/*\"],\"scripts\":{\"start\":\"pnpm --filter shop start\"}}"
+  }
+ },
+ {
+  "name": "package-named-sandbox",
+  "id": "packages/sandbox",
+  "roles": [
+   "package"
+  ],
+  "files": {
+   "packages/sandbox/package.json": "{\"name\":\"sandbox\",\"exports\":\"./i.js\"}",
+   "packages/sandbox/i.js": "export const a = 1;\n"
+  }
+ }
+]

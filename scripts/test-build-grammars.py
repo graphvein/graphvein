@@ -30,7 +30,7 @@ def archive(name, link=False):
 
 def comparison_bundle(directory, prefix, changed_source=False):
     directory.mkdir()
-    for name in ("html", "angular", "c_sharp", "dart", "javascript", "typescript", "tsx"):
+    for name in ("html", "angular", "c_sharp", "dart", "javascript", "typescript", "tsx", "go"):
         count = 10 if name == "dart" else 11
         (directory / f"wasitter-{name}.wasm").write_bytes(b"\x00asm" + (prefix + b"lib.c\x00") * count)
         record = dict(grammar={"source_sha256": "changed" if changed_source else "same"},
@@ -59,7 +59,7 @@ class ComparisonChecks(unittest.TestCase):
             comparison_bundle(first, b"/tmp/tmpabcdefgh/")
             comparison_bundle(second, b"/tmp/tmpijklmnop/")
             result = comparison["compare"](first, second)
-            self.assertEqual([row["differing_bytes"] for row in result["modules"]], [88, 88, 88, 80, 88, 88, 88])
+            self.assertEqual([row["differing_bytes"] for row in result["modules"]], [88, 88, 88, 80, 88, 88, 88, 88])
             self.assertTrue(all(row["identical_after_temp_prefix_normalization"] for row in result["modules"]))
             third = Path(work) / "c"
             comparison_bundle(third, b"/opt/different-source/")
@@ -110,12 +110,12 @@ class BuildChecks(unittest.TestCase):
     def test_all_source_pins_present(self):
         data, rows = builder["manifest"]()
         self.assertEqual(len(data["grammars"]), 11)
-        self.assertEqual(len(rows), 7)
+        self.assertEqual(len(rows), 8)
 
     def test_patched_rows_checked(self):
         data, rows = builder["manifest"]()
         patched = {row["name"]: row for row in rows if row.get("patches")}
-        self.assertEqual(sorted(patched), ["javascript", "tsx", "typescript"])
+        self.assertEqual(sorted(patched), ["go", "javascript", "tsx", "typescript"])
         row = dict(patched["javascript"])
         row["patches"] = [dict(row["patches"][0], sha256="0" * 64)]
         with self.assertRaisesRegex(ValueError, "patch checksum"):

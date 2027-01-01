@@ -23,6 +23,7 @@ import { Items, MiddlewareGroup, MiddlewareItems, ResponseRow, type FieldsOf } f
 import { SECTION_TITLE, type ItemView, type SectionKey, type SectionView } from "@/sections/explorer/model";
 import { Incomplete } from "@/sections/explorer/reasons";
 import { ItemContext, NOUN, rowsOf, shapeAssumptions, size, split, unread } from "@/sections/explorer/shapeRows";
+import { formatCount } from "@/lib/count";
 
 const LINE = "m-0 text-[12.5px] leading-[22px] text-muted-foreground";
 
@@ -269,7 +270,7 @@ export function leftOut(views: readonly SectionView[]): { text: string; why: str
     for (const i of out) if (i.why !== null) why.set(i.why, [...(why.get(i.why) ?? []), v.key === "body" ? "request body" : i.name]);
     if (v.key === "body") {
       parts.push(items.length === out.length ? "the request body" : "part of the request body");
-    } else if (out.length < items.length) parts.push(`${String(out.length)} of ${String(items.length)} ${NOUN[v.key].many}`);
+    } else if (out.length < items.length) parts.push(`${formatCount(out.length)} of ${formatCount(items.length)} ${NOUN[v.key].many}`);
     else parts.push(out.length === 1 ? `the ${NOUN[v.key].one}` : `${out.length === 2 ? "both" : `all ${String(out.length)}`} ${NOUN[v.key].many}`);
   }
   if (parts.length === 0) return null;

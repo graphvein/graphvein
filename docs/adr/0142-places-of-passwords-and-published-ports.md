@@ -173,3 +173,14 @@ service hands its address to one base class that sends the requests.
 - Compose files are read one by one. An override that removes or adds a port, a
   profile that is not started and a firewall are not taken into account, nor is
   an env file that sets a variable with a default.
+
+## Revision 1 (2026-12-31, v0.4.5)
+
+**Status of this revision:** Accepted (delegated review, 2027-01-01)
+
+Places found by name have the confidence 0.6: 46 of 60 places held a password, a
+token or a key, chosen from what the count shows (code, build and deployment, without
+tests, examples and documentation) and judged by somebody who did not build the rules.
+The sample behind the 0.9 above held tests, too. Values whose own words say that they
+stand for one (`mock-api-key`, `NO-DEFINED`), names and references of a variable
+(`env(NAME)`) and examples that a script prints are no longer listed; the row SO-6 of the claim contract has the rule. A view hides them as before.

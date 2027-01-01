@@ -115,7 +115,7 @@ link. The number isn't a probability.
 <!-- site:status-table -->
 | Area | What is read | Measured evidence |
 |---|---|---|
-| Routes and their callers | Routes: Express, FastAPI, Axum, Go `net/http`, chi, gin, echo and gorilla/mux, annotated Spring MVC controllers, Next.js App Router and Pages Router API routes, Angular and Tauri commands. Procedures: tRPC ([tRPC](docs/extract/trpc.md)) and Effect RPC ([Effect RPC](docs/extract/effect-rpc.md)), with the calls that reach them. Request and response of Express, Next.js, FastAPI, Axum, Go and Spring MVC routes ([shapes](docs/extract/route-shape.md)). Calls: `fetch`, axios, Angular `HttpClient`, AngularJS `$http` calls of a page that nginx serves ([AngularJS](docs/extract/angularjs-http.md)), hey-api and Orval generated clients, the Supabase JS client, API client classes and `useSWR`, with Next.js `NEXT_PUBLIC_*` path values from committed env files; calls in documentation examples are counted apart from production code ([routes](docs/extract/routes.md), [clients](docs/extract/clients.md), [documentation scope](docs/extract/documentation-scope.md)). Outgoing calls of server code: Go `net/http`, Python `requests`, `httpx`, `aiohttp` and `urllib`, Rust `reqwest`, `ureq` and hyper, and Node.js clients, linked to another service's routes where Compose, environment files, Dockerfiles or Kubernetes manifests prove the service, through nginx, Traefik, Envoy and Ingress gateways, or where you name a folder's service and list its address; public hosts become external systems ([service identity](docs/extract/service-identity.md)). | Route-to-caller links on three open-source repositories (langflow, owncast, seerr): 1,412 links checked one by one against the source code, all correct (the first measurement found 22 false links, 94.6%, since fixed). Not every call gets a link: between 87% and 96% in these projects, counted from their source ([counts and reasons](docs/evidence/link-precision.md#how-many-calls-are-linked)). The recall figures published before v0.4.3 left out calls and were too high ([correction](docs/evidence/link-precision.md#correction-of-the-earlier-recall-figures)). Links of outgoing server calls and between services are not checked yet, apart from 9 service links of one public demo ([link precision](docs/evidence/link-precision.md)). |
+| Routes and their callers | Routes: Express, FastAPI, Axum, Go `net/http`, chi, gin, echo and gorilla/mux, annotated Spring MVC controllers, Next.js App Router and Pages Router API routes, Angular, Tauri commands and the messages of Electron apps ([Electron](docs/extract/electron-ipc.md)). Procedures: tRPC ([tRPC](docs/extract/trpc.md)) and Effect RPC ([Effect RPC](docs/extract/effect-rpc.md)), with the calls that reach them. Request and response of Express, Next.js, FastAPI, Axum, Go and Spring MVC routes ([shapes](docs/extract/route-shape.md)). Calls: `fetch`, axios, Angular `HttpClient`, AngularJS `$http` calls of a page that nginx serves ([AngularJS](docs/extract/angularjs-http.md)), hey-api and Orval generated clients, the Supabase JS client, API client classes and `useSWR`, with Next.js `NEXT_PUBLIC_*` path values from committed env files; calls in documentation examples are counted apart from production code ([routes](docs/extract/routes.md), [clients](docs/extract/clients.md), [documentation scope](docs/extract/documentation-scope.md)). Outgoing calls of server code: Go `net/http`, Python `requests`, `httpx`, `aiohttp` and `urllib`, Rust `reqwest`, `ureq` and hyper, and Node.js clients, linked to another service's routes where Compose, environment files, Dockerfiles or Kubernetes manifests prove the service, through nginx, Traefik, Envoy and Ingress gateways, or where you name a folder's service and list its address; public hosts become external systems ([service identity](docs/extract/service-identity.md)). | Route-to-caller links on three open-source repositories (langflow, owncast, seerr): 1,412 links checked one by one against the source code, all correct (the first measurement found 22 false links, 94.6%, since fixed). Not every call gets a link: between 87% and 96% in these projects, counted from their source ([counts and reasons](docs/evidence/link-precision.md#how-many-calls-are-linked)). The recall figures published before v0.4.3 left out calls and were too high ([correction](docs/evidence/link-precision.md#correction-of-the-earlier-recall-figures)). Links of outgoing server calls and between services are not checked yet, apart from 9 service links of one public demo ([link precision](docs/evidence/link-precision.md)). |
 | TypeScript and JavaScript call binding | Calls to functions, classes and object members by name, with static dispatch; a call Graphvein cannot bind stays unresolved ([TypeScript resolution](docs/lang/typescript-resolution.md)). | 0 wrong call edges against the language's own scope analysis on 12 corpora: 11 public open-source repositories and Graphvein's own web UI ([call binding](docs/evidence/call-binding.md)). |
 | Schema | SQL migrations, judged under Postgres rules; models of SQLModel, SQLAlchemy (declarative, Core and Flask-SQLAlchemy), Prisma, Drizzle, Sequelize, TypeORM, Diesel and GORM; Supabase generated types; Alembic migrations in the forms audited, without assuming a dialect ([schema](docs/extract/schema.md), [Alembic](docs/extract/schema-alembic.md)). Which functions read or write a table: queries of sqlx, SQLModel, SQLAlchemy, Prisma, Drizzle and the Supabase JS client ([table access](docs/extract/table-access.md)), and which code calls a Supabase SQL function or edge function or uses a storage bucket ([Supabase](docs/extract/supabase.md)). | Where an oracle harness exists, facts are compared with the catalog of a real database, and a fact is marked checked only for a form the oracle compared. MySQL, SQL Server and CockroachDB facts are mapped, not checked ([known gaps](docs/known-gaps.md#schema)). |
 | Project linking | Calls in one repository linked to routes in another, labelled inferred with the assumption they rest on; a call several members could serve stays ambiguous until a `consumes` declaration settles it ([project](docs/cli/project.md)). | No separate measurement yet ([known gaps](docs/known-gaps.md#project-mode)). |
@@ -144,14 +144,24 @@ npm install -g graphvein
 Or try it without installing: `npx graphvein` opens the web UI, where you add
 a repository.
 
-Then connect your coding agent (Claude Code, Codex, OpenCode, T3 Code or
-Google Antigravity). This lists the agents it finds and the command that
-connects each; that command shows the change and asks first
-([connect](docs/cli/connect.md)):
+Then connect your coding agent (Claude Code, Codex, OpenCode, T3 Code,
+Google Antigravity, VS Code, Cline or Kilo Code). This lists the agents it
+finds and the command that connects each; that command shows the change and
+asks first ([connect](docs/cli/connect.md)):
 
 ```bash
 graphvein connect
 ```
+
+To update, install the latest version and index each repository once:
+
+```bash
+npm install -g graphvein@latest
+graphvein index
+```
+
+On Windows, first close your coding agents, and VS Code when it uses Graphvein,
+and stop `graphvein serve`: Windows cannot replace a program that is running.
 
 The npm package brings the same program as the archives below. It runs no
 install script and downloads nothing from another place, and the

@@ -73,7 +73,7 @@
           ],
           "resolution": "literal",
           "route": "route:legacy/app/api/head/route.ts#GET%20%2Fapi%2Fhead",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -231,7 +231,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/items/route.ts#GET%20%2Fapi%2Fitems",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -352,7 +352,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/items/route.ts#POST%20%2Fapi%2Fitems",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -515,7 +515,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/items/%5Bid%5D/route.ts#DELETE%20%2Fapi%2Fitems%2F%7Bid%7D",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -658,7 +658,7 @@
           ],
           "resolution": "literal",
           "route": "route:legacy/app/%28shop%29/api/items/%5Bid%5D/route.ts#GET%20%2Fapi%2Fitems%2F%7Bid%7D",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -802,7 +802,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/items/%5Bid%5D/route.ts#PATCH%20%2Fapi%2Fitems%2F%7Bid%7D",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -956,7 +956,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/items/%5Bid%5D/route.ts#PUT%20%2Fapi%2Fitems%2F%7Bid%7D",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1124,7 +1124,7 @@
           ],
           "resolution": "literal",
           "route": "route:legacy/app/api/mixed/route.ts#POST%20%2Fapi%2Fmixed",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1261,7 +1261,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/%40modal/api/slot/route.ts#HEAD%20%2Fapi%2Fslot",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1384,7 +1384,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/%40modal/api/slot/route.ts#OPTIONS%20%2Fapi%2Fslot",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1527,7 +1527,7 @@
           ],
           "resolution": "literal",
           "route": "route:web/app/api/star/route.ts#GET%20%2Fapi%2Fstar",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1674,7 +1674,7 @@
           ],
           "resolution": "literal",
           "route": "route:mono/apps/admin/app/api/stats/route.ts#GET%20%2Fapi%2Fstats",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1832,7 +1832,7 @@
           ],
           "resolution": "literal",
           "route": "route:blog/src/app/api/posts/route.ts#GET%20%2Fapi%2Fposts",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1966,7 +1966,7 @@
           ],
           "resolution": "literal",
           "route": "route:blog/src/app/api/tags/route.page.tsx#GET%20%2Fapi%2Ftags",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2108,7 +2108,7 @@
           ],
           "resolution": "set_by_you",
           "route": "route:docs/app/api/search/route.js#GET%20%2Fapi%2Fsearch",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2263,7 +2263,7 @@
           ],
           "resolution": "literal",
           "route": "route:proxy/app/api/dest/route.ts#GET%20%2Fapi%2Fdest",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2421,7 +2421,7 @@
           ],
           "resolution": "literal",
           "route": "route:proxy/app/api/items/%5Bid%5D/route.ts#GET%20%2Fapi%2Fitems%2F%7Bid%7D",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2544,7 +2544,7 @@
           ],
           "resolution": "literal",
           "route": "route:proxy/app/api/real/route.ts#GET%20%2Fapi%2Freal",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2681,7 +2681,7 @@
           ],
           "resolution": "literal",
           "route": "route:proxy/app/api/static/route.ts#GET%20%2Fapi%2Fstatic",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2838,7 +2838,7 @@
           ],
           "resolution": "literal",
           "route": "route:proxy/app/api/things/%5Bid%5D/route.ts#GET%20%2Fapi%2Fthings%2F%7Bid%7D",
-          "rule": "Next.js routes, NX rows (ADR 0077)",
+          "rule": "Next.js routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -2961,12 +2961,12 @@
       "may_be_shadowed": 0,
       "operations": 20,
       "path_keys": 19,
-      "production_routes": 30,
-      "routes": 30,
+      "production_routes": 31,
+      "routes": 31,
       "set_by_you": 1,
       "settings_default": 0,
       "unrepresentable": 6,
-      "unresolved": 0,
+      "unresolved": 1,
       "with_shape": 20
     },
     "excluded_test": {
@@ -3022,7 +3022,35 @@
         "route": "route:web/app/api/legacy/%5B...rest%5D/route.ts#GET%20%2Fapi%2Flegacy%2F%7B%2Arest%7D"
       }
     ],
-    "unresolved": [],
+    "unresolved": [
+      {
+        "assumptions": [
+          {
+            "from": "path_entry",
+            "id": "NX-V4",
+            "text": "no unread Next.js setting changes pageExtensions"
+          }
+        ],
+        "file": "odd/app/api/x/route.ts",
+        "keys": [
+          "route:odd/app/api/x/route.ts#GET%20%2Fapi%2Fx",
+          "nextjs_base_path:odd"
+        ],
+        "line": 1,
+        "method": "GET",
+        "pattern": "/api/x",
+        "reason": "unresolved_base",
+        "route": "route:odd/app/api/x/route.ts#GET%20%2Fapi%2Fx",
+        "templates_after_base": [
+          "/api/x"
+        ],
+        "unknown": {
+          "part": "base_path",
+          "project": "odd",
+          "text": "Graphvein could not read the configuration in odd/next.config.mjs, which can set a basePath"
+        }
+      }
+    ],
     "user_values": [
       {
         "key": "nextjs_base_path:docs",

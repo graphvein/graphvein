@@ -11,6 +11,23 @@ import (
 // the values schema version 7 masked (ADR 0122).
 const cleanVersion = 1
 
+// compactFrom is how many bytes of free pages make a compaction worth it.
+const compactFrom = 16 << 20
+
+// compact writes the database anew without its free pages. busy says that
+// a reader still uses the file as it was.
+func compact(ctx context.Context, db *sql.DB) (busy bool, err error) {
+	if _, err := db.ExecContext(ctx, "VACUUM"); err != nil {
+		return false, err
+	}
+	// Without WAL the row reports -1 frames and not busy.
+	var readers, frames, done int
+	if err := db.QueryRowContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)").Scan(&readers, &frames, &done); err != nil {
+		return false, err
+	}
+	return readers != 0, nil
+}
+
 // emptyDatabase reports a database without any table.
 func emptyDatabase(ctx context.Context, db *sql.DB) (bool, error) {
 	var n int
@@ -31,15 +48,11 @@ func cleanFreePages(ctx context.Context, db *sql.DB, path string, fresh bool) {
 	}
 	if err := func() error {
 		if !fresh {
-			if _, err := db.ExecContext(ctx, "VACUUM"); err != nil {
+			busy, err := compact(ctx, db)
+			if err != nil {
 				return err
 			}
-			// Without WAL the row reports -1 frames and not busy.
-			var busy, frames, done int
-			if err := db.QueryRowContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)").Scan(&busy, &frames, &done); err != nil {
-				return err
-			}
-			if busy != 0 {
+			if busy {
 				return fmt.Errorf("another process is reading the store")
 			}
 		}

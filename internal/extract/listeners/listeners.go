@@ -60,21 +60,21 @@ func Link(in Input) []contract.Node {
 		}
 		for _, fn := range g.Go.Routes.Funcs {
 			for _, c := range fn.Calls {
-				if port, ok := goPort(c.Call, name); ok {
-					out = append(out, node(in, file, c.Span.StartLine, port, "", "http.ListenAndServe in "+file))
+				if port, call, ok := goPort(c.Call, name); ok {
+					out = append(out, node(in, file, c.Span.StartLine, port, "", "http."+call+" in "+file))
 				}
 			}
 			for _, b := range fn.Bindings {
 				for _, v := range b.Values {
-					if port, ok := goPort(v, name); ok {
-						out = append(out, node(in, file, b.Span.StartLine, port, "", "http.ListenAndServe in "+file))
+					if port, call, ok := goPort(v, name); ok {
+						out = append(out, node(in, file, b.Span.StartLine, port, "", "http."+call+" in "+file))
 					}
 				}
 			}
 			for _, b := range fn.Returns {
 				for _, v := range b.Values {
-					if port, ok := goPort(v, name); ok {
-						out = append(out, node(in, file, b.Span.StartLine, port, "", "http.ListenAndServe in "+file))
+					if port, call, ok := goPort(v, name); ok {
+						out = append(out, node(in, file, b.Span.StartLine, port, "", "http."+call+" in "+file))
 					}
 				}
 			}
@@ -185,24 +185,24 @@ func netHTTP(list []facts.Import) string {
 }
 
 // goPort is the port of http.ListenAndServe(":<number>", ...) or
-// ListenAndServeTLS, also inside log.Fatal(...).
-func goPort(e facts.GoExpr, name string) (string, bool) {
+// ListenAndServeTLS, also inside log.Fatal(...). call names the function.
+func goPort(e facts.GoExpr, name string) (port, call string, ok bool) {
 	if e.Kind != facts.GoCall || e.Callee == nil {
-		return "", false
+		return "", "", false
 	}
 	c := e.Callee
 	if c.Kind == facts.GoSelector && (c.Name == "ListenAndServe" || c.Name == "ListenAndServeTLS") && c.Object != nil && c.Object.Kind == facts.GoIdentifier && c.Object.Name == name {
 		if len(e.Args) > 1 && e.Args[0].Kind == facts.GoString {
 			if i := strings.LastIndex(e.Args[0].Value, ":"); i >= 0 && isPort(e.Args[0].Value[i+1:]) {
-				return e.Args[0].Value[i+1:], true
+				return e.Args[0].Value[i+1:], c.Name, true
 			}
 		}
-		return "", false
+		return "", "", false
 	}
 	for _, a := range e.Args {
-		if p, ok := goPort(a, name); ok {
-			return p, true
+		if p, f, ok := goPort(a, name); ok {
+			return p, f, true
 		}
 	}
-	return "", false
+	return "", "", false
 }

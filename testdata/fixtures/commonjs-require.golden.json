@@ -1,4 +1,5 @@
 [
+  "calls file:app/shadow.js#app%2Fshadow.js -\u003e function:app/shadow.js#require @3",
   "calls function:app/controllers/balance.js#balanceController -\u003e function:app/controllers/balance.js#local @9",
   "calls function:app/controllers/balance.js#balanceController -\u003e function:app/models/balance.js#findBalance @7 inferred 0.9",
   "calls function:app/controllers/balance.js#balanceController -\u003e function:app/util.js#helper @8",

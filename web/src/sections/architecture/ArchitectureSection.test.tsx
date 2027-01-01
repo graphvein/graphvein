@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { parseArchitecture } from "@/api/architecture";
@@ -61,6 +61,9 @@ beforeAll(() => {
   }
 });
 
+/** The address of a chain that starts at a function, not at a component. */
+const START = "route:api/items.py#GET%20%2Fitems";
+
 const SLOW = { timeout: 8000 };
 
 const LOADING: StatusView = { kind: "loading" };
@@ -86,198 +89,135 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     setHash("#/architecture");
   });
 
-  it("draws the map with the Hidden note and the level tag", async () => {
+  const box = (id: string) => document.querySelector<HTMLElement>(`[data-box="${id}"]`);
+  const drawn = async (id: string) => {
+    await waitFor(() => {
+      expect(box(id)).not.toBeNull();
+    }, SLOW);
+    const el = box(id);
+    if (el === null) throw new Error(id);
+    return el;
+  };
+
+  it("draws the layers with the role of each component", async () => {
     const requests = renderSection("components");
-    await screen.findByTestId("arch-map", {}, SLOW);
-    await waitFor(() => {
-      expect(document.querySelector('[data-layout="ok"]')).not.toBeNull();
-    }, SLOW);
-    // The layout can finish before the map draws its cards; under load
-    // the cards come a render later, so wait for one instead of assuming
-    // it is there.
-    await waitFor(() => {
-      expect(document.querySelector('[data-arch-card="c:web"]')).not.toBeNull();
-    }, SLOW);
-    expect(requests).toContain("overview production");
-    expect(screen.getByTestId("hidden-note").textContent).toBe("Hidden: tests 1 component · docs 1 component · configured 1");
+    const api = await drawn("c:api");
+    expect(requests).toEqual(["overview production"]);
+    expect(api.getAttribute("aria-label")).toMatch(/^api, Server, \d+ routes?/);
+    // No fact says what web is: one call never makes it a client.
+    expect((await drawn("c:web")).dataset["role"]).toBe("unknown");
     expect(screen.getByTestId("arch-crumbs").textContent).toContain("L1Architecture");
-    // The minimap shows above 12 cards (C1); AG-RF's unassigned root card
-    // (CK7, no longer folded) is one of them.
-    await waitFor(() => {
-      const shown = Number(screen.getByTestId("arch-map").getAttribute("data-cards"));
-      expect(document.querySelector(".react-flow__minimap") !== null).toBe(shown > 12);
-    }, SLOW);
-    // Libraries are in the band by default (AG4 as revised by T067).
-    expect(document.querySelector("[data-arch-band]")).not.toBeNull();
-    expect(document.querySelector('[data-arch-card="lib:shared"]')).not.toBeNull();
+    expect(screen.getByTestId("layer-view").getAttribute("data-view")).toBe("components");
+    // Documentation is off the map until its switch is on.
+    expect(box("c:docs")).toBeNull();
+    // A package is an entry with its dependents.
+    expect(box("c:shared")).not.toBeNull();
+    // The old map and its hidden note are gone.
+    expect(screen.queryByTestId("arch-map")).toBeNull();
+    expect(screen.queryByTestId("hidden-note")).toBeNull();
   });
 
-  it("selects a library chip: its users and uses in the inspector, no chain", async () => {
+  it("selects a package: who uses it, without a request for its chain, and moves nothing", async () => {
     const requests = renderSection("components");
-    await waitFor(() => {
-      expect(document.querySelector('[data-arch-card="lib:shared"]')).not.toBeNull();
-    }, SLOW);
-    act(() => {
-      document.querySelector<HTMLButtonElement>('[data-arch-card="lib:shared"]')?.click();
-    });
-    const insp = await screen.findByTestId("inspector", {}, SLOW);
-    expect(insp.getAttribute("data-kind")).toBe("library");
-    expect(within(insp).getByTestId("library-used-by").textContent).toContain("web");
-    expect(insp.textContent).not.toMatch(/unused/i);
-    expect(parseArchParams(window.location.hash)).toMatchObject({ node: "lib:shared", chain: null });
+    const entry = await drawn("c:shared");
+    const places = () => [...document.querySelectorAll<HTMLElement>("[data-box]")].map((e) => [e.dataset["box"], e.style.left, e.style.top, e.style.width, e.style.height].join(" "));
+    const before = places();
+    fireEvent.click(entry);
+    const panel = await screen.findByTestId("layer-panel", {}, SLOW);
+    expect(within(panel).getByTestId("layer-steps").textContent).toContain("web");
+    expect(panel.textContent).not.toMatch(/unused/i);
+    expect(parseArchParams(window.location.hash).node).toBe("c:shared");
     expect(requests.some((r) => r.startsWith("chain shared"))).toBe(false);
-    // The card using it stays lit, the others dim.
-    expect(document.querySelector('[data-arch-card="c:web"]')?.getAttribute("data-dim")).toBeNull();
-    // The band names the selection's marks (T072).
-    expect(document.querySelector("[data-arch-band]")?.textContent).toContain("selected: ↑ 1 use it · ↓ it uses 0 · stored counts");
+    expect(places()).toEqual(before);
+    // Esc closes it.
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(parseArchParams(window.location.hash).node).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByTestId("layer-panel")).toBeNull();
+    });
   });
 
-  it("selecting a card marks its libraries' chips with the stored counts (T072)", async () => {
-    renderSection("components");
-    await waitFor(() => {
-      expect(document.querySelector('[data-arch-card="lib:shared"]')).not.toBeNull();
-    }, SLOW);
-    const chip = () => document.querySelector('[data-arch-card="lib:shared"]');
-    expect(chip()?.getAttribute("data-mark")).toBeNull();
-    act(() => {
-      document.querySelector<HTMLElement>('[data-arch-card="c:web"]')?.click();
-    });
-    await waitFor(() => {
-      expect(chip()?.getAttribute("data-mark")).toBe("used");
-    }, SLOW);
-    expect(chip()?.textContent).toContain("↓2");
-    expect(document.querySelector("[data-arch-band]")?.textContent).toContain("selected card uses ↓ 1 · stored counts");
-  });
-
-  it("lights a chip's band lines under the pointer and on keyboard focus (T072)", async () => {
-    renderSection("components");
-    await waitFor(() => {
-      expect(document.querySelector('[data-arch-line][data-band="card"]')).not.toBeNull();
-    }, SLOW);
-    const line = () => document.querySelector('[data-arch-line][data-band="card"]');
-    const chip = document.querySelector<HTMLElement>('[data-arch-card="lib:shared"]');
-    expect(line()?.getAttribute("data-lit")).toBeNull();
-    act(() => {
-      chip?.focus();
-    });
-    await waitFor(() => {
-      expect(line()?.getAttribute("data-lit")).toBe("true");
-    }, SLOW);
-    act(() => {
-      chip?.blur();
-    });
-    await waitFor(() => {
-      expect(line()?.getAttribute("data-lit")).toBeNull();
-    }, SLOW);
-    const card = chip?.parentElement;
-    if (card === null || card === undefined) throw new Error("no chip wrapper");
-    fireEvent.mouseEnter(card);
-    await waitFor(() => {
-      expect(line()?.getAttribute("data-lit")).toBe("true");
-    }, SLOW);
-    fireEvent.mouseLeave(card);
-    await waitFor(() => {
-      expect(line()?.getAttribute("data-lit")).toBeNull();
-    }, SLOW);
-  });
-
-  it("shows tests with the all scope and hides the band with the Libraries toggle", async () => {
+  it("shows tests with the all scope and leaves packages out with their switch", async () => {
     const requests = renderSection("components");
-    await screen.findByTestId("arch-map", {}, SLOW);
+    await drawn("c:shared");
     fireEvent.click(screen.getByRole("button", { name: /^Tests/ }));
     expect(parseArchParams(window.location.hash).show).toMatchObject({ tests: true, libraries: true });
     await waitFor(() => {
       expect(requests).toContain("overview all");
     }, SLOW);
-    await waitFor(() => {
-      expect(document.querySelector('[data-arch-card="lib:shared"]')).not.toBeNull();
-    }, SLOW);
-    expect(document.querySelector('[data-arch-card="c:e2e"]')).not.toBeNull();
-    // Above 12 cards the minimap shows (C1); band chips are not cards.
-    const cards = Number(screen.getByTestId("arch-map").getAttribute("data-cards"));
-    expect(cards).toBe(11);
-    expect(document.querySelector(".react-flow__minimap")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^Libraries/ }));
+    await drawn("c:e2e");
+    fireEvent.click(screen.getByRole("button", { name: /^Packages/ }));
     expect(window.location.hash).toContain("nolibraries");
     await waitFor(() => {
-      expect(document.querySelector("[data-arch-band]")).toBeNull();
+      expect(box("c:shared")).toBeNull();
     }, SLOW);
-    expect(screen.getByTestId("hidden-note").textContent).toContain("libraries 7");
   });
 
-  it("selects a line: strip, each cell's source and the evidence", async () => {
+  it("selects a link by its number: protocol, login, TLS and evidence", async () => {
     renderSection("synthetic");
-    await waitFor(() => {
-      expect(document.querySelector("[data-arch-chip]")).not.toBeNull();
+    await drawn("c:app");
+    const count = await waitFor(() => {
+      const c = document.querySelector<HTMLElement>("[data-count][data-kind='ipc'], .gvl-k-ipc[data-count]") ?? [...document.querySelectorAll<HTMLElement>("[data-count]")].find((e) => /IPC/.test(e.getAttribute("aria-label") ?? "")) ?? null;
+      if (c === null) throw new Error([...document.querySelectorAll("[data-count]")].map((e) => e.outerHTML.slice(0, 200)).join("\n"));
+      return c;
     }, SLOW);
-    const chip = document.querySelector<HTMLButtonElement>('[data-arch-chip="e:c:app|c:ui"]');
-    expect(chip).not.toBeNull();
-    act(() => {
-      chip?.click();
-    });
-    const insp = await screen.findByTestId("inspector", {}, SLOW);
-    expect(insp.getAttribute("data-kind")).toBe("link");
-    expect(within(insp).getByTestId("strip").textContent).toBe("Tauri IPCauth ?n/a, in-app");
-    expect(within(insp).getByTestId("cell-Auth").textContent).toContain("unknown:");
-    // Focus dimming: cards off the selected line are dimmed.
-    expect(document.querySelector('[data-arch-card="c:svc"]')?.getAttribute("data-dim")).toBe("true");
-    expect(document.querySelector('[data-arch-card="c:ui"]')?.getAttribute("data-dim")).toBeNull();
+    fireEvent.click(count);
+    const panel = await screen.findByTestId("layer-panel", {}, SLOW);
+    expect(panel.getAttribute("data-kind")).toBe("link");
+    expect(panel.textContent).toContain("Tauri IPC");
+    expect(within(panel).getByTestId("evidence").children.length).toBeGreaterThan(0);
   });
 
-  it("shows deploy markers as text on a card and never as a line", async () => {
-    renderSection("synthetic");
-    await waitFor(() => {
-      expect(document.querySelector('[data-arch-card="c:svc"]')).not.toBeNull();
-    }, SLOW);
-    expect(document.querySelector('[data-arch-card="c:svc"] [data-testid="card-markers"]')?.textContent).toContain("Dockerfile svc/Dockerfile");
-    const lines = [...document.querySelectorAll("[data-arch-line]")].map((l) => l.getAttribute("data-type"));
-    // Five links, the link of the Compose service pay (a CM-S1
-    // component) to svc, and the remote procedure link (CE10).
-    expect(lines.filter((t) => t === "link")).toHaveLength(7);
-    // A Compose service's folder with no manifest is its own card (CM-S1),
-    // a deploy service when its code states no role (CK12).
-    expect(document.querySelector('[data-arch-card="c:queue"]')?.textContent).toContain("Deploy service");
-  });
-
-  it("draws an inferred-only CLI and MCP server as dashed inferred lines with the assumption chip (CK10, CK11)", async () => {
-    renderSection("entry-inferred");
-    await waitFor(() => {
-      expect(document.querySelector('[data-arch-card="c:go"] [data-testid="card-inferred-kind"]')).not.toBeNull();
-    }, SLOW);
-    const line = document.querySelector('[data-arch-card="c:go"] [data-testid="card-inferred-kind"]');
-    expect(line?.textContent).toContain("2 commands, all inferred");
-    expect(line?.getAttribute("title")).toContain("EA-3: The committed program starts");
-    expect(line?.querySelector('[data-testid="assumption-chip"]')).not.toBeNull();
-    expect(document.querySelector('[data-arch-card="c:py"] [data-testid="card-inferred-kind"]')?.textContent).toContain("1 tool, all inferred");
-  });
-
-  it("fact CLI and MCP components have no inferred line", async () => {
-    renderSection("entry");
-    await waitFor(() => {
-      expect(document.querySelector('[data-arch-card="c:go"]')).not.toBeNull();
-    }, SLOW);
-    expect(document.querySelector('[data-testid="card-inferred-kind"]')).toBeNull();
-  });
-
-  it("expands a component in place with its rows and selects a row", async () => {
-    setHash("#/architecture");
+  it("opens addresses written before the layered map: a package and a link", async () => {
+    setHash("#/architecture?node=lib%3Ashared");
     renderSection("components");
-    await waitFor(() => {
-      expect(document.querySelector('[data-arch-card="c:crates/app"]')).not.toBeNull();
-    }, SLOW);
-    fireEvent.click(screen.getByRole("button", { name: /^Expand t026-app/ }));
+    expect((await screen.findByTestId("layer-panel", {}, SLOW)).textContent).toContain("shared");
+    cleanup();
+    setHash("#/architecture?edge=e%3Ac%3Aapp%7Cc%3Aui");
+    renderSection("synthetic");
+    expect((await screen.findByTestId("layer-panel", {}, SLOW)).getAttribute("data-kind")).toBe("link");
+  });
+
+  it("shows a deployment file as a marker, and a Compose service as its own card", async () => {
+    renderSection("synthetic");
+    const svc = await drawn("c:svc");
+    expect(svc.querySelector('[data-mark="deploy"]')?.getAttribute("aria-label")).toContain("svc/Dockerfile");
+    // Row CR-D2: started from an image, no folder in the repository.
+    expect((await drawn("service:docs")).dataset["role"]).toBe("database");
+    expect((await drawn("service:proxy")).dataset["role"]).toBe("gateway");
+  });
+
+  it("opens a component in place with its rows and selects a row", async () => {
+    renderSection("components");
+    await drawn("c:crates/app");
+    fireEvent.click(screen.getByRole("button", { name: "Open app in place" }));
     expect(parseArchParams(window.location.hash).expanded).toBe("crates/app");
+    const drawer = await screen.findByTestId("layer-drawer", {}, SLOW);
     const row = await waitFor(() => {
-      const r = document.querySelector<HTMLButtonElement>('[data-row="node"]');
-      if (r === null) throw new Error("no row yet");
+      const r = drawer.querySelector<HTMLElement>('[data-arch-row]');
+      if (r === null) throw new Error(drawer.outerHTML.slice(0, 1500));
       return r;
     }, SLOW);
-    act(() => {
-      row.click();
+    fireEvent.click(row);
+    expect(parseArchParams(window.location.hash).item).toBe(row.getAttribute("data-arch-row"));
+  });
+
+  it("answers the keys: + zooms, 0 fits the map, Enter selects", async () => {
+    renderSection("components");
+    const api = await drawn("c:api");
+    const percent = () => Number.parseInt(screen.getByTestId("layer-percent").textContent, 10);
+    const fit = percent();
+    const map = screen.getByTestId("layer-map");
+    fireEvent.keyDown(map, { key: "+" });
+    await waitFor(() => {
+      expect(percent()).toBeGreaterThan(fit);
     });
-    expect(parseArchParams(window.location.hash).item).toBe(row.getAttribute("data-identity"));
-    expect((await screen.findByTestId("inspector", {}, SLOW)).getAttribute("data-kind")).toBe("item");
-    expect(screen.getByTestId("arch-crumbs").textContent).toMatch(/L2.*L3.*L4/);
+    fireEvent.keyDown(map, { key: "0" });
+    await waitFor(() => {
+      expect(percent()).toBe(fit);
+    });
+    fireEvent.keyDown(api, { key: "Enter" });
+    expect(parseArchParams(window.location.hash).node).toBe("c:api");
   });
 
   it("lists every link in the Links tab with the Not proven list", async () => {
@@ -288,20 +228,21 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     // the Compose service pay's link (CM-S1), and the remote procedure link
     // (CE10).
     expect(within(tab).getAllByTestId("link-row")).toHaveLength(9);
-    // 12 entries: the 7 compose services and the unmapped ingress fold into
+    // 12 entries, and the database docs and the gateway proxy on the map (row
+    // CR-D2): the 5 compose services and the unmapped ingress fold into
     // one collapsed group; db and cache, whose images AE2 ties to database
     // cards, are noted, not listed (AG-C2 fix (a)).
     // Closed at rest: the heading says how many there are.
     const section = within(tab).getByTestId("not-proven-section");
-    expect(section.textContent).toBe("Not proven · 14");
+    expect(section.textContent).toBe("Not proven · 12");
     fireEvent.click(within(section).getByRole("button"));
     const list = within(section).getByTestId("not-proven");
     expect(list.children.length).toBe(8);
     const group = within(list).getByTestId("deploy-group");
-    expect(group.textContent).toContain("Deploy services not tied to a component (7)");
+    expect(group.textContent).toContain("Deploy services not tied to a component (5)");
     expect(within(group).queryByTestId("deploy-group-entries")).toBeNull();
     fireEvent.click(within(group).getByRole("button"));
-    expect(within(group).getByTestId("deploy-group-entries").children).toHaveLength(7);
+    expect(within(group).getByTestId("deploy-group-entries").children).toHaveLength(5);
     expect(within(group).getByTestId("deploy-tied").textContent).toMatch(/cache \(deploy\/compose\.yml\).*db \(deploy\/compose\.yml\)/);
     // fix (c): the database card's name, not its raw identity.
     expect(list.textContent).not.toContain("database:");
@@ -310,17 +251,17 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     expect(within(tab).getAllByTestId("link-row").length).toBeGreaterThan(0);
   });
 
-  it("draws a row's chain in place, numbered, with the evidence chain on top of the inspector", async () => {
-    setHash(`#/architecture?chain=${encodeURIComponent("web")}&node=${encodeURIComponent("c:web")}`);
+  it("draws the chain of a function in place, numbered, with its evidence on top of the inspector", async () => {
+    setHash(`#/architecture?chain=${encodeURIComponent(START)}`);
     const requests = renderSection("components");
     const bar = await screen.findByTestId("chain-bar", {}, SLOW);
     await waitFor(() => {
-      expect(bar.textContent).toContain("Chain of web · 2 steps");
+      expect(bar.textContent).toContain("Chain of GET /items · 8 steps");
     }, SLOW);
-    expect(requests).toContain("chain web both");
+    expect(requests).toContain(`chain ${START} both`);
     const panel = screen.getByTestId("chain-panel");
     const steps = within(panel).getByTestId("chain-steps");
-    expect([...steps.querySelectorAll("[data-step]")].map((e) => e.getAttribute("data-step"))).toEqual(["1", "2"]);
+    expect([...steps.querySelectorAll("[data-step]")].map((e) => e.getAttribute("data-step"))).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
     // Selecting a member here selects it on the map too (the hash).
     act(() => {
       within(steps).getAllByRole("button", { pressed: false })[1]?.click();
@@ -362,7 +303,7 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
   });
 
   it("the chain's depth switch (T042): repository default, a remembered choice, the link's depth", async () => {
-    setHash(`#/architecture?chain=${encodeURIComponent("web")}&node=${encodeURIComponent("c:web")}`);
+    setHash(`#/architecture?chain=${encodeURIComponent(START)}`);
     const requests: string[] = [];
     const ui = <ArchitectureSection status={LOADING} client={fakeArchClient("components", requests, "components-all")} elk={elk} />;
     const first = render(<LabelProvider fetcher={() => Promise.resolve({ api_version: 0, labels: null, impact_depth: null, chain_depth: 8, error: null })}>{ui}</LabelProvider>);
@@ -372,58 +313,48 @@ describe("ArchitectureSection", { timeout: 20_000 }, () => {
     await waitFor(() => {
       expect(within(group).getByRole("radio", { name: "8" }).getAttribute("aria-checked")).toBe("true");
     }, SLOW);
-    expect(requests.filter((r) => r.startsWith("chain-depth"))).toEqual(["chain-depth web 8"]);
+    expect(requests.filter((r) => r.startsWith("chain-depth"))).toEqual([`chain-depth ${START} 8`]);
     expect(within(sw).getByText("Depth").getAttribute("title")).toContain("ui.chain_depth");
     act(() => {
       within(group).getByRole("radio", { name: "10" }).click();
     });
     await waitFor(() => {
-      expect(requests).toContain("chain-depth web 10");
+      expect(requests).toContain(`chain-depth ${START} 10`);
     }, SLOW);
     expect(localStorage.getItem("graphvein.chain-depth.v1")).toBe("10");
     expect(parseArchParams(window.location.hash).depth).toBe(10);
     first.unmount();
     // The remembered choice wins over the repository default.
-    setHash(`#/architecture?chain=${encodeURIComponent("web")}&node=${encodeURIComponent("c:web")}`);
+    setHash(`#/architecture?chain=${encodeURIComponent(START)}`);
     requests.length = 0;
     const second = render(<LabelProvider fetcher={() => Promise.resolve({ api_version: 0, labels: null, impact_depth: null, chain_depth: 8, error: null })}>{ui}</LabelProvider>);
     await waitFor(() => {
-      expect(requests).toContain("chain-depth web 10");
+      expect(requests).toContain(`chain-depth ${START} 10`);
     }, SLOW);
     second.unmount();
     // A link's depth wins for the page and is not stored.
-    setHash(`#/architecture?chain=${encodeURIComponent("web")}&node=${encodeURIComponent("c:web")}&depth=2`);
+    setHash(`#/architecture?chain=${encodeURIComponent(START)}&depth=2`);
     requests.length = 0;
     render(ui);
     await waitFor(() => {
-      expect(requests.filter((r) => r.startsWith("chain-depth"))).toEqual(["chain-depth web 2"]);
+      expect(requests.filter((r) => r.startsWith("chain-depth"))).toEqual([`chain-depth ${START} 2`]);
     }, SLOW);
     expect(localStorage.getItem("graphvein.chain-depth.v1")).toBe("10");
   });
 
   it("without a repository default or a choice the chain walks 6 steps", async () => {
-    setHash(`#/architecture?chain=${encodeURIComponent("web")}&node=${encodeURIComponent("c:web")}`);
+    setHash(`#/architecture?chain=${encodeURIComponent(START)}`);
     const requests = renderSection("components");
     await waitFor(() => {
-      expect(requests).toContain("chain-depth web 6");
+      expect(requests).toContain(`chain-depth ${START} 6`);
     }, SLOW);
   });
 
-  it("selecting a card requests its chain; Show in Links tab filters the ledger to it", async () => {
-    setHash("#/architecture");
-    const requests = renderSection("components");
-    const card = await screen.findByRole("button", { name: "Component web" }, SLOW);
-    act(() => {
-      card.click();
-    });
-    expect(parseArchParams(window.location.hash).chain).toBe("web");
-    await waitFor(() => {
-      expect(requests).toContain("chain web both");
-    }, SLOW);
-    const links = await screen.findByTestId("show-in-links", {}, SLOW);
-    act(() => {
-      links.click();
-    });
+  it("a selected component's links open in the Links tab, filtered to its steps", async () => {
+    renderSection("components");
+    fireEvent.click(await drawn("c:web"));
+    const panel = await screen.findByTestId("layer-panel", {}, SLOW);
+    fireEvent.click(within(panel).getByRole("button", { name: "Links" }));
     const tab = await screen.findByTestId("links-tab", {}, SLOW);
     expect(within(tab).getByTestId("links-chain-filter").textContent).toContain("web");
     const rows = within(tab).getAllByTestId("link-row");

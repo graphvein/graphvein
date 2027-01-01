@@ -75,6 +75,8 @@ export interface SourceView {
   lines: string[];
   cut_lines: number[];
   truncated: boolean;
+  /** "*" stands in these lines for a password or token that Graphvein hides. */
+  hidden: boolean;
   /** Null unless state is exact or text_match; the guard also drops it for
    * any other state, so a view can never draw it. */
   highlight: SourceHighlight | null;
@@ -170,6 +172,7 @@ export function parseSource(value: unknown): SourceResponse {
       lines,
       cut_lines: cut,
       truncated: bool(s, "truncated", `${p}.source`),
+      hidden: s.hidden === true,
       // Only exact and text_match may be drawn; a highlight next to any
       // other state (a server bug, or a future state) is dropped.
       highlight: HIGHLIGHT_STATES.includes(state) ? highlight : null,
@@ -193,6 +196,8 @@ export interface SourceParams {
   line?: number | null;
   /** The project member of the node; absent: the one selected. */
   repository?: string;
+  /** Asks for lines only while the file is the indexed one. */
+  unchanged?: boolean;
 }
 
 /** sourcePath builds the request path. */
@@ -200,7 +205,7 @@ export function sourcePath(p: SourceParams): string {
   const editor = p.editor !== undefined ? `&editor=${encodeURIComponent(p.editor)}` : "";
   const window = p.line === null ? "from=1" : `context=${String(p.context)}${p.line === undefined ? "" : `&line=${String(p.line)}`}`;
   const repository = p.repository === undefined ? "" : `&repository=${encodeURIComponent(p.repository)}`;
-  return `/api/v0/source?id=${encodeURIComponent(p.id)}&${window}${editor}${repository}`;
+  return `/api/v0/source?id=${encodeURIComponent(p.id)}&${window}${editor}${repository}${p.unchanged === true ? "&unchanged=1" : ""}`;
 }
 
 /** SourceClient is what the code peek requests; tests pass their own. */

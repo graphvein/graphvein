@@ -2,10 +2,10 @@ package clients
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
-	"os"
+	"io/fs"
 	"path"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -13,6 +13,7 @@ import (
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/lang/facts"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/outside"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -530,7 +531,7 @@ func LinkOrval(files map[string]facts.Facts, modules *typescript.ModuleResolver,
 	var edges []contract.Edge
 	duplicates := map[string]int{}
 	transportDiagnostics := map[string]bool{}
-	client := newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources))
+	client := r.withNextBases(newMatcher(routes, routesProof(files, modules, routes)).withNextOrigins(nextOrigins(sources)))
 	program := newPrograms(routes, sources, goPrograms)
 	var unplaced []func(talks talkers)
 	for _, file := range facts.Paths(files) {
@@ -670,7 +671,7 @@ func generatedAbsent(root, directory string, sources map[string][]byte) string {
 	if root == "" {
 		return "generated output " + directory + " has no scanned files"
 	}
-	if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(directory))); os.IsNotExist(err) {
+	if _, err := outside.Stat(root, directory); errors.Is(err, fs.ErrNotExist) {
 		return "generated output " + directory + " is absent (directory does not exist)"
 	}
 	if source := generatedIgnoreSource(directory, sources); source != "" {

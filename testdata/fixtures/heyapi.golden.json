@@ -8,9 +8,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "generated_client_missing",
+      "file": "absent/openapi-ts.config.mts",
+      "message": "absent/openapi-ts.config.mts: Hey API writes a client to absent/missing, which isn't in the repository. The calls of this client are missing.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "absent/openapi-ts.config.mts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "backend.py",
-      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "message": "6 calls could not be resolved without a type checker (external=1, unknown=5)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -23,8 +37,36 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "conditional/openapi-ts.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "conditional/settings.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "double/generated/sdk.gen.ts",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "double/openapi-ts.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "double/settings.ts",
+      "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -50,6 +92,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "fetch/openapi-ts.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "generated_client_override",
       "file": "main/app.ts",
       "message": "main/app.ts:2 invokes method:main/generated/sdk.gen.ts#Service.item with a client/baseURL/url override; generated request links describe the SDK default",
@@ -65,7 +114,35 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "main/openapi-ts.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "main/settings.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "preserved/generated/sdk.gen.ts",
+      "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "preserved/openapi-ts.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "preserved/settings.ts",
       "message": "1 calls could not be resolved without a type checker (external=0, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
@@ -129,6 +206,234 @@
       "provenance": "fact",
       "source": "file:main/app.ts#main%2Fapp.ts",
       "target": "method:main/generated/sdk.gen.ts#Service.slash",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "conditional/generated/client.gen.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 3,
+            "start_column": 22,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:conditional/generated/client.gen.ts#client",
+      "target": "function:conditional/generated/transport.ts#createClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "conditional/generated/client.gen.ts",
+          "span": {
+            "end_column": 74,
+            "end_line": 3,
+            "start_column": 35,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:conditional/generated/client.gen.ts#client",
+      "target": "function:conditional/generated/transport.ts#createConfig",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "double/generated/client.gen.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 3,
+            "start_column": 22,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:double/generated/client.gen.ts#client",
+      "target": "function:double/generated/transport.ts#createClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "double/generated/client.gen.ts",
+          "span": {
+            "end_column": 74,
+            "end_line": 3,
+            "start_column": 35,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:double/generated/client.gen.ts#client",
+      "target": "function:double/generated/transport.ts#createConfig",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "fetch/generated/client.gen.ts",
+          "span": {
+            "end_column": 77,
+            "end_line": 3,
+            "start_column": 22,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:fetch/generated/client.gen.ts#client",
+      "target": "function:fetch/generated/transport.ts#createClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "fetch/generated/client.gen.ts",
+          "span": {
+            "end_column": 76,
+            "end_line": 3,
+            "start_column": 35,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:fetch/generated/client.gen.ts#client",
+      "target": "function:fetch/generated/transport.ts#createConfig",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "main/generated/client.gen.ts",
+          "span": {
+            "end_column": 75,
+            "end_line": 3,
+            "start_column": 22,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:main/generated/client.gen.ts#client",
+      "target": "function:main/generated/transport.ts#createClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "main/generated/client.gen.ts",
+          "span": {
+            "end_column": 74,
+            "end_line": 3,
+            "start_column": 35,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:main/generated/client.gen.ts#client",
+      "target": "function:main/generated/transport.ts#createConfig",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "preserved/generated/client.gen.ts",
+          "span": {
+            "end_column": 81,
+            "end_line": 3,
+            "start_column": 22,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:preserved/generated/client.gen.ts#client",
+      "target": "function:preserved/generated/transport.ts#createClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "preserved/generated/client.gen.ts",
+          "span": {
+            "end_column": 80,
+            "end_line": 3,
+            "start_column": 35,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:preserved/generated/client.gen.ts#client",
+      "target": "function:preserved/generated/transport.ts#createConfig",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unproven/generated/client.gen.ts",
+          "span": {
+            "end_column": 80,
+            "end_line": 3,
+            "start_column": 22,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:unproven/generated/client.gen.ts#client",
+      "target": "function:unproven/generated/transport.ts#createClient",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "unproven/generated/client.gen.ts",
+          "span": {
+            "end_column": 79,
+            "end_line": 3,
+            "start_column": 35,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:unproven/generated/client.gen.ts#client",
+      "target": "function:unproven/generated/transport.ts#createConfig",
       "type": "edge"
     },
     {
@@ -2299,7 +2604,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -2322,8 +2627,59 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 1,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 5,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 43,
+              "end_line": 3,
+              "start_column": 1,
+              "start_line": 3
+            }
+          },
+          {
+            "caller": null,
+            "name": "post",
+            "span": {
+              "end_column": 40,
+              "end_line": 5,
+              "start_column": 1,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 43,
+              "end_line": 7,
+              "start_column": 1,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 43,
+              "end_line": 9,
+              "start_column": 1,
+              "start_line": 9
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 44,
+              "end_line": 11,
+              "start_column": 1,
+              "start_line": 11
+            }
+          }
+        ]
       },
       "content_hash": "sha256:092241be09da29c346edfefaa6dd7fc8dba8397202a8f0a29d6ca53430ae33e8",
       "file": "backend.py",
@@ -2420,7 +2776,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -2443,8 +2799,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "setConfig",
+            "span": {
+              "end_column": 64,
+              "end_line": 2,
+              "start_column": 13,
+              "start_line": 2
+            }
+          }
+        ]
       },
       "content_hash": "sha256:bb26eb0a5bedcfca8a4644735fab53fd2f92a7bc14024fd4bbbe3b535d1d5d3f",
       "file": "conditional/settings.ts",
@@ -2541,7 +2908,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -2564,8 +2931,29 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 2,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "setConfig",
+            "span": {
+              "end_column": 43,
+              "end_line": 2,
+              "start_column": 0,
+              "start_line": 2
+            }
+          },
+          {
+            "caller": null,
+            "name": "setConfig",
+            "span": {
+              "end_column": 43,
+              "end_line": 3,
+              "start_column": 0,
+              "start_line": 3
+            }
+          }
+        ]
       },
       "content_hash": "sha256:f717ea54646e4fc9c071aafd0efeba8d3ec077f801b0b43c0d21ae0d45d7bc07",
       "file": "double/settings.ts",
@@ -2662,7 +3050,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -2875,7 +3263,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -2898,8 +3286,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "setConfig",
+            "span": {
+              "end_column": 43,
+              "end_line": 2,
+              "start_column": 0,
+              "start_line": 2
+            }
+          }
+        ]
       },
       "content_hash": "sha256:c6d7832b469a48b881a615cc6c4f06ac72c6f1a0ee83aca6840384d3e73de482",
       "file": "main/settings.ts",
@@ -3018,7 +3417,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -3041,8 +3440,19 @@
       "attributes": {
         "precision": "precise",
         "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "setConfig",
+            "span": {
+              "end_column": 33,
+              "end_line": 2,
+              "start_column": 0,
+              "start_line": 2
+            }
+          }
+        ]
       },
       "content_hash": "sha256:4da724ac88b1161fcb608d935bb97150c398d7d549385a11320d5be7d36c8527",
       "file": "preserved/settings.ts",

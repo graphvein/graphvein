@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -33,6 +34,8 @@ var bridgeRowID = regexp.MustCompile(`^\|\s*((?:JR|PF|RR)[0-9]+)\s*\|`)
 type bridgesProjection struct {
 	Nodes []contract.Node
 	Edges []contract.Edge
+	// Unread are the messages of row RR6.
+	Unread []string
 }
 
 // indexBridges indexes the fixture twice (cold, then a warm replay that
@@ -84,6 +87,11 @@ func projectBridges(snapshot store.Snapshot) bridgesProjection {
 			p.Nodes = append(p.Nodes, n)
 		}
 	}
+	for _, d := range snapshot.Diagnostics {
+		if d.Code == typescript.CodePageRoutesUnread {
+			p.Unread = append(p.Unread, d.Message)
+		}
+	}
 	for _, e := range snapshot.Edges {
 		if e.Kind == "renders" || e.Kind == "passes_function" || e.Kind == "routes_to" || e.Kind == "contains" && strings.HasPrefix(e.Target, "ui_route:") {
 			p.Edges = append(p.Edges, e)
@@ -97,6 +105,12 @@ func projectBridges(snapshot store.Snapshot) bridgesProjection {
 func TestTypeScriptBridgesFixture(t *testing.T) {
 	p := indexBridges(t)
 	golden.Check(t, bridgesFixture+".golden.json", p)
+	if want := []string{
+		"src/wrapped-router.tsx:11: this page route has children that aren't read. They aren't listed.",
+		"src/wrapped-router.tsx:6: createHashRouter gets page routes that aren't read. They aren't listed.",
+	}; !slices.Equal(slices.Sorted(slices.Values(p.Unread)), want) {
+		t.Errorf("unread page routes %q, want %q", p.Unread, want)
+	}
 	has := map[string]bool{}
 	for _, e := range p.Edges {
 		has[e.Kind+" "+e.Source+" -> "+e.Target] = true

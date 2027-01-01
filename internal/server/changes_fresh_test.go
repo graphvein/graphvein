@@ -48,13 +48,17 @@ func TestChangesStateCache(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		first := st.freshness(ctx, opt, runs)
+		first := st.freshness(ctx, opt, runs, true)
 		if first.State != stateFresh {
 			t.Fatalf("freshness = %+v, want fresh", first)
 		}
-		// fileHashes three times read once; the check reads its own.
-		if cs.hashReads != 2 {
-			t.Fatalf("FileHashes reads = %d, want 2", cs.hashReads)
+		// fileHashes three times read once; the check reads its own, before
+		// and after the files.
+		if cs.hashReads != 3 {
+			t.Fatalf("FileHashes reads = %d, want 3", cs.hashReads)
+		}
+		if at := st.freshness(ctx, opt, runs, false); at.State != stateFresh || at.CheckedAt != first.CheckedAt {
+			t.Fatalf("without waiting, within the window: %+v", at)
 		}
 
 		path := filepath.Join(root, "server", "items.ts")
@@ -66,13 +70,16 @@ func TestChangesStateCache(t *testing.T) {
 		if err := os.WriteFile(path, append(data, []byte("\n// edited\n")...), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if again := st.freshness(ctx, opt, runs); again.State != stateFresh || again.CheckedAt != first.CheckedAt || cs.hashReads != 2 {
+		if again := st.freshness(ctx, opt, runs, true); again.State != stateFresh || again.CheckedAt != first.CheckedAt || cs.hashReads != 3 {
 			t.Fatalf("within the reuse window: %+v (reads %d), want the first check repeated", again, cs.hashReads)
 		}
 
 		// After the window the next request checks again.
 		st.checked = st.checked.Add(-freshnessReuse)
-		if stale := st.freshness(ctx, opt, runs); stale.State != stateStale || stale.ChangedCount == nil || *stale.ChangedCount != 1 {
+		if at := st.freshness(ctx, opt, runs, false); at.State != stateChecking || at.ChangedCount != nil || cs.hashReads != 3 {
+			t.Fatalf("without waiting, after the window: %+v (reads %d)", at, cs.hashReads)
+		}
+		if stale := st.freshness(ctx, opt, runs, true); stale.State != stateStale || stale.ChangedCount == nil || *stale.ChangedCount != 1 {
 			t.Fatalf("after the window: %+v, want stale with one changed file", stale)
 		}
 

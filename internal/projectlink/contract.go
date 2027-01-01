@@ -57,6 +57,7 @@ const (
 	RowLiteralOrigin     = "PL-R5"
 	RowNotDeclared       = "PL-R6"
 	RowServerSpec        = "PL-R12"
+	RowSpecUnplaced      = "PL-R17"
 	RowProviderUnindexed = "PL-R7"
 	RowNoCandidate       = "PL-R8"
 	RowUnknownPrefix     = "PL-R13"
@@ -90,6 +91,7 @@ var Rows = []Row{
 	{ID: RowLiteralOrigin, Status: StatusUnmatched},
 	{ID: RowNotDeclared, Status: StatusUnmatched},
 	{ID: RowServerSpec, Status: StatusUnmatched},
+	{ID: RowSpecUnplaced, Status: StatusUnmatched},
 	{ID: RowProviderUnindexed, Status: StatusIncomplete},
 	{ID: RowNoCandidate, Status: StatusUnmatched},
 	{ID: RowUnknownPrefix, Status: StatusUnproven},
@@ -123,6 +125,20 @@ func row(id string) Row {
 // server, so without a consumes entry it never links to another member's
 // route (T022 review).
 const ServerSpecReason = "spec of a server repository"
+
+// SpecUnplacedReason is the reason of a PL-R17 outcome: equal methods and
+// paths alone do not show that another member serves a description, because
+// a service and the gateway in front of it often share them. linked are the
+// members that the calls generated from the description are linked to.
+func SpecUnplacedReason(linked []string) string {
+	switch len(linked) {
+	case 0:
+		return "No call generated from this API description is linked to another repository, so its server is not known. If another repository serves it, name that repository under consumes in graphvein-project.yaml."
+	case 1:
+		return "The calls generated from this API description are linked to " + linked[0] + ", and Graphvein found no route for this operation there. If another repository serves it, name that repository under consumes in graphvein-project.yaml."
+	}
+	return "The calls generated from this API description are linked to " + strings.Join(linked[:len(linked)-1], ", ") + " and " + linked[len(linked)-1] + ", so its server is not known. Name the repository that serves it under consumes in graphvein-project.yaml."
+}
 
 // WithoutBaseReason is the reason of an outcome without a candidate whose
 // address matches routes only when its base address, which may hold a path,

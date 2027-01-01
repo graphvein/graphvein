@@ -99,7 +99,7 @@ func newTraversal(ctx context.Context, s store.Store, c *Comparison, depth int, 
 		w = &traverse.Walk{Depth: depth}
 	}
 	return &traversal{ctx: ctx, s: s, c: c, depth: depth, visited: map[string]*reached{},
-		untraversed: map[string]int{}, notExtracted: map[string]map[string]bool{},
+		untraversed: map[string]int{}, notExtracted: map[string]map[string]bool{}, byCall: traverse.Created{},
 		useTables: map[string]string{}, uses: map[string]map[string]bool{}, graphs: map[string]string{},
 		walker: w, hopped: map[string]bool{}}
 }

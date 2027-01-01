@@ -219,6 +219,7 @@ func TestModelTableList(t *testing.T) {
 		{"other type not read", nil, []contract.Diagnostic{{File: "a.rs", Code: "file_read"}}, both, "complete", []string{}},
 		{"directory not listed", nil, []contract.Diagnostic{{File: "pkg", Code: "scan_read"}}, both, "may_be_incomplete", []string{"python_scan_gap"}},
 		{"symlink", nil, []contract.Diagnostic{{File: "link", Code: "symlink"}}, both, "may_be_incomplete", []string{"python_scan_gap"}},
+		{"symlink to a document", nil, []contract.Diagnostic{{File: "docs/AGENTS.md", Code: "symlink"}}, both, "complete", []string{}},
 		{"ignore file", nil, []contract.Diagnostic{{File: ".gitignore", Code: "ignore_read"}}, both, "may_be_incomplete", []string{"python_scan_gap"}},
 		{"invalid path", nil, []contract.Diagnostic{{Code: "invalid_path"}}, both, "may_be_incomplete", []string{"python_scan_gap"}},
 		{"too large other type", []contract.Diagnostic{{File: "b.rs", Code: "file_too_large"}}, nil, both, "complete", []string{}},

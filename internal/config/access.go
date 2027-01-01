@@ -17,6 +17,19 @@ type Access struct {
 	Checks []AccessCheck
 	// Open are routes the user marked as open on purpose.
 	Open []AccessOpen
+	// Tables are objects the user named as the permissions of its procedures
+	// or routes (ADR 0154).
+	Tables []AccessTable
+}
+
+// AccessTable is one access.tables entry: the constant Table in File, whose
+// keys are procedures or routes and whose values are what a caller needs. The
+// values of Open need no login.
+type AccessTable struct {
+	Table string   `json:"table"`
+	File  string   `json:"file"`
+	Open  []string `json:"open,omitempty"`
+	Line  int      `json:"-"`
 }
 
 // AccessCheck is one access.checks entry.
@@ -51,8 +64,8 @@ func decodeAccess(n *yaml.Node) (Access, error) {
 	seen := map[string]bool{}
 	for i := 0; i+1 < len(n.Content); i += 2 {
 		k, v := n.Content[i], n.Content[i+1]
-		if k.Kind != yaml.ScalarNode || k.Tag != "!!str" || k.Value != "checks" && k.Value != "open" {
-			return a, fmt.Errorf("line %d: unknown access key %s (expected checks and open)", k.Line, k.Value)
+		if k.Kind != yaml.ScalarNode || k.Tag != "!!str" || k.Value != "checks" && k.Value != "open" && k.Value != "tables" {
+			return a, fmt.Errorf("line %d: unknown access key %s (expected checks, open and tables)", k.Line, k.Value)
 		}
 		if seen[k.Value] {
 			return a, fmt.Errorf("line %d: duplicate access key %s", k.Line, k.Value)
@@ -66,6 +79,18 @@ func decodeAccess(n *yaml.Node) (Access, error) {
 		}
 		entries := map[string]int{}
 		for _, item := range v.Content {
+			if k.Value == "tables" {
+				t, err := decodeAccessTable(item)
+				if err != nil {
+					return a, err
+				}
+				if at, dup := entries[t.File+"\x00"+t.Table]; dup {
+					return a, fmt.Errorf("line %d: access.tables lists %s of %s again (first at line %d)", item.Line, t.Table, t.File, at)
+				}
+				entries[t.File+"\x00"+t.Table] = item.Line
+				a.Tables = append(a.Tables, t)
+				continue
+			}
 			if k.Value == "checks" {
 				f, err := accessFields(item, "access.checks", []string{"function", "file"}, "hash")
 				if err != nil {
@@ -98,6 +123,37 @@ func decodeAccess(n *yaml.Node) (Access, error) {
 		}
 	}
 	return a, nil
+}
+
+// decodeAccessTable reads one access.tables entry.
+func decodeAccessTable(n *yaml.Node) (AccessTable, error) {
+	t := AccessTable{Line: n.Line}
+	plain := &yaml.Node{Kind: n.Kind, Tag: n.Tag, Line: n.Line, Column: n.Column}
+	for i := 0; n.Kind == yaml.MappingNode && i+1 < len(n.Content); i += 2 {
+		if n.Content[i].Value != "open" {
+			plain.Content = append(plain.Content, n.Content[i], n.Content[i+1])
+			continue
+		}
+		list := n.Content[i+1]
+		if list.Kind != yaml.SequenceNode || t.Open != nil {
+			return t, fmt.Errorf("line %d: access.tables open must be one list of values", list.Line)
+		}
+		for _, v := range list.Content {
+			if v.Kind != yaml.ScalarNode || v.Value == "" || len(v.Value) > maxAccessText || strings.ContainsAny(v.Value, "\x00\r\n") {
+				return t, fmt.Errorf("line %d: access.tables open holds values as the table writes them", v.Line)
+			}
+			t.Open = append(t.Open, v.Value)
+		}
+	}
+	f, err := stringFields(plain, "access.tables", []string{"table", "file"}, nil)
+	if err != nil {
+		return t, err
+	}
+	t.Table, t.File = f["table"], f["file"]
+	if err := CheckAccessCheck(AccessCheck{Function: t.Table, File: t.File}); err != nil {
+		return t, fmt.Errorf("line %d: %s", n.Line, strings.NewReplacer("access.checks function", "access.tables table", "access.checks", "access.tables").Replace(err.Error()))
+	}
+	return t, nil
 }
 
 // accessFields reads an entry with the fields of want and an optional one.

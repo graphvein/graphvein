@@ -207,7 +207,7 @@ const scenes = [
   {
     name: 'cli-gh-tree', repository: 'gh', crop: WINDOW,
     take: (v) => v.open('#/api?transport=cli'),
-    expect: ['109 commands', 'Found, but not read: 146 commands', 'handler function not confirmed', 'accessibility'],
+    expect: ['109 commands', '146 commands in', 'handler function not confirmed', 'accessibility'],
     caption: 'gh: 109 commands as one tree, and 146 more that were found but not read. No handler is claimed, since none is proven.',
     alt: 'The CLI tab of Graphvein on the GitHub CLI: the program gh and 109 of its cobra commands as a tree, with a line that says 146 more commands in 136 files were found but not read; each command is marked as registered only on some code paths and with its handler not confirmed, explained once in the legend.',
     shown: 'gh, API, CLI tab: the command tree.',

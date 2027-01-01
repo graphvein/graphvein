@@ -7421,6 +7421,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "both",
+          "possible_routes": [
+            {
+              "id": "route:shop/shop.go#ANY%20%E2%80%A6%2Fhealthz",
+              "name": "GET …/healthz"
+            }
+          ],
           "resolution": "literal",
           "status": "unmatched",
           "template": "/healthz"
@@ -7595,6 +7603,14 @@
           "conditional": false,
           "match": null,
           "origin": null,
+          "possible_route_count": 1,
+          "possible_route_unread": "both",
+          "possible_routes": [
+            {
+              "id": "route:shop/shop.go#ANY%20%E2%80%A6%2Fstatic%2Ffiles%2F",
+              "name": "GET …/static/files/{*}"
+            }
+          ],
           "resolution": "literal",
           "status": "unmatched",
           "template": "/static/files/site.css"

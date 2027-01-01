@@ -8,6 +8,7 @@ import (
 
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/testcode"
 	"github.com/graphvein/graphvein/internal/server"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
@@ -85,6 +86,13 @@ func (w *walkScope) testRules(repository string) (testscope.Rules, error) {
 		cfg, err = config.Load(root)
 		if err != nil {
 			return testscope.Rules{}, badRequest("reading the test rules of %s: %v", orDefault(repository, w.s.opt.Repository), err)
+		}
+	}
+	// The files that the last index run found to be test code.
+	if s := w.s.opt.Store; s != nil {
+		var err error
+		if cfg.Tests, err = testcode.WithStored(context.Background(), s, orDefault(repository, w.s.opt.Repository), cfg.Tests); err != nil {
+			return testscope.Rules{}, err
 		}
 	}
 	if w.docRules == nil {

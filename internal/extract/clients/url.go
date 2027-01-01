@@ -429,6 +429,14 @@ func (r *resolver) attributes(file string, scope int, q request, method string, 
 		}
 		slash = u.slash
 	}
+	if q.effect != nil {
+		var ok bool
+		if u, join, ok = r.effectJoin(file, scope, q, pieces, u); !ok {
+			u = urlResult{base: "unresolved"}
+			join = ""
+		}
+		slash = u.slash
+	}
 	if q.library == libraryRequest {
 		var ok bool
 		if u, join, ok = r.requestJoin(file, scope, q, pieces, u); !ok {

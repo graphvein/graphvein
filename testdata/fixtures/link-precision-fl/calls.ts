@@ -17,3 +17,11 @@ export function parameters(type: 'movie' | 'tv', id: string, slug: string) {
   axios.get(`/t034-api/t034-items/${id}`);
   fetch(`/t034-pages/${slug}`);
 }
+export function versions() {
+  axios.get("https://api.planetscale.com/v7/t034-orgs/main");
+  axios.get('/v7/t034-orgs');
+}
+export function resources(x: string) {
+  axios.get(`${import.meta.env.VITE_T034}/${x}/t034-edit`);
+  axios.get(`${import.meta.env.VITE_T034}/t034-members/${x}/t034-edit`);
+}

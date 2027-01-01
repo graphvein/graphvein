@@ -10,6 +10,7 @@ import { callNoun, endpointNoun, neverCalledLabel } from "@/api/categories";
 import type { Transport } from "@/api/endpoints";
 import type { Uncalled } from "@/api/uncalled";
 import { UncalledEvidence } from "@/sections/api/UncalledEvidence";
+import { formatCount } from "@/lib/count";
 
 export interface NeverCalledProps {
   transport: Transport;
@@ -32,6 +33,9 @@ export interface NeverCalledProps {
   /** ADR 0114: the server's verdict and evidence for a route. Without it
    * (another transport or scope) the general sentences stand. */
   uncalled?: Uncalled | null;
+  /** The endpoint's framework: a handler of an Electron message stands for
+   * a channel, not a command. */
+  framework?: string | null;
   onReviewDynamic: () => void;
   onAllNever: () => void;
 }
@@ -42,10 +46,11 @@ export const EXCLUDED_BOTH = "test calls and documentation examples are excluded
 
 /** NeverCalled renders the empty callers state. */
 export function NeverCalled(props: NeverCalledProps) {
-  const noun = endpointNoun(props.transport, 1);
+  const electron = props.framework === "electron";
+  const noun = endpointNoun(props.transport, 1, [props.framework ?? null]);
   // Tauri keeps its M5 wording; a server action's callers are action uses,
   // a remote procedure's procedure calls.
-  const caller = props.transport === "server_action" || props.transport === "rpc" ? callNoun(props.transport, 1) : "client call";
+  const caller = props.transport === "server_action" || props.transport === "rpc" ? callNoun(props.transport, 1) : electron ? "message" : "client call";
   return (
     <div className="grid justify-items-start gap-2 rounded-lg border border-dashed p-[18px] text-[13px]" data-testid="never-called">
       <div aria-hidden="true" className="grid size-8 place-items-center rounded-lg bg-never-soft text-never">
@@ -70,12 +75,12 @@ export function NeverCalled(props: NeverCalledProps) {
       )}
       {props.uncalled !== undefined && props.uncalled !== null && <UncalledEvidence uncalled={props.uncalled} />}
       <span className="text-muted-foreground">
-        {props.uncalled !== undefined && props.uncalled !== null ? "" : "Unresolved calls may still reach it. "}It may also be used by external clients, scripts or tests that are not
-        indexed, or it may be dead code. Graphvein does not guess.
+        {props.uncalled !== undefined && props.uncalled !== null ? "" : `${electron ? "A message that is not linked" : "Unresolved calls"} may still reach it. `}
+        {electron ? "It may also be dead code." : "It may also be used by external clients, scripts or tests that are not indexed, or it may be dead code."} Graphvein does not guess.
       </span>
       {props.dynamicCount > 0 && (props.uncalled === undefined || props.uncalled === null) && (
         <span className="text-muted-foreground">
-          {props.dynamicCount} dynamic {props.dynamicCount === 1 ? "call is" : "calls are"} not linked to any {noun}; one
+          {formatCount(props.dynamicCount)} dynamic {props.dynamicCount === 1 ? "call is" : "calls are"} not linked to any {noun}; one
           of them might be the caller.
         </span>
       )}
@@ -86,7 +91,7 @@ export function NeverCalled(props: NeverCalledProps) {
             className="inline-flex h-7 items-center rounded-md border border-input bg-background px-2.5 text-[12.5px] font-medium shadow-xs hover:bg-accent"
             onClick={props.onReviewDynamic}
           >
-            Review {props.dynamicCount} dynamic {props.dynamicCount === 1 ? "call" : "calls"}
+            Review {formatCount(props.dynamicCount)} dynamic {props.dynamicCount === 1 ? "call" : "calls"}
           </button>
         )}
         <button

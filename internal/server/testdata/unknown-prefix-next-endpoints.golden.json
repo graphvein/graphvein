@@ -5,7 +5,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "login_checks": {
@@ -17,7 +17,7 @@
           "cause": "handler",
           "text": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
         },
-        "routes": 3
+        "routes": 2
       }
     ]
   },
@@ -35,8 +35,8 @@
         "by_status": {
           "ambiguous": 1,
           "dynamic": 1,
-          "linked": 27,
-          "unmatched": 11,
+          "linked": 28,
+          "unmatched": 10,
           "wrapper": 5
         },
         "edges_from_unlinked": 0,
@@ -45,7 +45,7 @@
         "unknown_scope": 0
       },
       "calls_modelled": true,
-      "endpoint_count": 30,
+      "endpoint_count": 31,
       "endpoints": [
         {
           "caller_count": 0,
@@ -985,9 +985,8 @@
           "id": "route:web/app/api/star/route.ts#GET%20%2Fapi%2Fstar",
           "line": 1,
           "login_check": {
-            "reason_id": "r-58b6b52b",
-            "state": "not_known",
-            "why": "Graphvein couldn't read the handler to its end. It may hold a login check that isn't listed."
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
           },
           "method": "GET",
           "name": "GET /api/star",
@@ -1626,7 +1625,7 @@
           }
         },
         {
-          "caller_count": 1,
+          "caller_count": 2,
           "documented": false,
           "file": "docs/app/api/search/route.js",
           "flags": [
@@ -1686,17 +1685,92 @@
               }
             }
           }
+        },
+        {
+          "caller_count": 0,
+          "documented": false,
+          "file": "odd/app/api/x/route.ts",
+          "flags": [
+            "path_assumed",
+            "prefix_unresolved"
+          ],
+          "framework": "nextjs",
+          "id": "route:odd/app/api/x/route.ts#GET%20%2Fapi%2Fx",
+          "line": 1,
+          "login_check": {
+            "state": "none_seen",
+            "why": "Graphvein read the handler and everything that runs before it and found no login check."
+          },
+          "method": "GET",
+          "name": "GET /api/x",
+          "path": null,
+          "path_count": 0,
+          "pattern": "/api/x",
+          "prefix_unknown": {
+            "assumptions": [
+              "NX-V4"
+            ],
+            "count": 1,
+            "hop": null,
+            "path": "…/api/x",
+            "reason": "nextjs_base_path_unresolved",
+            "reason_text": "prefix unknown: Graphvein could not read the configuration in odd/next.config.mjs, which can set a basePath"
+          },
+          "scope": null,
+          "shape": {
+            "depth_cap": 0,
+            "depth_limit": 6,
+            "sections": {
+              "body": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "cookie": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "header": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "path": {
+                "items": 0,
+                "state": "provably_none"
+              },
+              "query": {
+                "items": 0,
+                "state": "none_found"
+              },
+              "responses": {
+                "items": 0,
+                "state": "not_read"
+              },
+              "security": {
+                "items": 0,
+                "state": "not_read"
+              }
+            }
+          },
+          "uncalled": {
+            "verdict": "address_not_known"
+          }
         }
       ],
       "frameworks": [
         "nextjs",
         "nextjs_pages"
       ],
-      "never_called": 11,
+      "never_called": 12,
       "openapi": {
         "documented_endpoints": 0,
         "specs": 0
       },
+      "path_assumptions": [
+        {
+          "id": "NX-V4",
+          "text": "no unread Next.js setting changes pageExtensions"
+        }
+      ],
       "precision": {
         "label": "best_effort",
         "reason": "marker_conflict",
@@ -1713,8 +1787,7 @@
         },
         {
           "by_status": {
-            "linked": 1,
-            "unmatched": 1
+            "linked": 2
           },
           "manifest": "docs/package.json",
           "root": "docs",
@@ -1786,7 +1859,7 @@
             "verdict": "possible_callers"
           },
           {
-            "count": 10,
+            "count": 11,
             "text": "No caller found among the calls whose path is known. The address of some other calls is not known. Some helper functions that Graphvein couldn't follow may reach them.",
             "verdict": "address_not_known"
           }

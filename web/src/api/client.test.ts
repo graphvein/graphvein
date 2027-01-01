@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError, fetchStatus, STATUS_PATH } from "@/api/client";
+import { ApiError, fetchJSON, fetchStatus, STATUS_PATH } from "@/api/client";
+import { onWaiting, waitingSince } from "@/api/waiting";
 import { GOLDENS } from "@/test/fixtures";
 
 function respond(body: string, status = 200) {
@@ -69,8 +70,7 @@ describe("fetchStatus", () => {
     expect(err.message).toBe("Failed to fetch");
   });
 
-  it("times out after 15 s", async () => {
-    vi.useFakeTimers();
+  const silent = () =>
     vi.stubGlobal(
       "fetch",
       vi.fn(
@@ -82,9 +82,58 @@ describe("fetchStatus", () => {
           }),
       ),
     );
-    const pending = failure(fetchStatus());
+
+  it("waits for a slow answer however long it takes, but not for a change", async () => {
+    vi.useFakeTimers();
+    silent();
+    let settled = false;
+    const controller = new AbortController();
+    const read = fetchStatus({ signal: controller.signal }).finally(() => (settled = true));
+    const change = failure(fetchJSON("/api/v0/index/run", { method: "POST" }));
     await vi.advanceTimersByTimeAsync(15_000);
-    expect((await pending).kind).toBe("timeout");
+    expect((await change).kind).toBe("timeout");
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(settled).toBe(false);
+    controller.abort(new Error("left"));
+    await expect(read).rejects.toThrow("left");
+  });
+
+  it("asks again when the browser gave up on a long answer, not when the server is gone", async () => {
+    vi.useFakeTimers();
+    let asked = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => {
+        asked++;
+        if (asked === 1) return new Promise((_r, reject) => setTimeout(() => { reject(new TypeError("Failed to fetch")); }, 300_000));
+        return Promise.resolve(new Response(JSON.stringify({ n: asked })));
+      }),
+    );
+    const answer = fetchJSON("/api/v0/architecture");
+    await vi.advanceTimersByTimeAsync(300_000);
+    expect(await answer).toEqual({ n: 2 });
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))));
+    expect((await failure(fetchJSON("/api/v0/architecture"))).kind).toBe("network");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("notes since when a read of the index waits", async () => {
+    vi.useFakeTimers();
+    silent();
+    const seen = vi.fn();
+    const stop = onWaiting(seen);
+    const controller = new AbortController();
+    const start = Date.now();
+    const first = fetchJSON("/api/v0/architecture", { signal: controller.signal }).catch(() => undefined);
+    await vi.advanceTimersByTimeAsync(2_000);
+    const second = fetchJSON("/api/v0/unread?x=1", { signal: controller.signal }).catch(() => undefined);
+    const poll = fetchJSON("/api/v0/index/run", { signal: controller.signal }).catch(() => undefined);
+    expect(waitingSince()).toBe(start);
+    controller.abort();
+    await Promise.all([first, second, poll]);
+    expect(waitingSince()).toBeNull();
+    expect(seen).toHaveBeenCalledTimes(3);
+    stop();
   });
 
   it("passes the caller's abort through unchanged", async () => {

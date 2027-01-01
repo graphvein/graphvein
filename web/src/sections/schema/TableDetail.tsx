@@ -36,6 +36,8 @@ import { setLabel } from "@/sections/schema/SetStrip";
 import { VIEW_GROUPS } from "@/sections/changes/markers";
 import { NodeMarker } from "@/shell/ChangeMarker";
 import { useProject } from "@/shell/project";
+import { toolLabel } from "@/sections/schema/tools";
+import { formatCount } from "@/lib/count";
 
 /** IdeOpen is the "Open in IDE" button (shortcut o); disabled with the
  * reason when there is no link or the browser chose "No editor links".
@@ -224,7 +226,7 @@ function StateBanner({ completeness, attrs, detail, onMigration, why, model }: {
         ) : (
           <>
             <b className="font-semibold">
-              Partial: Graphvein couldn't read {reasons === null ? "some statements that change" : `${String(reasons.length)} ${reasons.length === 1 ? "statement that changes" : "statements that change"}`} this table.
+              Partial: Graphvein couldn't read {reasons === null ? "some statements that change" : `${formatCount(reasons.length)} ${reasons.length === 1 ? "statement that changes" : "statements that change"}`} this table.
             </b>{" "}
             The columns, keys and indexes below are the last ones it could read.
           </>
@@ -303,7 +305,7 @@ function StateBanner({ completeness, attrs, detail, onMigration, why, model }: {
         )}
         {reasons !== null && !all && reasons.length > FIRST_REASONS && (
           <button type="button" className="mt-1 ml-5 font-medium underline underline-offset-[3px]" onClick={() => { setAll(true); }}>
-            Show all {reasons.length} reasons
+            Show all {formatCount(reasons.length)} reasons
           </button>
         )}
       </Banner>
@@ -324,7 +326,7 @@ export function relatedNoneCell(identity: string, completeness: string, unresolv
   if (out.rule === "absence.unresolved") return out;
   // A column whose foreign keys are not known (C5) may reference a table.
   if (fkUnknown > 0 && out.rule !== "absence.unknown") {
-    return { rule: "absence.unknown", text: "none known", unknown: true, title: `The foreign keys of ${String(fkUnknown)} ${fkUnknown === 1 ? "column are" : "columns are"} not known` };
+    return { rule: "absence.unknown", text: "none known", unknown: true, title: `The foreign keys of ${formatCount(fkUnknown)} ${fkUnknown === 1 ? "column are" : "columns are"} not known` };
   }
   const inc = incomingAbsenceCell(identity, completeness, "no foreign keys", set);
   return inc.rule === "absence.incoming.proven" ? out : inc;
@@ -340,7 +342,7 @@ function Related({ detail, names, onTable, visible, hiddenTest, completeness, id
       <>
         <Icon aria-hidden="true" className="size-3" />
         <span className="font-mono">{label}</span>
-        {n.pairs.length > 1 && <span className="text-muted-foreground tabular-nums">{n.pairs.length}</span>}
+        {n.pairs.length > 1 && <span className="text-muted-foreground tabular-nums">{formatCount(n.pairs.length)}</span>}
       </>
     );
     const cls = "inline-flex h-6 items-center gap-1 rounded-md border bg-background px-2 text-[12.5px]";
@@ -570,9 +572,9 @@ export const SUPABASE_TYPES = "supabase_types";
  * Supabase's generated types "generated types" (T024c3: they are no ORM
  * model), followed by the tool. */
 export function sourceChipText(model: boolean, tool: string | null): string {
-  if (model && tool === SUPABASE_TYPES) return "generated types · supabase";
+  if (model && tool === SUPABASE_TYPES) return "generated types · Supabase";
   const base = model ? "model" : "migration";
-  return tool !== null ? `${base} · ${tool}` : base;
+  return tool !== null ? `${base} · ${toolLabel(tool)}` : base;
 }
 
 /** ModelIndexes lists a model table's stored index, unique and check
@@ -583,7 +585,7 @@ export function ModelIndexes({ attrs, tool }: { attrs: Record<string, unknown>; 
     if (x === null || typeof x !== "object" || Array.isArray(x)) return rawText(x);
     const o = x as Record<string, unknown>;
     const cols = Array.isArray(o.columns) ? `(${o.columns.map((c) => (typeof c === "string" ? c : rawText(c))).join(", ")})` : "";
-    const name = typeof o.name === "string" ? o.name : "unnamed";
+    const name = typeof o.name === "string" ? o.name : "name not known";
     const extra = typeof o.sqltext === "string" ? ` ${o.sqltext}` : o.unique === true ? " unique" : "";
     return `${name} ${cols}${extra}`.trim();
   };

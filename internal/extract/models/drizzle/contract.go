@@ -43,7 +43,7 @@ type Row struct {
 	ID string
 	// Side is SideClaim, SideRefusal, SideNone or SideDefault.
 	Side string
-	// Assumptions are the environment assumptions (DR-V1 ... DR-V6) of the
+	// Assumptions are the environment assumptions (DR-V1 ... DR-V7) of the
 	// row's assumptions column.
 	Assumptions []string
 	// Forms lists the forms of a row that names several; a branch tags
@@ -77,6 +77,7 @@ var Contract = []Row{
 	{ID: "DR-C2", Side: SideClaim, Assumptions: []string{"DR-V2"}},
 	{ID: "DR-C3", Side: SideClaim},
 	{ID: "DR-K3", Side: SideClaim, Assumptions: []string{"DR-V3"}},
+	{ID: "DR-K4", Side: SideRefusal, Assumptions: []string{"DR-V7"}},
 	{ID: "DR-X1", Side: SideClaim, Assumptions: []string{"DR-V2"}, Forms: []string{"index", "uniqueIndex", "primaryKey", "unique", "foreignKey", "check"}},
 	{ID: "DR-E1", Side: SideClaim},
 	{ID: "DR-R1", Side: SideClaim, Forms: []string{"one", "many"}},
@@ -91,7 +92,7 @@ var Contract = []Row{
 // three schema shapes and the three ways a schema module's exports reach
 // another module.
 var ScopeForms = []string{
-	"package dependency", "default", "`--config`", "literal `dialect`",
+	"package dependency", "default", "`--config`", "`Drizzle.Schema`", "literal `dialect`",
 	"path", "glob", "array", "`casing`", "`schemaFilter`",
 	"`export *`", "`export { } from`", "tsconfig `paths`",
 }
@@ -99,4 +100,4 @@ var ScopeForms = []string{
 // Assumptions are the environment assumptions of the contract
 // (docs/extract/schema-drizzle.md "Assumptions"); DR-V6 is stated only by
 // facts with verification "mapped" (MySQL).
-var Assumptions = []string{"DR-V1", "DR-V2", "DR-V3", "DR-V4", "DR-V5", "DR-V6"}
+var Assumptions = []string{"DR-V1", "DR-V2", "DR-V3", "DR-V4", "DR-V5", "DR-V6", "DR-V7"}

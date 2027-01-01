@@ -4,13 +4,16 @@ import (
 	"fmt"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/extract/electron"
 	"github.com/graphvein/graphvein/internal/extract/rpc"
+	"github.com/graphvein/graphvein/internal/frameworkname"
 	"github.com/graphvein/graphvein/internal/store"
 )
 
@@ -21,7 +24,7 @@ import (
 // stored edge.
 
 // linkRows are the component-link rows in table order.
-var linkRows = []archRow{{ID: "CE1"}, {ID: "CE2"}, {ID: "CE3"}, {ID: "CE4"}, {ID: "CE5"}, {ID: "CE6"}, {ID: "CE7"}, {ID: "CE8"}, {ID: "CE9"}, {ID: "CE10"}, {ID: "CE11"}, {ID: "CED"}}
+var linkRows = []archRow{{ID: "CE1"}, {ID: "CE2"}, {ID: "CE3"}, {ID: "CE4"}, {ID: "CE5"}, {ID: "CE6"}, {ID: "CE7"}, {ID: "CE8"}, {ID: "CE9"}, {ID: "CE10"}, {ID: "CE11"}, {ID: "CE12"}, {ID: "CED"}}
 
 // annotationRows are the annotation rows in table order. Pending rows read
 // facts a later implementation step adds; until then their cells stay on the
@@ -163,6 +166,9 @@ type archDatabase struct {
 	Engine    archCell        `json:"engine"`
 	Evidence  []string        `json:"evidence"`
 	Accessors []archAccessors `json:"accessors"`
+	// Repository is the member it belongs to, in the answer for a whole
+	// project only.
+	Repository string `json:"repository,omitempty"`
 }
 
 // archAccessors are one component's table accesses to a database card.
@@ -222,10 +228,12 @@ type archGraph struct {
 	testEdges map[string]int
 	notDrawn  map[string]int
 	notProven []archNotProven
+	// packages are the external packages each component imports.
+	packages map[string][]componentExtern
 }
 
 // unlinkedStatuses are the client-call statuses of CE1's ghost.
-var unlinkedStatuses = map[string]bool{"dynamic": true, "unmatched": true, "ambiguous": true, "test_only": true, "unplaced": true}
+var unlinkedStatuses = map[string]bool{"dynamic": true, "unmatched": true, clients.StatusPossible: true, "ambiguous": true, "test_only": true, "unplaced": true}
 
 func unlinkedStatus(n contract.Node) bool {
 	if n.Kind == "ipc_call" || n.Kind == rpc.KindCall {
@@ -308,6 +316,10 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 		for _, e := range edges {
 			linkedCalls[e.Source] = true
 			a, b := m.componentOf(e.Source), m.componentOf(e.Target)
+			var handled []clients.LinkAssumption
+			if f.family == familyRPC {
+				b, handled = m.procedureComponent(nodes[e.Target], b)
+			}
 			if a == "" || b == "" {
 				continue
 			}
@@ -334,10 +346,13 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 				} else if f.family == familyRPC {
 					member.Method, member.Path = stringAttr(target, "procedure_type"), stringAttr(target, "path")
 					if framework := stringAttr(target, "framework"); framework != nil {
-						l.frameworks = append(l.frameworks, rpc.Label(*framework))
+						l.frameworks = append(l.frameworks, frameworkname.Of(*framework))
 					}
 				} else {
 					member.Path = stringAttr(target, "command")
+					if framework := stringAttr(target, "framework"); framework != nil {
+						l.frameworks = append(l.frameworks, *framework)
+					}
 				}
 				if member.Method != nil {
 					l.Methods = append(l.Methods, *member.Method)
@@ -345,8 +360,8 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 			}
 			if call, ok := nodes[e.Source]; ok && f.family == familyHTTP {
 				member.Assumptions = linkAssumptions(call, e.Target)
-			} else if ok && f.family == familyRPC {
-				member.Assumptions = rpc.Assumptions(call.Attributes)
+			} else if ok {
+				member.Assumptions = distinctAssumptions(append(rpc.Assumptions(call.Attributes), handled...))
 			}
 			l.Members = append(l.Members, member)
 			if call, ok := nodes[e.Source]; ok {
@@ -442,12 +457,14 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 	// CE4: in-process calls and imports, both directions bundled per pair;
 	// CE6: imports of external packages as one stub per component.
 	var imports []contract.Edge
+	counted := map[linkPlace]bool{}
 	for _, kind := range []string{"calls", "imports"} {
 		edges, err := rd.s.EdgesOfKind(rd.ctx, rd.repo, kind)
 		if err != nil {
 			return nil, fmt.Errorf("reading %s edges: %w", kind, err)
 		}
 		if kind == "imports" {
+			edges = importsOnce(edges)
 			imports = edges
 		}
 		for _, e := range edges {
@@ -473,19 +490,36 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 				source, target, back = b, a, true
 			}
 			l := link(familyInProcess, "CE4", source, target)
-			if back {
-				l.BackCount++
-			} else {
-				l.Count++
+			// The distinct places are counted: one call in a function written
+			// in the registration of a route has an edge from the function
+			// around it and one from the route.
+			places := []linkPlace{{kind: e.Kind, edge: e.Source + " " + e.Target}}
+			if len(e.Evidence) > 0 {
+				places = places[:0]
+				for _, v := range e.Evidence {
+					places = append(places, linkPlace{kind: e.Kind, file: v.File, span: v.Span, target: e.Target})
+				}
 			}
-			l.ByKind[e.Kind]++
-			addTier(l, e)
+			for _, p := range places {
+				if counted[p] {
+					continue
+				}
+				counted[p] = true
+				if back {
+					l.BackCount++
+				} else {
+					l.Count++
+				}
+				l.ByKind[e.Kind]++
+				addTier(l, e)
+			}
 		}
 	}
 	ext, err := externalImports(rd, m, scope, imports)
 	if err != nil {
 		return nil, err
 	}
+	g.packages = ext
 	for _, dir := range m.order {
 		if list := ext[dir]; len(list) > 0 {
 			tagRow("CE6")
@@ -537,6 +571,20 @@ func buildLinks(rd *reader, m *archModel, scope string, px *archProjectIn) (*arc
 		return nil, err
 	}
 	return g, nil
+}
+
+// procedureComponent is the component a remote procedure belongs to: the one
+// of its handler, else the one that declares it (rows CK13 and CE10). A
+// procedure declared in a shared package is answered by the program that
+// handles it. The second value is what the handler rests on, "" when the
+// procedure stays where it is declared.
+func (m *archModel) procedureComponent(n contract.Node, declared string) (string, []clients.LinkAssumption) {
+	file, _ := n.Attributes["handler_file"].(string)
+	if c := m.componentOfFile(file); c != "" && file != "" && c != declared {
+		tagRow("CE10/handler")
+		return c, rpc.Assumptions(n.Attributes)
+	}
+	return declared, nil
 }
 
 // actionLinks is row CE7: one server action link per component pair,
@@ -686,7 +734,7 @@ func plural(n int, noun string) string {
 	if n == 1 {
 		return "1 " + noun
 	}
-	return strconv.Itoa(n) + " " + noun + "s"
+	return thousands(n) + " " + noun + "s"
 }
 
 // documentedSecurity reads every documents_route edge (CE5): the security
@@ -784,9 +832,28 @@ func documentedSecurity(rd *reader, m *archModel, g *archGraph, px *archProjectI
 		return g.documents[i].Target < g.documents[j].Target
 	})
 	noRoute := map[string]int{}
+	// Two descriptions of one API, such as Swagger 2.0 and OpenAPI 3 of the same
+	// program, name an operation twice: it is one, by method and full path.
+	// One that has its route in either has a route.
+	counted := map[string]bool{}
+	for _, op := range ops {
+		if documentedOps[op.Identity] {
+			for _, k := range operationKeys(m.componentOfFile(op.File), op) {
+				counted[k] = true
+			}
+		}
+	}
 	for _, op := range ops {
 		if !documentedOps[op.Identity] {
 			c := m.componentOfFile(op.File)
+			again := false
+			for _, k := range operationKeys(c, op) {
+				again = again || counted[k]
+				counted[k] = true
+			}
+			if again {
+				continue
+			}
 			if px != nil {
 				// In project mode an operation a stored project link
 				// connects to another member's route is documented
@@ -809,6 +876,23 @@ func documentedSecurity(rd *reader, m *archModel, g *archGraph, px *archProjectI
 		}
 	}
 	return out, nil
+}
+
+// pathParameter matches a parameter of a path: its name says nothing about which
+// operation it is.
+var pathParameter = regexp.MustCompile(`\{[^{}]*\}`)
+
+// operationKeys are the method and each full path of an operation, in the
+// component whose description names it.
+func operationKeys(component string, op contract.Node) []string {
+	method, _ := op.Attributes["method"].(string)
+	var out []string
+	for _, p := range objects(op.Attributes["paths"]) {
+		if t, _ := p["template"].(string); t != "" {
+			out = append(out, component+"\x00"+method+" "+pathParameter.ReplaceAllString(t, "{}"))
+		}
+	}
+	return out
 }
 
 // sqlLinks is row CE3: reads_table and writes_table from a symbol of A to
@@ -1119,6 +1203,17 @@ func dialectSource(from []string) string {
 }
 
 // annotate fills a link's three cells.
+// ipcName names the desktop framework whose messages a link carries.
+func ipcName(frameworks []string) string {
+	switch names := distinct(frameworks); {
+	case len(names) == 1 && names[0] == electron.Framework:
+		return "Electron IPC"
+	case len(names) > 1:
+		return "IPC"
+	}
+	return "Tauri IPC"
+}
+
 func annotate(l *archLink, documented *documentation, nodes map[string]contract.Node) {
 	switch l.Family {
 	case familyHTTP:
@@ -1129,9 +1224,12 @@ func annotate(l *archLink, documented *documentation, nodes map[string]contract.
 		l.Cells.TLS = archCell{Value: "TLS ?", State: cellUnknown, Source: "unknown: transport security comes from deployment; no deploy config proves this hop", Rows: []string{"ATD"}}
 	case familyIPC:
 		tagRow("AP2")
-		l.Cells.Protocol = archCell{Value: "Tauri IPC", State: cellProven, Source: "proven: invokes_command", Rows: []string{"AP2"}}
+		l.Cells.Protocol = archCell{Value: ipcName(l.frameworks), State: cellProven, Source: "proven: invokes_command", Rows: []string{"AP2"}}
 		tagRow("AAD/tauri")
 		l.Cells.Auth = archCell{Value: "auth ?", State: cellUnknown, Source: "unknown: capabilities not read", Rows: []string{"AAD"}}
+		if slices.Contains(l.frameworks, electron.Framework) {
+			l.Cells.Auth.Source = "unknown: checks inside a handler are not read"
+		}
 		tagRow("AT1")
 		l.Cells.TLS = archCell{Value: "n/a, in-app", State: cellNotApplicable, Source: "in-app IPC", Rows: []string{"AT1"}}
 	case familyRPC:
@@ -1636,4 +1734,11 @@ func axumLayers(route contract.Node) string {
 		parts = append(parts, unreadSuffix("layers", unknown))
 	}
 	return strings.Join(parts, "; ")
+}
+
+// linkPlace is one place of an in-process link (row CE4); edge names an edge
+// that stores no place.
+type linkPlace struct {
+	kind, file, target, edge string
+	span                     contract.Span
 }

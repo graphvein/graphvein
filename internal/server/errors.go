@@ -31,6 +31,7 @@ func writeError(w http.ResponseWriter, status int, code, message string) {
 func writeJSON(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
+	limitWrite(w)
 	w.WriteHeader(status)
 	// An encoding failure here means the client went away mid-write; the
 	// status line is already sent, so there is nothing left to report.

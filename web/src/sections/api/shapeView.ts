@@ -14,6 +14,7 @@
 import type { RouteShape, ShapeChain, ShapeParam, ShapeProvenance, ShapeScheme } from "@/api/routeShape";
 import { classRead, componentRead, SECTION_KEYS, shapeTypeText, type ItemView, type SchemeRead, type SectionKey, type SectionStatus, type SectionView } from "@/sections/explorer/model";
 import { rowsOf, split } from "@/sections/explorer/shapeRows";
+import { frameworkName } from "@/lib/frameworks";
 
 /** RouteFacts are the stored facts of the route the block needs besides
  * its shape: where it is registered (the fallback provenance of a name a
@@ -27,7 +28,7 @@ export interface RouteFacts {
 
 /** registration is the provenance of a fact of the route's registration. */
 export function registration(r: RouteFacts): ShapeProvenance {
-  return { kind: "fact", rule: `${r.framework ?? "route"} registration`, file: r.file, line: r.line, chain: [], confidence: 1 };
+  return { kind: "fact", rule: `${r.framework === null ? "route" : frameworkName(r.framework)} registration`, file: r.file, line: r.line, chain: [], confidence: 1 };
 }
 
 function stored(shape: RouteShape, key: SectionKey): SectionStatus {

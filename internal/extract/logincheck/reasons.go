@@ -2,6 +2,7 @@ package logincheck
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 )
 
@@ -97,6 +98,10 @@ const (
 	CauseUnread Cause = "unread"
 )
 
+// SomeBuilders is the detail of CauseSomeWays for the middleware of a tRPC
+// procedure whose builder the code makes in several ways.
+const SomeBuilders = "builders"
+
 // Causes lists every cause in table order.
 var Causes = []Cause{CauseFramework, CauseMount, CauseFunction, CauseLibrary, CauseCondition, CauseArgument, CauseStatus, CauseOrder, CausePath,
 	CauseSomeWays, CauseAfterWrite, CauseSomeRequests, CauseSomeCases, CauseOtherService, CauseApplication, CauseOverride, CausePresence, CauseCredential, CauseRules, CauseHandler, CauseReceivesApp, CauseProcedures,
@@ -104,16 +109,52 @@ var Causes = []Cause{CauseFramework, CauseMount, CauseFunction, CauseLibrary, Ca
 	CauseUnread}
 
 // Open is the order in which reasons are shown: 0 for a step that was seen to
-// refuse or to look for a login, 1 for code that may do so, 2 for a place that
-// was not read and names no code.
+// refuse, 1 for one that ends a request with an answer that was not read or
+// only looks for a login, 2 for code that may refuse one, 3 for a place that was
+// not read and names no code.
 func (c Cause) Open() int {
 	switch c {
-	case CauseFunction, CauseLibrary, CauseHandler, CauseRules, CauseApplication, CauseOverride:
+	case CauseStatus, CausePresence:
 		return 1
-	case CauseMount, CauseReceivesApp, CauseUnread, CauseFramework, CauseProcedures:
+	case CauseFunction, CauseLibrary, CauseHandler, CauseRules, CauseApplication, CauseOverride:
 		return 2
+	case CauseMount, CauseReceivesApp, CauseUnread, CauseFramework, CauseProcedures:
+		return 3
 	}
 	return 0
+}
+
+var (
+	// otherWork are names of steps that limit, compress or log a request, or
+	// answer for another origin: none of it looks for a login.
+	otherWork = regexp.MustCompile(`(?i)(?:body|payload|content|upload)[_-]?(?:size|limit|length)|gzip|brotli|compress|(?:^|[^a-z])cors(?:$|[^a-z])|cors(?:middleware|handler|filter|options)?$|logger|logging|(?:access|request|http)[_-]?logs?$|^log$|^log[_-]?(?:request|access|http)|morgan|pino`)
+	// checkWord are words in the name of a check, for a step of the route's own.
+	checkWord = regexp.MustCompile(`(?i)auth(?:[^o]|$|oriz)|login|signed_?in|requires?_?[a-z]|permission|current_?user|get_?user|guard|jwt|credential|api_?key`)
+	// howOften says that a step limits how often a request may come.
+	howOften  = regexp.MustCompile(`(?i)rate_?limit|throttl|slow_?down`)
+	loginWord = regexp.MustCompile(`(?i)auth|login|session|token|user|permission|guard|jwt|credential|api_?key|csrf`)
+)
+
+// otherWork reports a step that a name tells apart from a login check.
+func (r Reason) otherWork() bool {
+	name := r.Name
+	if name == "" {
+		name = r.Function
+	}
+	return otherWork.MatchString(name) && !loginWord.MatchString(name)
+}
+
+// Rank orders reasons by what they decide: 0 a step of the route, its router or
+// its dependencies whose name says that it checks who asks, 2 a step that does
+// other work, 1 the rest.
+func (r Reason) Rank() int {
+	switch {
+	case r.otherWork():
+		return 2
+	case (r.Place == PlaceRouter || r.Place == PlaceRoute || r.Place == PlaceDependency || r.Place == PlaceAnnotation) && checkWord.MatchString(r.Name) && !howOften.MatchString(r.Name):
+		return 0
+	}
+	return 1
 }
 
 // Where writes a place as a reader finds it: "server/index.ts:239".
@@ -139,7 +180,10 @@ func does(name, file string, line int, place Place, what string) string {
 	if place == PlaceHandler && line > 0 {
 		return fmt.Sprintf("Line %d calls %s, which %s", line, name, what)
 	}
-	if at := Where(file, line); at != "" && name == "The code" {
+	if at := Where(file, line); at != "" && name == file {
+		// A file that is the step itself, such as middleware.ts.
+		name = at
+	} else if at != "" && name == "The code" {
 		name = "The function at " + at
 	} else if at != "" {
 		name += " (" + at + ")"
@@ -199,6 +243,9 @@ func ReasonText(r Reason) string {
 		what = "runs only for some paths. Graphvein couldn't read whether this route is one of them."
 	case CauseSomeWays:
 		what = "runs on only some of the routers that lead to this route."
+		if r.Detail == SomeBuilders {
+			what = "runs on only some of the builders used for this procedure."
+		}
 	case CauseAfterWrite:
 		what = "refuses a request without a login, but only after the handler has changed data."
 		if r.Detail != "" {
@@ -312,7 +359,13 @@ func (r Result) Why() string {
 			o := r.Reads[0]
 			return does(o.Name, o.File, o.Line, o.Place, "reads the login and lets a request without one through.")
 		}
-		return "Graphvein read the handler and everything that runs before it and found no login check."
+		switch r.Outside {
+		case "":
+			return "Graphvein read the handler and everything that runs before it and found no login check."
+		case OutsideFiles:
+			return "This route serves files. Graphvein read everything that runs before it and found no login check."
+		}
+		return "The handler belongs to the package " + r.Outside + ". Graphvein read everything that runs before it and found no login check."
 	}
 	return ""
 }

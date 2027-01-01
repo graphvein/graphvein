@@ -33,7 +33,7 @@
           ],
           "resolution": "literal",
           "route": "route:kept.test.ts#GET%20%2Ft011g%2Fexcluded",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -178,7 +178,7 @@
           ],
           "resolution": "literal",
           "route": "route:t011g_backend.py#GET%20%2Fchild",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -330,7 +330,7 @@
           ],
           "resolution": "literal",
           "route": "route:t011g_backend.py#GET%20%2Ft011g%2Fmixed",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -480,7 +480,7 @@
           ],
           "resolution": "literal",
           "route": "route:express.ts#GET%20%2Fshared",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -625,7 +625,7 @@
           ],
           "resolution": "literal",
           "route": "route:t011g_backend.py#GET%20%2Fchild",
-          "rule": "FastAPI routes (ADR 0015, ADR 0019)",
+          "rule": "FastAPI routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

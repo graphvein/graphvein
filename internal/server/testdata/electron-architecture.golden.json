@@ -1,0 +1,473 @@
+{
+  "api_version": 0,
+  "components": [
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 1,
+        "ipc_calls": 0,
+        "ipc_commands": 0,
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": ".",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": ".",
+      "kinds": [
+        "package"
+      ],
+      "layer": "tooling",
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "package.json",
+          "name": "fixture-workspace",
+          "package": "package:package.json#fixture-workspace",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "fixture-workspace",
+      "reason": null,
+      "role": {
+        "evidence": [
+          "Lists the packages of the workspace (package.json)"
+        ],
+        "id": "tooling",
+        "label": "Tooling",
+        "row": "CR-T5"
+      },
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 3,
+        "ipc_calls": 2,
+        "ipc_commands": 1,
+        "ipc_framework": "electron",
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "apps/notes",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "apps/notes",
+      "inside": {
+        "items": [
+          {
+            "count": 2,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
+      "kinds": [
+        "package"
+      ],
+      "layer": "apps",
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "apps/notes/package.json",
+          "name": "notes",
+          "package": "package:apps/notes/package.json#notes",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "notes",
+      "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_by_messages",
+            "text": "The role assumes that the code that handles Electron messages is a desktop app, though no start of one was found."
+          }
+        ],
+        "evidence": [
+          "Handles Electron messages"
+        ],
+        "id": "desktop_app",
+        "label": "Desktop app",
+        "row": "CR-A6"
+      },
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 3,
+        "ipc_calls": 2,
+        "ipc_commands": 2,
+        "ipc_framework": "electron",
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "apps/player",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "apps/player",
+      "inside": {
+        "items": [
+          {
+            "count": 2,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
+      "kinds": [
+        "package"
+      ],
+      "layer": "apps",
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "apps/player/package.json",
+          "name": "player",
+          "package": "package:apps/player/package.json#player",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "player",
+      "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_by_messages",
+            "text": "The role assumes that the code that handles Electron messages is a desktop app, though no start of one was found."
+          }
+        ],
+        "evidence": [
+          "Handles Electron messages"
+        ],
+        "id": "desktop_app",
+        "label": "Desktop app",
+        "row": "CR-A6"
+      },
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    },
+    {
+      "counts": {
+        "client_calls": 0,
+        "client_wrapper_calls": 0,
+        "files": 2,
+        "ipc_calls": 2,
+        "ipc_commands": 0,
+        "ipc_framework": "electron",
+        "ipc_wrapper_calls": 0,
+        "manifests": 1,
+        "routes": 0,
+        "rpc_calls": 0,
+        "rpc_procedures": 0,
+        "tables": 0,
+        "test_files": 0,
+        "wrapper_calls": 0
+      },
+      "directory": "packages/kit",
+      "frameworks": [],
+      "hidden_by": null,
+      "id": "packages/kit",
+      "inside": {
+        "items": [
+          {
+            "count": 1,
+            "name": "src"
+          }
+        ],
+        "kind": "folders",
+        "total": 1
+      },
+      "kinds": [
+        "package"
+      ],
+      "layer": "packages",
+      "manifests": [
+        {
+          "ecosystem": "npm",
+          "file": "packages/kit/package.json",
+          "name": "kit",
+          "package": "package:packages/kit/package.json#kit",
+          "unread": null
+        }
+      ],
+      "markers": [],
+      "name": "kit",
+      "reason": null,
+      "role": {
+        "assumptions": [
+          {
+            "id": "role_package",
+            "text": "The role assumes that other programs import it."
+          }
+        ],
+        "evidence": [
+          "Offers its code to other programs (packages/kit/package.json)"
+        ],
+        "id": "package",
+        "label": "Package",
+        "row": "CR-P2"
+      },
+      "rows": [
+        "CKD",
+        "CV3"
+      ],
+      "state": "read",
+      "visibility": "folded"
+    }
+  ],
+  "databases": [],
+  "declared": [],
+  "documents": [],
+  "frameworks_not_read": {
+    "complete": true,
+    "frameworks": [],
+    "known": true,
+    "lines": [],
+    "read_in_part": [],
+    "reason": null
+  },
+  "ghosts": [
+    {
+      "by_status": {
+        "unmatched": 1
+      },
+      "component": "apps/notes",
+      "family": "tauri_ipc",
+      "row": "CE2",
+      "total": 1
+    },
+    {
+      "by_status": {
+        "app_unknown": 1
+      },
+      "component": "packages/kit",
+      "family": "tauri_ipc",
+      "row": "CE2",
+      "total": 1
+    }
+  ],
+  "hidden": {
+    "configured_components": 0,
+    "docs_components": 0,
+    "test_components": 0,
+    "test_edges": {}
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-73"
+    }
+  },
+  "layers": [
+    {
+      "id": "apps",
+      "title": "Apps"
+    },
+    {
+      "id": "client_packages",
+      "title": "Client packages"
+    },
+    {
+      "id": "backend",
+      "title": "Backend"
+    },
+    {
+      "id": "packages",
+      "title": "Packages"
+    },
+    {
+      "id": "data",
+      "title": "Databases and queues"
+    },
+    {
+      "id": "external",
+      "title": "External systems"
+    },
+    {
+      "id": "cli_infrastructure",
+      "title": "CLI and infrastructure"
+    },
+    {
+      "id": "native_modules",
+      "title": "Native modules"
+    },
+    {
+      "id": "tooling",
+      "title": "Tooling and tests"
+    },
+    {
+      "id": "other",
+      "title": "Other components"
+    }
+  ],
+  "libraries": {
+    "components": [
+      ".",
+      "apps/notes",
+      "apps/player",
+      "packages/kit"
+    ],
+    "links_in": 0,
+    "links_out": 0
+  },
+  "links": [
+    {
+      "back_count": 0,
+      "by_kind": {
+        "invokes_command": 1
+      },
+      "cells": {
+        "auth": {
+          "rows": [
+            "AAD"
+          ],
+          "source": "unknown: checks inside a handler are not read",
+          "state": "unknown",
+          "value": "auth ?"
+        },
+        "protocol": {
+          "rows": [
+            "AP2"
+          ],
+          "source": "proven: invokes_command",
+          "state": "proven",
+          "value": "Electron IPC"
+        },
+        "tls": {
+          "rows": [
+            "AT1"
+          ],
+          "source": "in-app IPC",
+          "state": "not_applicable",
+          "value": "n/a, in-app"
+        }
+      },
+      "count": 1,
+      "family": "tauri_ipc",
+      "id": "tauri_ipc:packages/kit-\u003eapps/player",
+      "members": [
+        {
+          "assumptions": [
+            {
+              "id": "electron_preload",
+              "text": "The link assumes that the page loads the preload script apps/player/src/preload.js, the only one that sets window.player."
+            }
+          ],
+          "method": null,
+          "path": "player:play",
+          "source": "ipc_call:packages/kit/src/index.js#INVOKE%20player%3Aplay",
+          "target": "ipc_command:apps/player/src/main.js#HANDLE%20player%3Aplay",
+          "tier": "inferred 0.6"
+        }
+      ],
+      "methods": [],
+      "origins": [],
+      "row": "CE2",
+      "source": "packages/kit",
+      "target": "apps/player",
+      "tiers": {
+        "inferred 0.6": 1
+      },
+      "weakest": "inferred 0.6"
+    }
+  ],
+  "manifests": "read",
+  "not_drawn": {
+    "invokes_command": 3,
+    "passes_function": 1
+  },
+  "not_proven": [
+    {
+      "component": "apps/notes",
+      "count": 1,
+      "kind": "calls_not_linked",
+      "row": "CE2",
+      "text": "not linked (1): tauri_ipc calls without a stored link"
+    },
+    {
+      "component": "packages/kit",
+      "count": 1,
+      "kind": "calls_not_linked",
+      "row": "CE2",
+      "text": "not linked (1): tauri_ipc calls without a stored link"
+    }
+  ],
+  "notice": null,
+  "repository": "electron-workspace",
+  "scope": "production",
+  "services": [],
+  "stubs": [
+    {
+      "component": "apps/notes",
+      "packages": 1,
+      "protocol": {
+        "rows": [
+          "APD"
+        ],
+        "source": "unknown: not modelled",
+        "state": "unknown",
+        "value": "protocol ?"
+      },
+      "row": "CE6",
+      "text": "imports 1 external package"
+    },
+    {
+      "component": "apps/player",
+      "packages": 1,
+      "protocol": {
+        "rows": [
+          "APD"
+        ],
+        "source": "unknown: not modelled",
+        "state": "unknown",
+        "value": "protocol ?"
+      },
+      "row": "CE6",
+      "text": "imports 1 external package"
+    }
+  ]
+}

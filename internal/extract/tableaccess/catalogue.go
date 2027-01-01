@@ -21,4 +21,5 @@ var AssumptionTexts = []AssumptionText{
 	{ID: "TA-V3c", Title: "SQLAlchemy receiver", Text: "This object is a SQLAlchemy session or connection, as its name suggests."},
 	{ID: "TA-V4", Title: "Postgres SQL semantics", Text: "Names in this SQL follow PostgreSQL's defaults: the schema public, and lower case unless quoted."},
 	{ID: "TA-V5", Title: "Return annotation", Text: "The function returns an object of the class that its return annotation names."},
+	{ID: "TA-V6", Title: "Client handed on", Text: "This object is the Prisma client that other code of the same package imports from the package that makes it."},
 }

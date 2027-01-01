@@ -5,11 +5,13 @@
 // a status of the other transport) is "other", shown with its raw value.
 
 import type { AnyTransport, StatusCounts, Transport } from "@/api/endpoints";
+import { formatCount } from "@/lib/count";
 
 export type Category =
   | "linked"
   | "linked_across"
   | "unmatched"
+  | "possible"
   | "dynamic"
   | "wrapper"
   | "ambiguous"
@@ -28,6 +30,7 @@ export const CATEGORY_ORDER: readonly Category[] = [
   "linked",
   "linked_across",
   "unmatched",
+  "possible",
   "dynamic",
   "wrapper",
   "ambiguous",
@@ -63,6 +66,9 @@ const SHARED: Record<string, Category> = {
 /** The calls of a server to another host or to a service Graphvein could not
  * tell (docs/contract/claims/outbound-http.md). */
 const HTTP_ONLY: Record<string, Category> = {
+  // A route fits the part of the address that is read (row PR-2 of
+  // docs/extract/clients.md); never a link.
+  possible_route: "possible",
   external: "external",
   unplaced: "unplaced",
 };
@@ -74,6 +80,14 @@ const TAURI_ONLY: Record<string, Category> = {
   unknown_command: "unproven",
   plugin: "plugin",
   global_unlinked: "global",
+  // Electron messages (ADR 0155) are calls of the same transport.
+  other_method: "unmatched",
+  handler_unread: "unproven",
+  page_handler: "unproven",
+  bridge_unread: "unproven",
+  several_channels: "unproven",
+  app_unknown: "unproven",
+  not_let_through: "unmatched",
 };
 
 /** The statuses of a remote procedure call (ADR 0104). */
@@ -109,6 +123,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   linked: "Linked",
   linked_across: "Linked across repositories",
   unmatched: "Unmatched",
+  possible: "Possible route, not linked",
   dynamic: "Dynamic",
   wrapper: "Wrapper",
   ambiguous: "Ambiguous",
@@ -129,6 +144,7 @@ export const CATEGORY_TONE: Record<Category, "linked" | "across" | "unmatched" |
   linked: "linked",
   linked_across: "across",
   unmatched: "unmatched",
+  possible: "other",
   dynamic: "dynamic",
   wrapper: "wrapper",
   ambiguous: "other",
@@ -233,7 +249,7 @@ export function neverCalledLabel(scope: string, count?: number, project = false)
   // Project mode (T022 B9 R1): an endpoint called only from another member
   // has a linked caller; the headline is the project's.
   const where = project ? " in the project" : scope === "production" ? " in production" : "";
-  return count === undefined ? `No linked caller${where}` : `${String(count)} with no linked caller${where}`;
+  return count === undefined ? `No linked caller${where}` : `${formatCount(count)} with no linked caller${where}`;
 }
 
 /** NO_LINKED_CALLER_HINT is the tooltip sentence next to that label: what
@@ -280,19 +296,52 @@ export function rawLabel(raw: string): string {
 }
 
 /** callNoun is what the calls of a transport are called in the UI. */
-export function callNoun(transport: Transport, n: number): string {
+export function callNoun(transport: Transport, n: number, frameworks: readonly (string | null)[] = []): string {
   if (transport === "http") return n === 1 ? "client call" : "client calls";
   if (transport === "server_action") return n === 1 ? "action use" : "action uses";
   if (transport === "rpc") return n === 1 ? "procedure call" : "procedure calls";
+  if (frameworks.includes("electron")) return frameworks.includes("tauri") ? (n === 1 ? "IPC call" : "IPC calls") : n === 1 ? "message" : "messages";
   return n === 1 ? "invoke site" : "invoke sites";
 }
 
+/** ipcLabel names the IPC records of a repository without a count: "IPC
+ * channels" and "IPC messages" for Electron, "IPC" beside Tauri. */
+export function ipcLabel(which: "endpoints" | "calls", frameworks: readonly (string | null | undefined)[]): string {
+  if (!frameworks.includes("electron")) return which === "endpoints" ? "IPC commands" : "IPC calls";
+  if (frameworks.includes("tauri")) return "IPC";
+  return which === "endpoints" ? "IPC channels" : "IPC messages";
+}
+
+/** electronChannel tells a handler or listener of Electron from a Tauri
+ * command by its stored identity: HANDLE, ON and LISTEN against COMMAND. */
+export function electronChannel(identity: string): boolean {
+  return /^ipc_command:[^#]*#(?:.*\.)?(?:HANDLE|ON|LISTEN)(?:%20| )/.test(identity);
+}
+
+/** shownKind is the plain word for a record's kind: an Electron handler is a
+ * channel, what sends to it a message. A Tauri call and Electron's INVOKE have
+ * one form of identity, so known says it where the record does. */
+export function shownKind(text: string, identity: string, known = false): string {
+  if (text === "ipc command" && electronChannel(identity)) return "ipc channel";
+  if (text === "ipc call" && (known || /^ipc_call:[^#]*#(?:.*\.)?(?:SEND|EMIT|CALL)(?:%20| )/.test(identity))) return "ipc message";
+  return text;
+}
+
 /** endpointNoun is what the endpoints of a transport are called. */
-export function endpointNoun(transport: Transport, n: number): string {
+export function endpointNoun(transport: Transport, n: number, frameworks: readonly (string | null)[] = []): string {
   if (transport === "http") return n === 1 ? "route" : "routes";
   if (transport === "server_action") return n === 1 ? "action" : "actions";
   if (transport === "rpc") return n === 1 ? "procedure" : "procedures";
+  if (frameworks.includes("electron")) return frameworks.includes("tauri") ? (n === 1 ? "command or channel" : "commands and channels") : n === 1 ? "channel" : "channels";
   return n === 1 ? "command" : "commands";
 }
 
-export const TRANSPORT_LABEL: Record<AnyTransport, string> = { http: "HTTP", tauri_ipc: "Tauri IPC", server_action: "Server actions", rpc: "Procedures", cli: "CLI", mcp: "MCP tools" };
+/** transportLabel names a transport where its frameworks are known: "Electron
+ * IPC", "Tauri IPC", and "IPC" for both or none. */
+export function transportLabel(transport: AnyTransport, frameworks: readonly (string | null)[]): string {
+  if (transport !== "tauri_ipc") return TRANSPORT_LABEL[transport];
+  const electron = frameworks.includes("electron"), tauri = frameworks.includes("tauri");
+  return electron === tauri ? TRANSPORT_LABEL.tauri_ipc : electron ? "Electron IPC" : "Tauri IPC";
+}
+
+export const TRANSPORT_LABEL: Record<AnyTransport, string> = { http: "HTTP", tauri_ipc: "IPC", server_action: "Server actions", rpc: "Procedures", cli: "CLI", mcp: "MCP tools" };

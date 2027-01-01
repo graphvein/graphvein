@@ -28,7 +28,7 @@ import { LoginTable, shownRoutes } from "@/sections/security/LoginTable";
 import { parseSecurityParams, securityHash, type SecurityParams, type SecurityView } from "@/sections/security/params";
 import { CallerTable, OutsideTable, shownCallers, shownOutside, SYSTEMS } from "@/sections/security/OutsideTables";
 import { PasswordTable, PortTable, shownPlaces } from "@/sections/security/PlaceTables";
-import { ABOUT_PAGE, CONFIG_NOT_READ, VIEW_TITLE } from "@/sections/security/words";
+import { ABOUT_PAGE, CONFIG_NOT_READ, routesNotRead, VIEW_TITLE } from "@/sections/security/words";
 
 const TITLE = "m-0 text-[22px] leading-tight font-semibold tracking-[-0.01em]";
 
@@ -122,7 +122,7 @@ export function SecuritySection({ status, client = httpSecurityClient, apiClient
     if (view === "routes") {
       if (routes.kind !== "ok") return null;
       const rows = shownRoutes(routes.data.rows, params, entry);
-      return { label: `The ${counted(rows.length, { one: "login check", many: "login checks" })} shown`, rows: { login_checks: rows.map((r) => r.id) } };
+      return { label: `The ${counted(rows.length, { one: "login check", many: "login checks" })} shown`, rows: { login_checks: rows.map((r) => r.key) } };
     }
     if (view === "outside" && o.outside !== null) {
       const { systems, calls } = shownOutside(o.outside, params, entry);
@@ -156,6 +156,7 @@ export function SecuritySection({ status, client = httpSecurityClient, apiClient
           entry={o.first.find((e) => e.id === params.entry) ?? null}
           params={params}
           onParams={update}
+          notRead={o.login === null ? null : routesNotRead(o.login)}
           onChanged={() => { setMarks((n) => n + 1); }}
           apiClient={apiClient}
           loginClient={loginClient}

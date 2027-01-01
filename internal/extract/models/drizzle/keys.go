@@ -270,6 +270,9 @@ func (g *group) foreignKeyName(t *table, spec *fkSpec, tg fkTarget) (string, str
 	name := ""
 	if spec.name != nil {
 		name = *spec.name
+	} else if g.c.Package.Preview {
+		g.tag("DR-K4")
+		return "", previewName
 	} else {
 		parts := append([]string{t.rec.Name}, builderNames(spec.cols)...)
 		parts = append(parts, tg.table.rec.Name)

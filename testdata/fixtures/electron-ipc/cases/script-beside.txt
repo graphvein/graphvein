@@ -1,0 +1,16 @@
+A script that Node runs beside the app hands on the path of Electron's program.
+-- package.json --
+{ "name": "one", "main": "main.js", "scripts": { "dev": "node scripts/dev.js" }, "devDependencies": { "electron": "45.8.1" } }
+-- main.js --
+const { app, ipcMain } = require("electron");
+app.on("window-all-closed", () => app.quit());
+ipcMain.handle("a", () => 1);
+-- scripts/dev.js --
+const program = require("electron");
+const { spawn } = require("child_process");
+process.env.ELECTRON_PROGRAM = process.env.ELECTRON_PROGRAM || program;
+spawn(program, ["."], { stdio: "inherit" });
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+exports.call2 = () => ipcRenderer.invoke("a");

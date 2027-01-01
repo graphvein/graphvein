@@ -1,0 +1,11 @@
+version: 1
+name: suggest-descriptions
+members:
+  - repository: user       # described, its routes are not read
+    path: user
+  - repository: gateway    # has every matching path of user and one of catalogue
+    path: gateway
+  - repository: catalogue  # described; gateway and items share its paths
+    path: catalogue
+  - repository: items
+    path: items

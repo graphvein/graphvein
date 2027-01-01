@@ -1,0 +1,21 @@
+A plugin in a folder of its own, which the only app loads by a path made when it runs.
+run: app
+-- package.json --
+{ "name": "root", "private": true }
+-- app/package.json --
+{ "name": "app", "main": "main.js", "devDependencies": { "electron": "45.8.1" } }
+-- plugin/package.json --
+{ "name": "plugin", "main": "index.js" }
+-- app/main.js --
+const { app, ipcMain } = require("electron");
+const path = require("path");
+app.on("window-all-closed", () => app.quit());
+for (const name of ["plugin"]) require(path.join(__dirname, "..", name));
+ipcMain.handle("own", () => 1);
+-- plugin/index.js --
+const { ipcMain } = require("electron");
+ipcMain.handle("x", () => 2);
+-- app/preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("x");
+exports.call2 = () => ipcRenderer.invoke("own");

@@ -22,3 +22,10 @@ export async function rawRefusals(id: number, query: Prisma.Sql) {
   await prisma.$executeRawUnsafe('TRUNCATE "Tag"');
   await prisma.$queryRaw`SELECT * FROM missing_table`;
 }
+
+// CT-R3 with type arguments: the long form and a plain name.
+type Named = { name: string };
+export async function rawTyped(id: number) {
+  await prisma.$queryRaw<{ id: number; map: (n: number) => void }[]>`SELECT id FROM "Post" WHERE id = ${id}`;
+  return prisma.$queryRaw<Named>`SELECT name FROM "Tag"`;
+}

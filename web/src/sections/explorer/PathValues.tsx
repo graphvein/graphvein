@@ -1,6 +1,6 @@
 // The "Not in the document" fold of the Explorer (T029, rows OG-45..OG-47,
 // OG-90..OG-93): routes without a usable path, with the unknown part
-// visible and an "Enter the missing part" action that edits
+// visible and an "Enter part" action that edits
 // explorer.path_values in graphvein.yaml through the guarded edit
 // (preview with diff, then apply); the values set by you with their use;
 // paths OpenAPI cannot express; conflicts no single operation can stand
@@ -11,22 +11,53 @@ import { useEffect, useRef, useState } from "react";
 
 import { ApiError } from "@/api/client";
 import type { Conflict, ExplorerClient, MountHop, OpenApiDocument, PathValueEdit, PathValues, Unresolved } from "@/api/openapi";
+import { fileNode } from "@/api/loginCheck";
+import { PlaceCode } from "@/components/PlacePair";
+import { RowPair } from "@/components/RowPair";
 import { MarkerLegend, MarkerSlots } from "@/components/markers/Markers";
 import { Button } from "@/components/ui/button";
 import { useApiRequest } from "@/hooks/useApiRequest";
+import { useEditor } from "@/hooks/useEditor";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { countWords } from "@/lib/markers";
 import { cn } from "@/lib/utils";
+import { ChipLinksProvider } from "@/sections/explorer/chipLinks";
 import { MethodBadge, PathKey } from "@/sections/explorer/chips";
 import { unknownPathText } from "@/sections/explorer/model";
 
 const HEAD = "text-[11.5px] font-semibold tracking-[.06em] text-muted-foreground uppercase";
 
+function decoded(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+}
+
+/** keyLabel names the place of a path value key as the code writes it; the key
+ * itself is what graphvein.yaml holds. mounts give a place its line. */
+export function keyLabel(key: string, mounts: readonly MountHop[] = []): string {
+  if (key.startsWith("nextjs_base_path:")) return `Next.js project ${decoded(key.slice("nextjs_base_path:".length))}`;
+  const at = key.indexOf("#");
+  const kind = key.slice(0, key.indexOf(":") + 1);
+  if (at < 0 || (kind !== "mount:" && kind !== "route:")) return decoded(key);
+  const file = decoded(key.slice(kind.length, at));
+  // "@2" counts equal texts of one function or file.
+  const text = decoded(key.slice(at + 1)).replace(/@\d+$/, "");
+  if (kind === "route:") return `${text} in ${file}`;
+  const mount = mounts.find((m) => m.key === key);
+  const space = text.indexOf(" ");
+  const inside = text.slice(0, space);
+  const where = mount === undefined ? file : `${mount.file}:${String(mount.line)}`;
+  return `${text.slice(space + 1)} in ${inside.startsWith("(") ? "" : `${inside}, `}${where}`;
+}
+
 /** keyWord says what a path value key supplies. */
 export function keyWord(key: string): string {
   if (key.startsWith("nextjs_base_path:")) return `basePath of the Next.js project ${key.slice("nextjs_base_path:".length)}`;
-  if (key.startsWith("mount:")) return "the missing prefix of every route below this hop (one value for all of them)";
+  if (key.startsWith("mount:")) return "the missing prefix, once for all routes below";
   return "the whole path of this route";
 }
 
@@ -62,26 +93,24 @@ function MountMeaning({ mount }: { mount: MountHop }) {
     <p className="text-[12px] text-muted-foreground" data-testid="mount-meaning">
       {mount.covers === "hop" && (
         <>
-          Your value is only the part {hop} adds to the path
-          {above.length > 0 ? (
+          Enter only the part that {hop} adds, or / when it adds nothing.
+          {above.length > 0 && (
             <>
-              : Graphvein read the prefix above it, <span className="font-mono">{above.join(", ")}</span>, and keeps it fixed.
+              {" "}
+              Graphvein puts the prefix it read, <span className="font-mono">{above.join(", ")}</span>, in front.
             </>
-          ) : (
-            ": the hop is at the root."
-          )}{" "}
-          Each route below it is served at {above.length > 0 ? "that prefix, then " : ""}your value, then its path below the hop. Use / when the hop adds nothing.
+          )}
         </>
       )}
       {mount.covers === "nothing" && (
-        <>Graphvein read that {hop} adds no prefix: the routes below it are served at the paths shown. The only value is /, which states that it passes requests on unchanged (Graphvein did not prove that).</>
+        <>{hop} adds no prefix. Graphvein could not read whether it passes every request on. Enter / to confirm that it does.</>
       )}
       {mount.covers === "root" && (
         <>
-          Your value is the whole prefix from the root: the routers above {hop} are not proven either, so it includes everything above the hop. Each route below it is served at your value, then its path below the hop. Use / when nothing is added.
+          Enter the whole prefix from the root, or / when nothing is added. Graphvein could not read what is added above {hop} either.
         </>
       )}
-      {mount.shadowingNotChecked && " Whether another pattern beside the hop answers some of these paths first is not checked (shown on each operation)."}
+      {mount.shadowingNotChecked && " Graphvein doesn't check whether another route answers some of these paths first."}
     </p>
   );
 }
@@ -92,14 +121,14 @@ function MountPreview({ mount, value }: { mount: MountHop; value: string }) {
   if (mount.covers === "nothing" && value !== "/") {
     return (
       <p className="text-[12px] text-unmatched" data-testid="mount-preview">
-        This hop adds no unread prefix: only / is accepted.
+        No prefix is missing here, so only / is accepted.
       </p>
     );
   }
   return (
     <div className="grid gap-0.5 text-[12px]" data-testid="mount-preview">
       <span className="text-muted-foreground">
-        With this value, {mount.routes} route{mount.routes === 1 ? "" : "s"} below the hop {mount.routes === 1 ? "is" : "are"} placed, for example:
+        {mount.routes === 1 ? "With this value, the route below gets this path:" : `With this value, the ${mount.routes.toLocaleString("en-US")} routes below get their paths${mount.examples.length < mount.routes ? ", for example" : ""}:`}
       </span>
       {mount.examples.map((e) => (
         <span key={`${e.method} ${e.above} ${e.path}`} className="font-mono">
@@ -166,8 +195,13 @@ export function Editor({
   return (
     <div className="grid gap-2 rounded-md border bg-card p-3" data-testid="path-value-editor">
       <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
-        <label className="flex items-center gap-1.5">
-          <span className="text-muted-foreground">Key</span>
+        {keys.length < 2 ? (
+          <span className="font-mono text-[12px] [overflow-wrap:anywhere]" data-testid="path-value-place">
+            {keyLabel(key, values.mounts)}
+          </span>
+        ) : (
+        <label className="flex min-w-0 items-center gap-1.5">
+          <span className="text-muted-foreground">Value for</span>
           <select
             value={key}
             onChange={(e) => {
@@ -179,12 +213,13 @@ export function Editor({
           >
             {keys.map((k) => (
               <option key={k} value={k}>
-                {k}
+                {keyLabel(k, values.mounts)}
               </option>
             ))}
           </select>
         </label>
-        <span className="text-[11.5px] text-muted-foreground">supplies {keyWord(key)}</span>
+        )}
+        <span className="text-[11.5px] text-muted-foreground">sets {keyWord(key)}</span>
       </div>
       {existing !== undefined && (
         <p className="text-[12.5px] text-dynamic" data-testid="path-value-existing">
@@ -209,7 +244,7 @@ export function Editor({
       {mount !== undefined && <MountMeaning mount={mount} />}
       {mount !== undefined && <MountPreview mount={mount} value={value} />}
       <p className="text-[11.5px] text-muted-foreground">
-        Written to {values.file} under explorer.path_values. It changes only the Explorer, try-it and the generated document, never the index, and is always shown as set by you.
+        Graphvein writes this to {values.file}, under explorer.path_values. The Explorer, Try it and the OpenAPI document use it, marked as set by you; the index stays as it is.
       </p>
       {step.kind === "failed" && (
         <p className="text-[12.5px] text-unmatched" role="alert">
@@ -265,11 +300,16 @@ export function Editor({
   );
 }
 
+/** AskedCode is the code a question asks about, beside the answer. */
+function AskedCode({ file, line }: { file: string; line: number }) {
+  return <PlaceCode place={{ file, line, source: fileNode(file) }} bare startContext={3} className="h-[139px]" />;
+}
+
 function UnresolvedRow({ u, values, client, onApplied, open, setOpen, sameReason }: { u: Unresolved; values: PathValues | null; client: ExplorerClient; onApplied: () => void; open: boolean; setOpen: (open: boolean) => void; sameReason: boolean }) {
   const path = unknownPathText(u);
   const editable = values?.editable === true;
   return (
-    <li className="grid gap-2 border-t px-3 py-2 first:border-t-0" data-testid="unresolved-row">
+    <li className="group/mrow grid gap-2 border-t px-3 py-2 first:border-t-0" data-testid="unresolved-row">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <MethodBadge method={u.method} />
         <span className="flex min-w-0 flex-wrap items-center gap-0.5 text-[13px]">
@@ -281,20 +321,22 @@ function UnresolvedRow({ u, values, client, onApplied, open, setOpen, sameReason
         <span className="font-mono text-[11.5px] text-muted-foreground">
           {u.file}:{u.line}
         </span>
+        <RowPair file={u.file} line={u.line} />
         <span className="ml-auto">
           {!open && (
             <Button
               size="xs"
               variant="outline"
               disabled={!editable}
-              title={values === null ? "reading graphvein.yaml" : editable ? "set the part Graphvein could not read" : (values.reason ?? "graphvein.yaml cannot be edited here")}
+              aria-label={`Enter part of the path of ${u.method} ${u.pattern} that Graphvein could not read`}
+              title={values === null ? "Graphvein is reading graphvein.yaml" : editable ? "Enter the part of this path that Graphvein could not read" : (values.reason ?? "graphvein.yaml can't be edited here")}
               onClick={() => {
                 setOpen(true);
               }}
               data-testid="enter-missing-part"
             >
               <PencilLine aria-hidden="true" />
-              Enter the missing part
+              Enter part
             </Button>
           )}
         </span>
@@ -308,6 +350,7 @@ function UnresolvedRow({ u, values, client, onApplied, open, setOpen, sameReason
           </>
         )}
       </p>
+      {open && <AskedCode file={u.file} line={u.line} />}
       {open && values !== null && (
         <Editor
           keys={u.keys.length > 0 ? u.keys : [u.route]}
@@ -349,12 +392,15 @@ function MissingPrefixes({ values, client, onApplied, focus, onFocusDone }: { va
     <div className="grid gap-1.5" data-testid="missing-prefixes">
       {notFound && <LinkedPrefixAbsent onDismiss={onFocusDone} />}
       <div className={HEAD}>Missing prefixes ({mounts.length})</div>
-      <p className="text-[12.5px] text-muted-foreground">Composition stopped at these hops: a prefix that is not a constant, or a router passed through a call Graphvein could not prove keeps the path. One value per hop places every route below it, marked as set by you.</p>
+      <p className="text-[12.5px] text-muted-foreground">
+        {mounts.length === 1 ? "Graphvein could not read the prefix that this place adds to its routes." : "Graphvein could not read the prefix that each of these places adds to its routes."} Enter it once, and all routes below appear in the Explorer with their full path, marked as set by you.
+      </p>
       <ul className="rounded-md border">
         {mounts.map((m) => {
           const set = values.values.find((v) => v.key === m.key);
+          const setPrefix = m.routes === 1 ? `Set prefix for the route under ${m.hop}` : `Set prefix for all ${m.routes.toLocaleString("en-US")} routes under ${m.hop}`;
           return (
-            <li key={m.key} ref={m.key === focus ? focusRef : undefined} className="grid gap-2 border-t px-3 py-2 first:border-t-0" data-testid="mount-row" data-linked={m.key === focus ? "true" : undefined}>
+            <li key={m.key} ref={m.key === focus ? focusRef : undefined} className="group/mrow grid gap-2 border-t px-3 py-2 first:border-t-0" data-testid="mount-row" data-linked={m.key === focus ? "true" : undefined}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="rounded-[4px] border border-dashed border-dynamic/60 bg-dynamic-soft px-1 font-mono text-[12px] text-dynamic [overflow-wrap:anywhere]">{m.hop}</span>
                 <span className="font-mono text-[11.5px] text-muted-foreground">
@@ -363,6 +409,7 @@ function MissingPrefixes({ values, client, onApplied, focus, onFocusDone }: { va
                 <span className="text-[12px] text-muted-foreground">
                   {m.routes} route{m.routes === 1 ? "" : "s"} below
                 </span>
+                <RowPair file={m.file} line={m.line} />
                 {set !== undefined && (
                   <span className="text-[12px] text-dynamic">
                     set by you to <span className="font-mono">{set.value}</span>
@@ -375,18 +422,20 @@ function MissingPrefixes({ values, client, onApplied, focus, onFocusDone }: { va
                       size="xs"
                       variant="outline"
                       disabled={!values.editable || m.ambiguous}
-                      title={m.ambiguous ? "another hop in the same function has the same text: a value cannot be tied to this one" : values.editable ? "one value for every route below this hop" : (values.reason ?? "graphvein.yaml cannot be edited here")}
+                      title={m.ambiguous ? "The same text stands twice in this function, so a value can't be tied to one of the two" : values.editable ? setPrefix : (values.reason ?? "graphvein.yaml can't be edited here")}
+                      aria-label={setPrefix}
                       onClick={() => {
                         setOpen(m.key);
                       }}
                       data-testid="set-missing-prefix"
                     >
                       <PencilLine aria-hidden="true" />
-                      Set the missing prefix for all {m.routes} route{m.routes === 1 ? "" : "s"} under {m.hop.length > 48 ? `${m.hop.slice(0, 47)}…` : m.hop}
+                      Set prefix
                     </Button>
                   )}
                 </span>
               </div>
+              {open === m.key && <AskedCode file={m.file} line={m.line} />}
               {open === m.key && (
                 <Editor
                   keys={[m.key]}
@@ -414,7 +463,7 @@ function MissingPrefixes({ values, client, onApplied, focus, onFocusDone }: { va
 function LinkedPrefixAbsent({ onDismiss }: { onDismiss: () => void }) {
   return (
     <p role="status" className="flex flex-wrap items-center gap-x-3 text-[12.5px] text-muted-foreground" data-testid="linked-prefix-absent">
-      <span>The missing prefix the link points at is not listed here now: a value may be set already, or the index changed since the link was made.</span>
+      <span>This missing prefix is not in the list any more. It may have a value by now, or the index changed after the link was made.</span>
       <button type="button" className="underline" onClick={onDismiss}>
         Dismiss
       </button>
@@ -439,7 +488,9 @@ function UserValues({ doc }: { doc: OpenApiDocument }) {
                   {l.text}
                 </span>
                 <span className="font-mono">{v.value}</span>
-                <span className="font-mono text-[11px] text-muted-foreground [overflow-wrap:anywhere]">{v.key}</span>
+                <span className="font-mono text-[11px] text-muted-foreground [overflow-wrap:anywhere]" title={v.key}>
+                  {keyLabel(v.key)}
+                </span>
                 {v.status === "used" && <span className="text-[11.5px] text-muted-foreground">{v.operations} operation{v.operations === 1 ? "" : "s"}</span>}
               </div>
               {v.why !== null && <p className="text-[12px] text-dynamic">Not used: {v.why}</p>}
@@ -500,23 +551,27 @@ export function NotInDocument({
   onPrefixDone?: () => void;
 }) {
   const [openRoute, setOpenRoute] = useState<string | null>(null);
-  const needValues = doc.unresolved.length > 0;
-  const values = useApiRequest(needValues ? JSON.stringify(["path-values", reloadKey]) : null, (signal) => client.pathValues({ signal }));
+  const { requestEditor } = useEditor();
+  const needValues = doc.unresolved.length > 0 || doc.anyMethod.length > 0;
+  const values = useApiRequest(needValues ? JSON.stringify(["path-values", reloadKey, requestEditor ?? null]) : null, (signal) => client.pathValues({ signal }, requestEditor ?? undefined), requestEditor === undefined);
   const all = values.state.kind === "ok" ? values.state.data : null;
   // A service's document: only the hops above its own routes.
   const v = all === null || (doc.service ?? null) === null ? all : { ...all, mounts: all.mounts.filter((m) => doc.unresolved.some((u) => u.keys.includes(m.key))) };
   const empty = doc.unresolved.length === 0 && doc.unrepresentable.length === 0 && doc.conflicts.length === 0 && doc.anyMethod.length === 0 && doc.userValues.length === 0;
   if (empty) return focusPrefix !== null ? <LinkedPrefixAbsent onDismiss={onPrefixDone} /> : null;
   return (
+    <ChipLinksProvider value={all?.places ?? null}>
     <section className="grid gap-3 rounded-lg border bg-card p-3" aria-label="Not in the document" data-testid="not-in-document" id="not-in-document" tabIndex={-1}>
       <h3 className="text-[14px] font-semibold">Not in the document, and values set by you</h3>
       <UserValues doc={doc} />
       {doc.unresolved.length > 0 && (
         <div className="grid gap-1.5" data-testid="unresolved">
           <div className={HEAD}>Unknown path part ({doc.unresolved.length})</div>
-          <p className="text-[12.5px] text-muted-foreground">These routes are registered in code, but part of their path is not read. Graphvein writes no guessed path; enter the part you know to add them to the Explorer, marked as set by you.</p>
+          <p className="text-[12.5px] text-muted-foreground">
+            {doc.unresolved.length === 1 ? "Graphvein found this route in the code, but could not read a part of its path. Enter that part, and the route appears in the Explorer, marked as set by you." : "Graphvein found these routes in the code, but could not read a part of their paths. Enter that part, and the routes appear in the Explorer, marked as set by you."}
+          </p>
           {values.state.kind === "failed" && <p className="text-[12.5px] text-unmatched">graphvein.yaml could not be read: {values.state.error.message}</p>}
-          {v !== null && !v.editable && <p className="text-[12.5px] text-dynamic">Editing is not available: {v.reason ?? "no reason given"}</p>}
+          {v !== null && !v.editable && <p className="text-[12.5px] text-dynamic">You can't edit graphvein.yaml here: {v.reason ?? "no reason given"}</p>}
           {v !== null && (
             <MissingPrefixes
               key={focusPrefix ?? ""}
@@ -554,7 +609,7 @@ export function NotInDocument({
       {doc.conflicts.length > 0 && (
         <div className="grid gap-1.5" data-testid="conflicts">
           <div className={HEAD}>Conflicts ({doc.conflicts.length})</div>
-          <p className="text-[12.5px] text-muted-foreground">No single operation can stand for these routes, so none is picked.</p>
+          <p className="text-[12.5px] text-muted-foreground">These routes can't be written as one operation, so the document leaves them out.</p>
           <ConflictList conflicts={doc.conflicts} />
         </div>
       )}
@@ -580,20 +635,22 @@ export function NotInDocument({
       {doc.anyMethod.length > 0 && (
         <div className="grid gap-1.5" data-testid="any-method">
           <div className={HEAD}>Any method ({doc.anyMethod.length})</div>
-          <p className="text-[12.5px] text-muted-foreground">Routes that accept every method are listed, never expanded into eight operations.</p>
+          <p className="text-[12.5px] text-muted-foreground">{doc.anyMethod.length === 1 ? "This route answers every method. The document leaves it out, because OpenAPI has no operation for that." : "These routes answer every method. The document leaves them out, because OpenAPI has no operation for that."}</p>
           <ul className="rounded-md border text-[12.5px]">
             {doc.anyMethod.map((a) => (
-              <li key={a.route} className="flex flex-wrap items-center gap-2 border-t px-3 py-1.5 first:border-t-0">
+              <li key={a.route} className="group/mrow flex flex-wrap items-center gap-2 border-t px-3 py-1.5 first:border-t-0">
                 <MethodBadge method="ANY" />
                 <PathKey path={a.key} />
                 <span className="font-mono text-[11.5px] text-muted-foreground">
                   {a.file}:{a.line}
                 </span>
+                <RowPair file={a.file} line={a.line} />
               </li>
             ))}
           </ul>
         </div>
       )}
     </section>
+    </ChipLinksProvider>
   );
 }

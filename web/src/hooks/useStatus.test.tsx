@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/api/client";
 import type { Status } from "@/api/status";
-import { POLL_INTERVAL_MS, useStatus, type StatusFetcher } from "@/hooks/useStatus";
+import { POLL_INTERVAL_MS, PROGRESS_INTERVAL_MS, useDrawnUnchecked, useStatus, type StatusFetcher } from "@/hooks/useStatus";
 import { AppShell } from "@/shell/AppShell";
 import { fakeClient } from "@/test/apiFixtures";
 import { goldenStatus } from "@/test/fixtures";
@@ -241,5 +241,90 @@ describe("AppShell with a failing refresh", () => {
     await answer(calls[2], goldenStatus("fresh"));
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByTestId("freshness-badge").textContent).toMatch(/^Fresh/);
+  });
+});
+
+/** unchecked is the status of the golden index before its files are compared. */
+function unchecked(checked: number | null, changed: string[] = []): Status {
+  const s = goldenStatus("fresh");
+  s.freshness = {
+    ...s.freshness,
+    state: "checking",
+    reported_state: "checking",
+    changed_count: checked === null ? null : changed.length,
+    changed_files: changed,
+    ...(checked === null ? {} : { progress: { checked, total: 41_836 } }),
+  };
+  return s;
+}
+
+describe("the status before the files are compared", () => {
+  it("shows the index at once, then the progress, then the result", async () => {
+    const full = controlledFetcher();
+    const quick = controlledFetcher();
+    const { result } = renderHook(() => useStatus(full.fetcher, quick.fetcher));
+    await answer(quick.calls[0], unchecked(null));
+    const first = result.current.view;
+    expect(first.kind === "ok" && first.status.freshness.state).toBe("checking");
+    expect(result.current.checking).toBe(true);
+
+    await advance(PROGRESS_INTERVAL_MS);
+    await answer(quick.calls[1], unchecked(12_300));
+    expect(result.current.progress).toEqual({ checked: 12_300, total: 41_836 });
+    const second = result.current.view;
+    await advance(PROGRESS_INTERVAL_MS);
+    await answer(quick.calls[2], unchecked(20_000));
+    expect(result.current.progress?.checked).toBe(20_000);
+    // Only the badge is drawn again.
+    expect(result.current.view).toBe(second);
+    await advance(PROGRESS_INTERVAL_MS);
+    await answer(quick.calls[3], unchecked(21_000, ["a.go"]));
+    expect(result.current.view.kind === "ok" && result.current.view.status.freshness.changed_files).toEqual(["a.go"]);
+
+    await advance(PROGRESS_INTERVAL_MS);
+    expect(quick.calls).toHaveLength(5);
+    await answer(full.calls[0], goldenStatus("stale"));
+    // An answer that was on its way says less than the result.
+    await answer(quick.calls[4], unchecked(41_000));
+    expect(result.current.view.kind === "ok" && result.current.view.status.freshness.state).toBe("stale");
+    expect(result.current.progress).toBeUndefined();
+    await advance(PROGRESS_INTERVAL_MS * 3);
+    expect(quick.calls).toHaveLength(5);
+    expect(full.calls).toHaveLength(1);
+  });
+
+  it("keeps a result while the same index is checked again, not for another index", async () => {
+    const full = controlledFetcher();
+    const quick = controlledFetcher();
+    const { result } = renderHook(() => useStatus(full.fetcher, quick.fetcher));
+    await answer(full.calls[0], goldenStatus("fresh"));
+    await advance(POLL_INTERVAL_MS);
+    await answer(quick.calls[1], unchecked(5));
+    expect(result.current.view.kind === "ok" && result.current.view.status.freshness.state).toBe("fresh");
+
+    await advance(PROGRESS_INTERVAL_MS);
+    const next = unchecked(5);
+    if (next.index.last_run !== null) next.index.last_run.finished_at = "2026-11-04T08:00:00Z";
+    await answer(quick.calls[2], next);
+    expect(result.current.view.kind === "ok" && result.current.view.status.freshness.state).toBe("checking");
+  });
+
+  it("leaves a failure to the request that waits", async () => {
+    const full = controlledFetcher();
+    const quick = controlledFetcher();
+    const { result } = renderHook(() => useStatus(full.fetcher, quick.fetcher));
+    await answer(quick.calls[0], new ApiError("network", "gone"));
+    expect(result.current.view.kind).toBe("loading");
+    await answer(full.calls[0], new ApiError("network", "gone"));
+    expect(result.current.view.kind).toBe("failed");
+  });
+
+  it("keeps banners out of a view that was drawn before", () => {
+    const { result, rerender } = renderHook(({ s }) => useDrawnUnchecked({ kind: "ok", status: s }), { initialProps: { s: unchecked(1) } });
+    expect(result.current).toBe(true);
+    rerender({ s: goldenStatus("stale") });
+    expect(result.current).toBe(true);
+    const later = renderHook(() => useDrawnUnchecked({ kind: "ok", status: goldenStatus("stale") }));
+    expect(later.result.current).toBe(false);
   });
 });

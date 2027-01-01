@@ -1,0 +1,386 @@
+package server
+
+import (
+	"cmp"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+
+	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/extract/notread"
+	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
+)
+
+// This file says what was found and not read, one line per area (rows FN-S10
+// and FN-S11 of docs/extract/frameworks-not-read.md). The pages, the MCP
+// answers and the exported files show these lines, so one gap has one wording
+// and no page can forget an area: TestNotReadEverywhere checks them all.
+
+// notReadLine is one line: what was found and what that means for the reader.
+type notReadLine struct {
+	// ID is the area, or lineOwnRouters.
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// Text names what was found with the number of files, Means says what is
+	// missing because of it.
+	Text  string `json:"text"`
+	Means string `json:"means"`
+	// Names are what was found, the most used first.
+	Names []string `json:"names"`
+	// Parts say what is missing of a library whose other commands or tools are
+	// read: "Effect: 6 commands".
+	Parts []string `json:"parts,omitempty"`
+	// Files is the number of files that show or import any of them.
+	Files int `json:"files"`
+	// Pages are the pages that show the line; "Couldn't read", the
+	// architecture and the overview show every line.
+	Pages []string `json:"pages"`
+	// Cause is the cause of "Couldn't read" that has the files.
+	Cause string `json:"-"`
+}
+
+// notReadPrefix starts every line of what was found and not read.
+const notReadPrefix = "Found, not read: "
+
+// lineOwnRouters is the line of the registrations that go through a router,
+// app or function of the project's own.
+const lineOwnRouters = "own_routers"
+
+// countUnlisted counts the calls in the files keep accepts and puts the file
+// with the most first; one without any is left out.
+func countUnlisted(list []archUnlisted, keep func(file string) bool) []archUnlisted {
+	out := []archUnlisted{}
+	for _, u := range list {
+		sites := map[string][]int{}
+		for file, lines := range u.sites.Sites {
+			if keep(file) {
+				sites[file] = lines
+			}
+		}
+		u.sites.Sites = sites
+		if u.Calls, u.Files = u.sites.Count(func(string) bool { return true }); u.Calls > 0 {
+			out = append(out, u)
+		}
+	}
+	slices.SortFunc(out, func(a, b archUnlisted) int {
+		return cmp.Or(b.Calls-a.Calls, strings.Compare(a.File, b.File))
+	})
+	return out
+}
+
+// lines are all lines of the value: first what hides the most routes.
+func (n archNotRead) lines() []notReadLine {
+	out := []notReadLine{}
+	if list := n.RoutesNotListed; len(list) > 0 {
+		line := notReadLine{ID: lineOwnRouters, Title: "Custom routers", Pages: []string{pageAPI}, Cause: causeOwnRouters}
+		calls := 0
+		files := map[string]bool{}
+		var words []string
+		for _, u := range list {
+			calls += u.Calls
+			for file := range u.sites.Sites {
+				files[file] = true
+			}
+			line.Names = append(line.Names, u.File)
+			words = append(words, u.File+" ("+thousands(u.Calls)+")")
+		}
+		line.Files = len(files)
+		line.Text = routepaths.UnlistedText(list[0].File, calls, len(files))
+		if len(list) > 1 {
+			const shown = 3
+			rest := ""
+			if more := len(words) - shown; more > 0 {
+				words, rest = words[:shown], " and "+thousands(more)+" more "+pluralWord(more, "file", "files")
+			}
+			line.Text = fmt.Sprintf("%s in %s register routes through %s.", amount(calls, "call", "calls"), amount(len(files), "file", "files"), strings.Join(words, ", ")+rest)
+		}
+		line.Means = pluralWord(calls, "It is", "They are") + " not listed."
+		out = append(out, line)
+	}
+	if list := n.GeneratedClients; len(list) > 0 {
+		out = append(out, generatedLine(list))
+	}
+	return append(out, notReadLines(n.Frameworks, n.registrations)...)
+}
+
+// lineGenerated is the line of the generated clients that aren't in the
+// repository.
+const lineGenerated = "generated_clients"
+
+func generatedLine(list []archGenerated) notReadLine {
+	line := notReadLine{ID: lineGenerated, Title: "Generated clients", Pages: []string{pageAPI}, Cause: causeGenerated,
+		Text: "The client that " + list[0].Tool + " generates in " + list[0].Folder + " isn't in the repository.", Means: "Its calls are missing."}
+	var words []string
+	for _, g := range list {
+		line.Names = append(line.Names, g.Folder)
+		words = append(words, g.Folder+" ("+g.Tool+")")
+	}
+	if len(list) > 1 {
+		line.Text, line.Means = amount(len(list), "generated client isn't", "generated clients aren't")+" in the repository: "+strings.Join(words, ", ")+".", "Their calls are missing."
+	}
+	return line
+}
+
+// generatedClients is the cause of the generated clients that aren't in the
+// repository (row CR-65): each folder with the configuration that writes it.
+func (b *causeBuilder) generatedClients() {
+	list := b.all.libraries.GeneratedClients
+	n := len(list)
+	if n == 0 {
+		return
+	}
+	var items []causeItem
+	for _, g := range list {
+		items = append(items, causeItem{Code: g.Folder, File: g.File, Text: "generated by " + g.Tool})
+	}
+	b.out = append(b.out, pageCause{ID: causeGenerated, Count: n, Title: amount(n, "generated client isn't", "generated clients aren't") + " in the repository", Meaning: pluralWord(n, "Its", "Their") + " calls are missing, so some routes may look unused.",
+		About: "The project generates " + pluralWord(n, "this client when it is built, and its folder is", "these clients when it is built, and their folders are") + " not among the files of the repository.",
+		First: causeView{"", []causeGroup{b.group("", "", clients.CodeGeneratedMissing, items)}}})
+}
+
+// Pages with a list that an area leaves incomplete.
+const (
+	pageAPI    = "api"
+	pageSchema = "schema"
+)
+
+// notReadIn are the lines that say why a transport lists no endpoint (row
+// FN-S13).
+var notReadIn = map[string][]string{
+	httpTransport.Name: {lineOwnRouters, notread.AreaHTTPRoutes},
+	"rpc":              {notread.AreaRPC},
+	"cli":              {notread.AreaCLI},
+	"mcp":              {notread.AreaMCP},
+}
+
+// notReadArea is how an area is spoken of.
+type notReadArea struct {
+	title, one, many string
+	pages            []string
+	// these speaks of some commands or tools of a library.
+	these string
+}
+
+var notReadAreas = map[string]notReadArea{
+	notread.AreaHTTPRoutes: {"HTTP routes", "Its routes are not listed.", "Their routes are not listed.", []string{pageAPI}, ""},
+	notread.AreaRPC:        {"Procedures", "Its procedures are not listed.", "Their procedures are not listed.", []string{pageAPI}, ""},
+	notread.AreaORM:        {"Tables", "Its tables and queries are not shown.", "Their tables and queries are not shown.", []string{pageSchema}, ""},
+	notread.AreaMigrations: {"Migrations", "The tables they create are not shown.", "The tables they create are not shown.", []string{pageSchema}, ""},
+	notread.AreaQueries:    {"Queries", "The tables its queries use are not shown.", "The tables their queries use are not shown.", []string{pageSchema}, ""},
+	notread.AreaCLI:        {"CLI commands", "Its commands are not listed.", "Their commands are not listed.", []string{pageAPI}, "These commands are not listed."},
+	notread.AreaMCP:        {"MCP tools", "Its tools are not listed.", "Their tools are not listed.", []string{pageAPI}, "These tools are not listed."},
+	notread.AreaJobs:       {"Jobs and queues", "Its jobs and their handlers are not shown.", "Their jobs and handlers are not shown.", nil, ""},
+	notread.AreaMessages:   {"Electron IPC", "Some of its channels are not read, so some messages may look unanswered.", "Some of their channels are not read, so some messages may look unanswered.", []string{pageAPI}, ""},
+	notread.AreaRequests:   {"HTTP clients", "Its requests are not listed, so some routes may look unused.", "Their requests are not listed, so some routes may look unused.", []string{pageAPI}, ""},
+	notread.AreaOutside:    {"SDKs", "Its requests are not listed.", "Their requests are not listed.", nil, ""},
+	notread.AreaDeploy:     {"Infrastructure as code", "The resources it deploys are not shown.", "The resources they deploy are not shown.", nil, ""},
+}
+
+// frameworkWords names a framework with the files that show or import it, else
+// with the manifests that declare it: "Knex (58 files)".
+func frameworkWords(f archNotReadFramework) string {
+	if f.Area == notread.AreaMigrations && f.FileCount > 0 {
+		// Where they are says which migrations are meant.
+		where := thousands(len(f.Folders)) + " folders"
+		if len(f.Folders) == 1 {
+			where = f.Folders[0]
+			if where == "." {
+				where = "the root folder"
+			}
+		}
+		return f.Framework + " (" + amount(f.FileCount, "file", "files") + " in " + where + ")"
+	}
+	if f.FileCount > 0 {
+		return f.Framework + " (" + amount(f.FileCount, "file", "files") + ")"
+	}
+	return f.Framework + " (declared in " + amount(f.ManifestCount, "manifest", "manifests") + ")"
+}
+
+// notReadLines are the lines of the frameworks found, in the order of the
+// areas. Commands and tools that are registered with a library Graphvein reads,
+// in a way it does not (row EF-129), stand in the line of their area.
+func notReadLines(frameworks []archNotReadFramework, registrations []registration) []notReadLine {
+	out := []notReadLine{}
+	for _, area := range notread.Areas {
+		var list []archNotReadFramework
+		for _, f := range frameworks {
+			if f.Area == area {
+				list = append(list, f)
+			}
+		}
+		words, names, registered, _ := registrationWords(registrations, area)
+		parts := registrationParts(registrations, area)
+		if len(list)+len(registered) == 0 {
+			continue
+		}
+		slices.SortStableFunc(list, func(a, b archNotReadFramework) int {
+			return cmp.Or(b.FileCount-a.FileCount, b.ManifestCount-a.ManifestCount)
+		})
+		a := notReadAreas[area]
+		line := notReadLine{ID: area, Title: a.title, Means: a.many, Pages: slices.Clone(a.pages), Cause: causeLibraries}
+		if line.Pages == nil {
+			line.Pages = []string{}
+		}
+		switch {
+		case len(registered) > 0:
+			// Other commands of the same library may be listed.
+			line.Means = a.these
+			if len(list) == 0 {
+				line.Cause = causeSourceInPart
+			}
+		case len(list) == 1:
+			line.Means = a.one
+		}
+		var libraries []string
+		files := map[string]bool{}
+		for _, file := range registered {
+			files[file] = true
+		}
+		for _, f := range list {
+			line.Names = append(line.Names, f.Framework)
+			libraries = append(libraries, frameworkWords(f))
+			for _, file := range f.all {
+				files[file] = true
+			}
+		}
+		line.Names = append(line.Names, names...)
+		if area == notread.AreaMessages {
+			// The other channels are read: how many files are left says more
+			// than the name.
+			for _, f := range list {
+				if f.FileCount > 0 {
+					parts = append(parts, f.Framework+": "+amount(f.FileCount, "file", "files"))
+				}
+			}
+		}
+		line.Parts = parts
+		if len(line.Names) == 0 {
+			line.Names = []string{a.title}
+		}
+		line.Text = notReadPrefix + strings.Join(append(libraries, words...), ", ") + "."
+		line.Files = len(files)
+		out = append(out, line)
+	}
+	return out
+}
+
+// sentence is the whole line.
+func (l notReadLine) sentence() string { return l.Text + " " + l.Means }
+
+// libraries is the first cause of "Couldn't read" (row CR-61): what the
+// project uses and nothing here reads, one item per area, then every library
+// with its files.
+func (b *causeBuilder) libraries() {
+	found := b.all.libraries
+	if len(found.Frameworks) == 0 {
+		return
+	}
+	n := libraryCount(found.Frameworks)
+	var first []causeItem
+	lines := notReadLines(found.Frameworks, nil)
+	for _, l := range lines {
+		it := causeItem{Text: l.Title + ": " + strings.Join(l.Names, ", "), Detail: l.Means}
+		if l.Files > 0 {
+			it.Right = amount(l.Files, "file", "files")
+		}
+		first = append(first, it)
+	}
+	var groups []causeGroup
+	for _, l := range lines {
+		for _, f := range found.Frameworks {
+			if f.Area != l.ID {
+				continue
+			}
+			var items []causeItem
+			for _, file := range f.all {
+				items = append(items, causeItem{Code: file, File: file})
+			}
+			title := f.Framework + ", " + amount(len(items), "file", "files")
+			if len(items) == 0 {
+				title = f.Framework + ", declared"
+				why := "no file imports it"
+				if f.Area == notread.AreaQueries {
+					// Files define tables with it (row FN-I6).
+					why = "no query found in a file that imports it"
+				}
+				for _, m := range f.Manifests {
+					items = append(items, causeItem{Code: m, File: m, Text: "declares " + strings.Join(f.Packages, ", ") + "; " + why})
+				}
+			}
+			groups = append(groups, b.group(title, notReadAreas[l.ID].one, notread.Code, items))
+		}
+	}
+	title, meaning, about := librariesText(found.Frameworks)
+	b.out = append(b.out, pageCause{ID: causeLibraries, Count: n, Title: title, Meaning: meaning, About: about,
+		First: causeView{"By kind", []causeGroup{b.group("", "", "", first)}},
+		All:   &causeView{"By library", groups}})
+}
+
+// librariesAndFiles counts the libraries, and the SQL files that nothing reads.
+func librariesAndFiles(list []archNotReadFramework) (libraries, files int) {
+	for _, f := range list {
+		if f.Area == notread.AreaMigrations && f.FileCount > 0 {
+			files += f.FileCount
+		} else {
+			libraries++
+		}
+	}
+	return libraries, files
+}
+
+// libraryCount is the count of the cause, the first number of its title: the
+// libraries, or the SQL files where there is no library.
+func libraryCount(list []archNotReadFramework) int {
+	n, files := librariesAndFiles(list)
+	if n == 0 {
+		return files
+	}
+	return n
+}
+
+// librariesText is the title, the meaning and the explanation of the cause.
+// SQL files that nothing reads are no library.
+func librariesText(list []archNotReadFramework) (title, meaning, about string) {
+	n, files := librariesAndFiles(list)
+	title, meaning = amount(n, "library isn't", "libraries aren't")+" read", pluralWord(n, "Its", "Their")+" routes, tables, jobs or requests are missing."
+	about = "The project declares or imports " + pluralWord(n, "this library", "these libraries") + ". Graphvein has no reader for " + pluralWord(n, "it.", "them.")
+	switch {
+	case files == 0:
+	case n == 0:
+		title, meaning = amount(files, "SQL file isn't", "SQL files aren't")+" read", "The tables "+pluralWord(files, "it creates", "they create")+" are missing."
+		about = "Graphvein reads the SQL migrations of sqlx and Supabase. It has no reader for " + pluralWord(files, "this file.", "these files.")
+	default:
+		title, meaning = amount(n, "library", "libraries")+" and "+amount(files, "SQL file", "SQL files")+" aren't read", "Their routes, tables, jobs or requests are missing."
+		about += " It doesn't read " + pluralWord(files, "this SQL file", "these SQL files") + " either."
+	}
+	return title, meaning, about
+}
+
+// ownRouters is the cause of the registrations that go through the project's
+// own code (row CR-62): one item per file that registers them, then every
+// call.
+func (b *causeBuilder) ownRouters() {
+	list := b.all.libraries.RoutesNotListed
+	n := 0
+	var first []causeItem
+	var groups []causeGroup
+	for _, u := range list {
+		n += u.Calls
+		first = append(first, causeItem{Code: u.File, File: u.File, Right: amount(u.Calls, "call", "calls") + " in " + amount(u.Files, "file", "files")})
+		var items []causeItem
+		for _, file := range slices.Sorted(maps.Keys(u.sites.Sites)) {
+			for _, line := range u.sites.Sites[file] {
+				items = append(items, causeItem{Code: fmt.Sprintf("%s:%d", file, line), File: file, Line: intPtr(line)})
+			}
+		}
+		groups = append(groups, b.group(amount(u.Calls, "call", "calls")+" through "+u.File, "", routepaths.CodeUnlisted, items))
+	}
+	if n == 0 {
+		return
+	}
+	b.out = append(b.out, pageCause{ID: causeOwnRouters, Count: n, Title: amount(n, "call registers a route that isn't listed", "calls register routes that aren't listed"), Meaning: "The API list is incomplete.",
+		About: "The project registers " + pluralWord(n, "this route", "these routes") + " through its own router or helper. Graphvein can't read " + pluralWord(n, "its path and handler.", "their paths and handlers."),
+		First: causeView{firstLabel(len(first), "file", "files"), []causeGroup{b.group("", "", "", firstFew(first))}},
+		All:   &causeView{allLabel(n, "call", "calls"), groups}})
+}

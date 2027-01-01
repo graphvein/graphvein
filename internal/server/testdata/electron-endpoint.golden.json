@@ -1,0 +1,286 @@
+{
+  "api_version": 0,
+  "caller_assumptions": [
+    {
+      "id": "electron_preload",
+      "rule": "electron_preload",
+      "text": "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+    }
+  ],
+  "callers": [
+    {
+      "assumes": [
+        "electron_preload"
+      ],
+      "edges": [
+        {
+          "confidence": 0.6,
+          "kind": "invokes_command",
+          "provenance": "inferred"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.load",
+          "command": "notes:load",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:9534ee29ff4e94b0358adbf6425f19ac8d305aab25d87d0a4ddbdd6454576d19",
+        "file": "src/page/app.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 31,
+          "exact": true,
+          "line": 3,
+          "link": "vscode://file/{ROOT}/src/page/app.ts:3:31"
+        },
+        "identity": "ipc_call:src/page/app.ts#callLoad.INVOKE%20notes%3Aload",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE notes:load",
+        "qualified_name": "callLoad.INVOKE notes:load",
+        "source_root": ".",
+        "span": {
+          "end_column": 54,
+          "end_line": 3,
+          "start_column": 30,
+          "start_line": 3
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "function:src/page/app.ts#callLoad",
+        "kind": "function",
+        "qualified_name": "callLoad"
+      },
+      "reasons": []
+    },
+    {
+      "assumes": [
+        "electron_preload"
+      ],
+      "edges": [
+        {
+          "confidence": 0.6,
+          "kind": "invokes_command",
+          "provenance": "inferred"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "assumes": [
+            "electron_preload"
+          ],
+          "assumption_texts": [
+            "The link assumes that the page loads the preload script src/preload/index.ts, the only one that sets window.desktop."
+          ],
+          "bridge": "window.desktop.load",
+          "command": "notes:load",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "bridge",
+          "framework": "electron",
+          "method": "invoke",
+          "preload": "src/preload/index.ts",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:4753723cbf4d673be82e2ac47c4aac7c80ff61c28476e1b6f57252bd4906df82",
+        "file": "src/page/panel.vue",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 20,
+          "exact": true,
+          "line": 2,
+          "link": "vscode://file/{ROOT}/src/page/panel.vue:2:20"
+        },
+        "identity": "ipc_call:src/page/panel.vue#INVOKE%20notes%3Aload",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE notes:load",
+        "qualified_name": "INVOKE notes:load",
+        "source_root": ".",
+        "span": {
+          "end_column": 43,
+          "end_line": 2,
+          "start_column": 19,
+          "start_line": 2
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "file:src/page/panel.vue#src%2Fpage%2Fpanel.vue",
+        "kind": "file",
+        "qualified_name": "src/page/panel.vue"
+      },
+      "reasons": []
+    },
+    {
+      "edges": [
+        {
+          "confidence": 1,
+          "kind": "invokes_command",
+          "provenance": "fact"
+        }
+      ],
+      "node": {
+        "attributes": {
+          "command": "notes:load",
+          "conditional": false,
+          "direction": "to_main",
+          "form": "direct",
+          "framework": "electron",
+          "method": "invoke",
+          "status": "linked",
+          "transport": "electron_ipc"
+        },
+        "content_hash": "sha256:ad414c41944836632d4f968e68784d08c6b575f095b886f23a8261a8d5ef5e4f",
+        "file": "src/preload/index.ts",
+        "file_state": "unchanged",
+        "ide": {
+          "column": 25,
+          "exact": true,
+          "line": 9,
+          "link": "vscode://file/{ROOT}/src/preload/index.ts:9:25"
+        },
+        "identity": "ipc_call:src/preload/index.ts#INVOKE%20notes%3Aload",
+        "kind": "ipc_call",
+        "level": 4,
+        "name": "INVOKE notes:load",
+        "qualified_name": "INVOKE notes:load",
+        "source_root": ".",
+        "span": {
+          "end_column": 61,
+          "end_line": 9,
+          "start_column": 24,
+          "start_line": 9
+        },
+        "type": "node"
+      },
+      "owner": {
+        "id": "file:src/preload/index.ts#src%2Fpreload%2Findex.ts",
+        "kind": "file",
+        "qualified_name": "src/preload/index.ts"
+      },
+      "reasons": []
+    }
+  ],
+  "callers_precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "calls_modelled": true,
+  "endpoint": {
+    "attributes": {
+      "command": "notes:load",
+      "direction": "to_main",
+      "framework": "electron",
+      "handler": "function:src/main/notes.ts#loadNote",
+      "method": "handle",
+      "transport": "electron_ipc"
+    },
+    "content_hash": "sha256:36df3536638bf0411a70d1bdc55a600f2b4a1428110759490007d1c3c8da3e36",
+    "file": "src/main/index.ts",
+    "file_state": "unchanged",
+    "ide": {
+      "column": 1,
+      "exact": true,
+      "line": 14,
+      "link": "vscode://file/{ROOT}/src/main/index.ts:14:1"
+    },
+    "identity": "ipc_command:src/main/index.ts#HANDLE%20notes%3Aload",
+    "kind": "ipc_command",
+    "level": 4,
+    "name": "HANDLE notes:load",
+    "qualified_name": "HANDLE notes:load",
+    "span": {
+      "end_column": 39,
+      "end_line": 14,
+      "start_column": 0,
+      "start_line": 14
+    },
+    "type": "node"
+  },
+  "handler": {
+    "edge": {
+      "confidence": 1,
+      "kind": "exposes_command",
+      "provenance": "fact"
+    },
+    "expression": null,
+    "node": {
+      "attributes": {
+        "exported": true
+      },
+      "content_hash": "sha256:c107fb187117e49252b0e5a57888f605d066061e149ae0b6cedaa1bb2b1a273a",
+      "file": "src/main/notes.ts",
+      "file_state": "unchanged",
+      "ide": {
+        "column": 1,
+        "exact": true,
+        "line": 3,
+        "link": "vscode://file/{ROOT}/src/main/notes.ts:3:1"
+      },
+      "identity": "function:src/main/notes.ts#loadNote",
+      "kind": "function",
+      "level": 4,
+      "name": "loadNote",
+      "qualified_name": "loadNote",
+      "span": {
+        "end_column": 1,
+        "end_line": 5,
+        "start_column": 0,
+        "start_line": 3
+      },
+      "type": "node"
+    },
+    "state": "resolved"
+  },
+  "ide": {
+    "available": true,
+    "editor": "vscode",
+    "error": null,
+    "label": "Open in VS Code",
+    "source": "builtin"
+  },
+  "index": {
+    "contract_version": 1,
+    "finished_at": "2026-11-03T14:32:05.123Z",
+    "indexer": {
+      "name": "graphvein",
+      "version": "extractors-73"
+    }
+  },
+  "near_misses": [],
+  "near_misses_incomplete": 0,
+  "openapi": null,
+  "precision": {
+    "label": "best_effort",
+    "reason": "default_branch",
+    "row": "D"
+  },
+  "repository": "electron-app",
+  "root": null,
+  "scope": "production",
+  "shares_code": {
+    "capped": false,
+    "depth": 6,
+    "entries": [],
+    "note": "entry points whose handlers reach the same repository functions through stored calls within the depth; calls Graphvein could not link are not followed, so this list is a lower bound, never \"shares no code\""
+  },
+  "transport": "tauri_ipc"
+}

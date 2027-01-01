@@ -26,20 +26,14 @@ type Values struct{ Secret, Shown map[string]string }
 // {{K:label}} a random token in a route's own path.
 var mark = regexp.MustCompile(`\{\{([PRSKH]):([a-z0-9-]+)\}\}`)
 
-// ShownInSource are the literals that stand in no URL and that no form of their own
-// line marks as a secret (an unquoted value of a configuration file, an
-// argument by position, a short token in an address). Nothing stores them; the source view, which shows
-// a file as it is on disk, shows them.
+// ShownInSource are the words that stand where nothing says that they are a
+// secret: under a name that says something else, as an example, or as a default
+// whose parameter alone is called token. Nothing stores them; the source view,
+// which shows a file as it is on disk, shows them.
 var ShownInSource = map[string]bool{
-	"comment-value": true, "multi-line-value": true, "py-multi-line": true, "go-multi-line-dsn": true,
-	"clap-default": true, "commander-default": true, "compose-build-arg": true, "compose-command": true, "compose-env-password": true, "compose-postgres": true,
-	"docker-arg": true, "docker-cmd": true, "dotenv-token": true, "env-file-token": true, "express-compare": true, "fastapi-query-call": true,
-	"gradle-password": true, "k8s-argument": true, "gradle-property": true, "maven-property": true, "k8s-env-token": true, "openapi-broken-text": true, "openapi-example": true, "sequelize-argument": true,
-	"compose-mount": true, "folder-host": true, "folder-key": true, "folder-list": true, "folder-word": true, "tools-arg": true, "tools-env-host": true, "tools-env-word": true,
-	"compose-short": true, "k8s-short": true, "folder-short": true, "tools-env-short": true,
-	"go-key-function": true, "py-guard": true, "py-guard-token": true, "rs-layer": true, "guard-function": true, "guard-cookie": true, "guard-secret-word": true,
-	"guard-dot": true, "guard-dot-after": true, "guard-auth-basic": true, "guard-password-word": true, "guard-list": true, "guard-list-second": true, "guard-keys": true, "guard-colon": true,
-	"spring-headers": true, "spring-param-default": true, "spring-params": true, "spring-password": true,
+	"clap-default": true, "commander-default": true, "compose-mount": true, "express-compare": true, "fastapi-query-call": true, "folder-host": true,
+	"folder-key": true, "folder-list": true, "folder-word": true, "guard-dot": true, "guard-dot-after": true, "openapi-broken-text": true,
+	"openapi-example": true, "spring-param-default": true, "tools-arg": true, "tools-env-host": true, "tools-env-word": true,
 }
 
 const letters = "abcdefghijklmnopqrstuvwxyz"

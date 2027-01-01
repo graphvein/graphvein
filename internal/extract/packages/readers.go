@@ -4,11 +4,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"path"
+	"regexp"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/cargotoml"
 	"github.com/graphvein/graphvein/internal/lang/typescript"
+	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // Each reader returns a manifest (a confirmed package), or a nonempty
@@ -55,7 +57,67 @@ func readPackageJSON(file, source string) (*manifest, string) {
 		}
 	}
 	attrs["dependencies"] = sortedSet(deps)
+	if m, ok := obj["devDependencies"].(map[string]any); ok && len(m) > 0 {
+		var dev []string
+		for k := range m {
+			dev = append(dev, k)
+		}
+		attrs["dev_dependencies"] = sortedSet(dev)
+	}
+	if commands := npmCommands(obj["scripts"]); len(commands) > 0 {
+		attrs["commands"] = commands
+	}
+	if entries := npmEntries(obj); len(entries) > 0 {
+		attrs["entries"] = entries
+	}
+	if main, _ := obj["main"].(string); main != "" {
+		// A program's manifest has it too ("npm init" writes index.js), so it
+		// is kept as written.
+		attrs["main"] = main
+	}
+	if v, _ := obj["version"].(string); v != "" {
+		attrs["version"] = v
+	}
+	if v, _ := obj["private"].(bool); v {
+		attrs["private"] = true
+	}
 	return &manifest{file: file, ecosystem: "npm", name: name, attrs: attrs}, ""
+}
+
+// npmCommandNames are the scripts of a package.json whose commands the role
+// of a component is read from (ADR 0156): what starts it or deploys it.
+var npmCommandNames = []string{"start", "start:prod", "dev", "develop", "serve", "deploy", "android", "ios"}
+
+// npmCommandLength bounds a stored command.
+const npmCommandLength = 160
+
+// environmentWord sets an environment variable before a command
+// (NODE_ENV=production, KEY="a value", or cross-env's own arguments).
+var environmentWord = regexp.MustCompile(`(^|[\s;&|('"])(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"?|'[^']*'?|[^\s"']*)[ \t]*)+`)
+
+// npmCommands reads the commands of the scripts named above, by name. The
+// environment values a command sets are left out and credentials in it are
+// masked: a value may be a secret, and no role needs one.
+func npmCommands(scripts any) map[string]any {
+	m, _ := scripts.(map[string]any)
+	out := map[string]any{}
+	for _, name := range scriptNames(m) {
+		text, _ := m[name].(string)
+		var words []string
+		for _, w := range strings.Fields(environmentWord.ReplaceAllString(text, "$1")) {
+			if w != "cross-env" {
+				words = append(words, w)
+			}
+		}
+		text = secretclass.StoredText(strings.Join(words, " "))
+		if r := []rune(text); len(r) > npmCommandLength {
+			text = string(r[:npmCommandLength]) + "…"
+		}
+		if text != "" {
+			out[name] = text
+		}
+	}
+	return out
 }
 
 // npmWorkspaces reads the two forms npm and Yarn accept: a string array or
@@ -169,6 +231,7 @@ func readPyproject(file, source string) (*manifest, string) {
 	}
 	tag("CM-M3")
 	project, _ := doc["project"].(cargotoml.Table)
+	_, builds := doc["build-system"]
 	var scripts []string
 	for _, t := range []cargotoml.Table{tableAt(project, "scripts"), tableAt(poetry, "scripts")} {
 		for k := range t {
@@ -189,6 +252,9 @@ func readPyproject(file, source string) (*manifest, string) {
 		}
 	}
 	attrs := map[string]any{"scripts": sortedSet(scripts), "dependencies": sortedSet(deps)}
+	if builds {
+		attrs["build"] = true
+	}
 	return &manifest{file: file, ecosystem: "python", name: name, attrs: attrs}, ""
 }
 
@@ -291,7 +357,11 @@ func readGoMod(file, source string, goFacts map[string]typescript.Facts, files [
 			}
 		}
 	}
-	return &manifest{file: file, ecosystem: "go", name: module, attrs: map[string]any{"main_files": sortedSet(mains)}}, ""
+	attrs := map[string]any{"main_files": sortedSet(mains)}
+	if goCode(goFacts, modules, dir) {
+		attrs["code"] = true
+	}
+	return &manifest{file: file, ecosystem: "go", name: module, attrs: attrs}, ""
 }
 
 // nearest is the deepest directory of set enclosing dir, or "" when none.

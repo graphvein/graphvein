@@ -2,6 +2,13 @@
   "diagnostics": [
     {
       "code": "unresolved_calls",
+      "file": "backend.ts",
+      "message": "5 calls could not be resolved without a type checker (external=1, unknown=4)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "frontend.ts",
       "message": "4 calls could not be resolved without a type checker (external=4, unknown=0)",
       "severity": "info",
@@ -573,10 +580,73 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 20,
+            "line": 4,
+            "to": "app.all"
+          },
+          {
+            "column": 22,
+            "line": 5,
+            "to": "app.get"
+          },
+          {
+            "column": 27,
+            "line": 6,
+            "to": "app.get"
+          },
+          {
+            "column": 25,
+            "line": 7,
+            "to": "app.all"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 4,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "all",
+            "span": {
+              "end_column": 28,
+              "end_line": 4,
+              "start_column": 0,
+              "start_line": 4
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 30,
+              "end_line": 5,
+              "start_column": 0,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 35,
+              "end_line": 6,
+              "start_column": 0,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": null,
+            "name": "all",
+            "span": {
+              "end_column": 33,
+              "end_line": 7,
+              "start_column": 0,
+              "start_line": 7
+            }
+          }
+        ]
       },
       "content_hash": "sha256:03cea971d667d23f5b95e403a6866ce376ff5c4d1ddd2a135949d891520662f6",
       "file": "backend.ts",

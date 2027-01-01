@@ -3,6 +3,120 @@
     "confidence": 1,
     "evidence": [
       {
+        "file": "src/fields.js",
+        "span": {
+          "end_column": 37,
+          "end_line": 4,
+          "start_column": 25,
+          "start_line": 4
+        }
+      }
+    ],
+    "kind": "calls",
+    "provenance": "fact",
+    "source": "class:src/fields.js#Form",
+    "target": "method:src/fields.js#Form.reset",
+    "type": "edge"
+  },
+  {
+    "confidence": 1,
+    "evidence": [
+      {
+        "file": "src/fields.js",
+        "span": {
+          "end_column": 28,
+          "end_line": 3,
+          "start_column": 17,
+          "start_line": 3
+        }
+      }
+    ],
+    "kind": "calls",
+    "provenance": "fact",
+    "source": "class:src/fields.js#Form",
+    "target": "method:src/fields.js#Form.save",
+    "type": "edge"
+  },
+  {
+    "confidence": 1,
+    "evidence": [
+      {
+        "file": "src/fields.js",
+        "span": {
+          "end_column": 10,
+          "end_line": 20,
+          "start_column": 0,
+          "start_line": 20
+        }
+      }
+    ],
+    "kind": "calls",
+    "provenance": "fact",
+    "source": "file:src/fields.js#src%2Ffields.js",
+    "target": "class:src/fields.js#Form",
+    "type": "edge"
+  },
+  {
+    "confidence": 1,
+    "evidence": [
+      {
+        "file": "src/fields.js",
+        "span": {
+          "end_column": 13,
+          "end_line": 21,
+          "start_column": 0,
+          "start_line": 21
+        }
+      }
+    ],
+    "kind": "calls",
+    "provenance": "fact",
+    "source": "file:src/fields.js#src%2Ffields.js",
+    "target": "class:src/fields.js#Patched",
+    "type": "edge"
+  },
+  {
+    "confidence": 1,
+    "evidence": [
+      {
+        "file": "src/hidden.js",
+        "span": {
+          "end_column": 12,
+          "end_line": 11,
+          "start_column": 0,
+          "start_line": 11
+        }
+      }
+    ],
+    "kind": "calls",
+    "provenance": "fact",
+    "source": "file:src/hidden.js#src%2Fhidden.js",
+    "target": "class:src/hidden.js#Hidden",
+    "type": "edge"
+  },
+  {
+    "confidence": 1,
+    "evidence": [
+      {
+        "file": "src/members.js",
+        "span": {
+          "end_column": 27,
+          "end_line": 76,
+          "start_column": 15,
+          "start_line": 76
+        }
+      }
+    ],
+    "kind": "calls",
+    "provenance": "fact",
+    "source": "file:src/members.js#src%2Fmembers.js",
+    "target": "class:src/members.js#Player",
+    "type": "edge"
+  },
+  {
+    "confidence": 1,
+    "evidence": [
+      {
         "file": "src/receivers.js",
         "span": {
           "end_column": 12,
@@ -101,6 +215,25 @@
     "provenance": "fact",
     "source": "function:src/legacy.cjs#legacy",
     "target": "function:src/legacy.cjs#helper",
+    "type": "edge"
+  },
+  {
+    "confidence": 1,
+    "evidence": [
+      {
+        "file": "src/members.js",
+        "span": {
+          "end_column": 25,
+          "end_line": 88,
+          "start_column": 15,
+          "start_line": 88
+        }
+      }
+    ],
+    "kind": "calls",
+    "provenance": "fact",
+    "source": "function:src/members.js#patchDeck",
+    "target": "class:src/members.js#Deck",
     "type": "edge"
   },
   {
@@ -604,6 +737,25 @@
     "provenance": "fact",
     "source": "function:src/written.ts#writes",
     "target": "function:src/written.ts#stable",
+    "type": "edge"
+  },
+  {
+    "confidence": 1,
+    "evidence": [
+      {
+        "file": "src/hidden.js",
+        "span": {
+          "end_column": 19,
+          "end_line": 5,
+          "start_column": 4,
+          "start_line": 5
+        }
+      }
+    ],
+    "kind": "calls",
+    "provenance": "fact",
+    "source": "method:src/hidden.js#Hidden.set",
+    "target": "method:src/hidden.js#Hidden.%23changed",
     "type": "edge"
   },
   {

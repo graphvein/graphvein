@@ -34,12 +34,12 @@ describe("rows", () => {
     const schema = schemaCause(craftedSummary({ refused_sources: [{ tool: "gorm", file: "go.mod", code: "schema_model_not_proven", message: "go.mod: GORM module example.com/app is not read: no gorm.Open site is read" }] }));
     expect(schema?.first.groups[0]?.items[0]).toMatchObject({ code: "go.mod", text: "GORM models: GORM module example.com/app is not read: no gorm.Open site is read" });
     expect(schemaCause(craftedSummary({ refused_sources: [] }))).toBeNull();
-    expect(leadText([memberRows(unreadPage([calls]), null, schema)])).toBe("Graphvein read this repository, except for 2 things. Other views show what depends on them as unknown.");
+    expect(leadText([memberRows(unreadPage([calls]), null, schema)])).toBe("2 gaps. Other views show what depends on them as unknown.");
   });
 
   it("writes one lead for several repositories", () => {
     const member = (repository: string, causes = [calls]) => memberRows(unreadPage(causes, { repository }), null, null);
-    expect(leadText([member("a"), member("b", [])])).toBe("Graphvein read these 2 repositories, except for 1 thing. Other views show what depends on it as unknown.");
+    expect(leadText([member("a"), member("b", [])])).toBe("1 gap in 2 repositories. Other views show what depends on it as unknown.");
     expect(leadText([member("a", []), member("b", [])])).toBe("Nothing is missing in the code that Graphvein reads in these repositories.");
   });
 

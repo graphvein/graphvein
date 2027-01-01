@@ -4,10 +4,23 @@ import type { ElkNode } from "elkjs/lib/elk-api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ArchitectureResponse } from "@/api/architecture";
-import { chooseLayout } from "@/sections/architecture/chooseLayout";
+import { ElkClient, ElkTimeoutError, type WorkerLike } from "@/sections/api/flow/elk";
+import { chooseLayout, type LayoutRunner } from "@/sections/architecture/chooseLayout";
 import { cardName, detailAt, LARGE_CARDS, largeMap, librariesUsed, libraryBand, mapText, nameLines } from "@/sections/architecture/large";
 import { buildMap, DEFAULT_SHOW, focusOf, type MapModel } from "@/sections/architecture/model";
+import { failureText } from "@/sections/architecture/MapView";
 import { archGolden } from "@/test/architectureFixtures";
+import hitboxGraph from "@/test/hitboxGraph.json";
+
+const workerModule = (await import("elkjs/lib/elk-worker.js")) as unknown as { default: { Worker: new () => Omit<WorkerLike, "terminate"> } };
+
+function realClient(): ElkClient {
+  return new ElkClient(() => {
+    const w = new workerModule.default.Worker() as WorkerLike;
+    w.terminate = () => undefined;
+    return w;
+  });
+}
 
 /** A repository of 16 cards: app calls lib-a's neighbours and three hosts,
  * worker one host; the rest have no line. */
@@ -138,5 +151,58 @@ describe("chooseLayout", () => {
     const placed = await run(buildMap(archGolden("components"), DEFAULT_SHOW, null));
     expect(grid.layout).toHaveBeenCalledTimes(1);
     expect(placed.text).toBeNull();
+  });
+});
+
+// ELK runs for real here, which takes seconds on a busy machine.
+describe("chooseLayout with a layout that throws", { timeout: 60_000 }, () => {
+  const COMPACTION = "elk.layered.compaction.postCompaction.strategy";
+  const run = (m: MapModel, runner: LayoutRunner) => chooseLayout(m, runner, { width: 780, height: 687 }, null, (f) => f, () => "");
+  /** Runs ELK itself; the graphs named by broken are replaced by one that
+   * makes ELK's compaction step throw, with the options asked for. */
+  const elk = (broken: (options: Record<string, string>, n: number) => boolean) => {
+    const real = realClient();
+    let n = 0;
+    return {
+      layout: vi.fn((g: ElkNode) => {
+        const options = g.layoutOptions ?? {};
+        return real.layout(broken(options, n++) ? { ...structuredClone(hitboxGraph), layoutOptions: { ...hitboxGraph.layoutOptions, [COMPACTION]: options[COMPACTION] ?? "NONE" } } : g);
+      }),
+    };
+  };
+
+  it("knows the graph ELK's compaction throws on, and that it is drawn without", async () => {
+    await expect(realClient().layout(structuredClone(hitboxGraph))).rejects.toThrow(/hitbox/i);
+    const without = await realClient().layout({ ...structuredClone(hitboxGraph), layoutOptions: { ...hitboxGraph.layoutOptions, [COMPACTION]: "NONE" } });
+    expect(without.children).toHaveLength(16);
+  });
+
+  it("keeps the best of the layouts that worked", async () => {
+    const m = largeMap(whole(), false);
+    const runner = elk((_, n) => n === 6);
+    const placed = await run(m, runner);
+    expect(runner.layout).toHaveBeenCalledTimes(7);
+    expect(placed.boxes.size).toBe(m.nodes.length);
+    // The one that worked is the one remembered.
+    const again = elk(() => false);
+    expect([...(await run(m, again)).boxes]).toEqual([...placed.boxes]);
+    expect(again.layout).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws the map without compaction when every layout throws", async () => {
+    const m = largeMap(whole(), false);
+    const placed = await run(m, elk((o) => o[COMPACTION] !== "NONE"));
+    expect(placed.boxes.size).toBe(m.nodes.length);
+  });
+
+  it("draws the open libraries without compaction when only that layout throws", async () => {
+    const m = largeMap(whole(), true);
+    const placed = await run(m, elk((o, n) => n >= 7 && o[COMPACTION] !== "NONE"));
+    expect(placed.bandRows).not.toBeNull();
+  });
+
+  it("fails when even that throws", async () => {
+    await expect(run(largeMap(whole(), false), { layout: () => Promise.reject(new Error("Invalid hitboxes")) })).rejects.toThrow();
+    for (const err of [new Error("Invalid hitboxes for scanline constraint calculation"), new ElkTimeoutError(10_000)]) expect(failureText(err)).not.toMatch(/hitbox|scanline/i);
   });
 });

@@ -1,0 +1,78 @@
+{
+"after-await": [],
+"after-return": [
+"/a/y"
+],
+"apps": [
+"/x"
+],
+"arrow": [
+"/a/x"
+],
+"async": [
+"/a/late",
+"/a/x"
+],
+"call-inside": [
+"/a/x"
+],
+"call-outside": [
+"/a/x"
+],
+"called-with-this": [
+"/a/x"
+],
+"chain": [
+"/a/x"
+],
+"factory": [
+"/a/x"
+],
+"handed-on": [
+"/a/y"
+],
+"later-call": [],
+"member": [
+"/a/x",
+"/b/x"
+],
+"module-argument": [
+"/a/x"
+],
+"named": [
+"/a/x"
+],
+"not": [
+"/a/x"
+],
+"object": [
+"/a/x",
+"/b/x"
+],
+"other-exports": [
+"/a/x"
+],
+"other-module": [
+"/a/y"
+],
+"other-require": [
+"/a/y"
+],
+"own-arguments": [
+"/a/x"
+],
+"same-name-outside": [
+"/a/x"
+],
+"two-functions": [
+"/a/x",
+"/b/y"
+],
+"under-if": [],
+"void": [
+"/a/x"
+],
+"whole-program": [
+"/base/x"
+]
+}

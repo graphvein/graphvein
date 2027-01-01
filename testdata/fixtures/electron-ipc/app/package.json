@@ -1,0 +1,1 @@
+{ "name": "fixture-app", "private": true, "main": "src/main/index.js", "dependencies": { "@electron-toolkit/preload": "3.0.2" }, "devDependencies": { "electron": "45.8.1" } }

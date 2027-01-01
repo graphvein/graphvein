@@ -30,7 +30,7 @@ const prismaOutside: RefusedSource = {
   tool: "prisma",
   file: "prisma/schema.prisma",
   code: "schema_model_unread",
-  message: "1 .prisma file(s) are outside every discovered Prisma schema and not read: prisma/schema.prisma",
+  message: "1 .prisma file(s) not read, because no package.json or pyproject.toml beside them shows a version of Prisma that Graphvein reads: prisma/schema.prisma",
 };
 const prismaMigrate: UnreadTool = { tool: "prisma-migrate", path: "prisma/migrations", marker: null, files: 4 };
 const models = ["migrations", "models"];
@@ -88,7 +88,7 @@ describe("scan_incomplete wording (T070, baseline defect 4)", () => {
 
   it("counts each kind of gap", () => {
     expect(scanGapKinds([{ file: "a", code: "scan_read", message: "" }, { file: "Cargo.toml", code: "file_read", message: "" }, { file: "b", code: "symlink", message: "" }, { file: "c", code: "new_code", message: "" }])).toBe(
-      "1 directory not listed, 1 Cargo.toml not read, 1 symlink not followed, 1 new_code",
+      "1 directory not listed, 1 Cargo.toml not read, 1 symlink not followed, 1 other path",
     );
   });
 });

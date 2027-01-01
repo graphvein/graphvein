@@ -2,6 +2,8 @@ package tableaccess
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"sort"
 	"strings"
 
@@ -76,6 +78,11 @@ type Output struct {
 	// Diagnostics are the table_access_internal_error records of files
 	// whose link step failed (R5-B3); the other files are linked.
 	Diagnostics []contract.Diagnostic
+	// PrismaClients are the folders of packages without a Prisma schema whose
+	// calls are read through the client of another package (row CT-R4), all of
+	// them: one that also calls a model on an imported value that is not read as a
+	// client is left out.
+	PrismaClients []string
 }
 
 // Access is one table_access entry: the data of one edge that contract v1
@@ -131,7 +138,8 @@ type site struct {
 	writes       map[string]map[string]bool
 	unknown      *Unknown
 	// unchecked marks a claim on an assumption no real link was checked for
-	// yet (SB-V10): it has SupabaseCallConfidence, and an edge that another
+	// yet (SB-V10: SupabaseCallConfidence), or one that was not always right
+	// (TA-V6: PrismaHandedConfidence); an edge that another
 	// site proves without it does not rest on it.
 	unchecked bool
 	// returned marks a claim that rests on a function's return annotation
@@ -181,6 +189,8 @@ type analysis struct {
 	sites       []site
 	unknowns    map[string][]Unknown
 	diagnostics []contract.Diagnostic
+	// prismaClients are Output.PrismaClients.
+	prismaClients []string
 	// calls and callUnknowns are the sites of supabase_calls.go.
 	calls        []callSite
 	callUnknowns []ownedUnknown
@@ -191,7 +201,7 @@ func Link(in Input) Output {
 	a := analyze(in)
 	a.reanchor(in.Owners)
 	out := aggregateCalls(a, aggregate(a))
-	out.Diagnostics = a.diagnostics
+	out.Diagnostics, out.PrismaClients = a.diagnostics, a.prismaClients
 	return out
 }
 
@@ -300,10 +310,17 @@ func analyze(in Input) analysis {
 		})
 	}
 	if groups := prismaGroups(in.Prisma, in.Sources); len(groups) > 0 {
+		clients := prismaClientsOf(in, groups)
 		for _, file := range facts.Paths(in.TypeScript) {
 			a.guard(file, "prisma", func(part *analysis) {
-				linkPrismaFile(in, file, in.TypeScript[file], groups, part)
+				linkPrismaFile(in, file, in.TypeScript[file], groups, clients, part)
 			})
+		}
+		clients.values.close()
+		for _, dir := range slices.Sorted(maps.Keys(clients.packages)) {
+			if !clients.unread[dir] {
+				a.prismaClients = append(a.prismaClients, dir)
+			}
 		}
 	}
 	if l := newDrizzleLinker(in); l != nil {
@@ -438,8 +455,12 @@ func aggregate(a analysis) Output {
 			e.Provenance, e.Confidence = "inferred", inferredConfidence
 			if !g.checked {
 				e.Confidence = SupabaseCallConfidence
+				if g.assumes["TA-V6"] {
+					e.Confidence = PrismaHandedConfidence
+				}
 			} else {
 				delete(g.assumes, "SB-V10")
+				delete(g.assumes, "TA-V6")
 			}
 			if g.direct {
 				delete(g.assumes, "TA-V5")

@@ -11,7 +11,7 @@ import (
 	"github.com/graphvein/graphvein/internal/parse"
 )
 
-// The call binding model (T046, rows TSX-1 to TSX-27 of
+// The call binding model (T046, rows TSX-1 to TSX-28 of
 // docs/lang/typescript-resolution.md). Link time resolves a call's callee
 // name by qualified names: the enclosing named declarations outward, then
 // the file's imports. Qualified names do not see anonymous functions,
@@ -94,6 +94,9 @@ const (
 	// depends on how the code is called, or is not a class member link
 	// time names.
 	thisOther
+	// thisField: a class field's initializer: `this` is the instance (the
+	// class for a static field).
+	thisField
 )
 
 // lexScope is one lexical scope.
@@ -119,7 +122,10 @@ type lexScope struct {
 	// writes through `this` there reach the class (TSX-25).
 	thisClass *parse.Node
 	thisSide  side
-	names     map[string]binding
+	// classQ is the qualified name of the class of a class body's or a
+	// thisField scope.
+	classQ string
+	names  map[string]binding
 }
 
 func newScope(parent *lexScope, function bool) *lexScope {
@@ -288,7 +294,7 @@ func checkCalls(calls []facts.Call, sites []callSite, file fileSymbols, members 
 		if row == "TSX-25" || row == "TSX-26" {
 			call.MemberWritten = true
 		}
-		bindingTag(BindingDecision{Row: row, Source: call.Source, Name: call.Name, Span: call.Span, Resolved: ok, Declared: linked != ""})
+		bindingTag(BindingDecision{Row: row, Source: call.Source, Name: call.Name, New: call.New, Span: call.Span, Resolved: ok, Declared: linked != ""})
 	}
 }
 
@@ -299,6 +305,13 @@ func checkCalls(calls []facts.Call, sites []callSite, file fileSymbols, members 
 // receiver of unknown owner: the import may be that receiver.
 func decideCall(call *facts.Call, scope *lexScope, base, rest, linked string, file fileSymbols, members map[string]member, written memberWrites) (string, bool) {
 	if base == "this" {
+		if call.New {
+			return "TSX-14", false
+		}
+		if target, row, ok := fieldThisResolves(scope, rest, members, written); row != "" {
+			call.Lexical = target
+			return row, ok
+		}
 		return thisResolves(scope, call.Scope, rest, file.symbols, members, written)
 	}
 	var found *binding
@@ -314,6 +327,8 @@ func decideCall(call *facts.Call, scope *lexScope, base, rest, linked string, fi
 	switch {
 	case uncertain:
 		return "TSX-15", false
+	case call.New && (found == nil || found.kind != bindImport):
+		return decideNew(call, found, rest)
 	case found == nil:
 		// A name no scope of the file binds is a global or an undeclared
 		// name: no declaration of the file stands for it.
@@ -328,7 +343,8 @@ func decideCall(call *facts.Call, scope *lexScope, base, rest, linked string, fi
 			// receiver of the file, may replace the member (TSX-26).
 			return "TSX-26", false
 		}
-		if linked == "" {
+		if linked == "" || call.New {
+			// `new X()` never looks at the file's functions and methods.
 			return found.row, true
 		}
 		// A declaration of the file has the name, but the call evaluates
@@ -363,6 +379,48 @@ func decideCall(call *facts.Call, scope *lexScope, base, rest, linked string, fi
 		patternShadowTag("LF-3")
 	}
 	return found.row, false
+}
+
+// decideNew is decideCall for `new X()` whose X is no import (rows NX-1 and
+// NX-3 of docs/lang/callers.md): the call gets the class, or the function
+// used as a constructor, that the name binds. A name that no scope of the
+// file binds is a global.
+func decideNew(call *facts.Call, found *binding, rest string) (string, bool) {
+	switch {
+	case found == nil:
+		return "TSX-17", true
+	case found.kind == bindNamed && found.written:
+		return "TSX-19", false
+	case found.kind != bindNamed || rest != "" || found.row == "TSX-9":
+		return found.row, false
+	}
+	call.Lexical = found.q
+	return found.row, true
+}
+
+// fieldThisResolves decides `this.rest()` in the initializer of a class
+// field, also through arrow functions (TSX-28): `this` is the instance, or
+// the class for a static field. An empty row: the call is not in one.
+func fieldThisResolves(s *lexScope, rest string, members map[string]member, written memberWrites) (target, row string, ok bool) {
+	for ; s != nil && !s.uncertain && s.this != thisMethod && s.this != thisOther; s = s.parent {
+		if s.this != thisField {
+			continue
+		}
+		target := s.classQ + "." + rest
+		m, isMember := members[target]
+		switch {
+		case !isMember || m.owner != s.class:
+			return "", "TSX-21", false
+		case m.static != s.static:
+			return "", "TSX-20", false
+		case written.blocks(s.class, rest, s.static):
+			return "", "TSX-25", false
+		case written.unknownBlocks(rest):
+			return "", "TSX-26", false
+		}
+		return target, "TSX-28", true
+	}
+	return "", "", false
 }
 
 // memberResolves reports whether `x.rest()`, x bound to the named
@@ -493,6 +551,9 @@ type memberWrites struct {
 // object property: a write of the member itself or of a property on its
 // key path, or a write of an unknown key above it, on that side.
 func (w memberWrites) blocks(owner *parse.Node, rest string, static bool) bool {
+	if privateMethod(rest) {
+		return false
+	}
 	want := sideInstance
 	if static {
 		want = sideClass
@@ -515,6 +576,9 @@ func (w memberWrites) blocks(owner *parse.Node, rest string, static bool) bool {
 // wrote a property named like one of the path's keys, or a property whose
 // name is not static.
 func (w memberWrites) unknownBlocks(rest string) bool {
+	if privateMethod(rest) {
+		return false
+	}
 	if w.unknownAny {
 		return true
 	}
@@ -524,6 +588,13 @@ func (w memberWrites) unknownBlocks(rest string) bool {
 		}
 	}
 	return false
+}
+
+// privateMethod reports the path of a `#name` member itself. No code can
+// replace a private method: a computed key never names one, and an
+// assignment to one is an error (ECMAScript, PrivateSet).
+func privateMethod(rest string) bool {
+	return strings.HasPrefix(rest, "#") && !strings.Contains(rest, ".")
 }
 
 // resolveMemberWrites maps every member write to the owner its receiver
@@ -973,7 +1044,7 @@ func (t *symbolTree) link(scope, name string) string {
 // (docs/lang/typescript-resolution.md, "Call binding model"); a contract
 // test keeps them 1:1 with the table and with the branches that report
 // them.
-var BindingRows = []string{"TSX-1", "TSX-2", "TSX-3", "TSX-4", "TSX-5", "TSX-6", "TSX-7", "TSX-8", "TSX-9", "TSX-10", "TSX-11", "TSX-12", "TSX-13", "TSX-14", "TSX-15", "TSX-16", "TSX-17", "TSX-18", "TSX-19", "TSX-20", "TSX-21", "TSX-22", "TSX-23", "TSX-24", "TSX-25", "TSX-26", "TSX-27"}
+var BindingRows = []string{"TSX-1", "TSX-2", "TSX-3", "TSX-4", "TSX-5", "TSX-6", "TSX-7", "TSX-8", "TSX-9", "TSX-10", "TSX-11", "TSX-12", "TSX-13", "TSX-14", "TSX-15", "TSX-16", "TSX-17", "TSX-18", "TSX-19", "TSX-20", "TSX-21", "TSX-22", "TSX-23", "TSX-24", "TSX-25", "TSX-26", "TSX-27", "TSX-28"}
 
 // BindingDecision is what the call binding model decided for one call:
 // the row, and whether the call stays resolvable. Tests read it through
@@ -982,7 +1053,9 @@ type BindingDecision struct {
 	Row string
 	// Source is the caller's identity, Name the callee as written.
 	Source, Name string
-	Span         contract.Span
+	// New marks `new X()`.
+	New  bool
+	Span contract.Span
 	// Resolved is false when the call is marked Shadowed (unresolved).
 	Resolved bool
 	// Declared reports that link time's qualified-name lookup finds a

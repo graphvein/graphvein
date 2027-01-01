@@ -13,6 +13,7 @@ import { ChangeChip, NotExtractedChip, Tag } from "@/sections/changes/chips";
 import { baseLabel, changeLabel, changeTotals, groupLabel, partialReasonText, plural, refLabel, runSeq, shortCommit, sideName } from "@/sections/changes/words";
 import { Banner, OUTLINE_BUTTON } from "@/sections/schema/parts";
 import type { RefProgress } from "@/shell/compare";
+import { formatCount } from "@/lib/count";
 
 /** SUMMARY_MIN is the reserved height of the summary box (one sides line,
  * one counts line; two lines more below 600 px), which the progress card
@@ -30,7 +31,7 @@ function Side({ side, base, runs, which }: { side: SideInfo; base: string; runs:
       {side.dirty === true && <Tag title="the working tree had uncommitted changes when indexed">dirty</Tag>}
       <span className="font-mono text-[11.5px] text-muted-foreground">· {side.extractor.version}</span>
       {side.partial && (
-        <Tag tone="warn" title="this side has knowledge gaps">
+        <Tag tone="warn" title="some files of this side couldn't be read">
           partial
         </Tag>
       )}
@@ -42,22 +43,22 @@ function GapFiles({ side, label }: { side: SideInfo; label: string }) {
   if (!side.partial) return null;
   const shown = side.gaps.slice(0, 3);
   const rest = side.gaps.length - shown.length;
+  if (shown.length === 0)
+    return (
+      <span>
+        {label}: {side.partial_reasons.length > 0 ? side.partial_reasons.map(partialReasonText).join("; ") : "some files couldn't be read"}.{" "}
+      </span>
+    );
   return (
     <span>
       {label}:{" "}
-      {shown.length === 0 ? (
-        "no file named"
-      ) : (
-        <>
-          {shown.map((g, i) => (
-            <span key={g}>
-              {i > 0 ? ", " : ""}
-              <code className="font-mono">{g}</code>
-            </span>
-          ))}
-          {rest > 0 ? ` and ${String(rest)} more` : ""}
-        </>
-      )}
+      {shown.map((g, i) => (
+        <span key={g}>
+          {i > 0 ? ", " : ""}
+          <code className="font-mono">{g}</code>
+        </span>
+      ))}
+      {rest > 0 ? ` and ${formatCount(rest)} more` : ""}
       {side.gaps_truncated ? " (list cut)" : ""}
       {side.partial_reasons.length > 0 ? ` (${side.partial_reasons.map(partialReasonText).join("; ")})` : ""}.{" "}
     </span>

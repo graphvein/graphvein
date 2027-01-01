@@ -15,12 +15,16 @@ import (
 	"github.com/graphvein/graphvein/internal/access"
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/clients"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/notread"
 	routepaths "github.com/graphvein/graphvein/internal/extract/routes"
 	"github.com/graphvein/graphvein/internal/extract/routeshape"
 	"github.com/graphvein/graphvein/internal/extract/rpc"
+	"github.com/graphvein/graphvein/internal/extract/testcode"
 	"github.com/graphvein/graphvein/internal/query"
 	"github.com/graphvein/graphvein/internal/routeservice"
+	"github.com/graphvein/graphvein/internal/shownhash"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
 	"github.com/graphvein/graphvein/internal/traverse"
@@ -76,6 +80,9 @@ func (h *apiHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var ae *apiError
 	switch {
 	case err == nil:
+		if strings.HasPrefix(r.URL.Path, "/api/v0/schema/") {
+			body = plainAnswer{body}
+		}
 		writeJSON(w, http.StatusOK, body)
 	case errors.As(err, &ae):
 		writeError(w, ae.status, ae.code, ae.message)
@@ -130,6 +137,12 @@ type reader struct {
 	ctx  context.Context
 	s    store.Store
 	repo string
+}
+
+// testRules adds the files that the last index run found to be test code
+// (package testcode) to the user's rules, so a page sorts code as that run did.
+func (rd *reader) testRules(rules testscope.Rules) (testscope.Rules, error) {
+	return testcode.WithStored(rd.ctx, rd.s, rd.repo, rules)
 }
 
 // keepingKinds is the reader for an answer that several parts read the same
@@ -187,6 +200,11 @@ func (rd *reader) nodes(kind string) ([]contract.Node, error) {
 	if err != nil {
 		return nil, fmt.Errorf("reading %s nodes: %w", kind, err)
 	}
+	if kind == httpTransport.CallKind {
+		for i := range nodes {
+			settleCall(&nodes[i])
+		}
+	}
 	return nodes, nil
 }
 
@@ -211,6 +229,7 @@ func (rd *reader) byIdentity(ids []string) (map[string]contract.Node, error) {
 		return nil, fmt.Errorf("reading nodes by identity: %w", err)
 	}
 	for _, n := range nodes {
+		settleCall(&n)
 		out[n.Identity] = n
 	}
 	return out, nil
@@ -401,6 +420,7 @@ func (h *apiHandler) newPresenterReading(hashes map[string]string, editor *edito
 
 func (p *presenter) node(n contract.Node) presentedNode {
 	out := presentedNode{Node: p.p.Node(n, p.hashes[n.File])}
+	out.ContentHash = shownhash.Of(out.ContentHash)
 	if !p.ide.Available {
 		out.IDE = nil
 	}
@@ -537,6 +557,13 @@ type transportSummary struct {
 	// RegistrationsNotRead are, for a CLI or MCP transport, the commands or
 	// tools found and not read (row EF-129); absent when there are none.
 	RegistrationsNotRead *registrationsNotRead `json:"registrations_not_read,omitempty"`
+	// PathAssumptions are the texts of the assumptions that the rows' paths
+	// with an unknown prefix name (prefix_unknown.assumptions), each once.
+	PathAssumptions []assumptionDoc `json:"path_assumptions,omitempty"`
+	// NotRead is what the transport's list leaves out (row FN-S13): always for
+	// CLI commands and MCP tools, for the other transports when no endpoint is
+	// listed. An empty list is then not "none".
+	NotRead *notReadHere `json:"not_read,omitempty"`
 	// FactCount and InferredCount split a CLI or MCP transport's records
 	// in scope by tier (row EF-31); set only in an answer that is not fact
 	// only, so a fact answer holds fact counts alone. EndpointCount counts
@@ -667,6 +694,10 @@ type routeRow struct {
 	// Service is the key of the service or folder the row belongs to
 	// (the answer's services); absent when services are not shown.
 	Service string `json:"service,omitempty"`
+	// Place tells a route from another one with its method and path (row
+	// RS-21): the application folder, or the file's name within one folder;
+	// absent otherwise, and when services are shown.
+	Place string `json:"place,omitempty"`
 	// Uncalled is the verdict of a route without a caller here, in the
 	// project or among project_possible_caller_count (ADR 0114); absent
 	// otherwise.
@@ -688,6 +719,9 @@ type routePrefixView struct {
 	ReasonText string  `json:"reason_text"`
 	Hop        *string `json:"hop"`
 	Count      int     `json:"count"`
+	// Assumptions are the ids the shown path rests on (NX-V4); the endpoint
+	// list says their texts once, in path_assumptions.
+	Assumptions []string `json:"assumptions,omitempty"`
 }
 
 // routePrefix is a route row's unknown-prefix view in scope, or nil when
@@ -701,7 +735,7 @@ func routePrefix(n contract.Node, scope string) *routePrefixView {
 	if shown == nil {
 		return nil
 	}
-	return &routePrefixView{Path: shown.Path, Reason: shown.Reason, ReasonText: shownPrefixReason(*shown), Hop: shown.Hop, Count: len(list)}
+	return &routePrefixView{Path: shown.Path, Reason: shown.Reason, ReasonText: shownPrefixReason(*shown), Hop: shown.Hop, Count: len(list), Assumptions: shown.Assumptions}
 }
 
 // shownPrefixReason is the reason text of a shown unknown-prefix path: the
@@ -831,6 +865,18 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 		}
 		roots := newRootFinder(hashes)
 		out := endpointsResponse{Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Root: root, Transports: []transportSummary{}}
+		rules := testscope.Rules{}
+		if cfg, err := h.opt.loadConfig(); err == nil {
+			rules = cfg.Tests
+		}
+		if rules, err = rd.testRules(rules); err != nil {
+			return nil, err
+		}
+		registrations, err := registrationsIn(rd, scope, rules)
+		if err != nil {
+			return nil, err
+		}
+		var notRead *archNotRead
 		var assumed []string
 		for _, t := range selected {
 			read, unread := transportExtracted(t, languages)
@@ -844,11 +890,24 @@ func computeEndpoints(h *apiHandler, q url.Values) (readFunc, error) {
 			}
 			summary, ids, err := summarize(rd, t, scope, root, roots, tier)
 			if err == nil && t.NoCalls {
-				rules := testscope.Rules{}
-				if cfg, cfgErr := h.opt.loadConfig(); cfgErr == nil {
-					rules = cfg.Tests
+				summary.RegistrationsNotRead = registrationsOf(registrations, t.Name)
+			}
+			if areas := notReadIn[t.Name]; err == nil && areas != nil && (t.NoCalls || summary.EndpointCount != nil && *summary.EndpointCount == 0) {
+				if notRead == nil {
+					n, readErr := readNotRead(rd, out.Index, rules, scope)
+					if readErr != nil {
+						return nil, readErr
+					}
+					notRead = &n
 				}
-				summary.RegistrationsNotRead, err = readRegistrations(rd, t.Name, scope, rules)
+				here := *notRead
+				if root != nil && !t.NoCalls {
+					here = here.inService(func(file string) bool { return roots.find(file).root == *root })
+				}
+				if t.Name == httpTransport.Name && summary.Calls.Total == 0 {
+					areas = append(slices.Clone(areas), notread.AreaRequests)
+				}
+				summary.NotRead = here.of(areas...)
 			}
 			if len(unread) > 0 {
 				text := partialText(t, unread)
@@ -1052,6 +1111,18 @@ func summarizeCalls(rd *reader, t transport, endpoints []contract.Node, scope st
 			Scope: n.Attributes["scope"], CallerCount: cov.Callers[n.Identity], Documented: documented[n.Identity], Flags: routeFlags(n, withheld),
 			Shape: routeShapeSummary(n), DocumentationCallerCount: cov.DocumentationCallers[n.Identity],
 		})
+	}
+	for i, row := range rows {
+		if row.PrefixUnknown == nil {
+			continue
+		}
+		for _, p := range routepaths.PrefixUnknownPaths(cov.Endpoints[i].Attributes) {
+			for _, id := range p.Assumptions {
+				if doc := (assumptionDoc{id, p.AssumptionText(id)}); !slices.Contains(out.PathAssumptions, doc) {
+					out.PathAssumptions = append(out.PathAssumptions, doc)
+				}
+			}
+		}
 	}
 	sortRoutes(rows)
 	out.Endpoints = rows
@@ -1558,6 +1629,9 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 			if cfgErr != nil {
 				cfg = config.Config{}
 			}
+			if cfg.Tests, err = rd.testRules(cfg.Tests); err != nil {
+				return nil, err
+			}
 			opt, err := h.opt.accessOptions(ctx, cfg.Access)
 			if err != nil {
 				return nil, err
@@ -1611,7 +1685,7 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 				entry.ShapeDifferences = shapeDifferences(endpoint, c, presenterLinker(p), presenterLinker(p), false)
 				entry.Assumes = assumed.of(c, id)
 			}
-			if t.Name == rpcTransport.Name {
+			if t.Name == rpcTransport.Name || t.Name == tauriTransport.Name {
 				entry.Assumes = assumed.add(rpc.Assumptions(c.Attributes))
 			}
 			sorted := edgesFrom[c.Identity]
@@ -1669,6 +1743,7 @@ func computeEndpoint(h *apiHandler, q url.Values) (readFunc, error) {
 				out.Uncalled = &r
 			}
 		}
+		out.ShapeLinks = placeLinks(p, out.ShapeLinks, listedPlaces(out.SharesCode, out.Uncalled))
 		return out, nil
 	}, nil
 }
@@ -1867,7 +1942,7 @@ func handlerWithEdge(rd *reader, p *presenter, t transport, endpoint contract.No
 		return handlerInfo{State: handlerUnresolved}, nil, nil, nil
 	}
 	if handler == nil {
-		if (t.Name == httpTransport.Name || t.Name == rpcTransport.Name) && boolAttr(endpoint.Attributes, "handler_inline") {
+		if (t.Name == httpTransport.Name || t.Name == rpcTransport.Name || t.Name == tauriTransport.Name) && boolAttr(endpoint.Attributes, "handler_inline") {
 			return handlerInfo{State: handlerInline, Place: placeOfHandler(endpoint)}, nil, nil, nil
 		}
 		info := handlerInfo{State: handlerUnresolved, Place: placeOfHandler(endpoint)}
@@ -1952,6 +2027,9 @@ type callEntry struct {
 	Owner   *ownerRef     `json:"owner"`
 	Targets []string      `json:"targets"`
 	Reasons []reason      `json:"reasons"`
+	// PossibleRoutes are the routes that fit the part of the address that is
+	// read (reason possible_route_*), at most ten; none is linked.
+	PossibleRoutes []clients.PossibleRoute `json:"possible_routes,omitempty"`
 	// Project (serve --project only, HTTP calls) is what the stored link
 	// pass says about the call: its links into other members' routes and
 	// its outcomes (T022 B9). Targets and Reasons keep their
@@ -2058,7 +2136,7 @@ func computeCalls(h *apiHandler, q url.Values) (readFunc, error) {
 		}
 		for _, c := range calls {
 			ts := distinct(targets[c.Identity])
-			entry := callEntry{Node: p.call(c), Owner: owners[c.Identity], Targets: ts, Reasons: callReasons(t, c, len(ts) > 0)}
+			entry := callEntry{Node: p.call(c), Owner: owners[c.Identity], Targets: ts, Reasons: callReasons(t, c, len(ts) > 0), PossibleRoutes: possibleRoutesOf(c)}
 			if project != nil {
 				entry.Project = project[c.Identity]
 			}

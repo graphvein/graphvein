@@ -2,12 +2,14 @@ package server
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
+	"github.com/graphvein/graphvein/internal/extract/notread"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
 
@@ -25,84 +27,128 @@ type registrationsNotRead struct {
 	Files     []string `json:"files"`
 }
 
-// readRegistrations reads a transport's registrations in scope, nil when
-// there are none.
-func readRegistrations(rd *reader, transport, scope string, rules testscope.Rules) (*registrationsNotRead, error) {
+// registration is one stored notice of commands or tools not read, by the
+// area of its transport.
+type registration struct {
+	entrypoint.Registrations
+	area, file string
+}
+
+// registrationsIn reads the notices in scope.
+func registrationsIn(rd *reader, scope string, rules testscope.Rules) ([]registration, error) {
 	diags, err := rd.s.DiagnosticsWithCodes(rd.ctx, rd.repo, []string{entrypoint.CodeRegistrationsUnread, entrypoint.CodeToolsUnread}, nil)
 	if err != nil {
 		return nil, fmt.Errorf("reading registrations not read: %w", err)
 	}
+	var out []registration
+	for _, d := range registrationNotices(diags) {
+		if scope == scopeProduction && testscope.Classify(d.File, rules) == testscope.Test {
+			continue
+		}
+		if r, ok := entrypoint.ReadRegistrations(d.Code, d.Message); ok {
+			area := notread.AreaCLI
+			if r.Transport == mcpTransport.Name {
+				area = notread.AreaMCP
+			}
+			out = append(out, registration{r, area, d.File})
+		}
+	}
+	return out, nil
+}
+
+// registrationWords says an area's registrations as the lines of libraries do
+// ("click (59 commands in llm/cli.py)"), with the libraries, the files and how
+// many registrations are counted.
+func registrationWords(list []registration, area string) (words, names, files []string, count int) {
 	type library struct {
 		count int
 		files []string
 	}
 	counted, uncounted, made := map[string]*library{}, map[string]*library{}, map[string]*library{}
-	files := map[string]bool{}
-	out := &registrationsNotRead{}
-	for _, d := range registrationNotices(diags) {
-		if scope == scopeProduction && testscope.Classify(d.File, rules) == testscope.Test {
+	inFiles, named := map[string]bool{}, map[string]bool{}
+	for _, r := range list {
+		if r.area != area {
 			continue
 		}
-		r, ok := entrypoint.ReadRegistrations(d.Code, d.Message)
-		if !ok || r.Transport != transport {
-			continue
-		}
-		name, to := r.Library, counted
+		to := counted
 		switch {
 		case r.Made:
 			to = made
 		case r.Count == 0:
 			to = uncounted
 		}
-		if to[name] == nil {
-			to[name] = &library{}
+		if to[r.Library] == nil {
+			to[r.Library] = &library{}
 		}
-		to[name].count += r.Count
-		if !slices.Contains(to[name].files, d.File) {
-			to[name].files = append(to[name].files, d.File)
+		l := to[r.Library]
+		l.count += r.Count
+		if !slices.Contains(l.files, r.file) {
+			l.files = append(l.files, r.file)
 		}
-		files[d.File] = true
-		out.Count += r.Count
-	}
-	if len(files) == 0 {
-		return nil, nil
-	}
-	where := func(l *library) string {
-		if len(l.files) == 1 {
-			return l.files[0]
+		inFiles[r.file] = true
+		if r.Library != "" {
+			named[r.Library] = true
 		}
-		return fmt.Sprintf("%d files", len(l.files))
+		count += r.Count
 	}
-	noun, of := "command", "a command program"
-	if transport == mcpTransport.Name {
-		noun, of = "tool", "an MCP server"
+	add := func(name, what string, l *library) {
+		where := l.files[0]
+		if len(l.files) > 1 {
+			where = amount(len(l.files), "file", "files")
+		}
+		if name == "" {
+			words = append(words, what+" in "+where)
+			return
+		}
+		words = append(words, name+" ("+what+" in "+where+")")
 	}
-	var parts []string
+	one, many, of := "command", "commands", "commands of a program"
+	if area == notread.AreaMCP {
+		one, many, of = "tool", "tools", "tools of a server"
+	}
 	for _, name := range sortedLibraries(counted) {
-		l := counted[name]
-		word := noun
-		if l.count != 1 {
-			word += "s"
-		}
-		parts = append(parts, fmt.Sprintf("%d %s registered with %s in %s", l.count, word, name, where(l)))
+		add(name, amount(counted[name].count, one, many), counted[name])
 	}
 	for _, name := range sortedLibraries(uncounted) {
-		with := ""
-		if name != "" {
-			with = " registered with " + name
-		}
-		parts = append(parts, fmt.Sprintf("%ss%s in %s", noun, with, where(uncounted[name])))
+		add(name, many, uncounted[name])
 	}
 	for _, name := range sortedLibraries(made) {
-		parts = append(parts, fmt.Sprintf("the %ss of %s made with %s in %s", noun, of, name, where(made[name])))
+		add(name, of, made[name])
 	}
-	out.Text = "Found, but not read: " + strings.Join(parts, "; ")
-	out.Files = sortedKeys(files)
-	out.FileCount = len(out.Files)
-	if len(out.Files) > maxNotReadFiles {
-		out.Files = out.Files[:maxNotReadFiles]
+	return words, sortedKeys(named), sortedKeys(inFiles), count
+}
+
+// registrationParts say per library what of it isn't read: "Effect: 6
+// commands", or "Effect: commands" where the code doesn't fix the number.
+func registrationParts(list []registration, area string) []string {
+	one, many := "command", "commands"
+	if area == notread.AreaMCP {
+		one, many = "tool", "tools"
 	}
-	return out, nil
+	counts := map[string]int{}
+	for _, r := range list {
+		if r.area == area && r.Library != "" {
+			counts[r.Library] += r.Count
+		}
+	}
+	var out []string
+	for _, name := range slices.Sorted(maps.Keys(counts)) {
+		what := many
+		if n := counts[name]; n > 0 {
+			what = amount(n, one, many)
+		}
+		out = append(out, name+": "+what)
+	}
+	return out
+}
+
+// registrationsOf is what an area's transport leaves out, nil when nothing is.
+func registrationsOf(list []registration, area string) *registrationsNotRead {
+	words, _, files, count := registrationWords(list, area)
+	if len(files) == 0 {
+		return nil
+	}
+	return &registrationsNotRead{Text: notReadPrefix + strings.Join(words, ", "), Count: count, FileCount: len(files), Files: files[:min(len(files), maxNotReadFiles)]}
 }
 
 // registrationNotices leaves out what says nothing new of a file whose list

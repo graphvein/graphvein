@@ -3,7 +3,7 @@
 // calls whose address is not known stand below, closed.
 
 import { ChevronDown, ChevronRight } from "lucide-react";
-import { useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import type { IdeStatus } from "@/api/endpoints";
 import type { FirstEntry, OutsideCall, OutsidePlace, OutsideRow, SecurityOverview, UncalledRow } from "@/api/security";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { counted } from "@/lib/words";
 import { apiHash, DEFAULT_PARAMS } from "@/sections/api/params";
 import { GroupChips, Notes, optionId, useShown, type PlaceTableProps } from "@/sections/security/PlaceTables";
-import { chipClass, FilePlace, Frame, HEADING, InferredMark, NoRows, openEditor, ROW, rowClass, Said, WhatWasRead } from "@/sections/security/parts";
+import { chipClass, FilePlace, Frame, HEADING, InferredMark, NoRows, onRow, openCode, ROW, rowClass, Said, WhatWasRead } from "@/sections/security/parts";
 import type { SecurityParams } from "@/sections/security/params";
 import { callerText, callText, encryptionText, mixedText, routesText } from "@/sections/security/words";
 
@@ -55,15 +55,9 @@ const NO_ROUTES = "grid-cols-[minmax(0,1.5fr)_minmax(0,1.1fr)_minmax(0,1.9fr)_18
 
 const CALLS_KEY = "calls-not-known";
 
-/** codeOf is what the code button of a call shows: the call, or the line of the
- * class that names the address. */
-const codeOf = (c: OutsidePlace | OutsideCall | undefined) => (c === undefined || c.node === null ? undefined : { node: c.node, of: callText(c), line: c.className === null ? undefined : c.line });
-
-/** onRow says that a click is on the row itself: not on a button or a link, nor
- * in the code window, which stands elsewhere in the page. */
-function onRow(e: MouseEvent<HTMLElement>): boolean {
-  return e.target instanceof Element && e.currentTarget.contains(e.target) && e.target.closest("a, button") === null;
-}
+/** codeOf is what the code button of a call shows: the call, the line of the
+ * class that names the address, or the line of a call that is not stored. */
+const codeOf = (c: OutsidePlace | OutsideCall) => ({ node: c.node ?? c.source, of: callText(c), line: c.node !== null && c.className === null ? undefined : c.line });
 
 function Fold({ open }: { open: boolean }) {
   const Icon = open ? ChevronDown : ChevronRight;
@@ -102,7 +96,7 @@ export function OutsideTable({ kind, overview, ide, params, loading, onParams }:
       setOpened(next);
     } else if (line.of === "calls") onParams({ calls: !params.calls, key: line.key });
     else if (line.of === "route") openRoute(line.route.id);
-    else openEditor(element);
+    else openCode(element);
   };
   const onKeyDown = (e: KeyboardEvent) => {
     if (!(e.target instanceof HTMLElement) || e.target.getAttribute("role") !== "listbox") return;
@@ -127,8 +121,7 @@ export function OutsideTable({ kind, overview, ide, params, loading, onParams }:
           {mixed !== null && <Notes texts={[mixed]} active={on} />}
         </span>
         <span className="flex min-w-0 items-center gap-1.5 pr-3">
-          <FilePlace file={r.file} line={r.line} ide={r.ide} status={ide} place={r.key} code={codeOf(r.places[0])} />
-          {r.places.length > 1 && <span className="flex-none text-xs text-muted-foreground">+{r.places.length - 1}</span>}
+          <FilePlace file={r.file} line={r.line} ide={r.ide} status={ide} place={r.key} code={r.places[0] === undefined ? { node: "", of: r.host } : codeOf(r.places[0])} more={r.places.length - 1} active={on} />
         </span>
         {routes && <span className="truncate pr-3 text-muted-foreground">{routesText(r)}</span>}
         {r.inferred !== null && <InferredMark id={r.inferred.assumption} assumptions={kind.assumptions} why={r.places.length === 1 ? r.places[0]?.why : null} active={on} />}
@@ -145,7 +138,7 @@ export function OutsideTable({ kind, overview, ide, params, loading, onParams }:
         {"from" in p && p.from !== null && ` · ${p.from}`}
       </span>
       <span className="flex min-w-0 pr-3">
-        <FilePlace file={p.file} line={p.line} ide={p.ide} status={ide} place={id} code={codeOf(p)} />
+        <FilePlace file={p.file} line={p.line} ide={p.ide} status={ide} place={id} code={codeOf(p)} active={on} />
       </span>
       {routes && <span />}
       {"inferred" in p && p.inferred !== null && <InferredMark id={p.inferred.assumption} assumptions={kind.assumptions} why={p.why} active={on} />}
@@ -335,7 +328,7 @@ export function CallerTable({ kind, params, ide, onParams }: PlaceTableProps<Cal
                   {callerText(r)}
                 </span>
               )}
-              <FilePlace file={r.file} line={r.line} ide={r.ide} status={ide} place={r.key} code={{ node: r.key, of: `${r.method} ${r.path}` }} />
+              <FilePlace file={r.file} line={r.line} ide={r.ide} status={ide} place={r.key} code={{ node: r.key, of: `${r.method} ${r.path}` }} active={on} />
             </div>
           </div>
         )}

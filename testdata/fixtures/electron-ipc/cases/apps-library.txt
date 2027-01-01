@@ -1,0 +1,29 @@
+A package that names Electron as a peer and registers for one app.
+run: apps/one apps/two
+-- package.json --
+{ "name": "root", "private": true }
+-- apps/one/package.json --
+{ "name": "one", "main": "main.js", "devDependencies": { "electron": "45.8.1" } }
+-- apps/two/package.json --
+{ "name": "two", "main": "main.js", "devDependencies": { "electron": "45.8.1" } }
+-- packages/ipc/package.json --
+{ "name": "ipc", "main": "index.js", "peerDependencies": { "electron": "*" } }
+-- packages/ipc/index.js --
+const { ipcMain } = require("electron");
+exports.start = () => ipcMain.handle("y", () => 1);
+-- apps/one/main.js --
+const { app, BrowserWindow, ipcMain } = require("electron");
+app.on("window-all-closed", () => app.quit());
+require("../../packages/ipc/index.js").start();
+-- apps/two/main.js --
+const { app, BrowserWindow, ipcMain } = require("electron");
+app.on("window-all-closed", () => app.quit());
+ipcMain.handle("z", () => 1);
+-- apps/one/preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("y");
+exports.call2 = () => ipcRenderer.invoke("z");
+-- apps/two/preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("y");
+exports.call2 = () => ipcRenderer.invoke("z");

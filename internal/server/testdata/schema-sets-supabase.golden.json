@@ -6,7 +6,7 @@
     "finished_at": "2026-11-03T14:32:05.123Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     }
   },
   "model_list_reasons": [],
@@ -4617,7 +4617,7 @@
               "reasons": [
                 {
                   "migration": "migration:rls-catalog/supabase/migrations/20240101000000_notes.sql#migration",
-                  "reason": "20240101000000_notes.sql may fail as a whole (UPDATE may be refused: the columns of pg_class are not known (the relation is not a table the pass holds) [contract N3.P1]), so its changes to this table may not apply",
+                  "reason": "20240101000000_notes.sql may fail as a whole (UPDATE may be refused: the columns of pg_class are not known (the relation is not a table the pass holds)), so its changes to this table may not apply",
                   "row": "N3.P1",
                   "span": {
                     "end_column": 39,
@@ -5587,7 +5587,7 @@
               "reasons": [
                 {
                   "migration": "migration:rls-dynamic/supabase/migrations/20240101000000_notes.sql#migration",
-                  "reason": "the code's effects are unbounded: EXECUTE runs SQL the pass does not read [contract O1.P12]",
+                  "reason": "the code's effects are unbounded: EXECUTE runs SQL the pass does not read",
                   "row": "O1.P12",
                   "span": {
                     "end_column": 3,
@@ -5598,7 +5598,7 @@
                 },
                 {
                   "migration": "migration:rls-dynamic/supabase/migrations/20240101000000_notes.sql#migration",
-                  "reason": "20240101000000_notes.sql may fail as a whole (the code's effects are unbounded: EXECUTE runs SQL the pass does not read; it may create, change or drop any object and change search_path, so the statements after it, and the Supabase CLI's bookkeeping INSERT, may fail [contract O1.P12]), so its changes to this table may not apply",
+                  "reason": "20240101000000_notes.sql may fail as a whole (the code's effects are unbounded: EXECUTE runs SQL the pass does not read; it may create, change or drop any object and change search_path, so the statements after it, and the Supabase CLI's bookkeeping INSERT, may fail), so its changes to this table may not apply",
                   "row": "O1.P12",
                   "span": {
                     "end_column": 3,
@@ -5825,7 +5825,7 @@
               "reasons": [
                 {
                   "migration": "migration:rls-dynamic/supabase/migrations/20240101000000_notes.sql#migration",
-                  "reason": "20240101000000_notes.sql may fail as a whole (the code's effects are unbounded: EXECUTE runs SQL the pass does not read; it may create, change or drop any object and change search_path, so the statements after it, and the Supabase CLI's bookkeeping INSERT, may fail [contract O1.P12]), so its changes to this table may not apply",
+                  "reason": "20240101000000_notes.sql may fail as a whole (the code's effects are unbounded: EXECUTE runs SQL the pass does not read; it may create, change or drop any object and change search_path, so the statements after it, and the Supabase CLI's bookkeeping INSERT, may fail), so its changes to this table may not apply",
                   "row": "O1.P12",
                   "span": {
                     "end_column": 2,

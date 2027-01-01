@@ -90,6 +90,8 @@ func checkModelFixture(t *testing.T, modelFixture string) {
 			if raw, err = secretmask.Restore(raw, bytes.ReplaceAll(source, []byte("\r\n"), []byte("\n"))); err != nil {
 				t.Fatal(err)
 			}
+			// The entry point payload has a row of its own.
+			raw = bytes.ReplaceAll(raw, []byte(`"Entry":true`), []byte(`"Entry":null`))
 			var cached typescript.CachedFacts
 			if err := json.Unmarshal(raw, &cached); err != nil || cached.Exports == nil || (cached.Models != nil && !cached.Models.Valid()) {
 				t.Fatalf("%s: cached facts %v", f.Path, err)

@@ -113,7 +113,7 @@
           ],
           "resolution": "literal",
           "route": "route:bindings.ts#GET%20%2Fambiguous",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -326,7 +326,7 @@
           ],
           "resolution": "literal",
           "route": "route:app.ts#GET%20%2Fsub",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -447,7 +447,7 @@
           ],
           "resolution": "literal",
           "route": "route:common.cjs#DELETE%20%2Fcjs",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -552,7 +552,7 @@
           ],
           "resolution": "literal",
           "route": "route:common.cjs#OPTIONS%20%2Fcjs",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -657,7 +657,7 @@
           ],
           "resolution": "literal",
           "route": "route:common.cjs#PATCH%20%2Fcjs",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -815,7 +815,7 @@
           ],
           "resolution": "literal",
           "route": "route:router.ts#GET%20%2Fbarrel",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -926,7 +926,7 @@
           ],
           "resolution": "literal",
           "route": "route:router.ts#GET%20%2Fsame",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1051,7 +1051,7 @@
           ],
           "resolution": "literal",
           "route": "route:router.ts#PUT%20%2Ffactory",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1173,7 +1173,7 @@
           ],
           "resolution": "literal",
           "route": "route:common.cjs#GET%20%2Finline",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1291,7 +1291,7 @@
           ],
           "resolution": "literal",
           "route": "route:bindings.ts#GET%20%2Ffactory",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1409,7 +1409,7 @@
           ],
           "resolution": "constant",
           "route": "route:bindings.ts#GET%20%2Falias",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1527,7 +1527,7 @@
           ],
           "resolution": "literal",
           "route": "route:bindings.ts#GET%20%2Fdefault",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1671,7 +1671,7 @@
           ],
           "resolution": "literal",
           "route": "route:router.ts#GET%20%2Fbarrel",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,
@@ -1782,7 +1782,7 @@
           ],
           "resolution": "literal",
           "route": "route:router.ts#GET%20%2Fsame",
-          "rule": "Express routes (ADR 0013, docs/extract/routes.md)",
+          "rule": "Express routes",
           "shape": {
             "depth_cap": [],
             "depth_limit": 6,

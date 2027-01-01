@@ -1,9 +1,23 @@
 {
   "diagnostics": [
     {
+      "code": "server_with_few_routes",
+      "file": "app.ts",
+      "message": "Express server created here, only 1 route found in its package",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "unresolved_calls",
       "file": "app.ts",
-      "message": "7 calls could not be resolved without a type checker (external=0, unknown=7)",
+      "message": "31 calls could not be resolved without a type checker (external=1, unknown=30)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "mutations.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -78,6 +92,25 @@
       "provenance": "fact",
       "source": "file:app.ts#app.ts",
       "target": "method:rejections.ts#Assigned.safe",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app.ts",
+          "span": {
+            "end_column": 42,
+            "end_line": 57,
+            "start_column": 29,
+            "start_line": 57
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "function:app.ts#instance",
+      "target": "class:service.ts#Service",
       "type": "edge"
     },
     {
@@ -1968,7 +2001,8 @@
     },
     {
       "attributes": {
-        "exported": true
+        "exported": true,
+        "parent_constructor": "Base"
       },
       "content_hash": "sha256:e662715938ded34c007956496ac88f3f0dd8ba5fae6f22d5b41fe98f8df2a5bd",
       "file": "rejections.ts",
@@ -2175,7 +2209,8 @@
     },
     {
       "attributes": {
-        "exported": true
+        "exported": true,
+        "parent_constructor": "Base"
       },
       "content_hash": "sha256:c5f78fc8e381e64a3f520a9bde133730712d777b36b1f264eef35fd020d4dc28",
       "file": "rejections.ts",
@@ -2474,10 +2509,238 @@
     },
     {
       "attributes": {
+        "handed_over": [
+          {
+            "column": 26,
+            "line": 64,
+            "to": "app.get"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 7,
+        "unresolved_calls_external": 1,
+        "unresolved_calls_not_linked": 29,
+        "unresolved_calls_unknown": 30,
         "unresolved_unknown_call_sites": [
+          {
+            "caller": null,
+            "name": "plain",
+            "span": {
+              "end_column": 16,
+              "end_line": 13,
+              "start_column": 0,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": null,
+            "name": "inherited",
+            "span": {
+              "end_column": 26,
+              "end_line": 32,
+              "start_column": 0,
+              "start_line": 32
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 23,
+              "end_line": 33,
+              "start_column": 0,
+              "start_line": 33
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 23,
+              "end_line": 34,
+              "start_column": 0,
+              "start_line": 34
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 20,
+              "end_line": 35,
+              "start_column": 0,
+              "start_line": 35
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 28,
+              "end_line": 36,
+              "start_column": 0,
+              "start_line": 36
+            }
+          },
+          {
+            "caller": null,
+            "name": "#run",
+            "span": {
+              "end_column": 23,
+              "end_line": 37,
+              "start_column": 0,
+              "start_line": 37
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 23,
+              "end_line": 38,
+              "start_column": 0,
+              "start_line": 38
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 21,
+              "end_line": 39,
+              "start_column": 0,
+              "start_line": 39
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 23,
+              "end_line": 40,
+              "start_column": 0,
+              "start_line": 40
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 22,
+              "end_line": 42,
+              "start_column": 0,
+              "start_line": 42
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 26,
+              "end_line": 43,
+              "start_column": 0,
+              "start_line": 43
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 27,
+              "end_line": 44,
+              "start_column": 0,
+              "start_line": 44
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 22,
+              "end_line": 45,
+              "start_column": 0,
+              "start_line": 45
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 22,
+              "end_line": 46,
+              "start_column": 0,
+              "start_line": 46
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 30,
+              "end_line": 47,
+              "start_column": 0,
+              "start_line": 47
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 22,
+              "end_line": 48,
+              "start_column": 0,
+              "start_line": 48
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 25,
+              "end_line": 49,
+              "start_column": 0,
+              "start_line": 49
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 23,
+              "end_line": 50,
+              "start_column": 0,
+              "start_line": 50
+            }
+          },
+          {
+            "caller": null,
+            "name": "run",
+            "span": {
+              "end_column": 25,
+              "end_line": 51,
+              "start_column": 0,
+              "start_line": 51
+            }
+          },
+          {
+            "caller": null,
+            "name": null,
+            "span": {
+              "end_column": 18,
+              "end_line": 52,
+              "start_column": 0,
+              "start_line": 52
+            }
+          },
+          {
+            "caller": null,
+            "name": null,
+            "span": {
+              "end_column": 17,
+              "end_line": 54,
+              "start_column": 0,
+              "start_line": 54
+            }
+          },
           {
             "caller": "function:app.ts#shadow",
             "name": "plain",
@@ -2547,6 +2810,16 @@
               "start_column": 29,
               "start_line": 63
             }
+          },
+          {
+            "caller": null,
+            "name": "get",
+            "span": {
+              "end_column": 34,
+              "end_line": 64,
+              "start_column": 0,
+              "start_line": 64
+            }
           }
         ]
       },
@@ -2590,7 +2863,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },

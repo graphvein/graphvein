@@ -331,6 +331,39 @@ func TestFastAPIShapeFixture(t *testing.T) {
 	}
 }
 
+// TestFastAPIShapeScopes checks row SH-F33: the scopes that Security() calls
+// ask for, and no requirement where they are not written as text.
+// scripts/oracle/fastapi_shape.sh compares the same routes with FastAPI's spec.
+func TestFastAPIShapeScopes(t *testing.T) {
+	const fixture = "../../../testdata/fixtures/route-shape-fastapi-scopes"
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(fixture)); err != nil {
+		t.Fatal(err)
+	}
+	snapshot, _ := indexShapeFixture(t, root, 0)
+	type route struct {
+		Reason   string                 `json:"reason"`
+		Requires []routeshape.SchemeUse `json:"requires"`
+	}
+	out := map[string]route{}
+	for _, n := range snapshot.Nodes {
+		if n.Kind != "route" {
+			continue
+		}
+		shape, err := routeshape.FromAttribute(storedShape(n))
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := route{Reason: shape.Security.Reason, Requires: []routeshape.SchemeUse{}}
+		for _, q := range shape.Security.Items {
+			r.Requires = append(r.Requires, q.Schemes...)
+		}
+		pattern, _ := n.Attributes["pattern"].(string)
+		out[pattern] = r
+	}
+	golden.Check(t, fixture+".golden.json", out)
+}
+
 // TestFastAPIShapeContract keeps routes.FastAPIShapeContract and the
 // claims document 1:1: the same rows in the same order with the same
 // forms, every form listed once.

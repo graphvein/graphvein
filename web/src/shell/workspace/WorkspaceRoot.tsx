@@ -70,7 +70,7 @@ export function WorkspaceProvider({ value, children }: { value: WorkspaceState; 
 }
 
 function running(ws: Workspace): boolean {
-  return ws.entries.some((e) => e.job !== null && e.job.ended_at === null && (e.job.state === "running" || e.job.state === "unknown"));
+  return ws.reindexing.length > 0 || ws.entries.some((e) => e.job !== null && e.job.ended_at === null && (e.job.state === "running" || e.job.state === "unknown"));
 }
 
 // The scroll positions a switch restores once the target's shell mounted;

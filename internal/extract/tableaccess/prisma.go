@@ -186,9 +186,10 @@ type prismaFile struct {
 }
 
 // linkPrismaFile reads a file's calls against the Prisma group of its
-// package; executions holding no site are row D's statement_not_traced
+// package, or of the package whose client a call uses (row CT-R4);
+// executions holding no site are row D's statement_not_traced
 // records.
-func linkPrismaFile(in Input, file string, f facts.Facts, all []*prismaGroup, a *analysis) {
+func linkPrismaFile(in Input, file string, f facts.Facts, all []*prismaGroup, clients *prismaClients, a *analysis) {
 	if f.Routes == nil || len(f.Routes.Clients) == 0 {
 		return
 	}
@@ -204,9 +205,6 @@ func linkPrismaFile(in Input, file string, f facts.Facts, all []*prismaGroup, a 
 			group = g
 		}
 	}
-	if group == nil {
-		return
-	}
 	l := prismaFile{in: in, file: file, facts: f, group: group}
 	var spans []contract.Span
 	var executions []facts.ClientCall
@@ -214,6 +212,15 @@ func linkPrismaFile(in Input, file string, f facts.Facts, all []*prismaGroup, a 
 		callee, method, ok := l.callee(c)
 		if !ok {
 			continue
+		}
+		handed := false
+		if group == nil {
+			// Row CT-R4: the client of another package.
+			g, on := clients.clientOfPackage(file, dir, c, callee, method)
+			if g == nil {
+				continue
+			}
+			l.group, handed = g, on
 		}
 		if prismaExecutions[method] {
 			executions = append(executions, c)
@@ -226,6 +233,13 @@ func linkPrismaFile(in Input, file string, f facts.Facts, all []*prismaGroup, a 
 		}
 		sites := l.site(c, callee, method)
 		for _, s := range sites {
+			if group == nil {
+				s.rows = append(s.rows, "CT-R4")
+				if handed {
+					s.assumes = append(s.assumes, "TA-V6")
+					s.unchecked = true
+				}
+			}
 			spans = append(spans, s.span)
 			a.sites = append(a.sites, s)
 		}
@@ -311,10 +325,7 @@ func (l prismaFile) fluentModel(e facts.RouteExpr, depth int) (string, bool) {
 	return rf.Model, true
 }
 
-// callee returns a call's member callee and method name. A generic tagged
-// template (prisma.$queryRaw<T> followed by a template) is not read: the
-// TypeScript grammar parses it only by error recovery, so it is no site
-// (known gap).
+// callee returns a call's member callee and method name.
 func (l prismaFile) callee(c facts.ClientCall) (facts.RouteExpr, string, bool) {
 	e := c.Expression
 	if e.Kind != "call_expression" || e.Object == nil {
@@ -853,26 +864,7 @@ func (l prismaFile) claimPrismaRaw(c facts.ClientCall, callee facts.RouteExpr, m
 // Prisma.sql, Prisma.raw, Prisma.join or Prisma.empty fragment (inline, or
 // a local bound to one), is not literal.
 func (l prismaFile) taggedSQL(c facts.ClientCall, callee facts.RouteExpr) (string, bool, string) {
-	text := c.Expression.Text
-	if i := strings.Index(text, callee.Text); i >= 0 {
-		text = text[i+len(callee.Text):]
-	}
-	text = strings.TrimSpace(text)
-	if strings.HasPrefix(text, "<") {
-		depth := 0
-		for i, r := range text {
-			if r == '<' {
-				depth++
-			} else if r == '>' {
-				depth--
-				if depth == 0 {
-					text = strings.TrimSpace(text[i+1:])
-					break
-				}
-			}
-		}
-	}
-	if !strings.HasPrefix(text, "`") {
+	if !taggedTemplate(c.Expression) {
 		return "", false, callee.Name + " is called with an argument, not a tagged template"
 	}
 	var b strings.Builder
@@ -903,6 +895,12 @@ func (l prismaFile) taggedSQL(c facts.ClientCall, callee facts.RouteExpr) (strin
 		}
 	}
 	return b.String(), true, ""
+}
+
+// taggedTemplate reports a call written with a template instead of
+// parentheses, with or without type arguments.
+func taggedTemplate(e facts.RouteExpr) bool {
+	return e.Kind == "call_expression" && strings.HasSuffix(e.Text, "`")
 }
 
 // prismaFragment reports an expression that is (or a local bound to) a

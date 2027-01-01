@@ -181,11 +181,11 @@ func TestProjectServerGoldens(t *testing.T) {
 		// inferred provenance and the frontend's own presentation.
 		var detail endpointResponse
 		decodeInto(t, get(t, opt, http.MethodGet, "/api/v0/api/endpoint?id="+route+"&repository=backend", nil), &detail)
-		if detail.Project == nil || len(detail.Project.Callers) != 1 || len(detail.Project.Operations) != 1 {
+		if detail.Project == nil || len(detail.Project.Callers) != 2 || len(detail.Project.Operations) != 1 {
 			t.Fatalf("project callers of the backend route: %+v", detail.Project)
 		}
 		for _, c := range append(detail.Project.Callers, detail.Project.Operations...) {
-			if c.Repository != "frontend" || c.Assumption != openBaseAssume(c.Kind) || c.Provenance != "inferred" || c.Stale || c.Node == nil {
+			if c.Repository != "frontend" || !strings.HasPrefix(c.Assumption, projectlink.DefaultAssumption) || c.Provenance != "inferred" || c.Stale || c.Node == nil {
 				t.Errorf("project link: %+v", c)
 			}
 		}
@@ -199,7 +199,7 @@ func TestProjectServerGoldens(t *testing.T) {
 			t.Helper()
 			var d endpointResponse
 			decodeInto(t, get(t, opt, http.MethodGet, "/api/v0/api/endpoint?id="+route+"&repository=backend"+query, nil), &d)
-			if d.Project == nil || len(d.Project.Callers) != 1 || d.Project.Callers[0].Node == nil || d.Project.Callers[0].Node.IDE == nil {
+			if d.Project == nil || len(d.Project.Callers) != 2 || d.Project.Callers[0].Node == nil || d.Project.Callers[0].Node.IDE == nil {
 				t.Fatalf("project caller%s: %+v", query, d.Project)
 			}
 			c := d.Project.Callers[0]
@@ -397,7 +397,7 @@ func TestProjectReindex(t *testing.T) {
 	backends(t, func(t *testing.T, w, s store.Store) {
 		release := make(chan struct{})
 		var fail error
-		reindex := func(ctx context.Context, _ config.Project, _ bool, progress func(string, indexrun.Progress)) ProjectRun {
+		reindex := func(ctx context.Context, _ config.Project, _ RunRequest, progress func(string, indexrun.Progress)) ProjectRun {
 			progress("frontend", indexrun.Progress{Phase: "scanning"})
 			<-release
 			progress("", indexrun.Progress{})

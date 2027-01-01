@@ -12,10 +12,12 @@ import (
 	"github.com/graphvein/graphvein/internal/config"
 	"github.com/graphvein/graphvein/internal/contract"
 	"github.com/graphvein/graphvein/internal/extract/clients"
+	"github.com/graphvein/graphvein/internal/extract/electron"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
 	"github.com/graphvein/graphvein/internal/extract/identity"
 	"github.com/graphvein/graphvein/internal/extract/packages"
 	"github.com/graphvein/graphvein/internal/extract/rpc"
+	"github.com/graphvein/graphvein/internal/frameworkname"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/testscope"
 )
@@ -148,12 +150,18 @@ type archCounts struct {
 	// of the same component and the two pages add up.
 	ClientWrapperCalls int `json:"client_wrapper_calls"`
 	IPCWrapperCalls    int `json:"ipc_wrapper_calls"`
-	Tables             int `json:"tables"`
+	// IPCFramework is "electron" when the IPC records are channels and
+	// messages of an Electron app, "mixed" beside Tauri's, else absent.
+	IPCFramework string `json:"ipc_framework,omitempty"`
+	Tables       int    `json:"tables"`
 }
 
 // archComponent is one L1 component.
 type archComponent struct {
-	ID         string         `json:"id"`
+	ID string `json:"id"`
+	// Repository is the member it belongs to, in the answer for a whole
+	// project only.
+	Repository string         `json:"repository,omitempty"`
 	Directory  string         `json:"directory"`
 	Name       string         `json:"name"`
 	State      string         `json:"state"`
@@ -173,12 +181,32 @@ type archComponent struct {
 	// omitted when empty.
 	InferredKinds []archInferredKind `json:"inferred_kinds,omitempty"`
 	Counts        archCounts         `json:"counts"`
+	// Role is what the component is and Layer where it stands on the map
+	// (ADR 0156, rows CR and CL); Start is the command that starts it, and
+	// Gateway says that it hands requests on.
+	Role    *archRole    `json:"role"`
+	Layer   string       `json:"layer"`
+	Start   *archStart   `json:"start,omitempty"`
+	Gateway *archGateway `json:"gateway,omitempty"`
+	// Technology names what serves its routes and procedures, as its makers
+	// write it ("Express", "Spring Boot", "Effect RPC").
+	Technology []string `json:"technology,omitempty"`
+	// Inside is the start of what a component holds, the largest first: its
+	// procedures by group, its routes, or its folders.
+	Inside *archInside `json:"inside,omitempty"`
+	// Functions, Subfolders and Between are the inside of a folder (row
+	// CL-F); absent on every other component.
+	Functions  int             `json:"functions,omitempty"`
+	Subfolders []archSubfolder `json:"subfolders,omitempty"`
+	Between    []archBetween   `json:"between,omitempty"`
 
 	packages     []contract.Node
 	dependencies map[string][]string // dependency name -> manifests declaring it
 	// services are the Compose services (name and file) that build from
 	// a CM-S1 component's folder.
 	services []archService
+	// code marks a folder that holds program code besides tests.
+	code bool
 	// unreadManifests are the build manifests among the component's files
 	// that the component reader does not read (row FN-S7).
 	unreadManifests []string
@@ -235,6 +263,20 @@ type archModel struct {
 	// tiedTo is the database card a database service's image is tied to
 	// by AE2 (deploy_service identity -> card id), filled by buildLinks.
 	tiedTo map[string]string
+	// tests and docs are the rules the project states about its files.
+	tests, docs testscope.Rules
+	// routers is, per component, the import of an HTTP library nothing reads.
+	routers map[string]string
+	// signs are what settings files say for a role, by file; unlisted the
+	// components with registrations of routes that are not read; facts what
+	// the role rows read; codeUsers how many components use its code.
+	signs     map[string]map[string]any
+	unlisted  map[string]bool
+	facts     map[string]*roleFacts
+	codeUsers map[string]int
+	// startsUnread is the sentence of an index that does not hold what starts
+	// a component, "" for one that does.
+	startsUnread string
 }
 
 // componentOfFile is the component directory of a stored file, or of a
@@ -244,6 +286,16 @@ func (m *archModel) componentOfFile(file string) string {
 		return c
 	}
 	return ""
+}
+
+// componentOfNode is the component a node counts for: its file's, and for a
+// remote procedure its handler's (row CK13).
+func (m *archModel) componentOfNode(n contract.Node) string {
+	c := m.componentOfFile(n.File)
+	if n.Kind == rpc.KindProcedure {
+		c, _ = m.procedureComponent(n, c)
+	}
+	return c
 }
 
 // componentOf is the component directory of a node identity.
@@ -272,7 +324,7 @@ func identityFile(id string) (string, bool) {
 }
 
 // archKinds are the node kinds the model reads besides package nodes.
-var archKinds = []string{"route", "client_call", "ipc_command", "ipc_call", rpc.KindProcedure, rpc.KindCall, "table", "dockerfile", "deploy_service", "cli_command", "mcp_tool", "external_system", identity.KindCompose}
+var archKinds = []string{"route", "client_call", "ipc_command", "ipc_call", rpc.KindProcedure, rpc.KindCall, "table", "dockerfile", "deploy_service", "cli_command", "mcp_tool", "external_system", identity.KindCompose, identity.KindListener, identity.KindGateway}
 
 // buildComponents applies rows CM-A1, CM-R1, CK, CV and CD to the stored
 // facts.
@@ -320,6 +372,27 @@ func buildComponents(rd *reader, cfg config.Config) (*archModel, error) {
 		}
 		sort.Strings(c.Rows)
 	}
+	if top := m.components["."]; top != nil && len(m.components) == 1 && top.State == componentUnassigned {
+		top.Name = rd.repo
+	}
+	runs, err := rd.runs()
+	if err != nil {
+		return nil, err
+	}
+	if known, reason := factsKnown(latestRun(runs), firstStartsVersion); !known {
+		m.startsUnread = noStarts
+		if reason == reasonBeforePass {
+			m.startsUnread = indexAgain
+		}
+	}
+	if err := m.unreadRouters(rd); err != nil {
+		return nil, err
+	}
+	if err := m.readSigns(rd); err != nil {
+		return nil, err
+	}
+	m.roles(hashes)
+	m.inside()
 	m.unmappedServices()
 	m.ingress()
 	return m, nil
@@ -343,7 +416,7 @@ func assignComponents(rd *reader, cfg config.Config) (*archModel, map[string]str
 	if err != nil {
 		return nil, nil, err
 	}
-	m := &archModel{components: map[string]*archComponent{}, fileOf: map[string]string{}, testFile: map[string]bool{}, manifests: "read", nodesByKind: map[string][]contract.Node{}}
+	m := &archModel{tests: cfg.Tests, docs: cfg.Docs, components: map[string]*archComponent{}, fileOf: map[string]string{}, testFile: map[string]bool{}, manifests: "read", nodesByKind: map[string][]contract.Node{}}
 	if m.nodesByKind[identity.KindCompose], err = rd.nodes(identity.KindCompose); err != nil {
 		return nil, nil, err
 	}
@@ -563,15 +636,22 @@ func componentName(c *archComponent) string {
 func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 	has := map[string]bool{}
 	frameworks, procedureFrameworks := map[string]bool{}, map[string]bool{}
+	// tauri are the record kinds of the component outside Electron.
+	tauri, electronIPC := map[string]bool{}, false
 	// inferred are the non-test CLI commands and MCP tools that hold only
 	// under assumptions, by node kind (rows CK10 and CK11).
 	inferred := map[string][]contract.Node{}
 	for _, kind := range []string{"route", "client_call", "ipc_command", "ipc_call", rpc.KindProcedure, rpc.KindCall, "table", "cli_command", "mcp_tool"} {
 		for _, n := range m.nodesByKind[kind] {
-			if m.componentOfFile(n.File) != c.Directory {
+			if m.componentOfNode(n) != c.Directory {
 				continue
 			}
 			test := n.Attributes["scope"] == "test"
+			ofElectron := n.Attributes["framework"] == electron.Framework
+			if !test && !ofElectron {
+				tauri[kind] = true
+			}
+			electronIPC = electronIPC || !test && ofElectron
 			if !test {
 				switch kind {
 				case "route":
@@ -598,7 +678,7 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 				case rpc.KindProcedure:
 					c.Counts.Procedures++
 					if f := stringAttr(n, "framework"); f != nil {
-						procedureFrameworks[rpc.Label(*f)] = true
+						procedureFrameworks[frameworkname.Of(*f)] = true
 					}
 				case rpc.KindCall:
 					c.Counts.ProcedureCalls++
@@ -648,10 +728,18 @@ func (m *archModel) kinds(c *archComponent, hashes map[string]string) {
 		}
 		c.ProcedureFrameworks = sortedKeys(procedureFrameworks)
 	}
-	if has["ipc_command"] {
+	switch {
+	case electronIPC && (tauri["ipc_command"] || tauri["ipc_call"]):
+		c.Counts.IPCFramework = "mixed"
+	case electronIPC:
+		c.Counts.IPCFramework = electron.Framework
+	}
+	if tauri["ipc_command"] {
 		add("CK2", kindTauriCore)
 	}
-	if (has["client_call"] || has["ipc_call"] || has[rpc.KindCall]) && !has["route"] && !has[rpc.KindProcedure] {
+	// An Electron app sends messages to itself: they say nothing about its
+	// kind (ADR 0155).
+	if (has["client_call"] || tauri["ipc_call"] || has[rpc.KindCall]) && !has["route"] && !has[rpc.KindProcedure] {
 		add("CK3", kindClient)
 	}
 	if has["table"] {
@@ -840,7 +928,9 @@ func (m *archModel) visibility(c *archComponent, cfg config.Config) {
 	switch {
 	case c.Counts.Files > c.Counts.Manifests && c.Counts.TestFiles == c.Counts.Files-c.Counts.Manifests:
 		hide("CV1", "tests")
-	case contains(c.Kinds, kindDocsSite):
+	case contains(c.Kinds, kindDocsSite) && !contains(c.Kinds, kindServer) && !contains(c.Kinds, kindBinary):
+		// A program whose manifest also builds its documentation is no
+		// documentation site.
 		hide("CV2", "docs")
 	case cfg.Architecture.HideGiven && hiddenByConfig(c.Directory, cfg.Architecture.Hide):
 		hide("CV4", "configured")
@@ -940,6 +1030,15 @@ type architectureResponse struct {
 	NotDrawn        map[string]int    `json:"not_drawn"`
 	NotProven       []archNotProven   `json:"not_proven"`
 	Libraries       archLibrariesCard `json:"libraries"`
+	// Layers are the layers of the map from top to bottom (rows CL),
+	// Services the databases, queues and gateways Compose files start from an
+	// image (row CR-D2), Declared the dependencies files declare without a
+	// stored link (row CE12). Folders is the inside of a repository of one
+	// component (row CL-F).
+	Layers   []archLayer        `json:"layers"`
+	Services []*archServiceCard `json:"services"`
+	Declared []*archDeclared    `json:"declared"`
+	Folders  *archFolders       `json:"folders,omitempty"`
 	// FrameworksNotRead are the frameworks the manifests declare and no
 	// reader reads, counts only (T084, ADR 0095, rows FN-S1..FN-S5).
 	FrameworksNotRead archNotRead `json:"frameworks_not_read"`
@@ -1005,89 +1104,134 @@ func computeArchitecture(h *apiHandler, q url.Values) (readFunc, error) {
 		return nil, err
 	}
 	return func(ctx context.Context, rd *reader, runs []store.Run) (any, error) {
-		cfg, err := h.opt.loadConfig()
-		if err != nil {
-			return nil, badRequest("reading graphvein.yaml: %v", err)
-		}
-		m, err := buildComponents(rd, cfg)
+		r, err := h.architecture(ctx, rd, runs, scope, editor, false)
 		if err != nil {
 			return nil, err
 		}
-		px, err := h.opt.project.archProject(ctx, h.opt.Repository)
-		if err != nil {
-			return nil, err
+		return r.answer, nil
+	}, nil
+}
+
+// architectureRead is one repository's answer with what the answer for a
+// whole project joins across repositories.
+type architectureRead struct {
+	answer architectureResponse
+	model  *archModel
+	graph  *archGraph
+	links  *archProjectIn
+	needs  []composeNeed
+}
+
+// architecture reads one repository's answer. whole leaves its folders out:
+// a whole project shows the repository as one card.
+func (h *apiHandler) architecture(ctx context.Context, rd *reader, runs []store.Run, scope string, editor *editorChoice, whole bool) (*architectureRead, error) {
+	cfg, err := h.opt.loadConfig()
+	if err != nil {
+		return nil, badRequest("reading graphvein.yaml: %v", err)
+	}
+	if cfg.Tests, err = rd.testRules(cfg.Tests); err != nil {
+		return nil, err
+	}
+	m, err := buildComponents(rd, cfg)
+	if err != nil {
+		return nil, err
+	}
+	if !whole && m.onlyComponent() != "" {
+		// Its folders read the same edges again (row CL-F).
+		rd = rd.keepingEdges()
+	}
+	px, err := h.opt.project.archProject(ctx, h.opt.Repository)
+	if err != nil {
+		return nil, err
+	}
+	g, err := buildLinks(rd, m, scope, px)
+	if err != nil {
+		return nil, err
+	}
+	setUsedPackages(m, g.links)
+	setClientLayer(m, g.links)
+	services, serviceOf := m.serviceCards()
+	declared, needs := m.declaredDependencies(serviceOf, services, g.links)
+	out := architectureResponse{Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Manifests: m.manifests, Notice: m.notice,
+		Components: []*archComponent{}, Links: g.links, Databases: g.databases, ExternalSystems: g.externals, Stubs: g.stubs, Ghosts: g.ghosts, Documents: g.documents,
+		Hidden: archHidden{TestEdges: g.testEdges}, NotDrawn: g.notDrawn, NotProven: []archNotProven{}, Libraries: archLibrariesCard{Components: []string{}},
+		Layers: archLayers, Services: services, Declared: declared}
+	if out.FrameworksNotRead, err = readNotRead(rd, out.Index, cfg.Tests, scope); err != nil {
+		return nil, err
+	}
+	for _, dir := range m.order {
+		c := m.components[dir]
+		if c.Counts.Files == 0 {
+			continue
 		}
-		g, err := buildLinks(rd, m, scope, px)
-		if err != nil {
-			return nil, err
-		}
-		out := architectureResponse{Repository: h.opt.Repository, Index: indexOf(runs), Scope: scope, Manifests: m.manifests, Notice: m.notice,
-			Components: []*archComponent{}, Links: g.links, Databases: g.databases, ExternalSystems: g.externals, Stubs: g.stubs, Ghosts: g.ghosts, Documents: g.documents,
-			Hidden: archHidden{TestEdges: g.testEdges}, NotDrawn: g.notDrawn, NotProven: []archNotProven{}, Libraries: archLibrariesCard{Components: []string{}}}
-		if out.FrameworksNotRead, err = readNotRead(rd, out.Index, cfg.Tests, scope); err != nil {
-			return nil, err
-		}
-		for _, dir := range m.order {
-			c := m.components[dir]
-			if c.Counts.Files == 0 {
-				continue
-			}
-			out.Components = append(out.Components, c)
-			if c.HiddenBy != nil {
-				switch *c.HiddenBy {
-				case "tests":
-					out.Hidden.TestComponents++
-				case "docs":
-					out.Hidden.DocsComponents++
-				case "configured":
-					out.Hidden.ConfiguredComponents++
-				}
-			}
-			if c.State == componentUnread {
-				out.NotProven = append(out.NotProven, archNotProven{Kind: "component_unread", Row: "CM-U1", Component: dir, Text: "kind unknown: manifest unread", Count: 1})
-			}
-			if c.Visibility == visibleFolded {
-				out.Libraries.Components = append(out.Libraries.Components, dir)
+		out.Components = append(out.Components, c)
+		if c.HiddenBy != nil {
+			switch *c.HiddenBy {
+			case "tests":
+				out.Hidden.TestComponents++
+			case "docs":
+				out.Hidden.DocsComponents++
+			case "configured":
+				out.Hidden.ConfiguredComponents++
 			}
 		}
-		for _, l := range g.links {
-			if l.Family != familyInProcess {
-				continue
-			}
-			src, dst := m.components[l.Source], m.components[l.Target]
-			if src.Visibility == visibleFolded && dst.Visibility != visibleFolded {
-				out.Libraries.LinksOut += l.Count
-				out.Libraries.LinksIn += l.BackCount
-			}
-			if dst.Visibility == visibleFolded && src.Visibility != visibleFolded {
-				out.Libraries.LinksIn += l.Count
-				out.Libraries.LinksOut += l.BackCount
-			}
+		if c.State == componentUnread {
+			out.NotProven = append(out.NotProven, archNotProven{Kind: "component_unread", Row: "CM-U1", Component: dir, Text: "kind unknown: manifest unread", Count: 1})
 		}
-		if px != nil {
-			out.Project = px.doc
+		if c.Visibility == visibleFolded {
+			out.Libraries.Components = append(out.Libraries.Components, dir)
 		}
-		if out.ParseFailed, err = parseFailedFiles(ctx, rd.s, rd.repo); err != nil {
-			return nil, err
+	}
+	for _, l := range g.links {
+		if l.Family != familyInProcess {
+			continue
 		}
-		out.NotProven = append(out.NotProven, g.notProven...)
-		for _, np := range m.unmapped {
-			if np.Kind == "service_not_mapped" {
-				np.Database = m.tiedTo[np.identity]
-			}
+		src, dst := m.components[l.Source], m.components[l.Target]
+		if src.Visibility == visibleFolded && dst.Visibility != visibleFolded {
+			out.Libraries.LinksOut += l.Count
+			out.Libraries.LinksIn += l.BackCount
+		}
+		if dst.Visibility == visibleFolded && src.Visibility != visibleFolded {
+			out.Libraries.LinksIn += l.Count
+			out.Libraries.LinksOut += l.BackCount
+		}
+	}
+	if px != nil {
+		out.Project = px.doc
+	}
+	if out.ParseFailed, err = parseFailedFiles(ctx, rd.s, rd.repo); err != nil {
+		return nil, err
+	}
+	for _, np := range g.notProven {
+		if np.Kind != "database_not_tied" {
+			// Such a database stands on the map as its own card (CR-D2).
 			out.NotProven = append(out.NotProven, np)
 		}
-		var assumed [][]clients.LinkAssumption
-		for _, l := range g.links {
-			for _, member := range l.Members {
-				assumed = append(assumed, member.Assumptions)
-			}
+	}
+	if len(g.externals) > 0 {
+		tagRow("CL-6")
+	}
+	for _, np := range m.unmapped {
+		if np.Kind == "service_not_mapped" {
+			np.Database = m.tiedTo[np.identity]
 		}
-		if out.assumptionPlaces, err = h.assumptionPlaces(rd, editor, assumed); err != nil {
+		out.NotProven = append(out.NotProven, onMap([]archNotProven{np}, serviceOf)...)
+	}
+	if !whole {
+		if out.Folders, err = buildFolders(rd, m, cfg, scope, func() (*archProjectIn, error) { return h.opt.project.archProject(ctx, h.opt.Repository) }); err != nil {
 			return nil, err
 		}
-		return out, nil
-	}, nil
+	}
+	var assumed [][]clients.LinkAssumption
+	for _, l := range g.links {
+		for _, member := range l.Members {
+			assumed = append(assumed, member.Assumptions)
+		}
+	}
+	if out.assumptionPlaces, err = h.assumptionPlaces(rd, editor, assumed); err != nil {
+		return nil, err
+	}
+	return &architectureRead{answer: out, model: m, graph: g, links: px, needs: needs}, nil
 }
 
 // GET /api/v0/architecture/component
@@ -1138,11 +1282,26 @@ func computeArchitectureComponent(h *apiHandler, q url.Values) (readFunc, error)
 		if err != nil {
 			return nil, badRequest("reading graphvein.yaml: %v", err)
 		}
+		if cfg.Tests, err = rd.testRules(cfg.Tests); err != nil {
+			return nil, err
+		}
 		m, err := buildComponents(rd, cfg)
 		if err != nil {
 			return nil, err
 		}
 		c, ok := m.components[id]
+		if !ok || c.Counts.Files == 0 {
+			// A folder of a repository with one component (row CL-F).
+			fm, _, err := folderModel(rd, m, cfg)
+			if err != nil {
+				return nil, err
+			}
+			if fm != nil {
+				if c, ok = fm.components[id]; ok {
+					m = fm
+				}
+			}
+		}
 		if !ok || c.Counts.Files == 0 {
 			return nil, &apiError{404, "not_found", "no component " + id}
 		}
@@ -1163,7 +1322,7 @@ func computeArchitectureComponent(h *apiHandler, q url.Values) (readFunc, error)
 			nodes := m.nodesByKind[kind]
 			sort.Slice(nodes, func(i, j int) bool { return lessBySite(nodes[i], nodes[j]) })
 			for _, n := range nodes {
-				if m.componentOfFile(n.File) != id {
+				if m.componentOfNode(n) != id {
 					continue
 				}
 				*lists[kind] = append(*lists[kind], p.node(n))

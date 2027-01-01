@@ -96,7 +96,7 @@ func serveCommand(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return 1
 	}
 	at := commandLine(absolute).pinned(loc)
-	s, err := at.openRead(ctx)
+	s, err := at.openServed(ctx)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -315,15 +315,6 @@ func openWorkspaceIndex(ctx context.Context, e workspace.Entry, create bool) (*s
 		return nil, server.ErrNoIndex
 	}
 	at := entryStore(loc)
-	if create {
-		w, err := at.openWriter(ctx)
-		if err != nil {
-			return nil, err
-		}
-		if err := w.Close(); err != nil {
-			return nil, err
-		}
-	}
 	var project config.Project
 	if e.Kind == workspace.KindProject {
 		var err error
@@ -331,7 +322,19 @@ func openWorkspaceIndex(ctx context.Context, e workspace.Entry, create bool) (*s
 			return nil, err
 		}
 	}
-	s, err := at.openRead(ctx)
+	s, err := at.openServed(ctx)
+	if err != nil && create {
+		// No store yet. An index of an earlier version is not touched here:
+		// its run upgrades it, under the index lock.
+		w, werr := at.openWriter(ctx)
+		if werr != nil {
+			return nil, werr
+		}
+		if err := w.Close(); err != nil {
+			return nil, err
+		}
+		s, err = at.openServed(ctx)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -421,7 +424,7 @@ func projectServeCommand(ctx context.Context, args []string, stdout, stderr io.W
 		return 1
 	}
 	at := commandLine(project.Dir).pinned(loc)
-	s, err := at.openRead(ctx)
+	s, err := at.openServed(ctx)
 	if err != nil {
 		fmt.Fprintln(stderr, err)
 		return 1
@@ -475,11 +478,11 @@ func projectOptions(at storeAt, project config.Project, s store.Store) (server.O
 			},
 			// project is the manifest the server serves now, which a UI
 			// edit may have changed since start.
-			Reindex: func(ctx context.Context, project config.Project, linkPassOnly bool, progress func(string, indexrun.Progress)) server.ProjectRun {
-				if linkPassOnly {
+			Reindex: func(ctx context.Context, project config.Project, run server.RunRequest, progress func(string, indexrun.Progress)) server.ProjectRun {
+				if run.LinkPassOnly {
 					return projectRunOf(project, runProjectLinkPass(ctx, at, project, progress))
 				}
-				return projectRunOf(project, runProjectIndex(ctx, at, project, parse.Options{Timeout: indexrun.DefaultTimeout}, indexrun.DefaultMaxFileSize, nil, progress))
+				return projectRunOf(project, runProjectIndex(ctx, at, project, parse.Options{Timeout: indexrun.DefaultTimeout}, indexrun.DefaultMaxFileSize, run.Force, nil, progress))
 			},
 		},
 	}, closeLockers
@@ -494,7 +497,7 @@ func projectRunOf(project config.Project, o projectIndexOutcome) server.ProjectR
 	}
 	for _, m := range project.Members {
 		r, indexed := o.results[m.Repository]
-		out.Members = append(out.Members, server.ProjectMemberRun{Repository: m.Repository, Indexed: indexed, Run: r.run, Error: r.err})
+		out.Members = append(out.Members, server.ProjectMemberRun{Repository: m.Repository, Indexed: indexed, Run: r.run, Error: r.err, Unchanged: r.unchanged})
 	}
 	return out
 }

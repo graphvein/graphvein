@@ -10,6 +10,7 @@ import {
   linkedPercent,
   neverCalledLabel,
   type Category,
+  transportLabel,
 } from "@/api/categories";
 import type { Transport } from "@/api/endpoints";
 
@@ -23,6 +24,7 @@ const HTTP: [string, Category][] = [
   ["wrapper", "wrapper"],
   ["external", "external"],
   ["unplaced", "unplaced"],
+  ["possible_route", "possible"],
 ];
 const TAURI: [string, Category][] = [
   ["dynamic", "dynamic"],
@@ -134,8 +136,23 @@ describe("gapStatuses", () => {
       "acl_possible",
       "shadow_possible",
       "unknown_command",
+      "handler_unread",
+      "page_handler",
+      "bridge_unread",
+      "several_channels",
+      "app_unknown",
     ]);
     expect(gapStatuses("tauri_ipc", "unproven", { acl_possible: 1 })).toEqual(["acl_possible"]);
+  });
+});
+
+describe("transportLabel", () => {
+  it("names the desktop framework whose messages are listed (ADR 0155)", () => {
+    expect(transportLabel("tauri_ipc", ["tauri"])).toBe("Tauri IPC");
+    expect(transportLabel("tauri_ipc", ["electron"])).toBe("Electron IPC");
+    expect(transportLabel("tauri_ipc", ["electron", "tauri"])).toBe("IPC");
+    expect(transportLabel("tauri_ipc", [])).toBe("IPC");
+    expect(transportLabel("http", ["electron"])).toBe("HTTP");
   });
 });
 

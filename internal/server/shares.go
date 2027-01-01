@@ -2,10 +2,10 @@ package server
 
 import (
 	"sort"
+	"strings"
 
 	"github.com/graphvein/graphvein/internal/contract"
 	entrypoint "github.com/graphvein/graphvein/internal/extract/entry"
-	"github.com/graphvein/graphvein/internal/extract/rpc"
 	"github.com/graphvein/graphvein/internal/store"
 	"github.com/graphvein/graphvein/internal/traverse"
 )
@@ -170,17 +170,15 @@ func sharesPass(rd *reader, t transport, endpoint contract.Node, depth int, scop
 	if err != nil {
 		return nil, false, err
 	}
-	if t.Name == rpcTransport.Name {
-		// A procedure written in place reaches functions by its own calls.
-		own, err := rd.edges([]string{endpoint.Identity}, "calls", store.Outgoing)
-		if err != nil {
-			return nil, false, err
-		}
-		for _, e := range own {
-			if e.Source == endpoint.Identity {
-				e.Source, e.Target = e.Target, e.Source
-				handlers = append(handlers, e)
-			}
+	// An endpoint written in place reaches functions by its own calls.
+	own, err := rd.edges([]string{endpoint.Identity}, "calls", store.Outgoing)
+	if err != nil {
+		return nil, false, err
+	}
+	for _, e := range own {
+		if e.Source == endpoint.Identity {
+			e.Source, e.Target = e.Target, e.Source
+			handlers = append(handlers, e)
 		}
 	}
 	down := map[string]sharePath{}
@@ -206,7 +204,7 @@ func sharesPass(rd *reader, t transport, endpoint contract.Node, depth int, scop
 		var next []string
 		for _, e := range calls {
 			from, ok := down[e.Source]
-			if !ok || !usable(e) || from.steps != step {
+			if !ok || !usable(e) || from.steps != step || !traverse.FromCreated(e.Source, e) {
 				continue
 			}
 			p := from.then(e)
@@ -264,9 +262,13 @@ func sharesPass(rd *reader, t transport, endpoint contract.Node, depth int, scop
 			return nil, false, err
 		}
 		for _, e := range calls {
-			if kind, _, _, err := contract.ParseIdentity(e.Source); err == nil && kind == rpc.KindProcedure {
-				e.Kind, e.Source, e.Target = rpc.EdgeExposes, e.Target, e.Source
-				exposes = append(exposes, e)
+			kind, _, _ := strings.Cut(e.Source, ":")
+			for _, t := range transports {
+				if t.EndpointKind == kind {
+					e.Kind, e.Source, e.Target = t.ExposeEdge, e.Target, e.Source
+					exposes = append(exposes, e)
+					break
+				}
 			}
 		}
 		for _, e := range exposes {
@@ -293,6 +295,11 @@ func sharesPass(rd *reader, t transport, endpoint contract.Node, depth int, scop
 		}
 		for _, e := range calls {
 			st, ok := up[e.Target]
+			if _, below := down[e.Target]; !below && !traverse.FromCreated(e.Target, e) {
+				// The class leads here by a call of its own (row WK-1 of
+				// docs/lang/callers.md).
+				continue
+			}
 			if !ok || !usable(e) || settled[e.Source] {
 				continue
 			}

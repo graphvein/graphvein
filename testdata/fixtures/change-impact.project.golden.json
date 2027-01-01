@@ -21,7 +21,22 @@
             "repository": "frontend",
             "table_uses": [],
             "unknowns": {
-              "blind_spots": [],
+              "blind_spots": [
+                {
+                  "caller": "function:src/generated.ts#everyone",
+                  "file": "src/generated.ts",
+                  "matches": [
+                    "function:src/api.ts#listUsers"
+                  ],
+                  "name": "listUsers",
+                  "span": {
+                    "end_column": 20,
+                    "end_line": 3,
+                    "start_column": 9,
+                    "start_line": 3
+                  }
+                }
+              ],
               "gap_nodes": [],
               "near_misses": [],
               "not_extracted": [
@@ -31,7 +46,7 @@
                 }
               ],
               "untraversed": {
-                "contains": 3
+                "contains": 4
               }
             }
           }
@@ -510,6 +525,109 @@
           },
           {
             "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "may depend on",
+            "confidence": 0.7,
+            "distance": 3,
+            "kind": "client_call",
+            "node": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "provenance": "inferred",
+            "relation": "I12",
+            "repository": "frontend",
+            "seed": "table:src/db/schema.ts#users",
+            "steps": [
+              {
+                "access": {
+                  "assumes": [
+                    "TA-V3b"
+                  ],
+                  "column_use": null,
+                  "operations": [
+                    "select"
+                  ],
+                  "role": "executes",
+                  "rows": [
+                    "CT-Z1"
+                  ],
+                  "tool": "drizzle",
+                  "verification": "oracle",
+                  "verification_wording": "verified by an oracle"
+                },
+                "confidence": 0.9,
+                "evidence": [
+                  {
+                    "file": "src/server.ts",
+                    "span": {
+                      "end_column": 50,
+                      "end_line": 6,
+                      "start_column": 17,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "reads_table",
+                "provenance": "inferred",
+                "relation": "I8",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "table:src/db/schema.ts#users",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server.ts",
+                    "span": {
+                      "end_column": 35,
+                      "end_line": 13,
+                      "start_column": 0,
+                      "start_line": 13
+                    }
+                  }
+                ],
+                "kind": "exposes_route",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "evidence": [
+                  {
+                    "file": "src/generated.ts",
+                    "span": {
+                      "end_column": 20,
+                      "end_line": 3,
+                      "start_column": 9,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "calls_route",
+                "provenance": "inferred",
+                "relation": "I12",
+                "removed": false,
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "source_repository": "frontend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              }
+            ],
+            "wording": "calls this route from another project repository"
+          },
+          {
+            "assumptions": [
               "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
@@ -628,6 +746,132 @@
                 "source": "function:src/api.ts#listUsers",
                 "source_repository": "frontend",
                 "target": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+                "target_repository": "frontend",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "may depend on",
+            "confidence": 0.7,
+            "distance": 4,
+            "kind": "function",
+            "node": "function:src/generated.ts#everyone",
+            "provenance": "inferred",
+            "relation": "I2",
+            "repository": "frontend",
+            "seed": "table:src/db/schema.ts#users",
+            "steps": [
+              {
+                "access": {
+                  "assumes": [
+                    "TA-V3b"
+                  ],
+                  "column_use": null,
+                  "operations": [
+                    "select"
+                  ],
+                  "role": "executes",
+                  "rows": [
+                    "CT-Z1"
+                  ],
+                  "tool": "drizzle",
+                  "verification": "oracle",
+                  "verification_wording": "verified by an oracle"
+                },
+                "confidence": 0.9,
+                "evidence": [
+                  {
+                    "file": "src/server.ts",
+                    "span": {
+                      "end_column": 50,
+                      "end_line": 6,
+                      "start_column": 17,
+                      "start_line": 6
+                    }
+                  }
+                ],
+                "kind": "reads_table",
+                "provenance": "inferred",
+                "relation": "I8",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "table:src/db/schema.ts#users",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server.ts",
+                    "span": {
+                      "end_column": 35,
+                      "end_line": 13,
+                      "start_column": 0,
+                      "start_line": 13
+                    }
+                  }
+                ],
+                "kind": "exposes_route",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "evidence": [
+                  {
+                    "file": "src/generated.ts",
+                    "span": {
+                      "end_column": 20,
+                      "end_line": 3,
+                      "start_column": 9,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "calls_route",
+                "provenance": "inferred",
+                "relation": "I12",
+                "removed": false,
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "source_repository": "frontend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/generated.ts",
+                    "span": {
+                      "end_column": 20,
+                      "end_line": 3,
+                      "start_column": 9,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/generated.ts#everyone",
+                "source_repository": "frontend",
+                "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
                 "target_repository": "frontend",
                 "via": null
               }
@@ -839,7 +1083,22 @@
             "repository": "frontend",
             "table_uses": [],
             "unknowns": {
-              "blind_spots": [],
+              "blind_spots": [
+                {
+                  "caller": "function:src/generated.ts#everyone",
+                  "file": "src/generated.ts",
+                  "matches": [
+                    "function:src/api.ts#listUsers"
+                  ],
+                  "name": "listUsers",
+                  "span": {
+                    "end_column": 20,
+                    "end_line": 3,
+                    "start_column": 9,
+                    "start_line": 3
+                  }
+                }
+              ],
               "gap_nodes": [],
               "near_misses": [],
               "not_extracted": [
@@ -849,7 +1108,7 @@
                 }
               ],
               "untraversed": {
-                "contains": 2
+                "contains": 3
               }
             }
           }
@@ -1066,6 +1325,70 @@
           },
           {
             "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "may depend on",
+            "confidence": 0.7,
+            "distance": 2,
+            "kind": "client_call",
+            "node": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "provenance": "inferred",
+            "relation": "I12",
+            "repository": "frontend",
+            "seed": "function:src/server.ts#listUsers",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server.ts",
+                    "span": {
+                      "end_column": 35,
+                      "end_line": 13,
+                      "start_column": 0,
+                      "start_line": 13
+                    }
+                  }
+                ],
+                "kind": "exposes_route",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "evidence": [
+                  {
+                    "file": "src/generated.ts",
+                    "span": {
+                      "end_column": 20,
+                      "end_line": 3,
+                      "start_column": 9,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "calls_route",
+                "provenance": "inferred",
+                "relation": "I12",
+                "removed": false,
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "source_repository": "frontend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              }
+            ],
+            "wording": "calls this route from another project repository"
+          },
+          {
+            "assumptions": [
               "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
@@ -1145,6 +1468,93 @@
                 "source": "function:src/api.ts#listUsers",
                 "source_repository": "frontend",
                 "target": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+                "target_repository": "frontend",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "may depend on",
+            "confidence": 0.7,
+            "distance": 3,
+            "kind": "function",
+            "node": "function:src/generated.ts#everyone",
+            "provenance": "inferred",
+            "relation": "I2",
+            "repository": "frontend",
+            "seed": "function:src/server.ts#listUsers",
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server.ts",
+                    "span": {
+                      "end_column": 35,
+                      "end_line": 13,
+                      "start_column": 0,
+                      "start_line": 13
+                    }
+                  }
+                ],
+                "kind": "exposes_route",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "evidence": [
+                  {
+                    "file": "src/generated.ts",
+                    "span": {
+                      "end_column": 20,
+                      "end_line": 3,
+                      "start_column": 9,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "calls_route",
+                "provenance": "inferred",
+                "relation": "I12",
+                "removed": false,
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "source_repository": "frontend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/generated.ts",
+                    "span": {
+                      "end_column": 20,
+                      "end_line": 3,
+                      "start_column": 9,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/generated.ts#everyone",
+                "source_repository": "frontend",
+                "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
                 "target_repository": "frontend",
                 "via": null
               }
@@ -1306,7 +1716,22 @@
             "repository": "frontend",
             "table_uses": [],
             "unknowns": {
-              "blind_spots": [],
+              "blind_spots": [
+                {
+                  "caller": "function:src/generated.ts#everyone",
+                  "file": "src/generated.ts",
+                  "matches": [
+                    "function:src/api.ts#listUsers"
+                  ],
+                  "name": "listUsers",
+                  "span": {
+                    "end_column": 20,
+                    "end_line": 3,
+                    "start_column": 9,
+                    "start_line": 3
+                  }
+                }
+              ],
               "gap_nodes": [],
               "near_misses": [],
               "not_extracted": [
@@ -1316,7 +1741,7 @@
                 }
               ],
               "untraversed": {
-                "contains": 2
+                "contains": 3
               }
             }
           }
@@ -1541,6 +1966,74 @@
           },
           {
             "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "may depend on",
+            "confidence": 0.7,
+            "distance": 2,
+            "kind": "client_call",
+            "node": "client_call:src/generated.ts#everyone.GET%20listUsers",
+            "provenance": "inferred",
+            "relation": "I12",
+            "repository": "frontend",
+            "seed": "function:src/server.ts#listUsers",
+            "stale": true,
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server.ts",
+                    "span": {
+                      "end_column": 35,
+                      "end_line": 13,
+                      "start_column": 0,
+                      "start_line": 13
+                    }
+                  }
+                ],
+                "kind": "exposes_route",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "evidence": [
+                  {
+                    "file": "src/generated.ts",
+                    "span": {
+                      "end_column": 20,
+                      "end_line": 3,
+                      "start_column": 9,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "calls_route",
+                "provenance": "inferred",
+                "relation": "I12",
+                "removed": false,
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "source_repository": "frontend",
+                "stale_reasons": [
+                  "frontend indexed again since the pass"
+                ],
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              }
+            ],
+            "wording": "calls this route from another project repository"
+          },
+          {
+            "assumptions": [
               "matched across project repositories; base URL not proven; VITE_API holds no path"
             ],
             "claim": "may depend on",
@@ -1624,6 +2117,97 @@
                 "source": "function:src/api.ts#listUsers",
                 "source_repository": "frontend",
                 "target": "client_call:src/api.ts#listUsers.GET%20%60%24%7Bimport.meta.env.VITE_API%7D%2Ft022b7%2Fusers%60",
+                "target_repository": "frontend",
+                "via": null
+              }
+            ],
+            "wording": "makes the changed call"
+          },
+          {
+            "assumptions": [
+              "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server"
+            ],
+            "claim": "may depend on",
+            "confidence": 0.7,
+            "distance": 3,
+            "kind": "function",
+            "node": "function:src/generated.ts#everyone",
+            "provenance": "inferred",
+            "relation": "I2",
+            "repository": "frontend",
+            "seed": "function:src/server.ts#listUsers",
+            "stale": true,
+            "steps": [
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/server.ts",
+                    "span": {
+                      "end_column": 35,
+                      "end_line": 13,
+                      "start_column": 0,
+                      "start_line": 13
+                    }
+                  }
+                ],
+                "kind": "exposes_route",
+                "provenance": "fact",
+                "relation": "I4",
+                "removed": false,
+                "source": "function:src/server.ts#listUsers",
+                "source_repository": "backend",
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be backend's server",
+                "confidence": 0.7,
+                "evidence": [
+                  {
+                    "file": "src/generated.ts",
+                    "span": {
+                      "end_column": 20,
+                      "end_line": 3,
+                      "start_column": 9,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "calls_route",
+                "provenance": "inferred",
+                "relation": "I12",
+                "removed": false,
+                "source": "client_call:src/generated.ts#everyone.GET%20listUsers",
+                "source_repository": "frontend",
+                "stale_reasons": [
+                  "frontend indexed again since the pass"
+                ],
+                "target": "route:src/server.ts#GET%20%2Ft022b7%2Fusers",
+                "target_repository": "backend",
+                "via": null
+              },
+              {
+                "confidence": 1,
+                "evidence": [
+                  {
+                    "file": "src/generated.ts",
+                    "span": {
+                      "end_column": 20,
+                      "end_line": 3,
+                      "start_column": 9,
+                      "start_line": 3
+                    }
+                  }
+                ],
+                "kind": "contains",
+                "provenance": "fact",
+                "relation": "I2",
+                "removed": false,
+                "source": "function:src/generated.ts#everyone",
+                "source_repository": "frontend",
+                "target": "client_call:src/generated.ts#everyone.GET%20listUsers",
                 "target_repository": "frontend",
                 "via": null
               }
@@ -2158,7 +2742,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-1\u003e",
       "gaps": [],
@@ -2432,7 +3016,7 @@
       "dirty": null,
       "extractor": {
         "name": "graphvein",
-        "version": "extractors-72"
+        "version": "extractors-73"
       },
       "finished_at": "\u003ctime-2\u003e",
       "gaps": [],

@@ -54,6 +54,7 @@ var structureRows = []structureRow{
 	{"TS-I5", "imports edge to external:.#npm:<package>"},
 	{"TS-I6", "imports edge to an unresolved web-root external"},
 	{"TS-I7", "no edge; unresolved_import warning"},
+	{"TS-I8", "imports edge to the file in front of a bundler query; nothing for an asset the scan did not read"},
 	{"D", "nothing; in-scope forms counted in ts_structure_unread"},
 }
 
@@ -185,6 +186,7 @@ func RefuseSyntaxError(f Facts) Facts {
 		}
 	}
 	unread(&f, unreadSyntaxError, n)
+	f.CallsNotRead += len(f.Calls)
 	return f
 }
 

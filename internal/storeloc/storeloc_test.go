@@ -312,6 +312,9 @@ func TestMove(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	if _, err := os.Stat(sqlite.CachePath(inFolder)); err != nil {
+		t.Fatalf("the store has no parse cache: %v", err)
+	}
 	// In-folder to the default place: no stores.yaml entry needed, the
 	// in-folder files and the emptied .graphvein folder go.
 	plan, err := f.r.PlanMove(f.folder, "", nil)
@@ -340,6 +343,9 @@ func TestMove(t *testing.T) {
 	}
 	if _, err := os.Stat(loc.Path + ".moving"); !os.IsNotExist(err) {
 		t.Fatal("temporary copy left")
+	}
+	if _, err := os.Stat(sqlite.CachePath(loc.Path)); err != nil {
+		t.Fatalf("the parse cache did not move along: %v", err)
 	}
 
 	// Default to a chosen folder: recorded in stores.yaml.

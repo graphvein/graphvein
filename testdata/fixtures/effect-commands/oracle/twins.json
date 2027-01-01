@@ -1,0 +1,17 @@
+{
+ "commands": {
+  "main.ts#cliTwins": [
+   {
+    "path": [
+     "app"
+    ]
+   },
+   {
+    "path": [
+     "app",
+     "add"
+    ]
+   }
+  ]
+ }
+}

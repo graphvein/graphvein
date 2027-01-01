@@ -1,0 +1,32 @@
+{
+ "tools": {
+  "note_find": {
+   "readOnly": true,
+   "destructive": false
+  },
+  "note_save": {
+   "readOnly": false,
+   "destructive": true
+  },
+  "note_drop": {
+   "readOnly": false,
+   "destructive": false
+  },
+  "clock_now": {
+   "readOnly": false,
+   "destructive": true
+  },
+  "beta_own": {
+   "readOnly": false,
+   "destructive": true
+  },
+  "beta_function": {
+   "readOnly": false,
+   "destructive": true
+  },
+  "extra": {
+   "readOnly": false,
+   "destructive": true
+  }
+ }
+}

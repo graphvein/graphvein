@@ -443,6 +443,7 @@ func TestScanGaps(t *testing.T) {
 	}
 	unfiled := []contract.Diagnostic{
 		diag("vendor-link", "symlink"),
+		diag("AGENTS.md", "symlink"),
 		diag("a/Cargo.toml", "symlink"),
 		diag("b/Cargo.toml", "file_read"),
 		diag("b/notes.md", "file_read"),
@@ -476,9 +477,13 @@ func TestScanGaps(t *testing.T) {
 // scanner writes, so a new scanner code cannot silently leave "none"
 // unproven (T018b1 review).
 func TestScanNotReadCodes(t *testing.T) {
-	src, err := os.ReadFile(filepath.Join("..", "scan", "scan.go"))
-	if err != nil {
-		t.Fatal(err)
+	var src []byte
+	for _, name := range []string{"scan.go", "read.go"} {
+		data, err := os.ReadFile(filepath.Join("..", "scan", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		src = append(src, data...)
 	}
 	found := map[string]bool{}
 	for _, m := range regexp.MustCompile(`(?:diagnostic|notice)\([^,]+, "([a-z0-9_]+)"`).FindAllStringSubmatch(string(src), -1) {

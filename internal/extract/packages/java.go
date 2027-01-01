@@ -1,6 +1,10 @@
 package packages
 
 import (
+	"path"
+	"regexp"
+	"strings"
+
 	"github.com/graphvein/graphvein/internal/extract/javabuild"
 )
 
@@ -61,4 +65,34 @@ func readJavaBuild(b *javabuild.Module) (*manifest, string) {
 		build["modules"] = asWritten(b.Modules)
 	}
 	return &manifest{file: b.File, ecosystem: b.Ecosystem, name: b.Name, attrs: map[string]any{"dependencies": sortedSet(b.Names()), JavaBuildAttribute: build}}, ""
+}
+
+// jvmMain is a program entry in a source file under src/main: Java's main
+// method or a Kotlin top-level main.
+// A comment line never starts with one of them.
+var jvmMain = regexp.MustCompile(`(?m)^[ \t]*(?:void[ \t]+main[ \t]*\(|public[ \t]+static[ \t]+void[ \t]+main[ \t]*\(|static[ \t]+public[ \t]+void[ \t]+main[ \t]*\(|(?:suspend[ \t]+)?fun[ \t]+main[ \t]*\()`)
+
+// androidApp is the Gradle plugin that builds an Android app, written as its
+// id or as its alias in a version catalog. A module that only names it for its
+// subprojects ("apply false") builds none.
+var androidApp = regexp.MustCompile(`(?m)(?:^|\{)[ \t]*(?:id|alias|apply)\b[^\n/]*(?:com\.android\.application|plugins\.android\.?[aA]pplication)['")]*[ \t)]*(?:version[ \t]*\(?["'][^"'\n]*["']\)?)?[ \t]*\}?[ \t]*$`)
+
+// jvmMainFiles are the files under the module's src/main that hold a program
+// entry (the counterpart of the Go main_files); a module without one is a
+// library. files is sorted.
+func jvmMainFiles(sources map[string][]byte, files []string, dir string) []any {
+	prefix := "src/main/"
+	if dir != "." {
+		prefix = dir + "/" + prefix
+	}
+	var out []string
+	for _, f := range files {
+		if !strings.HasPrefix(f, prefix) {
+			continue
+		}
+		if ext := path.Ext(f); (ext == ".java" || ext == ".kt") && jvmMain.Match(sources[f]) {
+			out = append(out, f)
+		}
+	}
+	return sortedSet(out)
 }

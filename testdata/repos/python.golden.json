@@ -4,7 +4,7 @@
     "generated_at": "2026-10-05T00:00:00Z",
     "indexer": {
       "name": "graphvein",
-      "version": "extractors-72"
+      "version": "extractors-73"
     },
     "repository": "fixture",
     "type": "header"
@@ -51,6 +51,7 @@
     "attributes": {
       "precision": "precise",
       "unresolved_calls_external": 0,
+      "unresolved_calls_not_linked": 1,
       "unresolved_calls_unknown": 2,
       "unresolved_unknown_call_sites": [
         {
@@ -1268,7 +1269,7 @@
   {
     "code": "syntax_error",
     "file": "pkg/broken.py",
-    "message": "tree-sitter recovered from invalid syntax",
+    "message": "Graphvein can't read some of this file's syntax yet",
     "severity": "warning",
     "type": "diagnostic"
   },

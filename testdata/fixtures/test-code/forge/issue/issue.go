@@ -1,0 +1,3 @@
+package issue
+
+func New() {}

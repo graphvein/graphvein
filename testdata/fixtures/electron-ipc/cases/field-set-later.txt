@@ -1,0 +1,30 @@
+A field that a method sets, and one that code outside the class sets.
+-- main.js --
+const { ipcMain } = require("electron");
+class Files {
+  prefix = "none";
+  use(prefix) {
+    this.prefix = prefix;
+  }
+  start() {
+    ipcMain.handle(`${this.prefix}:get`, () => 1);
+  }
+}
+const files = new Files();
+files.use("files");
+files.start();
+class Users {
+  prefix = "none";
+  start() {
+    ipcMain.handle(`${this.prefix}:users`, () => 1);
+  }
+}
+const users = new Users();
+users.prefix = "users";
+users.start();
+-- preload.js --
+const { ipcRenderer } = require("electron");
+exports.call1 = () => ipcRenderer.invoke("files:get");
+exports.call2 = () => ipcRenderer.invoke("none:get");
+exports.call3 = () => ipcRenderer.invoke("users:users");
+exports.call4 = () => ipcRenderer.invoke("none:users");

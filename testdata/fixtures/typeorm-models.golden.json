@@ -1,6 +1,48 @@
 {
   "diagnostics": [
     {
+      "code": "framework_not_read",
+      "file": "app/package.json",
+      "message": "app/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/data-source.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Account.ts",
+      "message": "23 calls could not be resolved without a type checker (external=23, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Archive.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Audited.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Base.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_unread",
       "file": "app/src/entity/Holder.ts",
       "message": "app/src/entity/Holder.ts:10: @Tree on entity Holder is not read (row D)",
@@ -25,6 +67,27 @@
       "code": "schema_model_unread",
       "file": "app/src/entity/Holder.ts",
       "message": "app/src/entity/Holder.ts:24: the embedded column Holder.address is not read (row D)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Holder.ts",
+      "message": "8 calls could not be resolved without a type checker (external=8, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Member.ts",
+      "message": "28 calls could not be resolved without a type checker (external=28, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Note.ts",
+      "message": "6 calls could not be resolved without a type checker (external=6, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -79,8 +142,148 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "app/src/entity/Odd.ts",
+      "message": "15 calls could not be resolved without a type checker (external=15, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Profile.ts",
+      "message": "9 calls could not be resolved without a type checker (external=9, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Tag.ts",
+      "message": "5 calls could not be resolved without a type checker (external=5, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Tagged.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/entity/Typed.ts",
+      "message": "15 calls could not be resolved without a type checker (external=15, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "app/src/pg-data-source.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "app/src/utils/DbColumnHelper.ts",
       "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "failures/package.json",
+      "message": "failures/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/Fraction.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/IntLength.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/IntPrecision.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/MyDatetime.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/NoAnnotation.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/NoKey.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/PgDatetime.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/PgKeyword.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/PgUuidText.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/Quoted.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/SqliteEnum.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/TextLength.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/entity/TextPrecision.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -92,9 +295,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "failures/src/f1.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "failures/src/f10.ts",
       "message": "failures/src/f10.ts:4: TO-P1 (10): PgKeyword.at (failures/src/entity/PgKeyword.ts:10): the string default \"CURRENT_TIMESTAMP\" on a date or time column, which postgres's date and time input rejects (write () =\u003e \"CURRENT_TIMESTAMP\"); initialize() fails on postgres, so no table of model group models/typeorm/failures/src/f10.ts is claimed on postgres",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/f10.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -106,9 +323,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "failures/src/f11.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "failures/src/f12.ts",
       "message": "failures/src/f12.ts:4: TO-P1 (12): MyDatetime.at (failures/src/entity/MyDatetime.ts:10): the string default \"CURRENT_TIMESTAMP\" on a date or time column, which MySQL rejects (ER_INVALID_DEFAULT; write () =\u003e \"CURRENT_TIMESTAMP\"); initialize() fails on mysql, so no table of model group models/typeorm/failures/src/f12.ts is claimed on mysql",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/f12.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -120,9 +351,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "failures/src/f13.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "failures/src/f13s.ts",
       "message": "failures/src/f13s.ts:5: TO-P1 (13): IntLength.count (failures/src/entity/IntLength.ts:10): a length on the type int, which sqlite's driver does not give a length (metadata-builder/EntityMetadataValidator.js:89-92); initialize() fails on sqlite, so no table of model group models/typeorm/failures/src/f13s.ts is claimed on sqlite",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/f13s.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -134,9 +379,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "failures/src/f14.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "failures/src/f2.ts",
       "message": "failures/src/f2.ts:7: TO-P1 (2): PgDatetime.at (failures/src/entity/PgDatetime.ts:9): the type \"datetime\" is not supported by postgres (metadata-builder/EntityMetadataValidator.js:89); initialize() fails on postgres, so no table of model group models/typeorm/failures/src/f2.ts is claimed on postgres",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/f2.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -148,9 +407,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "failures/src/f3.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "failures/src/f4.ts",
       "message": "failures/src/f4.ts:4: TO-P1 (4): Quoted.name (failures/src/entity/Quoted.ts:9): the string default \"it's\" contains a quote, which the driver does not escape; initialize() fails on sqlite, so no table of model group models/typeorm/failures/src/f4.ts is claimed on sqlite",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/f4.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -162,9 +435,72 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "failures/src/f5.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "failures/src/f6.ts",
       "message": "failures/src/f6.ts:4: TO-P1 (6): SqliteEnum.kind (failures/src/entity/SqliteEnum.ts:9): the enum type is not supported by sqlite (use simple-enum); initialize() fails on sqlite, so no table of model group models/typeorm/failures/src/f6.ts is claimed on sqlite",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "failures/src/f6.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "forms/package.json",
+      "message": "forms/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "forms/src/app.module.ts",
+      "message": "forms/src/app.module.ts uses NestJS (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "forms/src/app.module.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "forms/src/data-source.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "forms/src/entity/thing.entity.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "forms/src/options.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "legacy/package.json",
+      "message": "legacy/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -176,9 +512,128 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "legacy/src/Old.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "legacy/src/data-source.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "multiroot/package.json",
+      "message": "multiroot/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "multiroot/src/a/a.module.ts",
+      "message": "multiroot/src/a/a.module.ts uses NestJS (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "multiroot/src/a/a.module.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "multiroot/src/a/alpha.module.ts",
+      "message": "multiroot/src/a/alpha.module.ts uses NestJS (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "multiroot/src/a/alpha.module.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "multiroot/src/b/b.module.ts",
+      "message": "multiroot/src/b/b.module.ts uses NestJS (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "multiroot/src/b/b.module.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "multiroot/src/b/beta.module.ts",
+      "message": "multiroot/src/b/beta.module.ts uses NestJS (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "multiroot/src/b/beta.module.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "multiroot/src/c/c.module.ts",
+      "message": "multiroot/src/c/c.module.ts uses NestJS (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_unread",
       "file": "multiroot/src/c/c.module.ts",
       "message": "multiroot/src/c/gamma.module.ts:5: a TypeOrmModule.forFeature call in a file no root module's static imports reach (a dynamic import may load it); the table list of model group models/typeorm/multiroot/src/c/c.module.ts may be incomplete",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "multiroot/src/c/c.module.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "multiroot/src/c/gamma.module.ts",
+      "message": "multiroot/src/c/gamma.module.ts uses NestJS (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "multiroot/src/c/gamma.module.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "multiroot/src/entity/alpha.entity.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "multiroot/src/entity/beta.entity.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -190,6 +645,41 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "multiroot/src/entity/gamma.entity.ts",
+      "message": "3 calls could not be resolved without a type checker (external=3, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "nest/package.json",
+      "message": "nest/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "nest/src/app.module.ts",
+      "message": "nest/src/app.module.ts uses NestJS (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "nest/src/app.module.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "nest/src/config/database.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_unread",
       "file": "nest/src/user/role.entity.ts",
       "message": "nest/src/user/role.entity.ts:8: a @Check on RoleEntity is not read: TypeORM does not create check constraints on MySQL (RdbmsSchemaBuilder.js:694-698)",
@@ -197,9 +687,65 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "nest/src/user/role.entity.ts",
+      "message": "7 calls could not be resolved without a type checker (external=7, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "nest/src/user/user.entity.ts",
+      "message": "15 calls could not be resolved without a type checker (external=15, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "nest/src/user/user.module.ts",
+      "message": "nest/src/user/user.module.ts uses NestJS (HTTP routes). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "nest/src/user/user.module.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "ormcfg/package.json",
+      "message": "ormcfg/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "ormcfg/src/entity/Widget.ts",
+      "message": "8 calls could not be resolved without a type checker (external=8, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "snake/package.json",
+      "message": "snake/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_unread",
       "file": "snake/src/custom-data-source.ts",
       "message": "snake/src/custom-data-source.ts:7: TypeORM datasource custom is not read: the namingStrategy at snake/src/custom-data-source.ts:7: Upper is not SnakeNamingStrategy imported by name from typeorm-naming-strategies (a custom naming strategy) (row D)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "snake/src/custom-data-source.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -212,8 +758,29 @@
     },
     {
       "code": "unresolved_calls",
+      "file": "snake/src/data-source.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "snake/src/entity/SnakeUser.ts",
+      "message": "10 calls could not be resolved without a type checker (external=10, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
       "file": "snake/src/migrations/1700000000000-Init.ts",
       "message": "2 calls could not be resolved without a type checker (external=0, unknown=2)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "framework_not_read",
+      "file": "v1/package.json",
+      "message": "v1/package.json declares TypeORM (database queries). Graphvein doesn't read what the code does with it.",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -225,9 +792,72 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "v1/src/count-data-source.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/src/data-source.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/src/entity/Book.ts",
+      "message": "7 calls could not be resolved without a type checker (external=7, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/src/entity/Counted.ts",
+      "message": "4 calls could not be resolved without a type checker (external=4, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/src/entity/Indexed.ts",
+      "message": "4 calls could not be resolved without a type checker (external=4, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/src/entity/Item.ts",
+      "message": "6 calls could not be resolved without a type checker (external=6, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/src/entity/Reader.ts",
+      "message": "5 calls could not be resolved without a type checker (external=5, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/src/entity/Shelf.ts",
+      "message": "8 calls could not be resolved without a type checker (external=8, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "v1/src/index-type-data-source.ts",
       "message": "v1/src/index-type-data-source.ts:5: TO-P1 (9): v1/src/entity/Indexed.ts:8: an @Index type option throws in typeorm 1.x on a driver without index types (IndexMetadata.js:49-52); initialize() fails on sqlite, so no table of model group models/typeorm/v1/src/index-type-data-source.ts is claimed on sqlite",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/src/index-type-data-source.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -237,9 +867,101 @@
       "message": "v1/src/legacy-data-source.ts:5: TO-P1 (7): TypeORM 1.x has no sqlite driver (type \"sqlite\": MissingDriverError from the DataSource constructor, driver/DriverFactory.js:72 at 1.1.3); no table of model group models/typeorm/v1/src/legacy-data-source.ts is claimed on sqlite",
       "severity": "info",
       "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/src/legacy-data-source.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
     }
   ],
   "edges": [
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/entity/Account.ts",
+          "span": {
+            "end_column": 31,
+            "end_line": 57,
+            "start_column": 21,
+            "start_line": 57
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:app/src/entity/Account.ts#Account",
+      "target": "function:app/src/entity/Account.ts#makeNick",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/entity/Tagged.ts",
+          "span": {
+            "end_column": 74,
+            "end_line": 9,
+            "start_column": 3,
+            "start_line": 9
+          }
+        },
+        {
+          "file": "app/src/entity/Tagged.ts",
+          "span": {
+            "end_column": 54,
+            "end_line": 12,
+            "start_column": 3,
+            "start_line": 12
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:app/src/entity/Tagged.ts#Tagged",
+      "target": "function:app/src/utils/DbColumnHelper.ts#DbAwareColumn",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/entity/Tagged.ts",
+          "span": {
+            "end_column": 36,
+            "end_line": 18,
+            "start_column": 3,
+            "start_line": 18
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:app/src/entity/Tagged.ts#Tagged",
+      "target": "function:app/src/utils/DbColumnHelper.ts#RenamedColumn",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/entity/Tagged.ts",
+          "span": {
+            "end_column": 43,
+            "end_line": 15,
+            "start_column": 18,
+            "start_line": 15
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "class:app/src/entity/Tagged.ts#Tagged",
+      "target": "function:app/src/utils/DbColumnHelper.ts#resolveDbType",
+      "type": "edge"
+    },
     {
       "confidence": 1,
       "evidence": [
@@ -257,6 +979,44 @@
       "provenance": "fact",
       "source": "function:app/src/utils/DbColumnHelper.ts#DbAwareColumn",
       "target": "function:app/src/utils/DbColumnHelper.ts#resolveDbType",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "app/src/data-source.ts",
+          "span": {
+            "end_column": 56,
+            "end_line": 26,
+            "start_column": 41,
+            "start_line": 26
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:app/src/data-source.ts#dataSource",
+      "target": "function:app/src/data-source.ts#getDataSource",
+      "type": "edge"
+    },
+    {
+      "confidence": 1,
+      "evidence": [
+        {
+          "file": "snake/src/custom-data-source.ts",
+          "span": {
+            "end_column": 84,
+            "end_line": 7,
+            "start_column": 73,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "calls",
+      "provenance": "fact",
+      "source": "variable:snake/src/custom-data-source.ts#custom",
+      "target": "class:snake/src/custom-data-source.ts#Upper",
       "type": "edge"
     },
     {
@@ -8066,7 +8826,8 @@
         "decorators": [
           "@Entity()"
         ],
-        "exported": true
+        "exported": true,
+        "parent_constructor": "Base"
       },
       "content_hash": "sha256:29eecbc51e6a36cbc59402281ee516031430fe1a7b114d4d39cd06a838a82c91",
       "file": "app/src/entity/Account.ts",
@@ -8129,7 +8890,8 @@
     },
     {
       "attributes": {
-        "exported": true
+        "exported": true,
+        "parent_constructor": "BaseEntity"
       },
       "content_hash": "sha256:9bd78cf21475fd17dca20c73b798b9f0e6e98a946728a6946dca72ac8e47fe2c",
       "file": "app/src/entity/Base.ts",
@@ -9012,7 +9774,9 @@
       "type": "node"
     },
     {
-      "attributes": {},
+      "attributes": {
+        "parent_constructor": "DefaultNamingStrategy"
+      },
       "content_hash": "sha256:2f0740cc04f18736b2efe409d665f0c8fdd4efe36663ad8cdc64a76a247c65ae",
       "file": "snake/src/custom-data-source.ts",
       "identity": "class:snake/src/custom-data-source.ts#Upper",
@@ -34308,6 +35072,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -34353,7 +35124,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34375,7 +35146,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 23,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34397,7 +35168,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34419,7 +35190,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34441,7 +35212,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34463,7 +35234,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 8,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34485,7 +35256,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 28,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34507,7 +35278,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 6,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34529,7 +35300,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 15,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34551,7 +35322,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 9,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34573,7 +35344,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 5,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34595,7 +35366,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34617,7 +35388,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 15,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34639,7 +35410,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34726,6 +35497,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -34749,7 +35527,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34771,7 +35549,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34793,7 +35571,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34815,7 +35593,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34837,7 +35615,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34859,7 +35637,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34881,7 +35659,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34903,7 +35681,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34925,7 +35703,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34947,7 +35725,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34969,7 +35747,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -34991,7 +35769,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35013,7 +35791,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35035,7 +35813,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35057,7 +35835,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35079,7 +35857,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35101,7 +35879,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35123,7 +35901,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35145,7 +35923,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35167,7 +35945,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35189,7 +35967,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35211,7 +35989,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35233,7 +36011,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35255,7 +36033,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35277,7 +36055,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35342,6 +36120,18 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "@nestjs/typeorm"
+          },
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -35364,8 +36154,16 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "NestJS",
+            "package": "@nestjs/core"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35387,7 +36185,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35409,7 +36207,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35431,7 +36229,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35496,6 +36294,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -35519,7 +36324,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35541,7 +36346,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35606,6 +36411,18 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "@nestjs/typeorm"
+          },
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -35628,8 +36445,16 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "NestJS",
+            "package": "@nestjs/core"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35650,8 +36475,16 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "NestJS",
+            "package": "@nestjs/core"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35672,8 +36505,16 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "NestJS",
+            "package": "@nestjs/core"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35694,8 +36535,16 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "NestJS",
+            "package": "@nestjs/core"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35738,8 +36587,16 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "NestJS",
+            "package": "@nestjs/core"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35760,8 +36617,16 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "NestJS",
+            "package": "@nestjs/core"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35783,7 +36648,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35805,7 +36670,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35827,7 +36692,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 3,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35892,6 +36757,18 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "@nestjs/typeorm"
+          },
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -35914,8 +36791,17 @@
     },
     {
       "attributes": {
+        "calls_not_read": 4,
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "NestJS",
+            "package": "@nestjs/core"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35937,7 +36823,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35959,7 +36845,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 7,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -35981,7 +36867,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 15,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36002,8 +36888,16 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "http_routes",
+            "evidence": "import",
+            "framework": "NestJS",
+            "package": "@nestjs/core"
+          }
+        ],
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36090,6 +36984,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -36113,7 +37014,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 8,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36178,6 +37079,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -36201,7 +37109,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36223,7 +37131,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36245,7 +37153,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 10,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36353,6 +37261,13 @@
     },
     {
       "attributes": {
+        "frameworks_not_read": [
+          {
+            "area": "queries",
+            "framework": "TypeORM",
+            "package": "typeorm"
+          }
+        ],
         "precision": "best_effort",
         "unresolved_calls_external": 0,
         "unresolved_calls_unknown": 0,
@@ -36376,7 +37291,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36398,7 +37313,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36420,7 +37335,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 7,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36442,7 +37357,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 4,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36464,7 +37379,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 4,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36486,7 +37401,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 6,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36508,7 +37423,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 5,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36530,7 +37445,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 8,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36552,7 +37467,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36574,7 +37489,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -36771,9 +37686,13 @@
           "typeorm",
           "typescript"
         ],
+        "dev_dependencies": [
+          "typescript"
+        ],
         "directory": "app",
         "ecosystem": "npm",
-        "name": "app"
+        "name": "app",
+        "private": true
       },
       "content_hash": "sha256:8522d173bddfbcae89f6d4b3d0ab3ed430fb4514b8b9aaeb9c52d31d2cd122e4",
       "file": "app/package.json",
@@ -36798,9 +37717,13 @@
           "typeorm",
           "typescript"
         ],
+        "dev_dependencies": [
+          "typescript"
+        ],
         "directory": "failures",
         "ecosystem": "npm",
-        "name": "failures"
+        "name": "failures",
+        "private": true
       },
       "content_hash": "sha256:07de4a3164cb64f45d63401317c3cbe74426d3745e1ca71a99a5b7a19880a1fe",
       "file": "failures/package.json",
@@ -36827,9 +37750,13 @@
           "typeorm",
           "typescript"
         ],
+        "dev_dependencies": [
+          "typescript"
+        ],
         "directory": "forms",
         "ecosystem": "npm",
-        "name": "forms"
+        "name": "forms",
+        "private": true
       },
       "content_hash": "sha256:6b3462199aabef4bbaa2c34e2508f93cdcd720b1fd801368b539901a969acaf3",
       "file": "forms/package.json",
@@ -36852,9 +37779,13 @@
           "typeorm",
           "typescript"
         ],
+        "dev_dependencies": [
+          "typescript"
+        ],
         "directory": "legacy",
         "ecosystem": "npm",
-        "name": "legacy"
+        "name": "legacy",
+        "private": true
       },
       "content_hash": "sha256:516b40a60abeeab8528529f41562c4398319b6c55f93dbef9802af18fa8c6dc2",
       "file": "legacy/package.json",
@@ -36880,9 +37811,13 @@
           "typeorm",
           "typescript"
         ],
+        "dev_dependencies": [
+          "typescript"
+        ],
         "directory": "multiroot",
         "ecosystem": "npm",
-        "name": "multiroot"
+        "name": "multiroot",
+        "private": true
       },
       "content_hash": "sha256:5d34be16a78cfc505ea840f50b1bb6ab01ab40c58f10e2de99a5eec28082c4e9",
       "file": "multiroot/package.json",
@@ -36911,9 +37846,13 @@
           "typeorm",
           "typescript"
         ],
+        "dev_dependencies": [
+          "typescript"
+        ],
         "directory": "nest",
         "ecosystem": "npm",
-        "name": "nest"
+        "name": "nest",
+        "private": true
       },
       "content_hash": "sha256:6968dc36e41e52d74f4176d0914f3ba40f1ba671a261b6aaf7b2d3bb9ac1c3bb",
       "file": "nest/package.json",
@@ -36937,9 +37876,13 @@
           "typeorm",
           "typescript"
         ],
+        "dev_dependencies": [
+          "typescript"
+        ],
         "directory": "ormcfg",
         "ecosystem": "npm",
-        "name": "ormcfg"
+        "name": "ormcfg",
+        "private": true
       },
       "content_hash": "sha256:56f59c620a1a47937b6ad9d754b96ef14a10cd58b745068ecdbea882d89b22df",
       "file": "ormcfg/package.json",
@@ -36964,9 +37907,13 @@
           "typeorm-naming-strategies",
           "typescript"
         ],
+        "dev_dependencies": [
+          "typescript"
+        ],
         "directory": "snake",
         "ecosystem": "npm",
-        "name": "snake"
+        "name": "snake",
+        "private": true
       },
       "content_hash": "sha256:463f6160d58613b9f154a993288a70932f9c4c553840f61d78ef09a1365e77b0",
       "file": "snake/package.json",
@@ -36990,9 +37937,13 @@
           "typeorm",
           "typescript"
         ],
+        "dev_dependencies": [
+          "typescript"
+        ],
         "directory": "v1",
         "ecosystem": "npm",
-        "name": "v1"
+        "name": "v1",
+        "private": true
       },
       "content_hash": "sha256:a8e489df20ad414c5b63451f48a2061d4530b92796d52f27738b3a4c6fccf7ee",
       "file": "v1/package.json",

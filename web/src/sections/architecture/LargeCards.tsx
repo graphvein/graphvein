@@ -96,7 +96,7 @@ export function ExtBlockCard({ node, text, detail, dim }: { node: ExtBlock; text
       {detail !== "names" && (
         <div className="flex items-center gap-2 px-3 pt-1.5 text-muted-foreground" style={line(detail === "full" ? 14 : text.small)} data-map-text="small">
           <Globe aria-hidden="true" className="flex-none" style={{ width: text.small * 0.8, height: text.small * 0.8 }} />
-          <span className="truncate">External systems · {node.members.length}</span>
+          <span className="truncate">External systems · {formatCount(node.members.length)}</span>
         </div>
       )}
       {ends}

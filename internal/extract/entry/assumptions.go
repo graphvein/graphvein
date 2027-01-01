@@ -33,6 +33,8 @@ var Assumptions = []Assumption{
 	{"EA-5", "Calls Graphvein cannot follow (into dependencies, or through function values and interface methods) return normally and do not register, rename or replace commands, tools or handlers."},
 	{"EA-6", "Nothing outside the repository changes the program's arguments before it parses them."},
 	{"EA-7", "The program runs as its source reads: its build steps, module loading and launchers do not change which code runs or in what order."},
+	{"EA-8", "The list of subcommands that the program builds when it runs holds every command named in the file that builds it."},
+	{"EA-9", "The program runs this command: of those that stand below no other, the one with the most subcommands."},
 }
 
 // Premise is the standing premise of every cli_command and mcp_tool

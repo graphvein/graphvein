@@ -232,6 +232,14 @@ func (ev *evaluation) expression(c evaluationContext, e expr) valueSet {
 	// a comparison or an argument is read as elsewhere.
 	keys := ev.keys
 	defer func() { ev.keys = keys }()
+	// Rows ES-1 to ES-3: a setting that an object of settings holds.
+	if form, at, ok := ev.settingForm(c, e, 0); ok {
+		if form.Kind == pageSettingKind || form.Kind == "binary_expression" {
+			return valueSet{unknownValue(form)}
+		}
+		return ev.expression(at, form)
+	}
+	e = ev.withSettings(c, e)
 	switch e.Kind {
 	case "template_string", "object", "member_expression", "subscript_expression", "unary_expression":
 		ev.keys = false

@@ -9,6 +9,7 @@ import type { Place } from "@/lib/assumptions";
 import { codeName } from "@/lib/words";
 import { authLines, type AuthLine } from "@/sections/explorer/model";
 import { Count, FoldRow, Title } from "@/sections/explorer/FoldRow";
+import { formatCount } from "@/lib/count";
 
 const at = (s: ShapeStep): Place => ({ file: s.file, line: s.line, name: s.function });
 
@@ -33,7 +34,7 @@ export function mayRunGroups(list: BeforeHandler["may_run"]): { title: string; p
 /** beforeText is the header's count: "10 · 67 more may run first". */
 export function beforeText(runs: number, mayRun: number): string {
   if (mayRun === 0) return String(runs);
-  return runs === 0 ? `${String(mayRun)} may run first` : `${String(runs)} · ${String(mayRun)} more may run first`;
+  return runs === 0 ? `${String(mayRun)} may run first` : `${String(runs)} · ${formatCount(mayRun)} more may run first`;
 }
 
 function Group({ title, places }: { title: string; places: readonly Place[] }) {

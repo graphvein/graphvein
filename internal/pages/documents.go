@@ -12,8 +12,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/graphvein/graphvein/internal/contract"
+	"github.com/graphvein/graphvein/internal/extract/secretplaces"
 	"github.com/graphvein/graphvein/internal/mentions"
-	"github.com/graphvein/graphvein/internal/secretclass"
 )
 
 // The shares of the documents, in characters.
@@ -60,7 +60,7 @@ func (d *disk) read(file string) []string {
 	}
 	text := strings.TrimPrefix(strings.ReplaceAll(strings.ReplaceAll(string(data), "\r\n", "\n"), "\r", "\n"), "\ufeff")
 	lines := strings.Split(text, "\n")
-	d.lines[file] = secretclass.HideLines(file, lines, 1, len(lines))
+	d.lines[file] = secretplaces.HideLines(file, lines, 1, len(lines))
 	return d.lines[file]
 }
 

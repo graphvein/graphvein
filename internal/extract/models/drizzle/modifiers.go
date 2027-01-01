@@ -215,6 +215,9 @@ func (c *column) readDefaultArg() {
 	}
 }
 
+// previewName says why a name that drizzle-kit makes up is not claimed.
+const previewName = "drizzle-kit makes this name up, and the rule of the 1.0 previews is not read"
+
 // constraintName is the name of the column's unique constraint (sqlite:
 // unique index): the literal name, else `<table>_<builder name>_unique`
 // (pg-core/columns/common.js:61-62, unique-constraint.js:6-8:
@@ -228,6 +231,9 @@ func (c *column) constraintName() (string, string) {
 		return "", "the unique constraint name is not a string literal"
 	case c.uniqueName != nil:
 		return *c.uniqueName, ""
+	case c.t.g.c.Package.Preview:
+		c.tag("DR-K4")
+		return "", previewName
 	case c.shared:
 		return "", "the builder is in a spread object shared by several tables; drizzle-orm stores the first table's generated unique name on it"
 	}

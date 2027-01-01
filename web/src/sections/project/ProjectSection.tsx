@@ -8,11 +8,14 @@
 // is shown with its reasons, and a conflicting stored link is flagged, not
 // overridden (docs/extract/project-links.md).
 
-import { CircleAlert, TriangleAlert } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { ChevronDown, ChevronRight, CircleAlert, TriangleAlert } from "lucide-react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 
-import type { AmbiguityGroup, NodeBrief, Project } from "@/api/project";
+import type { AmbiguityGroup, NodeBrief, Project, UnplacedDescription } from "@/api/project";
+import { PeekPopover } from "@/components/PeekPopover";
+import { useFold } from "@/components/fold";
 import { RepoBadge } from "@/components/RepoBadge";
+import { RowActions } from "@/components/RowPair";
 import { useLabelStyle } from "@/hooks/useLabels";
 import { label } from "@/lib/labels";
 import { formatShortTime } from "@/lib/time";
@@ -20,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { freshnessWord, passWord } from "@/shell/ProjectMembers";
 import { useProject } from "@/shell/project";
 import { ManifestEditor } from "@/sections/project/ManifestEditor";
+import { formatCount } from "@/lib/count";
 
 /** DEFAULT_ASSUMPTION is the assumption of every link made without a
  * declaration (ADR 0075). */
@@ -51,11 +55,19 @@ function Place({ n }: { n: NodeBrief }) {
 }
 
 function NodeLine({ n, showRepo }: { n: NodeBrief; showRepo: boolean }) {
+  // The files of a member without a checkout here can't be read.
+  const members = useProject()?.project.members ?? [];
+  const checkout = members.some((m) => m.repository === n.repository && m.checkout);
   return (
-    <span className="inline-flex min-w-0 flex-wrap items-center gap-1.5">
+    <span className="group/mrow inline-flex min-h-6 min-w-0 flex-wrap items-center gap-1.5">
       {showRepo && <RepoBadge repository={n.repository} />}
       {n.name !== "" && <span className="font-mono text-[12.5px] [overflow-wrap:anywhere]">{n.name}</span>}
       <Place n={n} />
+      {n.file !== "" && n.line > 0 && checkout && (
+        <RowActions>
+          <PeekPopover id={n.identity} of={n.name === "" ? `${n.file}:${String(n.line)}` : n.name} repository={n.repository} />
+        </RowActions>
+      )}
     </span>
   );
 }
@@ -89,7 +101,7 @@ function AmbiguityCard({ g }: { g: AmbiguityGroup }) {
   return (
     <li className="grid gap-1.5 border-b py-2 last:border-b-0" data-testid="ambiguity-group" data-row={g.row}>
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-semibold">{g.count}</span>
+        <span className="font-semibold">{formatCount(g.count)}</span>
         <span className="text-muted-foreground">ambiguous {g.count === 1 ? "source" : "sources"} · candidate providers</span>
         {g.providers.map((p) => (
           <RepoBadge key={p} repository={p} />
@@ -111,7 +123,7 @@ function AmbiguityCard({ g }: { g: AmbiguityGroup }) {
           setOpen((o) => !o);
         }}
       >
-        {open ? "Hide the sources" : `Show ${g.sources.length < g.count ? `the first ${String(g.sources.length)} of ${String(g.count)}` : g.count === 1 ? "the source" : `the ${String(g.count)} sources`}`}
+        {open ? "Hide the sources" : `Show ${g.sources.length < g.count ? `the first ${formatCount(g.sources.length)} of ${formatCount(g.count)}` : g.count === 1 ? "the source" : `the ${String(g.count)} sources`}`}
       </button>
       {open && (
         <ul className="grid gap-2 pl-3">
@@ -120,7 +132,7 @@ function AmbiguityCard({ g }: { g: AmbiguityGroup }) {
               <NodeLine n={s.source} showRepo />
               {s.template !== "" && <span className="font-mono text-[12px]">{s.template}</span>}
               <span className="text-[12px] text-muted-foreground">
-                {s.candidate_count} candidate {s.candidate_count === 1 ? "route" : "routes"}
+                {formatCount(s.candidate_count)} candidate {s.candidate_count === 1 ? "route" : "routes"}
                 {s.candidates.length < s.candidate_count ? ` (first ${String(s.candidates.length)} listed)` : ""}:
               </span>
               <ul className="grid gap-0.5 pl-3">
@@ -138,6 +150,59 @@ function AmbiguityCard({ g }: { g: AmbiguityGroup }) {
   );
 }
 
+/** UnplacedDescriptions says which API descriptions have no known server: one
+ * line at rest, opened to the files, each reason once. */
+function UnplacedDescriptions({ list }: { list: readonly UnplacedDescription[] }) {
+  const [open, setOpen] = useFold("project:descriptions");
+  const id = useId();
+  if (list.length === 0) return null;
+  const Chevron = open ? ChevronDown : ChevronRight;
+  return (
+    <div className="mt-2 text-[12.5px]" data-testid="unplaced-descriptions">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        className="inline-flex items-center gap-0.5 rounded-sm font-medium underline decoration-muted-foreground/50 underline-offset-3 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={() => {
+          setOpen(!open);
+        }}
+      >
+        {formatCount(list.length)} API {list.length === 1 ? "description" : "descriptions"} without a known server
+        <Chevron aria-hidden="true" className="size-3.5 text-muted-foreground" />
+      </button>
+      <div id={id} hidden={!open} className="mt-1 grid gap-2">
+        {open &&
+          [...new Set(list.map((d) => d.reason))].map((reason) => (
+            <div key={reason} className="grid gap-0.5">
+              <p className="m-0 text-muted-foreground">{reason}</p>
+              <ul className="m-0 grid list-none gap-0.5 p-0 pl-3">
+                {list
+                  .filter((d) => d.reason === reason)
+                  .map((d) => (
+                    <li key={`${d.repository}\u0000${d.file}`} className="flex flex-wrap items-center gap-1.5" data-testid="unplaced-description">
+                      <RepoBadge repository={d.repository} />
+                      <span className="font-mono text-[12px] [overflow-wrap:anywhere]">{d.file}</span>
+                      <span className="text-muted-foreground">{descriptionText(d)}</span>
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+}
+
+/** descriptionText counts a description's operations and says who has routes of
+ * the same method and path. */
+export function descriptionText(d: UnplacedDescription): string {
+  const n = `${String(d.operations)} ${d.operations === 1 ? "operation" : "operations"}`;
+  if (d.matching === 0) return `${n}, no route with the same method and path in another repository`;
+  const where = d.providers.length > 0 ? d.providers.join(" and in ") : "other repositories";
+  return `${n}, ${String(d.matching)} with a route of the same method and path in ${where}`;
+}
+
 /** ProjectView renders a loaded project document. */
 export function ProjectView({ project, repository }: { project: Project; repository: string }) {
   const style = useLabelStyle();
@@ -149,7 +214,7 @@ export function ProjectView({ project, repository }: { project: Project; reposit
       <div>
         <h1 className="m-0 text-lg font-semibold">Project {project.project}</h1>
         <p className="m-0 text-[13px] text-muted-foreground">
-          {project.members.length} {project.members.length === 1 ? "member" : "members"}, linked across repositories by the stored link pass. The sections show one repository at a time: {repository} now.
+          {formatCount(project.members.length)} {project.members.length === 1 ? "member" : "members"}, linked across repositories by the stored link pass. The sections show one repository at a time: {repository} now.
         </p>
       </div>
       {pass.state === "stale" && (
@@ -191,7 +256,7 @@ export function ProjectView({ project, repository }: { project: Project; reposit
                     {m.checkout ? <span className="font-mono [overflow-wrap:anywhere]">{m.path ?? "(no path)"}</span> : <span className="text-dynamic">no local checkout here</span>}
                     {m.remote_url !== null && <div className="font-mono text-[11.5px] text-muted-foreground [overflow-wrap:anywhere]">{m.remote_url}</div>}
                   </td>
-                  <td className={cn("py-1.5 pr-3", m.checkout && m.freshness.state === "fresh" ? "" : "text-dynamic")}>{freshnessWord(m)}</td>
+                  <td className={cn("py-1.5 pr-3", m.checkout && m.freshness.state === "fresh" ? "" : m.freshness.state === "checking" ? "text-muted-foreground" : "text-dynamic")}>{freshnessWord(m)}</td>
                   <td className="py-1.5 pr-3">{m.finished_at !== null ? formatShortTime(m.finished_at) : "not indexed"}</td>
                   <td className="py-1.5 pr-3">
                     {m.links.links} {m.links.stale > 0 && <span className="text-dynamic">({m.links.stale} stale)</span>}
@@ -227,6 +292,7 @@ export function ProjectView({ project, repository }: { project: Project; reposit
             })}
           </ul>
         )}
+        <UnplacedDescriptions list={pass.unplaced_descriptions} />
       </Card>
       <Card title="Declarations" note="graphvein-project.yaml" testid="project-declarations">
         {decl.consumes.length === 0 ? (

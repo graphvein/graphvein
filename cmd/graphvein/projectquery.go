@@ -142,6 +142,7 @@ func printProjectQuery(w io.Writer, command string, out query.ProjectResponse, s
 		fmt.Fprintf(w, "%s %s %s\n", e.Repository, e.Node, e.Text)
 	}
 	printUncalled(w, out.Uncalled)
+	printHandedOver(w, out.HandedOver)
 	if out.Error != "" {
 		fmt.Fprintln(w, out.Error)
 		if out.Error == "no matching target" && len(out.Candidates) > 0 {
@@ -162,6 +163,13 @@ func printProjectQuery(w io.Writer, command string, out query.ProjectResponse, s
 		if out.Target != nil && across != "" {
 			fmt.Fprintf(w, "Blind spot: %s\n", across)
 		}
+		// The sites are the target's, so of one member.
+		var sites []query.MissingSite
+		prefix := ""
+		for _, site := range out.PossiblyMissingCallSites {
+			sites, prefix = append(sites, site.MissingSite), site.Repository+" "
+		}
+		printMissingCallers(w, prefix, sites)
 	case !out.BlindSpotData:
 		if across != "" {
 			across = "; " + across
@@ -187,6 +195,7 @@ func printProjectQuery(w io.Writer, command string, out query.ProjectResponse, s
 		}
 		fmt.Fprintf(w, "  %s %s may be called by %s %s (%s)\n", pc.Route.Repository, pc.Route.Identity, pc.Source.Repository, pc.Source.Identity, possibleCallerNote(pc.PossibleCaller))
 	}
+	printCallsNotRead(w, out.CallsNotRead)
 	return nil
 }
 

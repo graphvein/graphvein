@@ -45,7 +45,7 @@
     {
       "code": "unresolved_calls",
       "file": "app/decorators.py",
-      "message": "4 calls could not be resolved without a type checker (external=2, unknown=2)",
+      "message": "5 calls could not be resolved without a type checker (external=3, unknown=2)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -10699,7 +10699,8 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 2,
+        "unresolved_calls_external": 3,
+        "unresolved_calls_not_linked": 1,
         "unresolved_calls_unknown": 2,
         "unresolved_unknown_call_sites": [
           {

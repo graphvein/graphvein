@@ -1,0 +1,272 @@
+{
+  "links": [
+    {
+      "assumption": "matched across project repositories; base URL not proven; origin (not resolved statically) assumed to be articles's server",
+      "attributes": {
+        "match": "exact",
+        "row": "PL-L1",
+        "template": "/t212/articles/{slug}"
+      },
+      "confidence": 0.7,
+      "evidence": [
+        {
+          "file": "app.ts",
+          "span": {
+            "end_column": 25,
+            "end_line": 3,
+            "start_column": 9,
+            "start_line": 3
+          }
+        }
+      ],
+      "kind": "calls_route",
+      "provenance": "inferred",
+      "source": {
+        "content_hash": "sha256:d12ba7acd8588765f48da729f1ab1ea89a843299ea8dba563f45d71b49d2d266",
+        "identity": "client_call:app.ts#open.GET%20getArticle",
+        "repository": "web",
+        "run": "\u003crun of web\u003e"
+      },
+      "target": {
+        "content_hash": "sha256:d833f4168c62436ee4e521133a44af24e2e6751de30c900a8cad64f6c51e6f95",
+        "identity": "route:server.ts#GET%20%2Ft212%2Farticles%2F%3Aslug",
+        "repository": "articles",
+        "run": "\u003crun of articles\u003e"
+      }
+    },
+    {
+      "assumption": "matched across project repositories; base URL not proven",
+      "attributes": {
+        "match": "exact",
+        "row": "PL-L5",
+        "template": "/t212/articles"
+      },
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "openapi.yaml",
+          "span": {
+            "end_column": 92,
+            "end_line": 5,
+            "start_column": 4,
+            "start_line": 5
+          }
+        }
+      ],
+      "kind": "documents_route",
+      "provenance": "inferred",
+      "source": {
+        "content_hash": "sha256:9b570217b390468cce213e39fde05f69757a3468f43b396a66cf5cb3d59e37a3",
+        "identity": "api_operation:openapi.yaml#GET%20%2Ft212%2Farticles",
+        "repository": "web",
+        "run": "\u003crun of web\u003e"
+      },
+      "target": {
+        "content_hash": "sha256:928e6f7089eec62c82ba16361fb256348e356df53c097827d4e991ebd2479360",
+        "identity": "route:server.ts#GET%20%2Ft212%2Farticles",
+        "repository": "articles",
+        "run": "\u003crun of articles\u003e"
+      }
+    },
+    {
+      "assumption": "matched across project repositories; base URL not proven",
+      "attributes": {
+        "match": "exact",
+        "row": "PL-L5",
+        "template": "/t212/articles/{slug}"
+      },
+      "confidence": 0.9,
+      "evidence": [
+        {
+          "file": "openapi.yaml",
+          "span": {
+            "end_column": 43,
+            "end_line": 11,
+            "start_column": 4,
+            "start_line": 7
+          }
+        }
+      ],
+      "kind": "documents_route",
+      "provenance": "inferred",
+      "source": {
+        "content_hash": "sha256:372597780bccaa63d7d9da0103be51efdcb51b2c5b37080f062e17538055797e",
+        "identity": "api_operation:openapi.yaml#GET%20%2Ft212%2Farticles%2F%7Bslug%7D",
+        "repository": "web",
+        "run": "\u003crun of web\u003e"
+      },
+      "target": {
+        "content_hash": "sha256:d833f4168c62436ee4e521133a44af24e2e6751de30c900a8cad64f6c51e6f95",
+        "identity": "route:server.ts#GET%20%2Ft212%2Farticles%2F%3Aslug",
+        "repository": "articles",
+        "run": "\u003crun of articles\u003e"
+      }
+    }
+  ],
+  "members": [
+    {
+      "repository": "articles",
+      "run": "\u003crun of articles\u003e"
+    },
+    {
+      "repository": "gateway",
+      "run": "\u003crun of gateway\u003e"
+    },
+    {
+      "repository": "user",
+      "run": "\u003crun of user\u003e"
+    },
+    {
+      "repository": "web",
+      "run": "\u003crun of web\u003e"
+    }
+  ],
+  "outcomes": [
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:server.ts#GET%20%2Ft212%2Farticles%2F%3Aslug",
+          "repository": "articles"
+        }
+      ],
+      "kind": "calls_route",
+      "row": "PL-L1",
+      "source": {
+        "identity": "client_call:app.ts#open.GET%20getArticle",
+        "repository": "web"
+      },
+      "status": "linked",
+      "target": {
+        "identity": "route:server.ts#GET%20%2Ft212%2Farticles%2F%3Aslug",
+        "repository": "articles"
+      },
+      "template": "/t212/articles/{slug}"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [],
+      "kind": "calls_route",
+      "row": "PL-R1",
+      "source": {
+        "identity": "client_call:transport.ts#apiFetch.DYNAMIC%20requestUrl.toString%28%29",
+        "repository": "web"
+      },
+      "status": "in_repository"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:server.ts#DELETE%20%2Ft212%2Fcards%2F%3Aid",
+          "repository": "gateway"
+        }
+      ],
+      "kind": "documents_route",
+      "reason": "No call generated from this API description is linked to another repository, so its server is not known. If another repository serves it, name that repository under consumes in graphvein-project.yaml.",
+      "row": "PL-R17",
+      "source": {
+        "identity": "api_operation:apispec/openapi.yaml#DELETE%20%2Ft212%2Fcards%2F%7Bid%7D",
+        "repository": "user"
+      },
+      "status": "unmatched",
+      "template": "/t212/cards/{id}"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:server.ts#GET%20%2Ft212%2Fcards",
+          "repository": "gateway"
+        }
+      ],
+      "kind": "documents_route",
+      "reason": "No call generated from this API description is linked to another repository, so its server is not known. If another repository serves it, name that repository under consumes in graphvein-project.yaml.",
+      "row": "PL-R17",
+      "source": {
+        "identity": "api_operation:apispec/openapi.yaml#GET%20%2Ft212%2Fcards",
+        "repository": "user"
+      },
+      "status": "unmatched",
+      "template": "/t212/cards"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:server.ts#GET%20%2Ft212%2Flogin",
+          "repository": "gateway"
+        }
+      ],
+      "kind": "documents_route",
+      "reason": "No call generated from this API description is linked to another repository, so its server is not known. If another repository serves it, name that repository under consumes in graphvein-project.yaml.",
+      "row": "PL-R17",
+      "source": {
+        "identity": "api_operation:apispec/openapi.yaml#GET%20%2Ft212%2Flogin",
+        "repository": "user"
+      },
+      "status": "unmatched",
+      "template": "/t212/login"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:server.ts#GET%20%2Ft212%2Farticles",
+          "repository": "articles"
+        }
+      ],
+      "kind": "documents_route",
+      "row": "PL-L5",
+      "source": {
+        "identity": "api_operation:openapi.yaml#GET%20%2Ft212%2Farticles",
+        "repository": "web"
+      },
+      "status": "linked",
+      "target": {
+        "identity": "route:server.ts#GET%20%2Ft212%2Farticles",
+        "repository": "articles"
+      },
+      "template": "/t212/articles"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:server.ts#GET%20%2Ft212%2Farticles%2F%3Aslug",
+          "repository": "articles"
+        }
+      ],
+      "kind": "documents_route",
+      "row": "PL-L5",
+      "source": {
+        "identity": "api_operation:openapi.yaml#GET%20%2Ft212%2Farticles%2F%7Bslug%7D",
+        "repository": "web"
+      },
+      "status": "linked",
+      "target": {
+        "identity": "route:server.ts#GET%20%2Ft212%2Farticles%2F%3Aslug",
+        "repository": "articles"
+      },
+      "template": "/t212/articles/{slug}"
+    },
+    {
+      "candidate_count": 0,
+      "candidates": [
+        {
+          "identity": "route:server.ts#GET%20%2Ft212%2Fcards",
+          "repository": "gateway"
+        }
+      ],
+      "kind": "documents_route",
+      "reason": "The calls generated from this API description are linked to articles, and Graphvein found no route for this operation there. If another repository serves it, name that repository under consumes in graphvein-project.yaml.",
+      "row": "PL-R17",
+      "source": {
+        "identity": "api_operation:openapi.yaml#GET%20%2Ft212%2Fcards",
+        "repository": "web"
+      },
+      "status": "unmatched",
+      "template": "/t212/cards"
+    }
+  ]
+}

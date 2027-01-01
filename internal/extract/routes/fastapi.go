@@ -733,7 +733,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 		shapes.unpackedApp(where)
 	}
 	defaults := r.inheritedDefaults(keys)
-	dependencyChains := objectChains(r.objects, mounts, mountDeps)
+	dependencyChains, chainPaths := objectChains(r.objects, mounts, mountDeps, prefixes)
 	duplicates := map[string]int{}
 	for _, reg := range registrations {
 		file, syntax := reg.file, reg.syntax
@@ -742,6 +742,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 		// The object's chains from every root (helper contexts included),
 		// or its own list when no chain reaches it.
 		chains := append([][]dependencyList(nil), dependencyChains[reg.object.key]...)
+		chainAt := append([]string(nil), chainPaths[reg.object.key]...)
 		// The object's copies: helper contexts and factory instances; an
 		// instance whose `if` folds false for the registration has no
 		// path for it (row FR-4), an unknown fold a conditional one.
@@ -775,7 +776,7 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 			continue
 		}
 		for _, key := range copies {
-			chains = append(chains, dependencyChains[key]...)
+			chains, chainAt = append(chains, dependencyChains[key]...), append(chainAt, chainPaths[key]...)
 		}
 		if len(chains) == 0 {
 			chains = [][]dependencyList{{reg.object.deps}}
@@ -923,6 +924,35 @@ func LinkFastAPI(files map[string]facts.Facts, sources map[string][]byte, module
 				diagnostic(file, "fastapi_routes_failed", "warning", registrationText(syntax)+" (login check)", c.Span)
 			}
 			logincheck.Store(attrs, check)
+			var plain []pathEntry
+			for _, p := range entries {
+				plain = append(plain, p.pathEntry)
+			}
+			if each := severalPaths(plain); each != nil && len(chainAt) == len(chains) {
+				var by []logincheck.PathResult
+				for _, p := range each {
+					var made [][]dependencyList
+					for i, at := range chainAt {
+						if samePath(at+pattern.Name, p) {
+							made = append(made, chains[i])
+						}
+					}
+					var ways []pathEntry
+					for _, w := range registrationPaths {
+						if samePath(w.Template+pattern.Name, p) {
+							ways = append(ways, w)
+						}
+					}
+					if len(made) == 0 || len(ways) == 0 {
+						by = nil
+						break
+					}
+					one, _ := login.safe(pyLoginRoute{file: file, span: c.Span, scope: c.Scope, receiver: c.Receiver, chains: agreeChains(made), own: ownDeps, handler: handler,
+						mounted: true, apps: r.appsOf(ways, registrationScope)})
+					by = append(by, logincheck.PathResult{Path: p, Check: one})
+				}
+				logincheck.StoreByPath(attrs, by)
+			}
 			var withheld []shadowedPath
 			for _, t := range sortedStringKeys(shadowed) {
 				kept := false

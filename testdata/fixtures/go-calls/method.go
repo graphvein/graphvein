@@ -9,3 +9,27 @@ func Mapped(b *Box[A]) {
 }
 
 func Beyond(a A) { a.Run() }
+
+type Flash struct{ text string }
+
+func (f *Flash) set(text string) { f.text = text }
+
+// Error has a type parameter that is a union, and one of its body's calls.
+func (f *Flash) Error[T string | []byte](text T) { f.set(string(text)) }
+
+// Pair has two, on several lines.
+func (f *Flash) Pair[
+	K comparable,
+	V any,
+](k K, v V) {
+	f.Error("pair")
+}
+
+// Hide has a type parameter named like a package type: x is no A.
+func (f *Flash) Hide[A interface{ Run() }](x A) { x.Run() }
+
+func Save(f *Flash) {
+	f.Error("not saved")
+	f.Error([]byte("not saved"))
+	f.Pair[string, int]("a", 1)
+}

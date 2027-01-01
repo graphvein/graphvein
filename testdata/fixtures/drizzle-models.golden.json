@@ -8,9 +8,30 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "camel/drizzle.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "camel/schema.ts",
+      "message": "5 calls could not be resolved without a type checker (external=4, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_migrations",
       "file": "cased/drizzle.config.ts",
       "message": "cased/drizzle.config.ts: drizzle-kit migrations folder (not read): cased/drizzle",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "cased/schema.ts",
+      "message": "17 calls could not be resolved without a type checker (external=12, unknown=5)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -22,6 +43,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "mysql/drizzle.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_unread",
       "file": "mysql/schema.ts",
       "message": "mysql/schema.ts:17: inOther: drizzle-kit adds a MySQL table only when it has no schema (bin.cjs:16271), so mysqlSchema(...).table creates no table (row DR-T1)",
@@ -29,9 +57,30 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "mysql/schema.ts",
+      "message": "40 calls could not be resolved without a type checker (external=23, unknown=17)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_not_proven",
       "file": "noconfig/package.json",
       "message": "noconfig/package.json: no drizzle-kit config is found for this package (no default config name, no --config in its scripts); 1 file(s) with 1 table builder call(s): noconfig/schema.ts (1) not read",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "noconfig/schema.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/db/enums/mood.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -57,9 +106,30 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pg/db/keys.ts",
+      "message": "116 calls could not be resolved without a type checker (external=65, unknown=51)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/db/relations.ts",
+      "message": "2 calls could not be resolved without a type checker (external=1, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_unread",
       "file": "pg/db/review/creator.ts",
       "message": "pg/db/review/creator.ts:5: createTable: pgTableCreator is not read (row D); it builds the table(s) \"created\" (the database names come from the creator's function, not read); the table list of model group models/drizzle/pg/drizzle.config.ts may be incomplete",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/db/review/creator.ts",
+      "message": "3 calls could not be resolved without a type checker (external=2, unknown=1)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -71,10 +141,24 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pg/db/review/reexported.ts",
+      "message": "4 calls could not be resolved without a type checker (external=3, unknown=1)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_import_failure",
       "file": "pg/db/review/refs.ts",
       "message": "pg/db/review/refs.ts:8: DR-P1: byEmail: foreign key target: authors(email) is neither the primary key nor unique, so Postgres rejects the foreign key (there is no unique constraint matching given keys for referenced table); the tables involved are not claimed; the table list of model group models/drizzle/pg/drizzle.config.ts may be incomplete",
       "severity": "warning",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/db/review/refs.ts",
+      "message": "8 calls could not be resolved without a type checker (external=5, unknown=3)",
+      "severity": "info",
       "type": "diagnostic"
     },
     {
@@ -148,6 +232,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pg/db/schema.ts",
+      "message": "167 calls could not be resolved without a type checker (external=100, unknown=67)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_migrations",
       "file": "pg/drizzle.config.ts",
       "message": "pg/drizzle.config.ts: drizzle-kit migrations folder (not read): pg/drizzle",
@@ -169,6 +260,27 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pg/drizzle.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/lib/shared.ts",
+      "message": "9 calls could not be resolved without a type checker (external=6, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "pg/old-schema.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_migrations",
       "file": "pgschema/drizzle.config.ts",
       "message": "pgschema/drizzle.config.ts: drizzle-kit migrations folder (not read): pgschema/drizzle",
@@ -183,9 +295,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "pgschema/schema.ts",
+      "message": "7 calls could not be resolved without a type checker (external=4, unknown=3)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_migrations",
       "file": "sqlite/config/sqlite.config.ts",
       "message": "sqlite/config/sqlite.config.ts: drizzle-kit migrations folder (not read): sqlite/drizzle",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "sqlite/config/sqlite.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     },
@@ -197,6 +323,13 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "sqlite/src/schema.ts",
+      "message": "44 calls could not be resolved without a type checker (external=29, unknown=15)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_unread",
       "file": "v1/drizzle.config.ts",
       "message": "v1/drizzle.config.ts: not drizzle-kit's default config of a Drizzle package and not named by a literal --config in its scripts; not read",
@@ -204,9 +337,23 @@
       "type": "diagnostic"
     },
     {
+      "code": "unresolved_calls",
+      "file": "v1/drizzle.config.ts",
+      "message": "1 calls could not be resolved without a type checker (external=1, unknown=0)",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
       "code": "schema_model_not_proven",
       "file": "v1/package.json",
-      "message": "v1/package.json: drizzle-orm 1.0.0-rc.1: the claim contract is verified for drizzle-orm 0.x only; no claim is made until a corpus pins 1.0",
+      "message": "v1/package.json: drizzle-orm 1.0.0-rc.1: only drizzle-orm 0.x is read, and a preview of 1.0.0 that the lockfile pins together with a preview of drizzle-kit; no claim is made",
+      "severity": "info",
+      "type": "diagnostic"
+    },
+    {
+      "code": "unresolved_calls",
+      "file": "v1/schema.ts",
+      "message": "2 calls could not be resolved without a type checker (external=2, unknown=0)",
       "severity": "info",
       "type": "diagnostic"
     }
@@ -24992,7 +25139,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -25036,9 +25183,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 4,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:camel/schema.ts#camelTable",
+            "name": "notNull",
+            "span": {
+              "end_column": 30,
+              "end_line": 6,
+              "start_column": 14,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:0d2293c80f5eb3f2fe0aa64a6f1d4971ffc9c5c389d12ddaf565f016f5512da3",
       "file": "camel/schema.ts",
@@ -25102,9 +25260,60 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 12,
+        "unresolved_calls_unknown": 5,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:cased/schema.ts#casedTable",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 32,
+              "end_line": 6,
+              "start_column": 10,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "variable:cased/schema.ts#casedTable",
+            "name": "unique",
+            "span": {
+              "end_column": 30,
+              "end_line": 7,
+              "start_column": 15,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "variable:cased/schema.ts#casedChild",
+            "name": "references",
+            "span": {
+              "end_column": 59,
+              "end_line": 17,
+              "start_column": 14,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "variable:cased/schema.ts#casedChild",
+            "name": "on",
+            "span": {
+              "end_column": 27,
+              "end_line": 23,
+              "start_column": 4,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "variable:cased/schema.ts#casedChild",
+            "name": "on",
+            "span": {
+              "end_column": 40,
+              "end_line": 24,
+              "start_column": 4,
+              "start_line": 24
+            }
+          }
+        ]
       },
       "content_hash": "sha256:96756735c64cd747f68bf36364fe8aac8ea17b724082e4893ee97b3019e72a25",
       "file": "cased/schema.ts",
@@ -25128,7 +25337,7 @@
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
-      "content_hash": "sha256:bdc129717bc408888db49b3ef9d6d06abd093443e600437ace97bb369f282915",
+      "content_hash": "sha256:c000bf64bc78a59109d9cbf128d3a282c126c7f6b2e292cb0be4e4dee1bd4984",
       "file": "link.golden.json",
       "identity": "file:link.golden.json#link.golden.json",
       "kind": "file",
@@ -25146,7 +25355,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -25190,9 +25399,180 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 23,
+        "unresolved_calls_unknown": 17,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:mysql/schema.ts#items",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 28,
+              "end_line": 5,
+              "start_column": 6,
+              "start_line": 5
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#items",
+            "name": "unique",
+            "span": {
+              "end_column": 58,
+              "end_line": 6,
+              "start_column": 8,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#items",
+            "name": "notNull",
+            "span": {
+              "end_column": 49,
+              "end_line": 6,
+              "start_column": 8,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#items",
+            "name": "default",
+            "span": {
+              "end_column": 37,
+              "end_line": 11,
+              "start_column": 8,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#inOther",
+            "name": "table",
+            "span": {
+              "end_column": 65,
+              "end_line": 17,
+              "start_column": 23,
+              "start_line": 17
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#orders",
+            "name": "references",
+            "span": {
+              "end_column": 63,
+              "end_line": 24,
+              "start_column": 12,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#orders",
+            "name": "notNull",
+            "span": {
+              "end_column": 36,
+              "end_line": 24,
+              "start_column": 12,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#orders",
+            "name": "notNull",
+            "span": {
+              "end_column": 51,
+              "end_line": 25,
+              "start_column": 10,
+              "start_line": 25
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#orders",
+            "name": "on",
+            "span": {
+              "end_column": 39,
+              "end_line": 29,
+              "start_column": 4,
+              "start_line": 29
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#orders",
+            "name": "on",
+            "span": {
+              "end_column": 43,
+              "end_line": 30,
+              "start_column": 4,
+              "start_line": 30
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#counters",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 44,
+              "end_line": 38,
+              "start_column": 6,
+              "start_line": 38
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#counters",
+            "name": "autoincrement",
+            "span": {
+              "end_column": 31,
+              "end_line": 38,
+              "start_column": 6,
+              "start_line": 38
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#counters",
+            "name": "notNull",
+            "span": {
+              "end_column": 59,
+              "end_line": 39,
+              "start_column": 13,
+              "start_line": 39
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#counters",
+            "name": "defaultNow",
+            "span": {
+              "end_column": 49,
+              "end_line": 39,
+              "start_column": 13,
+              "start_line": 39
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#counters",
+            "name": "onUpdateNow",
+            "span": {
+              "end_column": 50,
+              "end_line": 40,
+              "start_column": 13,
+              "start_line": 40
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#counters",
+            "name": "onUpdateNow",
+            "span": {
+              "end_column": 75,
+              "end_line": 41,
+              "start_column": 13,
+              "start_line": 41
+            }
+          },
+          {
+            "caller": "variable:mysql/schema.ts#counters",
+            "name": "defaultNow",
+            "span": {
+              "end_column": 61,
+              "end_line": 41,
+              "start_column": 13,
+              "start_line": 41
+            }
+          }
+        ]
       },
       "content_hash": "sha256:3973c1606863ecb35d5746eeee3aa44189b27599153e48b61eb39107d6c86358",
       "file": "mysql/schema.ts",
@@ -25234,7 +25614,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -25256,7 +25636,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -25278,9 +25658,520 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 65,
+        "unresolved_calls_unknown": 51,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:pg/db/keys.ts#authors",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 32,
+              "end_line": 23,
+              "start_column": 6,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#authors",
+            "name": "references",
+            "span": {
+              "end_column": 102,
+              "end_line": 24,
+              "start_column": 10,
+              "start_line": 24
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#authors",
+            "name": "references",
+            "span": {
+              "end_column": 61,
+              "end_line": 25,
+              "start_column": 12,
+              "start_line": 25
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#authors",
+            "name": "references",
+            "span": {
+              "end_column": 51,
+              "end_line": 26,
+              "start_column": 9,
+              "start_line": 26
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#authors",
+            "name": "notNull",
+            "span": {
+              "end_column": 32,
+              "end_line": 27,
+              "start_column": 9,
+              "start_line": 27
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "notNull",
+            "span": {
+              "end_column": 44,
+              "end_line": 36,
+              "start_column": 14,
+              "start_line": 36
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "notNull",
+            "span": {
+              "end_column": 51,
+              "end_line": 37,
+              "start_column": 10,
+              "start_line": 37
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "nullsNotDistinct",
+            "span": {
+              "end_column": 51,
+              "end_line": 45,
+              "start_column": 4,
+              "start_line": 45
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "on",
+            "span": {
+              "end_column": 32,
+              "end_line": 45,
+              "start_column": 4,
+              "start_line": 45
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "on",
+            "span": {
+              "end_column": 39,
+              "end_line": 46,
+              "start_column": 4,
+              "start_line": 46
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "onDelete",
+            "span": {
+              "end_column": 91,
+              "end_line": 47,
+              "start_column": 4,
+              "start_line": 47
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "on",
+            "span": {
+              "end_column": 58,
+              "end_line": 48,
+              "start_column": 4,
+              "start_line": 48
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "desc",
+            "span": {
+              "end_column": 35,
+              "end_line": 48,
+              "start_column": 15,
+              "start_line": 48
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "nullsFirst",
+            "span": {
+              "end_column": 57,
+              "end_line": 48,
+              "start_column": 37,
+              "start_line": 48
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "on",
+            "span": {
+              "end_column": 40,
+              "end_line": 49,
+              "start_column": 4,
+              "start_line": 49
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "on",
+            "span": {
+              "end_column": 67,
+              "end_line": 50,
+              "start_column": 4,
+              "start_line": 50
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "where",
+            "span": {
+              "end_column": 92,
+              "end_line": 51,
+              "start_column": 4,
+              "start_line": 51
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "on",
+            "span": {
+              "end_column": 51,
+              "end_line": 51,
+              "start_column": 4,
+              "start_line": 51
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "concurrently",
+            "span": {
+              "end_column": 114,
+              "end_line": 52,
+              "start_column": 4,
+              "start_line": 52
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "where",
+            "span": {
+              "end_column": 99,
+              "end_line": 52,
+              "start_column": 4,
+              "start_line": 52
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "using",
+            "span": {
+              "end_column": 58,
+              "end_line": 52,
+              "start_column": 4,
+              "start_line": 52
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "with",
+            "span": {
+              "end_column": 98,
+              "end_line": 53,
+              "start_column": 4,
+              "start_line": 53
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "using",
+            "span": {
+              "end_column": 73,
+              "end_line": 53,
+              "start_column": 4,
+              "start_line": 53
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#posts",
+            "name": "op",
+            "span": {
+              "end_column": 72,
+              "end_line": 53,
+              "start_column": 43,
+              "start_line": 53
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#comments",
+            "name": "defaultRandom",
+            "span": {
+              "end_column": 47,
+              "end_line": 62,
+              "start_column": 8,
+              "start_line": 62
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#comments",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 31,
+              "end_line": 62,
+              "start_column": 8,
+              "start_line": 62
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#comments",
+            "name": "notNull",
+            "span": {
+              "end_column": 48,
+              "end_line": 63,
+              "start_column": 16,
+              "start_line": 63
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#comments",
+            "name": "notNull",
+            "span": {
+              "end_column": 60,
+              "end_line": 64,
+              "start_column": 14,
+              "start_line": 64
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#comments",
+            "name": "onUpdate",
+            "span": {
+              "end_column": 26,
+              "end_line": 71,
+              "start_column": 13,
+              "start_line": 67
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#comments",
+            "name": "on",
+            "span": {
+              "end_column": 53,
+              "end_line": 72,
+              "start_column": 12,
+              "start_line": 72
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#longChild",
+            "name": "references",
+            "span": {
+              "end_column": 96,
+              "end_line": 78,
+              "start_column": 29,
+              "start_line": 78
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#oddExtra",
+            "name": "on",
+            "span": {
+              "end_column": 34,
+              "end_line": 83,
+              "start_column": 2,
+              "start_line": 83
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#blockExtra",
+            "name": "on",
+            "span": {
+              "end_column": 44,
+              "end_line": 87,
+              "start_column": 10,
+              "start_line": 87
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#badIndex",
+            "name": "on",
+            "span": {
+              "end_column": 104,
+              "end_line": 92,
+              "start_column": 71,
+              "start_line": 92
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#badRef",
+            "name": "references",
+            "span": {
+              "end_column": 89,
+              "end_line": 93,
+              "start_column": 46,
+              "start_line": 93
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#dupUnique",
+            "name": "unique",
+            "span": {
+              "end_column": 74,
+              "end_line": 94,
+              "start_column": 52,
+              "start_line": 94
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#dupUnique",
+            "name": "on",
+            "span": {
+              "end_column": 120,
+              "end_line": 94,
+              "start_column": 100,
+              "start_line": 94
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#audits",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 34,
+              "end_line": 101,
+              "start_column": 8,
+              "start_line": 101
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#audits",
+            "name": "references",
+            "span": {
+              "end_column": 89,
+              "end_line": 102,
+              "start_column": 14,
+              "start_line": 102
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#audits",
+            "name": "references",
+            "span": {
+              "end_column": 104,
+              "end_line": 103,
+              "start_column": 12,
+              "start_line": 103
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#audits",
+            "name": "logLevel",
+            "span": {
+              "end_column": 28,
+              "end_line": 106,
+              "start_column": 11,
+              "start_line": 106
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#audits",
+            "name": "plainText",
+            "span": {
+              "end_column": 27,
+              "end_line": 107,
+              "start_column": 10,
+              "start_line": 107
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#audits",
+            "name": "shortText",
+            "span": {
+              "end_column": 29,
+              "end_line": 108,
+              "start_column": 11,
+              "start_line": 108
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#audits",
+            "name": "where",
+            "span": {
+              "end_column": 73,
+              "end_line": 111,
+              "start_column": 4,
+              "start_line": 111
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#audits",
+            "name": "on",
+            "span": {
+              "end_column": 39,
+              "end_line": 111,
+              "start_column": 4,
+              "start_line": 111
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#audits",
+            "name": "on",
+            "span": {
+              "end_column": 45,
+              "end_line": 112,
+              "start_column": 4,
+              "start_line": 112
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#authorsRelations",
+            "name": "one",
+            "span": {
+              "end_column": 72,
+              "end_line": 119,
+              "start_column": 8,
+              "start_line": 119
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#authorsRelations",
+            "name": "many",
+            "span": {
+              "end_column": 20,
+              "end_line": 120,
+              "start_column": 9,
+              "start_line": 120
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#authorsRelations",
+            "name": "one",
+            "span": {
+              "end_column": 104,
+              "end_line": 121,
+              "start_column": 10,
+              "start_line": 121
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#authorsRelations",
+            "name": "many",
+            "span": {
+              "end_column": 19,
+              "end_line": 122,
+              "start_column": 10,
+              "start_line": 122
+            }
+          },
+          {
+            "caller": "variable:pg/db/keys.ts#postsRelations",
+            "name": "one",
+            "span": {
+              "end_column": 80,
+              "end_line": 127,
+              "start_column": 10,
+              "start_line": 127
+            }
+          }
+        ]
       },
       "content_hash": "sha256:c5d74b7bb9d0c1fcb98010251b699886eadbc43b7e547a62aed8c235f8eeff78",
       "file": "pg/db/keys.ts",
@@ -25300,9 +26191,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 1,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:pg/db/relations.ts#kindsRelations",
+            "name": "many",
+            "span": {
+              "end_column": 83,
+              "end_line": 5,
+              "start_column": 72,
+              "start_line": 5
+            }
+          }
+        ]
       },
       "content_hash": "sha256:992d2d92142dbdfbce3f1565822a6d05f908ea09604ce653775dfe3287b9f661",
       "file": "pg/db/relations.ts",
@@ -25322,9 +26224,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 2,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:pg/db/review/creator.ts#created",
+            "name": "createTable",
+            "span": {
+              "end_column": 68,
+              "end_line": 6,
+              "start_column": 23,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:be44e183897a47962b12edffc1346157cb2c3904cad7714279cc602995e35b10",
       "file": "pg/db/review/creator.ts",
@@ -25344,9 +26257,20 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 3,
+        "unresolved_calls_unknown": 1,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:pg/db/review/reexported.ts#viaCore",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 75,
+              "end_line": 6,
+              "start_column": 49,
+              "start_line": 6
+            }
+          }
+        ]
       },
       "content_hash": "sha256:b3ce6866edb4ef831804621aed66c7aaf9577e397d32a3ce2361a1e4173de4d6",
       "file": "pg/db/review/reexported.ts",
@@ -25366,9 +26290,40 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 5,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:pg/db/review/refs.ts#byEmail",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 32,
+              "end_line": 7,
+              "start_column": 6,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "variable:pg/db/review/refs.ts#byEmail",
+            "name": "references",
+            "span": {
+              "end_column": 54,
+              "end_line": 8,
+              "start_column": 9,
+              "start_line": 8
+            }
+          },
+          {
+            "caller": "variable:pg/db/review/refs.ts#byCode",
+            "name": "references",
+            "span": {
+              "end_column": 50,
+              "end_line": 15,
+              "start_column": 8,
+              "start_line": 15
+            }
+          }
+        ]
       },
       "content_hash": "sha256:d39567e2f9b65187777b66bc5984bfb03e987beb6b671da7b49a4e6393d6e9ec",
       "file": "pg/db/review/refs.ts",
@@ -25388,9 +26343,680 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 100,
+        "unresolved_calls_unknown": 67,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:pg/db/schema.ts#appRole",
+            "name": "enum",
+            "span": {
+              "end_column": 64,
+              "end_line": 41,
+              "start_column": 23,
+              "start_line": 41
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 31,
+              "end_line": 46,
+              "start_column": 6,
+              "start_line": 46
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "unique",
+            "span": {
+              "end_column": 58,
+              "end_line": 49,
+              "start_column": 8,
+              "start_line": 49
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "notNull",
+            "span": {
+              "end_column": 49,
+              "end_line": 49,
+              "start_column": 8,
+              "start_line": 49
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 36,
+              "end_line": 54,
+              "start_column": 9,
+              "start_line": 54
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 34,
+              "end_line": 55,
+              "start_column": 7,
+              "start_line": 55
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 35,
+              "end_line": 56,
+              "start_column": 9,
+              "start_line": 56
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "notNull",
+            "span": {
+              "end_column": 51,
+              "end_line": 62,
+              "start_column": 10,
+              "start_line": 62
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 41,
+              "end_line": 62,
+              "start_column": 10,
+              "start_line": 62
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "notNull",
+            "span": {
+              "end_column": 77,
+              "end_line": 63,
+              "start_column": 13,
+              "start_line": 63
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "defaultNow",
+            "span": {
+              "end_column": 67,
+              "end_line": 63,
+              "start_column": 13,
+              "start_line": 63
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "defaultRandom",
+            "span": {
+              "end_column": 38,
+              "end_line": 68,
+              "start_column": 9,
+              "start_line": 68
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 55,
+              "end_line": 70,
+              "start_column": 8,
+              "start_line": 70
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 35,
+              "end_line": 71,
+              "start_column": 7,
+              "start_line": 71
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 41,
+              "end_line": 72,
+              "start_column": 9,
+              "start_line": 72
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 40,
+              "end_line": 73,
+              "start_column": 10,
+              "start_line": 73
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 48,
+              "end_line": 74,
+              "start_column": 8,
+              "start_line": 74
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "array",
+            "span": {
+              "end_column": 28,
+              "end_line": 74,
+              "start_column": 8,
+              "start_line": 74
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "notNull",
+            "span": {
+              "end_column": 41,
+              "end_line": 75,
+              "start_column": 8,
+              "start_line": 75
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "array",
+            "span": {
+              "end_column": 31,
+              "end_line": 75,
+              "start_column": 8,
+              "start_line": 75
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 47,
+              "end_line": 76,
+              "start_column": 11,
+              "start_line": 76
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 36,
+              "end_line": 77,
+              "start_column": 7,
+              "start_line": 77
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "$defaultFn",
+            "span": {
+              "end_column": 46,
+              "end_line": 78,
+              "start_column": 10,
+              "start_line": 78
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "$onUpdate",
+            "span": {
+              "end_column": 59,
+              "end_line": 79,
+              "start_column": 11,
+              "start_line": 79
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "$type",
+            "span": {
+              "end_column": 46,
+              "end_line": 80,
+              "start_column": 9,
+              "start_line": 80
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "notNull",
+            "span": {
+              "end_column": 52,
+              "end_line": 81,
+              "start_column": 9,
+              "start_line": 81
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "default",
+            "span": {
+              "end_column": 42,
+              "end_line": 81,
+              "start_column": 9,
+              "start_line": 81
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "status",
+            "span": {
+              "end_column": 24,
+              "end_line": 81,
+              "start_column": 9,
+              "start_line": 81
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "array",
+            "span": {
+              "end_column": 34,
+              "end_line": 82,
+              "start_column": 10,
+              "start_line": 82
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "status",
+            "span": {
+              "end_column": 26,
+              "end_line": 82,
+              "start_column": 10,
+              "start_line": 82
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "mood",
+            "span": {
+              "end_column": 26,
+              "end_line": 83,
+              "start_column": 11,
+              "start_line": 83
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "appRole",
+            "span": {
+              "end_column": 23,
+              "end_line": 84,
+              "start_column": 8,
+              "start_line": 84
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "bytea",
+            "span": {
+              "end_column": 21,
+              "end_line": 85,
+              "start_column": 8,
+              "start_line": 85
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "wideType",
+            "span": {
+              "end_column": 24,
+              "end_line": 86,
+              "start_column": 8,
+              "start_line": 86
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "unique",
+            "span": {
+              "end_column": 72,
+              "end_line": 88,
+              "start_column": 8,
+              "start_line": 88
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "generatedAlwaysAsIdentity",
+            "span": {
+              "end_column": 53,
+              "end_line": 89,
+              "start_column": 9,
+              "start_line": 89
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#kinds",
+            "name": "generatedByDefaultAsIdentity",
+            "span": {
+              "end_column": 94,
+              "end_line": 90,
+              "start_column": 10,
+              "start_line": 90
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 32,
+              "end_line": 96,
+              "start_column": 6,
+              "start_line": 96
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "default",
+            "span": {
+              "end_column": 44,
+              "end_line": 97,
+              "start_column": 8,
+              "start_line": 97
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "default",
+            "span": {
+              "end_column": 37,
+              "end_line": 98,
+              "start_column": 7,
+              "start_line": 98
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "default",
+            "span": {
+              "end_column": 45,
+              "end_line": 99,
+              "start_column": 8,
+              "start_line": 99
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "default",
+            "span": {
+              "end_column": 32,
+              "end_line": 100,
+              "start_column": 7,
+              "start_line": 100
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "using",
+            "span": {
+              "end_column": 64,
+              "end_line": 101,
+              "start_column": 7,
+              "start_line": 101
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "generatedAlwaysAs",
+            "span": {
+              "end_column": 56,
+              "end_line": 101,
+              "start_column": 7,
+              "start_line": 101
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "notNull",
+            "span": {
+              "end_column": 28,
+              "end_line": 101,
+              "start_column": 7,
+              "start_line": 101
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "array",
+            "span": {
+              "end_column": 36,
+              "end_line": 102,
+              "start_column": 7,
+              "start_line": 102
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "notNull",
+            "span": {
+              "end_column": 28,
+              "end_line": 102,
+              "start_column": 7,
+              "start_line": 102
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#unknowns",
+            "name": "references",
+            "span": {
+              "end_column": 52,
+              "end_line": 103,
+              "start_column": 9,
+              "start_line": 103
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#people",
+            "name": "notNull",
+            "span": {
+              "end_column": 32,
+              "end_line": 109,
+              "start_column": 9,
+              "start_line": 109
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#people",
+            "name": "notNull",
+            "span": {
+              "end_column": 30,
+              "end_line": 110,
+              "start_column": 8,
+              "start_line": 110
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#people",
+            "name": "generatedAlwaysAs",
+            "span": {
+              "end_column": 91,
+              "end_line": 111,
+              "start_column": 8,
+              "start_line": 111
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#people",
+            "name": "generatedAlwaysAs",
+            "span": {
+              "end_column": 56,
+              "end_line": 112,
+              "start_column": 12,
+              "start_line": 112
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#indexed",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 34,
+              "end_line": 119,
+              "start_column": 8,
+              "start_line": 119
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#indexed",
+            "name": "notNull",
+            "span": {
+              "end_column": 26,
+              "end_line": 121,
+              "start_column": 7,
+              "start_line": 121
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#indexed",
+            "name": "on",
+            "span": {
+              "end_column": 40,
+              "end_line": 123,
+              "start_column": 10,
+              "start_line": 123
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#appUsers",
+            "name": "table",
+            "span": {
+              "end_column": 2,
+              "end_line": 130,
+              "start_column": 24,
+              "start_line": 127
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#appUsers",
+            "name": "defaultRandom",
+            "span": {
+              "end_column": 45,
+              "end_line": 128,
+              "start_column": 6,
+              "start_line": 128
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#appUsers",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 29,
+              "end_line": 128,
+              "start_column": 6,
+              "start_line": 128
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#appUsers",
+            "name": "default",
+            "span": {
+              "end_column": 51,
+              "end_line": 129,
+              "start_column": 8,
+              "start_line": 129
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#appUsers",
+            "name": "notNull",
+            "span": {
+              "end_column": 33,
+              "end_line": 129,
+              "start_column": 8,
+              "start_line": 129
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#appUsers",
+            "name": "appRole",
+            "span": {
+              "end_column": 23,
+              "end_line": 129,
+              "start_column": 8,
+              "start_line": 129
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#usesHidden",
+            "name": "hidden",
+            "span": {
+              "end_column": 65,
+              "end_line": 139,
+              "start_column": 54,
+              "start_line": 139
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#inHidden",
+            "name": "table",
+            "span": {
+              "end_column": 78,
+              "end_line": 140,
+              "start_column": 24,
+              "start_line": 140
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#twoUniques",
+            "name": "unique",
+            "span": {
+              "end_column": 75,
+              "end_line": 146,
+              "start_column": 54,
+              "start_line": 146
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#twoUniques",
+            "name": "unique",
+            "span": {
+              "end_column": 101,
+              "end_line": 146,
+              "start_column": 80,
+              "start_line": 146
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#callback",
+            "name": "integer",
+            "span": {
+              "end_column": 69,
+              "end_line": 151,
+              "start_column": 58,
+              "start_line": 151
+            }
+          },
+          {
+            "caller": "variable:pg/db/schema.ts#rls",
+            "name": "enableRLS",
+            "span": {
+              "end_column": 68,
+              "end_line": 152,
+              "start_column": 19,
+              "start_line": 152
+            }
+          }
+        ]
       },
       "content_hash": "sha256:feef02c8c3d6ef91d638a7a500799a51dd322793692c8266c2010cc8655acda6",
       "file": "pg/db/schema.ts",
@@ -25410,7 +27036,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -25454,9 +27080,40 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 6,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:pg/lib/shared.ts#timestamps",
+            "name": "notNull",
+            "span": {
+              "end_column": 59,
+              "end_line": 23,
+              "start_column": 13,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "variable:pg/lib/shared.ts#timestamps",
+            "name": "defaultNow",
+            "span": {
+              "end_column": 49,
+              "end_line": 23,
+              "start_column": 13,
+              "start_line": 23
+            }
+          },
+          {
+            "caller": "variable:pg/lib/shared.ts#timestamps",
+            "name": "unique",
+            "span": {
+              "end_column": 29,
+              "end_line": 24,
+              "start_column": 8,
+              "start_line": 24
+            }
+          }
+        ]
       },
       "content_hash": "sha256:24dd0473f750822daadbf2e7da2ea631b0e1bfbd8cac53f4982b6a9ea685e435",
       "file": "pg/lib/shared.ts",
@@ -25476,7 +27133,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -25564,9 +27221,40 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 4,
+        "unresolved_calls_unknown": 3,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:pgschema/schema.ts#events",
+            "name": "table",
+            "span": {
+              "end_column": 79,
+              "end_line": 6,
+              "start_column": 22,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "variable:pgschema/schema.ts#events",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 76,
+              "end_line": 6,
+              "start_column": 50,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "variable:pgschema/schema.ts#plain",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 70,
+              "end_line": 7,
+              "start_column": 44,
+              "start_line": 7
+            }
+          }
+        ]
       },
       "content_hash": "sha256:84d855320095260edb7fe80d01037b36a74b4821ec39ffefb8a641382dc5a6fc",
       "file": "pgschema/schema.ts",
@@ -25608,7 +27296,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -25652,9 +27340,160 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
-        "unresolved_calls_unknown": 0,
-        "unresolved_unknown_call_sites": []
+        "unresolved_calls_external": 29,
+        "unresolved_calls_unknown": 15,
+        "unresolved_unknown_call_sites": [
+          {
+            "caller": "variable:sqlite/src/schema.ts#notes",
+            "name": "primaryKey",
+            "span": {
+              "end_column": 55,
+              "end_line": 6,
+              "start_column": 6,
+              "start_line": 6
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#notes",
+            "name": "unique",
+            "span": {
+              "end_column": 57,
+              "end_line": 7,
+              "start_column": 9,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#notes",
+            "name": "notNull",
+            "span": {
+              "end_column": 48,
+              "end_line": 7,
+              "start_column": 9,
+              "start_line": 7
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#notes",
+            "name": "default",
+            "span": {
+              "end_column": 56,
+              "end_line": 10,
+              "start_column": 8,
+              "start_line": 10
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#notes",
+            "name": "default",
+            "span": {
+              "end_column": 35,
+              "end_line": 11,
+              "start_column": 9,
+              "start_line": 11
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#notes",
+            "name": "default",
+            "span": {
+              "end_column": 59,
+              "end_line": 13,
+              "start_column": 8,
+              "start_line": 13
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#notes",
+            "name": "default",
+            "span": {
+              "end_column": 38,
+              "end_line": 14,
+              "start_column": 9,
+              "start_line": 14
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#notes",
+            "name": "default",
+            "span": {
+              "end_column": 53,
+              "end_line": 15,
+              "start_column": 9,
+              "start_line": 15
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#left",
+            "name": "unique",
+            "span": {
+              "end_column": 79,
+              "end_line": 19,
+              "start_column": 48,
+              "start_line": 19
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#right",
+            "name": "unique",
+            "span": {
+              "end_column": 81,
+              "end_line": 20,
+              "start_column": 50,
+              "start_line": 20
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#tags",
+            "name": "references",
+            "span": {
+              "end_column": 82,
+              "end_line": 28,
+              "start_column": 12,
+              "start_line": 28
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#tags",
+            "name": "notNull",
+            "span": {
+              "end_column": 32,
+              "end_line": 29,
+              "start_column": 10,
+              "start_line": 29
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#tags",
+            "name": "where",
+            "span": {
+              "end_column": 69,
+              "end_line": 34,
+              "start_column": 4,
+              "start_line": 34
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#tags",
+            "name": "on",
+            "span": {
+              "end_column": 41,
+              "end_line": 34,
+              "start_column": 4,
+              "start_line": 34
+            }
+          },
+          {
+            "caller": "variable:sqlite/src/schema.ts#tags",
+            "name": "on",
+            "span": {
+              "end_column": 43,
+              "end_line": 35,
+              "start_column": 4,
+              "start_line": 35
+            }
+          }
+        ]
       },
       "content_hash": "sha256:c9e286dfe2021f4e97fe1d9ff1378071d00d0598044719de3301029b8220b2f5",
       "file": "sqlite/src/schema.ts",
@@ -25674,7 +27513,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 1,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -25718,7 +27557,7 @@
     {
       "attributes": {
         "precision": "precise",
-        "unresolved_calls_external": 0,
+        "unresolved_calls_external": 2,
         "unresolved_calls_unknown": 0,
         "unresolved_unknown_call_sites": []
       },
@@ -25828,9 +27667,13 @@
           "drizzle-kit",
           "drizzle-orm"
         ],
+        "dev_dependencies": [
+          "drizzle-kit"
+        ],
         "directory": "camel",
         "ecosystem": "npm",
-        "name": "camel"
+        "name": "camel",
+        "private": true
       },
       "content_hash": "sha256:80c63874fe4938b4648abba3a37a163e44f4a41b01e5d9ad70e1ad7e3831759e",
       "file": "camel/package.json",
@@ -25853,9 +27696,13 @@
           "drizzle-kit",
           "drizzle-orm"
         ],
+        "dev_dependencies": [
+          "drizzle-kit"
+        ],
         "directory": "cased",
         "ecosystem": "npm",
-        "name": "cased"
+        "name": "cased",
+        "private": true
       },
       "content_hash": "sha256:a1e7bcc1c4fe58c28771405d746abadc9e373a3d5d120667ffaab4d928b94fba",
       "file": "cased/package.json",
@@ -25878,9 +27725,13 @@
           "drizzle-kit",
           "drizzle-orm"
         ],
+        "dev_dependencies": [
+          "drizzle-kit"
+        ],
         "directory": "mysql",
         "ecosystem": "npm",
-        "name": "mysql"
+        "name": "mysql",
+        "private": true
       },
       "content_hash": "sha256:aaaf1220b7f3b8e6fd1a00ece1d8a6bf14e2917e7d721b242a6184c9901c0a88",
       "file": "mysql/package.json",
@@ -25903,9 +27754,13 @@
           "drizzle-kit",
           "drizzle-orm"
         ],
+        "dev_dependencies": [
+          "drizzle-kit"
+        ],
         "directory": "noconfig",
         "ecosystem": "npm",
-        "name": "noconfig"
+        "name": "noconfig",
+        "private": true
       },
       "content_hash": "sha256:d44e9d8388c2810dbf1bb52aa743c4f1b8f7736d47a2828ae9d21475c5fb996b",
       "file": "noconfig/package.json",
@@ -25928,9 +27783,13 @@
           "drizzle-kit",
           "drizzle-orm"
         ],
+        "dev_dependencies": [
+          "drizzle-kit"
+        ],
         "directory": "pg",
         "ecosystem": "npm",
-        "name": "pg"
+        "name": "pg",
+        "private": true
       },
       "content_hash": "sha256:d56fb162b359d99a85c829bb57a09e872c9ea01b66d4bc57e40b4cf471e764f1",
       "file": "pg/package.json",
@@ -25953,9 +27812,13 @@
           "drizzle-kit",
           "drizzle-orm"
         ],
+        "dev_dependencies": [
+          "drizzle-kit"
+        ],
         "directory": "pgschema",
         "ecosystem": "npm",
-        "name": "pgschema"
+        "name": "pgschema",
+        "private": true
       },
       "content_hash": "sha256:83c6d4f4fbd80879f35f0c33f0dbb84014d1daebb54fd96be91888d912069cc8",
       "file": "pgschema/package.json",
@@ -25978,9 +27841,13 @@
           "drizzle-kit",
           "drizzle-orm"
         ],
+        "dev_dependencies": [
+          "drizzle-kit"
+        ],
         "directory": "sqlite",
         "ecosystem": "npm",
-        "name": "sqlite"
+        "name": "sqlite",
+        "private": true
       },
       "content_hash": "sha256:2db79d8d2d5b5b04cb048366f97aa69d2b303b56b46dbb6ab33252aaa8672e1a",
       "file": "sqlite/package.json",
@@ -26003,9 +27870,13 @@
           "drizzle-kit",
           "drizzle-orm"
         ],
+        "dev_dependencies": [
+          "drizzle-kit"
+        ],
         "directory": "v1",
         "ecosystem": "npm",
-        "name": "v1"
+        "name": "v1",
+        "private": true
       },
       "content_hash": "sha256:2228ceba4ce7e976fdd76667f4ed1193860bbe091085760bf125604feb166a87",
       "file": "v1/package.json",
